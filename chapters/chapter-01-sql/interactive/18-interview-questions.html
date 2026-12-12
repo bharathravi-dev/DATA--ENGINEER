@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL interview questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.mut{color:var(--mut)}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:m}
+.method li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:15px;counter-increment:m}
+.method li::before{content:counter(m) ". ";font-weight:700;color:var(--acc-ink)}
+.method b{display:inline}
+.method small{display:block;color:var(--mut);margin-top:4px}
+/* mode switch and filters */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--line2);background:var(--pan)}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tools{display:grid;gap:10px;margin:16px 0}
+.tools .lbl{font-size:14px;font-weight:600;color:var(--mut);margin-right:4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick button small{font-weight:500;color:var(--mut);margin-left:4px}
+/* progress */
+.prog{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.prog h3{font-size:17px;margin:0 0 4px}
+.pg{display:grid;grid-template-columns:minmax(0,13em) minmax(60px,1fr) auto;gap:4px 12px;align-items:center;font-size:14px}
+.pg .nm b{color:var(--acc-ink);margin-right:6px}
+.bar{display:flex;height:10px;border-radius:99px;background:var(--pan);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.bar i.r{background:color-mix(in srgb,var(--bad) 45%,var(--card))}
+.pg .ct{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg.tot{border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-weight:600}
+@media(max-width:640px){.pg{grid-template-columns:minmax(0,1fr) auto}.pg .bar{grid-column:1/-1;order:3}}
+/* flashcard */
+.card{border:1px solid var(--line2);border-radius:16px;background:var(--card);padding:clamp(16px,3vw,28px);min-height:260px;display:grid;gap:12px;align-content:start;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mut)}
+.cmeta .qid{font:600 14px "JetBrains Mono",monospace;color:var(--acc-ink)}
+.cq{font-size:clamp(20px,2.4vw,25px);font-weight:600;line-height:1.35;margin:0;max-width:40ch}
+.say{font-size:15px;color:var(--mut);margin:0}
+.ans{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.ans p{margin:0}
+.atext{max-width:75ch}
+.atext p+p{margin-top:8px}
+.atext ul{margin:6px 0 0;padding-left:20px}
+.atext pre{margin-top:8px;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.lnk{font-size:15px;color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;padding:10px 0}
+.marks{display:flex;flex-wrap:wrap;gap:8px}
+.mk[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.mk.rv[aria-pressed=true]{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.badge:empty{display:none}
+.badge.k{border-color:var(--acc);color:var(--acc-ink)}
+.badge.r{border-color:color-mix(in srgb,var(--bad) 55%,transparent);color:var(--bad)}
+.cnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.cnav .pos{font-weight:600;font-variant-numeric:tabular-nums}
+.card.fade{animation:cardin .35s ease-out}
+@keyframes cardin{from{opacity:.2;transform:translateY(6px)}}
+.empty{color:var(--mut)}
+/* shared FoodRun box */
+.boxwrap{border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;background:var(--pan);padding:12px;display:grid;gap:10px}
+.boxcap{margin:0;font-size:15px;max-width:none}
+.boxcap b{color:var(--acc-ink)}
+/* browse */
+.search{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search input{flex:1 1 260px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:16px "Inter",system-ui,sans-serif}
+.blist h3{font-size:18px;margin:22px 0 8px}
+.blist h3 small{font-weight:500;color:var(--mut);font-size:14px;margin-left:6px}
+details.qa{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 8px}
+details.qa>summary{cursor:pointer;list-style:none;padding:10px 14px;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+details.qa>summary::-webkit-details-marker{display:none}
+details.qa>summary .qid{font:600 13px "JetBrains Mono",monospace;color:var(--acc-ink);flex:none;min-width:2.6em}
+details.qa>summary .qt{flex:1 1 220px;font-weight:600}
+details.qa[open]>summary{border-bottom:1px solid var(--line)}
+details.qa>.ans{border-top:0;padding:12px 14px 14px}
+mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:3px}
+/* scenarios */
+.scs{display:grid;gap:16px}
+.sc{border:1px solid var(--line2);border-radius:16px;background:var(--card);padding:clamp(14px,2.5vw,22px);display:grid;gap:10px}
+.sc h3{font-size:18px;margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.sc .cq{font-size:19px}
+.timer{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px dashed var(--line2);border-radius:12px;padding:8px 12px}
+.clock{font:600 26px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.clock.low{color:var(--acc-ink)}
+.clock.up{color:var(--bad)}
+.tmsg{font-size:14px;color:var(--mut);flex:1 1 200px}
+.outline{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.outline>li{border-left:3px solid var(--acc);padding:2px 0 2px 12px}
+.outline h4{margin:0 0 2px;font-size:15px}
+.outline ul{margin:0;padding-left:18px;font-size:15px}
+.outline pre{font-size:13px;margin-top:4px}
+.fromnotes{font-size:15px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}
+.reset2[data-arm="1"]{border-color:var(--bad);color:var(--bad)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>SQL interview questions</h1>
+      <p>Lesson 18 of the SQL chapter. A practice deck of 79 questions and 5 scenarios. Say each answer out loud, check it, and run the FoodRun query that proves it.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll practise</h2>
+      <ul class="learn">
+        <li>Answering 79 common SQL and database questions out loud, one at a time</li>
+        <li>Checking your answer, and marking it "I knew it" or "Review again"</li>
+        <li>Seeing the tricky behaviours for real on FoodRun's data: NULL in NOT IN, COUNT(*) vs COUNT(column), ties in RANK, join fan-out and more</li>
+        <li>Talking through 5 open scenario questions against a 2 or 3 minute timer</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 14. This page is not a lesson: it tests what those lessons taught. Every answer links back to the lesson that teaches it, so you can relearn anything you miss. <b>Your marks</b> are saved in this browser only.</div>
+  </div>
+</section>
+
+<section class="band alt" id="l18-method">
+  <div class="in">
+    <h2>How to answer in an interview</h2>
+    <p class="plain"><b>In plain words:</b> don't just recite a definition. Say what it is, show a tiny example, then say why it matters. The short answers on this page are the core; grow them with examples from FoodRun's data.</p>
+    <ol class="method">
+      <li><b>Definition.</b> One sentence: what it is.<small>"WHERE filters rows before grouping; HAVING filters groups after."</small></li>
+      <li><b>Example.</b> A small, concrete case.<small>"On FoodRun, WHERE status = 'DELIVERED' drops 3 orders before we total each customer."</small></li>
+      <li><b>Why it matters.</b> When you use it, or what breaks without it.<small>"Filtering rows early means fewer rows to group, and HAVING is the only place an aggregate can be filtered."</small></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="l18-deck">
+  <div class="in">
+    <h2>Practise the 79 questions</h2>
+    <p>Pick a mode. <b>Flashcards</b> show one question at a time: answer out loud, reveal, then mark it. <b>Browse all</b> lists every question with its answer folded, plus a search box.</p>
+    <div class="seg" role="group" aria-label="Mode" id="l18-mode">
+      <button type="button" data-mode="cards" aria-pressed="true">Flashcards</button>
+      <button type="button" data-mode="browse" aria-pressed="false">Browse all</button>
+    </div>
+    <div class="tools">
+      <div class="pick" role="group" aria-label="Section" id="l18-secs"></div>
+      <div class="pick" role="group" aria-label="Which questions" id="l18-show">
+        <span class="lbl">Show:</span>
+        <button type="button" data-show="all" aria-pressed="true">All</button>
+        <button type="button" data-show="new" aria-pressed="false">Not marked yet</button>
+        <button type="button" data-show="review" aria-pressed="false">Only the ones to review</button>
+      </div>
+    </div>
+
+    <div id="l18-cards">
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn" id="l18-shuffle" aria-pressed="false">Shuffle</button>
+        <span class="mut" id="l18-order" style="font-size:14px">In order, A1 to G79.</span>
+      </div>
+      <div class="card" id="l18-card" aria-live="polite"></div>
+      <div class="cnav">
+        <button type="button" class="btn" id="l18-prev">Previous</button>
+        <span class="pos" id="l18-pos"></span>
+        <button type="button" class="btn" id="l18-next">Next</button>
+      </div>
+    </div>
+
+    <div id="l18-browse" hidden>
+      <div class="search">
+        <input type="search" id="l18-q" placeholder="Search questions and answers, e.g. NULL, MERGE, index" aria-label="Search questions and answers">
+        <button type="button" class="btn" id="l18-openall">Open all shown</button>
+        <button type="button" class="btn" id="l18-closeall">Fold all</button>
+      </div>
+      <p class="mut" id="l18-count" style="margin:10px 0 0;font-size:14px" aria-live="polite"></p>
+      <div class="blist" id="l18-list"></div>
+    </div>
+
+    <div class="prog" id="l18-prog" style="margin-top:22px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="l18-scen">
+  <div class="in">
+    <h2>Scenario questions</h2>
+    <p class="plain"><b>In plain words:</b> these have no single right answer. The interviewer wants to hear how you think. Start the timer, talk for 2 to 3 minutes, then open the outline and compare.</p>
+    <p>A strong answer has four parts, in this order: <b>clarify</b> (ask what you need to know), <b>approach</b> (your plan, step by step), <b>SQL</b> (the queries you would run), and <b>trade-offs</b> (what each choice costs, and how you would stop it happening again).</p>
+    <div class="scs" id="l18-sclist"></div>
+  </div>
+</section>
+
+<section class="band" id="l18-home-band">
+  <div class="in">
+    <h2>The FoodRun box</h2>
+    <p>Every "See it on FoodRun" button loads its query into this one box, and the box moves to sit under the answer you opened. You can edit the query and run it again. Queries that change data run inside <code>BEGIN</code> … <code>ROLLBACK</code>, so FoodRun stays as it was; <b>Reset data</b> puts everything back if you experiment.</p>
+    <div id="l18-home">
+      <div class="boxwrap" id="l18-boxwrap">
+        <p class="boxcap" id="l18-boxcap" aria-live="polite"><b>Ready.</b> Press any "See it on FoodRun" button, or write your own query here.</p>
+        <div id="l18-box"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)],esc=FR.esc;
+FR.nav($('#nav'),'18');
+FR.addSetup(FR.EXTRA.referrals);
+FR.addSetup(FR.EXTRA.customer_updates);
+FR.addSetup(FR.EXTRA.app_logins);
+
+const SEC={A:'Fundamentals',B:'Querying',C:'Joins and subqueries',D:'Window functions',E:'DML, transactions and design',F:'Performance',G:'Multi-database and NoSQL',S:'Scenarios'};
+/* [id, lesson that teaches it, question, answer (HTML from the notes)] */
+const Q=[
+['A1','01','Database vs DBMS?',`A database is the organised data; a DBMS is the software that stores, secures and queries it (PostgreSQL, Oracle, MongoDB).`],
+['A2','12','What are DDL, DML, DQL, DCL and TCL?',`<b>DDL</b> defines structure (CREATE, ALTER, DROP, TRUNCATE); <b>DML</b> changes data (INSERT, UPDATE, DELETE, MERGE); <b>DQL</b> reads it (SELECT); <b>DCL</b> handles permissions (GRANT, REVOKE); <b>TCL</b> manages transactions (COMMIT, ROLLBACK, SAVEPOINT).`],
+['A3','12','Primary key vs unique key vs foreign key?',`<b>PK:</b> unique + not null, one per table. <b>Unique key:</b> unique, NULLs allowed, many per table. <b>FK:</b> references a key in another table to enforce referential integrity.`],
+['A4','12','Surrogate vs natural key?',`A natural key has business meaning (an email, a PAN). A surrogate key is system-generated (an identity column, a hash). Warehouses use surrogate keys because natural keys can change, come from several sources, or are long; they also make SCD Type 2 versioning possible.`],
+['A5','01','OLTP vs OLAP?',`<b>OLTP:</b> many small transactions, normalized, row storage (PostgreSQL, MySQL). <b>OLAP:</b> large analytical scans, denormalized star schemas, columnar storage (Snowflake, BigQuery, Databricks).`],
+['A6','01','Why are columnar databases faster for analytics?',`They read only the columns a query needs, compress similar values well, and support vectorized processing and min/max-based skipping.`],
+['A7','01','Normalization: 1NF, 2NF, 3NF?',`<b>1NF:</b> atomic values, no repeating groups. <b>2NF:</b> no partial dependency on part of a composite key. <b>3NF:</b> no transitive dependency (non-key → non-key). The goal is to avoid redundancy and update anomalies.`],
+['A8','01','Why denormalize in a warehouse?',`Fewer joins mean faster, simpler analytical queries. Storage is cheap, and the data is mostly read rather than updated.`],
+['A9','12','CHAR vs VARCHAR?',`CHAR(n) is fixed length and padded with spaces; VARCHAR(n) is variable length. Use VARCHAR unless the values are truly fixed length (e.g. country codes).`],
+['A10','01','Why not FLOAT for money?',`Binary floating point can't represent decimals like 0.1 exactly, so rounding errors build up. Use DECIMAL/NUMERIC.`],
+['B11','03','Logical order of execution?',`FROM/JOIN → WHERE → GROUP BY → HAVING → window functions → SELECT → DISTINCT → ORDER BY → LIMIT.`],
+['B12','06','WHERE vs HAVING?',`WHERE filters rows before grouping and can't use aggregates. HAVING filters groups after aggregation.`],
+['B13','03','Why can\'t I use a SELECT alias in WHERE?',`WHERE runs before SELECT, so the alias doesn't exist yet. Repeat the expression or use a CTE. (Snowflake is an exception.)`],
+['B14','06','COUNT(*) vs COUNT(1) vs COUNT(col) vs COUNT(DISTINCT col)?',`COUNT(*) = COUNT(1) = all rows. COUNT(col) skips NULLs. COUNT(DISTINCT col) counts unique non-NULL values.`],
+['B15','06','DISTINCT vs GROUP BY?',`Both can dedupe; GROUP BY also allows aggregates. Performance is usually the same. Don't use DISTINCT to hide join duplicates.`],
+['B16','04','How do you get the top N rows in different databases?',`<code>LIMIT n</code> (PostgreSQL, MySQL, Spark, Snowflake, BigQuery), <code>TOP n</code> (SQL Server), <code>FETCH FIRST n ROWS ONLY</code> (Oracle and the ANSI standard).`],
+['B17','11','UNION vs UNION ALL?',`UNION removes duplicates (with a sort or hash, so it's slower); UNION ALL keeps them (faster). Default to UNION ALL when duplicates are impossible or wanted.`],
+['B18','05','What is NULL? Is NULL = NULL?',`NULL means unknown or missing. <code>NULL = NULL</code> is UNKNOWN (not TRUE), so use <code>IS NULL</code> / <code>IS NOT DISTINCT FROM</code>.`],
+['B19','05','Why does NOT IN return no rows sometimes?',`If the subquery returns a NULL, <code>x NOT IN (…, NULL)</code> evaluates to UNKNOWN for every row. Use NOT EXISTS.`],
+['B20','05','COALESCE vs ISNULL vs NVL vs IFNULL?',`All replace NULLs. COALESCE is ANSI and takes many arguments; ISNULL (SQL Server), NVL (Oracle) and IFNULL (MySQL, BigQuery, Spark) take two.`],
+['B21','04','CASE WHEN: where can you use it?',`In SELECT, WHERE, ORDER BY, GROUP BY, inside aggregates (conditional aggregation) and in UPDATE SET.`],
+['B22','06','What is conditional aggregation?',`<code>SUM(CASE WHEN cond THEN x ELSE 0 END)</code>: several filtered metrics or pivots in one pass.`],
+['C23','08','Explain the join types.',`<b>INNER</b> (matches only), <b>LEFT</b> (all left rows + matches), <b>RIGHT</b> (the mirror image), <b>FULL</b> (everything from both sides), <b>CROSS</b> (every combination), <b>SELF</b> (a table joined to itself).`],
+['C24','08','A has 3 rows with key 1 and B has 4 rows with key 1. How many rows does an INNER JOIN return?',`12 (3 × 4). This is how fan-out happens.`],
+['C25','08','ON vs WHERE in a LEFT JOIN?',`A right-table filter in WHERE removes the NULL-extended rows, turning the LEFT JOIN into an INNER JOIN. Put the right-table filters in ON.`],
+['C26','09','How do you find rows in A that are not in B?',`NOT EXISTS (best), LEFT JOIN … WHERE b.key IS NULL, EXCEPT, or NOT IN (only if B's key can't be NULL).`],
+['C27','08','What is a self join? Example?',`A table joined to itself under two aliases, e.g. employee → manager, or pairs in the same group.`],
+['C28','09','Semi-join vs anti-join?',`A semi-join returns the A rows that have a match (EXISTS / LEFT SEMI JOIN), without duplicates. An anti-join returns the A rows with no match (NOT EXISTS / LEFT ANTI JOIN).`],
+['C29','09','Correlated vs non-correlated subquery?',`A correlated subquery references the outer query and logically runs once per outer row. A non-correlated one runs once on its own.`],
+['C30','09','IN vs EXISTS?',`IN checks membership in a list; EXISTS checks whether any matching row exists and stops at the first match. NOT EXISTS is NULL-safe. Modern optimizers often produce the same plan for IN and EXISTS.`],
+['C31','09','CTE vs subquery vs temp table?',`A CTE is a named step for one query (readable, reusable within it, recursion possible). A subquery is inline. A temp table is physically stored for the session and can be indexed and reused across queries.`],
+['C32','09','What is a recursive CTE used for?',`Hierarchies (org charts, category trees), graph walks and generating series: an anchor query, then UNION ALL with a recursive part.`],
+['C33','08','How do joins work physically?',`<b>Nested loop</b> (small inputs or indexed lookups), <b>hash join</b> (large equality joins), <b>sort-merge join</b> (large sorted inputs; Spark's default for big ⋈ big), <b>broadcast join</b> (a small table copied to every worker).`],
+['D34','10','Window function vs GROUP BY?',`GROUP BY collapses rows into one per group; a window function keeps every row and adds a computed value over related rows.`],
+['D35','10','ROW_NUMBER vs RANK vs DENSE_RANK?',`For the values 100, 90, 90, 80: ROW_NUMBER gives 1, 2, 3, 4; RANK gives 1, 2, 2, 4; DENSE_RANK gives 1, 2, 2, 3.`],
+['D36','10','How do you find the Nth highest salary?',`<code>DENSE_RANK() OVER (ORDER BY salary DESC) = N</code> in a CTE. Alternatives: LIMIT/OFFSET with DISTINCT, or a correlated COUNT(DISTINCT).`],
+['D37','10','Top N per group?',`ROW_NUMBER/DENSE_RANK with PARTITION BY the group in a CTE, then filter rn ≤ N (or QUALIFY).`],
+['D38','10','How do you remove duplicates, keeping the latest row?',`<code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC)</code>, keep rn = 1 (add a tie-breaker so the result is deterministic).`],
+['D39','10','LAG/LEAD use cases?',`Period-over-period change, the gap between events, detecting status changes, sessionization, building SCD2 end dates.`],
+['D40','10','What\'s the default window frame?',`With ORDER BY: <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. That's why running totals over tied values jump, and why LAST_VALUE returns the current row. Specify ROWS explicitly.`],
+['D41','10','ROWS vs RANGE?',`ROWS counts physical rows; RANGE includes every peer row with the same ORDER BY value.`],
+['D42','10','How do you filter on a window function?',`Wrap it in a CTE/subquery and filter outside, or use QUALIFY (Databricks, Snowflake, BigQuery).`],
+['D43','10','How do you calculate a 7-day moving average?',`<code>AVG(x) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</code> on a complete daily series (fill the missing days first).`],
+['D44','10','How do you solve "consecutive days" problems?',`Gaps and islands: <code>date - ROW_NUMBER()</code> is constant within a streak. Group by it and count.`],
+['E45','12','DELETE vs TRUNCATE vs DROP?',`<b>DELETE</b> removes the selected rows (logged, fires triggers, can roll back). <b>TRUNCATE</b> removes all rows quickly (DDL; rollback depends on the database). <b>DROP</b> removes the table entirely.`],
+['E46','12','What is MERGE?',`One atomic statement that updates matched rows, inserts new ones and optionally deletes rows. It's the basis of incremental and CDC loads.<pre>MERGE INTO menu_items t
+USING menu_changes s ON t.item_id = s.item_id
+WHEN MATCHED THEN UPDATE SET price = s.price
+WHEN NOT MATCHED THEN INSERT (item_id, restaurant_id, item_name, category, price, is_veg)
+  VALUES (s.item_id, s.restaurant_id, s.item_name, s.category, s.price, s.is_veg);</pre><p class="mut">Standard SQL (SQL Server, Oracle, Snowflake, Databricks, PostgreSQL 15+). The playground can't run MERGE; "See it" shows SQLite's nearest equivalent.</p>`],
+['E47','12','Why might MERGE fail with "multiple source rows matched"?',`The source has duplicate keys. Dedupe the source with ROW_NUMBER first.`],
+['E48','12','How do you upsert without MERGE?',`PostgreSQL: <code>INSERT … ON CONFLICT DO UPDATE</code>. MySQL: <code>INSERT … ON DUPLICATE KEY UPDATE</code>. Or DELETE matching rows + INSERT inside a transaction.`],
+['E49','12','What is idempotency, and how do you achieve it?',`Running a job twice gives the same result as running it once. Use MERGE on business keys, partition overwrites, DELETE+INSERT per batch in one transaction, and dedupe in staging.`],
+['E50','13','What is ACID?',`<b>Atomicity</b> (all or nothing), <b>Consistency</b> (constraints hold), <b>Isolation</b> (concurrent transactions don't interfere), <b>Durability</b> (committed data survives crashes).`],
+['E51','13','What are the isolation levels and the anomalies they prevent?',`Read Uncommitted (allows dirty reads) → Read Committed (no dirty reads) → Repeatable Read (no non-repeatable reads) → Serializable (no phantoms). Most databases default to Read Committed; MySQL defaults to Repeatable Read.`],
+['E52','13','What is a deadlock?',`Two transactions each hold a lock the other needs. The database aborts one of them. Prevent it with a consistent access order and short transactions.`],
+['E53','13','View vs materialized view?',`A view is a saved query, always fresh, with no storage. A materialized view stores the results; it's fast to query but must be refreshed.`],
+['E54','13','How does Delta Lake provide ACID on object storage?',`A transaction log (<code>_delta_log</code>) records which files form each version. Commits are atomic log entries, readers see snapshots, and optimistic concurrency handles writers.`],
+['E55','12','Are primary keys enforced in Snowflake / Databricks / BigQuery?',`No, they're informational (only NOT NULL, and CHECK in Delta, are enforced). Uniqueness must be enforced by pipeline logic and data-quality checks.`],
+['F56','14','What is an index? How does a B-tree work?',`A sorted structure that lets the database find rows without a full scan. A B-tree is a balanced tree of sorted keys with about log(n) lookups.`],
+['F57','14','Clustered vs non-clustered index?',`A clustered index stores the table rows in key order (one per table). A non-clustered index is a separate structure pointing to the rows (many per table).`],
+['F58','14','Composite index column order?',`Leftmost-prefix rule: the index helps queries filtering on the leading column(s). Put equality columns first, then range/sort columns.`],
+['F59','14','When should you not index?',`Small tables, low-cardinality columns, write-heavy tables, columns rarely filtered on.`],
+['F60','14','What does sargable mean?',`The predicate can use an index or pruning: no functions or calculations on the filtered column (use date ranges instead of <code>YEAR(col) = 2026</code>).`],
+['F61','14','How do you troubleshoot a slow query?',`Read the plan (EXPLAIN ANALYZE): full scans, bad join order, row-estimate mismatches (stale statistics), spills, skew. Check for non-sargable filters, missing indexes or partition filters, fan-out joins, and blocking or locks. Measure before and after.`],
+['F62','14','Partitioning vs indexing?',`Partitioning splits a table physically so queries skip whole partitions (great for date filters on huge tables). An index speeds up lookups within the data. Warehouses rely on partitioning, clustering and min/max skipping instead of indexes.`],
+['F63','14','What is the small-file problem?',`Too many tiny files (from over-partitioning or frequent small writes) make the metadata and task overhead dominate. Fix it with compaction (OPTIMIZE), better partitioning and batching.`],
+['G64','01','SQL vs NoSQL: when do you choose each?',`<b>SQL:</b> structured data, joins, strong consistency, transactions. <b>NoSQL:</b> huge scale, flexible schemas, known access patterns, low-latency key lookups.`],
+['G65','01','What is the CAP theorem?',`During a network partition, a distributed system must choose consistency or availability. Cassandra and DynamoDB lean AP; HBase and MongoDB (default) lean CP.`],
+['G66','01','Cassandra partition key vs clustering key?',`The partition key decides which node stores the data (all rows with it live together). Clustering keys sort the rows within the partition.`],
+['G67','01','Why doesn\'t Cassandra support joins or ad-hoc filters?',`Data is distributed by partition key, so filtering on other columns means scanning every node. You denormalize into one table per query instead.`],
+['G68','01','How does MongoDB\'s aggregation pipeline map to SQL?',`<code>$match</code> = WHERE/HAVING, <code>$group</code> = GROUP BY, <code>$project</code> = SELECT, <code>$sort</code>/<code>$limit</code> = ORDER BY/LIMIT, <code>$lookup</code> = LEFT JOIN, <code>$unwind</code> = explode, <code>$setWindowFields</code> = window functions.`],
+['G69','01','What would you use Redis for in a data platform?',`Low-latency serving of precomputed results, caching, counters and leaderboards, rate limiting, deduplicating stream events.`],
+['G70','07','Name 5 syntax differences between SQL Server and PostgreSQL.',`TOP vs LIMIT; <code>+</code> vs <code>||</code> for concatenation; ISNULL vs COALESCE; DATEADD/DATEDIFF vs interval arithmetic; <code>#temp</code> tables vs <code>CREATE TEMP TABLE</code>; OUTER APPLY vs LATERAL; DATETIME2 vs TIMESTAMP.`],
+['G71','09','What problems come up when migrating Oracle data to Databricks or Snowflake?',`NUMBER precision mapping, <code>''</code> = NULL semantics, DATE values containing time, uppercase identifiers, PL/SQL logic to rewrite, sequences and identity columns, CONNECT BY queries to rewrite as recursive CTEs or iterative logic, and character sets.`],
+['G72','12','How do you extract data incrementally from a source database?',`A watermark column (<code>updated_at &gt; last_run</code>), ROWVERSION/sequence ids, database CDC (SQL Server CDC, MySQL binlog, Postgres logical decoding, Oracle LogMiner/GoldenGate) via Debezium/DMS/ADF, then MERGE into the target.`],
+['G73','01',"When would you choose a graph database over SQL?",`When the questions are about <b>relationships many hops deep</b>: recommendations ("people who ordered here also ordered..."), fraud rings, social networks, network or dependency maps. Each hop in SQL is another join (or a recursive CTE), and the query slows as the depth grows. A graph database (Neo4j, Amazon Neptune) stores each link directly and follows it. For flat reporting and aggregates, SQL is still better.`],
+['G74','01',"What is an embedding, and what does a vector database do?",`An <b>embedding</b> is a list of numbers (often 384 to 3072 of them) that an ML model produces for a piece of text, an image or a product, so that similar things get nearby numbers. A <b>vector database</b> (Qdrant, Pinecone, Weaviate, Milvus, Chroma, or pgvector inside Postgres) stores these vectors with their metadata and answers "find the k most similar to this one", usually by cosine similarity, dot product or Euclidean (L2) distance.`],
+['G75','01',"What is approximate nearest neighbour (ANN) search, and what is HNSW?",`Comparing the query with every vector is exact but too slow at millions of rows. ANN indexes trade a little accuracy (<b>recall</b>) for a lot of speed. <b>HNSW</b> (Hierarchical Navigable Small World) is the most common: a layered graph of vectors that the search walks down, from coarse to fine. Its settings (<code>m</code>, <code>ef_construct</code>, <code>ef</code> or <code>ef_search</code>) trade memory and build time for recall. IVF (pgvector's IVFFlat) is the other common family: it clusters vectors and searches only the nearest clusters.`],
+['G76','01',"pgvector or a dedicated vector database like Qdrant: how do you choose?",`<b>pgvector:</b> the data is already in Postgres, the scale is up to a few million vectors, and you want vectors, filters, joins and transactions in one place with one backup. <b>A dedicated database</b> (Qdrant, Pinecone, Milvus): tens of millions of vectors or more, heavy filtered search, quantization to save memory, built-in hybrid (keyword + vector) search, or scaling search separately from the main database.`],
+['G77','01',"What is RAG, and what is the data engineer's part in it?",`<b>Retrieval-augmented generation:</b> before an LLM answers, the app embeds the question, fetches the most similar chunks of your documents from a vector database and puts them in the prompt. The data engineering work is the <b>pipeline</b>: extract and clean the documents, split them into chunks, embed them, load the vectors with metadata (source, date, access rights), keep them in sync when the source changes (CDC, deletes), and re-embed everything when the embedding model changes, because vectors from different models cannot be compared.`],
+['G78','01',"What makes a time-series database different?",`The data is mostly appends of timestamped readings (metrics, IoT, prices) that are queried by time range. TimescaleDB (a Postgres extension) and InfluxDB <b>partition by time</b> automatically, <b>compress</b> old chunks, roll raw data up into per-minute or per-hour summaries (<b>downsampling</b>), and drop data past its <b>retention</b> period. In plain SQL the same query is a GROUP BY on a truncated timestamp.`],
+['G79','01',"What is NewSQL (distributed SQL)?",`Databases that keep SQL and ACID transactions but spread the data over many nodes like NoSQL does: CockroachDB, Google Spanner, YugabyteDB, TiDB. They replicate with <b>consensus</b> (Raft or Paxos), so they survive a node or region failing without losing committed data. The cost is higher write latency, because a commit waits for a majority of replicas. Choose one when one Postgres or MySQL server is no longer enough but you still need transactions.`]
+];
+
+/* "See it on FoodRun": a small query and what to look for. Every number here was checked against the FoodRun data. */
+const D={
+A3:{err:1,sql:`-- Customer 99 does not exist. Watch the foreign key refuse this order.
+INSERT INTO orders VALUES (113, 99, 1, 1, '2026-03-10 10:00:00', 'PLACED', 'UPI', 100);`,
+note:`the insert fails with <code>FOREIGN KEY constraint failed</code>. <code>orders.customer_id</code> must point at a real customer, and there is no customer 99, so nothing is added.`},
+A10:{sql:`SELECT 0.1 + 0.2 = 0.3                     AS is_equal,
+       printf('%.3e', 0.1 + 0.2 - 0.3)      AS leftover_error;`,
+note:`<code>is_equal</code> is 0 (false): 0.1 + 0.2 is really stored as 0.30000000000000004, so subtracting 0.3 leaves a tiny 5.551e-17. Add up thousands of such amounts and the paise drift. SQLite has no exact DECIMAL type, so the playground can only show the problem; PostgreSQL's NUMERIC gives exactly 0.3.`},
+B11:{sql:`SELECT customer_id, SUM(total_amount) AS spent   -- 5. SELECT
+FROM orders                                      -- 1. FROM
+WHERE status = 'DELIVERED'                       -- 2. WHERE
+GROUP BY customer_id                             -- 3. GROUP BY
+HAVING COUNT(*) >= 2                             -- 4. HAVING
+ORDER BY spent DESC                              -- 6. ORDER BY (the alias exists now)
+LIMIT 2;                                         -- 7. LIMIT`,
+note:`customer 2 (₹1,346) and customer 1 (₹1,038). Customer 3 also passes HAVING (2 delivered orders, ₹520), but LIMIT runs last and keeps only the top 2. ORDER BY can use the alias <code>spent</code> because SELECT has already run.`},
+B12:{sql:`SELECT c.customer_name, COUNT(*) AS orders, SUM(o.total_amount) AS spent
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'DELIVERED'            -- rows: before grouping
+GROUP BY c.customer_name
+HAVING SUM(o.total_amount) > 1000;      -- groups: after grouping`,
+note:`Anil ₹1,038, Bhavna ₹1,346 and Gita ₹1,046. Harish spent ₹1,144 in all, but WHERE removed his order 112 (out for delivery) first, so his delivered total is ₹796 and HAVING drops him.`},
+B13:{sql:`-- Portable: make the alias in a CTE, then filter outside it
+WITH f AS (SELECT order_id, total_amount * 0.1 AS fee FROM orders)
+SELECT order_id, fee FROM f WHERE fee > 50;`,
+note:`4 orders: 102 (77.8), 106 (79.6), 107 (89.8) and 108 (104.6). Be careful: SQLite is lenient and also accepts <code>WHERE fee &gt; 50</code> straight after the SELECT. PostgreSQL, SQL Server, Oracle and MySQL raise an error, so use the CTE in an interview.`},
+B14:{sql:`SELECT COUNT(*)                   AS count_star,
+       COUNT(1)                   AS count_one,
+       COUNT(partner_id)          AS count_col,
+       COUNT(DISTINCT partner_id) AS count_distinct
+FROM orders;`,
+note:`12, 12, 10 and 4. COUNT(partner_id) skips orders 105 and 111, which have no rider (NULL). Only 4 different riders appear, because Imran has no deliveries.`},
+B15:{sql:`SELECT DISTINCT city FROM customers ORDER BY city;
+SELECT city, COUNT(*) AS customers FROM customers GROUP BY city ORDER BY city;`,
+note:`both give the same 4 cities. GROUP BY can also count: Bangalore 2, Chennai 1, Hyderabad 2, Mumbai 2.`},
+B16:{sql:`SELECT order_id, total_amount
+FROM orders
+ORDER BY total_amount DESC
+LIMIT 3;`,
+note:`108 (₹1,046), 107 (₹898) and 106 (₹796). SQLite only knows LIMIT; <code>TOP 3</code> and <code>FETCH FIRST 3 ROWS ONLY</code> would be errors here.`},
+B17:{sql:`SELECT 'UNION' AS kind, COUNT(*) AS cities
+FROM (SELECT city FROM customers UNION SELECT city FROM restaurants)
+UNION ALL
+SELECT 'UNION ALL', COUNT(*)
+FROM (SELECT city FROM customers UNION ALL SELECT city FROM restaurants);`,
+note:`UNION gives 4 cities; UNION ALL gives 13 rows (7 customer cities + 6 restaurant cities, repeats kept).`},
+B18:{sql:`SELECT NULL = NULL AS null_equals_null,
+       (SELECT COUNT(*) FROM customers WHERE email = NULL)  AS found_with_equals,
+       (SELECT COUNT(*) FROM customers WHERE email IS NULL) AS found_with_is_null;`,
+note:`<code>NULL = NULL</code> gives NULL (unknown), <code>= NULL</code> finds 0 customers, and <code>IS NULL</code> finds 2: Gita and Harish.`},
+B19:{sql:`-- Riders who never delivered. orders.partner_id is NULL for orders 105 and 111.
+SELECT 'NOT IN' AS method, COUNT(*) AS riders_found
+FROM delivery_partners
+WHERE partner_id NOT IN (SELECT partner_id FROM orders)
+UNION ALL
+SELECT 'NOT EXISTS', COUNT(*)
+FROM delivery_partners p
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.partner_id = p.partner_id);
+SELECT partner_name FROM delivery_partners p
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.partner_id = p.partner_id);`,
+note:`NOT IN finds 0 riders and NOT EXISTS finds 1: Imran. The NULLs in the subquery make every NOT IN test unknown, so no row passes.`},
+B20:{sql:`SELECT customer_name,
+       COALESCE(email, 'no email') AS with_coalesce,
+       IFNULL(email, 'no email')   AS with_ifnull
+FROM customers
+WHERE customer_id >= 5;`,
+note:`Farhan keeps his email; Gita and Harish show 'no email' both ways. SQLite has COALESCE and IFNULL but no NVL. In SQLite, <code>ISNULL</code> is a yes/no test (<code>email ISNULL</code>), not SQL Server's two-argument function.`},
+B21:{sql:`SELECT order_id, status, total_amount,
+       CASE WHEN total_amount >= 500 THEN 'big' ELSE 'small' END AS size   -- in SELECT
+FROM orders
+ORDER BY CASE WHEN status = 'DELIVERED' THEN 2 ELSE 1 END, order_id;   -- in ORDER BY`,
+note:`4 orders are 'big' (102, 106, 107, 108). The CASE in ORDER BY puts the 3 orders that are not delivered (105, 111, 112) first.`},
+B22:{sql:`SELECT SUM(total_amount)                                           AS all_orders,
+       SUM(CASE WHEN status = 'DELIVERED' THEN total_amount ELSE 0 END)  AS delivered_revenue,
+       SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END)          AS upi_orders
+FROM orders;`,
+note:`₹5,723 for all orders, ₹5,085 delivered, and 7 UPI orders: three metrics in one pass over the table.`},
+C23:{sql:`SELECT c.customer_name, COUNT(o.order_id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.customer_name
+ORDER BY orders, c.customer_name;`,
+note:`all 7 customers. Farhan comes first with 0 orders; Anil has the most, 3. Change LEFT to INNER and Farhan disappears.`},
+C24:{sql:`SELECT COUNT(*) AS order_rows, SUM(total_amount) AS true_total
+FROM orders;
+SELECT COUNT(*) AS joined_rows, SUM(o.total_amount) AS inflated_total
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id;`,
+note:`12 rows and ₹5,723 before the join; 25 rows and ₹12,482 after it. Order 102 has 3 item lines, so its ₹778 is added 3 times.`},
+C25:{sql:`-- Filter in ON: every customer stays
+SELECT COUNT(*) AS rows_kept, SUM(o.order_id IS NULL) AS customers_without_match
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'DELIVERED';
+-- Filter in WHERE: the NULL-extended rows are thrown away
+SELECT COUNT(*) AS rows_kept, SUM(o.order_id IS NULL) AS customers_without_match
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.status = 'DELIVERED';`,
+note:`in ON: 10 rows, and 1 customer without a match (Farhan, kept with NULLs). In WHERE: 9 rows and 0: Farhan is gone, exactly as an INNER JOIN would do.`},
+C26:{sql:`SELECT customer_name FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);
+SELECT c.customer_name FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+SELECT customer_name FROM customers
+WHERE customer_id IN (SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders);`,
+note:`all three ways find the same one customer: Farhan.`},
+C27:{sql:`-- referred_by points at another row in the same customers table
+SELECT c.customer_name, r.customer_name AS referred_by
+FROM customers c
+JOIN customers r ON r.customer_id = c.referred_by;`,
+note:`4 rows: Bhavna and Deepa were referred by Anil, Farhan by Deepa, Gita by Bhavna. The same table appears twice, as <code>c</code> and <code>r</code>.`},
+C28:{sql:`-- Semi-join: restaurants that have at least one order (each listed once)
+SELECT restaurant_name FROM restaurants r
+WHERE EXISTS (SELECT 1 FROM orders o WHERE o.restaurant_id = r.restaurant_id);
+-- Anti-join: restaurants with no order
+SELECT restaurant_name FROM restaurants r
+WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.restaurant_id = r.restaurant_id);`,
+note:`the semi-join lists 5 restaurants once each, even though Udupi Upahar has 3 orders. The anti-join finds Green Bowl.`},
+C29:{sql:`-- Correlated: compare each order with that customer's own average
+SELECT o.order_id, o.customer_id, o.total_amount
+FROM orders o
+WHERE o.total_amount > (SELECT AVG(o2.total_amount) FROM orders o2
+                        WHERE o2.customer_id = o.customer_id);
+-- Non-correlated: one average for everyone, computed once
+SELECT order_id, total_amount FROM orders
+WHERE total_amount > (SELECT AVG(total_amount) FROM orders);`,
+note:`correlated: 5 orders (102, 106, 107, 109, 110), each above its own customer's average. Non-correlated: 4 orders (102, 106, 107, 108) above the overall average of ₹476.92.`},
+C30:{sql:`-- Customers who ordered from Slice Street (restaurant 4)
+SELECT customer_name FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders WHERE restaurant_id = 4);
+SELECT customer_name FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.restaurant_id = 4);`,
+note:`the same answer both ways: Bhavna and Gita. Bhavna ordered from Slice Street twice, yet appears once.`},
+C31:{sql:`WITH delivered AS (               -- a named step, used once below
+  SELECT * FROM orders WHERE status = 'DELIVERED'
+)
+SELECT customer_id, COUNT(*) AS orders, SUM(total_amount) AS spent
+FROM delivered
+GROUP BY customer_id
+ORDER BY spent DESC;`,
+note:`6 customers, led by customer 2 (₹1,346) and customer 6 (₹1,046). The CTE <code>delivered</code> lives only for this one query; a temp table would stay for the session.`},
+C32:{sql:`-- Anil's referral tree: anchor row, then UNION ALL with the recursive part
+WITH RECURSIVE tree(customer_id, customer_name, level) AS (
+  SELECT customer_id, customer_name, 0 FROM customers WHERE customer_id = 1
+  UNION ALL
+  SELECT c.customer_id, c.customer_name, t.level + 1
+  FROM customers c JOIN tree t ON c.referred_by = t.customer_id
+)
+SELECT * FROM tree ORDER BY level, customer_name;`,
+note:`5 rows: Anil at level 0, Bhavna and Deepa at level 1, Farhan and Gita at level 2.`},
+D34:{sql:`SELECT customer_id, COUNT(*) AS orders
+FROM orders GROUP BY customer_id;
+SELECT order_id, customer_id, total_amount,
+       SUM(total_amount) OVER (PARTITION BY customer_id) AS customer_total
+FROM orders;`,
+note:`GROUP BY gives 6 rows, one per customer who ordered. The window version keeps all 12 orders and adds each customer's total beside them (Anil's three orders all show ₹1,238).`},
+D35:{sql:`SELECT item_name, price,
+       ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num,
+       RANK()       OVER (ORDER BY price DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rnk
+FROM menu_items
+ORDER BY row_num;`,
+note:`the two ₹299 dishes (Chicken Dum Biryani, Margherita Pizza) get row numbers 4 and 5, but RANK 4 and 4, and DENSE_RANK 4 and 4. The next price, ₹249, gets RANK 6 (a gap) but DENSE_RANK 5 (no gap).`},
+D36:{sql:`-- 4th highest price
+WITH ranked AS (
+  SELECT item_name, price, DENSE_RANK() OVER (ORDER BY price DESC) AS dr
+  FROM menu_items
+)
+SELECT item_name, price FROM ranked WHERE dr = 4;
+-- Alternative: DISTINCT + LIMIT/OFFSET
+SELECT DISTINCT price FROM menu_items ORDER BY price DESC LIMIT 1 OFFSET 3;`,
+note:`the 4th highest price is ₹299, shared by Chicken Dum Biryani and Margherita Pizza. DENSE_RANK returns both dishes; LIMIT/OFFSET returns just the price.`},
+D37:{sql:`-- Most expensive dish per restaurant (item_id breaks ties)
+WITH ranked AS (
+  SELECT r.restaurant_name, m.item_name, m.price,
+         ROW_NUMBER() OVER (PARTITION BY m.restaurant_id ORDER BY m.price DESC, m.item_id) AS rn
+  FROM menu_items m JOIN restaurants r ON r.restaurant_id = m.restaurant_id
+)
+SELECT restaurant_name, item_name, price FROM ranked WHERE rn <= 1;`,
+note:`6 rows, one per restaurant, from Pepperoni Pizza (₹449) at Slice Street to Masala Dosa (₹90) at Udupi Upahar. Change <code>rn &lt;= 1</code> to 2 for the top 2.`},
+D38:{sql:`-- customer_updates is a change log with repeats
+WITH ranked AS (
+  SELECT customer_id, city, updated_at,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+  FROM customer_updates
+)
+SELECT customer_id, city, updated_at FROM ranked WHERE rn = 1;`,
+note:`7 log rows become 3: customer 1 is now in Mysore, 2 in Mumbai, 3 in Coimbatore. Customer 2's two rows are exact duplicates with the same time, so the tie doesn't matter here; on real data add a tie-breaker column.`},
+D39:{sql:`SELECT customer_id, order_id, date(order_time) AS day, total_amount,
+       LAG(total_amount) OVER w AS previous_amount,
+       julianday(date(order_time)) - julianday(date(LAG(order_time) OVER w)) AS days_since_last
+FROM orders
+WHERE customer_id IN (1, 2)
+WINDOW w AS (PARTITION BY customer_id ORDER BY order_time);`,
+note:`Anil's order 102 follows 101 on the same day (0 days, previous ₹260); 111 comes 8 days after 102. Bhavna's 107 comes 3 days after 103. The first order of each customer has no previous row, so it shows NULL.`},
+D40:{sql:`SELECT item_name, price,
+       SUM(price) OVER (ORDER BY price) AS default_frame,
+       SUM(price) OVER (ORDER BY price ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_frame
+FROM menu_items
+WHERE price BETWEEN 120 AND 299
+ORDER BY price;`,
+note:`with the default (RANGE) frame, both ₹149 dishes show 418, both ₹249 dishes show 916 and both ₹299 dishes show 1,514: the total jumps over ties. The ROWS frame climbs one row at a time: 120, 269, 418, 667, 916, 1,215, 1,514.`},
+D41:{sql:`SELECT item_name, price,
+       COUNT(*) OVER (ORDER BY price RANGE BETWEEN CURRENT ROW AND CURRENT ROW) AS range_rows,
+       COUNT(*) OVER (ORDER BY price ROWS  BETWEEN CURRENT ROW AND CURRENT ROW) AS rows_rows
+FROM menu_items
+WHERE price IN (149, 249, 299, 329)
+ORDER BY price;`,
+note:`RANGE counts 2 for each tied price (149, 249, 299), because the peer with the same price is inside the frame; ROWS counts 1 every time. Quinoa Salad (₹329) has no peer, so both give 1.`},
+D42:{sql:`WITH ranked AS (
+  SELECT order_id, total_amount, RANK() OVER (ORDER BY total_amount DESC) AS rnk
+  FROM orders
+)
+SELECT order_id, total_amount, rnk FROM ranked WHERE rnk <= 3;`,
+note:`orders 108, 107 and 106. Writing <code>WHERE RANK() OVER (...) &lt;= 3</code> directly would fail, because WHERE runs before window functions. QUALIFY doesn't run in SQLite.`},
+D43:{sql:`WITH daily AS (
+  SELECT date(order_time) AS day, SUM(total_amount) AS revenue
+  FROM orders GROUP BY date(order_time)
+)
+SELECT day, revenue,
+       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS avg_7_day
+FROM daily ORDER BY day;`,
+note:`9 days, 1 to 9 March. FoodRun has an order every day, so the series is complete. On 7 March the 7-day average is ₹693.57; on 9 March it is ₹576.71. The first six days average fewer than 7 days, because there is less history.`},
+D44:{sql:`WITH g AS (
+  SELECT customer_id, login_date,
+         julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp
+  FROM app_logins
+)
+SELECT customer_id, MIN(login_date) AS streak_start, MAX(login_date) AS streak_end, COUNT(*) AS days
+FROM g GROUP BY customer_id, grp
+ORDER BY customer_id, streak_start;`,
+note:`5 streaks. Customer 1 has 1 to 3 March (3 days) and 5 to 6 March (2 days); customer 2 has two 1-day streaks; customer 3 has the longest, 2 to 5 March (4 days).`},
+E45:{sql:`BEGIN;
+DELETE FROM order_items WHERE order_id = 105;
+SELECT COUNT(*) AS lines_inside_transaction FROM order_items;
+ROLLBACK;
+SELECT COUNT(*) AS lines_after_rollback FROM order_items;`,
+note:`24 lines inside the transaction, 25 again after ROLLBACK: DELETE can be undone. SQLite has no TRUNCATE; <code>DELETE FROM t</code> with no WHERE is its fast "empty the table" path. DROP is not run here.`},
+E46:{sql:`-- SQLite has no MERGE. Its UPSERT does the update-or-insert part.
+BEGIN;
+INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)
+VALUES (6,  2, 'Filter Coffee', 'Beverage', 45, 1),   -- exists: price 40 becomes 45
+       (17, 2, 'Rava Dosa',     'Main',    110, 1)    -- new: inserted
+ON CONFLICT(item_id) DO UPDATE SET price = excluded.price;
+SELECT item_id, item_name, price FROM menu_items WHERE restaurant_id = 2;
+ROLLBACK;`,
+note:`Udupi Upahar now shows 4 dishes: Filter Coffee updated to ₹45 and the new Rava Dosa at ₹110, in one statement. ROLLBACK then undoes it. Real MERGE can also delete rows; UPSERT cannot.`},
+E47:{sql:`-- customer_updates as a MERGE source: which keys appear more than once?
+SELECT customer_id, COUNT(*) AS source_rows
+FROM customer_updates GROUP BY customer_id HAVING COUNT(*) > 1;
+-- The fix: one row per key before the MERGE
+WITH ranked AS (
+  SELECT customer_id, city,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+  FROM customer_updates
+)
+SELECT customer_id, city FROM ranked WHERE rn = 1;`,
+note:`customers 1, 2 and 3 have 2, 2 and 3 source rows: a MERGE on customer_id would hit "multiple source rows matched". After ROW_NUMBER the source has 3 rows, one per key.`},
+E48:{sql:`BEGIN;
+INSERT INTO customers (customer_id, customer_name, email, city, signup_date)
+VALUES (1, 'Anil', 'anil@mail.com', 'Mysore', '2025-11-01'),   -- exists: city changes
+       (8, 'Isha', 'isha@mail.com', 'Pune',   '2026-03-10')    -- new customer
+ON CONFLICT(customer_id) DO UPDATE SET city = excluded.city;
+SELECT customer_id, customer_name, city FROM customers WHERE customer_id IN (1, 8);
+ROLLBACK;`,
+note:`Anil's city becomes Mysore and Isha is added, in one statement. SQLite uses PostgreSQL's <code>ON CONFLICT</code> syntax; MySQL's <code>ON DUPLICATE KEY UPDATE</code> would be an error here.`},
+E49:{sql:`BEGIN;
+CREATE TABLE daily_revenue (day TEXT PRIMARY KEY, revenue INT);
+-- the same load, run twice
+INSERT INTO daily_revenue
+SELECT date(order_time), SUM(total_amount) FROM orders
+WHERE status = 'DELIVERED' GROUP BY date(order_time)
+ON CONFLICT(day) DO UPDATE SET revenue = excluded.revenue;
+INSERT INTO daily_revenue
+SELECT date(order_time), SUM(total_amount) FROM orders
+WHERE status = 'DELIVERED' GROUP BY date(order_time)
+ON CONFLICT(day) DO UPDATE SET revenue = excluded.revenue;
+SELECT COUNT(*) AS days, SUM(revenue) AS revenue FROM daily_revenue;
+ROLLBACK;`,
+note:`after two runs there are still 7 days and ₹5,085, the same as after one run. A plain INSERT run twice would fail on the key, or, with no key, double the revenue.`},
+E50:{sql:`BEGIN;
+UPDATE orders SET total_amount = 0;
+SELECT SUM(total_amount) AS inside_transaction FROM orders;
+ROLLBACK;
+SELECT SUM(total_amount) AS after_rollback FROM orders;`,
+note:`0 inside the transaction, ₹5,723 after ROLLBACK. Atomicity: the whole change is undone, never half of it.`},
+E53:{sql:`BEGIN;
+CREATE VIEW delivered_orders AS SELECT * FROM orders WHERE status = 'DELIVERED';
+SELECT COUNT(*) AS delivered_before FROM delivered_orders;
+UPDATE orders SET status = 'DELIVERED' WHERE order_id = 112;
+SELECT COUNT(*) AS delivered_after FROM delivered_orders;
+ROLLBACK;`,
+note:`9, then 10. The view stores no rows; it re-runs its query each time, so it is always fresh. SQLite has no materialized views; one would keep showing 9 until refreshed.`},
+E55:{err:1,sql:`-- SQLite enforces the primary key. Order 101 already exists.
+INSERT INTO orders VALUES (101, 1, 2, 1, '2026-03-10 09:00:00', 'DELIVERED', 'UPI', 260);`,
+note:`the insert fails with <code>UNIQUE constraint failed: orders.order_id</code>. Snowflake, Databricks and BigQuery would accept this duplicate, because their primary keys are informational only.`},
+F56:{sql:`EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1;
+BEGIN;
+CREATE INDEX idx_orders_customer ON orders(customer_id);
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1;
+ROLLBACK;`,
+note:`without the index the plan says <code>SCAN orders</code> (read every row). With it: <code>SEARCH orders USING INDEX idx_orders_customer (customer_id=?)</code>. With only 12 rows you can't feel a speed difference; the plan is what changes.`},
+F58:{sql:`BEGIN;
+CREATE INDEX idx_status_time ON orders(status, order_time);
+EXPLAIN QUERY PLAN SELECT order_id FROM orders
+WHERE status = 'DELIVERED' AND order_time >= '2026-03-05';
+EXPLAIN QUERY PLAN SELECT order_id FROM orders
+WHERE order_time >= '2026-03-05';
+ROLLBACK;`,
+note:`filtering on the leading column (status) plus order_time gives <code>SEARCH … USING INDEX idx_status_time (status=? AND order_time&gt;?)</code>. Filtering on order_time alone skips the leading column, so the plan falls back to <code>SCAN orders</code>.`},
+F60:{sql:`BEGIN;
+CREATE INDEX idx_orders_time ON orders(order_time);
+-- not sargable: a function wraps the column
+EXPLAIN QUERY PLAN SELECT order_id FROM orders WHERE date(order_time) = '2026-03-01';
+-- sargable: a plain range on the column
+EXPLAIN QUERY PLAN SELECT order_id FROM orders
+WHERE order_time >= '2026-03-01' AND order_time < '2026-03-02';
+ROLLBACK;`,
+note:`the <code>date(order_time)</code> filter gives <code>SCAN orders</code>; the range gives <code>SEARCH orders USING INDEX idx_orders_time</code>. Both return the same 2 orders (101 and 102).`},
+G72:{sql:`-- The last run loaded everything up to the watermark 2026-03-08 08:20:00
+SELECT order_id, order_time, status
+FROM orders
+WHERE order_time > '2026-03-08 08:20:00'
+ORDER BY order_time;`,
+note:`only orders 111 and 112 are new since the last run. FoodRun's orders have no <code>updated_at</code>, so <code>order_time</code> stands in; a real watermark needs a column that changes on every update, or CDC, or updated rows are missed.`},
+S1:{sql:`-- Check 1: duplicate keys from a double load?
+SELECT COUNT(*) AS order_rows, COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows FROM orders;
+-- Check 2: does a join repeat rows?
+SELECT COUNT(*) AS joined_rows, COUNT(DISTINCT o.order_id) AS distinct_orders,
+       SUM(o.total_amount) AS summed_total
+FROM orders o JOIN order_items oi ON oi.order_id = o.order_id;`,
+note:`check 1 finds 0 duplicate rows, so no double load. Check 2 finds the cause: 25 joined rows for only 12 orders, and the total balloons from ₹5,723 to ₹12,482.`},
+S3:{sql:`BEGIN;
+CREATE TABLE order_status_history (order_id INT, status TEXT, valid_from TEXT, valid_to TEXT);
+-- invented history for order 112, just for this example
+INSERT INTO order_status_history VALUES
+  (112, 'PLACED',           '2026-03-09 20:30:00', '2026-03-09 20:34:00'),
+  (112, 'PREPARING',        '2026-03-09 20:34:00', '2026-03-09 20:52:00'),
+  (112, 'OUT_FOR_DELIVERY', '2026-03-09 20:52:00', '9999-12-31 00:00:00');
+-- What was the status at 20:40?
+SELECT order_id, status FROM order_status_history
+WHERE valid_from <= '2026-03-09 20:40:00' AND '2026-03-09 20:40:00' < valid_to;
+ROLLBACK;`,
+note:`at 20:40 order 112 was PREPARING. The open row ends at 9999-12-31, so "now" always finds exactly one current status. The history rows are made up for this example.`},
+S4:{err:1,sql:`-- Two rows in one statement. Row 1 is new; row 2 clashes with an existing line.
+INSERT INTO order_items VALUES (112, 12, 1), (101, 4, 9);`,
+note:`the statement fails on row 2. Now run <code>SELECT COUNT(*) FROM order_items;</code> in this box: it is still 25, so row 1 was not kept either. One statement is all or nothing.`}
+};
+
+/* Scenario questions: the notes' hint plus an outline of a strong answer */
+const SC=[
+{id:'S1',l:'08',q:'Yesterday\'s revenue on the dashboard is double the expected figure. How do you investigate?',
+ hint:'Check duplicate loads (non-idempotent rerun), join fan-out, a timezone shift, double-counted late data; compare the source and target counts per key.',
+ clarify:['Which metric and which day, in which timezone?','Exactly 2×, or roughly? Exactly double points to a double load; uneven inflation points to a join.','Did anything change yesterday: a deploy, a rerun, a backfill?','Is the table wrong, or only the dashboard?'],
+ approach:['Walk from the dashboard back to the source, one layer at a time.','Compare source and target row counts per key and per day.','Look for duplicate keys (a non-idempotent rerun), a join that repeats rows (fan-out), a timezone shift moving rows into the day, and late data counted twice.'],
+ sql:`SELECT order_id, COUNT(*) FROM orders
+GROUP BY order_id HAVING COUNT(*) > 1;   -- duplicate keys
+
+SELECT COUNT(*), COUNT(DISTINCT o.order_id)
+FROM orders o JOIN order_items oi ON oi.order_id = o.order_id;  -- fan-out`,
+ trade:['Fix the cause, not the symptom: a DISTINCT on top hides the bug and the next one.','Make the load idempotent (MERGE on the business key, or overwrite the partition).','Add a data-quality check (unique key, source vs target totals) so this alerts before the dashboard does.']},
+{id:'S2',l:'14',q:'A query that took 5 seconds now takes 5 minutes. What do you check?',
+ hint:'',
+ clarify:['Did the query change, the data volume, or the environment?','Is it always slow now, or only sometimes (other jobs running, locks)?','Same parameters and filters as before?'],
+ approach:['Read the plan with EXPLAIN ANALYZE, and compare with an old plan if you have one.','Look for full scans, a bad join order, row estimates far from actual rows (stale statistics), spills to disk and skew.','Check for non-sargable filters, a missing index or partition filter, a join that fans out, and blocking or locks.','Change one thing at a time and measure before and after.'],
+ sql:`EXPLAIN ANALYZE SELECT ...;        -- PostgreSQL: actual vs estimated rows
+ANALYZE orders;                     -- refresh statistics
+SELECT pid, state, wait_event, query
+FROM pg_stat_activity;              -- who is running or waiting`,
+ trade:['Refreshing statistics is cheap; try it before rewriting anything.','A new index speeds reads but slows every write and takes space.','More hardware hides a bad plan; fix the plan first.']},
+{id:'S3',l:'12',q:'How would you design tables to store order status history so you can answer "what was the status on any date"?',
+ hint:'An SCD2 / status-history table with valid_from/valid_to.',
+ clarify:['How often does a status change, and how many orders a day?','Do we need exact timestamps or one status per day?','Can events arrive late or out of order?'],
+ approach:['Keep orders as they are, and add a status-history table: one row per order per status, with valid_from and valid_to (an SCD Type 2 table).','The current row has an open end (9999-12-31 or NULL) and can carry an is_current flag.','"Status at time t" is the row where valid_from ≤ t &lt; valid_to.'],
+ sql:`CREATE TABLE order_status_history (
+  order_id   INT REFERENCES orders(order_id),
+  status     VARCHAR(20),
+  valid_from TIMESTAMP,
+  valid_to   TIMESTAMP,       -- 9999-12-31 for the current row
+  PRIMARY KEY (order_id, valid_from)
+);
+SELECT status FROM order_status_history
+WHERE order_id = 112
+  AND valid_from <= :t AND :t < valid_to;`,
+ trade:['An event log (only the change events) is simpler to write; compute valid_to with LEAD when you read. SCD2 is simpler to query.','Closing the old row and opening the new one must happen in one transaction, and be safe to rerun.','Index (order_id, valid_from) for fast lookups.']},
+{id:'S4',l:'13',q:'Your MERGE job failed halfway. Is the target corrupted?',
+ hint:'In ACID systems like Delta, Snowflake and SQL Server, no: the statement is atomic. Rerun it; MERGE is idempotent.',
+ clarify:['Which engine? Delta, Snowflake, SQL Server, or plain files?','Did one MERGE statement fail, or did a job with several steps stop between steps?'],
+ approach:['In an ACID system a single statement is atomic: it commits all of it or none. So the target is unchanged.','Confirm it: look at the table history (DESCRIBE HISTORY in Delta) and check no new version was written.','Fix the cause and rerun. Because MERGE matches on the key, running it again gives the same result.','If the job has several steps, wrap them in one transaction or make each step safe to rerun.'],
+ sql:`DESCRIBE HISTORY sales.orders;     -- Delta: was a new version committed?
+-- then rerun the same MERGE`,
+ trade:['MERGE is only idempotent if the source has one row per key: dedupe it first.','On plain files without a table format, a half-written job can leave partial files; that is why Delta and Iceberg exist.','Retries need the same input batch, so keep the source snapshot.']},
+{id:'S5',l:'12',q:'How do you load 1 billion rows from Oracle into Databricks efficiently?',
+ hint:'Parallel JDBC reads with partitionColumn/bounds and fetchsize, or an export to files plus Auto Loader; incremental extraction after the first full load; Delta MERGE.',
+ clarify:['One-off migration, or a daily feed?','How much load can the Oracle server take, and in what time window?','Is there a reliable updated_at column, or CDC?'],
+ approach:['First full load in parallel: JDBC reads split on a numeric partitionColumn with lowerBound, upperBound and numPartitions, and a larger fetchsize.','Or export to files (for example Parquet) and ingest them with Auto Loader.','After that, extract only changes (watermark or CDC) and MERGE them into the Delta table.','Validate: row counts and sums per day, source vs target.'],
+ sql:`-- after the first load: pull only what changed, then merge it
+SELECT * FROM orders WHERE updated_at > :last_watermark;
+
+MERGE INTO bronze.orders t USING changes s
+ON t.order_id = s.order_id
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;`,
+ trade:['More parallel reads finish sooner but load Oracle harder: cap the partitions, run off-hours or read a replica.','File export is fast but adds moving parts.','Map types carefully: NUMBER precision, DATE values that carry time, empty string as NULL.']}
+];
+
+/* ---------- saved marks ---------- */
+const KEY='fr-l18-marks';
+let M={};try{M=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){M={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const BADGE={k:'Knew it',r:'To review'};
+
+/* ---------- shared FoodRun box ---------- */
+const wrap=$('#l18-boxwrap'),cap=$('#l18-boxcap'),home=$('#l18-home');
+const box=FR.mount($('#l18-box'),{id:'l18-box',rows:8,keep:false,autorun:false,sql:'-- Press a "See it on FoodRun" button, or write a query here.\nSELECT * FROM orders;'});
+const park=()=>{if(wrap.parentElement!==home){home.appendChild(wrap);cap.innerHTML='<b>Ready.</b> Press any "See it on FoodRun" button, or write your own query here.'}};
+const showDemo=(id,btn)=>{
+  const d=D[id];if(!d)return;
+  const host=btn.closest('.acts');if(host)host.after(wrap);
+  cap.innerHTML=`<b>What to look for:</b> ${d.note}`;
+  box.ed.rows=Math.max(4,Math.min(16,d.sql.split('\n').length+1));
+  /* close any transaction left open by an edited query, then run */
+  FR.query('ROLLBACK').catch(()=>{}).then(()=>box.set(d.sql,true));
+};
+
+/* ---------- shared pieces ---------- */
+const lessonLink=n=>{const l=FR.LESSONS.find(x=>x[0]===n);if(!l)return '';const h=FR.lessonHref(l);
+  return h?`<a class="lnk" href="${esc(h)}">Learn it in lesson ${l[0]}: ${esc(l[1])}</a>`:`<span class="lnk">Taught in lesson ${l[0]}: ${esc(l[1])}</span>`};
+const acts=(id,n)=>`<div class="acts">${D[id]?`<button type="button" class="btn pri see" data-demo="${id}">See it on FoodRun</button>`:''}${lessonLink(n)}</div>`;
+const marks=id=>`<div class="marks" role="group" aria-label="Mark ${id}"><button type="button" class="btn mk" data-mark="k" data-id="${id}" aria-pressed="${M[id]==='k'}">I knew it</button><button type="button" class="btn mk rv" data-mark="r" data-id="${id}" aria-pressed="${M[id]==='r'}">Review again</button></div>`;
+const badge=id=>`<span class="badge ${M[id]||''}" data-badge="${id}">${M[id]?BADGE[M[id]]:''}</span>`;
+const plain=h=>{const t=document.createElement('div');t.innerHTML=h;return t.textContent};
+const IDX=Object.fromEntries(Q.map((q,i)=>[q[0],i]));
+
+/* ---------- filters ---------- */
+let sec='all',show='all';
+const secBtns=$('#l18-secs');
+secBtns.innerHTML='<span class="lbl">Section:</span><button type="button" data-sec="all" aria-pressed="true">All</button>'+Object.keys(SEC).filter(k=>k!=='S').map(k=>`<button type="button" data-sec="${k}" aria-pressed="false">${k} · ${esc(SEC[k])}</button>`).join('');
+const passes=q=>(sec==='all'||q[0][0]===sec)&&(show==='all'||(show==='new'&&!M[q[0]])||(show==='review'&&M[q[0]]==='r'));
+secBtns.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;sec=b.dataset.sec;$$('[data-sec]',secBtns).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pos=0;refresh()});
+$('#l18-show').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;show=b.dataset.show;$$('[data-show]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pos=0;refresh()});
+
+/* ---------- flashcards ---------- */
+const card=$('#l18-card');
+let perm=Q.map((q,i)=>i),shuffled=false,pos=0,revealed=false,frozen=null;
+const list=()=>frozen||perm.filter(i=>passes(Q[i]));
+const drawCard=anim=>{
+  park();
+  const L=list();
+  $('#l18-prev').disabled=pos<=0;$('#l18-next').disabled=pos>=L.length;
+  if(!L.length){
+    card.innerHTML=`<p class="empty">${show==='review'?'Nothing marked "Review again" here yet. Mark a card as "Review again" and it will show up in this list.':'No questions match this filter.'}</p>`;
+    $('#l18-pos').textContent='0 cards';return;
+  }
+  if(pos>=L.length){
+    const k=L.filter(i=>M[Q[i][0]]==='k').length,r=L.filter(i=>M[Q[i][0]]==='r').length;
+    card.innerHTML=`<p class="cq">Round finished.</p><p>Of these ${L.length} cards: ${k} knew it, ${r} to review, ${L.length-k-r} not marked.</p><div class="row"><button type="button" class="btn pri" id="l18-again">Start again</button>${r?'<button type="button" class="btn" id="l18-onlyrev">Go through the ones to review</button>':''}</div>`;
+    $('#l18-pos').textContent=`Done · ${L.length} cards`;return;
+  }
+  const q=Q[L[pos]],id=q[0];
+  card.innerHTML=`<div class="cmeta"><span class="qid">${id}</span><span>${esc(SEC[id[0]])}</span>${badge(id)}</div>
+  <p class="cq">${esc(q[2])}</p>
+  ${revealed?`<div class="ans"><div class="atext"><p>${q[3]}</p></div>${acts(id,q[1])}<p class="mut" style="font-size:15px">Did you have the core of it?</p>${marks(id)}</div>`:`<p class="say">Say your answer out loud first: definition, example, why it matters. Then reveal.</p><div class="row"><button type="button" class="btn pri" id="l18-reveal">Reveal the answer</button></div>`}`;
+  if(anim){card.classList.remove('fade');void card.offsetWidth;card.classList.add('fade')}
+  $('#l18-pos').textContent=`Card ${pos+1} of ${L.length}`;
+};
+const go=d=>{const L=list();pos=Math.max(0,Math.min(L.length,pos+d));revealed=false;drawCard(true)};
+$('#l18-prev').onclick=()=>go(-1);
+$('#l18-next').onclick=()=>go(1);
+card.addEventListener('click',e=>{
+  if(e.target.closest('#l18-reveal')){revealed=true;drawCard(false);const b=card.querySelector('.mk');if(b)b.focus({preventScroll:true});return}
+  if(e.target.closest('#l18-again')){frozen=null;pos=0;revealed=false;drawCard(true);return}
+  if(e.target.closest('#l18-onlyrev')){$('#l18-show [data-show="review"]').click();return}
+});
+$('#l18-shuffle').onclick=()=>{
+  shuffled=!shuffled;
+  if(shuffled){for(let i=perm.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}}
+  else perm=Q.map((q,i)=>i);
+  $('#l18-shuffle').setAttribute('aria-pressed',String(shuffled));
+  $('#l18-shuffle').textContent=shuffled?'Back to in order':'Shuffle';
+  $('#l18-order').textContent=shuffled?'Shuffled. Press again to go back to A1 to G79.':'In order, A1 to G79.';
+  frozen=null;pos=0;revealed=false;drawCard(true);
+};
+
+/* ---------- browse ---------- */
+const lst=$('#l18-list');
+lst.innerHTML=Object.keys(SEC).filter(k=>k!=='S').map(k=>{
+  const qs=Q.filter(q=>q[0][0]===k);
+  return `<div class="bsec" data-bsec="${k}"><h3>${k}. ${esc(SEC[k])}<small>${qs.length} questions</small></h3>${qs.map(q=>`<details class="qa" data-q="${q[0]}"><summary><span class="qid">${q[0]}</span><span class="qt">${esc(q[2])}</span>${badge(q[0])}</summary><div class="ans"><div class="atext"><p>${q[3]}</p></div>${acts(q[0],q[1])}${marks(q[0])}</div></details>`).join('')}</div>`;
+}).join('');
+const HAY=Object.fromEntries(Q.map(q=>[q[0],(q[0]+' '+q[2]+' '+plain(q[3])+' '+(D[q[0]]?D[q[0]].sql:'')).toLowerCase()]));
+const drawList=()=>{
+  const term=$('#l18-q').value.trim().toLowerCase();let n=0;
+  $$('details.qa',lst).forEach(d=>{const q=Q[IDX[d.dataset.q]];const ok=passes(q)&&(!term||HAY[q[0]].includes(term));d.hidden=!ok;if(ok)n++});
+  $$('.bsec',lst).forEach(s=>{s.hidden=!s.querySelector('details.qa:not([hidden])')});
+  $('#l18-count').textContent=`Showing ${n} of ${Q.length} questions${term?` matching "${$('#l18-q').value.trim()}"`:''}.`;
+};
+$('#l18-q').addEventListener('input',()=>{if(lst.contains(wrap)&&wrap.closest('details.qa'))park();drawList()});
+$('#l18-openall').onclick=()=>$$('details.qa:not([hidden])',lst).forEach(d=>d.open=true);
+$('#l18-closeall').onclick=()=>$$('details.qa',lst).forEach(d=>d.open=false);
+
+/* ---------- scenarios ---------- */
+const scl=$('#l18-sclist');
+scl.innerHTML=SC.map((s,i)=>`<article class="sc" data-sc="${i}">
+  <h3>Scenario ${i+1} ${badge(s.id)}</h3>
+  <p class="cq">${esc(s.q)}</p>
+  <div class="timer"><div class="pick" role="group" aria-label="Timer length"><button type="button" data-len="120" aria-pressed="false">2 min</button><button type="button" data-len="180" aria-pressed="true">3 min</button></div>
+    <span class="clock" aria-label="Time left">3:00</span>
+    <button type="button" class="btn pri tgo">Start</button><button type="button" class="btn trs">Reset</button>
+    <span class="tmsg" aria-live="polite">Talk it through before you open the outline.</span></div>
+  <details class="deeper"><summary>Outline of a strong answer</summary><div>
+    ${s.hint?`<p class="fromnotes"><b>From the notes:</b> ${esc(s.hint)}</p>`:''}
+    <ol class="outline" style="margin-top:12px">
+      <li><h4>1. Clarify</h4><ul>${s.clarify.map(x=>`<li>${x}</li>`).join('')}</ul></li>
+      <li><h4>2. Approach</h4><ul>${s.approach.map(x=>`<li>${x}</li>`).join('')}</ul></li>
+      <li><h4>3. SQL</h4><pre>${esc(s.sql)}</pre></li>
+      <li><h4>4. Trade-offs</h4><ul>${s.trade.map(x=>`<li>${x}</li>`).join('')}</ul></li>
+    </ol>
+    <div style="margin-top:12px">${acts(s.id,s.l)}</div>
+  </div></details>
+  ${marks(s.id)}
+</article>`).join('');
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+$$('.sc',scl).forEach(el=>{
+  const st={len:180,left:180,end:0,t:null};
+  const clock=el.querySelector('.clock'),gob=el.querySelector('.tgo'),msg=el.querySelector('.tmsg');
+  const paint=()=>{clock.textContent=fmt(st.left);clock.classList.toggle('low',st.left>0&&st.left<=30);clock.classList.toggle('up',st.left===0)};
+  const stop=()=>{clearInterval(st.t);st.t=null;gob.textContent=st.left===0?'Start':'Resume'};
+  const tick=()=>{
+    const prev=st.left;st.left=Math.max(0,Math.ceil((st.end-Date.now())/1000));paint();
+    if(prev>30&&st.left<=30&&st.left>0)msg.textContent='30 seconds left: finish with a trade-off.';
+    if(st.left===0){stop();msg.textContent='Time is up. Open the outline and compare it with what you said.';gob.textContent='Start';}
+  };
+  gob.onclick=()=>{
+    if(st.t){stop();msg.textContent='Paused.';return}
+    if(st.left===0)st.left=st.len;
+    st.end=Date.now()+st.left*1000;st.t=setInterval(tick,250);gob.textContent='Pause';
+    msg.textContent='Clarify first, then approach, SQL and trade-offs.';
+  };
+  el.querySelector('.trs').onclick=()=>{stop();st.left=st.len;gob.textContent='Start';paint();msg.textContent='Talk it through before you open the outline.'};
+  el.querySelector('.timer .pick').addEventListener('click',e=>{const b=e.target.closest('[data-len]');if(!b)return;stop();st.len=st.left=+b.dataset.len;gob.textContent='Start';$$('[data-len]',el).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint();msg.textContent='Talk it through before you open the outline.'});
+});
+
+/* ---------- progress ---------- */
+const ALL=[...Q.map(q=>q[0]),...SC.map(s=>s.id)];
+let armed=null;
+const drawProg=()=>{
+  const row=(name,ids,cls)=>{const k=ids.filter(i=>M[i]==='k').length,r=ids.filter(i=>M[i]==='r').length,n=ids.length;
+    return `<div class="pg${cls||''}"><span class="nm">${name}</span><span class="bar" aria-hidden="true"><i style="width:${k/n*100}%"></i><i class="r" style="width:${r/n*100}%"></i></span><span class="ct">${k} knew · ${r} to review · ${n-k-r} left</span></div>`};
+  $('#l18-prog').innerHTML=`<h3>Your marks</h3>`+Object.keys(SEC).map(s=>row(`<b>${s}</b>${esc(SEC[s])}`,ALL.filter(i=>i[0]===s))).join('')+row('All 77',ALL,' tot')+
+  `<div class="row" style="margin-top:8px"><button type="button" class="btn reset2" id="l18-reset" data-arm="${armed?1:0}">${armed?'Press again to clear every mark':'Reset my marks'}</button><span class="mut" style="font-size:14px">Saved in this browser only.</span></div>`;
+};
+$('#l18-prog').addEventListener('click',e=>{
+  if(!e.target.closest('#l18-reset'))return;
+  if(!armed){armed=setTimeout(()=>{armed=null;drawProg()},4000);drawProg();return}
+  clearTimeout(armed);armed=null;M={};save();frozen=null;pos=0;revealed=false;
+  $$('[data-badge]').forEach(b=>{b.className='badge';b.textContent=''});
+  $$('[data-mark]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  drawProg();drawCard(false);drawList();
+});
+
+/* ---------- marking ---------- */
+const setMark=(id,m)=>{
+  M[id]=m;save();
+  $$(`[data-badge="${id}"]`).forEach(b=>{b.className='badge '+m;b.textContent=BADGE[m]});
+  $$(`[data-mark][data-id="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===m)));
+  drawProg();
+};
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-demo]');if(d){showDemo(d.dataset.demo,d);return}
+  const b=e.target.closest('[data-mark]');if(!b)return;
+  const id=b.dataset.id,inCard=card.contains(b);
+  if(inCard){
+    const L=list();frozen=L.slice();   /* keep this round's list steady while marking */
+    setMark(id,b.dataset.mark);pos++;revealed=false;drawCard(true);
+  }else{setMark(id,b.dataset.mark);if(show!=='all')drawList()}
+});
+
+/* ---------- modes ---------- */
+let mode='cards';
+$('#l18-mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;
+  $$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  park();$('#l18-cards').hidden=mode!=='cards';$('#l18-browse').hidden=mode!=='browse';refresh()});
+const refresh=()=>{frozen=null;revealed=false;drawCard(false);drawList()};
+
+drawCard(false);drawList();drawProg();
+}
+</script>
+</body>
+</html>

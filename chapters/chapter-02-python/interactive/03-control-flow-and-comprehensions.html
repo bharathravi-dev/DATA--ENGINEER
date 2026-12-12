@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisions and loops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,.parts,.parts *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.stpw{display:grid;gap:10px}
+.mut{color:var(--mut)}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.ran{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.code .ln.skip{opacity:.4}
+/* stepper */
+.stp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.sl{padding:1px 7px;border:1px solid var(--line2);border-radius:6px;font-size:13px;background:var(--card)}
+.sl.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.sl.past{opacity:.5}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:640px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* decision path */
+.path{display:grid;gap:6px}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:opacity .3s,background .3s,border-color .3s}
+.chk .ans{margin-left:auto;font:600 13px "Inter",system-ui,sans-serif;color:var(--mut)}
+.chk.now{border-color:var(--acc-ink)}
+.chk.no{opacity:.6}
+.chk.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.chk.yes .ans{color:var(--ink)}
+.chk.skip{opacity:.35;border-style:dashed}
+.result{min-height:52px;border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.result.on{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.result .big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+/* sliders */
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 160px;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:3ch}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+/* range number line */
+.nline{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.nc{border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;font:600 15px "JetBrains Mono",monospace;background:var(--card);position:relative;transition:background .25s,border-color .25s}
+.nc small{display:block;font:500 11px "Inter",sans-serif;color:var(--mut);min-height:15px}
+.nc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 28%,var(--card))}
+.nc.stop{border-style:dashed;border-color:var(--bad)}
+/* enumerate, zip, conveyor, set, dict */
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.cardv{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:opacity .35s,background .35s,border-color .35s}
+.cardv .tag{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600;font-size:13px}
+.cardv.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.cardv.drop{opacity:.4;text-decoration:line-through}
+.cardv.dim{opacity:.45}
+.zips{display:grid;gap:6px}
+.zr{display:grid;grid-template-columns:minmax(0,1fr) 2.5em minmax(0,1fr);gap:6px;align-items:center}
+.zr>span{border:1px solid var(--line2);border-radius:8px;padding:5px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;text-align:center}
+.zr>i{font-style:normal;text-align:center;color:var(--acc-ink);font-weight:700}
+.zr.lone>span{opacity:.45;border-style:dashed}
+.zr.lone>i{color:var(--mut)}
+.belt{display:grid;gap:8px}
+.now{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--pan);font:14px/1.5 "JetBrains Mono",monospace;min-height:44px}
+.dk{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:opacity .35s,background .35s}
+.dk b{font-weight:600}
+.dk i{font-style:normal;color:var(--mut)}
+.dk.dim{opacity:.4}
+.dk.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+.parts{display:flex;flex-wrap:wrap;gap:4px 14px;font:14px "JetBrains Mono",monospace;margin:8px 0}
+.parts span{border-bottom:2px solid var(--acc);padding-bottom:2px}
+.parts small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Decisions and loops</h1>
+      <p>Lesson 03 of the Python chapter. After this page your code can make choices about FoodRun orders, repeat work for every order in a list, and build new lists in one line.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Run code only when something is true, with <code>if</code>, <code>elif</code> and <code>else</code></li>
+        <li>Repeat code for every item in a list with <code>for</code>, and count with <code>range</code></li>
+        <li>Number items with <code>enumerate</code> and walk two lists side by side with <code>zip</code></li>
+        <li>Loop until something changes with <code>while</code>; skip or stop with <code>continue</code> and <code>break</code></li>
+        <li>Compare one value against several patterns with <code>match</code></li>
+        <li>Build lists, sets and dicts in one line with comprehensions, and add values up with generator expressions</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lesson 02 (variables, <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>None</code>, comparisons, <code>and</code>/<code>or</code>/<code>not</code>, truthiness, <code>.strip()</code>, <code>.upper()</code> and f-strings). <b>New words here:</b> condition, block, indentation, branch, loop, iteration, list, iterable, comprehension, set, generator expression, dict. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 14</span>
+    <h2>How does code make a choice?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun gives free delivery on orders of ₹199 or more. Smaller orders pay a ₹30 fee. Your code has to pick one of two actions, depending on the amount.</p>
+    <div class="split">
+      <div>
+        <p>An <code>if</code> statement runs some lines only when a <b>condition</b> is true. A condition is any expression that gives <code>True</code> or <code>False</code>, like <code>amount &gt;= 199</code> from lesson 02.</p>
+<pre class="py">amount = 260
+if amount &gt;= 199:
+    fee = 0
+else:
+    fee = 30
+print("Delivery fee:", fee)</pre>
+<pre class="out">Delivery fee: 0</pre>
+        <p style="margin-top:12px">Read it out loud: "if the amount is at least 199, the fee is 0; otherwise the fee is 30." Three rules:</p>
+        <ul>
+          <li>The <code>if</code> line and the <code>else</code> line end with a <b>colon</b> <code>:</code>.</li>
+          <li>The lines under them are pushed in by 4 spaces. This push is called <b>indentation</b>, and the pushed-in lines form a <b>block</b>. Python has no <code>{ }</code> braces: the spaces <em>are</em> the block.</li>
+          <li>Exactly one block runs. Each possible path is called a <b>branch</b>. When the indentation goes back, the choice is over, so <code>print</code> runs either way.</li>
+        </ul>
+        <p>The <code>else</code> part is optional. Without it, nothing happens when the condition is false:</p>
+<pre class="py">amount = 90
+if amount &lt; 199:
+    print(f"Add ₹{199 - amount} more for free delivery")</pre>
+<pre class="out">Add ₹109 more for free delivery</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f1amt">amount = <output id="f1o">260</output><input type="range" id="f1amt" min="0" max="500" step="10" value="260"></label></div>
+        <div class="code" id="f1code"></div>
+        <div class="result on" id="f1res" aria-live="polite"></div>
+        <p class="cap">Drag the amount. The lines that run are shaded; the branch that is skipped fades.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a missing colon or missing spaces</h4>
+      <p>Forget the colon and Python stops before running anything:</p>
+<pre>amount = 260
+if amount &gt;= 199
+    fee = 0</pre>
+<pre class="err">SyntaxError: expected ':'</pre>
+      <p style="margin-top:10px">Forget to indent the block and you get:</p>
+<pre>amount = 260
+if amount &gt;= 199:
+fee = 0</pre>
+<pre class="err">IndentationError: expected an indented block after 'if' statement on line 2</pre>
+    </div>
+    <details class="deeper"><summary>Go deeper: tabs, empty blocks, nesting and SQL</summary><div>
+      <p><b>Tabs vs spaces.</b> Mixing a Tab and spaces in one block gives <code>TabError: inconsistent use of tabs and spaces in indentation</code>. Set your editor to insert 4 spaces when you press Tab (VS Code and PyCharm do this for Python files). The style guide PEP 8 says 4 spaces; <code>ruff format</code> fixes it for you.</p>
+      <p><b>An empty block.</b> A block can't be empty. Write <code>pass</code> ("do nothing") as a placeholder: <code>if amount &lt; 0:</code> then <code>    pass</code>.</p>
+      <p><b>Nesting.</b> An <code>if</code> can sit inside another <code>if</code>, pushed in another 4 spaces. Two levels are fine; at three, join the conditions with <code>and</code> or exit early (see the guard clauses in step 3).</p>
+      <p><b>In SQL</b> the same choice is <code>CASE WHEN total_amount &gt;= 199 THEN 0 ELSE 30 END</code>. In PySpark it is <code>F.when(F.col("total_amount") &gt;= 199, 0).otherwise(30)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 14</span>
+    <h2>What if there are more than two choices?</h2>
+    <p class="plain"><b>In plain words:</b> an order can be delivered, on the way, still cooking or cancelled. The app shows a different message for each. Python checks the cases one by one, from the top, and stops at the first one that fits.</p>
+    <div class="split">
+      <div>
+        <p><code>elif</code> is short for "else, if". You can have as many as you need between the <code>if</code> and the <code>else</code>:</p>
+<pre class="py">status = "OUT_FOR_DELIVERY"
+if status == "DELIVERED":
+    message = "Enjoy your meal"
+elif status == "OUT_FOR_DELIVERY":
+    message = "Rider is on the way"
+elif status == "PREPARING":
+    message = "Kitchen is cooking"
+else:
+    message = "Check the app"
+print(message)</pre>
+<pre class="out">Rider is on the way</pre>
+        <p style="margin-top:12px">Python checks from top to bottom. The <b>first</b> condition that is <code>True</code> wins, its block runs, and every check below it is skipped. <code>else</code> catches whatever is left. This is exactly how SQL's <code>CASE WHEN</code> works.</p>
+        <p>Because the first match wins, <b>the order of the checks matters</b> when they overlap. Put the strictest check first:</p>
+<pre class="py">amount = 898
+if amount &gt;= 800:
+    size = "Big"
+elif amount &gt;= 300:
+    size = "Medium"
+else:
+    size = "Small"
+print(size)</pre>
+<pre class="out">Big</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Order status"></div>
+        <div class="code" id="f2code"></div>
+        <div class="path" id="f2path"></div>
+        <div class="result" id="f2res" aria-live="polite"><span class="mut">Pick a status to watch Python walk down the checks.</span></div>
+        <p class="cap">Each check is asked in turn. The first <code>True</code> wins; the checks below it are never asked.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the wide check first</h4><p>Swap the two checks above, so <code>if amount &gt;= 300:</code> comes first. Now ₹898 is "Medium", because <code>898 &gt;= 300</code> is already <code>True</code> and Python never reaches the <code>&gt;= 800</code> line. No error appears; the answer is just wrong. Try it in the box below.</p></div>
+    <details class="deeper"><summary>Go deeper: chained comparisons and PySpark</summary><div>
+      <p><b>Chained comparisons.</b> Python allows <code>300 &lt;= amount &lt; 800</code>, which means <code>300 &lt;= amount and amount &lt; 800</code>. Handy for ranges, and SQL has no short form for it except <code>BETWEEN</code> (which includes both ends).</p>
+      <p><b>In PySpark</b> you don't write <code>if</code> per row. The column version of this chain is <code>F.when(cond1, "Big").when(cond2, "Medium").otherwise("Small")</code>, and it runs on every row at once across the cluster.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 14</span>
+    <h2>Can a choice fit on one line? And what counts as "true"?</h2>
+    <p class="plain"><b>In plain words:</b> for a small choice between two values, Python has a one-line form: "fee is 0 if the amount is big enough, else 30". And <code>if</code> can test any value, not only <code>True</code> and <code>False</code>: an empty customer note counts as false.</p>
+    <div class="split">
+      <div>
+        <p><b>The conditional expression</b> (a one-line if) picks one of two values:</p>
+<pre class="py">amount = 150
+fee = 0 if amount &gt;= 199 else 30
+print(fee)
+
+status = "delivered"
+label = "done" if status.upper() == "DELIVERED" else "pending"
+print(label)</pre>
+<pre class="out">30
+done</pre>
+        <p style="margin-top:12px">The shape is <code>value_if_true if condition else value_if_false</code>. Use it to choose a <em>value</em>. When each branch needs several lines of work, use a normal <code>if</code> block.</p>
+        <p><b>Truthiness.</b> You met this in lesson 02. <code>if</code> calls <code>bool()</code> on whatever you give it. These count as false (<b>falsy</b>): <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, the empty string <code>""</code>, and empty collections like the empty list <code>[]</code> you meet in step 4. Everything else is true (<b>truthy</b>), including <code>" "</code> (a space) and <code>"0"</code> (text).</p>
+<pre class="py">note = ""
+if note:
+    print("Kitchen note:", note)
+else:
+    print("No note")</pre>
+<pre class="out">No note</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f3pick" role="group" aria-label="Value of note"></div>
+        <div class="code" id="f3code"></div>
+        <div class="result on" id="f3res" aria-live="polite"></div>
+        <p class="cap">Pick a value for <code>note</code>. <code>if note:</code> runs the first block only when <code>bool(note)</code> is <code>True</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: 0 is falsy</h4><p>A rider tip of <code>0</code> is a real value, but <code>if tip:</code> treats it the same as "no tip given" (<code>None</code>). When 0 is a valid value, test for <code>None</code> directly: <code>if tip is not None:</code>. The same trap: <code>tip or 10</code> gives 10 when the tip is 0.</p></div>
+    <details class="deeper"><summary>Go deeper: guard clauses (exit early)</summary><div>
+      <p>Deeply nested <code>if</code>s are hard to read. A <b>guard clause</b> handles the "nothing to do" cases first and leaves early, so the main work isn't buried three levels deep. Inside a loop you leave early with <code>continue</code> (step 9). Inside a function you leave with <code>return</code>; functions arrive in lesson 05, and dicts (<code>order["status"]</code>) in lesson 04, but here is the shape you will write there:</p>
+<pre>def process(order):
+    if order is None:
+        return None
+    if order["status"] == "CANCELLED":
+        return None
+    # main logic here, not nested three levels deep
+    return order["total_amount"]</pre>
+      <p style="margin-top:10px">The nested alternative, <code>if order is not None:</code> then <code>if order["status"] != "CANCELLED":</code> then the work, says the same thing but pushes the important line further right with every rule you add.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 14</span>
+    <h2>How do you repeat work for every order?</h2>
+    <p class="plain"><b>In plain words:</b> you have four order amounts and want their total. Instead of writing four additions, you write the addition once and let Python repeat it for each amount. Repeating code like this is called a <b>loop</b>.</p>
+    <div class="split">
+      <div>
+        <p>First you need several values in one place. A <b>list</b> is values in square brackets, separated by commas: <code>[260, 778, 448, 200]</code>. Lesson 04 covers lists properly; for now you only need to loop over one.</p>
+<pre class="py">amounts = [260, 778, 448, 200]
+total = 0
+for amount in amounts:
+    total = total + amount
+print("Total:", total)</pre>
+<pre class="out">Total: 1686</pre>
+        <p style="margin-top:12px"><code>for amount in amounts:</code> means "take each item of <code>amounts</code> in turn, call it <code>amount</code>, and run the indented block". <code>amount</code> is the <b>loop variable</b>; you pick its name. One run of the block is one <b>iteration</b>. Here the block runs four times. Starting at <code>total = 0</code> and adding to it each time is called a <b>running total</b>, and you will write it constantly. (<code>total += amount</code> from lesson 02 is the short form.)</p>
+        <p>A loop works on anything that can hand out items one at a time, called an <b>iterable</b>: a list, a string (one character at a time), a <code>range</code> (step 5), a dict (step 14), and later a file (lesson 07).</p>
+<pre class="py">for status in ["DELIVERED", "OUT_FOR_DELIVERY", "CANCELLED"]:
+    print(status.title())
+for ch in "UPI":
+    print(ch)</pre>
+<pre class="out">Delivered
+Out_For_Delivery
+Cancelled
+U
+P
+I</pre>
+        <p style="margin-top:12px"><code>.title()</code> makes the first letter of each word a capital and the rest small.</p>
+      </div>
+      <div class="figure">
+        <div id="f4"></div>
+        <p class="cap">Press Next step. The shaded line is the one Python runs now; the Variables boxes show each variable after that line.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: print inside the loop</h4><p>If <code>print("Total:", total)</code> is indented by 4 spaces, it becomes part of the block and prints four times (260, 1038, 1486, 1686). Indentation decides what repeats. Put lines you want once <em>after</em> the loop, back at the left edge.</p></div>
+    <details class="deeper"><summary>Go deeper: changing a list while you loop over it, and Spark</summary><div>
+      <p><b>Don't remove items from the list you are looping over.</b> The loop walks positions 0, 1, 2…, and removing an item shifts the rest left, so the next item is skipped. <code>.remove(x)</code> deletes the first item equal to x:</p>
+<pre class="py">amounts = [90, 200, 260, 448]
+for a in amounts:
+    if a &lt; 250:
+        amounts.remove(a)
+print(amounts)</pre>
+<pre class="out">[200, 260, 448]</pre>
+      <p style="margin-top:10px">200 survived: after 90 was removed, 200 moved into position 0 and the loop had already moved on to position 1. Build a new list instead (step 12 shows the one-line way), or loop over a copy: <code>for a in amounts[:]</code> (copies are in lesson 04).</p>
+      <p><b>The loop variable stays.</b> After the loop, <code>amount</code> still holds the last item (200 here).</p>
+      <p><b>In PySpark you don't loop over rows.</b> A Python loop runs on one machine, one row at a time, which defeats the point of a cluster. You write column expressions such as <code>F.when(...)</code> and <code>filter()</code> instead, and Spark runs them on every row in parallel.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 14</span>
+    <h2>How do you loop a set number of times?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes you need numbers rather than items: "try 3 times", "the delivery slots from 6 pm to 10 pm". <code>range</code> hands out whole numbers for a loop.</p>
+    <div class="split">
+      <div>
+<pre class="py">for hour in range(18, 23):
+    print(f"{hour}:00 slot")</pre>
+<pre class="out">18:00 slot
+19:00 slot
+20:00 slot
+21:00 slot
+22:00 slot</pre>
+        <p style="margin-top:12px"><code>range(start, stop, step)</code> counts from <code>start</code> up to, <b>but not including</b>, <code>stop</code>. <code>start</code> defaults to 0 and <code>step</code> to 1. To see the numbers, wrap it in <code>list()</code>, which collects them into a list:</p>
+<pre class="py">print(list(range(5)))         # 0..4, the stop is left out
+print(list(range(2, 10, 3)))  # start, stop, step
+print(list(range(5, 0, -1)))  # counting down</pre>
+<pre class="out">[0, 1, 2, 3, 4]
+[2, 5, 8]
+[5, 4, 3, 2, 1]</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f5a">start <output id="f5ao">2</output><input type="range" id="f5a" min="0" max="10" value="2"></label>
+          <label for="f5b">stop <output id="f5bo">10</output><input type="range" id="f5b" min="0" max="10" value="10"></label>
+        </div>
+        <div class="pick" id="f5s" role="group" aria-label="step"></div>
+        <pre id="f5call"></pre>
+        <div class="nline" id="f5line"></div>
+        <p class="cap" id="f5cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: expecting the stop number</h4><p><code>range(1, 10)</code> stops at 9. For 1 to 10 write <code>range(1, 11)</code>. The rule "stop is left out" means <code>range(n)</code> runs exactly <code>n</code> times.</p></div>
+    <details class="deeper"><summary>Go deeper: range is lazy</summary><div>
+      <p>A <code>range</code> doesn't store its numbers; it works each one out when the loop asks. <code>range(1_000_000_000)</code> costs almost no memory, and <code>len(range(2, 10, 3))</code> is 3 without counting. When you don't need the number itself, the custom is to name it <code>_</code>: <code>for _ in range(3):</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 14</span>
+    <h2>How do you number items as you loop?</h2>
+    <p class="plain"><b>In plain words:</b> a bill lists "1. Masala Dosa, 2. Filter Coffee…". <code>enumerate</code> gives you a counter along with each item, so you never keep count by hand.</p>
+    <div class="split">
+      <div>
+<pre class="py">dishes = ["Masala Dosa", "Filter Coffee", "Butter Naan"]
+for i, dish in enumerate(dishes, start=1):
+    print(i, dish)</pre>
+<pre class="out">1 Masala Dosa
+2 Filter Coffee
+3 Butter Naan</pre>
+        <p style="margin-top:12px">Each time round, <code>enumerate</code> hands out a pair: the count and the item. Writing two names, <code>i, dish</code>, unpacks the pair into two variables (like <code>a, b = 1, 2</code> from lesson 02). Without <code>start=1</code> the count starts at 0.</p>
+        <p>A data-engineering use: line numbers in a file, so an error can say "line 3 is broken".</p>
+<pre class="py">lines = ["order_id,amount", "101,260", "102,778"]
+for n, line in enumerate(lines, start=1):
+    print(n, line)</pre>
+<pre class="out">1 order_id,amount
+2 101,260
+3 102,778</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="Start value"></div>
+        <div class="cards" id="f6cards"></div>
+        <pre class="sout" id="f6out"></pre>
+        <p class="cap">Switch the start. The item stays the same; only the counter tag changes.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: range(len(...)) with a counter</h4><p>People from other languages write <code>for i in range(len(dishes)):</code> and then <code>dishes[i]</code> (read the item at position i; lesson 04). It works, but it is longer and easy to get off by one. Loop over the items directly, and use <code>enumerate</code> when you also need the count.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 14</span>
+    <h2>How do you walk two lists side by side?</h2>
+    <p class="plain"><b>In plain words:</b> one list has order ids, another has their amounts, in the same order. <code>zip</code> pairs them up like the two sides of a zip: first with first, second with second.</p>
+    <div class="split">
+      <div>
+<pre class="py">order_ids = [101, 102, 103]
+amounts = [260, 778, 448]
+for oid, amt in zip(order_ids, amounts):
+    print(f"Order {oid}: ₹{amt}")</pre>
+<pre class="out">Order 101: ₹260
+Order 102: ₹778
+Order 103: ₹448</pre>
+        <p style="margin-top:12px"><code>zip</code> can take two, three or more lists. It <b>stops at the shortest one</b>, quietly. If the lists should always be the same length, as with a CSV header and a data row, add <code>strict=True</code> (Python 3.10+) so a missing column raises an error instead of being dropped:</p>
+<pre>zip([101, 102, 103], [260, 778], strict=True)</pre>
+<pre class="err">ValueError: zip() argument 2 is shorter than argument 1</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label><input type="checkbox" id="f7short"> Drop the last amount (₹448)</label>
+          <label><input type="checkbox" id="f7strict"> Use <code>strict=True</code></label>
+        </div>
+        <div class="zips" id="f7rows"></div>
+        <pre class="sout" id="f7out"></pre>
+        <p class="cap">Each row is one pair. With a shorter list, the left-over id is dropped, unless <code>strict=True</code> turns that into an error.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: keeping the extra items</summary><div>
+      <p>To keep going to the <em>longest</em> list, filling gaps with <code>None</code>, use <code>itertools.zip_longest(a, b)</code>. Turning a header and values into a record with <code>dict(zip(...))</code> comes in step 14.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 14</span>
+    <h2>How do you loop until something changes?</h2>
+    <p class="plain"><b>In plain words:</b> a payment call fails now and then, so the app tries again, up to 3 times. You don't loop over a list here; you keep going <em>while</em> a condition is true.</p>
+    <div class="split">
+      <div>
+<pre class="py">attempt = 0
+while attempt &lt; 3:
+    attempt += 1
+    print("attempt", attempt)</pre>
+<pre class="out">attempt 1
+attempt 2
+attempt 3</pre>
+        <p style="margin-top:12px">A <code>while</code> loop checks its condition, runs the block, then checks again, and again. It stops the first time the condition is <code>False</code>. Something inside the block must change the condition, or the loop never ends.</p>
+        <p>Use <code>for</code> when you know what to loop over (a list, a range). Use <code>while</code> when you only know when to stop: retries, waiting, reading until there is nothing left.</p>
+      </div>
+      <div class="figure">
+        <div id="f8"></div>
+        <p class="cap">Watch the <code>while</code> line: it is checked before every pass, and once more at the end, when it finally says <code>False</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: an infinite loop</h4><p>Delete <code>attempt += 1</code> and <code>attempt</code> stays 0 forever, so <code>attempt &lt; 3</code> is always true. On your computer, press Ctrl + C to stop it. In the boxes on this page, press <b>Stop</b>, or the page stops it for you after a few seconds. The chip "Forgot to update" below shows this.</p></div>
+    <details class="deeper"><summary>Go deeper: while True and break, and while on truthiness</summary><div>
+      <p>A common shape is <code>while True:</code> with a <code>break</code> inside (step 9) when the work is done. It reads well when the stop check belongs in the middle of the block. And because <code>while</code> uses truthiness too, <code>while queue:</code> means "while the queue is not empty".</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 14</span>
+    <h2>How do you skip a bad value, or stop early?</h2>
+    <p class="plain"><b>In plain words:</b> you are adding up amounts from an export. Some are blank or not numbers: skip those. A line saying STOP marks the end: stop there, even if more lines follow.</p>
+    <div class="split">
+      <div>
+        <ul>
+          <li><code>continue</code> skips the rest of this pass and goes on to the next item.</li>
+          <li><code>break</code> leaves the loop at once. No more items are looked at.</li>
+        </ul>
+<pre class="py">amounts = ["260", "", "12a", "448", "STOP", "90"]
+total = 0
+for a in amounts:
+    if a == "STOP":
+        break                # stop processing completely
+    if not a.isdigit():
+        continue             # skip bad or empty values
+    total += int(a)
+print("Total:", total)</pre>
+<pre class="out">Total: 708</pre>
+        <p style="margin-top:12px">The amounts are text here, as they would be in a file. <code>.isdigit()</code> is <code>True</code> when the text is all digits 0–9 (and <code>False</code> for <code>""</code>), so only then is <code>int(a)</code> safe. The <code>"90"</code> after <code>STOP</code> is never read.</p>
+        <p>The two <code>if</code>s are <b>guard clauses</b> (step 3): bad cases leave early, and the real work, <code>total += int(a)</code>, stays at one level of indentation.</p>
+      </div>
+      <div class="figure">
+        <div id="f9"></div>
+        <p class="cap">Step through. <code>""</code> and <code>"12a"</code> hit <code>continue</code>; <code>"STOP"</code> hits <code>break</code> and the loop is over.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Good to know</h4><p><code>break</code> and <code>continue</code> affect only the loop they are written in. Inside a loop within a loop, <code>break</code> leaves just the inner one.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 14</span>
+    <h2>How do you know a search found nothing?</h2>
+    <p class="plain"><b>In plain words:</b> you look through today's orders for order 112. If you find it, stop. If you get to the end without finding it, say "not found". A loop can have an <code>else</code> for exactly that.</p>
+    <div class="split">
+      <div>
+<pre class="py">order_ids = [101, 102, 103]
+for oid in order_ids:
+    if oid == 112:
+        print("Found", oid)
+        break
+else:
+    print("Order 112 not found")</pre>
+<pre class="out">Order 112 not found</pre>
+        <p style="margin-top:12px">The <code>else</code> belongs to the <code>for</code> (it lines up with <code>for</code>, not with <code>if</code>). It runs only if the loop finished <b>without</b> a <code>break</code>. Few people know this, so it comes up in interviews. Read it as "no break".</p>
+      </div>
+      <div class="figure">
+        <div id="f10"></div>
+        <p class="cap">Try both searches. When <code>break</code> runs, the <code>else</code> block is jumped over.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: when you don't need it</summary><div>
+      <p>For a plain yes/no question, <code>if 112 in order_ids:</code> (membership, lesson 02) is shorter. <code>for … else</code> earns its place when the loop does work on each item before deciding. <code>while</code> loops can have an <code>else</code> too, with the same "no break" rule.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 14</span>
+    <h2>Is there a neater way to compare one value with many?</h2>
+    <p class="plain"><b>In plain words:</b> when you compare one value, like an order status, against a list of fixed options, <code>match</code> lays the options out as a tidy menu. It needs Python 3.10 or newer.</p>
+    <div class="split">
+      <div>
+<pre class="py">status = "PREPARING"
+match status:
+    case "DELIVERED":
+        message = "Enjoy your meal"
+    case "PLACED" | "PREPARING":
+        message = "Kitchen has your order"
+    case "CANCELLED":
+        message = "Refund on its way"
+    case _:
+        message = "Unknown status"
+print(message)</pre>
+<pre class="out">Kitchen has your order</pre>
+        <p style="margin-top:12px">Each <code>case</code> is a <b>pattern</b>. Python tries them from the top and runs the first that matches; the rest are skipped (no "fall through" as in some languages). <code>|</code> means "or". <code>case _:</code> matches anything, like <code>else</code>. A plain <code>if/elif</code> chain is just as correct; <code>match</code> shines when you route data by its <em>shape</em> (see Go deeper).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f11pick" role="group" aria-label="Order status"></div>
+        <div class="code" id="f11code"></div>
+        <div class="path" id="f11path"></div>
+        <div class="result" id="f11res" aria-live="polite"><span class="mut">Pick a status to see which case matches.</span></div>
+        <p class="cap">Patterns are tried top to bottom. <code>case _</code> catches anything no other case matched.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a bare name in a case</h4><p>Write <code>case DELIVERED:</code> without quotes and Python reads <code>DELIVERED</code> as a new variable that captures <em>any</em> value, so every case below it could never run. Python refuses:</p>
+<pre class="err">SyntaxError: name capture 'DELIVERED' makes remaining patterns unreachable</pre></div>
+    <details class="deeper"><summary>Go deeper: matching the shape of an event</summary><div>
+      <p><code>match</code> can look inside data. Here events are dicts (lesson 04) handed to a function (lesson 05). Each case says what keys the event must have, and pulls values out into names:</p>
+<pre>def describe(event):
+    match event:
+        case {"event": "purchase", "amount": amt}:
+            return f"purchase of ₹{amt}"
+        case {"event": "page_view", "page": page}:
+            return f"viewed {page}"
+        case {"event": str(name)}:
+            return f"other event: {name}"
+        case _:
+            return "malformed event"
+
+print(describe({"event": "purchase", "amount": 778}))    # purchase of ₹778
+print(describe({"event": "page_view", "page": "/menu"})) # viewed /menu
+print(describe({"foo": 1}))                              # malformed event</pre>
+      <p style="margin-top:10px">That is useful for routing JSON events from an app by their shape. You can run this code here once you have done lesson 05.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 14</span>
+    <h2>How do you build a new list in one line?</h2>
+    <p class="plain"><b>In plain words:</b> "take every amount and add the ₹30 fee", "keep only the orders of ₹300 or more". Making a new list from an old one is so common that Python has a one-line form for it, called a <b>list comprehension</b>.</p>
+    <div class="split">
+      <div>
+        <p>The loop way first. <code>[]</code> is an empty list, and <code>.append(x)</code> adds <code>x</code> to the end of a list:</p>
+<pre class="py">amounts = [260, 778, 448, 200, 90, 796]
+big = []
+for a in amounts:
+    if a &gt;= 300:
+        big.append(a)
+print(big)</pre>
+<pre class="out">[778, 448, 796]</pre>
+        <p style="margin-top:12px">The same thing as a comprehension:</p>
+<pre class="py">amounts = [260, 778, 448, 200, 90, 796]
+# change each item
+print([a + 30 for a in amounts])
+# keep only some items (filter)
+print([a for a in amounts if a &gt;= 300])
+# choose a value per item
+print(["Big" if a &gt;= 500 else "Small" for a in amounts])</pre>
+<pre class="out">[290, 808, 478, 230, 120, 826]
+[778, 448, 796]
+['Small', 'Big', 'Small', 'Small', 'Small', 'Big']</pre>
+        <div class="parts"><span>a + 30<small>what to keep</small></span><span>for a in amounts<small>the loop</small></span><span>if a &gt;= 300<small>optional filter</small></span></div>
+        <p>Read it left to right as "<em>this</em>, for each item, if <em>that</em>". The filter <code>if</code> goes at the end and drops items. A one-line <code>if … else</code> (step 3) goes at the front and picks a value for every item.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f12pick" role="group" aria-label="Comprehension"></div>
+        <div class="belt" id="f12"></div>
+        <div class="row"><button type="button" class="btn pri" id="f12next">Next item</button><button type="button" class="btn" id="f12all">All at once</button><button type="button" class="btn" id="f12reset">Start again</button></div>
+        <p class="cap">Each amount goes through the filter (if there is one), then the expression, and the answer lands in the new list. The old list is not changed.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: if/else after the for</h4><p>Only a filter <code>if</code> (no <code>else</code>) can go after the <code>for</code>. This fails:</p>
+<pre>[a for a in amounts if a &gt; 200 else 0]</pre>
+<pre class="err">SyntaxError: invalid syntax</pre>
+      <p style="margin-top:10px">To pick a value for every item, move it to the front: <code>[a if a &gt; 200 else 0 for a in amounts]</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: readability, speed and PySpark</summary><div>
+      <p><b>Readability rule.</b> If a comprehension needs more than one <code>if</code>, or logic you have to stop and think about, write a normal loop. Clear beats short.</p>
+      <p><b>Speed.</b> A comprehension is usually a little faster than the <code>append</code> loop, because Python doesn't look up <code>.append</code> on every pass. The loop variable also stays inside: after <code>[a for a in amounts]</code> there is no <code>a</code> left over.</p>
+      <p><b>In PySpark</b> you don't loop over rows, but comprehensions are everywhere for <em>building</em> column expressions:</p>
+<pre>df.select([F.col(c).alias(c.lower()) for c in df.columns])            # rename all columns
+df.select([F.sum(F.col(c).isNull().cast("int")).alias(c) for c in df.columns])   # null count per column</pre>
+      <p style="margin-top:10px">This browser can't run Spark; the lines are here so you recognise the pattern at work.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 14</span>
+    <h2>What about unique values, and adding up without a list?</h2>
+    <p class="plain"><b>In plain words:</b> a messy export spells "delivered" three ways and you want each status once. Curly brackets give you a <b>set</b>: each value kept once. And to just add the big amounts up, round brackets hand the values to <code>sum</code> one by one without building a list at all.</p>
+    <div class="split">
+      <div>
+        <p><b>Set comprehension:</b> same shape, curly brackets. A set keeps each value once and has no fixed order (lesson 04), so wrap it in <code>sorted()</code>, which gives back a sorted list:</p>
+<pre class="py">statuses = ["DELIVERED", "delivered ", "Preparing",
+            "PREPARING", "CANCELLED"]
+print(sorted({s.strip().upper() for s in statuses}))</pre>
+<pre class="out">['CANCELLED', 'DELIVERED', 'PREPARING']</pre>
+        <p style="margin-top:12px"><code>sorted(x, reverse=True)</code> sorts from largest to smallest.</p>
+        <p><b>Generator expression:</b> round brackets instead of square ones. The values are made one at a time and handed straight to <code>sum</code>, <code>max</code>, <code>any</code> or <code>all</code>; no list is ever stored. Inside a function call you can drop the extra brackets:</p>
+<pre class="py">amounts = [260, 778, 448, 200, 90, 796]
+print(sum(a for a in amounts if a &gt;= 300))
+print(any(a &gt; 1000 for a in amounts), all(a &gt; 0 for a in amounts))</pre>
+<pre class="out">2022
+False True</pre>
+        <p style="margin-top:12px"><code>any</code> is <code>True</code> if at least one value is true; <code>all</code> is <code>True</code> if every value is.</p>
+      </div>
+      <div class="figure">
+        <div class="cards" id="f13cards"></div>
+        <pre id="f13code"></pre>
+        <p class="say" id="f13say" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn pri" id="f13next">Next step</button><button type="button" class="btn" id="f13reset">Start again</button></div>
+        <p class="cap">Clean each status, then keep each value once, then sort. Three spellings of "delivered" become one.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a huge list just to add it up</h4><p><code>sum([len(line) for line in open(path)])</code> builds a list of every line's length before adding. On a 10 GB file that can fill your memory. Drop the square brackets, <code>sum(len(line) for line in open(path))</code>, and only one value exists at a time. Lesson 10 covers generators fully.</p></div>
+    <details class="deeper"><summary>Go deeper: nested comprehensions (flattening)</summary><div>
+      <p>A list can hold lists: each order's dishes, as one list per order. Two <code>for</code>s in one comprehension read like two nested loops, left to right: "for each order, for each dish in it, keep the dish".</p>
+<pre class="py">orders = [["Masala Dosa", "Filter Coffee"], ["Butter Chicken", "Butter Naan", "Dal Makhani"]]
+print([dish for order in orders for dish in order])</pre>
+<pre class="out">['Masala Dosa', 'Filter Coffee', 'Butter Chicken', 'Butter Naan', 'Dal Makhani']</pre>
+      <p style="margin-top:10px">Add <code>zip</code> to keep the order id next to each dish. <code>(oid, d)</code> is a pair in round brackets, called a tuple (lesson 04). One row per dish is what Spark's <code>explode()</code> does:</p>
+<pre class="py">order_ids = [101, 102]
+dishes = [["Masala Dosa", "Filter Coffee"], ["Butter Chicken", "Butter Naan", "Dal Makhani"]]
+print([(oid, d) for oid, ds in zip(order_ids, dishes) for d in ds])</pre>
+<pre class="out">[(101, 'Masala Dosa'), (101, 'Filter Coffee'), (102, 'Butter Chicken'), (102, 'Butter Naan'), (102, 'Dal Makhani')]</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 14</span>
+    <h2>A first look at dicts: loop over one, build one</h2>
+    <p class="plain"><b>In plain words:</b> a <b>dict</b> stores values under labels, like one row of the orders table: <code>{"order_id": 101, "amount": 260}</code>. Each label is a <b>key</b>. Lesson 04 covers dicts properly; here you only loop over one and build one with a comprehension.</p>
+    <div class="split">
+      <div>
+        <p>You read a value with its key in square brackets. <code>.items()</code> hands out each key with its value, so a loop can unpack both:</p>
+<pre class="py">order = {"order_id": 101, "amount": 260, "status": "DELIVERED"}
+print(order["amount"])
+for key, value in order.items():
+    print(key, "=", value)</pre>
+<pre class="out">260
+order_id = 101
+amount = 260
+status = DELIVERED</pre>
+        <p style="margin-top:12px"><code>zip</code> plus <code>dict()</code> turns a header and a row of values into a record, the way a CSV reader does:</p>
+<pre class="py">print(dict(zip(["order_id", "customer"], [101, "Anil"])))</pre>
+<pre class="out">{'order_id': 101, 'customer': 'Anil'}</pre>
+        <p style="margin-top:12px"><b>Dict comprehension:</b> curly brackets with <code>key: value</code> at the front.</p>
+<pre class="py">names = ["Anil", "Bhavna", "Chetan"]
+print({n: len(n) for n in names})
+
+prices = {"Masala Dosa": 90, "Filter Coffee": 40, "Butter Chicken": 349}
+print({dish: round(price * 1.1) for dish, price in prices.items() if price &gt; 50})</pre>
+<pre class="out">{'Anil': 4, 'Bhavna': 6, 'Chetan': 6}
+{'Masala Dosa': 99, 'Butter Chicken': 384}</pre>
+        <p style="margin-top:12px">The second one raises every price over ₹50 by 10% and leaves the cheap dishes out: change and filter in one line.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f14pick" role="group" aria-label="What to do with prices"></div>
+        <pre id="f14code"></pre>
+        <div class="cards" id="f14cards"></div>
+        <pre class="sout" id="f14out"></pre>
+        <p class="cap">A dict as key → value cards. Looping over the dict itself gives only the keys; <code>.items()</code> gives both.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: a mini clean-and-reject loop</h2>
+    <p class="plain"><b>In plain words:</b> raw order rows arrive as text. Good rows are cleaned and kept; rows with a bad amount go on a reject list so someone can look at them. This clean/reject pattern is the heart of every ingestion pipeline.</p>
+    <p>Everything is from this page: a <code>for</code> loop over a list of dicts, a guard clause with <code>continue</code>, <code>.append</code>, and a generator expression at the end. <code>clean, rejected = [], []</code> makes two empty lists in one line. You will build a full version in <a id="l18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Choose a branch</b><code>if amount &gt;= 800:
+    size = "Big"
+elif amount &gt;= 300:
+    size = "Medium"
+else:
+    size = "Small"</code></div>
+      <div><b>One-line if</b><code>fee = 0 if amount &gt;= 199 else 30</code></div>
+      <div><b>Falsy values</b><code>False  None  0  0.0  ""  []
+if x is not None:  # when 0 counts</code></div>
+      <div><b>Loop over items</b><code>total = 0
+for a in amounts:
+    total += a</code></div>
+      <div><b>Numbers</b><code>range(5)          # 0..4
+range(2, 10, 3)   # 2 5 8
+range(5, 0, -1)   # 5..1</code></div>
+      <div><b>Counter and pairs</b><code>for i, d in enumerate(dishes, start=1):
+for o, a in zip(ids, amounts):
+zip(a, b, strict=True)  # 3.10+</code></div>
+      <div><b>Loop on a condition</b><code>while attempt &lt; 3:
+    attempt += 1   # or it never ends</code></div>
+      <div><b>Skip, stop, no-break</b><code>continue   # next item
+break      # leave the loop
+for …: … else:  # ran with no break</code></div>
+      <div><b>match (3.10+)</b><code>match status:
+    case "PLACED" | "PREPARING": …
+    case _: …</code></div>
+      <div><b>List comprehension</b><code>[a + 30 for a in amounts]
+[a for a in amounts if a &gt;= 300]
+["Big" if a &gt;= 500 else "Small"
+ for a in amounts]</code></div>
+      <div><b>Set and dict</b><code>{s.strip().upper() for s in statuses}
+{k: v * 2 for k, v in d.items()}</code></div>
+      <div><b>Generator expression</b><code>sum(a for a in amounts if a &gt;= 300)
+any(...)   all(...)   max(...)</code></div>
+    </div>
+    <h3 style="margin-top:22px">Six common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Wrong indentation</b>, or tabs mixed with spaces: <code>IndentationError</code> / <code>TabError</code>.</li>
+      <li><b>Changing a list while looping over it.</b> Items get skipped. Build a new list, or loop over a copy.</li>
+      <li><b><code>range(len(x))</code> with indexing</b> instead of looping over the items or using <code>enumerate</code>.</li>
+      <li><b><code>if … else</code> after the <code>for</code></b> in a comprehension. Only a filter <code>if</code> goes there.</li>
+      <li><b>Huge list comprehensions on big files.</b> Use a generator expression.</li>
+      <li><b>Infinite <code>while</code> loops</b> from forgetting to update the condition.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. List comprehension vs generator expression?</b><br>A list comprehension <code>[...]</code> builds the whole list in memory at once, and you can loop over it many times. A generator expression <code>(...)</code> makes one value at a time when asked, uses almost no memory, and can be used only once. Use the generator form when you only feed the values to <code>sum</code>, <code>max</code>, <code>any</code> or another loop.</p>
+      <p><b>Q. What does for … else do?</b><br>The <code>else</code> block runs only if the loop finished without hitting <code>break</code>. It suits searches: <code>break</code> when found, <code>else</code> for "not found".</p>
+      <p><b>Q. How do break and continue differ?</b><br><code>break</code> leaves the loop completely. <code>continue</code> skips the rest of the current pass and moves to the next item. Both affect only the innermost loop.</p>
+      <p><b>Q. How do you iterate over two lists at the same time? What if their lengths differ?</b><br><code>zip(a, b)</code>. It stops at the shortest list silently. <code>zip(a, b, strict=True)</code> (3.10+) raises <code>ValueError</code> instead, and <code>itertools.zip_longest</code> pads the shorter one with <code>None</code>.</p>
+      <p><b>Q. Flatten <code>[[1, 2], [3], [4, 5]]</code> in one line.</b><br><code>[x for sub in nested for x in sub]</code> gives <code>[1, 2, 3, 4, 5]</code>. Read the two <code>for</code>s left to right as nested loops. <code>list(itertools.chain.from_iterable(nested))</code> also works.</p>
+      <p><b>Q. Why can <code>if x:</code> be a bug?</b><br>It is false for <code>0</code>, <code>""</code> and empty collections as well as <code>None</code>. If 0 or an empty string is a valid value, test <code>if x is not None:</code>.</p>
+      <p><b>Q. When would you use match instead of if/elif?</b><br>When routing on the shape or fixed values of data, such as JSON events with different keys. For simple ranges and conditions, <code>if/elif</code> is clearer. <code>match</code> needs Python 3.10+.</p>
+      <p><b>Q. Why don't you loop over rows in PySpark?</b><br>A Python loop runs row by row on the driver and throws away the cluster's parallelism. Use column expressions (<code>F.when</code>, <code>filter</code>) and let Spark run them on every partition; use comprehensions only to build those expressions.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'03');
+{const l18=PY.LESSONS.find(l=>l[0]==='18'),h=PY.lessonHref(l18);if(h)$('#l18').href=h;else $('#l18').removeAttribute('href');}
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|("[^"]*"|'[^']*')|\b(if|elif|else|for|in|while|break|continue|not|and|or|match|case|is|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const rep=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(rep).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>rep(k)+': '+rep(x)).join(', ')+'}':String(v);
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+
+/* ---------- line-by-line stepper (steps 4, 8, 9, 10) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v,cur){vars[n]={v:Array.isArray(v)?v.slice():v,cur};if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t){out.push(t)},
+    at(l,c){steps.push({l,c,vars:JSON.parse(JSON.stringify(vars)),order:order.slice(),chg,out:out.slice()});chg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick" role="group" aria-label="Program"></div>':''}<div class="stp"><div class="code"></div><div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const code=el.querySelector('.code'),vars=el.querySelector('.vars'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),sn=el.querySelector('.stepn'),pk=el.querySelector('.pick');
+  const B=a=>el.querySelector(`[data-a=${a}]`);
+  let P,steps,i,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const draw=()=>{
+    const s=steps[i];
+    lines(code).forEach((ln,j)=>ln.classList.toggle('on',s&&j===s.l));
+    if(!s){vars.innerHTML='<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';sout.textContent='';say.textContent='Press Next step to run the first line.';}
+    else{
+      vars.innerHTML=s.order.map(n=>{const x=s.vars[n];const val=Array.isArray(x.v)&&x.cur!=null?`<span class="slots">${x.v.map((v,k)=>`<span class="sl${k===x.cur?' cur':k<x.cur?' past':''}">${esc(rep(v))}</span>`).join('')}</span>`:`<span>${esc(rep(x.v))}</span>`;return `<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b>${val}</div>`}).join('');
+      sout.textContent=s.out.join('\n');say.textContent=s.c;
+    }
+    sn.textContent=`step ${i+1} of ${steps.length}`;
+    B('back').disabled=i<0;B('next').disabled=i>=steps.length-1;B('reset').disabled=i<0;
+    if(i>=steps.length-1)stopPlay();
+  };
+  const load=k=>{stopPlay();P=progs[k];code.innerHTML=codeHTML(P.code);steps=trace(P.run);i=-1;if(pk)press(pk,k);draw()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  B('next').onclick=()=>{if(i<steps.length-1){i++;draw()}};
+  B('back').onclick=()=>{stopPlay();if(i>=0){i--;draw()}};
+  B('reset').onclick=()=>{stopPlay();i=-1;draw()};
+  B('play').onclick=()=>{if(timer){stopPlay();return}if(i>=steps.length-1)i=-1;B('play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<steps.length-1){i++;draw()}else stopPlay()},1100)};
+  load(0);
+};
+
+/* ---------- decision path (steps 2 and 11) ---------- */
+const decide=(el,{code,first,choices,checks,fin,res})=>{
+  const pk=el.querySelector('.pick'),cd=el.querySelector('.code'),path=el.querySelector('.path'),out=el.querySelector('.result');
+  const src=v=>code.replace(first,`status = "${v}"`);
+  cd.innerHTML=codeHTML(src(choices[0]).replace(/"[A-Z_]+"/,'"?"'));
+  path.innerHTML=checks.map(c=>`<div class="chk"><span>${esc(c.label)}</span><span class="ans"></span></div>`).join('');
+  let timers=[];
+  pickRow(pk,choices,k=>{
+    const v=choices[k];timers.forEach(clearTimeout);timers=[];
+    cd.innerHTML=codeHTML(src(v));const L=lines(cd),nodes=[...path.children];
+    L.forEach(l=>l.className='ln');L[0].classList.add('ran');if(fin.pre!=null)L[fin.pre].classList.add('ran');
+    nodes.forEach(n=>{n.className='chk';n.querySelector('.ans').textContent=''});
+    out.className='result';out.innerHTML='<span class="mut">Checking…</span>';
+    const hit=checks.findIndex(c=>c.test(v));
+    const show=j=>{
+      const c=checks[j],n=nodes[j],ok=j===hit;
+      nodes.forEach(x=>x.classList.remove('now'));
+      n.classList.add(ok?'yes':'no');n.querySelector('.ans').textContent=c.say(v,ok);
+      L[c.line].classList.add(ok?'on':'ran');
+      if(ok){
+        L[c.body].classList.add('on');
+        checks.forEach((d,m)=>{if(m>j){nodes[m].classList.add('skip');nodes[m].querySelector('.ans').textContent='never asked';L[d.line].classList.add('skip');L[d.body].classList.add('skip')}
+          if(m<j)L[d.body].classList.add('skip')});
+        L[fin.line].classList.add('ran');
+        out.className='result on';out.innerHTML=`<span class="big">${esc(c.res)}</span><span class="mut">${esc(res(v,j))}</span>`;
+      }
+    };
+    checks.forEach((c,j)=>{if(j>hit)return;if(calm())show(j);else timers.push(setTimeout(()=>{nodes[j].classList.add('now');timers.push(setTimeout(()=>show(j),350))},j*700))});
+  });
+};
+
+/* ---------- Step 1: if / else with a slider ---------- */
+{
+  const code=`amount = 260
+if amount >= 199:
+    fee = 0
+else:
+    fee = 30
+print("Delivery fee:", fee)`;
+  const box=$('#f1code'),res=$('#f1res'),inp=$('#f1amt'),o=$('#f1o');
+  const draw=()=>{
+    const a=+inp.value,yes=a>=199;o.textContent=a;
+    box.innerHTML=codeHTML(code.replace('260',a));const L=lines(box);
+    L.forEach(l=>l.className='ln');
+    [0,1,5].forEach(k=>L[k].classList.add('ran'));
+    if(yes){L[2].classList.add('on');L[3].classList.add('skip');L[4].classList.add('skip')}
+    else{L[2].classList.add('skip');L[3].classList.add('ran');L[4].classList.add('on')}
+    res.innerHTML=`<span><code>${a} &gt;= 199</code> is <b>${yes?'True':'False'}</b>, so the ${yes?'<code>if</code>':'<code>else</code>'} block runs.</span><span class="mut">Prints: Delivery fee: ${yes?0:30}</span>`;
+  };
+  inp.addEventListener('input',draw);draw();
+}
+PY.mount($('#try1'),{id:'p03-try1',rows:7,code:`amount = 260
+if amount >= 199:
+    fee = 0
+else:
+    fee = 30
+print("Delivery fee:", fee)`,examples:[
+  {label:'Small order',code:`amount = 90
+if amount >= 199:
+    fee = 0
+else:
+    fee = 30
+print("Delivery fee:", fee)`},
+  {label:'if with no else',code:`amount = 90
+if amount < 199:
+    print(f"Add ₹{199 - amount} more for free delivery")
+print("Checked the order")`},
+  {label:'Two conditions with and',code:`amount = 260
+is_member = False
+if amount >= 199 and is_member:
+    print("Free delivery and a member discount")
+else:
+    print("Normal rules apply")`},
+  {label:'Missing colon (error)',code:`amount = 260
+if amount >= 199
+    fee = 0
+print(fee)`}
+]});
+
+/* ---------- Step 2: if / elif / else decision path ---------- */
+decide($('#step-2 .figure'),{
+  code:`status = "X"
+if status == "DELIVERED":
+    message = "Enjoy your meal"
+elif status == "OUT_FOR_DELIVERY":
+    message = "Rider is on the way"
+elif status == "PREPARING":
+    message = "Kitchen is cooking"
+else:
+    message = "Check the app"
+print(message)`,first:'status = "X"',
+  choices:['DELIVERED','OUT_FOR_DELIVERY','PREPARING','CANCELLED'],
+  checks:[
+    {label:'if status == "DELIVERED"',line:1,body:2,res:'Enjoy your meal',test:v=>v==='DELIVERED',say:(v,ok)=>`"${v}" == "DELIVERED" → ${ok?'True':'False'}`},
+    {label:'elif status == "OUT_FOR_DELIVERY"',line:3,body:4,res:'Rider is on the way',test:v=>v==='OUT_FOR_DELIVERY',say:(v,ok)=>`"${v}" == "OUT_FOR_DELIVERY" → ${ok?'True':'False'}`},
+    {label:'elif status == "PREPARING"',line:5,body:6,res:'Kitchen is cooking',test:v=>v==='PREPARING',say:(v,ok)=>`"${v}" == "PREPARING" → ${ok?'True':'False'}`},
+    {label:'else',line:7,body:8,res:'Check the app',test:()=>true,say:()=>'nothing matched, so else runs'}],
+  fin:{line:9},
+  res:(v,j)=>j===0?'The first check was True; the other three were never asked.':j===3?'All three checks were False, so else ran.':`Check ${j+1} was the first True one; the checks below it were skipped.`
+});
+PY.mount($('#try2'),{id:'p03-try2',rows:10,code:`status = "OUT_FOR_DELIVERY"
+if status == "DELIVERED":
+    message = "Enjoy your meal"
+elif status == "OUT_FOR_DELIVERY":
+    message = "Rider is on the way"
+elif status == "PREPARING":
+    message = "Kitchen is cooking"
+else:
+    message = "Check the app"
+print(message)`,examples:[
+  {label:'Cancelled order',code:`status = "CANCELLED"
+if status == "DELIVERED":
+    message = "Enjoy your meal"
+elif status == "OUT_FOR_DELIVERY":
+    message = "Rider is on the way"
+elif status == "PREPARING":
+    message = "Kitchen is cooking"
+else:
+    message = "Check the app"
+print(message)`},
+  {label:'Size buckets',code:`amount = 898
+if amount >= 800:
+    size = "Big"
+elif amount >= 300:
+    size = "Medium"
+else:
+    size = "Small"
+print(amount, size)`},
+  {label:'Wrong order of checks',code:`amount = 898
+if amount >= 300:          # wide check first: a bug
+    size = "Medium"
+elif amount >= 800:
+    size = "Big"
+else:
+    size = "Small"
+print(amount, size)         # 898 should be Big`},
+  {label:'Chained comparison',code:`amount = 448
+if 300 <= amount < 800:
+    print("Medium order")`}
+]});
+
+/* ---------- Step 3: truthiness ---------- */
+{
+  const V=[['""',''],['"no onions"','no onions'],['" "',' '],['"0"','0'],['0',0],['260',260],['None',null],['False',false]];
+  const code=v=>`note = ${v}
+if note:
+    print("Kitchen note:", note)
+else:
+    print("No note")
+label = "has note" if note else "empty"`;
+  const box=$('#f3code'),res=$('#f3res');
+  const truthy=x=>!(x===''||x===0||x===null||x===false);
+  const show=k=>{
+    const [src,x]=V[k],t=truthy(x);
+    box.innerHTML=codeHTML(code(src));const L=lines(box);
+    [0,1,5].forEach(j=>L[j].classList.add('ran'));
+    if(t){L[2].classList.add('on');L[3].classList.add('skip');L[4].classList.add('skip')}else{L[2].classList.add('skip');L[3].classList.add('ran');L[4].classList.add('on')}
+    const shown=x===null?'None':typeof x==='string'?x:String(x).replace('false','False');
+    res.innerHTML=`<span><code>bool(${esc(src)})</code> is <b>${t?'True':'False'}</b> (${t?'truthy':'falsy'}).</span><span class="mut">Prints: ${t?'Kitchen note: '+esc(shown):'No note'} · label = ${t?"'has note'":"'empty'"}</span>`;
+  };
+  pickRow($('#f3pick'),V.map(v=>v[0]),show);press($('#f3pick'),0);show(0);
+}
+PY.mount($('#try3'),{id:'p03-try3',rows:8,autorun:false,code:`amount = 150
+fee = 0 if amount >= 199 else 30
+print("fee:", fee)
+
+note = ""
+if note:
+    print("Kitchen note:", note)
+else:
+    print("No note")`,examples:[
+  {label:'Falsy values',code:`print(bool(0), bool(0.0), bool(""), bool(None), bool([]))
+print(bool(" "), bool("0"), bool(260), bool("no onions"))`},
+  {label:'The 0 trap',code:`tip = 0
+if tip:
+    print("tip given")
+else:
+    print("no tip?")       # wrong: 0 is a real tip
+if tip is not None:
+    print("tip recorded:", tip)
+print(tip or 10)           # gives 10, probably a bug`},
+  {label:'One-line if with upper()',code:`status = "delivered"
+label = "done" if status.upper() == "DELIVERED" else "pending"
+print(label)`}
+]});
+
+/* ---------- Step 4: for loop stepper ---------- */
+stepper($('#f4'),[
+  {label:'Add up all orders',code:`amounts = [260, 778, 448, 200]
+total = 0
+for amount in amounts:
+    total = total + amount
+print("Total:", total)`,run:S=>{
+    const A=[260,778,448,200];S.set('amounts',A);S.at(0,'Python makes a list of four order amounts and names it amounts.');
+    let t=0;S.set('total',0);S.at(1,'total starts at 0. It will grow as the loop runs.');
+    A.forEach((a,k)=>{S.set('amounts',A,k);S.set('amount',a);S.at(2,`Pass ${k+1}: the loop takes item ${k+1} of the list, so amount is now ${a}.`);
+      const p=t;t+=a;S.set('total',t);S.at(3,`total = ${p} + ${a}, so total is now ${t}.`)});
+    S.set('amounts',A);S.at(2,'No items left. The loop ends and Python moves past the indented block.');
+    S.out(`Total: ${t}`);S.at(4,`print runs once, after the loop: Total: ${t}.`)}},
+  {label:'Only orders of ₹300 or more',code:`amounts = [260, 778, 448, 200]
+big_total = 0
+for amount in amounts:
+    if amount >= 300:
+        big_total = big_total + amount
+print("Big orders:", big_total)`,run:S=>{
+    const A=[260,778,448,200];S.set('amounts',A);S.at(0,'Make the list of amounts.');
+    let t=0;S.set('big_total',0);S.at(1,'big_total starts at 0.');
+    A.forEach((a,k)=>{S.set('amounts',A,k);S.set('amount',a);S.at(2,`Pass ${k+1}: amount is now ${a}.`);
+      const y=a>=300;S.at(3,`${a} >= 300 is ${y?'True, so the indented line runs':'False, so the indented line is skipped'}.`);
+      if(y){const p=t;t+=a;S.set('big_total',t);S.at(4,`big_total = ${p} + ${a} = ${t}.`)}});
+    S.set('amounts',A);S.at(2,'No items left, so the loop ends.');
+    S.out(`Big orders: ${t}`);S.at(5,`Only 778 and 448 passed the check: Big orders: ${t}.`)}}
+]);
+PY.mount($('#try4'),{id:'p03-try4',rows:6,autorun:false,code:`amounts = [260, 778, 448, 200]
+total = 0
+for amount in amounts:
+    total = total + amount
+print("Total:", total)`,examples:[
+  {label:'print inside the loop',code:`amounts = [260, 778, 448, 200]
+total = 0
+for amount in amounts:
+    total = total + amount
+    print("Total so far:", total)   # indented: runs every pass`},
+  {label:'Loop over statuses',code:`for status in ["DELIVERED", "OUT_FOR_DELIVERY", "CANCELLED"]:
+    print(status.title())`},
+  {label:'Loop over a string',code:`for ch in "UPI":
+    print(ch)`},
+  {label:'Count delivered',code:`statuses = ["DELIVERED", "DELIVERED", "CANCELLED", "PREPARING", "DELIVERED"]
+delivered = 0
+for s in statuses:
+    if s == "DELIVERED":
+        delivered += 1
+print("Delivered orders:", delivered)`}
+]});
+
+/* ---------- Step 5: range number line ---------- */
+{
+  const a=$('#f5a'),b=$('#f5b'),line=$('#f5line'),call=$('#f5call'),cap=$('#f5cap'),sp=$('#f5s');
+  const STEPS=[1,2,3,-1,-2];let step=3;
+  line.innerHTML=Array.from({length:11},(_,n)=>`<div class="nc"><small></small>${n}</div>`).join('');
+  const draw=()=>{
+    const s0=+a.value,s1=+b.value;$('#f5ao').textContent=s0;$('#f5bo').textContent=s1;
+    const got=[];if(step>0)for(let x=s0;x<s1;x+=step)got.push(x);else for(let x=s0;x>s1;x+=step)got.push(x);
+    call.textContent=`list(range(${s0}, ${s1}, ${step}))\n→ ${rep(got)}`;
+    [...line.children].forEach((c,n)=>{const k=got.indexOf(n);c.className='nc'+(k>=0?' on':'')+(n===s1?' stop':'');c.querySelector('small').textContent=k>=0?`#${k+1}`:n===s1?'stop':''});
+    cap.textContent=got.length?`${got.length} number${got.length>1?'s':''}, starting at ${s0} and moving by ${step}. The stop, ${s1}, is never included (dashed).`:(step>0?`Empty: counting up from ${s0} can't get below a stop of ${s1}.`:`Empty: counting down from ${s0} never gets above a stop of ${s1}. Try a start bigger than the stop.`);
+  };
+  pickRow(sp,STEPS.map(s=>`step ${s}`),k=>{step=STEPS[k];draw()});press(sp,2);
+  a.addEventListener('input',draw);b.addEventListener('input',draw);draw();
+}
+PY.mount($('#try5'),{id:'p03-try5',rows:3,autorun:false,code:`for hour in range(18, 23):
+    print(f"{hour}:00 slot")`,examples:[
+  {label:'Three shapes of range',code:`print(list(range(5)))
+print(list(range(2, 10, 3)))
+print(list(range(5, 0, -1)))`},
+  {label:'Do something 3 times',code:`for _ in range(3):
+    print("Ping the rider")`},
+  {label:'1 to 10, stop is left out',code:`print(list(range(1, 10)))
+print(list(range(1, 11)))`}
+]});
+
+/* ---------- Step 6: enumerate ---------- */
+{
+  const D=['Masala Dosa','Filter Coffee','Butter Naan'],cards=$('#f6cards'),out=$('#f6out');
+  const show=k=>{const st=k===0?0:1;
+    cards.innerHTML=D.map((d,i)=>`<span class="cardv"><span class="tag">${i+st}</span>${esc(d)}</span>`).join('');
+    out.textContent=`for i, dish in enumerate(dishes${st?', start=1':''}):\n    print(i, dish)\n\n`+D.map((d,i)=>`${i+st} ${d}`).join('\n')};
+  pickRow($('#f6pick'),['enumerate(dishes)','enumerate(dishes, start=1)'],show);press($('#f6pick'),1);show(1);
+}
+PY.mount($('#try6'),{id:'p03-try6',rows:4,autorun:false,code:`dishes = ["Masala Dosa", "Filter Coffee", "Butter Naan"]
+for i, dish in enumerate(dishes, start=1):
+    print(i, dish)`,examples:[
+  {label:'Line numbers',code:`lines = ["order_id,amount", "101,260", "102,778"]
+for n, line in enumerate(lines, start=1):
+    print(n, line)`},
+  {label:'The range(len()) way (avoid)',code:`dishes = ["Masala Dosa", "Filter Coffee", "Butter Naan"]
+for i in range(len(dishes)):
+    print(i + 1, dishes[i])`},
+  {label:'Default start is 0',code:`for i, s in enumerate(["DELIVERED", "CANCELLED"]):
+    print(i, s)`}
+]});
+
+/* ---------- Step 7: zip ---------- */
+{
+  const ids=[101,102,103],amt=[260,778,448],rows=$('#f7rows'),out=$('#f7out'),sh=$('#f7short'),st=$('#f7strict');
+  const draw=()=>{
+    const A=sh.checked?amt.slice(0,2):amt,n=Math.min(ids.length,A.length);
+    rows.innerHTML=ids.map((id,i)=>i<n?`<div class="zr"><span>${id}</span><i>↔</i><span>₹${A[i]}</span></div>`:`<div class="zr lone"><span>${id}</span><i>×</i><span>nothing</span></div>`).join('');
+    const call=`zip(order_ids, amounts${st.checked?', strict=True':''})`;
+    if(st.checked&&A.length!==ids.length)out.textContent=`${call}\n\nValueError: zip() argument 2 is shorter than argument 1`;
+    else out.textContent=`${call}\n\n`+ids.slice(0,n).map((id,i)=>`Order ${id}: ₹${A[i]}`).join('\n')+(n<ids.length?'\n(order 103 was dropped without a word)':'');
+  };
+  sh.addEventListener('change',draw);st.addEventListener('change',draw);draw();
+}
+PY.mount($('#try7'),{id:'p03-try7',rows:5,autorun:false,code:`order_ids = [101, 102, 103]
+amounts = [260, 778, 448]
+for oid, amt in zip(order_ids, amounts):
+    print(f"Order {oid}: ₹{amt}")`,examples:[
+  {label:'Shorter list',code:`order_ids = [101, 102, 103]
+amounts = [260, 778]
+for oid, amt in zip(order_ids, amounts):
+    print(oid, amt)`},
+  {label:'strict=True',code:`order_ids = [101, 102, 103]
+amounts = [260, 778]
+for oid, amt in zip(order_ids, amounts, strict=True):
+    print(oid, amt)`},
+  {label:'Three lists',code:`ids = [101, 102, 103]
+customers = ["Anil", "Anil", "Bhavna"]
+amounts = [260, 778, 448]
+for oid, who, amt in zip(ids, customers, amounts):
+    print(oid, who, amt)`}
+]});
+
+/* ---------- Step 8: while stepper ---------- */
+stepper($('#f8'),[
+  {label:'Retry up to 3 times',code:`attempt = 0
+while attempt < 3:
+    attempt += 1
+    print("attempt", attempt)
+print("done")`,run:S=>{
+    let a=0;S.set('attempt',0);S.at(0,'attempt starts at 0.');
+    while(true){const y=a<3;S.at(1,`Check: ${a} < 3 is ${y?'True, so the block runs':'False, so the loop stops'}.`);if(!y)break;
+      a++;S.set('attempt',a);S.at(2,`attempt += 1, so attempt is ${a}. This line is what lets the loop end.`);
+      S.out(`attempt ${a}`);S.at(3,`Print attempt ${a}, then go back up to the while line.`)}
+    S.out('done');S.at(4,'Past the loop: print done.')}},
+  {label:'Countdown to delivery',code:`minutes = 10
+while minutes > 0:
+    print(minutes, "min away")
+    minutes -= 4
+print("Arrived")`,run:S=>{
+    let m=10;S.set('minutes',10);S.at(0,'The rider is 10 minutes away.');
+    while(true){const y=m>0;S.at(1,`Check: ${m} > 0 is ${y?'True':'False'}${y?'':', so the loop stops'}.`);if(!y)break;
+      S.out(`${m} min away`);S.at(2,`Print ${m} min away.`);m-=4;S.set('minutes',m);S.at(3,`minutes -= 4, so minutes is ${m}.`)}
+    S.out('Arrived');S.at(4,'minutes went to -2, below 0, so the loop is over: Arrived.')}}
+]);
+PY.mount($('#try8'),{id:'p03-try8',rows:5,autorun:false,timeout:5000,code:`attempt = 0
+while attempt < 3:
+    attempt += 1
+    print("attempt", attempt)
+print("done")`,examples:[
+  {label:'Countdown',code:`minutes = 10
+while minutes > 0:
+    print(minutes, "min away")
+    minutes -= 4
+print("Arrived")`},
+  {label:'Forgot to update (stops after 5 s)',code:`attempt = 0
+while attempt < 3:
+    checked = True        # attempt never changes, so this never ends
+print("never printed")`},
+  {label:'while True + break',code:`attempt = 0
+while True:
+    attempt += 1
+    print("attempt", attempt)
+    if attempt == 3:
+        break
+print("done")`}
+]});
+
+/* ---------- Step 9: break / continue stepper ---------- */
+stepper($('#f9'),[{label:'Skip bad, stop at STOP',code:`amounts = ["260", "", "12a", "448", "STOP", "90"]
+total = 0
+for a in amounts:
+    if a == "STOP":
+        break
+    if not a.isdigit():
+        continue
+    total += int(a)
+print("Total:", total)`,run:S=>{
+  const A=['260','','12a','448','STOP','90'];S.set('amounts',A);S.at(0,'The amounts arrive as text, like lines from a file.');
+  let t=0;S.set('total',0);S.at(1,'total starts at 0.');
+  for(let k=0;k<A.length;k++){const a=A[k];S.set('amounts',A,k);S.set('a',a);S.at(2,`Next item: a is ${rep(a)}.`);
+    if(a==='STOP'){S.at(3,`a == "STOP" is True.`);S.at(4,'break: leave the loop now. "90" is never looked at.');break}
+    S.at(3,`a == "STOP" is False, carry on.`);
+    const d=/^\d+$/.test(a);S.at(5,`${rep(a)}.isdigit() is ${d?'True':'False'}, so not ... is ${d?'False':'True'}.`);
+    if(!d){S.at(6,'continue: skip the rest of this pass and go to the next item.');continue}
+    t+=+a;S.set('total',t);S.at(7,`total += int(${rep(a)}), so total is ${t}.`)}
+  S.out(`Total: ${t}`);S.at(8,`Only "260" and "448" were added: Total: ${t}.`)}}]);
+PY.mount($('#try9'),{id:'p03-try9',rows:9,autorun:false,code:`amounts = ["260", "", "12a", "448", "STOP", "90"]
+total = 0
+for a in amounts:
+    if a == "STOP":
+        break
+    if not a.isdigit():
+        continue
+    total += int(a)
+print("Total:", total)`,examples:[
+  {label:'Only continue',code:`for s in ["DELIVERED", "CANCELLED", "DELIVERED", "PREPARING"]:
+    if s != "DELIVERED":
+        continue
+    print("count this one:", s)`},
+  {label:'Only break',code:`for oid in [101, 102, 103, 104]:
+    print("checking", oid)
+    if oid == 102:
+        print("found it")
+        break`},
+  {label:'Without isdigit (error)',code:`total = 0
+for a in ["260", "12a"]:
+    total += int(a)
+print(total)`}
+]});
+
+/* ---------- Step 10: for ... else stepper ---------- */
+const findProg=target=>({label:`Look for ${target}`,code:`order_ids = [101, 102, 103]
+for oid in order_ids:
+    if oid == ${target}:
+        print("Found", oid)
+        break
+else:
+    print("Order ${target} not found")
+print("Search over")`,run:S=>{
+  const A=[101,102,103];S.set('order_ids',A);S.at(0,'The orders to search.');let found=false;
+  for(let k=0;k<A.length;k++){const o=A[k];S.set('order_ids',A,k);S.set('oid',o);S.at(1,`oid is now ${o}.`);
+    const y=o===target;S.at(2,`${o} == ${target} is ${y?'True':'False'}.`);
+    if(y){S.out(`Found ${o}`);S.at(3,`Print Found ${o}.`);S.at(4,'break: the loop ends early.');found=true;break}}
+  if(!found){S.set('order_ids',A);S.at(1,'No items left: the loop ended normally, without break.');S.out(`Order ${target} not found`);S.at(6,'So the else block runs.')}
+  else S.at(5,'Because break ran, the else block is jumped over.');
+  S.out('Search over');S.at(7,'This line runs either way.')}});
+stepper($('#f10'),[findProg(102),findProg(112)]);
+PY.mount($('#try10'),{id:'p03-try10',rows:7,autorun:false,code:`order_ids = [101, 102, 103]
+for oid in order_ids:
+    if oid == 112:
+        print("Found", oid)
+        break
+else:
+    print("Order 112 not found")`,examples:[
+  {label:'Found: else skipped',code:`order_ids = [101, 102, 103]
+for oid in order_ids:
+    if oid == 102:
+        print("Found", oid)
+        break
+else:
+    print("Order 102 not found")`},
+  {label:'Simpler: in',code:`order_ids = [101, 102, 103]
+if 112 in order_ids:
+    print("Found")
+else:
+    print("Order 112 not found")`}
+]});
+
+/* ---------- Step 11: match decision path ---------- */
+decide($('#step-11 .figure'),{
+  code:`status = "X"
+match status:
+    case "DELIVERED":
+        message = "Enjoy your meal"
+    case "PLACED" | "PREPARING":
+        message = "Kitchen has your order"
+    case "CANCELLED":
+        message = "Refund on its way"
+    case _:
+        message = "Unknown status"
+print(message)`,first:'status = "X"',
+  choices:['DELIVERED','PLACED','PREPARING','CANCELLED','REFUNDED'],
+  checks:[
+    {label:'case "DELIVERED"',line:2,body:3,res:'Enjoy your meal',test:v=>v==='DELIVERED',say:(v,ok)=>ok?'matches':'no match'},
+    {label:'case "PLACED" | "PREPARING"',line:4,body:5,res:'Kitchen has your order',test:v=>v==='PLACED'||v==='PREPARING',say:(v,ok)=>ok?`matches "${v}"`:'no match'},
+    {label:'case "CANCELLED"',line:6,body:7,res:'Refund on its way',test:v=>v==='CANCELLED',say:(v,ok)=>ok?'matches':'no match'},
+    {label:'case _',line:8,body:9,res:'Unknown status',test:()=>true,say:()=>'matches anything'}],
+  fin:{line:10,pre:1},
+  res:(v,j)=>j===3?`"${v}" matched no fixed pattern, so case _ caught it.`:j===1?'| means "or": either value matches this case.':'The first matching case runs; the rest are skipped.'
+});
+PY.mount($('#try11'),{id:'p03-try11',rows:11,autorun:false,code:`status = "PREPARING"
+match status:
+    case "DELIVERED":
+        message = "Enjoy your meal"
+    case "PLACED" | "PREPARING":
+        message = "Kitchen has your order"
+    case "CANCELLED":
+        message = "Refund on its way"
+    case _:
+        message = "Unknown status"
+print(message)`,examples:[
+  {label:'Unknown status',code:`status = "REFUNDED"
+match status:
+    case "DELIVERED":
+        print("Enjoy your meal")
+    case _:
+        print("Unknown status:", status)`},
+  {label:'Bare name (error)',code:`status = "CANCELLED"
+match status:
+    case DELIVERED:
+        print("delivered?")
+    case _:
+        print("other")`},
+  {label:'Same thing with if/elif',code:`status = "PREPARING"
+if status == "DELIVERED":
+    message = "Enjoy your meal"
+elif status in ("PLACED", "PREPARING"):
+    message = "Kitchen has your order"
+else:
+    message = "Unknown status"
+print(message)`}
+]});
+
+/* ---------- Step 12: comprehension conveyor ---------- */
+{
+  const A=[260,778,448,200,90,796],box=$('#f12');
+  const M=[
+    {lab:'[a + 30 for a in amounts]',f:null,e:a=>a+30,es:a=>`${a} + 30 = ${a+30}`},
+    {lab:'[a for a in amounts if a >= 300]',f:a=>a>=300,fs:'a >= 300',e:a=>a,es:a=>`keep ${a} as it is`},
+    {lab:'["Big" if a >= 500 else "Small" for a in amounts]',f:null,e:a=>a>=500?'Big':'Small',es:a=>`${a} >= 500 is ${a>=500?'True → "Big"':'False → "Small"'}`}];
+  let m=0,k=-1,out=[],dropped=[];
+  const draw=(msg)=>{
+    box.innerHTML=`<p class="lbl">amounts (the old list, unchanged)</p><div class="cards">${A.map((a,i)=>`<span class="cardv${i===k?' cur':i<k?' dim':''}${dropped.includes(i)?' drop':''}">${a}</span>`).join('')}</div>
+      <div class="now" aria-live="polite">${msg||'Press Next item to send the first amount through.'}</div>
+      <p class="lbl">the new list</p><div class="cards">${out.length?out.map(v=>`<span class="cardv">${esc(rep(v))}</span>`).join(''):'<span class="mut">[]</span>'}</div>`;
+    $('#f12next').disabled=k>=A.length-1;$('#f12all').disabled=k>=A.length-1;
+  };
+  const stepOne=()=>{k++;const a=A[k],x=M[m];
+    if(x.f&&!x.f(a)){dropped.push(k);return `a = ${a} · ${x.fs} is False → dropped, nothing added`}
+    out.push(x.e(a));return `a = ${a} · ${x.f?x.fs+' is True · ':''}${x.es(a)} → added`;};
+  const reset=()=>{k=-1;out=[];dropped=[];draw()};
+  pickRow($('#f12pick'),M.map(x=>x.lab),i=>{m=i;reset()});press($('#f12pick'),1);m=1;
+  $('#f12next').onclick=()=>{if(k<A.length-1){const s=stepOne();draw(esc(s)+(k===A.length-1?'<br>Done: '+esc(rep(out)):''))}};
+  $('#f12all').onclick=()=>{while(k<A.length-1)stepOne();draw('Done: '+esc(rep(out)))};
+  $('#f12reset').onclick=reset;reset();
+}
+PY.mount($('#try12'),{id:'p03-try12',rows:6,autorun:false,code:`amounts = [260, 778, 448, 200, 90, 796]
+print([a + 30 for a in amounts])
+print([a for a in amounts if a >= 300])
+print(["Big" if a >= 500 else "Small" for a in amounts])`,examples:[
+  {label:'Loop vs comprehension',code:`amounts = [260, 778, 448, 200, 90, 796]
+big = []
+for a in amounts:
+    if a >= 300:
+        big.append(a)
+print(big)
+print([a for a in amounts if a >= 300])`},
+  {label:'Clean statuses',code:`statuses = [" delivered", "CANCELLED ", "Preparing"]
+print([s.strip().upper() for s in statuses])`},
+  {label:'if/else in the wrong place',code:`amounts = [260, 90]
+print([a for a in amounts if a > 200 else 0])`}
+]});
+
+/* ---------- Step 13: set comprehension stages ---------- */
+{
+  const S=['DELIVERED','delivered ','Preparing','PREPARING','CANCELLED'],cards=$('#f13cards'),code=$('#f13code'),say=$('#f13say');
+  let st=0;
+  const clean=s=>s.trim().toUpperCase();
+  const draw=()=>{
+    const seen=new Set();
+    if(st<3)cards.innerHTML=S.map(s=>{const v=st>=1?clean(s):s;const dup=st>=2&&seen.has(v);seen.add(v);return `<span class="cardv${dup?' drop':''}">${esc(rep(v))}</span>`}).join('');
+    else cards.innerHTML=[...new Set(S.map(clean))].sort().map(v=>`<span class="cardv cur">${esc(rep(v))}</span>`).join('');
+    code.textContent=['statuses','[s.strip().upper() for s in statuses]','{s.strip().upper() for s in statuses}','sorted({s.strip().upper() for s in statuses})'][st];
+    say.textContent=['Five raw values. "delivered " has a space at the end, and the case is mixed.','Step 1: strip the spaces and make each one upper case. Now there are repeats.','Step 2: curly brackets make a set, which keeps each value once. The repeats drop out.','Step 3: sorted() gives a list in A to Z order: three statuses.'][st];
+    $('#f13next').disabled=st>=3;$('#f13reset').disabled=st===0;
+  };
+  $('#f13next').onclick=()=>{if(st<3){st++;draw()}};$('#f13reset').onclick=()=>{st=0;draw()};draw();
+}
+PY.mount($('#try13'),{id:'p03-try13',rows:6,autorun:false,code:`statuses = ["DELIVERED", "delivered ", "Preparing", "PREPARING", "CANCELLED"]
+print(sorted({s.strip().upper() for s in statuses}))
+
+amounts = [260, 778, 448, 200, 90, 796]
+print(sum(a for a in amounts if a >= 300))
+print(any(a > 1000 for a in amounts), all(a > 0 for a in amounts))`,examples:[
+  {label:'Biggest and count',code:`amounts = [260, 778, 448, 200, 90, 796]
+print(max(a for a in amounts if a < 500))
+print(sum(1 for a in amounts if a >= 300), "big orders")`},
+  {label:'Flatten (nested)',code:`orders = [["Masala Dosa", "Filter Coffee"], ["Butter Chicken", "Butter Naan", "Dal Makhani"]]
+print([dish for order in orders for dish in order])`},
+  {label:'Explode with zip',code:`order_ids = [101, 102]
+dishes = [["Masala Dosa", "Filter Coffee"], ["Butter Chicken", "Butter Naan", "Dal Makhani"]]
+print([(oid, d) for oid, ds in zip(order_ids, dishes) for d in ds])`}
+]});
+
+/* ---------- Step 14: dict cards ---------- */
+{
+  const P=[['Masala Dosa',90],['Filter Coffee',40],['Butter Chicken',349]],cards=$('#f14cards'),out=$('#f14out'),code=$('#f14code');
+  const card=(k,v,cls,extra)=>`<span class="dk ${cls||''}"><b>${esc(rep(k))}</b><i>→</i>${extra||esc(v)}</span>`;
+  const show=m=>{
+    if(m===0){code.textContent='for dish, price in prices.items():\n    print(dish, "=", price)';cards.innerHTML=P.map(([k,v])=>card(k,v,'hot')).join('');out.textContent=P.map(([k,v])=>`${k} = ${v}`).join('\n')}
+    if(m===1){code.textContent='for dish in prices:\n    print(dish)';cards.innerHTML=P.map(([k,v])=>`<span class="dk"><b style="background:color-mix(in srgb,var(--acc) 26%,transparent);border-radius:4px;padding:0 4px">${esc(rep(k))}</b><i>→</i>${v}</span>`).join('');out.textContent=P.map(([k])=>k).join('\n')}
+    if(m===2){code.textContent='{dish: round(price * 1.1)\n for dish, price in prices.items() if price > 50}';
+      cards.innerHTML=P.map(([k,v])=>v>50?card(k,v,'hot',`${v} → <b>${Math.round(v*1.1)}</b>`):card(k,v,'dim',`${v} <i>(${v} &gt; 50 is False, left out)</i>`)).join('');
+      out.textContent=rep(Object.fromEntries(P.filter(([,v])=>v>50).map(([k,v])=>[k,Math.round(v*1.1)])))}
+  };
+  pickRow($('#f14pick'),['.items(): key and value','the dict itself: keys','dict comprehension'],show);press($('#f14pick'),0);show(0);
+}
+PY.mount($('#try14'),{id:'p03-try14',rows:7,autorun:false,code:`order = {"order_id": 101, "amount": 260, "status": "DELIVERED"}
+print(order["amount"])
+for key, value in order.items():
+    print(key, "=", value)
+
+prices = {"Masala Dosa": 90, "Filter Coffee": 40, "Butter Chicken": 349}
+print({dish: round(price * 1.1) for dish, price in prices.items() if price > 50})`,examples:[
+  {label:'Header + values → dict',code:`print(dict(zip(["order_id", "customer"], [101, "Anil"])))`},
+  {label:'Name lengths',code:`names = ["Anil", "Bhavna", "Chetan"]
+print({n: len(n) for n in names})`},
+  {label:'Header + rows → list of dicts',code:`header = ["order_id", "amount"]
+rows = [["101", "260"], ["102", "778"]]
+print([dict(zip(header, r)) for r in rows])`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p03-together',rows:20,autorun:false,code:`raw = [
+    {"order_id": "101", "amount": "260", "status": "DELIVERED"},
+    {"order_id": "102", "amount": "",    "status": "delivered"},
+    {"order_id": "103", "amount": "32O", "status": "Delivered "},
+    {"order_id": "105", "amount": "90",  "status": "cancelled"},
+]
+clean, rejected = [], []
+for row in raw:
+    amt = row["amount"].strip()
+    if not amt.isdigit():
+        rejected.append(row["order_id"])
+        continue
+    clean.append({"order_id": int(row["order_id"]), "amount": int(amt),
+                  "status": row["status"].strip().upper()})
+
+print("clean:", clean)
+print("rejected:", rejected)
+delivered = sum(r["amount"] for r in clean if r["status"] == "DELIVERED")
+print("delivered revenue:", delivered)`,examples:[
+  {label:'Print one row per line',code:`raw = [
+    {"order_id": "101", "amount": "260", "status": "DELIVERED"},
+    {"order_id": "102", "amount": "",    "status": "delivered"},
+    {"order_id": "103", "amount": "32O", "status": "Delivered "},
+    {"order_id": "105", "amount": "90",  "status": "cancelled"},
+]
+for n, row in enumerate(raw, start=1):
+    amt = row["amount"].strip()
+    verdict = "ok" if amt.isdigit() else "REJECT"
+    print(f"row {n}: order {row['order_id']} amount '{amt}' -> {verdict}")`},
+  {label:'As comprehensions',code:`raw = [
+    {"order_id": "101", "amount": "260", "status": "DELIVERED"},
+    {"order_id": "102", "amount": "",    "status": "delivered"},
+    {"order_id": "103", "amount": "32O", "status": "Delivered "},
+    {"order_id": "105", "amount": "90",  "status": "cancelled"},
+]
+rejected = [r["order_id"] for r in raw if not r["amount"].strip().isdigit()]
+statuses = sorted({r["status"].strip().upper() for r in raw})
+print(rejected)
+print(statuses)`}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:`amount = 898
+if amount >= 300:
+    print("Medium")
+elif amount >= 800:
+    print("Big")
+else:
+    print("Small")`,opts:['Medium','Big','Medium, then Big'],a:0,why:'Checks run top to bottom and the first True wins. 898 >= 300 is already True, so the >= 800 check is never asked. Put the stricter check first.'},
+  {q:'What does this print?',code:'print(list(range(2, 10, 3)))',opts:['[2, 5, 8]','[2, 5, 8, 11]','[3, 6, 9]'],a:0,why:'Start at 2, add 3 each time, and stop before 10: 2, 5, 8.'},
+  {q:'What does this print?',code:`total = 0
+for a in ["90", "x", "200", "STOP", "448"]:
+    if a == "STOP":
+        break
+    if not a.isdigit():
+        continue
+    total += int(a)
+print(total)`,opts:['290','738','An error, because "x" is not a number'],a:0,why:'"x" is skipped by continue, and break stops the loop at "STOP", so "448" is never added: 90 + 200 = 290.'},
+  {q:'What does this print?',code:`for oid in [101, 102, 103]:
+    if oid == 105:
+        break
+else:
+    print("not found")
+print("end")`,opts:['not found, then end','only end','only not found'],a:0,why:'105 is never found, so break never runs and the loop’s else block runs. Then the last print runs either way.'},
+  {q:'What does this print?',code:'print([a for a in [260, 90, 448] if a > 200])',opts:['[260, 448]','[90]','[True, False, True]'],a:0,why:'The if at the end is a filter: it keeps items where a > 200 is True, and the expression a keeps them unchanged.'},
+  {q:'What does this print?',code:`for oid, amt in zip([101, 102, 103], [260, 778]):
+    print(oid, amt)`,opts:['Two lines: 101 260 and 102 778','Three lines, the last is 103 None','ValueError'],a:0,why:'zip stops at the shortest list without a word. Only strict=True would raise ValueError.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p03',tasks:[
+  {q:'An order is ₹150. Make a variable fee that is 0 when amount is 199 or more, and 30 otherwise. Use an if/else (or the one-line form).',starter:`amount = 150
+# set fee here
+`,sol:`amount = 150
+if amount >= 199:
+    fee = 0
+else:
+    fee = 30`,test:"assert 'fee' in dir(), 'make a variable called fee'\nassert fee == 30, f'fee should be 30 for a ₹150 order, not {fee}'",h:'if amount >= 199: then fee = 0 indented, else: then fee = 30 indented.'},
+  {q:'Use a for loop to add up all the amounts into a variable total.',starter:`amounts = [260, 778, 448, 200, 90, 796]
+total = 0
+# loop here
+`,sol:`amounts = [260, 778, 448, 200, 90, 796]
+total = 0
+for a in amounts:
+    total += a`,test:"assert total == 2572, f'total should be 2572, you have {total}'",h:'for a in amounts: then total += a, indented by 4 spaces.'},
+  {q:'FizzBuzz for 1 to 15: print each number on its own line, but print Fizz for multiples of 3, Buzz for multiples of 5, and FizzBuzz for multiples of both.',starter:`for n in range(1, 16):
+    # decide what to print
+    pass
+`,sol:`for n in range(1, 16):
+    if n % 15 == 0:
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)`,h:'n % 3 == 0 means "divides by 3". Check 15 (both) first, or 15 will print Fizz: first match wins.'},
+  {q:'Print each dish numbered from 1, in the form 1. Masala Dosa (number, dot, space, dish).',starter:`dishes = ["Masala Dosa", "Filter Coffee", "Butter Naan"]
+# use enumerate
+`,sol:`dishes = ["Masala Dosa", "Filter Coffee", "Butter Naan"]
+for i, dish in enumerate(dishes, start=1):
+    print(f"{i}. {dish}")`,h:'for i, dish in enumerate(dishes, start=1): then print(f"{i}. {dish}").'},
+  {q:'Print one line per order in the form Order 101: ₹260, pairing the two lists.',starter:`order_ids = [101, 102, 103, 104]
+amounts = [260, 778, 448, 200]
+# use zip
+`,sol:`order_ids = [101, 102, 103, 104]
+amounts = [260, 778, 448, 200]
+for oid, amt in zip(order_ids, amounts):
+    print(f"Order {oid}: ₹{amt}")`,h:'for oid, amt in zip(order_ids, amounts): then an f-string with ₹ before {amt}.'},
+  {q:'Exponential back-off: start with wait = 1. While wait is 30 or less, print it, then double it. You should print 1, 2, 4, 8, 16, one per line.',starter:`wait = 1
+# while loop here
+`,sol:`wait = 1
+while wait <= 30:
+    print(wait)
+    wait *= 2`,h:'while wait <= 30: then print(wait) and wait *= 2. Without the doubling the loop never ends.'},
+  {q:'Add the valid amounts into total. Skip any value that is not all digits, and stop completely at "END" (the 778 after it must not count).',starter:`values = ["448", "n/a", "200", "", "90", "END", "778"]
+total = 0
+# loop with continue and break
+`,sol:`values = ["448", "n/a", "200", "", "90", "END", "778"]
+total = 0
+for v in values:
+    if v == "END":
+        break
+    if not v.isdigit():
+        continue
+    total += int(v)`,test:"assert total == 738, f'total should be 738 (448 + 200 + 90), you have {total}'",h:'Check for "END" first and break; then if not v.isdigit(): continue; then total += int(v).'},
+  {q:'Make big: the unique amounts above 300, sorted from largest to smallest. Use a set comprehension and sorted(..., reverse=True).',starter:`amounts = [260, 778, 448, 200, 778, 90, 448, 1046]
+big = ...
+`,sol:`amounts = [260, 778, 448, 200, 778, 90, 448, 1046]
+big = sorted({a for a in amounts if a > 300}, reverse=True)`,test:"assert isinstance(big, list), 'big should be a list: sorted() gives you one'\nassert big == [1046, 778, 448], f'big should be [1046, 778, 448], you have {big}'",h:'{a for a in amounts if a > 300} removes repeats; wrap it in sorted(..., reverse=True).'},
+  {q:'Count the vowels (a, e, i, o, u) in "foodrun delivery" with a generator expression inside sum(). Store the count in vowels.',starter:`text = "foodrun delivery"
+vowels = ...
+`,sol:`text = "foodrun delivery"
+vowels = sum(1 for ch in text if ch in "aeiou")`,test:"assert vowels == 6, f'there are 6 vowels (o, o, u, e, i, e), you have {vowels}'",h:'Loop over the characters: sum(1 for ch in text if ch in "aeiou").'},
+  {q:'Turn the header and rows into records: a list of dicts, one per row, like [{"order_id": "101", "amount": "260"}, ...]. Store it in records.',starter:`header = ["order_id", "amount"]
+rows = [["101", "260"], ["102", "778"]]
+records = ...
+`,sol:`header = ["order_id", "amount"]
+rows = [["101", "260"], ["102", "778"]]
+records = [dict(zip(header, r)) for r in rows]`,test:"assert records == [{'order_id': '101', 'amount': '260'}, {'order_id': '102', 'amount': '778'}], f'got {records}'",h:'dict(zip(header, r)) makes one record; put it in a list comprehension over rows.'}
+]});
+}
+</script>
+</body>
+</html>

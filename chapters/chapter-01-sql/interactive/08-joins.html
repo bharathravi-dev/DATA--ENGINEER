@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joins: combining tables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+/* soft series colours: left table (blue) and right table (green) */
+:root{--sl:light-dark(#3461c4,#8eaaf0);--sr:light-dark(#23785f,#6cc7a8)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.stack{display:grid;gap:14px}
+.split+.figure,.split+.callout{margin-top:14px}
+pre .kw{font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.seg-l{font-size:14px;color:var(--mut);font-weight:600;margin-right:4px}
+.sg{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.sg:hover{border-color:var(--mut)}
+.sg[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.say{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:64px;margin:0;max-width:none;font-size:15px}
+.cnt{margin:0 0 6px;font-weight:600;font-size:15px}
+.prog{font-size:14px;color:var(--mut)}
+.k{font:600 12px "JetBrains Mono",monospace;padding:1px 6px;border-radius:6px;background:var(--pan);border:1px solid var(--line);flex:none;white-space:nowrap}
+/* join board */
+.jb{container-type:inline-size;display:grid;gap:12px}
+.jb-main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:760px){.jb-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.jb-sql{font-size:13px}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(24px,9%,80px) minmax(0,1fr);align-items:start}
+.stage.three{grid-template-columns:minmax(0,.8fr) clamp(18px,6%,60px) minmax(0,1fr) clamp(18px,6%,60px) minmax(0,1.2fr)}
+.lk-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+.lk-svg path{fill:none;stroke:var(--mut);stroke-width:1.5;opacity:.7}
+.lk-svg path.now,.lk-svg path.nowst{stroke:var(--acc-ink);stroke-width:2.5;opacity:1}
+.lk-svg path.now{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.col{display:grid;gap:6px;position:relative;z-index:1}
+.th{font-size:13px;line-height:1.3;padding:0 2px 5px;border-bottom:2px solid var(--sl);min-height:44px}
+.th.r{border-color:var(--sr)}
+.th.m{border-color:var(--line2)}
+.th b{display:block;font:600 13px "JetBrains Mono",monospace}
+.th small{color:var(--mut);font-size:12px}
+.cd{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:14px;line-height:1.25;transition:opacity .35s,background .35s,border-color .35s,box-shadow .35s}
+.cd .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.cd small{color:var(--mut);font-size:11px;white-space:nowrap}
+.three .cd .nm{white-space:normal;overflow:visible}
+.cd.cur{border-color:var(--acc-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.cd.hit{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.cd.miss,.cd.off{opacity:.35;border-style:dashed}
+.cd.off .nm,.cd.off small{text-decoration:line-through}
+.cd.keep{border-style:dashed;border-color:var(--acc-ink);border-width:1.5px}
+table.tbl th.sl{color:var(--sl)}
+table.tbl th.sr{color:var(--sr)}
+td.nul span{display:inline-block;min-width:46px;border:1px dashed var(--line2);border-radius:5px;color:var(--mut);font-size:11px;font-style:italic;padding:0 6px;line-height:1.6}
+tr.new td{animation:rowin .6s ease-out both}
+@keyframes rowin{from{opacity:0;background:color-mix(in srgb,var(--acc) 40%,transparent)}to{opacity:1}}
+tr.gone td{text-decoration:line-through;opacity:.45}
+tr.gone td:first-child{box-shadow:inset 3px 0 var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line2);vertical-align:-2px;margin-right:5px}
+.legend i.h{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.legend i.kp{border:1.5px dashed var(--acc-ink)}
+.legend i.ms{border-style:dashed;opacity:.6}
+/* venn */
+.venn{width:100%;max-width:300px;display:block;margin:0 auto}
+.venn .vr{fill:var(--pan);transition:fill .4s}
+.venn .vr.on{fill:color-mix(in srgb,var(--acc) 60%,var(--card))}
+.venn .vo{fill:none;stroke:var(--mut);stroke-width:1.5}
+.venn text{fill:var(--ink);font:600 13px "Inter",sans-serif;text-anchor:middle}
+.venn text.vt{fill:var(--mut);font-weight:500}
+/* step 1 lookup */
+.lk2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+.ob{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 15px "Inter",sans-serif;cursor:pointer;margin-bottom:6px;text-align:left}
+.ob[aria-pressed=true]{border-color:var(--acc-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+tr.on td{background:color-mix(in srgb,var(--acc) 22%,transparent);transition:background .3s}
+/* cross matrix */
+.cx-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 16px;margin-bottom:10px}
+.cx-ctl label{display:grid;gap:2px;font-size:14px;font-weight:600;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc-ink);height:32px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc-ink)}
+.cx{border-collapse:separate;border-spacing:4px;font-size:13px}
+.cx th{font-weight:600;color:var(--mut);padding:2px 4px;text-align:center;white-space:nowrap}
+.cx th.rh{text-align:right;color:var(--sl)}
+.cx th.ch{color:var(--sr)}
+.cx td{width:44px;height:36px;text-align:center;border:1px solid var(--line2);border-radius:7px;background:var(--card);font-variant-numeric:tabular-nums}
+.cx td.v{background:color-mix(in srgb,var(--acc) 38%,var(--card));font-weight:700}
+.cx td.z{color:var(--mut)}
+.cx td.new{animation:pop .35s ease-out both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.big{font-size:22px;font-weight:700;margin:8px 0 0;font-variant-numeric:tabular-nums}
+/* path chips */
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:14px}
+.path .pc{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font:600 13px "JetBrains Mono",monospace}
+.path .pa{color:var(--mut);font-size:13px;padding:2px 6px;border-radius:6px}
+.path .pa.on{background:var(--acc);color:#1f1a12;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{min-width:52px}
+/* bands */
+.bd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.bx{border:1px solid var(--line2);border-radius:10px;background:var(--pan);padding:8px;min-height:120px}
+.bx h4{margin:0 0 6px;font-size:14px}
+.bx h4 small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.tray{display:flex;flex-wrap:wrap;gap:5px;min-height:40px;padding:8px;border:1px dashed var(--line2);border-radius:10px}
+.ip{display:inline-flex;gap:4px;align-items:center;padding:3px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
+.ip.new{animation:pop .4s ease-out both;border-color:var(--acc-ink)}
+.ip.cur{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+/* anti / semi */
+.as{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cu{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);margin-bottom:6px;font-size:14px;transition:opacity .3s,background .3s}
+.cu b{margin-right:auto}
+.cu.hit{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.cu.miss{opacity:.38;border-style:dashed}
+/* fan-out */
+.fo{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.og{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 8px;font-size:13px}
+.og b{display:block;font-size:13px}
+.ln2{display:flex;justify-content:space-between;gap:6px;padding:2px 6px;border-radius:5px;margin-top:3px;background:var(--pan);font-variant-numeric:tabular-nums}
+.ln2.cp{background:color-mix(in srgb,var(--bad) 10%,var(--card));color:var(--bad)}
+.ln2.x{text-decoration:line-through;opacity:.5}
+.ln2.new{animation:pop .35s ease-out both}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tot div{border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:8px 12px;font-size:13px;color:var(--mut)}
+.tot b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tot b.bad{color:var(--bad)}
+/* algorithms */
+.al-row{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
+.al-row .cd{min-height:32px;font-size:13px;padding:3px 7px}
+.al-h{font-size:13px;color:var(--mut);font-weight:600}
+.slot{display:inline-flex;gap:4px;align-items:center;min-height:32px;padding:3px 8px;border:1px dashed var(--line2);border-radius:8px;font-size:13px;color:var(--mut)}
+.slot.fill{border-style:solid;color:var(--ink);background:var(--card)}
+.slot.cur{border-color:var(--acc-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.cmp{width:100%;font-size:14px}
+@media(max-width:560px){.lk2,.as{grid-template-columns:minmax(0,1fr)}.bd{grid-template-columns:minmax(0,1fr)}.bx{min-height:0}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Joins: combining tables</h1>
+      <p>Lesson 08 of the SQL chapter. Combine two or more FoodRun tables in one query: put a name next to every order, keep the rows that have no match, find what is missing, and avoid the traps that quietly double your totals.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Why FoodRun keeps data in separate tables, and how a join matches rows back together</li>
+        <li>INNER, LEFT, RIGHT, FULL, CROSS and self joins, and which rows each one keeps</li>
+        <li>Joining three tables through a bridge table, and joining on ranges</li>
+        <li>Finding rows with no match (anti-join) or at least one match (semi-join)</li>
+        <li>The two classic bugs: a filter in WHERE that breaks a LEFT JOIN, and fan-out that inflates SUM</li>
+        <li>How a database actually finds the matching pairs</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 07: primary and foreign keys (01), SELECT, WHERE and ORDER BY (04), NULL and three-valued logic (05), GROUP BY and COUNT (06). <b>New words here:</b> join, join condition, alias, INNER / LEFT / RIGHT / FULL / CROSS join, self join, bridge table, grain, anti-join, semi-join, fan-out. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- Step 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 12</span>
+    <h2>Why is the customer's name not in the orders table?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun writes each customer down once, in <code>customers</code>. An order only keeps the customer's number, <code>customer_id</code>. To say "order 103 was placed by Bhavna", you look the number up in the other table. A join does that lookup for every row at once.</p>
+    <div class="split">
+      <div>
+        <p>Lesson 01 called this <b>normalization</b>: store each fact in one place. <code>orders.customer_id</code> is a <b>foreign key</b>: it points at <code>customers.customer_id</code>, the <b>primary key</b> of customers.</p>
+        <p>The good part: if Anil changes his email, you fix one row, not every order he ever placed. The cost: almost every useful question ("which rider carried this order?", "what did Bhavna eat?") needs data from two or more tables.</p>
+        <p>Tap an order on the right and do the lookup by hand. Then imagine doing it for 10 million orders. That is the job a <b>join</b> does for you.</p>
+      </div>
+      <div class="figure"><div id="fig1"></div><p class="cap">Each order stores only a number. The name lives in customers, in exactly one row.</p></div>
+    </div>
+    <div class="try"><h3>Try it</h3><p>Two separate queries. Notice you have to match the numbers with your eyes.</p><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- Step 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 12</span>
+    <h2>How does SQL match rows from two tables?</h2>
+    <p class="plain"><b>In plain words:</b> take one order, read its <code>customer_id</code>, find the customer row with the same <code>customer_id</code>, and glue the two rows side by side into one wider row. Repeat for every order.</p>
+    <div class="split">
+      <div>
+        <p>A <b>join</b> combines rows from two tables wherever a <b>join condition</b> is true. The condition goes after <span class="kw">ON</span> and is almost always "key equals key".</p>
+<pre>SELECT o.order_id, c.customer_name
+FROM orders o
+<span class="kw">JOIN</span> customers c
+  <span class="kw">ON</span> c.customer_id = o.customer_id;</pre>
+      </div>
+      <div>
+        <p><code>o</code> and <code>c</code> are <b>aliases</b>: short nicknames written right after the table name. <code>o.order_id</code> means "the order_id column of o".</p>
+        <p>You need the prefix when both tables have a column with the same name. Both have <code>customer_id</code>, so a bare <code>customer_id</code> is <b>ambiguous</b> and SQL refuses to guess.</p>
+      </div>
+    </div>
+    <div class="figure"><div id="fig2"></div><p class="cap">Five orders, four customers. Press Next step: each order draws a line to its customer, then the combined row appears in the result.</p></div>
+    <p style="margin-top:14px">Notice Anil gets two lines: orders 101 and 102 both say <code>customer_id 1</code>. One customer row can match many order rows, and it is copied into each result row.</p>
+    <div class="callout"><h4>Common mistake</h4><p><code>SELECT customer_id ...</code> after a join fails with "ambiguous column name". Write <code>o.customer_id</code> or <code>c.customer_id</code>. Good habit: prefix every column once you have two tables.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- Step 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 12</span>
+    <h2>What happens to rows that find no match? (INNER JOIN)</h2>
+    <p class="plain"><b>In plain words:</b> an <b>INNER JOIN</b> keeps only pairs that matched. An order with no rider yet, or a customer who never ordered, simply does not appear in the result.</p>
+    <div class="split">
+      <div>
+        <p><span class="kw">JOIN</span> and <span class="kw">INNER JOIN</span> mean the same thing; INNER is optional. Watch two kinds of row disappear:</p>
+        <ul>
+          <li>Orders 105 (cancelled) and 111 (still preparing) have <code>partner_id</code> NULL. NULL never equals anything, not even another NULL (lesson 05), so they match no rider.</li>
+          <li>Imran is a rider with no orders. No order points at him, so he is left out too.</li>
+        </ul>
+        <p>12 orders go in, <b>10 rows</b> come out. Switch to customers and orders: Farhan has no orders, so 7 customers give <b>12 rows</b>, with Anil three times (orders 101, 102, 111).</p>
+      </div>
+      <div>
+        <div class="callout"><h4>Common mistake</h4><p>Using INNER JOIN for a report that must list <i>every</i> customer or <i>every</i> rider. The missing rows vanish without any warning. Step 4 fixes that.</p></div>
+        <details class="deeper"><summary>Go deeper: older ways to write it</summary><div>
+          <p>The old comma style is an inner join too: <code>FROM orders o, delivery_partners p WHERE p.partner_id = o.partner_id</code>. It works everywhere, but if you forget the WHERE line you get every pairing (step 5). Prefer explicit <code>JOIN ... ON</code>.</p>
+          <p>Oracle's legacy outer-join marker <code>WHERE a.id = b.id(+)</code> (also accepted by Snowflake) is from before standard joins existed. Avoid it in new code.</p>
+          <p>For an INNER JOIN the table order does not change the result, and a filter gives the same rows in ON or in WHERE. Neither is true for outer joins.</p>
+        </div></details>
+      </div>
+    </div>
+    <div class="figure"><div class="seg" id="seg3"></div><div id="fig3"></div><p class="cap">Faded, dashed rows found no match. INNER JOIN drops them.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- Step 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 12</span>
+    <h2>How do I keep the rows that did not match? (LEFT, RIGHT, FULL)</h2>
+    <p class="plain"><b>In plain words:</b> a <b>LEFT JOIN</b> keeps every row of the first table you name. Where nothing matched, the columns from the other table are filled with NULL. <b>RIGHT JOIN</b> keeps every row of the second table. <b>FULL JOIN</b> keeps every row of both.</p>
+    <div class="split">
+      <div>
+        <p>"Left" and "right" just mean the order you wrote them: <code>FROM orders o LEFT JOIN delivery_partners p</code> makes orders the left table. These three are called <b>outer joins</b>; the word OUTER is optional (<code>LEFT OUTER JOIN</code> = <code>LEFT JOIN</code>).</p>
+        <ul>
+          <li><b>LEFT</b>: all 12 orders. 105 and 111 come back with an empty rider name. 12 rows.</li>
+          <li><b>RIGHT</b>: all 5 riders. Imran comes back with an empty order_id. 11 rows.</li>
+          <li><b>FULL</b>: both kinds. 10 matches + 2 orders + Imran = 13 rows.</li>
+        </ul>
+      </div>
+      <div>
+        <p><b>LEFT JOIN is the join data engineers use most</b>, because you rarely want to lose rows silently: "all customers, with their orders if any".</p>
+        <p>A LEFT JOIN returns <b>at least</b> as many rows as the left table, and more when a row matches several times: 7 customers give 13 rows (Anil three times, Farhan once with NULLs).</p>
+        <p>RIGHT JOIN is a LEFT JOIN with the tables swapped. Most teams only write LEFT JOINs, so the "keep everything" table is always first.</p>
+      </div>
+    </div>
+    <div class="figure">
+      <div class="seg" id="seg4t"></div>
+      <div class="seg" id="seg4d"></div>
+      <div id="fig4"></div>
+      <div class="split" style="margin-top:14px;align-items:center">
+        <div><div id="venn"></div></div>
+        <div><p class="cap" style="margin:0" id="vennCap"></p></div>
+      </div>
+      <p class="cap">Switch the join type: kept unmatched rows get a dashed outline and their missing side shows as empty NULL cells. Press Start over to watch it row by row.</p>
+    </div>
+    <div class="callout tip"><h4>About the circle picture</h4><p>The Venn diagram is a good memory aid for <i>which rows survive</i>. It is not the whole truth. The circles hold different things (orders, riders), a join glues columns side by side rather than overlapping sets, and one row can match many: Anil's 3 orders make 3 rows, which no circle shows. Use the picture for "kept or dropped", and count rows separately. CROSS JOIN (next step) has no Venn picture at all.</p></div>
+    <div class="callout"><h4>Common mistake</h4><p>Counting with <code>COUNT(*)</code> after a LEFT JOIN. Farhan's NULL-filled row is still a row, so he gets 1 order. Count a column from the right table instead: <code>COUNT(o.order_id)</code> skips NULLs and gives 0. Try the "Orders per customer" chip.</p></div>
+    <details class="deeper"><summary>Go deeper: FULL JOIN for reconciliation, and MySQL</summary><div>
+      <p>A daily data-engineering job is comparing a source table with the copy in the warehouse. FULL JOIN finds rows missing on either side:</p>
+<pre>SELECT COALESCE(s.id, t.id) AS id,
+       CASE WHEN t.id IS NULL THEN 'missing in target'
+            WHEN s.id IS NULL THEN 'extra in target'
+            ELSE 'in both' END AS status
+FROM source_table s
+FULL OUTER JOIN target_table t ON s.id = t.id
+WHERE s.id IS NULL OR t.id IS NULL;</pre>
+      <p style="margin-top:10px"><b>MySQL has no FULL OUTER JOIN.</b> Emulate it with a LEFT JOIN, UNION, and a RIGHT JOIN (UNION also removes duplicate rows). The "MySQL-style FULL" chip runs this trick here and gives the same 13 rows.</p>
+      <p>SQLite added RIGHT and FULL JOIN in version 3.39 (2022); older SQLite only had LEFT. PostgreSQL, SQL Server, Oracle, Spark, Snowflake and BigQuery support all of them.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- Step 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 12</span>
+    <h2>What if I want every possible pairing? (CROSS JOIN)</h2>
+    <p class="plain"><b>In plain words:</b> a <b>CROSS JOIN</b> pairs every row of one table with every row of the other. There is no ON. 7 customers and 6 restaurants make 7 × 6 = 42 rows.</p>
+    <div class="split">
+      <div>
+<pre>SELECT c.customer_name, r.restaurant_name
+FROM customers c
+<span class="kw">CROSS JOIN</span> restaurants r;   -- 42 rows</pre>
+        <p style="margin-top:12px">The result is also called the <b>Cartesian product</b>. Why want it? To build a <b>skeleton</b>: every customer × every restaurant, every restaurant × every day, every size × every colour. Then a LEFT JOIN fills in the real numbers, and the empty combinations show up as 0 instead of being missing.</p>
+        <p>Turn on "fill with order counts": most cells are 0. Those are the restaurants each customer has never tried, a list a recommendations team would want.</p>
+        <div class="callout"><h4>Common mistake</h4><p>Forgetting the join condition gives an accidental cross join. On big tables that kills a cluster: 1 million × 1 million = 1 trillion rows. In SQLite and MySQL, <code>JOIN</code> with no ON quietly acts as a cross join; PostgreSQL rejects it as a syntax error. A comma join without its WHERE line does the same damage.</p></div>
+      </div>
+      <div class="figure"><div id="fig5"></div><p class="cap">Drag the sliders: the row count is always rows × rows.</p></div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- Step 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 12</span>
+    <h2>Who invited whom? (a table joined to itself)</h2>
+    <p class="plain"><b>In plain words:</b> <code>customers.referred_by</code> holds the customer_id of the person who invited you. To turn that number into a name you look it up in customers again. So you join customers to itself, giving it two aliases.</p>
+    <div class="split">
+      <div>
+        <p>This is a <b>self join</b>. Think of two copies of the same table: <code>c</code> is "the customer", <code>r</code> is "the referrer".</p>
+<pre>SELECT c.customer_name AS customer,
+       r.customer_name AS invited_by
+FROM customers c
+<span class="kw">LEFT JOIN</span> customers r
+  ON r.customer_id = c.referred_by;</pre>
+        <p style="margin-top:12px">LEFT keeps the 3 people nobody invited (Anil, Chetan, Harish): 7 rows. INNER would show only the 4 who were invited.</p>
+      </div>
+      <div>
+        <p>Self joins handle hierarchies (employee → manager, category → parent) and comparing a row with a related row in the same table. "Invited customers who live in the same city as their inviter":</p>
+<pre>SELECT c.customer_name, r.customer_name AS inviter, c.city
+FROM customers c
+JOIN customers r ON r.customer_id = c.referred_by
+WHERE c.city = r.city;     -- Deepa (Anil), Gita (Bhavna)</pre>
+        <p style="margin-top:12px"><b>Pairs within a group:</b> "customers who share a city". Join on city, and add <code>a.customer_id &lt; b.customer_id</code> so you skip pairing someone with themselves and never list both (Anil, Deepa) and (Deepa, Anil). Result: 3 pairs.</p>
+      </div>
+    </div>
+    <div class="figure"><div class="seg" id="seg6"></div><div id="fig6"></div><p class="cap">Both columns are the same customers table. Lines go from referred_by to the inviter's customer_id.</p></div>
+    <details class="deeper"><summary>Go deeper: chains of any length</summary><div><p>A self join climbs one level. "Who invited the person who invited Farhan?" needs a second self join, and an unknown depth needs a recursive CTE (lesson 09). The referral chain here is Anil → Deepa → Farhan.</p></div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- Step 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 12</span>
+    <h2>Which dishes were in each order? (three tables and a bridge)</h2>
+    <p class="plain"><b>In plain words:</b> one order can hold many dishes, and one dish appears in many orders. <code>order_items</code> sits between them: one row per dish per order. To get from an order to dish names, walk orders → order_items → menu_items, one JOIN per arrow.</p>
+    <div class="split">
+      <div>
+        <p>A table like order_items that links two others in a many-to-many relationship is a <b>bridge table</b>. It holds two foreign keys: <code>order_id</code> and <code>item_id</code>.</p>
+        <p>Every table has a <b>grain</b>: what one row means. orders = one order. order_items = one dish in one order. menu_items = one dish on the menu. Knowing the grain tells you how many rows a join will make.</p>
+<pre>SELECT o.order_id, m.item_name, oi.quantity, m.price
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+JOIN menu_items m   ON m.item_id   = oi.item_id
+WHERE o.order_id = 102;</pre>
+        <p style="margin-top:12px"><b>Tip:</b> draw the path first, then write one JOIN line per arrow. Each new JOIN joins onto the result so far.</p>
+      </div>
+      <div class="figure"><div id="fig7"></div><p class="cap">Pick an order, then step: first the bridge rows attach, then each bridge row finds its dish.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: a LEFT JOIN followed by an INNER JOIN</h4><p><code>customers c LEFT JOIN orders o ... JOIN delivery_partners p ON p.partner_id = o.partner_id</code> loses Farhan again: his <code>o.partner_id</code> is NULL, and the INNER JOIN drops it. It also drops orders 105 and 111. Result: 10 rows instead of 13. Once a chain starts with LEFT JOIN, keep the later joins LEFT too (or join the inner pair first in a subquery). Try the chips below.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- Step 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 12</span>
+    <h2>Can ON be more than key = key? (several columns, ranges)</h2>
+    <p class="plain"><b>In plain words:</b> ON is just a true/false test, like WHERE. It can check two columns at once ("same customer AND same restaurant") or a range ("price BETWEEN low AND high").</p>
+    <div class="split">
+      <div>
+        <p><b>Several columns.</b> Some tables are keyed by two columns together, a <b>composite key</b>. order_items is keyed by (order_id, item_id). Join on both parts with AND:</p>
+<pre>-- the general shape: a daily snapshot keyed by id + date
+SELECT * FROM daily_balance a
+JOIN daily_limits b
+  ON a.account_id   = b.account_id
+ AND a.balance_date = b.limit_date;
+
+-- FoodRun: orders that match BOTH this customer AND this restaurant
+... LEFT JOIN orders o
+      ON o.customer_id   = c.customer_id
+     AND o.restaurant_id = r.restaurant_id</pre>
+        <p style="margin-top:12px"><b>A range.</b> A join on anything other than <code>=</code> is a <b>non-equi join</b>. Here each dish finds its price band. <code>WITH bands AS (...)</code> just builds a 3-row table for this one query; lesson 09 explains WITH properly.</p>
+<pre>WITH bands(band, low_price, high_price) AS (
+  VALUES ('Budget', 0, 99), ('Regular', 100, 249),
+         ('Premium', 250, 100000))
+SELECT m.item_name, m.price, b.band
+FROM menu_items m
+JOIN bands b
+  ON m.price BETWEEN b.low_price AND b.high_price;</pre>
+        <p style="margin-top:12px">Real uses: tax slabs, delivery-fee tiers, SCD Type 2 lookups (<code>fact.date BETWEEN dim.start_date AND dim.end_date</code>), matching events to sessions.</p>
+      </div>
+      <div class="figure"><div id="fig8"></div><p class="cap">Each dish is tested against every band. It joins the one band whose range contains its price.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: inline VALUES tables in other databases</summary><div>
+      <p>The notes' form <code>JOIN (VALUES ('Junior', 0, 79999), ...) AS b(band, low_sal, high_sal)</code> works in PostgreSQL, SQL Server, Snowflake and Spark, and in MySQL 8.0.19+ as <code>VALUES ROW(...)</code>. SQLite does not accept the <code>AS b(col, ...)</code> column list after VALUES, so this page uses the equivalent <code>WITH bands(...) AS (VALUES ...)</code>. In Oracle, build the rows with <code>SELECT ... FROM dual UNION ALL ...</code>.</p>
+      <p>Bands must not overlap, or a dish would match two bands and appear twice. That is fan-out (step 11) caused by bad data.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- Step 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 12</span>
+    <h2>Who has no match, and who has at least one? (anti-join, semi-join)</h2>
+    <p class="plain"><b>In plain words:</b> an <b>anti-join</b> keeps rows that have <i>no</i> match: "customers who never ordered". A <b>semi-join</b> keeps rows that have <i>at least one</i> match, listing each one once: "customers who ordered at least once".</p>
+    <div class="split">
+      <div>
+        <p><b>Anti-join, two good ways:</b></p>
+<pre>-- 1. LEFT JOIN, then keep the rows where nothing attached
+SELECT c.customer_name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;                 -- Farhan
+
+-- 2. NOT EXISTS (recommended: NULL-safe and clear)
+SELECT c.customer_name
+FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM orders o
+                  WHERE o.customer_id = c.customer_id);</pre>
+        <p style="margin-top:12px"><code>EXISTS (...)</code> is true when the query inside finds at least one row. Read it as a yes/no question asked once per customer: "does any order have this customer_id?" Lesson 09 covers queries inside queries properly.</p>
+      </div>
+      <div>
+        <p><b>Two more ways, with care:</b></p>
+<pre>-- 3. NOT IN: breaks if the list contains a NULL
+SELECT customer_name FROM customers
+WHERE customer_id NOT IN (SELECT customer_id FROM orders
+                          WHERE customer_id IS NOT NULL);
+
+-- 4. EXCEPT: compares ids only
+SELECT customer_id FROM customers
+EXCEPT
+SELECT customer_id FROM orders;           -- 5</pre>
+        <p style="margin-top:12px"><b>Semi-join:</b> a plain JOIN repeats Anil 3 times. EXISTS (or IN) lists each customer once:</p>
+<pre>SELECT c.customer_name FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o
+              WHERE o.customer_id = c.customer_id);  -- 6 names</pre>
+      </div>
+    </div>
+    <div class="figure" style="margin-top:14px"><div class="seg" id="seg9"></div><div id="fig9"></div><p class="cap">Left: each customer and their orders. Right: what the chosen query returns.</p></div>
+    <div class="callout"><h4>Common mistake: NOT IN with a NULL</h4><p>"Riders who never delivered": <code>WHERE partner_id NOT IN (SELECT partner_id FROM orders)</code> returns <b>zero rows</b>, not Imran. The list contains NULL (orders 105, 111), and <code>5 &lt;&gt; NULL</code> is unknown, so no rider ever passes (lesson 05). Use NOT EXISTS. Try the "NOT IN trap" chip.</p></div>
+    <details class="deeper"><summary>Go deeper: Spark, Databricks and Hive have explicit syntax</summary><div>
+<pre>SELECT c.* FROM customers c LEFT SEMI JOIN orders o ON c.customer_id = o.customer_id;  -- semi-join
+SELECT c.* FROM customers c LEFT ANTI JOIN orders o ON c.customer_id = o.customer_id;  -- anti-join</pre>
+      <p style="margin-top:10px">Only left-table columns come back. The DataFrame API equivalent is <code>df.join(other, "key", "left_anti")</code> or <code>"left_semi"</code>. PostgreSQL and Snowflake have no such keywords; their planners turn EXISTS / NOT EXISTS into the same semi and anti joins.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- Step 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 12</span>
+    <h2>Why did my LEFT JOIN lose rows? (filter in ON vs WHERE)</h2>
+    <p class="plain"><b>In plain words:</b> in a LEFT JOIN, a condition in <b>ON</b> decides which right-side rows may attach. A condition in <b>WHERE</b> runs afterwards and throws away whole result rows, including the ones the LEFT JOIN worked to keep.</p>
+    <div class="split">
+      <div>
+        <p>Task: <i>show <b>all</b> customers, with their DELIVERED orders</i>. The wrong version:</p>
+<pre>SELECT c.customer_name, o.order_id, o.status
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+<span class="kw">WHERE</span> o.status = 'DELIVERED';</pre>
+        <ol>
+          <li>The LEFT JOIN keeps Farhan with <code>o.status</code> = NULL.</li>
+          <li>WHERE checks <code>NULL = 'DELIVERED'</code>: unknown, so the row is removed.</li>
+          <li>The LEFT JOIN has quietly become an INNER JOIN. 9 rows, no Farhan.</li>
+        </ol>
+      </div>
+      <div>
+        <p>The right version moves the right-table filter into ON:</p>
+<pre>SELECT c.customer_name, o.order_id, o.status
+FROM customers c
+LEFT JOIN orders o
+  ON o.customer_id = c.customer_id
+ <span class="kw">AND</span> o.status = 'DELIVERED';</pre>
+        <p style="margin-top:12px">Now Farhan is there with NULLs (10 rows), and Anil shows only his delivered orders 101 and 102; 111 is still preparing. Switch the filter to CANCELLED to see the gap grow: 1 row versus 7.</p>
+      </div>
+    </div>
+    <div class="figure"><div class="seg" id="seg10m"></div><div class="seg" id="seg10v"></div><div id="fig10"></div><p class="cap">In ON mode, orders that fail the filter are crossed out before matching. In WHERE mode, the join runs first and the last step strikes rows out.</p></div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Filter on…</th><th>Put it in…</th></tr></thead><tbody>
+      <tr><td>The left table (the one you keep every row of)</td><td><code>WHERE</code></td></tr>
+      <tr><td>The right table, to limit which rows get attached</td><td><code>ON</code></td></tr>
+      <tr><td>The right table, to find rows with no match (<code>IS NULL</code>)</td><td><code>WHERE</code> (that is the anti-join from step 9)</td></tr>
+    </tbody></table></div>
+    <p style="margin-top:12px">For an INNER JOIN, ON and WHERE give the same result.</p>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- Step 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 12</span>
+    <h2>Why is my total too big? (the fan-out trap)</h2>
+    <p class="plain"><b>In plain words:</b> joining orders to order_items gives one row per dish line, and every line repeats the order's <code>total_amount</code>. SUM then adds the same total two or three times: ₹5,723 of orders becomes ₹12,482.</p>
+    <div class="split">
+      <div>
+        <p>Joining to the "many" side multiplies rows. This is <b>fan-out</b>. Order 102 has 3 item lines, so its ₹778 is counted 3 times.</p>
+<pre>-- WRONG: 12,482
+SELECT SUM(o.total_amount)
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id;
+
+-- RIGHT: don't join what you don't need. 5,723
+SELECT SUM(total_amount) FROM orders;</pre>
+        <p style="margin-top:12px">Need numbers from both levels? <b>Aggregate the many side first</b>, so it has one row per order, then join:</p>
+<pre>WITH items_per_order AS (
+  SELECT order_id, COUNT(*) AS item_lines
+  FROM order_items
+  GROUP BY order_id
+)
+SELECT o.customer_id,
+       SUM(o.total_amount) AS revenue,
+       SUM(i.item_lines)   AS item_lines
+FROM orders o
+JOIN items_per_order i ON i.order_id = o.order_id
+GROUP BY o.customer_id;</pre>
+      </div>
+      <div class="figure"><div class="seg" id="seg11"></div><div id="fig11"></div><p class="cap">Red lines are copies of a total that was already counted.</p></div>
+    </div>
+    <div class="split" style="margin-top:14px">
+      <div><h3>Revenue per customer, wrong (after the join)</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>customer_id</th><th>revenue</th></tr></thead><tbody>
+        <tr><td class="n">1</td><td class="n">3454</td></tr><tr><td class="n">2</td><td class="n">1794</td></tr><tr><td class="n">3</td><td class="n">1040</td></tr><tr><td class="n">4</td><td class="n">768</td></tr><tr><td class="n">6</td><td class="n">3138</td></tr><tr><td class="n">7</td><td class="n">2288</td></tr></tbody></table></div></div>
+      <div><h3>Revenue per customer, right</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>customer_id</th><th>revenue</th></tr></thead><tbody>
+        <tr><td class="n">1</td><td class="n">1238</td></tr><tr><td class="n">2</td><td class="n">1346</td></tr><tr><td class="n">3</td><td class="n">520</td></tr><tr><td class="n">4</td><td class="n">429</td></tr><tr><td class="n">6</td><td class="n">1046</td></tr><tr><td class="n">7</td><td class="n">1144</td></tr></tbody></table></div></div>
+    </div>
+    <h3 style="margin-top:18px">How to spot a fan-out</h3>
+    <ol>
+      <li><b>Know the grain</b> of every table: orders = one per order, order_items = one per order + dish.</li>
+      <li><b>Count before and after the join.</b> 12 orders became 25 rows: something fanned out.</li>
+      <li><b>Check the "one" side really is unique:</b> <code>SELECT customer_id, COUNT(*) FROM customers GROUP BY customer_id HAVING COUNT(*) &gt; 1;</code> should return nothing.</li>
+      <li><b>Don't patch it with DISTINCT.</b> <code>SUM(DISTINCT total_amount)</code> gives ₹5,523, also wrong: orders 104 and 111 both cost ₹200, and DISTINCT throws one away. Fix the grain instead.</li>
+    </ol>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- Step 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 12</span>
+    <h2>How does the database find the matching pairs?</h2>
+    <p class="plain"><b>In plain words:</b> the database picks a method. It can check every pair (nested loop), build a quick lookup of one table first (hash join), or sort both tables and walk them side by side (merge join). Same result, very different amounts of work.</p>
+    <div class="split">
+      <div>
+        <p>Joining 12 orders to 5 riders: a plain nested loop compares 12 × 5 = 60 pairs. A hash join puts the 5 riders into a lookup (5 steps) and then does one lookup per order (12 steps): 17. At 12 rows nobody cares. At 100 million rows it is minutes versus days.</p>
+        <p>You do not choose the method in SQL; the <b>optimizer</b> does (lesson 03). <code>EXPLAIN QUERY PLAN</code> shows what it chose. For orders → riders SQLite says <code>SCAN o</code>, then <code>SEARCH p USING INDEX</code>: a nested loop where the inner side is a fast index lookup instead of a full scan.</p>
+      </div>
+      <div class="figure"><div class="seg" id="seg12"></div><div id="fig12"></div><p class="cap">Play each method and compare the work counter.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: join algorithms, Spark and broadcast joins</summary><div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Algorithm</th><th>How it works</th><th>Best when</th><th>Seen in</th></tr></thead><tbody>
+        <tr><td>Nested loop</td><td>For each row in A, scan or seek B</td><td>A is small and B has an index</td><td>OLTP databases</td></tr>
+        <tr><td>Hash join</td><td>Build a hash table on the smaller table, probe it with the bigger one</td><td>Large tables, equality joins</td><td>PostgreSQL, SQL Server, Oracle, Snowflake</td></tr>
+        <tr><td>Sort-merge join</td><td>Sort both on the key, then merge like a zipper</td><td>Both inputs large or already sorted</td><td>Spark (default for big ⋈ big)</td></tr>
+        <tr><td>Broadcast hash join</td><td>Copy the small table to every worker; the big table is not shuffled</td><td>One side small (Spark default threshold: 10 MB)</td><td>Spark, Databricks</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:10px">Hash and merge joins need an equality condition. A non-equi join (step 8) usually falls back to a nested loop, which is why range joins on big tables are slow.</p>
+      <p><b>Spark preview (Chapter 7):</b> most slow Spark jobs are join problems: data skew (one key with millions of rows), sort-merge joins that should have been broadcast, or exploding joins (fan-out). Everything on this page applies to <code>df.join()</code>.</p>
+<pre># PySpark equivalents
+emp.join(dept, "dept_id", "inner")
+emp.join(dept, "dept_id", "left")
+emp.join(F.broadcast(dept), "dept_id")          # force a broadcast join
+cust.join(orders, "customer_id", "left_anti")   # anti-join</pre>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: join syntax across databases</summary><div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Feature</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th><th>Oracle</th><th>Spark / Databricks</th><th>Snowflake</th><th>BigQuery</th></tr></thead><tbody>
+        <tr><td>INNER / LEFT / RIGHT</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><td>FULL OUTER</td><td>yes</td><td>no (UNION trick)</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><td><code>USING (col)</code></td><td>yes</td><td>yes</td><td>no</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><td><code>NATURAL JOIN</code></td><td>yes</td><td>yes</td><td>no</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr>
+        <tr><td>LEFT SEMI / ANTI</td><td>no (EXISTS)</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>no (EXISTS)</td><td>no</td></tr>
+        <tr><td>Lateral join</td><td><code>LATERAL</code></td><td><code>LATERAL</code> (8.0.14+)</td><td><code>CROSS APPLY</code> / <code>OUTER APPLY</code></td><td><code>LATERAL</code>, <code>CROSS APPLY</code></td><td><code>LATERAL VIEW explode()</code></td><td><code>LATERAL FLATTEN()</code></td><td><code>CROSS JOIN UNNEST()</code></td></tr>
+        <tr><td>Null-safe join</td><td><code>IS NOT DISTINCT FROM</code></td><td><code>&lt;=&gt;</code></td><td><code>IS NOT DISTINCT FROM</code> (2022)</td><td><code>DECODE</code></td><td><code>&lt;=&gt;</code></td><td><code>EQUAL_NULL</code></td><td><code>IS NOT DISTINCT FROM</code></td></tr>
+        <tr><td>Old outer syntax</td><td>no</td><td>no</td><td>no</td><td><code>a.id = b.id(+)</code> (legacy)</td><td>no</td><td><code>(+)</code> accepted</td><td>no</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:10px"><b>USING</b> is shorthand when both columns have the same name: <code>orders JOIN customers USING (customer_id)</code>. The output then has a single customer_id column. SQLite supports it (see the chip below).</p>
+      <p><b>Avoid NATURAL JOIN.</b> It silently joins on <i>every</i> column with the same name. <code>customers NATURAL JOIN restaurants</code> here matches on <code>city</code> and returns 11 rows of nonsense. Add an <code>updated_at</code> column to both tables one day and every NATURAL JOIN breaks.</p>
+      <p><b>Null-safe joins</b> treat NULL = NULL as a match. SQLite spells it <code>IS</code> (or <code>IS NOT DISTINCT FROM</code>). Pairing orders that share a rider gives 8 pairs with <code>=</code> and 9 with <code>IS</code>: the extra pair is 105 and 111, matched on NULL.</p>
+      <p><b>Lateral joins</b> run a subquery once per left row, for "top N per group" or exploding arrays. SQLite has no LATERAL, so this is shown but cannot run here (lesson 10's window functions solve the same problem in SQLite):</p>
+<pre>-- PostgreSQL: each customer's most recent order
+SELECT c.customer_name, lo.order_id, lo.order_time
+FROM customers c
+LEFT JOIN LATERAL (
+  SELECT order_id, order_time FROM orders o
+  WHERE o.customer_id = c.customer_id
+  ORDER BY order_time DESC
+  LIMIT 1
+) lo ON TRUE;
+-- SQL Server: OUTER APPLY (SELECT TOP 1 ... ORDER BY order_time DESC) lo</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="mistakes">
+  <div class="in">
+    <h2>Common mistakes, all in one place</h2>
+    <div class="cheat">
+      <div><b>1. Right-table filter in WHERE after a LEFT JOIN</b><p>It turns into an INNER JOIN. Put it in ON (step 10).</p></div>
+      <div><b>2. Fan-out, then patching with DISTINCT</b><p>Totals inflate; DISTINCT hides it and drops equal values. Aggregate first (step 11).</p></div>
+      <div><b>3. Forgotten join condition</b><p>An accidental cross join: rows × rows (step 5).</p></div>
+      <div><b>4. NOT IN with NULLs</b><p>One NULL in the list returns nothing. Use NOT EXISTS (step 9).</p></div>
+      <div><b>5. Joining different types</b><p><code>'101'</code> (text) vs <code>101</code> (number) forces casts, slow scans and missed matches. Fix the column types.</p></div>
+      <div><b>6. Untrimmed or different-case strings</b><p><code>'Mumbai '</code> ≠ <code>'mumbai'</code>. Clean the data, or join on <code>LOWER(TRIM(a.city)) = LOWER(TRIM(b.city))</code> (slower).</p></div>
+      <div><b>7. LEFT JOIN then INNER JOIN on the right table</b><p>Drops the unmatched left rows again. Keep the chain LEFT (step 7).</p></div>
+      <div><b>8. COUNT(*) after a LEFT JOIN</b><p>Counts the NULL row as 1. Use <code>COUNT(o.order_id)</code> (step 4).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the columns and their order do.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>INNER JOIN: only matches</b><code>FROM orders o
+JOIN delivery_partners p
+  ON p.partner_id = o.partner_id</code></div>
+      <div><b>LEFT JOIN: all left rows</b><code>FROM customers c
+LEFT JOIN orders o
+  ON o.customer_id = c.customer_id</code></div>
+      <div><b>RIGHT / FULL</b><code>RIGHT JOIN ...  -- all right rows
+FULL JOIN ...   -- all rows of both</code></div>
+      <div><b>CROSS JOIN: every pair</b><code>FROM customers c
+CROSS JOIN restaurants r   -- 7 × 6</code></div>
+      <div><b>Self join: two aliases</b><code>FROM customers c
+LEFT JOIN customers r
+  ON r.customer_id = c.referred_by</code></div>
+      <div><b>Three tables: one JOIN per arrow</b><code>JOIN order_items oi ON oi.order_id = o.order_id
+JOIN menu_items m ON m.item_id = oi.item_id</code></div>
+      <div><b>Anti-join: no match</b><code>WHERE NOT EXISTS (SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id)</code></div>
+      <div><b>Semi-join: at least one, once</b><code>WHERE EXISTS (SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id)</code></div>
+      <div><b>Filter the right table of a LEFT JOIN</b><code>LEFT JOIN orders o
+  ON o.customer_id = c.customer_id
+ AND o.status = 'DELIVERED'</code></div>
+      <div><b>Count after a LEFT JOIN</b><code>COUNT(o.order_id)   -- not COUNT(*)</code></div>
+      <div><b>Avoid fan-out</b><code>aggregate the many side first,
+then join one row per key</code></div>
+      <div><b>Range join</b><code>JOIN bands b
+  ON m.price BETWEEN b.low_price AND b.high_price</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q1. Explain all join types with an example.</b><br>INNER keeps matched pairs (orders with a rider: 10 rows). LEFT keeps every left row (all 12 orders, NULL rider for 105 and 111). RIGHT keeps every right row (Imran appears). FULL keeps both sides (13). CROSS pairs everything (7 customers × 6 restaurants = 42). A self join joins a table to itself (who invited whom).</p>
+      <p><b>Q2. How many rows does a LEFT JOIN return?</b><br>At least the left table's row count; more if some left rows match several right rows. 7 customers LEFT JOIN orders gives 13.</p>
+      <p><b>Q3. Table A has 3 rows with key 1, table B has 4 rows with key 1. How many rows does an INNER JOIN on the key give?</b><br>12: every A row pairs with every matching B row. FoodRun: 2 Bangalore customers × 2 Bangalore riders give 4 of the 9 rows of a join on city.</p>
+      <p><b>Q4. ON vs WHERE in a LEFT JOIN?</b><br>ON decides which right rows attach; unmatched left rows are still kept. WHERE runs after the join and removes rows, so a right-table condition there drops the NULL rows and turns the LEFT JOIN into an INNER JOIN.</p>
+      <p><b>Q5. How do you find records in A that are not in B? Three ways.</b><br>LEFT JOIN ... WHERE b.key IS NULL; NOT EXISTS (correlated subquery); EXCEPT on the keys. NOT IN also works only if the subquery can never return NULL.</p>
+      <p><b>Q6. What is a self join? A use case?</b><br>A table joined to itself under two aliases: customer → referrer, employee → manager, or comparing rows in the same table (pairs of customers in the same city).</p>
+      <p><b>Q7. What is a semi-join?</b><br>Return each left row that has at least one match, once, with only left columns. Written with EXISTS or IN; Spark has LEFT SEMI JOIN.</p>
+      <p><b>Q8. How does a broadcast join work in Spark, and when is it used?</b><br>The small table is copied to every executor, and each partition of the big table joins locally with a hash lookup, so the big table is never shuffled. Spark does it automatically below <code>spark.sql.autoBroadcastJoinThreshold</code> (10 MB by default), or when you write <code>F.broadcast(df)</code>.</p>
+      <p><b>Q9. What happens if you join on a column that contains NULLs?</b><br>NULL never equals NULL, so those rows match nothing: an INNER JOIN drops them, an outer join keeps them with NULLs. Orders 105 and 111 (partner_id NULL) never find a rider. Use a null-safe comparison (<code>IS NOT DISTINCT FROM</code>, <code>&lt;=&gt;</code>) if NULL should match NULL.</p>
+      <p><b>Q10. How do you emulate FULL OUTER JOIN in MySQL?</b><br><code>LEFT JOIN</code> UNION <code>RIGHT JOIN</code> on the same condition (or UNION ALL with the right side limited to rows where the left key IS NULL, to keep genuine duplicates).</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),E=FR.esc;
+FR.addSetup(FR.EXTRA.referrals);
+FR.nav($('#nav'),'08');
+const O=FR.rowsOf('orders'),C=FR.rowsOf('customers'),P=FR.rowsOf('delivery_partners'),M=FR.rowsOf('menu_items'),OI=FR.rowsOf('order_items'),RS=FR.rowsOf('restaurants');
+const REF={2:1,4:1,5:4,6:2}; /* customers.referred_by, as set by FR.EXTRA.referrals */
+const cName=id=>C.find(c=>c.customer_id===id).customer_name;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const rupee=n=>'₹'+n.toLocaleString('en-IN');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- shared helpers ---------- */
+function seg(el,label,opts,val,fn){
+  el.setAttribute('role','group');el.setAttribute('aria-label',label);
+  el.innerHTML=`<span class=seg-l>${E(label)}</span>`+opts.map(([v,t])=>`<button type=button class=sg data-v="${v}" aria-pressed="${v===val}">${E(t)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;el.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v)};
+}
+/* draw curved lines between element pairs, inside a positioned host */
+function links(svg,host,pairs){
+  const hb=host.getBoundingClientRect();
+  svg.setAttribute('width',hb.width);svg.setAttribute('height',hb.height);
+  svg.innerHTML=pairs.map(p=>{
+    const a=p.a.getBoundingClientRect(),b=p.b.getBoundingClientRect();
+    const x1=a.right-hb.left,y1=a.top+a.height/2-hb.top,x2=b.left-hb.left,y2=b.top+b.height/2-hb.top,dx=(x2-x1)/2;
+    return `<path class="${p.c||''}"${p.c==='now'?' pathLength="1"':''} d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${(x1+dx).toFixed(1)} ${y1.toFixed(1)} ${(x2-dx).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+  }).join('');
+}
+function ctl(host){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<button type=button class="btn pri" data-a=step>Next step</button><button type=button class=btn data-a=play>Play</button><button type=button class=btn data-a=end>Show result</button><button type=button class=btn data-a=reset>Start over</button><span class=prog></span>`;
+  host.appendChild(d);return d;
+}
+const nul='<td class=nul><span>NULL</span></td>';
+const cell=v=>v===null||v===undefined?nul:typeof v==='number'?`<td class=n>${E(v)}</td>`:`<td>${E(v)}</td>`;
+const KW=t=>`<span class=kw>${t} JOIN</span>`;
+
+/* ---------- the join board: two tables, lines, result ---------- */
+function Board(host,o){
+  host.classList.add('jb');
+  host.innerHTML=`<pre class=jb-sql></pre><div class=jb-main><div class=stack><div class=stage><svg class=lk-svg aria-hidden=true></svg><div class=col></div><div></div><div class=col></div></div>
+  <p class=legend><span><i class=h></i>matched</span><span><i class=kp></i>no match, kept</span><span><i class=ms></i>no match, dropped</span></p>
+  <p class=say aria-live=polite></p></div>
+  <div><p class=cnt></p><div class=tbl-wrap><table class=tbl></table></div></div></div>`;
+  const bar=ctl(host.querySelector('.stack')),stage=host.querySelector('.stage'),svg=stage.querySelector('svg'),[cl,cr]=stage.querySelectorAll('.col');
+  const tbl=host.querySelector('table'),say=host.querySelector('.say'),cnt=host.querySelector('.cnt'),prog=bar.querySelector('.prog');
+  let cfg,steps,s=0,timer=null,prev=new Set(),lastPairs=[];
+  function plan(){
+    const L=cfg.L.rows,R=cfg.R.rows,t=cfg.type,ok=R.map(r=>!cfg.on||cfg.on(r)),hit=new Set(),st=[];
+    L.forEach((l,i)=>{
+      const m=[];R.forEach((r,j)=>{if(l.k!==null&&r.k!==null&&l.k===r.k&&ok[j])m.push(j)});
+      m.forEach(j=>hit.add(j));
+      st.push({kind:'L',i,m,out:m.length?m.map(j=>({l:i,r:j})):(t==='LEFT'||t==='FULL')?[{l:i,r:null}]:[]});
+    });
+    const un=R.map((r,j)=>j).filter(j=>ok[j]&&!hit.has(j));
+    if(un.length)st.push({kind:'R',un,out:(t==='RIGHT'||t==='FULL')?un.map(j=>({l:null,r:j})):[]});
+    if(cfg.where)st.push({kind:'W'});
+    return st;
+  }
+  const card=(r,side)=>{const k=`<span class=k>${r.k===null?'NULL':E(r.k)}</span>`,nm=`<span class=nm>${r.h}</span>${r.tag?`<small>${E(r.tag)}</small>`:''}`;return `<div class=cd>${side?k+nm:nm+k}</div>`};
+  function load(toEnd){
+    stop();cfg=o.get();steps=plan();
+    host.querySelector('.jb-sql').innerHTML=cfg.sql;
+    cl.innerHTML=`<div class=th><b>${E(cfg.L.title)}</b><small>${E(cfg.L.sub)}</small></div>`+cfg.L.rows.map(r=>card(r,0)).join('');
+    cr.innerHTML=`<div class="th r"><b>${E(cfg.R.title)}</b><small>${E(cfg.R.sub)}</small></div>`+cfg.R.rows.map(r=>card(r,1)).join('');
+    s=toEnd?steps.length:0;render();
+  }
+  function text(st){
+    const L=cfg.L,R=cfg.R,T=cfg.type;
+    if(st.kind==='L'){
+      const r=L.rows[st.i],kv=r.k===null?'NULL':r.k;
+      if(st.m.length)return `${r.name}: ${L.key} ${kv} matches ${list(st.m.map(j=>R.rows[j].name))}. ${st.m.length===1?'One row':st.m.length+' rows'} added.`;
+      const why=r.k===null?`${L.key} is NULL, and NULL matches nothing`:cfg.on?`no ${R.what} with ${R.key} ${kv} passes the ON condition`:`no ${R.what} has ${R.key} ${kv}`;
+      return st.out.length?`${r.name}: ${why}. ${T} JOIN keeps the row anyway and fills the ${R.what} columns with NULL.`:`${r.name}: ${why}. ${T} JOIN drops this row.`;
+    }
+    if(st.kind==='R'){const n=list(st.un.map(j=>R.rows[j].name)),one=st.un.length===1;
+      if(cfg.rSay)return cfg.rSay(n,one);
+      return st.out.length?`${n}: no ${L.what} pointed here. ${T} JOIN keeps ${one?'this row':'these rows'} with NULL ${L.what} columns.`:`${n}: no ${L.what} pointed here, so ${T} JOIN leaves ${one?'it':'them'} out.`}
+    return cfg.whereSay;
+  }
+  function render(){
+    const Lc=cl.querySelectorAll('.cd'),Rc=cr.querySelectorAll('.cd');
+    const ls=cfg.L.rows.map(()=>''),rs=cfg.R.rows.map(r=>cfg.on&&!cfg.on(r)?'off':'');
+    const out=[],pairs=[],gone=new Set(),cur=steps[s-1];
+    for(let t=0;t<s;t++){const st=steps[t];
+      if(st.kind==='L'){ls[st.i]=st.m.length?'hit':st.out.length?'keep':'miss';st.m.forEach(j=>{rs[j]='hit';pairs.push({i:st.i,j,now:t===s-1})});out.push(...st.out)}
+      else if(st.kind==='R'){st.un.forEach(j=>rs[j]=st.out.length?'keep':'miss');out.push(...st.out)}
+      else out.forEach((x,ix)=>{if(!cfg.where(x))gone.add(ix)});
+    }
+    if(cur&&cur.kind==='L')ls[cur.i]+=' cur';
+    if(cur&&cur.kind==='R')cur.un.forEach(j=>rs[j]+=' cur');
+    Lc.forEach((c,i)=>c.className='cd '+ls[i]);Rc.forEach((c,j)=>c.className='cd '+rs[j]);
+    const keys=new Set();
+    tbl.innerHTML=`<thead><tr>${cfg.cols.map(c=>`<th class=s${c.s.toLowerCase()}>${E(c.h)}</th>`).join('')}</tr></thead><tbody>${out.map((x,ix)=>{
+      const key=x.l+'-'+x.r;keys.add(key);
+      const tr=[gone.has(ix)?'gone':'',prev.has(key)?'':'new'].join(' ').trim();
+      return `<tr${tr?` class="${tr}"`:''}>${cfg.cols.map(c=>{const ri=c.s==='L'?x.l:x.r;return ri===null?nul:cell(c.v((c.s==='L'?cfg.L:cfg.R).rows[ri].d))}).join('')}</tr>`;
+    }).join('')||`<tr><td colspan=${cfg.cols.length} style="color:var(--mut)">No rows yet</td></tr>`}</tbody>`;
+    prev=keys;
+    const n=out.length-gone.size;
+    cnt.textContent=`Result: ${n} row${n===1?'':'s'}${gone.size?`, after WHERE struck out ${gone.size}`:s<steps.length?' so far':''}`;
+    say.textContent=s===0?cfg.intro:text(cur)+(s===steps.length&&cur.kind!=='W'?` Done: ${n} rows.`:'');
+    prog.textContent=`Step ${s} of ${steps.length}`;
+    bar.querySelector('[data-a=step]').disabled=s>=steps.length;bar.querySelector('[data-a=end]').disabled=s>=steps.length;
+    bar.querySelector('[data-a=reset]').disabled=s===0;
+    lastPairs=pairs;requestAnimationFrame(()=>draw(true));
+  }
+  function draw(anim){const Lc=cl.querySelectorAll('.cd'),Rc=cr.querySelectorAll('.cd');links(svg,stage,lastPairs.map(p=>({a:Lc[p.i],b:Rc[p.j],c:p.now?(anim&&!RM.matches?'now':'nowst'):''})))}
+  function stop(){if(timer){clearInterval(timer);timer=null;bar.querySelector('[data-a=play]').textContent='Play'}}
+  bar.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+    if(k==='step'){stop();if(s<steps.length){s++;render()}}
+    else if(k==='end'){stop();s=steps.length;render()}
+    else if(k==='reset'){stop();s=0;prev=new Set();render()}
+    else if(k==='play'){if(timer){stop();return}if(s>=steps.length){s=0;prev=new Set()}a.textContent='Pause';timer=setInterval(()=>{if(s>=steps.length){stop();return}s++;render()},850)}};
+  new ResizeObserver(()=>draw(false)).observe(stage);
+  load(o.end);
+  return {load};
+}
+
+/* ---------- data sets for the boards ---------- */
+const ordersByPartner=()=>({title:'orders o',sub:'order_id · partner_id',key:'partner_id',what:'order',rows:O.map(r=>({k:r.partner_id,name:`Order ${r.order_id}${r.partner_id===null?' ('+r.status.toLowerCase()+')':''}`,h:`<b>${r.order_id}</b>`,d:r}))});
+const partners=()=>({title:'delivery_partners p',sub:'partner_id · partner_name',key:'partner_id',what:'rider',rows:P.map(r=>({k:r.partner_id,name:r.partner_name,h:E(r.partner_name),d:r}))});
+const custs=(al)=>({title:'customers '+al,sub:'customer_name · customer_id',key:'customer_id',what:'customer',rows:C.map(r=>({k:r.customer_id,name:r.customer_name,h:E(r.customer_name),d:r}))});
+const ordersByCust=(tag)=>({title:'orders o',sub:'customer_id · order_id'+(tag?' · status':''),key:'customer_id',what:'order',rows:O.map(r=>({k:r.customer_id,name:'order '+r.order_id,h:`<b>${r.order_id}</b>`,tag:tag?r.status.replace('OUT_FOR_DELIVERY','OUT FOR DEL.'):'',d:r}))});
+const DS={
+  op:t=>({L:ordersByPartner(),R:partners(),type:t,cols:[{h:'order_id',s:'L',v:d=>d.order_id},{h:'partner_name',s:'R',v:d=>d.partner_name}],
+    sql:`SELECT o.order_id, p.partner_name\nFROM orders o\n${KW(t)} delivery_partners p\n  ON p.partner_id = o.partner_id;`,
+    intro:`orders on the left, riders on the right. Each order will look for the rider whose partner_id equals its own. Press Next step.`}),
+  co:t=>({L:custs('c'),R:ordersByCust(),type:t,cols:[{h:'customer_name',s:'L',v:d=>d.customer_name},{h:'order_id',s:'R',v:d=>d.order_id}],
+    sql:`SELECT c.customer_name, o.order_id\nFROM customers c\n${KW(t)} orders o\n  ON o.customer_id = c.customer_id;`,
+    intro:`customers on the left, orders on the right. Each customer looks for every order with the same customer_id. Press Next step.`})
+};
+
+/* ---------- Step 1: lookup by hand ---------- */
+(()=>{
+  const el=$('#fig1'),os=O.slice(0,5);
+  el.innerHTML=`<div class=lk2><div><div class=th><b>orders</b><small>order_id · customer_id</small></div><div style="margin-top:6px">${os.map(r=>`<button type=button class=ob data-o="${r.order_id}" aria-pressed=false><b>${r.order_id}</b><span class=k>${r.customer_id}</span></button>`).join('')}</div></div>
+  <div><div class="th r"><b>customers</b><small>customer_id · customer_name</small></div><div class=tbl-wrap style="margin-top:6px"><table class=tbl><tbody>${C.map(c=>`<tr data-c="${c.customer_id}"><td class=n>${c.customer_id}</td><td>${E(c.customer_name)}</td></tr>`).join('')}</tbody></table></div></div></div>
+  <p class=say aria-live=polite style="margin-top:10px">Tap an order to look up who placed it.</p>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=O.find(r=>r.order_id===+b.dataset.o);
+    el.querySelectorAll('.ob').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    el.querySelectorAll('tr[data-c]').forEach(t=>t.classList.toggle('on',+t.dataset.c===o.customer_id));
+    el.querySelector('.say').textContent=`Order ${o.order_id} only says customer_id ${o.customer_id}. In customers, row ${o.customer_id} is ${cName(o.customer_id)}. So order ${o.order_id} was placed by ${cName(o.customer_id)}.`});
+})();
+FR.mount($('#try1'),{id:'l08-try1',rows:5,sql:'SELECT order_id, customer_id, total_amount\nFROM orders;\n\nSELECT customer_id, customer_name\nFROM customers;'});
+
+/* ---------- Step 2: tiny matching board ---------- */
+Board($('#fig2'),{get:()=>{const os=[101,102,103,104,106].map(id=>O.find(r=>r.order_id===id)),cs=[1,2,3,7].map(id=>C.find(c=>c.customer_id===id));
+  return {type:'INNER',L:{title:'orders o',sub:'order_id · customer_id',key:'customer_id',what:'order',rows:os.map(r=>({k:r.customer_id,name:'Order '+r.order_id,h:`<b>${r.order_id}</b>`,d:r}))},
+    R:{title:'customers c',sub:'customer_id · customer_name',key:'customer_id',what:'customer',rows:cs.map(r=>({k:r.customer_id,name:r.customer_name,h:E(r.customer_name),d:r}))},
+    cols:[{h:'order_id',s:'L',v:d=>d.order_id},{h:'customer_name',s:'R',v:d=>d.customer_name}],
+    sql:`SELECT o.order_id, c.customer_name\nFROM orders o\n<span class=kw>JOIN</span> customers c ON c.customer_id = o.customer_id\nWHERE o.order_id IN (101, 102, 103, 104, 106);`,
+    intro:'Five orders on the left, four customers on the right. Press Next step to match the first order.'}}});
+FR.mount($('#try2'),{id:'l08-try2',rows:5,sql:'SELECT o.order_id, c.customer_name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.order_id IN (101, 102, 103, 104, 106);',
+  examples:[{label:'All 12 orders',sql:'SELECT o.order_id, o.total_amount, c.customer_name, c.city\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.order_id;'},
+    {label:'Ambiguous column error',sql:'SELECT customer_id, customer_name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id;'},
+    {label:'Fixed with a prefix',sql:'SELECT o.customer_id, c.customer_name, o.order_id\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id;'},
+    {label:'Order + restaurant',sql:'SELECT o.order_id, r.restaurant_name, r.city\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id;'}]});
+
+/* ---------- Step 3: INNER JOIN board ---------- */
+let ds3='op';
+const b3=Board($('#fig3'),{get:()=>DS[ds3]('INNER')});
+seg($('#seg3'),'Tables:',[['op','orders + riders'],['co','customers + orders']],ds3,v=>{ds3=v;b3.load(false)});
+FR.mount($('#try3'),{id:'l08-try3',rows:5,sql:'SELECT o.order_id, o.status, p.partner_name\nFROM orders o\nINNER JOIN delivery_partners p ON p.partner_id = o.partner_id\nORDER BY o.order_id;',
+  examples:[{label:'Customers + orders',sql:'SELECT c.customer_name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.customer_name;'},
+    {label:'Count the rows',sql:'SELECT COUNT(*) AS joined_rows\nFROM orders o\nJOIN delivery_partners p ON p.partner_id = o.partner_id;'},
+    {label:'Which orders are missing?',sql:"SELECT order_id, status, partner_id\nFROM orders\nWHERE partner_id IS NULL;"},
+    {label:'Old comma style',sql:'SELECT o.order_id, p.partner_name\nFROM orders o, delivery_partners p\nWHERE p.partner_id = o.partner_id;'}]});
+
+/* ---------- Step 4: join types + Venn ---------- */
+let t4='LEFT',ds4='op';
+const b4=Board($('#fig4'),{end:true,get:()=>DS[ds4](t4)});
+const vEl=$('#venn');
+vEl.innerHTML=`<svg class=venn viewBox="0 0 260 150" role=img aria-label="Venn picture of the join type"><defs><clipPath id=vcA><circle cx=100 cy=68 r=58></circle></clipPath>
+<mask id=vmA><rect width=260 height=150 fill=white></rect><circle cx=160 cy=68 r=58 fill=black></circle></mask><mask id=vmB><rect width=260 height=150 fill=white></rect><circle cx=100 cy=68 r=58 fill=black></circle></mask></defs>
+<circle class=vr data-r=l cx=100 cy=68 r=58 mask="url(#vmA)"></circle><circle class=vr data-r=b cx=160 cy=68 r=58 clip-path="url(#vcA)"></circle><circle class=vr data-r=r cx=160 cy=68 r=58 mask="url(#vmB)"></circle>
+<circle class=vo cx=100 cy=68 r=58></circle><circle class=vo cx=160 cy=68 r=58></circle>
+<text data-n=l x=72 y=73></text><text data-n=b x=130 y=73></text><text data-n=r x=188 y=73></text><text class=vt data-t=l x=78 y=144></text><text class=vt data-t=r x=182 y=144></text></svg>`;
+function venn(){
+  const c=DS[ds4](t4),L=c.L.rows,R=c.R.rows;
+  const both=L.reduce((a,l)=>a+R.filter(r=>l.k!==null&&r.k===l.k).length,0),lo=L.filter(l=>!R.some(r=>l.k!==null&&r.k===l.k)).length,ro=R.filter(r=>!L.some(l=>l.k!==null&&r.k===l.k)).length;
+  const on={INNER:'b',LEFT:'lb',RIGHT:'br',FULL:'lbr'}[t4];
+  vEl.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',on.includes(x.dataset.r)));
+  vEl.querySelector('[data-n=l]').textContent=lo;vEl.querySelector('[data-n=b]').textContent=both;vEl.querySelector('[data-n=r]').textContent=ro;
+  vEl.querySelector('[data-t=l]').textContent=ds4==='op'?'orders':'customers';vEl.querySelector('[data-t=r]').textContent=ds4==='op'?'riders':'orders';
+  const pl=(n,w)=>`${n} ${n===1?w[0]:w[1]}`;
+  const lw=ds4==='op'?[['order','orders'],'with no rider']:[['customer','customers'],'with no orders'],rw=ds4==='op'?[['rider','riders'],'with no orders']:[['order','orders'],'with no customer'];
+  const total=both+(on.includes('l')?lo:0)+(on.includes('r')?ro:0);
+  $('#vennCap').textContent=`Left only: ${pl(lo,lw[0])} ${lw[1]}. Middle: ${both} matched pairs. Right only: ${pl(ro,rw[0])} ${rw[1]}. ${t4} JOIN keeps the shaded parts: ${total} rows.${ds4==='co'&&t4==='RIGHT'?' Every order has a customer, so RIGHT gives the same rows as INNER here.':''}`;
+}
+const re4=()=>{b4.load(true);venn()};
+seg($('#seg4t'),'Join type:',[['INNER','INNER'],['LEFT','LEFT'],['RIGHT','RIGHT'],['FULL','FULL']],t4,v=>{t4=v;re4()});
+seg($('#seg4d'),'Tables:',[['op','orders + riders'],['co','customers + orders']],ds4,v=>{ds4=v;re4()});
+venn();
+FR.mount($('#try4'),{id:'l08-try4',rows:5,sql:'SELECT o.order_id, o.status, p.partner_name\nFROM orders o\nLEFT JOIN delivery_partners p ON p.partner_id = o.partner_id\nORDER BY o.order_id;',
+  examples:[{label:'RIGHT JOIN',sql:'SELECT o.order_id, p.partner_name\nFROM orders o\nRIGHT JOIN delivery_partners p ON p.partner_id = o.partner_id;'},
+    {label:'FULL JOIN',sql:'SELECT o.order_id, p.partner_name\nFROM orders o\nFULL OUTER JOIN delivery_partners p ON p.partner_id = o.partner_id;'},
+    {label:'All customers, orders if any',sql:'SELECT c.customer_name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.customer_name;'},
+    {label:'Orders per customer',sql:'SELECT c.customer_name,\n       COUNT(*)          AS wrong_count,\n       COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.customer_name;'},
+    {label:'Deliveries per rider',sql:'SELECT p.partner_name, COUNT(o.order_id) AS deliveries\nFROM delivery_partners p\nLEFT JOIN orders o ON o.partner_id = p.partner_id\nGROUP BY p.partner_id, p.partner_name;'},
+    {label:'MySQL-style FULL',sql:'SELECT o.order_id, p.partner_name FROM orders o LEFT JOIN delivery_partners p ON p.partner_id = o.partner_id\nUNION\nSELECT o.order_id, p.partner_name FROM orders o RIGHT JOIN delivery_partners p ON p.partner_id = o.partner_id;'}]});
+
+/* ---------- Step 5: cross join matrix ---------- */
+(()=>{
+  const el=$('#fig5');let n=3,m=4,fill=false,pn=0,pm=0;
+  el.innerHTML=`<div class=cx-ctl><label><span>customers: <output data-o=n></output></span><input type=range min=1 max=7 value=3 data-s=n></label><label><span>restaurants: <output data-o=m></output></span><input type=range min=1 max=6 value=4 data-s=m></label></div>
+  <label class=chk><input type=checkbox data-s=f> Fill each pair with its order count (a LEFT JOIN on top)</label><div style="overflow-x:auto"><table class=cx></table></div><p class=big aria-live=polite></p>`;
+  const short=r=>r.restaurant_name.split(' ')[0];
+  function draw(){
+    el.querySelector('[data-o=n]').textContent=n;el.querySelector('[data-o=m]').textContent=m;
+    const cs=C.slice(0,n),rs=RS.slice(0,m);let k=0;
+    el.querySelector('.cx').innerHTML=`<thead><tr><th></th>${rs.map(r=>`<th class=ch title="${E(r.restaurant_name)}">${E(short(r))}</th>`).join('')}</tr></thead><tbody>${cs.map((c,i)=>`<tr><th class=rh>${E(c.customer_name)}</th>${rs.map((r,j)=>{
+      const v=O.filter(o=>o.customer_id===c.customer_id&&o.restaurant_id===r.restaurant_id).length,nw=i>=pn||j>=pm;
+      const cls=[fill?(v?'v':'z'):'',nw?'new':''].join(' ').trim();
+      return `<td${cls?` class="${cls}"`:''}${nw?` style="animation-delay:${Math.min(k++*25,600)}ms"`:''} title="${E(c.customer_name)} × ${E(r.restaurant_name)}">${fill?v:'·'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+    el.querySelector('.big').textContent=`${n} × ${m} = ${n*m} rows`+(fill?`, ${cs.reduce((a,c)=>a+rs.filter(r=>!O.some(o=>o.customer_id===c.customer_id&&o.restaurant_id===r.restaurant_id)).length,0)} of them with 0 orders`:'');
+    pn=n;pm=m;
+  }
+  el.addEventListener('input',e=>{const s=e.target.dataset.s;if(s==='n')n=+e.target.value;if(s==='m')m=+e.target.value;if(s==='f'){fill=e.target.checked;pn=0;pm=0}draw()});
+  draw();
+})();
+FR.mount($('#try5'),{id:'l08-try5',rows:4,sql:'SELECT c.customer_name, r.restaurant_name\nFROM customers c\nCROSS JOIN restaurants r;',
+  examples:[{label:'Count: 7 × 6',sql:'SELECT COUNT(*) AS pairs\nFROM customers CROSS JOIN restaurants;'},
+    {label:'Forgot ON (SQLite)',sql:'-- SQLite treats JOIN without ON as a cross join: 12 × 5 = 60 rows\nSELECT o.order_id, p.partner_name\nFROM orders o\nJOIN delivery_partners p;'},
+    {label:'Skeleton + counts',sql:'SELECT c.customer_name, r.restaurant_name,\n       COUNT(o.order_id) AS orders\nFROM customers c\nCROSS JOIN restaurants r\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n AND o.restaurant_id = r.restaurant_id\nGROUP BY c.customer_id, r.restaurant_id\nORDER BY c.customer_id, r.restaurant_id;'}]});
+
+/* ---------- Step 6: self join ---------- */
+let t6='LEFT';
+const b6=Board($('#fig6'),{end:true,get:()=>({type:t6,
+  L:{title:'customers c',sub:'customer_name · referred_by',key:'referred_by',what:'customer',rows:C.map(r=>({k:REF[r.customer_id]??null,name:r.customer_name,h:E(r.customer_name),d:r}))},
+  R:{title:'customers r',sub:'customer_id · customer_name',key:'customer_id',what:'inviter',rows:C.map(r=>({k:r.customer_id,name:r.customer_name,h:E(r.customer_name),d:r}))},
+  cols:[{h:'customer',s:'L',v:d=>d.customer_name},{h:'invited_by',s:'R',v:d=>d.customer_name}],
+  rSay:(n,one)=>`${n} invited nobody: no referred_by points at ${one?'this row':'these rows'} on the right, so as inviters they add no rows. (They still appear on the left as customers.)`,
+  sql:`SELECT c.customer_name AS customer, r.customer_name AS invited_by\nFROM customers c\n${KW(t6)} customers r ON r.customer_id = c.referred_by;`,
+  intro:'The same customers twice: on the left as "the customer", on the right as "the possible inviter". Press Next step.'})});
+seg($('#seg6'),'Join type:',[['INNER','INNER'],['LEFT','LEFT']],t6,v=>{t6=v;b6.load(true)});
+FR.mount($('#try6'),{id:'l08-try6',rows:5,sql:'SELECT c.customer_name AS customer,\n       r.customer_name AS invited_by\nFROM customers c\nLEFT JOIN customers r ON r.customer_id = c.referred_by\nORDER BY c.customer_id;',
+  examples:[{label:'Same city as inviter',sql:'SELECT c.customer_name, r.customer_name AS inviter, c.city\nFROM customers c\nJOIN customers r ON r.customer_id = c.referred_by\nWHERE c.city = r.city;'},
+    {label:'Pairs in the same city',sql:'SELECT a.customer_name, b.customer_name, a.city\nFROM customers a\nJOIN customers b\n  ON a.city = b.city\n AND a.customer_id < b.customer_id;'},
+    {label:'How many each invited',sql:'SELECT r.customer_name AS inviter, COUNT(c.customer_id) AS invited\nFROM customers r\nLEFT JOIN customers c ON c.referred_by = r.customer_id\nGROUP BY r.customer_id, r.customer_name\nORDER BY invited DESC;'},
+    {label:'Two levels up',sql:"SELECT c.customer_name, r.customer_name AS inviter, rr.customer_name AS inviters_inviter\nFROM customers c\nLEFT JOIN customers r  ON r.customer_id  = c.referred_by\nLEFT JOIN customers rr ON rr.customer_id = r.referred_by\nWHERE c.customer_name = 'Farhan';"}]});
+
+/* ---------- Step 7: three tables ---------- */
+(()=>{
+  const el=$('#fig7');let sel=102,st=0;
+  el.innerHTML=`<div class=path><span class=pc>orders</span><span class=pa data-p=1>order_id →</span><span class=pc>order_items</span><span class=pa data-p=2>item_id →</span><span class=pc>menu_items</span></div>
+  <div class=chips role=group aria-label="Pick an order">${O.map(o=>`<button type=button class=sg data-o="${o.order_id}" aria-pressed="${o.order_id===sel}">${o.order_id}</button>`).join('')}</div>
+  <div class="stage three"><svg class=lk-svg aria-hidden=true></svg><div class=col data-c=0></div><div></div><div class=col data-c=1></div><div></div><div class=col data-c=2></div></div>
+  <p class=say aria-live=polite style="margin-top:10px"></p><div class=row style="margin:10px 0"><button type=button class="btn pri" data-a=step>Next step</button><button type=button class=btn data-a=reset>Start over</button><span class=prog></span></div>
+  <p class=cnt></p><div class=tbl-wrap><table class=tbl></table></div>`;
+  const stage=el.querySelector('.stage'),svg=stage.querySelector('svg'),cols=stage.querySelectorAll('.col');
+  function draw(anim){
+    const o=O.find(r=>r.order_id===sel),its=OI.filter(r=>r.order_id===sel),ms=its.map(r=>M.find(m=>m.item_id===r.item_id));
+    cols[0].innerHTML=`<div class=th><b>orders o</b><small>1 of 12 rows</small></div><div class="cd${st>=1?' hit':''}"><span class=nm><b>${o.order_id}</b> <small>${E(cName(o.customer_id))}</small></span><span class=k>${o.order_id}</span></div>`;
+    cols[1].innerHTML=`<div class="th m"><b>order_items oi</b><small>${its.length} of 25 rows</small></div>`+its.map(r=>`<div class="cd${st>=1?' hit':''}${st===1?' cur':''}"><span class=k>${r.order_id}</span><span class=nm>×${r.quantity}</span><span class=k>${r.item_id}</span></div>`).join('');
+    cols[2].innerHTML=`<div class="th r"><b>menu_items m</b><small>${ms.length} of 16 rows</small></div>`+ms.map(m=>`<div class="cd${st>=2?' hit':''}${st===2?' cur':''}"><span class=k>${m.item_id}</span><span class=nm>${E(m.item_name)}</span></div>`).join('');
+    el.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('on',+p.dataset.p===st));
+    requestAnimationFrame(()=>lines(anim));
+    el.querySelector('.say').textContent=[`Order ${sel} on the left. Its dishes are not in orders at all. Press Next step for the first JOIN.`,
+      `JOIN order_items ON oi.order_id = o.order_id: ${its.length} bridge row${its.length>1?'s':''} carry order_id ${sel}. The one order row is now ${its.length} rows.`,
+      `JOIN menu_items ON m.item_id = oi.item_id: each bridge row looks up its item_id and finds exactly one dish.`,
+      `Done: ${its.length} rows, one per dish in order ${sel}. Pick another order to try again.`][st];
+    el.querySelector('.prog').textContent=`Step ${st} of 3`;el.querySelector('[data-a=step]').disabled=st>=3;
+    const rows=st>=3?its.map((r,i)=>[sel,ms[i].item_name,r.quantity,ms[i].price]):[];
+    el.querySelector('.cnt').textContent=st>=3?`Result: ${rows.length} rows`:'Result appears after both joins';
+    el.querySelector('table').innerHTML=`<thead><tr><th class=sl>order_id</th><th class=sr>item_name</th><th>quantity</th><th class=sr>price</th></tr></thead><tbody>${rows.map(r=>`<tr class=new>${r.map(cell).join('')}</tr>`).join('')}</tbody>`;
+  }
+  function lines(anim){
+    const prs=[],a=cols[0].querySelector('.cd'),mid=cols[1].querySelectorAll('.cd'),rt=cols[2].querySelectorAll('.cd'),c=anim&&!RM.matches?'now':'nowst';
+    if(st>=1)mid.forEach(b=>prs.push({a,b,c:st===1?c:''}));
+    if(st>=2)mid.forEach((b,i)=>prs.push({a:b,b:rt[i],c:st===2?c:''}));
+    links(svg,stage,prs);
+  }
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){sel=+b.dataset.o;el.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));st=0;draw(true);return}
+    const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='step'&&st<3)st++;if(a.dataset.a==='reset')st=0;draw(true)});
+  new ResizeObserver(()=>lines(false)).observe(stage);
+  draw(false);
+})();
+FR.mount($('#try7'),{id:'l08-try7',rows:6,sql:'SELECT o.order_id, m.item_name, oi.quantity, m.price\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN menu_items m   ON m.item_id   = oi.item_id\nWHERE o.order_id = 102;',
+  examples:[{label:'Four tables',sql:"SELECT c.customer_name, o.order_id, m.item_name, oi.quantity\nFROM customers c\nJOIN orders o       ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id   = o.order_id\nJOIN menu_items m   ON m.item_id     = oi.item_id\nWHERE o.status <> 'CANCELLED'\nORDER BY c.customer_name, o.order_id, m.item_name;"},
+    {label:'Stored vs computed total',sql:'SELECT o.order_id, o.total_amount,\n       SUM(m.price * oi.quantity) AS computed\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN menu_items m   ON m.item_id   = oi.item_id\nGROUP BY o.order_id, o.total_amount;'},
+    {label:'LEFT then INNER (trap)',sql:'SELECT c.customer_name, o.order_id, p.partner_name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nJOIN delivery_partners p ON p.partner_id = o.partner_id;   -- 10 rows, Farhan gone'},
+    {label:'LEFT all the way',sql:'SELECT c.customer_name, o.order_id, p.partner_name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nLEFT JOIN delivery_partners p ON p.partner_id = o.partner_id;   -- 13 rows'}]});
+
+/* ---------- Step 8: range join into price bands ---------- */
+(()=>{
+  const el=$('#fig8'),B=[['Budget',0,99],['Regular',100,249],['Premium',250,100000]];let p=0;
+  const band=m=>B.findIndex(b=>m.price>=b[1]&&m.price<=b[2]);
+  el.innerHTML=`<div class="th m"><b>menu_items m</b><small>not placed yet</small></div><div class=tray style="margin-top:6px"></div><div class=bd>${B.map(b=>`<div class=bx><h4>${b[0]}<small>₹${b[1]} to ${b[2]>9999?'any':'₹'+b[2]}</small></h4><div></div></div>`).join('')}</div>
+  <p class=say aria-live=polite style="margin-top:10px"></p><div class=row style="margin-top:10px"><button type=button class="btn pri" data-a=step>Place next dish</button><button type=button class=btn data-a=end>Place all</button><button type=button class=btn data-a=reset>Start over</button></div>`;
+  const chip=(m,c)=>`<span class="ip${c?' '+c:''}">${E(m.item_name)} <b>₹${m.price}</b></span>`;
+  function draw(last){
+    el.querySelector('.tray').innerHTML=M.slice(p).map((m,i)=>chip(m,i===0?'cur':'')).join('')||'<span style="color:var(--mut);font-size:13px">Every dish has joined a band.</span>';
+    el.querySelectorAll('.bx>div').forEach((d,bi)=>d.innerHTML=M.slice(0,p).filter(m=>band(m)===bi).map(m=>chip(m,last&&m===M[p-1]?'new':'')).join(''));
+    const m=M[p-1],b=m&&B[band(m)];
+    el.querySelector('.say').textContent=p===0?'Press Place next dish. Each dish checks the ON condition against all three bands.':`${m.item_name}, ₹${m.price}: ${m.price} BETWEEN ${b[1]} AND ${b[2]} is true only for ${b[0]}. One row: (${m.item_name}, ${b[0]}).`+(p===M.length?` All 16 placed: Budget 6, Regular 5, Premium 5.`:'');
+    el.querySelector('[data-a=step]').disabled=el.querySelector('[data-a=end]').disabled=p>=M.length;
+  }
+  el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='step'&&p<M.length){p++;draw(true)}if(k==='end'){p=M.length;draw(false)}if(k==='reset'){p=0;draw(false)}});
+  draw(false);
+})();
+FR.mount($('#try8'),{id:'l08-try8',rows:7,sql:"WITH bands(band, low_price, high_price) AS (\n  VALUES ('Budget', 0, 99), ('Regular', 100, 249), ('Premium', 250, 100000))\nSELECT m.item_name, m.price, b.band\nFROM menu_items m\nJOIN bands b ON m.price BETWEEN b.low_price AND b.high_price\nORDER BY m.price DESC;",
+  examples:[{label:'Dishes per band',sql:"WITH bands(band, low_price, high_price) AS (\n  VALUES ('Budget', 0, 99), ('Regular', 100, 249), ('Premium', 250, 100000))\nSELECT b.band, COUNT(*) AS dishes\nFROM menu_items m\nJOIN bands b ON m.price BETWEEN b.low_price AND b.high_price\nGROUP BY b.band;"},
+    {label:'Riders in my city (9 rows)',sql:'SELECT c.customer_name, p.partner_name, c.city\nFROM customers c\nJOIN delivery_partners p ON p.city = c.city\nORDER BY c.city;'},
+    {label:'Dishes ordered together',sql:'SELECT a.order_id, ma.item_name, mb.item_name AS with_item\nFROM order_items a\nJOIN order_items b ON b.order_id = a.order_id AND b.item_id > a.item_id\nJOIN menu_items ma ON ma.item_id = a.item_id\nJOIN menu_items mb ON mb.item_id = b.item_id\nORDER BY a.order_id;'}]});
+
+/* ---------- Step 9: anti-join and semi-join ---------- */
+(()=>{
+  const el=$('#fig9');let mode='notexists';
+  el.innerHTML=`<div class=as><div><div class=th><b>customers c</b><small>with their order_ids</small></div><div data-l style="margin-top:6px"></div></div><div><p class=cnt></p><div class=tbl-wrap><table class=tbl></table></div></div></div><p class=say aria-live=polite style="margin-top:10px"></p>`;
+  const by=id=>O.filter(o=>o.customer_id===id);
+  function draw(){
+    let rows,keep;
+    if(mode==='join'){rows=C.flatMap(c=>by(c.customer_id).map(o=>[c.customer_name,o.order_id]));keep=c=>by(c.customer_id).length>0}
+    else if(mode==='exists'){rows=C.filter(c=>by(c.customer_id).length).map(c=>[c.customer_name]);keep=c=>by(c.customer_id).length>0}
+    else if(mode==='notexists'){rows=C.filter(c=>!by(c.customer_id).length).map(c=>[c.customer_name]);keep=c=>!by(c.customer_id).length}
+    else{rows=C.flatMap(c=>{const os=by(c.customer_id);return os.length?os.map(o=>[c.customer_name,o.order_id,1]):[[c.customer_name,null,0]]});keep=c=>!by(c.customer_id).length}
+    el.querySelector('[data-l]').innerHTML=C.map(c=>`<div class="cu ${keep(c)?'hit':'miss'}"><b>${E(c.customer_name)}</b>${by(c.customer_id).map(o=>`<span class=k>${o.order_id}</span>`).join('')||'<small style="color:var(--mut)">no orders</small>'}</div>`).join('');
+    const head=mode==='join'||mode==='leftnull'?'<th class=sl>customer_name</th><th class=sr>o.order_id</th>':'<th class=sl>customer_name</th>';
+    el.querySelector('table').innerHTML=`<thead><tr>${head}</tr></thead><tbody>${rows.map(r=>`<tr class="new${r[2]===1?' gone':''}">${cell(r[0])}${r.length>1?cell(r[1]):''}</tr>`).join('')}</tbody>`;
+    const n=mode==='leftnull'?1:rows.length;
+    el.querySelector('.cnt').textContent=`Result: ${n} row${n===1?'':'s'}${mode==='leftnull'?' (12 struck out by WHERE o.order_id IS NULL)':''}`;
+    el.querySelector('.say').textContent={join:'A plain JOIN gives one row per matching order: Anil 3 times, Farhan never. Good for order details, wrong for "which customers ordered".',
+      exists:'EXISTS asks one yes/no question per customer. Six say yes, each listed once, however many orders they have. That is a semi-join.',
+      notexists:'NOT EXISTS keeps the customers for whom the answer is no: only Farhan. That is an anti-join.',
+      leftnull:'LEFT JOIN first builds 13 rows; only Farhan\'s has NULL in o.order_id. WHERE o.order_id IS NULL strikes the other 12. Same answer as NOT EXISTS.'}[mode];
+  }
+  seg($('#seg9'),'Query:',[['join','JOIN'],['exists','EXISTS (semi)'],['notexists','NOT EXISTS (anti)'],['leftnull','LEFT JOIN + IS NULL (anti)']],mode,v=>{mode=v;draw()});
+  draw();
+})();
+FR.mount($('#try9'),{id:'l08-try9',rows:6,sql:'SELECT c.customer_name\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.customer_id = c.customer_id);',
+  examples:[{label:'LEFT JOIN + IS NULL',sql:'SELECT c.customer_name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;'},
+    {label:'EXCEPT',sql:'SELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM orders;'},
+    {label:'Semi-join: EXISTS',sql:'SELECT c.customer_name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n              WHERE o.customer_id = c.customer_id);'},
+    {label:'Semi-join: IN',sql:'SELECT customer_name\nFROM customers\nWHERE customer_id IN (SELECT customer_id FROM orders);'},
+    {label:'NOT IN trap',sql:'-- Expect 1 (Imran). You get 0: the list holds NULLs (orders 105, 111)\nSELECT COUNT(*) AS riders_found\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);'},
+    {label:'NOT EXISTS fixes it',sql:'SELECT p.partner_name\nFROM delivery_partners p\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.partner_id = p.partner_id);'},
+    {label:'Restaurants with no orders',sql:'SELECT r.restaurant_name\nFROM restaurants r\nLEFT JOIN orders o ON o.restaurant_id = r.restaurant_id\nWHERE o.order_id IS NULL;'}]});
+
+/* ---------- Step 10: ON vs WHERE ---------- */
+let m10='where',v10='DELIVERED';
+const b10=Board($('#fig10'),{get:()=>{const ow=m10==='on';return {type:'LEFT',L:custs('c'),R:ordersByCust(true),
+  on:ow?r=>r.d.status===v10:null,where:ow?null:x=>x.r!==null&&O[x.r].status===v10,
+  whereSay:`WHERE o.status = '${v10}' runs on the finished rows. Struck rows fail: either a different status, or NULL (Farhan), because NULL = '${v10}' is unknown. The LEFT JOIN's work is undone.`,
+  cols:[{h:'customer_name',s:'L',v:d=>d.customer_name},{h:'order_id',s:'R',v:d=>d.order_id},{h:'status',s:'R',v:d=>d.status}],
+  sql:ow?`SELECT c.customer_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n <span class=kw>AND o.status = '${v10}'</span>;`:`SELECT c.customer_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\n<span class=kw>WHERE o.status = '${v10}'</span>;`,
+  intro:ow?`Filter in ON: only ${v10} orders may attach, so the others are crossed out before matching starts. Press Next step.`:`Filter in WHERE: the LEFT JOIN runs first with every order, and WHERE comes last. Press Next step.`}}});
+seg($('#seg10m'),'Filter in:',[['where','WHERE (wrong)'],['on','ON (right)']],m10,v=>{m10=v;b10.load(false)});
+seg($('#seg10v'),'Status:',[['DELIVERED','DELIVERED'],['CANCELLED','CANCELLED']],v10,v=>{v10=v;b10.load(false)});
+FR.mount($('#try10'),{id:'l08-try10',rows:6,sql:"SELECT c.customer_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status = 'DELIVERED';",
+  examples:[{label:'Filter in ON',sql:"SELECT c.customer_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n AND o.status = 'DELIVERED'\nORDER BY c.customer_name, o.order_id;"},
+    {label:'Delivered count per customer',sql:"SELECT c.customer_name, COUNT(o.order_id) AS delivered\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n AND o.status = 'DELIVERED'\nGROUP BY c.customer_id, c.customer_name;"},
+    {label:'Left-table filter: WHERE is fine',sql:"SELECT c.customer_name, c.city, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Hyderabad';"},
+    {label:'INNER: same either way',sql:"SELECT COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'DELIVERED';\nSELECT COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'DELIVERED';"}]});
+
+/* ---------- Step 11: fan-out ---------- */
+(()=>{
+  const el=$('#fig11');let mode='before',shown=5723,anim=null;
+  el.innerHTML=`<div class=tot><div>rows<b data-r></b></div><div>SUM(total_amount)<b data-s></b></div></div><div class=fo></div><p class=say aria-live=polite style="margin-top:10px"></p>`;
+  const lines=o=>OI.filter(i=>i.order_id===o.order_id).length;
+  function draw(){
+    let rows=0,sum=0;const seen=new Set();
+    el.querySelector('.fo').innerHTML=O.map(o=>{const k=lines(o);let h='';
+      if(mode==='before'){rows++;sum+=o.total_amount;h=`<div class=ln2><span>total</span><span>${rupee(o.total_amount)}</span></div>`}
+      else if(mode==='agg'){rows++;sum+=o.total_amount;h=`<div class="ln2 new"><span>${k} line${k>1?'s':''}</span><span>${rupee(o.total_amount)}</span></div>`}
+      else for(let i=0;i<k;i++){rows++;let c=i?'cp new':'';
+        if(mode==='distinct'){if(seen.has(o.total_amount))c='x';else{seen.add(o.total_amount);sum+=o.total_amount;c=''}}else sum+=o.total_amount;
+        h+=`<div class="ln2 ${c}"${i?` style="animation-delay:${i*120}ms"`:''}><span>${i?'copy':'line 1'}</span><span>${rupee(o.total_amount)}</span></div>`}
+      return `<div class=og><b>Order ${o.order_id}</b>${h}</div>`}).join('');
+    el.querySelector('[data-r]').textContent=mode==='distinct'?`${rows}`:rows;
+    const sb=el.querySelector('[data-s]');sb.classList.toggle('bad',mode==='join'||mode==='distinct');
+    count(sb,sum);
+    el.querySelector('.say').textContent={before:'12 orders, one row each. SUM(total_amount) = ₹5,723. This is the true total.',
+      join:'After JOIN order_items: one row per dish line, 25 rows. Each copy repeats the order total, so SUM says ₹12,482. More than double, and wrong.',
+      distinct:'SUM(DISTINCT total_amount) keeps each different amount once. Orders 104 and 111 both cost ₹200, so order 111 is thrown away: ₹5,523. Still wrong.',
+      agg:'Count the item lines per order first (one row per order), then join. Back to 12 rows and ₹5,723, and you still have the 25 item lines.'}[mode];
+  }
+  function count(elm,to){cancelAnimationFrame(anim);const from=shown,t0=performance.now(),d=RM.matches?0:700;
+    const tick=t=>{const f=d?Math.min(1,(t-t0)/d):1;shown=Math.round(from+(to-from)*f);elm.textContent=rupee(shown);if(f<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)}
+  seg($('#seg11'),'Show:',[['before','orders only'],['join','JOIN order_items'],['distinct','"fix": SUM(DISTINCT)'],['agg','fix: aggregate first']],mode,v=>{mode=v;draw()});
+  draw();
+})();
+FR.mount($('#try11'),{id:'l08-try11',rows:5,sql:'SELECT COUNT(*) AS rows_after_join,\n       SUM(o.total_amount) AS inflated_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;',
+  examples:[{label:'True total',sql:'SELECT COUNT(*) AS orders, SUM(total_amount) AS total\nFROM orders;'},
+    {label:'Wrong per customer',sql:'SELECT o.customer_id, SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY o.customer_id;'},
+    {label:'DISTINCT "fix"',sql:'SELECT SUM(DISTINCT o.total_amount) AS still_wrong\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;'},
+    {label:'Aggregate first',sql:'WITH items_per_order AS (\n  SELECT order_id, COUNT(*) AS item_lines\n  FROM order_items\n  GROUP BY order_id\n)\nSELECT o.customer_id,\n       SUM(o.total_amount) AS revenue,\n       SUM(i.item_lines)   AS item_lines\nFROM orders o\nJOIN items_per_order i ON i.order_id = o.order_id\nGROUP BY o.customer_id;'},
+    {label:'Is the key unique?',sql:'-- Equal numbers mean customer_id is unique: safe to join to\nSELECT COUNT(*) AS customer_rows,\n       COUNT(DISTINCT customer_id) AS distinct_ids\nFROM customers;'}]});
+
+/* ---------- Step 12: join algorithms ---------- */
+(()=>{
+  const el=$('#fig12');let alg='nested',tr=[],s=0,timer=null;
+  el.innerHTML=`<p class=al-h data-oh></p><div class=al-row data-o></div><p class=al-h>delivery_partners (riders)</p><div class=al-row data-p></div><div data-hw><p class=al-h>hash table (key → rider)</p><div class=al-row data-h></div></div>
+  <div class=tot><div>work done<b data-w>0</b></div><div>matches found<b data-m>0</b></div></div><p class=say aria-live=polite></p><div class=row style="margin-top:10px"><button type=button class="btn pri" data-a=step>Next step</button><button type=button class=btn data-a=play>Play</button><button type=button class=btn data-a=reset>Start over</button><span class=prog></span></div>`;
+  const pIx=k=>P.findIndex(p=>p.partner_id===k);
+  let ord=O;
+  function build(){
+    tr=[];
+    if(alg==='nested'){ord=O;ord.forEach((o,i)=>P.forEach((p,j)=>tr.push({a:i,b:j,m:o.partner_id===p.partner_id,say:`Order ${o.order_id} (partner_id ${o.partner_id??'NULL'}) vs ${p.partner_name} (${p.partner_id}): ${o.partner_id===p.partner_id?'match':'no match'}.`})))}
+    else if(alg==='hash'){ord=O;P.forEach((p,j)=>tr.push({b:j,h:j,say:`Build: put ${p.partner_name} into the hash table under key ${p.partner_id}.`}));
+      ord.forEach((o,i)=>{const j=o.partner_id===null?-1:pIx(o.partner_id);tr.push({a:i,b:j<0?null:j,h:j<0?null:j,m:j>=0,say:j<0?`Probe: order ${o.order_id} has partner_id NULL. Nothing to look up; no match.`:`Probe: order ${o.order_id} looks up key ${o.partner_id} and lands straight on ${P[j].partner_name}. One look, no scanning.`})})}
+    else{ord=O.filter(o=>o.partner_id!==null).sort((x,y)=>x.partner_id-y.partner_id||x.order_id-y.order_id);let i=0,j=0;
+      while(i<ord.length&&j<P.length){const a=ord[i].partner_id,b=P[j].partner_id;
+        tr.push({a:i,b:j,m:a===b,say:a===b?`Order ${ord[i].order_id} (${a}) = ${P[j].partner_name} (${b}): match. Move to the next order.`:a<b?`Order key ${a} < rider key ${b}: move the order pointer.`:`Order key ${a} > rider key ${b}: ${P[j].partner_name} is finished; move the rider pointer.`});
+        if(a===b)i++;else if(a<b)i++;else j++}
+      while(j<P.length-1){j++;tr.push({b:j,say:`No orders left. ${P[j].partner_name} gets no match.`})}}
+    s=0;draw();
+  }
+  function draw(){
+    const cur=tr[s-1]||{},done=tr.slice(0,s),mA=new Set(done.filter(t=>t.m).map(t=>t.a)),hs=new Set(done.filter(t=>t.h!=null&&t.a==null).map(t=>t.h));
+    el.querySelector('[data-oh]').textContent=alg==='merge'?'orders sorted by partner_id (the 2 NULL keys are skipped: they can never match)':'orders (order_id · partner_id)';
+    el.querySelector('[data-o]').innerHTML=ord.map((o,i)=>`<div class="cd${mA.has(i)?' hit':''}${cur.a===i?' cur':''}"><b>${o.order_id}</b><span class=k>${o.partner_id??'NULL'}</span></div>`).join('');
+    el.querySelector('[data-p]').innerHTML=P.map((p,j)=>`<div class="cd${cur.b===j?' cur':''}"><span class=k>${p.partner_id}</span>${E(p.partner_name)}</div>`).join('');
+    el.querySelector('[data-hw]').hidden=alg!=='hash';
+    el.querySelector('[data-h]').innerHTML=P.map((p,j)=>`<span class="slot${hs.has(j)?' fill':''}${cur.h===j?' cur':''}">${p.partner_id} → ${hs.has(j)?E(p.partner_name):'?'}</span>`).join('');
+    el.querySelector('[data-w]').textContent=s;el.querySelector('[data-m]').textContent=done.filter(t=>t.m).length;
+    el.querySelector('.say').textContent=s?cur.say+(s===tr.length?` Finished: ${tr.length} steps of work for 10 matches.`:''):{nested:'Nested loop: for every order, check every rider. 12 × 5 = 60 checks. Press Play.',hash:'Hash join: first load the small table (riders) into a lookup keyed by partner_id, then each order does one lookup. Press Play.',merge:'Merge join: sort both sides by partner_id, then walk them together like a zipper, always moving the smaller key. Press Play.'}[alg];
+    el.querySelector('.prog').textContent=`Step ${s} of ${tr.length}`;el.querySelector('[data-a=step]').disabled=s>=tr.length;
+  }
+  function stop(){clearInterval(timer);timer=null;el.querySelector('[data-a=play]').textContent='Play'}
+  el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+    if(k==='step'){stop();if(s<tr.length){s++;draw()}}if(k==='reset'){stop();s=0;draw()}
+    if(k==='play'){if(timer){stop();return}if(s>=tr.length)s=0;a.textContent='Pause';timer=setInterval(()=>{if(s>=tr.length){stop();return}s++;draw()},alg==='nested'?110:600)}});
+  seg($('#seg12'),'Method:',[['nested','Nested loop'],['hash','Hash join'],['merge','Merge join']],alg,v=>{stop();alg=v;build()});
+  build();
+})();
+FR.mount($('#try12'),{id:'l08-try12',rows:4,sql:'EXPLAIN QUERY PLAN\nSELECT o.order_id, p.partner_name\nFROM orders o\nJOIN delivery_partners p ON p.partner_id = o.partner_id;',
+  examples:[{label:'USING (col)',sql:'SELECT order_id, customer_id, customer_name\nFROM orders\nJOIN customers USING (customer_id);'},
+    {label:'NATURAL JOIN surprise',sql:'-- Silently joins on every shared column name: here, city\nSELECT customer_name, restaurant_name, city\nFROM customers NATURAL JOIN restaurants;'},
+    {label:'NULL never matches NULL',sql:'SELECT COUNT(*) AS pairs_with_equals\nFROM orders a JOIN orders b\n  ON a.partner_id = b.partner_id AND a.order_id < b.order_id;\n\nSELECT COUNT(*) AS pairs_null_safe\nFROM orders a JOIN orders b\n  ON a.partner_id IS b.partner_id AND a.order_id < b.order_id;'}]});
+
+/* ---------- quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'orders has 12 rows; orders 105 and 111 have partner_id NULL. How many rows does this return?',code:'SELECT o.order_id, p.partner_name\nFROM orders o\nJOIN delivery_partners p ON p.partner_id = o.partner_id;',opts:['12','10','5','60'],a:1,why:'INNER JOIN keeps only matches. NULL matches nothing, so 105 and 111 drop out: 10 rows.'},
+  {q:'7 customers LEFT JOIN orders gives 13 rows. Why more than 7?',opts:['LEFT JOIN adds a NULL row for every customer','Customers with several orders appear once per order','It is a cross join','Farhan appears 6 times'],a:1,why:'A LEFT JOIN returns at least the left row count. Anil (3 orders), Bhavna, Chetan, Deepa, Harish (2 each) repeat; Farhan appears once with NULLs.'},
+  {q:'Table A has 3 rows with key 1, table B has 4 rows with key 1. How many rows does an INNER JOIN on the key give?',opts:['4','7','12','1'],a:2,why:'Every A row pairs with every matching B row: 3 × 4 = 12.'},
+  {q:'What happens to Farhan (no orders) here?',code:"SELECT c.customer_name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status = 'DELIVERED';",opts:['He appears with NULLs','He is removed: NULL = \'DELIVERED\' is unknown','He appears with all orders','The query errors'],a:1,why:'WHERE runs after the join and drops his NULL row, turning the LEFT JOIN into an INNER JOIN. Move the status test into ON.'},
+  {q:'SUM(o.total_amount) after joining order_items gives ₹12,482, but orders total ₹5,723. Best fix?',opts:['SUM(DISTINCT o.total_amount)','Aggregate order_items per order first (or skip the join), then sum','Use a RIGHT JOIN','Add ORDER BY'],a:1,why:'The join fanned out to one row per item line. DISTINCT gives ₹5,523 because two orders cost ₹200. Fix the grain instead.'},
+  {q:'Which reliably finds riders with no orders, given orders.partner_id contains NULLs?',opts:['WHERE partner_id NOT IN (SELECT partner_id FROM orders)','WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.partner_id = p.partner_id)','INNER JOIN orders','CROSS JOIN orders'],a:1,why:'NOT IN returns nothing when the list contains a NULL. NOT EXISTS is NULL-safe and returns Imran.'}
+]});
+
+/* ---------- practice ---------- */
+FR.practice($('#practice-box'),{id:'l08',tasks:[
+  {q:'List every rider with the number of orders they carried. Return partner_name, orders. Imran must show 0.',sol:'SELECT p.partner_name, COUNT(o.order_id) AS orders\nFROM delivery_partners p\nLEFT JOIN orders o ON o.partner_id = p.partner_id\nGROUP BY p.partner_id, p.partner_name;',h:'Riders are the "keep all" table, so start FROM delivery_partners and LEFT JOIN orders. Count o.order_id, not *.'},
+  {q:'Restaurants that have never received an order. Return restaurant_name.',sol:'SELECT r.restaurant_name\nFROM restaurants r\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.restaurant_id = r.restaurant_id);',h:'An anti-join: NOT EXISTS, or LEFT JOIN orders and keep rows WHERE o.order_id IS NULL.'},
+  {q:'Show each order with the customer name and how many item lines it has. Return order_id, customer_name, item_lines.',sol:'SELECT o.order_id, c.customer_name, COUNT(*) AS item_lines\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY o.order_id, c.customer_name;',h:'Join orders to customers and to order_items, then GROUP BY the order and count rows.'},
+  {q:'Every customer with the number of DELIVERED orders, 0 if none. Return customer_name, delivered_orders. All 7 customers must appear.',sol:"SELECT c.customer_name, COUNT(o.order_id) AS delivered_orders\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n AND o.status = 'DELIVERED'\nGROUP BY c.customer_id, c.customer_name;",h:'The status test belongs in ON, not WHERE, or Farhan disappears.'},
+  {q:'Each customer, who invited them, and the inviter\'s city. Return customer_name, invited_by, inviter_city. Include customers nobody invited (NULLs).',sol:'SELECT c.customer_name, r.customer_name AS invited_by, r.city AS inviter_city\nFROM customers c\nLEFT JOIN customers r ON r.customer_id = c.referred_by;',h:'Self join: customers c LEFT JOIN customers r ON r.customer_id = c.referred_by.'},
+  {q:'Total quantity sold for every menu item, 0 for items nobody ordered. Return item_name, qty_sold.',sol:'SELECT m.item_name, COALESCE(SUM(oi.quantity), 0) AS qty_sold\nFROM menu_items m\nLEFT JOIN order_items oi ON oi.item_id = m.item_id\nGROUP BY m.item_id, m.item_name;',h:'LEFT JOIN order_items onto menu_items. SUM of no rows is NULL, so wrap it in COALESCE(..., 0).'},
+  {q:'Menu items that were never part of a cancelled order. Return item_name.',sol:"SELECT m.item_name\nFROM menu_items m\nWHERE NOT EXISTS (\n  SELECT 1 FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  WHERE oi.item_id = m.item_id AND o.status = 'CANCELLED');",h:'Anti-join through two tables: NOT EXISTS with order_items joined to orders inside, filtered to CANCELLED.'},
+  {q:'Customers who ordered both veg and non-veg dishes. Return customer_name.',sol:'SELECT c.customer_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN menu_items m ON m.item_id = oi.item_id\nGROUP BY c.customer_id, c.customer_name\nHAVING COUNT(DISTINCT m.is_veg) = 2;',h:'Walk customers → orders → order_items → menu_items, group by customer, and keep groups that contain both is_veg values.'},
+  {q:'Revenue and item lines per restaurant without fan-out. Return restaurant_name, revenue, item_lines, for restaurants that have orders.',sol:'WITH items_per_order AS (\n  SELECT order_id, COUNT(*) AS item_lines FROM order_items GROUP BY order_id\n)\nSELECT r.restaurant_name, SUM(o.total_amount) AS revenue, SUM(i.item_lines) AS item_lines\nFROM restaurants r\nJOIN orders o ON o.restaurant_id = r.restaurant_id\nJOIN items_per_order i ON i.order_id = o.order_id\nGROUP BY r.restaurant_id, r.restaurant_name;',h:'Count item lines per order first in a WITH block, then join one row per order. Revenue for Slice Street should be 2392.'},
+  {q:'A grid of every customer × every restaurant with the number of orders, 0 if none. Return customer_name, restaurant_name, orders (42 rows).',sol:'SELECT c.customer_name, r.restaurant_name, COUNT(o.order_id) AS orders\nFROM customers c\nCROSS JOIN restaurants r\nLEFT JOIN orders o\n  ON o.customer_id = c.customer_id\n AND o.restaurant_id = r.restaurant_id\nGROUP BY c.customer_id, r.restaurant_id;',h:'CROSS JOIN builds the 42-cell skeleton; LEFT JOIN orders on both customer_id and restaurant_id; count o.order_id.'}
+]});
+}
+</script>
+</body>
+</html>

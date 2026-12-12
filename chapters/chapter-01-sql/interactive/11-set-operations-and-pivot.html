@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacking and reshaping results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--c1:light-dark(#d9822b,#e5a15a);--c2:light-dark(#3f6fd8,#86a6f0);--c3:light-dark(#2f9a7a,#6cc7a8);--c4:light-dark(#a35dc4,#c69be0);--c0:light-dark(#8a8f96,#8d929a)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+.nul{color:var(--mut);font-style:italic}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.sans button{font-family:"Inter",system-ui,sans-serif}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.ok{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.err{color:var(--bad);font:13px/1.5 "JetBrains Mono",monospace;margin:0;padding:10px 12px;overflow-wrap:anywhere}
+.empty{margin:0;padding:10px 12px;color:var(--mut);font-style:italic}
+.out{min-height:48px}
+.tbl th.n{text-align:right}
+.tbl td.hl,.tbl tr.hl td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.tbl tr.hl2 td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.tbl tfoot td{border-top:1px solid var(--line2);font-weight:700}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+/* city chips */
+.cc{--cc:var(--c0);display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border:1px solid color-mix(in srgb,var(--cc) 45%,var(--line));border-left:4px solid var(--cc);border-radius:8px;background:var(--card);font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;transition:opacity .35s,max-width .45s,padding .45s,margin .45s,border-width .45s,transform .35s}
+.cc b{font-weight:600}
+.cc small{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.cc.dup{opacity:.35;text-decoration:line-through}
+.cc.gone{max-width:0;padding:0;border-width:0;opacity:0;margin-right:-6px}
+.cc.pop{animation:pop .4s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+.box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:8px;align-content:start}
+.box.res{border-style:dashed;border-color:var(--line2);background:var(--bg)}
+.box.res.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.big{font:700 22px "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stack2{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+/* step 1: side by side vs stacked */
+.sbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:4px;transition:column-gap .5s}
+.sbg.join{column-gap:0}
+.sb{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;white-space:nowrap;overflow:hidden;transition:border-radius .5s,background .4s}
+.sb.h{background:var(--pan);font:600 12px "JetBrains Mono",monospace;color:var(--mut)}
+.sbg.join .sb.a{border-radius:8px 0 0 8px;border-right-style:dashed}
+.sbg.join .sb.b{border-radius:0 8px 8px 0;border-left:0}
+.sb.hide{display:none}
+.sb .k{font:600 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--cc) 18%,var(--card));border-left:3px solid var(--cc)}
+.shape{font:600 14px "JetBrains Mono",monospace;color:var(--acc-ink)}
+/* step 4: two lists */
+.cc.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.cc.outx{opacity:.4}
+/* step 6 */
+.pid{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:32px;padding:0 6px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font:600 13px "JetBrains Mono",monospace}
+.pid.nl{border-color:var(--bad);color:var(--bad);font-style:italic}
+/* steps 7 and 9: long and wide panels */
+.lw{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1fr);gap:12px;align-items:start}
+.lw-arrow{align-self:center;font-size:22px;color:var(--mut)}
+@media(max-width:700px){.lw{grid-template-columns:minmax(0,1fr)}.lw-arrow{transform:rotate(90deg);justify-self:center}}
+.lw-t{display:grid;gap:3px}
+.lw-r{display:grid;gap:3px}
+.lw-r>span{display:flex;align-items:center;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;white-space:nowrap;overflow:hidden}
+.lw-r.hd>span{background:var(--pan);font:600 12px "JetBrains Mono",monospace;color:var(--mut)}
+.lw-r>span.slot{justify-content:flex-end;background:var(--bg);border-style:dashed}
+.lw-r.hd>span.num{justify-content:flex-end}
+.lw-r>span.slot.z::after{content:attr(data-z);color:var(--mut);font-variant-numeric:tabular-nums;animation:pop .4s ease-out both}
+.lw-r.drop>span{opacity:.35;text-decoration:line-through}
+.pv{display:inline-block;padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 30%,var(--card));font:600 13px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.pv.nv{background:none;color:var(--mut);font-style:italic;font-weight:400}
+.lw .cname{display:inline-flex;align-items:center;gap:6px}
+.lw .cname::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--cc)}
+/* step 8 */
+.code-out{display:grid;gap:10px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Stacking and reshaping results</h1>
+      <p>Lesson 11 of the SQL chapter. After this page you can stack the results of two queries, find what two lists have in common or what one is missing, check that a copy of a table is correct, and turn FoodRun's rows into columns and back.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Stack two results with UNION ALL and UNION, and know which one to pick</li>
+        <li>The four rules every stacked query must follow</li>
+        <li>Find values in both lists (INTERSECT) or only in the first (EXCEPT)</li>
+        <li>Check that a copied table matches its source, row by row</li>
+        <li>Turn rows into columns (pivot) and columns back into rows (unpivot)</li>
+        <li>What to do when you don't know the column names in advance</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 10, especially GROUP BY and <code>SUM(CASE ...)</code> (lesson 06), joins (08), NOT IN, NOT EXISTS and CTEs (09). <b>New words here:</b> set operation, UNION, UNION ALL, INTERSECT, EXCEPT, MINUS, reconciliation, pivot, unpivot, long and wide tables, dynamic pivot. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 10</span>
+    <h2>Joins put results side by side. What puts them on top of each other?</h2>
+    <p class="plain"><b>In plain words:</b> a join is like taping two sheets of paper together along the side, so each line gets longer. Now picture putting one sheet <b>under</b> the other: the lines stay the same length, but there are more of them. That second kind is a <b>set operation</b>. It stacks the rows of one query's result under another's.</p>
+    <div class="split">
+      <div>
+        <p>Here are two small queries. The first lists three customers and their city. The second lists three restaurants and their city.</p>
+        <pre>-- query 1
+SELECT city, customer_name
+FROM customers
+WHERE customer_id &lt;= 3;
+
+-- query 2
+SELECT city, restaurant_name
+FROM restaurants
+WHERE restaurant_id IN (2, 4, 5);</pre>
+        <p style="margin-top:12px">A <b>JOIN</b> (lesson 08) matches the rows on a key, here the city, and adds query 2's columns to the right: 3 rows, 4 columns. A <b>UNION ALL</b> puts query 2's rows under query 1's: 6 rows, still 2 columns.</p>
+        <pre>SELECT city, customer_name FROM customers WHERE customer_id &lt;= 3
+UNION ALL
+SELECT city, restaurant_name FROM restaurants WHERE restaurant_id IN (2, 4, 5);</pre>
+        <p style="margin-top:12px">So a join makes results <b>wider</b>, and a set operation makes them <b>longer</b>. There are four set operations: UNION ALL, UNION, INTERSECT and EXCEPT. The next steps take them one at a time.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f1pick" role="group" aria-label="How to combine the two results"></div>
+        <div class="sbg" id="f1grid"></div>
+        <p class="shape" id="f1shape" aria-live="polite"></p>
+        <p class="cap" id="f1cap">Two separate results. Pick JOIN or UNION ALL to combine them.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 10</span>
+    <h2>UNION ALL or UNION: keep the repeats, or squash them?</h2>
+    <p class="plain"><b>In plain words:</b> the owner asks, "Which cities is FoodRun in?" You take the city of every customer and every restaurant and pile them up. <b>UNION ALL</b> keeps every row in the pile, repeats and all. <b>UNION</b> throws away the repeats, so each city appears once.</p>
+    <div class="split">
+      <div>
+        <pre>-- every row from both: 7 + 6 = 13 rows
+SELECT city FROM customers
+UNION ALL
+SELECT city FROM restaurants;
+
+-- repeats removed: 4 rows
+SELECT city FROM customers
+UNION
+SELECT city FROM restaurants;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl" id="f2tbl"></table></div>
+        <p style="margin-top:12px">UNION removes repeats across <b>both</b> queries, and inside each one too. Customers alone already have Bangalore twice; UNION keeps it once.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>UNION ALL</th><th>UNION</th></tr></thead>
+          <tbody>
+            <tr><td>Repeats</td><td>kept</td><td>removed</td></tr>
+            <tr><td>Speed</td><td><b>faster</b>: rows are just passed on</td><td>slower: the database must sort or hash every row to find repeats</td></tr>
+            <tr><td>Use when</td><td>the pieces can't overlap, or the repeats matter (counting)</td><td>you really need each row once</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="two">
+          <div class="box"><p class="lbl">customers.city (7 rows)</p><div class="chips" id="f2a"></div></div>
+          <div class="box"><p class="lbl">restaurants.city (6 rows)</p><div class="chips" id="f2b"></div></div>
+        </div>
+        <div class="pick" id="f2pick" role="group" aria-label="Set operation"></div>
+        <div class="box res" id="f2res"><p class="lbl" id="f2n">Result</p><div class="chips" id="f2out"></div></div>
+        <p class="cap" id="f2cap">Pick UNION ALL or UNION to stack the two lists.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: UNION out of habit</h4><p>Many people type UNION when they mean UNION ALL. The answer often looks the same, but the database does a full dedupe you didn't need, and when two rows really are equal (two orders of ₹249 from the same day, say), one silently disappears. Default to <b>UNION ALL</b>, and pick UNION only when you can say why you need repeats removed. Interviewers like hearing that reason.</p></div>
+    <div class="callout tip"><h4>Where data engineers use it every day</h4><p>Combining tables that hold the same kind of rows: one table per month, or one per source. Label each piece so you still know where a row came from:</p>
+<pre>SELECT 'web' AS source, order_id, total_amount FROM web_orders
+UNION ALL
+SELECT 'app' AS source, order_id, total_amount FROM app_orders;  -- every row wanted</pre>
+<p style="margin-top:10px">FoodRun has no such tables, but the Try it box does the same with customers and riders.</p></div>
+    <details class="deeper"><summary>Go deeper: UNION in BigQuery, and how the dedupe runs</summary><div>
+      <p><b>BigQuery</b> does not accept a bare <code>UNION</code>. You must write <code>UNION ALL</code> or <code>UNION DISTINCT</code>, which forces you to choose. Every other database here treats plain <code>UNION</code> as <code>UNION DISTINCT</code>.</p>
+      <p><b>The cost.</b> To remove repeats the engine sorts all rows or builds a hash table of them. In Spark that means a shuffle across the cluster. UNION ALL just reads one input after the other. On millions of rows the difference is large.</p>
+      <p><b>UNION is not DISTINCT on one side.</b> <code>A UNION B</code> gives the same rows as <code>SELECT DISTINCT * FROM (A UNION ALL B)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 10</span>
+    <h2>What rules must the two queries follow?</h2>
+    <p class="plain"><b>In plain words:</b> to stack two piles of cards neatly, the cards must be the same shape. Two queries can only be stacked when their columns line up: the same number of columns, and matching kinds of values in each position.</p>
+    <div class="split">
+      <div>
+        <ol>
+          <li><b>Same number of columns</b> in every query.</li>
+          <li><b>Compatible types</b> in each position: numbers under numbers, text under text, dates under dates.</li>
+          <li><b>Column names come from the first query.</b> Aliases in the later queries are ignored.</li>
+          <li><b>ORDER BY goes once, at the very end</b>, and sorts the combined result. LIMIT works the same way.</li>
+        </ol>
+        <p>Behind rules 1 and 2 is one fact: columns are matched by <b>position</b>, not by name. The first column of query 2 goes under the first column of query 1, whatever it is called. If you list them in a different order, the values land in the wrong column. When the types happen to fit, nothing warns you.</p>
+        <p>Pick a rule in the figure. Each one runs for real: first the problem, then the fix.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f3pick" role="group" aria-label="Rule"></div>
+        <div class="pick sans" id="f3mode" role="group" aria-label="Problem or fix"></div>
+        <pre id="f3sql"></pre>
+        <div class="tbl-wrap out" id="f3out"></div>
+        <div class="verdict" id="f3say" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: trusting SQLite on types</h4><p>SQLite (this playground) happily stacks <code>customer_id</code> on top of <code>city</code> and returns a column of mixed numbers and text. PostgreSQL stops with <code>UNION types integer and character varying cannot be matched</code>; SQL Server and Oracle raise similar errors. MySQL quietly converts. Make the types match yourself, with <code>CAST</code> if needed.</p></div>
+    <details class="deeper"><summary>Go deeper: matching by name, and sorting or limiting one branch</summary><div>
+      <p><b>Match by name instead of position.</b> Plain SQL always matches by position. Some engines add a by-name form: <code>UNION ALL BY NAME</code> in Snowflake and DuckDB, <code>unionByName()</code> on Spark DataFrames (prefer it over <code>union()</code>, which is by position). Check the current docs for other engines.</p>
+      <p><b>ORDER BY and LIMIT inside one branch.</b> To take "the newest customer and the best-rated restaurant", each branch needs its own ORDER BY and LIMIT. Wrap each one in a subquery. PostgreSQL, MySQL and SQL Server also accept parentheses, <code>(SELECT ... ORDER BY ... LIMIT 1) UNION ALL (SELECT ...)</code>, but SQLite does not allow parentheses around a branch, so use the subquery form (try the chip below).</p>
+      <p><b>ORDER BY in SQLite</b> after a UNION must name a result column (or its position, like <code>ORDER BY 1</code>). An expression such as <code>ORDER BY lower(customer_name)</code> fails with "1st ORDER BY term does not match any column in the result set". Wrap the whole UNION in a subquery to sort by an expression.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 10</span>
+    <h2>Which values are in both lists? Which are only in the first?</h2>
+    <p class="plain"><b>In plain words:</b> hold two guest lists side by side. <b>INTERSECT</b> gives the names on both lists. <b>EXCEPT</b> gives the names on the first list that are not on the second. Like UNION, both return each value once.</p>
+    <div class="split">
+      <div>
+        <pre>-- in both
+SELECT customer_id FROM orders WHERE payment_method = 'UPI'
+INTERSECT
+SELECT customer_id FROM orders WHERE payment_method = 'CARD';
+-- 1 (Anil) and 7 (Harish)
+
+-- in the first, not in the second
+SELECT customer_id FROM customers
+EXCEPT
+SELECT customer_id FROM orders;
+-- 5 (Farhan, who never ordered)</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Operation</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>A UNION ALL B</code></td><td>every row of A, then every row of B</td></tr>
+            <tr><td><code>A UNION B</code></td><td>values in A or B, each once</td></tr>
+            <tr><td><code>A INTERSECT B</code></td><td>values in both A and B, each once</td></tr>
+            <tr><td><code>A EXCEPT B</code></td><td>values in A that are not in B, each once</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Order matters for EXCEPT.</b> <code>A EXCEPT B</code> and <code>B EXCEPT A</code> are different questions. UPI customers who never paid by card are 2, 3 and 4; card customers who never paid by UPI: none. UNION and INTERSECT give the same answer either way round.</p>
+        <p><b>MINUS</b> is Oracle's name for EXCEPT. Snowflake and Spark accept both words.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f4pair" role="group" aria-label="Which two lists"></div>
+        <div class="two">
+          <div class="box"><p class="lbl" id="f4la">A</p><div class="chips" id="f4a"></div></div>
+          <div class="box"><p class="lbl" id="f4lb">B</p><div class="chips" id="f4b"></div></div>
+        </div>
+        <div class="pick" id="f4op" role="group" aria-label="Set operation"></div>
+        <pre id="f4sql"></pre>
+        <div class="box res on"><p class="lbl" id="f4n">Result</p><div class="chips" id="f4out"></div></div>
+        <p class="cap" id="f4cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>An empty result can be good news</h4><p>Customer cities EXCEPT restaurant cities returns <b>0 rows</b>: every city with customers also has at least one restaurant. "This query should return nothing" is a common data check. Step 5 builds on it.</p></div>
+    <details class="deeper"><summary>Go deeper: mixing operators, ALL versions, and support in each database</summary><div>
+      <p><b>Precedence.</b> In standard SQL, PostgreSQL, SQL Server, MySQL and Spark, <code>INTERSECT</code> binds tighter than <code>UNION</code> and <code>EXCEPT</code>, the way × binds tighter than +. SQLite (and Oracle, whose docs say all set operators have equal precedence) works strictly left to right. The same query gives different answers:</p>
+      <pre>SELECT customer_id FROM orders WHERE payment_method = 'UPI'
+UNION
+SELECT customer_id FROM orders WHERE payment_method = 'CARD'
+INTERSECT
+SELECT customer_id FROM orders WHERE payment_method = 'CASH';
+-- PostgreSQL: UPI ∪ (CARD ∩ CASH) = 1, 2, 3, 4, 7
+-- SQLite:    (UPI ∪ CARD) ∩ CASH  = 3</pre>
+      <p style="margin-top:12px">Never rely on either rule: make the order explicit with parentheses, or in SQLite with a subquery. The Try it chips show both.</p>
+      <p><b>INTERSECT ALL and EXCEPT ALL</b> keep repeats by counting them: if A has Bangalore twice and B once, <code>A EXCEPT ALL B</code> returns Bangalore once. SQLite doesn't have them.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>UNION</th><th>INTERSECT</th><th>EXCEPT</th><th>INTERSECT ALL / EXCEPT ALL</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+          <tr><td>MySQL</td><td>yes</td><td>8.0.31+</td><td>8.0.31+</td><td>8.0.31+</td></tr>
+          <tr><td>SQL Server</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr>
+          <tr><td>Oracle</td><td>yes</td><td>yes</td><td><code>MINUS</code> (21c+ also <code>EXCEPT</code>)</td><td>21c+</td></tr>
+          <tr><td>Spark / Databricks</td><td>yes</td><td>yes</td><td><code>EXCEPT</code> or <code>MINUS</code></td><td>yes</td></tr>
+          <tr><td>Snowflake</td><td>yes</td><td>yes</td><td><code>EXCEPT</code> or <code>MINUS</code></td><td>no</td></tr>
+          <tr><td>BigQuery</td><td><code>UNION ALL</code> / <code>UNION DISTINCT</code></td><td><code>INTERSECT DISTINCT</code></td><td><code>EXCEPT DISTINCT</code></td><td>no</td></tr>
+          <tr><td>SQLite (here)</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">Common slip: writing <code>MINUS</code> in PostgreSQL (syntax error), or <code>EXCEPT</code> in Oracle before 21c.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 10</span>
+    <h2>Did every row reach the copy, unchanged?</h2>
+    <p class="plain"><b>In plain words:</b> every night a job copies FoodRun's <code>customers</code> table into the data warehouse as <code>customers_dw</code>. Both tables have 7 rows, so the job looks fine. But are they the <b>same</b> 7 rows? Comparing a copy with its source like this is called <b>reconciliation</b>, and EXCEPT does it in one line.</p>
+    <div class="split">
+      <div>
+        <p>EXCEPT compares <b>whole rows</b>: a row counts as "present" only if every column matches. So one query finds rows that are missing <b>and</b> rows that changed.</p>
+        <pre>-- in the source, missing or different in the copy
+SELECT customer_id, customer_name, city FROM customers
+EXCEPT
+SELECT customer_id, customer_name, city FROM customers_dw;</pre>
+        <p style="margin-top:12px">Then turn it around to find rows the copy has that the source doesn't. Put both directions in one report with a label column:</p>
+        <pre>SELECT 'missing_in_target' AS issue, * FROM (
+  SELECT customer_id, customer_name, city FROM customers
+  EXCEPT
+  SELECT customer_id, customer_name, city FROM customers_dw)
+UNION ALL
+SELECT 'extra_in_target', * FROM (
+  SELECT customer_id, customer_name, city FROM customers_dw
+  EXCEPT
+  SELECT customer_id, customer_name, city FROM customers)
+ORDER BY customer_id, issue;</pre>
+        <p style="margin-top:12px">Result: Harish is missing, an extra customer 8 (Isha) appeared, and Chetan's city differs (Chennai in the source, Madurai in the copy), so he shows up once in each direction. Matching counts hid all three problems.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f5pick" role="group" aria-label="Check"></div>
+        <div class="stack2">
+          <div><p class="lbl">source: customers</p><div class="tbl-wrap"><table class="tbl" id="f5s"></table></div></div>
+          <div><p class="lbl">target: customers_dw</p><div class="tbl-wrap"><table class="tbl" id="f5t"></table></div></div>
+        </div>
+        <div class="tbl-wrap out" id="f5out"></div>
+        <p class="cap" id="f5cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Real-world uses</h4><p>Checking a migration (say, Oracle to Databricks), proving a rewritten pipeline gives the same output as the old one, and nightly data-quality checks. A check that passes returns 0 rows in both directions.</p></div>
+    <details class="deeper"><summary>Go deeper: reconciliation on big tables</summary><div>
+      <p>On billions of rows, EXCEPT on every column is expensive. Common shortcuts: compare counts and sums per day first, then EXCEPT only the days that differ; or compare a hash of each row (<code>MD5</code> / <code>SHA2</code> of the joined columns) instead of all the columns. Watch NULLs in hash inputs: concatenating a NULL gives NULL in most databases, so wrap each column in <code>COALESCE</code> first.</p>
+      <p>EXCEPT treats two NULLs as equal (step 6), which is exactly what you want here: a NULL email in both tables is "the same".</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 10</span>
+    <h2>Set operation, JOIN or EXISTS? And what happens to NULLs?</h2>
+    <p class="plain"><b>In plain words:</b> "Which riders have never delivered an order?" You already know NOT IN and NOT EXISTS from lesson 09. EXCEPT answers it too. The surprise is NULL: where <code>=</code> says "unknown", a set operation simply treats two NULLs as the <b>same value</b>.</p>
+    <div class="split">
+      <div>
+        <p>Orders 105 and 111 have no rider, so <code>orders.partner_id</code> contains two NULLs. Watch what each way of asking does with them:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Query</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>EXCEPT</code></td><td>5 (Imran)</td></tr>
+            <tr><td><code>NOT EXISTS</code></td><td>5 (Imran)</td></tr>
+            <tr><td><code>LEFT JOIN ... IS NULL</code></td><td>5 (Imran)</td></tr>
+            <tr><td><code>NOT IN</code></td><td class="nul">0 rows: the NULL trap</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Set operations compare NULLs as equal</b>, the same way GROUP BY puts all NULLs in one group (lesson 06). So:</p>
+        <ul>
+          <li><code>UNION</code> keeps <b>one</b> NULL row, however many there were. partner_id from orders UNION partner_id from delivery_partners gives 6 rows: 1 to 5 and one NULL.</li>
+          <li><code>INTERSECT</code> matches NULL with NULL; a JOIN <code>ON a.email = b.email</code> never does.</li>
+          <li><code>EXCEPT</code> removes a NULL if the other side has a NULL.</li>
+        </ul>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>Set operation</th><th>JOIN / EXISTS</th></tr></thead>
+          <tbody>
+            <tr><td>Combines</td><td>rows, stacked</td><td>columns, side by side</td></tr>
+            <tr><td>Compares</td><td>every selected column</td><td>only the columns in ON / WHERE</td></tr>
+            <tr><td>Repeats</td><td>removed (except UNION ALL)</td><td>kept; a join can multiply rows</td></tr>
+            <tr><td>NULL = NULL</td><td>treated as equal</td><td>not equal (unknown)</td></tr>
+            <tr><td>Other columns</td><td>only what both queries select</td><td>any column of either table</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <p class="lbl">orders.partner_id (12 rows)</p>
+        <div class="chips" id="f6ids"></div>
+        <div class="pick sans" id="f6pick" role="group" aria-label="Way of asking"></div>
+        <pre id="f6sql"></pre>
+        <div class="tbl-wrap out" id="f6out"></div>
+        <div class="verdict" id="f6say" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Which one to pick</h4><p>Use <b>EXCEPT / INTERSECT</b> when you compare whole rows of the same shape (reconciliation, "which ids are in both"). Use <b>NOT EXISTS / EXISTS</b> when you need other columns from the outer table, like the rider's name, because the set operation only returns the columns it compared. Avoid <b>NOT IN</b> on a column that can be NULL.</p></div>
+    <details class="deeper"><summary>Go deeper: the rewrites and their small differences</summary><div>
+      <pre>-- A INTERSECT B   ≈
+SELECT DISTINCT a.customer_id FROM customers a
+WHERE EXISTS (SELECT 1 FROM orders b WHERE b.customer_id = a.customer_id);
+
+-- A EXCEPT B   ≈
+SELECT DISTINCT a.customer_id FROM customers a
+WHERE NOT EXISTS (SELECT 1 FROM orders b WHERE b.customer_id = a.customer_id);</pre>
+      <p style="margin-top:12px">Two differences: the set operation removes repeats (hence the DISTINCT), and it treats NULLs as equal while <code>=</code> doesn't. To make EXISTS NULL-safe, compare with <code>IS NOT DISTINCT FROM</code> (PostgreSQL, Snowflake, Databricks, SQL Server 2022+), <code>IS</code> (SQLite) or <code>&lt;=&gt;</code> (MySQL, Spark). Optimizers often run EXCEPT and NOT EXISTS the same way (an anti-join, shown as LEFT ANTI JOIN in Spark plans).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 10</span>
+    <h2>How do you turn rows into columns?</h2>
+    <p class="plain"><b>In plain words:</b> GROUP BY city and payment method gives one row per pair: "Bangalore, UPI, 3". A manager would rather see a grid: one row per city, and one column each for UPI, CARD and CASH. Turning the values of one column (UPI, CARD, CASH) into column headings is called a <b>pivot</b>. The tall shape is called <b>long</b>, the grid <b>wide</b>.</p>
+    <div class="split">
+      <div>
+        <p>You already know the tool from lesson 06: <b>conditional aggregation</b>. Write one <code>SUM(CASE ...)</code> per new column. Each CASE keeps a row only for its own payment method (1, or 0 for the others), and SUM adds them up per city.</p>
+        <pre>SELECT r.city,
+       SUM(CASE WHEN o.payment_method = 'UPI'
+                THEN 1 ELSE 0 END) AS upi,
+       SUM(CASE WHEN o.payment_method = 'CARD'
+                THEN 1 ELSE 0 END) AS card,
+       SUM(CASE WHEN o.payment_method = 'CASH'
+                THEN 1 ELSE 0 END) AS cash,
+       COUNT(*)                     AS total
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+GROUP BY r.city
+ORDER BY r.city;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl" id="f7tbl"></table></div>
+        <p style="margin-top:12px">The city is the restaurant's city, so the query joins orders to restaurants first. For money instead of counts, put the amount in the CASE: <code>SUM(CASE WHEN o.payment_method = 'UPI' THEN o.total_amount ELSE 0 END)</code>.</p>
+        <p><b>Learn this method first.</b> It runs in every database, and every interviewer accepts it.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f7m" role="group" aria-label="What to count"></div>
+        <div class="row"><button type="button" class="btn pri" id="f7go">Pivot: long to wide</button><button type="button" class="btn" id="f7back" disabled>Back to long</button></div>
+        <div id="f7"></div>
+        <p class="cap" id="f7cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a value you forgot</h4><p>The CASE list is fixed when you write it. If a fourth payment method appears, it gets no column and its orders vanish from the grid. Keep a <code>COUNT(*) AS total</code> column: if the parts don't add up to it, a value is missing. Step 10 deals with values you don't know in advance.</p></div>
+    <details class="deeper"><summary>Go deeper: ELSE 0, no ELSE, and shorter spellings</summary><div>
+      <p>With <code>ELSE 0</code>, an empty cell shows 0. Without an ELSE, <code>SUM(CASE WHEN ... THEN 1 END)</code> gives <b>NULL</b> for an empty cell, because SUM of no values is NULL. The same is true of the native PIVOT in step 8.</p>
+      <p>Shorter forms: <code>COUNT(*) FILTER (WHERE payment_method = 'UPI')</code> in PostgreSQL and SQLite, <code>COUNT_IF(...)</code> in Snowflake and Spark, <code>COUNTIF(...)</code> in BigQuery, <code>SUM(payment_method = 'UPI')</code> in MySQL.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 10</span>
+    <h2>Is there a PIVOT keyword?</h2>
+    <p class="plain"><b>In plain words:</b> some databases have a shortcut word, <code>PIVOT</code>, that writes the CASE columns for you. You name the column to spread out and the values that become headings. <b>This playground (SQLite) has no PIVOT</b>, so the code here is to read, not to run.</p>
+    <div class="split">
+      <div>
+        <p>Each version below gives the amount of money per city, one column per payment method. They all follow the same pattern:</p>
+        <ol>
+          <li>a subquery that selects <b>only</b> the columns you need: the row label (city), the column to spread (payment_method), and the value (total_amount);</li>
+          <li><code>PIVOT (aggregate(value) FOR column IN (list of values))</code>.</li>
+        </ol>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Database</th><th>Native PIVOT?</th></tr></thead>
+          <tbody>
+            <tr><td>SQL Server, Oracle (11g+), Snowflake, Spark / Databricks, BigQuery</td><td>yes</td></tr>
+            <tr><td>PostgreSQL</td><td>no: conditional aggregation, or <code>crosstab()</code> from the <code>tablefunc</code> extension</td></tr>
+            <tr><td>MySQL, SQLite</td><td>no: conditional aggregation</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>NULL, not 0.</b> A native PIVOT leaves an empty cell as <b>NULL</b> when the aggregate is SUM, AVG, MIN or MAX (with COUNT you get 0). Wrap the column in <code>COALESCE(col, 0)</code> when a report needs zeros. Tick the box in the figure to see both.</p>
+      </div>
+      <div class="figure">
+        <div class="pick sans" id="f8pick" role="group" aria-label="Database"></div>
+        <pre id="f8sql"></pre>
+        <div class="ctl"><label><input type="checkbox" id="f8c"> Wrap the columns in <code>COALESCE(col, 0)</code></label></div>
+        <div class="tbl-wrap"><table class="tbl" id="f8t"></table></div>
+        <p class="cap" id="f8cap">What every native PIVOT here returns for FoodRun. The runnable version is the Try it box.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: an extra column in the source</h4><p>In SQL Server and Oracle, every source column that is not the value or the spread column becomes a hidden row label. Select <code>order_id</code> in the subquery by accident and you get one row per order instead of one per city. Select only the three columns PIVOT needs.</p></div>
+    <details class="deeper"><summary>Go deeper: PySpark pivot</summary><div>
+      <pre>(orders.join(restaurants, "restaurant_id")
+       .groupBy("city")
+       .pivot("payment_method", ["UPI", "CARD", "CASH"])
+       .sum("total_amount"))</pre>
+      <p style="margin-top:12px">Always pass the list of values to <code>.pivot()</code>. Without it Spark runs an extra job just to find the distinct values first.</p>
+    </div></details>
+    <div class="try"><h3>Try it: the same result, runnable</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 10</span>
+    <h2>How do you turn columns back into rows?</h2>
+    <p class="plain"><b>In plain words:</b> the finance team sends a spreadsheet: one row per city, a column each for UPI, CARD and CASH. To load it into a warehouse table you want the long shape back: one row per city and payment method. Turning column headings back into values is called an <b>unpivot</b>.</p>
+    <div class="split">
+      <div>
+        <p>This page adds that sheet as a table, <code>payment_report</code>. Blank cells came in as NULL:</p>
+        <div class="tbl-wrap"><table class="tbl" id="f9src"></table></div>
+        <p style="margin-top:12px">The method that works everywhere: one SELECT per column, stacked with <b>UNION ALL</b>. Each SELECT writes the old column name as a text value:</p>
+        <pre>SELECT city, 'UPI'  AS payment_method, upi  AS orders FROM payment_report
+UNION ALL
+SELECT city, 'CARD', card FROM payment_report
+UNION ALL
+SELECT city, 'CASH', cash FROM payment_report
+ORDER BY city, payment_method;</pre>
+        <p style="margin-top:12px">4 rows × 3 columns = 12 long rows, 4 of them NULL. Add <code>WHERE orders IS NOT NULL</code> around it (a subquery or CTE) to keep the 8 real ones. UNION ALL, not UNION: each (city, payment_method) pair is already unique, so a dedupe would be wasted work, and in a table with no unique key UNION would drop real rows.</p>
+        <p>It reads the table once per column, which is fine for small tables. A single-pass version cross joins each row with the list of column names; it's a Try it chip.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f9go">Unpivot: wide to long</button><button type="button" class="btn" id="f9back" disabled>Back to wide</button></div>
+        <div class="ctl"><label><input type="checkbox" id="f9drop"> Drop the NULL rows (what a native UNPIVOT does)</label></div>
+        <div id="f9"></div>
+        <p class="cap" id="f9cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: native UNPIVOT and stack() (not runnable here)</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Syntax</th></tr></thead>
+        <tbody>
+          <tr><td>SQL Server</td><td><code>SELECT city, payment_method, orders FROM payment_report UNPIVOT (orders FOR payment_method IN (upi, card, cash)) u;</code></td></tr>
+          <tr><td>Oracle, Snowflake, BigQuery, Spark / Databricks</td><td><code>SELECT * FROM payment_report UNPIVOT (orders FOR payment_method IN (upi, card, cash));</code></td></tr>
+          <tr><td>Spark / Databricks</td><td><code>SELECT city, stack(3, 'UPI', upi, 'CARD', card, 'CASH', cash) AS (payment_method, orders) FROM payment_report;</code></td></tr>
+          <tr><td>PostgreSQL</td><td><code>SELECT p.city, v.payment_method, v.orders FROM payment_report p CROSS JOIN LATERAL (VALUES ('UPI', p.upi), ('CARD', p.card), ('CASH', p.cash)) AS v(payment_method, orders);</code></td></tr>
+          <tr><td>MySQL, SQLite</td><td>UNION ALL (above)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Native UNPIVOT drops rows whose value is NULL.</b> Oracle, Spark, Snowflake and BigQuery keep them with <code>UNPIVOT INCLUDE NULLS (...)</code>; SQL Server always drops them. UNION ALL, <code>stack()</code> and LATERAL VALUES keep them. With native UNPIVOT, the new column holds the column names as written (<code>UPI</code> or <code>upi</code>, depending on the database's case rules).</p>
+      <p><b>PySpark:</b> <code>df.unpivot(ids=["city"], values=["upi", "card", "cash"], variableColumnName="payment_method", valueColumnName="orders")</code> (Spark 3.4+; also called <code>melt</code>).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 10</span>
+    <h2>What if you don't know the column values in advance?</h2>
+    <p class="plain"><b>In plain words:</b> next month FoodRun adds WALLET payments. Every pivot query that lists UPI, CARD and CASH is now silently incomplete. SQL must know its output columns <b>before</b> it runs, so a query cannot invent a new column on its own. A pivot whose columns come from the data is called a <b>dynamic pivot</b>.</p>
+    <div class="split">
+      <div>
+        <p>Your options:</p>
+        <ol>
+          <li><b>Generate the SQL.</b> Query the distinct values, build the query text from them, then run that text: <code>EXECUTE</code> in PostgreSQL, <code>sp_executesql</code> in SQL Server, <code>EXECUTE IMMEDIATE</code> in Oracle, Snowflake and Databricks, or from Python in an Airflow or dbt job.</li>
+          <li><b>Snowflake:</b> <code>PIVOT (SUM(total_amount) FOR payment_method IN (ANY ORDER BY payment_method))</code>.</li>
+          <li><b>PySpark:</b> <code>.pivot("payment_method")</code> with no list; Spark finds the values (with the extra job from step 8).</li>
+          <li><b>Often the best answer: keep it long.</b> Store the data long (unpivoted) in the warehouse and let the BI tool (Power BI, Tableau) pivot it for display. A new value is then just new rows.</li>
+        </ol>
+        <p>SQLite can't run text it built, but it can <b>build</b> it. This query writes the pivot query for whatever payment methods exist:</p>
+        <pre>SELECT 'SELECT r.city, '
+       || group_concat('SUM(CASE WHEN o.payment_method = '''
+            || payment_method || ''' THEN 1 ELSE 0 END) AS '
+            || lower(payment_method), ', '
+            ORDER BY payment_method)
+       || ' FROM orders o JOIN restaurants r'
+       || ' ON r.restaurant_id = o.restaurant_id'
+       || ' GROUP BY r.city;' AS generated_sql
+FROM (SELECT DISTINCT payment_method FROM orders);</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label><input type="checkbox" id="f10w"> A WALLET order arrives (order 113, ₹299)</label></div>
+        <div class="stack2">
+          <div class="box"><p class="lbl">Hard-coded CASE list</p><div class="tbl-wrap"><table class="tbl" id="f10a"></table></div></div>
+          <div class="box"><p class="lbl">Generated from SELECT DISTINCT</p><div class="tbl-wrap"><table class="tbl" id="f10b"></table></div></div>
+        </div>
+        <div class="verdict" id="f10say" aria-live="polite"></div>
+        <p class="cap">All cities together, so the grid fits. Tick the box to add a new payment method.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: building SQL from user input</h4><p>Generated SQL glues values into code. If a value can come from a user, quote it properly (SQL Server's <code>QUOTENAME</code>, PostgreSQL's <code>quote_ident</code> / <code>format('%I')</code>), or someone can inject their own SQL. Values from your own reference table are much safer.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with everything from this page. Each chip is a small report that mixes set operations, joins, CTEs and pivots.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>UNION where UNION ALL is right.</b> You pay for a dedupe you didn't need, and real repeated rows vanish.</li>
+      <li><b>Columns in a different order across branches.</b> They are matched by position, so values land in the wrong column, silently when the types fit.</li>
+      <li><b>ORDER BY inside a branch.</b> Not allowed without a subquery (or parentheses where supported). Sort once, at the end.</li>
+      <li><b>Expecting 0 from a native PIVOT.</b> Empty cells are NULL for SUM, AVG, MIN and MAX. Use <code>COALESCE</code>.</li>
+      <li><b><code>MINUS</code> in PostgreSQL, or <code>EXCEPT</code> in Oracle before 21c.</b> Each database has its own word.</li>
+      <li><b>Trusting SQLite on types.</b> It stacks numbers on text without complaint; other databases raise an error.</li>
+      <li><b>Mixing UNION and INTERSECT without brackets.</b> Databases disagree on which runs first.</li>
+      <li><b>NOT IN against a column with NULLs.</b> It returns nothing. Use EXCEPT or NOT EXISTS.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the values do. The page's extra tables <code>customers_dw</code> and <code>payment_report</code> are available.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Stack, keep repeats</b><code>SELECT city FROM customers
+UNION ALL
+SELECT city FROM restaurants;
+-- 13 rows</code></div>
+      <div><b>Stack, remove repeats</b><code>... UNION ...
+-- 4 rows
+BigQuery: UNION DISTINCT</code></div>
+      <div><b>In both</b><code>A INTERSECT B</code></div>
+      <div><b>In A, not in B</b><code>A EXCEPT B
+Oracle: A MINUS B</code></div>
+      <div><b>The rules</b><code>same number of columns
+compatible types
+names from query 1
+ORDER BY once, at the end</code></div>
+      <div><b>Label the source</b><code>SELECT 'customer' AS kind, ...
+UNION ALL
+SELECT 'partner', ...</code></div>
+      <div><b>Reconcile both ways</b><code>src EXCEPT tgt  -- missing/changed
+tgt EXCEPT src  -- extra/changed
+0 rows both ways = match</code></div>
+      <div><b>NULLs</b><code>set operations: NULL = NULL
+UNION keeps one NULL
+NOT IN + NULL → 0 rows</code></div>
+      <div><b>Pivot (everywhere)</b><code>SUM(CASE WHEN m = 'UPI'
+    THEN 1 ELSE 0 END) AS upi
+... GROUP BY city</code></div>
+      <div><b>Native PIVOT</b><code>PIVOT (SUM(x) FOR m
+  IN ('UPI', 'CARD', 'CASH'))
+-- empty cells: NULL</code></div>
+      <div><b>Unpivot (everywhere)</b><code>SELECT city, 'UPI', upi FROM t
+UNION ALL
+SELECT city, 'CARD', card FROM t</code></div>
+      <div><b>Unknown values</b><code>generate the SQL, or
+Snowflake IN (ANY), or
+keep it long; pivot in BI</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. UNION vs UNION ALL: which is faster, and why?</b><br>UNION ALL, because it just appends the rows. UNION must sort or hash every row to remove repeats (a shuffle in Spark). Default to UNION ALL and use UNION only when you need unique rows and can say why.</p>
+      <p><b>Q. UNION vs JOIN?</b><br>UNION stacks rows from queries with the same column layout; the result is longer. A JOIN matches rows on a key and adds columns; the result is wider. UNION also treats NULLs as equal and removes repeats; a join does neither.</p>
+      <p><b>Q. How do you find rows in table A that aren't in table B using a set operator?</b><br><code>SELECT cols FROM a EXCEPT SELECT cols FROM b</code> (<code>MINUS</code> in Oracle). On FoodRun, customers EXCEPT orders on customer_id gives 5 (Farhan). It is NULL-safe, unlike NOT IN; use NOT EXISTS when you need other columns of A.</p>
+      <p><b>Q. How do you pivot rows to columns without the PIVOT keyword?</b><br>Conditional aggregation: GROUP BY the row label and add one <code>SUM(CASE WHEN col = 'value' THEN x ELSE 0 END)</code> per output column. It works in every database.</p>
+      <p><b>Q. What happens if UNION queries list their columns in a different order?</b><br>Columns are matched by position, not name. If the types are compatible, values silently land in the wrong columns; if not, most databases raise a type error (SQLite doesn't). Spark's <code>unionByName()</code> and Snowflake's <code>UNION ALL BY NAME</code> match by name.</p>
+      <p><b>Q. How would you validate that a migration copied all rows correctly?</b><br>Compare counts first, but don't stop there: run source EXCEPT target and target EXCEPT source on all columns; both must return 0 rows. On big tables compare per-partition counts and sums, or row hashes, then drill into the partitions that differ.</p>
+      <p><b>Q. Native PIVOT returned NULLs where I expected zeros. Why?</b><br>An empty combination has no rows, and SUM of no rows is NULL. Wrap the output columns in COALESCE(col, 0), or use conditional aggregation with ELSE 0.</p>
+      <p><b>Q. How do you pivot when the values aren't known in advance?</b><br>Generate the SQL from SELECT DISTINCT and execute it, use Snowflake's <code>IN (ANY)</code> or PySpark's <code>.pivot()</code> without a list, or keep the data long and pivot in the BI tool.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const C=FR.rowsOf('customers'),R=FR.rowsOf('restaurants'),O=FR.rowsOf('orders');
+const CITIES=['Bangalore','Chennai','Hyderabad','Mumbai'],METHODS=['UPI','CARD','CASH'];
+const cv=c=>CITIES.includes(c)?`var(--c${CITIES.indexOf(c)+1})`:'var(--c0)';
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const rcity=id=>R.find(r=>r.restaurant_id===id).city;
+const cname=id=>(C.find(c=>c.customer_id===id)||{}).customer_name;
+const isNum=(rows,i)=>rows.length&&rows.every(r=>r[i]===null||typeof r[i]==='number')&&rows.some(r=>typeof r[i]==='number');
+const cell=v=>v===null?'<td class="n nul">NULL</td>':typeof v==='number'?`<td class="n">${esc(v)}</td>`:`<td>${esc(v)}</td>`;
+const tableHTML=(cols,rows,rowCls)=>`<thead><tr>${cols.map((c,i)=>`<th${isNum(rows,i)?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${rowCls&&rowCls(r,i)?` class="${rowCls(r,i)}"`:''}>${r.map(cell).join('')}</tr>`).join('')}</tbody>`;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const flip=(els,mutate)=>{
+  const first=els.map(e=>e.getBoundingClientRect());
+  mutate();
+  if(calm())return;
+  els.forEach((e,i)=>{const a=first[i],b=e.getBoundingClientRect();e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`});
+  document.body.offsetHeight;
+  els.forEach((e,i)=>{e.style.transition=`transform .6s cubic-bezier(.2,.7,.2,1) ${i*30}ms`;e.style.transform=''});
+};
+/* run a query into an element; resolves with the result, or null on error */
+const runInto=(el,sql,rowCls)=>FR.query(sql).then(r=>{el.innerHTML=r.values.length?`<table class="tbl">${tableHTML(r.columns,r.values,rowCls)}</table>`:'<p class="empty">0 rows</p>';return r},e=>{el.innerHTML=`<p class="err">${esc(String(e.message||e))}</p>`;return null});
+
+/* ---------- page tables: a copy of customers with three problems, and a wide report ---------- */
+const DW=[[1,'Anil','Bangalore'],[2,'Bhavna','Mumbai'],[3,'Chetan','Madurai'],[4,'Deepa','Bangalore'],[5,'Farhan','Hyderabad'],[6,'Gita','Mumbai'],[8,'Isha','Pune']];
+const cnt=(city,m)=>O.filter(o=>rcity(o.restaurant_id)===city&&o.payment_method===m).length;
+const amt=(city,m)=>sum(O.filter(o=>rcity(o.restaurant_id)===city&&o.payment_method===m).map(o=>o.total_amount));
+const REPORT=CITIES.map(c=>[c,...METHODS.map(m=>cnt(c,m)||null)]);
+const lit=v=>v===null?'NULL':typeof v==='number'?String(v):`'${v}'`;
+const vals=rows=>rows.map(r=>'('+r.map(lit).join(', ')+')').join(', ');
+FR.addSetup(`CREATE TABLE customers_dw (customer_id INT, customer_name VARCHAR(50), city VARCHAR(30));
+INSERT INTO customers_dw VALUES ${vals(DW)};
+CREATE TABLE payment_report (city VARCHAR(30), upi INT, card INT, cash INT);
+INSERT INTO payment_report VALUES ${vals(REPORT)};`);
+
+FR.nav($('#nav'),'11');
+
+/* ---------- Step 1: side by side vs stacked ---------- */
+{
+  const g=$('#f1grid'),shape=$('#f1shape'),cap=$('#f1cap');
+  const A=C.filter(c=>c.customer_id<=3).map(c=>[c.city,c.customer_name]);
+  const B=[2,4,5].map(id=>R.find(r=>r.restaurant_id===id)).map(r=>[r.city,r.restaurant_name]);
+  const mk=(cls,html)=>{const d=document.createElement('div');d.className='sb '+cls;d.innerHTML=html;g.appendChild(d);return d};
+  const hA=mk('h a','city · customer_name'),hB=mk('h b','city · restaurant_name');
+  const rA=A.map(([c,n])=>mk('a',`<span class="k" style="--cc:${cv(c)}">${esc(c)}</span><span>${esc(n)}</span>`));
+  const rB=B.map(([c,n])=>mk('b',`<span class="k" style="--cc:${cv(c)}">${esc(c)}</span><span>${esc(n)}</span>`));
+  const all=[...rA,...rB];
+  const place=(el,col,row)=>{el.style.gridColumn=col;el.style.gridRow=row};
+  const modes=[
+    ['Two results',()=>{g.className='sbg';hB.classList.remove('hide');hA.textContent='query 1: city · customer_name';hB.textContent='query 2: city · restaurant_name';place(hA,1,1);place(hB,2,1);rA.forEach((e,i)=>place(e,1,i+2));rB.forEach((e,i)=>place(e,2,i+2))},'2 results: 3 rows × 2 columns each','Two separate results. Pick JOIN or UNION ALL to combine them.'],
+    ['JOIN ON city',()=>{g.className='sbg join';hB.classList.remove('hide');hA.textContent='a.city · customer_name';hB.textContent='b.city · restaurant_name';place(hA,1,1);place(hB,2,1);rA.forEach((e,i)=>place(e,1,i+2));rB.forEach((e,i)=>place(e,2,i+2))},'JOIN → 3 rows × 4 columns (wider)','Each customer row is matched to the restaurant row with the same city, and its columns are added on the right.'],
+    ['UNION ALL',()=>{g.className='sbg';hB.classList.add('hide');hA.textContent='city · customer_name';place(hA,1,1);rA.forEach((e,i)=>place(e,1,i+2));rB.forEach((e,i)=>place(e,1,i+5))},'UNION ALL → 6 rows × 2 columns (longer)','Query 2\'s rows go under query 1\'s. The column names come from query 1, so restaurant names sit in a column called customer_name.']];
+  const go=i=>{flip(all,modes[i][1]);shape.textContent=modes[i][2];cap.textContent=modes[i][3]};
+  pickRow($('#f1pick'),modes.map(m=>m[0]),go);press($('#f1pick'),0);modes[0][1]();shape.textContent=modes[0][2];
+}
+FR.mount($('#try1'),{id:'l11-try1',rows:5,sql:"SELECT city, customer_name FROM customers WHERE customer_id <= 3\nUNION ALL\nSELECT city, restaurant_name FROM restaurants WHERE restaurant_id IN (2, 4, 5);",examples:[
+  {label:'Stacked (UNION ALL)',sql:"SELECT city, customer_name FROM customers WHERE customer_id <= 3\nUNION ALL\nSELECT city, restaurant_name FROM restaurants WHERE restaurant_id IN (2, 4, 5);"},
+  {label:'Side by side (JOIN)',sql:"SELECT a.city, a.customer_name, b.city, b.restaurant_name\nFROM (SELECT city, customer_name FROM customers WHERE customer_id <= 3) a\nJOIN (SELECT city, restaurant_name FROM restaurants WHERE restaurant_id IN (2, 4, 5)) b\n  ON b.city = a.city;"},
+  {label:'Stack three queries',sql:"SELECT city, customer_name FROM customers WHERE customer_id <= 3\nUNION ALL\nSELECT city, restaurant_name FROM restaurants WHERE restaurant_id IN (2, 4, 5)\nUNION ALL\nSELECT city, partner_name FROM delivery_partners WHERE partner_id <= 3;"}
+]});
+
+/* ---------- Step 2: UNION ALL vs UNION ---------- */
+{
+  const src=[...C.map(c=>({city:c.city,who:c.customer_name})),...R.map(r=>({city:r.city,who:r.restaurant_name}))];
+  const chip=(x,small,cls='',st='')=>`<span class="cc ${cls}" style="--cc:${cv(x.city)};${st}"><b>${esc(x.city)}</b>${small?`<small>${esc(x.who)}</small>`:''}</span>`;
+  $('#f2a').innerHTML=src.slice(0,C.length).map(x=>chip(x,true)).join('');
+  $('#f2b').innerHTML=src.slice(C.length).map(x=>chip(x,true)).join('');
+  const nC=c=>C.filter(x=>x.city===c).length,nR=c=>R.filter(x=>x.city===c).length;
+  $('#f2tbl').innerHTML=tableHTML(['city','customers','restaurants','UNION ALL','UNION'],CITIES.map(c=>[c,nC(c),nR(c),nC(c)+nR(c),1]))+`<tfoot><tr><td>Total</td><td class="n">${C.length}</td><td class="n">${R.length}</td><td class="n">${src.length}</td><td class="n">${CITIES.length}</td></tr></tfoot>`;
+  const out=$('#f2out'),n=$('#f2n'),cap=$('#f2cap'),res=$('#f2res');let timer=0;
+  pickRow($('#f2pick'),['UNION ALL','UNION'],i=>{
+    clearTimeout(timer);res.classList.add('on');
+    out.innerHTML=src.map((x,j)=>chip(x,false,'pop',`animation-delay:${calm()?0:j*40}ms`)).join('');
+    const els=[...out.children];
+    if(i===0){n.textContent=`UNION ALL: ${src.length} rows`;cap.textContent=`Every row from both lists, in order: ${C.length} customer cities, then ${R.length} restaurant cities. Bangalore and Mumbai appear 4 times each.`;return}
+    n.textContent=`UNION: ${src.length} rows in…`;cap.textContent='Looking for repeats…';
+    const seen=new Set(),dup=els.filter((e,j)=>{const c=src[j].city;if(seen.has(c))return true;seen.add(c);return false});
+    const finish=()=>{dup.forEach(e=>e.classList.add('gone'));timer=setTimeout(()=>dup.forEach(e=>e.hidden=true),calm()?0:480);n.textContent=`UNION: ${src.length - dup.length} rows`;cap.textContent=`${dup.length} repeats removed. Each of the ${src.length - dup.length} cities appears once, in whatever order the database found them. Add ORDER BY if order matters.`};
+    const strike=()=>{dup.forEach(e=>e.classList.add('dup'));if(calm())finish();else timer=setTimeout(finish,700)};
+    if(calm())strike();else timer=setTimeout(strike,src.length*40+350);
+  });
+}
+FR.mount($('#try2'),{id:'l11-try2',rows:5,sql:"SELECT city FROM customers\nUNION ALL\nSELECT city FROM restaurants;",examples:[
+  {label:'UNION ALL (13)',sql:"SELECT city FROM customers\nUNION ALL\nSELECT city FROM restaurants;"},
+  {label:'UNION (4)',sql:"SELECT city FROM customers\nUNION\nSELECT city FROM restaurants\nORDER BY city;"},
+  {label:'Count both ways',sql:"SELECT (SELECT COUNT(*) FROM (SELECT city FROM customers UNION ALL SELECT city FROM restaurants)) AS union_all_rows,\n       (SELECT COUNT(*) FROM (SELECT city FROM customers UNION SELECT city FROM restaurants)) AS union_rows;"},
+  {label:'Label the source',sql:"-- Everyone FoodRun works with: 7 customers + 5 riders\nSELECT 'customer' AS kind, customer_name AS name, city FROM customers\nUNION ALL\nSELECT 'partner', partner_name, city FROM delivery_partners\nORDER BY city, kind;"},
+  {label:'People per city (stack, then group)',sql:"SELECT city,\n       SUM(CASE WHEN kind = 'customer' THEN 1 ELSE 0 END) AS customers,\n       SUM(CASE WHEN kind = 'partner'  THEN 1 ELSE 0 END) AS riders\nFROM (SELECT 'customer' AS kind, city FROM customers\n      UNION ALL\n      SELECT 'partner', city FROM delivery_partners)\nGROUP BY city;"}
+]});
+
+/* ---------- Step 3: the rules, run live ---------- */
+{
+  const R3=[
+    {l:'1. Same number of columns',
+     bad:"SELECT customer_name, city FROM customers\nUNION\nSELECT restaurant_name FROM restaurants;",
+     good:"SELECT customer_name, city FROM customers\nUNION\nSELECT restaurant_name, city FROM restaurants;",
+     sb:'Error. Query 1 has 2 columns and query 2 has 1, so the rows can\'t line up. Every database refuses this.',
+     sg:'Fixed: 2 columns in both. 7 customers + 6 restaurants = 13 rows (none are repeats, so UNION keeps all 13).'},
+    {l:'2. Compatible types',
+     bad:"SELECT customer_id FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT city FROM restaurants WHERE restaurant_id = 1;",
+     good:"SELECT CAST(customer_id AS TEXT) AS value FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT city FROM restaurants WHERE restaurant_id = 1;",
+     sb:'SQLite runs it and returns numbers and a city in one column. PostgreSQL, SQL Server and Oracle stop with a type error. Don\'t rely on SQLite here.',
+     sg:'If you really mean to mix them, say so with CAST, so the column has one type everywhere. Usually it means the query is wrong.'},
+    {l:'3. Names from the first query',
+     bad:"SELECT customer_name AS name FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT restaurant_name AS place FROM restaurants WHERE restaurant_id <= 2;",
+     good:"SELECT customer_name AS name, 'customer' AS kind FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT restaurant_name, 'restaurant' FROM restaurants WHERE restaurant_id <= 2;",
+     sb:'No error, but the alias "place" is ignored: the column is called name, because names come from query 1.',
+     sg:'Name the columns in query 1, and add a label column so each row says where it came from.'},
+    {l:'4. ORDER BY at the end',
+     bad:"SELECT customer_name FROM customers ORDER BY customer_name\nUNION ALL\nSELECT restaurant_name FROM restaurants;",
+     good:"SELECT customer_name FROM customers\nUNION ALL\nSELECT restaurant_name FROM restaurants\nORDER BY customer_name\nLIMIT 5;",
+     sb:'Error. ORDER BY may appear only once, after the last query.',
+     sg:'One ORDER BY at the end sorts all 13 rows together (customers and restaurants mixed), and LIMIT then keeps the first 5.'},
+    {l:'5. Matched by position',
+     bad:"SELECT customer_id, customer_name FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT restaurant_name, restaurant_id FROM restaurants WHERE restaurant_id <= 2;",
+     good:"SELECT customer_id, customer_name FROM customers WHERE customer_id <= 2\nUNION ALL\nSELECT restaurant_id, restaurant_name FROM restaurants WHERE restaurant_id <= 2;",
+     sb:'No error in SQLite, but restaurant names landed under customer_id and the ids under customer_name. Columns are matched by position, not by name.',
+     sg:'Same order in both queries: ids under ids, names under names.'}];
+  let ri=0,mi=0;
+  const draw=()=>{
+    const r=R3[ri],sql=mi?r.good:r.bad;
+    $('#f3sql').textContent=sql;
+    const v=$('#f3say');v.className='verdict';v.textContent='Running…';
+    runInto($('#f3out'),sql).then(res=>{v.className='verdict '+(mi?'ok':'no');v.textContent=(mi?r.sg:r.sb)});
+  };
+  pickRow($('#f3pick'),R3.map(r=>r.l),i=>{ri=i;mi=0;press($('#f3mode'),0);draw()});
+  pickRow($('#f3mode'),['Problem','Fix'],i=>{mi=i;draw()});
+  press($('#f3pick'),0);press($('#f3mode'),0);draw();
+}
+FR.mount($('#try3'),{id:'l11-try3',rows:6,sql:"SELECT customer_name AS name, 'customer' AS kind FROM customers\nUNION ALL\nSELECT restaurant_name, 'restaurant' FROM restaurants\nORDER BY name;",examples:[
+  {label:'Sorted at the end',sql:"SELECT customer_name AS name, 'customer' AS kind FROM customers\nUNION ALL\nSELECT restaurant_name, 'restaurant' FROM restaurants\nORDER BY name;"},
+  {label:'ORDER BY 1 DESC, LIMIT 2',sql:"SELECT customer_name FROM customers\nUNION ALL\nSELECT restaurant_name FROM restaurants\nORDER BY 1 DESC\nLIMIT 2;"},
+  {label:'Sort or limit one branch',sql:"-- newest customer, and best-rated restaurant\nSELECT * FROM (SELECT customer_name AS name FROM customers ORDER BY signup_date DESC LIMIT 1)\nUNION ALL\nSELECT * FROM (SELECT restaurant_name FROM restaurants ORDER BY rating DESC LIMIT 1);"},
+  {label:'Brackets (fails in SQLite)',sql:"-- Fine in PostgreSQL and MySQL, a syntax error in SQLite\n(SELECT city FROM customers)\nUNION\n(SELECT city FROM restaurants);"},
+  {label:'Sort by an expression',sql:"-- ORDER BY lower(name) directly after the UNION fails in SQLite, so wrap it\nSELECT name FROM (\n  SELECT customer_name AS name FROM customers\n  UNION ALL\n  SELECT restaurant_name FROM restaurants)\nORDER BY length(name), name;"}
+]});
+
+/* ---------- Step 4: INTERSECT and EXCEPT, two lists ---------- */
+{
+  const PAIRS=[
+    {l:'Customers who paid by UPI / by CARD',a:"SELECT customer_id FROM orders WHERE payment_method = 'UPI'",b:"SELECT customer_id FROM orders WHERE payment_method = 'CARD'",la:'A: customers with a UPI order',lb:'B: customers with a CARD order',id:true},
+    {l:'All customers / customers who ordered',a:'SELECT customer_id FROM customers',b:'SELECT customer_id FROM orders',la:'A: customers.customer_id',lb:'B: orders.customer_id',id:true},
+    {l:'Customer cities / restaurant cities',a:'SELECT city FROM customers',b:'SELECT city FROM restaurants',la:'A: customers.city',lb:'B: restaurants.city',id:false}];
+  const OPS=[['UNION','UNION',0],['INTERSECT','INTERSECT',0],['A EXCEPT B','EXCEPT',0],['B EXCEPT A','EXCEPT',1]];
+  let pi=0,oi=1,tok=0;
+  const lab=(v,isId)=>isId?`<b>${esc(v)}</b><small>${esc(cname(v))}</small>`:`<b>${esc(v)}</b>`;
+  const ch=(v,isId,cls)=>`<span class="cc ${cls}" style="--cc:${isId?'var(--c2)':cv(v)}">${lab(v,isId)}</span>`;
+  const draw=()=>{
+    const p=PAIRS[pi],[name,op,swap]=OPS[oi],first=swap?p.b:p.a,second=swap?p.a:p.b,t=++tok;
+    const sql=`${first}\n${op}\n${second};`;
+    $('#f4sql').textContent=sql;$('#f4la').textContent=p.la;$('#f4lb').textContent=p.lb;
+    Promise.all([FR.query(p.a),FR.query(p.b),FR.query(sql)]).then(([A,B,X])=>{
+      if(t!==tok)return;
+      const da=[...new Set(A.values.map(r=>r[0]))].sort(),db=[...new Set(B.values.map(r=>r[0]))].sort(),res=X.values.map(r=>r[0]).sort();
+      const inRes=v=>res.includes(v);
+      $('#f4a').innerHTML=da.map(v=>ch(v,p.id,inRes(v)?'hit':'outx')).join('');
+      $('#f4b').innerHTML=db.map(v=>ch(v,p.id,inRes(v)?'hit':'outx')).join('');
+      $('#f4la').textContent=`${p.la} (${A.values.length} rows, ${da.length} different)`;
+      $('#f4lb').textContent=`${p.lb} (${B.values.length} rows, ${db.length} different)`;
+      $('#f4out').innerHTML=res.length?res.map(v=>ch(v,p.id,'hit')).join(''):'<span class="empty">0 rows</span>';
+      $('#f4n').textContent=`${name}: ${res.length} row${res.length===1?'':'s'}`;
+      const say={UNION:'Everything in A or B, each value once.',INTERSECT:'Only values that appear in both lists.','A EXCEPT B':'Values in A that B does not have. Highlighted values are the result.','B EXCEPT A':'The same question turned around: values in B that A does not have.'}[name];
+      $('#f4cap').textContent=say+(res.length===0?' Nothing qualifies here.':'');
+    });
+  };
+  pickRow($('#f4pair'),PAIRS.map(p=>p.l),i=>{pi=i;draw()});
+  pickRow($('#f4op'),OPS.map(o=>o[0]),i=>{oi=i;draw()});
+  press($('#f4pair'),0);press($('#f4op'),1);draw();
+}
+const PREC="SELECT customer_id FROM orders WHERE payment_method = 'UPI'\nUNION\nSELECT customer_id FROM orders WHERE payment_method = 'CARD'\nINTERSECT\nSELECT customer_id FROM orders WHERE payment_method = 'CASH';";
+FR.mount($('#try4'),{id:'l11-try4',rows:6,sql:"SELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM orders;",examples:[
+  {label:'Never ordered (EXCEPT)',sql:"SELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM orders;"},
+  {label:'UPI and CARD (INTERSECT)',sql:"SELECT customer_id FROM orders WHERE payment_method = 'UPI'\nINTERSECT\nSELECT customer_id FROM orders WHERE payment_method = 'CARD';"},
+  {label:'Dishes never ordered',sql:"SELECT item_id FROM menu_items\nEXCEPT\nSELECT item_id FROM order_items;"},
+  {label:'Customer cities without a restaurant',sql:"-- 0 rows: every customer city has a restaurant\nSELECT city FROM customers\nEXCEPT\nSELECT city FROM restaurants;"},
+  {label:'Mixed operators: SQLite order',sql:"-- SQLite reads left to right: (UPI UNION CARD) INTERSECT CASH\n"+PREC},
+  {label:'Mixed operators: standard order',sql:"-- What PostgreSQL means by the same text: UPI UNION (CARD INTERSECT CASH)\nSELECT customer_id FROM orders WHERE payment_method = 'UPI'\nUNION\nSELECT * FROM (\n  SELECT customer_id FROM orders WHERE payment_method = 'CARD'\n  INTERSECT\n  SELECT customer_id FROM orders WHERE payment_method = 'CASH');"},
+  {label:'MINUS (fails here)',sql:"-- Oracle's word. SQLite and PostgreSQL say syntax error.\nSELECT customer_id FROM customers\nMINUS\nSELECT customer_id FROM orders;"}
+]});
+
+/* ---------- Step 5: reconciliation ---------- */
+const SQ="SELECT customer_id, customer_name, city FROM customers",TQ="SELECT customer_id, customer_name, city FROM customers_dw";
+const BOTH=`SELECT 'missing_in_target' AS issue, * FROM (\n  ${SQ}\n  EXCEPT\n  ${TQ})\nUNION ALL\nSELECT 'extra_in_target', * FROM (\n  ${TQ}\n  EXCEPT\n  ${SQ})\nORDER BY customer_id, issue;`;
+{
+  const S=C.map(c=>[c.customer_id,c.customer_name,c.city]);
+  const key=r=>r.join('|'),sK=new Set(S.map(key)),tK=new Set(DW.map(key));
+  const COLS=['customer_id','customer_name','city'];
+  const MODES=[
+    ['Compare counts','SELECT (SELECT COUNT(*) FROM customers) AS source_rows,\n       (SELECT COUNT(*) FROM customers_dw) AS target_rows;',false,false,'7 rows and 7 rows. Counts match, so a count-only check would say the copy is fine.'],
+    ['source EXCEPT target',`${SQ}\nEXCEPT\n${TQ};`,true,false,'2 rows of the source have no identical row in the copy: Harish is missing, and Chetan\'s row differs (the copy says Madurai).'],
+    ['target EXCEPT source',`${TQ}\nEXCEPT\n${SQ};`,false,true,'2 rows of the copy have no identical row in the source: the extra customer 8, and Chetan\'s changed row.'],
+    ['Both directions',BOTH,true,true,'One report, 4 rows: 2 missing or changed, 2 extra or changed. A clean copy returns 0 rows here.']];
+  const draw=i=>{
+    const [,sql,hs,ht,say]=MODES[i];
+    $('#f5s').innerHTML=tableHTML(COLS,S,r=>hs&&!tK.has(key(r))?'hl':'');
+    $('#f5t').innerHTML=tableHTML(COLS,DW,r=>ht&&!sK.has(key(r))?'hl2':'');
+    $('#f5cap').textContent=say;
+    runInto($('#f5out'),sql);
+  };
+  pickRow($('#f5pick'),MODES.map(m=>m[0]),draw);press($('#f5pick'),0);draw(0);
+}
+FR.mount($('#try5'),{id:'l11-try5',rows:10,sql:BOTH,examples:[
+  {label:'Both directions',sql:BOTH},
+  {label:'Counts only (misleading)',sql:"SELECT (SELECT COUNT(*) FROM customers) AS source_rows,\n       (SELECT COUNT(*) FROM customers_dw) AS target_rows;"},
+  {label:'Only the ids',sql:"-- ids alone: finds the missing customer 7, but not Chetan's changed city\nSELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM customers_dw;"},
+  {label:'Fix the copy, check again',sql:"UPDATE customers_dw SET city = 'Chennai' WHERE customer_id = 3;\nINSERT INTO customers_dw VALUES (7, 'Harish', 'Hyderabad');\nDELETE FROM customers_dw WHERE customer_id = 8;\n\n"+BOTH+"\n-- 0 rows now. Press Reset data to bring the problems back."}
+]});
+
+/* ---------- Step 6: vs JOIN / EXISTS, and NULLs ---------- */
+{
+  $('#f6ids').innerHTML=O.map(o=>`<span class="pid${o.partner_id===null?' nl':''}" title="order ${o.order_id}">${o.partner_id===null?'NULL':o.partner_id}</span>`).join('');
+  const W=[
+    ['EXCEPT',"SELECT partner_id FROM delivery_partners\nEXCEPT\nSELECT partner_id FROM orders;",'ok','Rider 5 (Imran). EXCEPT compares values, and the NULLs on the right simply match nothing on the left.'],
+    ['NOT EXISTS',"SELECT p.partner_id, p.partner_name\nFROM delivery_partners p\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.partner_id = p.partner_id);",'ok','Rider 5 again, and this form can also return the name, because it reads from delivery_partners.'],
+    ['LEFT JOIN … IS NULL',"SELECT p.partner_id, p.partner_name\nFROM delivery_partners p\nLEFT JOIN orders o ON o.partner_id = p.partner_id\nWHERE o.order_id IS NULL;",'ok','Rider 5. The join keeps riders with no match, and the WHERE keeps only those.'],
+    ['NOT IN',"SELECT partner_id FROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);",'no','0 rows. The list contains NULL, so "5 NOT IN (1, 2, NULL, …)" is unknown, never true. Every row is dropped.'],
+    ['UNION and NULL',"SELECT partner_id FROM orders\nUNION\nSELECT partner_id FROM delivery_partners;",'ok','6 rows: 1 to 5, and one NULL. The two NULLs from orders count as the same value, so UNION keeps one.']];
+  const draw=i=>{const [,sql,c,say]=W[i];$('#f6sql').textContent=sql;const v=$('#f6say');v.className='verdict '+c;v.textContent=say;runInto($('#f6out'),sql)};
+  pickRow($('#f6pick'),W.map(w=>w[0]),draw);press($('#f6pick'),0);draw(0);
+}
+FR.mount($('#try6'),{id:'l11-try6',rows:6,sql:"SELECT partner_id FROM delivery_partners\nEXCEPT\nSELECT partner_id FROM orders;",examples:[
+  {label:'EXCEPT',sql:"SELECT partner_id FROM delivery_partners\nEXCEPT\nSELECT partner_id FROM orders;"},
+  {label:'NOT IN (the trap)',sql:"SELECT partner_id FROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);"},
+  {label:'INTERSECT matches NULLs',sql:"-- Mumbai emails vs emails of customers 6 and 7: both sides have a NULL\nSELECT email FROM customers WHERE city = 'Mumbai'\nINTERSECT\nSELECT email FROM customers WHERE customer_id > 5;"},
+  {label:'JOIN does not',sql:"-- The same two lists joined on email: 0 rows, because NULL = NULL is not true\nSELECT a.email\nFROM (SELECT email FROM customers WHERE city = 'Mumbai') a\nJOIN (SELECT email FROM customers WHERE customer_id > 5) b\n  ON a.email = b.email;"},
+  {label:'NULL-safe join with IS',sql:"-- SQLite's IS treats two NULLs as equal (IS NOT DISTINCT FROM elsewhere)\nSELECT a.email\nFROM (SELECT email FROM customers WHERE city = 'Mumbai') a\nJOIN (SELECT email FROM customers WHERE customer_id > 5) b\n  ON a.email IS b.email;"},
+  {label:'INTERSECT as EXISTS',sql:"SELECT DISTINCT c.customer_id\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);"}
+]});
+
+/* ---------- long <-> wide figure (steps 7 and 9) ---------- */
+const reshape=(root,o)=>{
+  /* o: {longRows:[[city,m]], valCol, cells:{'city|m':value}, start:'long'|'wide', zero:text for empty wide slots or ''} */
+  const k=(c,m)=>c+'|'+m;
+  const nm=c=>`<span class="cname" style="--cc:${cv(c)}">${esc(c)}</span>`;
+  root.innerHTML=`<div class="lw"><div><p class="lbl">Long</p><div class="lw-t lw-long"><div class="lw-r hd" style="grid-template-columns:1.3fr 1fr .9fr"><span>city</span><span>payment_method</span><span class="num">${esc(o.valCol)}</span></div>${o.longRows.map(([c,m])=>`<div class="lw-r" data-k="${esc(k(c,m))}" style="grid-template-columns:1.3fr 1fr .9fr"><span>${nm(c)}</span><span>${esc(m)}</span><span class="slot" data-s="L${esc(k(c,m))}"></span></div>`).join('')}</div></div>
+  <div class="lw-arrow" aria-hidden="true">⇄</div>
+  <div><p class="lbl">Wide</p><div class="lw-t lw-wide"><div class="lw-r hd" style="grid-template-columns:1.3fr repeat(3,1fr)"><span>city</span>${METHODS.map(m=>`<span class="num">${m.toLowerCase()}</span>`).join('')}</div>${CITIES.map(c=>`<div class="lw-r" style="grid-template-columns:1.3fr repeat(3,1fr)"><span>${nm(c)}</span>${METHODS.map(m=>`<span class="slot" data-s="W${esc(k(c,m))}" data-z="${esc(o.zero)}"></span>`).join('')}</div>`).join('')}</div></div></div>`;
+  const slot=s=>root.querySelector(`[data-s="${CSS.escape(s)}"]`);
+  const pv=Object.entries(o.cells).map(([key,v])=>{const e=document.createElement('span');e.className='pv'+(v===null?' nv':'');e.textContent=v===null?'NULL':v;e.dataset.k=key;return e});
+  let mode=o.start;
+  const place=()=>{
+    pv.forEach(e=>slot((mode==='long'?'L':'W')+e.dataset.k).appendChild(e));
+    root.querySelectorAll('.lw-wide .slot').forEach(s=>s.classList.toggle('z',mode==='wide'&&!s.children.length&&!!o.zero));
+  };
+  place();
+  return {
+    to:m=>{if(m===mode)return;mode=m;root.querySelectorAll('.lw-wide .slot').forEach(s=>s.classList.remove('z'));flip(pv,()=>pv.forEach(e=>slot((mode==='long'?'L':'W')+e.dataset.k).appendChild(e)));setTimeout(place,calm()?0:650)},
+    set:cells=>pv.forEach(e=>{const v=cells[e.dataset.k];e.textContent=v===null?'NULL':v}),
+    mode:()=>mode,root
+  };
+};
+
+/* ---------- Step 7: pivot with conditional aggregation ---------- */
+{
+  const longRows=[];CITIES.forEach(c=>METHODS.forEach(m=>{if(cnt(c,m))longRows.push([c,m])}));
+  longRows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]<b[1]?-1:1);
+  const cells=fn=>Object.fromEntries(longRows.map(([c,m])=>[c+'|'+m,fn(c,m)]));
+  const MS=[['COUNT(*): orders',cnt,'orders'],['SUM(total_amount): ₹',amt,'amount']];
+  let mi=0;
+  const fig=reshape($('#f7'),{longRows,valCol:'orders',cells:cells(cnt),start:'long',zero:'0'});
+  const go=$('#f7go'),back=$('#f7back'),cap=$('#f7cap');
+  const say=()=>{cap.textContent=fig.mode()==='long'?`GROUP BY city, payment_method: ${longRows.length} rows, one per pair that exists. Chennai has no CARD orders, so there is no Chennai · CARD row.`:`GROUP BY city with one SUM(CASE ...) per method: ${CITIES.length} rows × ${METHODS.length} value columns. The ${CITIES.length*METHODS.length-longRows.length} pairs that had no orders get 0 from ELSE 0.`};
+  pickRow($('#f7m'),MS.map(m=>m[0]),i=>{mi=i;fig.set(cells(MS[i][1]));fig.root.querySelector('.lw-long .hd span:last-child').textContent=MS[i][2]});
+  press($('#f7m'),0);
+  go.onclick=()=>{fig.to('wide');go.disabled=true;back.disabled=false;say()};
+  back.onclick=()=>{fig.to('long');go.disabled=false;back.disabled=true;say()};
+  say();
+  $('#f7tbl').innerHTML=tableHTML(['city','upi','card','cash','total'],CITIES.map(c=>[c,...METHODS.map(m=>cnt(c,m)),sum(METHODS.map(m=>cnt(c,m)))]));
+}
+const PIV="SELECT r.city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN 1 ELSE 0 END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN 1 ELSE 0 END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN 1 ELSE 0 END) AS cash,\n       COUNT(*) AS total\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;";
+FR.mount($('#try7'),{id:'l11-try7',rows:10,sql:PIV,examples:[
+  {label:'Long (GROUP BY two columns)',sql:"SELECT r.city, o.payment_method, COUNT(*) AS orders\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city, o.payment_method\nORDER BY r.city, o.payment_method;"},
+  {label:'Wide: orders per city',sql:PIV},
+  {label:'Wide: money per city',sql:"SELECT r.city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN o.total_amount ELSE 0 END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN o.total_amount ELSE 0 END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN o.total_amount ELSE 0 END) AS cash,\n       SUM(o.total_amount) AS total\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;"},
+  {label:'City × status',sql:"SELECT r.city,\n       SUM(CASE WHEN o.status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN o.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,\n       SUM(CASE WHEN o.status IN ('PREPARING', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END) AS in_progress\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;"},
+  {label:'No ELSE: NULLs appear',sql:"SELECT r.city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN 1 END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN 1 END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN 1 END) AS cash\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city;"},
+  {label:'FILTER spelling',sql:"SELECT r.city,\n       COUNT(*) FILTER (WHERE o.payment_method = 'UPI')  AS upi,\n       COUNT(*) FILTER (WHERE o.payment_method = 'CARD') AS card,\n       COUNT(*) FILTER (WHERE o.payment_method = 'CASH') AS cash\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city;"}
+]});
+
+/* ---------- Step 8: native PIVOT by database (read-only) ---------- */
+{
+  const SRC="SELECT r.city, o.payment_method, o.total_amount\n  FROM orders o\n  JOIN restaurants r ON r.restaurant_id = o.restaurant_id";
+  const D=[
+    ['SQL Server',`SELECT city, [UPI], [CARD], [CASH]\nFROM (\n  ${SRC}\n) src\nPIVOT (SUM(total_amount)\n       FOR payment_method IN ([UPI], [CARD], [CASH])) p\nORDER BY city;`],
+    ['Oracle',`SELECT * FROM (\n  ${SRC}\n)\nPIVOT (SUM(total_amount)\n       FOR payment_method IN ('UPI' AS upi, 'CARD' AS card, 'CASH' AS cash))\nORDER BY city;`],
+    ['Snowflake',`SELECT * FROM (\n  ${SRC}\n)\nPIVOT (SUM(total_amount)\n       FOR payment_method IN ('UPI', 'CARD', 'CASH')) AS p\nORDER BY city;\n-- dynamic: IN (ANY ORDER BY payment_method)`],
+    ['Spark / Databricks',`SELECT * FROM (\n  ${SRC}\n)\nPIVOT (SUM(total_amount)\n       FOR payment_method IN ('UPI' AS upi, 'CARD' AS card, 'CASH' AS cash))\nORDER BY city;`],
+    ['BigQuery',`SELECT * FROM (\n  ${SRC.replace(/orders o/,'practice.orders o').replace(/JOIN restaurants/,'JOIN practice.restaurants')}\n)\nPIVOT (SUM(total_amount)\n       FOR payment_method IN ('UPI', 'CARD', 'CASH'))\nORDER BY city;`],
+    ['PostgreSQL / MySQL',"-- No PIVOT keyword. Use conditional aggregation (step 7),\n-- or in PostgreSQL crosstab() from the tablefunc extension:\nCREATE EXTENSION IF NOT EXISTS tablefunc;\nSELECT * FROM crosstab(\n  $$SELECT r.city, o.payment_method, SUM(o.total_amount)\n    FROM orders o JOIN restaurants r USING (restaurant_id)\n    GROUP BY 1, 2 ORDER BY 1, 2$$,\n  $$VALUES ('UPI'), ('CARD'), ('CASH')$$\n) AS ct(city text, upi numeric, card numeric, cash numeric);"]];
+  const t=$('#f8t'),c=$('#f8c');
+  const tbl=()=>{t.innerHTML=tableHTML(['city','upi','card','cash'],CITIES.map(ct=>[ct,...METHODS.map(m=>{const v=amt(ct,m);return v||(c.checked?0:null)})]),null)};
+  pickRow($('#f8pick'),D.map(d=>d[0]),i=>{$('#f8sql').textContent=D[i][1]});
+  press($('#f8pick'),0);$('#f8sql').textContent=D[0][1];
+  c.onchange=tbl;tbl();
+}
+FR.mount($('#try8'),{id:'l11-try8',rows:9,sql:"-- What the native PIVOT returns, written for SQLite\nSELECT r.city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN o.total_amount END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN o.total_amount END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN o.total_amount END) AS cash\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;",examples:[
+  {label:'Like native PIVOT (NULLs)',sql:"SELECT r.city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN o.total_amount END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN o.total_amount END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN o.total_amount END) AS cash\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;"},
+  {label:'With COALESCE (zeros)',sql:"SELECT r.city,\n       COALESCE(SUM(CASE WHEN o.payment_method = 'UPI'  THEN o.total_amount END), 0) AS upi,\n       COALESCE(SUM(CASE WHEN o.payment_method = 'CARD' THEN o.total_amount END), 0) AS card,\n       COALESCE(SUM(CASE WHEN o.payment_method = 'CASH' THEN o.total_amount END), 0) AS cash\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nORDER BY r.city;"},
+  {label:'PIVOT keyword (fails here)',sql:"-- SQLite has no PIVOT, so this is a syntax error here.\nSELECT * FROM (\n  SELECT r.city, o.payment_method, o.total_amount\n  FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\n)\nPIVOT (SUM(total_amount) FOR payment_method IN ('UPI', 'CARD', 'CASH'));"}
+]});
+
+/* ---------- Step 9: unpivot ---------- */
+{
+  $('#f9src').innerHTML=tableHTML(['city','upi','card','cash'],REPORT);
+  const longRows=[];CITIES.forEach(c=>METHODS.forEach(m=>longRows.push([c,m])));
+  const cells=Object.fromEntries(longRows.map(([c,m])=>[c+'|'+m,cnt(c,m)||null]));
+  const fig=reshape($('#f9'),{longRows,valCol:'orders',cells,start:'wide',zero:''});
+  const go=$('#f9go'),back=$('#f9back'),drop=$('#f9drop'),cap=$('#f9cap');
+  const nulls=longRows.filter(([c,m])=>cells[c+'|'+m]===null).length;
+  const say=()=>{
+    fig.root.querySelectorAll('.lw-long .lw-r[data-k]').forEach(r=>r.classList.toggle('drop',drop.checked&&fig.mode()==='long'&&cells[r.dataset.k]===null));
+    cap.textContent=fig.mode()==='wide'?`payment_report: ${CITIES.length} rows, one column per method. Press Unpivot.`:drop.checked?`${longRows.length-nulls} rows left: the ${nulls} NULL rows are dropped, as native UNPIVOT does by default (or WHERE orders IS NOT NULL).`:`${longRows.length} long rows: each cell became a row, and each column name became a value in payment_method. The ${nulls} NULL cells are kept as rows.`;
+  };
+  go.onclick=()=>{fig.to('long');go.disabled=true;back.disabled=false;setTimeout(say,calm()?0:660);cap.textContent='Moving the cells…'};
+  back.onclick=()=>{fig.to('wide');go.disabled=false;back.disabled=true;say()};
+  drop.onchange=say;say();
+}
+const UNP="SELECT city, 'UPI' AS payment_method, upi AS orders FROM payment_report\nUNION ALL\nSELECT city, 'CARD', card FROM payment_report\nUNION ALL\nSELECT city, 'CASH', cash FROM payment_report\nORDER BY city, payment_method;";
+FR.mount($('#try9'),{id:'l11-try9',rows:8,sql:UNP,examples:[
+  {label:'The wide table',sql:"SELECT * FROM payment_report;"},
+  {label:'Unpivot (12 rows)',sql:UNP},
+  {label:'Drop NULLs (8 rows)',sql:"SELECT * FROM (\n  SELECT city, 'UPI' AS payment_method, upi AS orders FROM payment_report\n  UNION ALL\n  SELECT city, 'CARD', card FROM payment_report\n  UNION ALL\n  SELECT city, 'CASH', cash FROM payment_report)\nWHERE orders IS NOT NULL\nORDER BY city, payment_method;"},
+  {label:'One pass (CROSS JOIN)',sql:"SELECT p.city, m.payment_method,\n       CASE m.payment_method WHEN 'UPI' THEN p.upi\n                             WHEN 'CARD' THEN p.card\n                             ELSE p.cash END AS orders\nFROM payment_report p\nCROSS JOIN (SELECT 'UPI' AS payment_method UNION ALL SELECT 'CARD' UNION ALL SELECT 'CASH') m\nORDER BY p.city, m.payment_method;"},
+  {label:'Round trip check',sql:"-- Long from orders EXCEPT unpivoted report: 0 rows means they agree\nSELECT r.city, o.payment_method, COUNT(*)\nFROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city, o.payment_method\nEXCEPT\nSELECT * FROM (\n  SELECT city, 'UPI' AS m, upi AS n FROM payment_report\n  UNION ALL SELECT city, 'CARD', card FROM payment_report\n  UNION ALL SELECT city, 'CASH', cash FROM payment_report)\nWHERE n IS NOT NULL;"},
+  {label:'UNPIVOT keyword (fails here)',sql:"-- SQLite has no UNPIVOT: syntax error here.\nSELECT * FROM payment_report\nUNPIVOT (orders FOR payment_method IN (upi, card, cash));"}
+]});
+
+/* ---------- Step 10: dynamic pivot ---------- */
+{
+  const w=$('#f10w');
+  const base=Object.fromEntries(METHODS.map(m=>[m,O.filter(o=>o.payment_method===m).length]));
+  const draw=()=>{
+    const counts={...base};if(w.checked)counts.WALLET=1;
+    const total=sum(Object.values(counts));
+    const hard=METHODS.map(m=>counts[m]),gen=Object.keys(counts).sort();
+    $('#f10a').innerHTML=tableHTML([...METHODS.map(m=>m.toLowerCase()),'total'],[[...hard,total]]);
+    $('#f10b').innerHTML=tableHTML([...gen.map(m=>m.toLowerCase()),'total'],[[...gen.map(m=>counts[m]),total]]);
+    const v=$('#f10say');
+    if(w.checked){v.className='verdict no';v.textContent=`The hard-coded columns add up to ${sum(hard)}, but there are ${total} orders: the WALLET order is missing. The generated query found the new value and added a column.`}
+    else{v.className='verdict ok';v.textContent=`Both agree: ${sum(hard)} orders in ${METHODS.length} columns. The trouble starts when a new value appears.`}
+  };
+  w.onchange=draw;draw();
+}
+const GEN="SELECT 'SELECT r.city, '\n       || group_concat('SUM(CASE WHEN o.payment_method = '''\n            || payment_method || ''' THEN 1 ELSE 0 END) AS '\n            || lower(payment_method), ', '\n            ORDER BY payment_method)\n       || ' FROM orders o JOIN restaurants r'\n       || ' ON r.restaurant_id = o.restaurant_id'\n       || ' GROUP BY r.city;' AS generated_sql\nFROM (SELECT DISTINCT payment_method FROM orders);";
+FR.mount($('#try10'),{id:'l11-try10',rows:10,sql:GEN,examples:[
+  {label:'Build the pivot SQL',sql:GEN},
+  {label:'Add a WALLET order',sql:"-- Adds order 113. Press Reset data afterwards to undo it.\nINSERT INTO orders VALUES (113, 2, 4, 2, '2026-03-10 13:00:00', 'DELIVERED', 'WALLET', 299);"},
+  {label:'Hard-coded pivot (check total)',sql:"SELECT SUM(CASE WHEN payment_method = 'UPI'  THEN 1 ELSE 0 END) AS upi,\n       SUM(CASE WHEN payment_method = 'CARD' THEN 1 ELSE 0 END) AS card,\n       SUM(CASE WHEN payment_method = 'CASH' THEN 1 ELSE 0 END) AS cash,\n       COUNT(*) AS total\nFROM orders;"},
+  {label:'Keep it long instead',sql:"-- New values just become new rows; the BI tool pivots for display\nSELECT r.city, o.payment_method, COUNT(*) AS orders\nFROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city, o.payment_method\nORDER BY r.city, o.payment_method;"}
+]});
+
+/* ---------- Put it together ---------- */
+FR.mount($('#sandbox'),{id:'l11-sandbox',rows:12,sql:"-- Customers and riders per city, side by side, from one stacked list\nWITH people AS (\n  SELECT 'customer' AS kind, city FROM customers\n  UNION ALL\n  SELECT 'partner', city FROM delivery_partners\n)\nSELECT city,\n       SUM(CASE WHEN kind = 'customer' THEN 1 ELSE 0 END) AS customers,\n       SUM(CASE WHEN kind = 'partner'  THEN 1 ELSE 0 END) AS riders,\n       COUNT(*) AS people\nFROM people\nGROUP BY city\nORDER BY city;",examples:[
+  {label:'People per city',sql:"WITH people AS (\n  SELECT 'customer' AS kind, city FROM customers\n  UNION ALL\n  SELECT 'partner', city FROM delivery_partners\n)\nSELECT city,\n       SUM(CASE WHEN kind = 'customer' THEN 1 ELSE 0 END) AS customers,\n       SUM(CASE WHEN kind = 'partner'  THEN 1 ELSE 0 END) AS riders,\n       COUNT(*) AS people\nFROM people\nGROUP BY city\nORDER BY city;"},
+  {label:'Report with a total row',sql:"-- Pivot per city, plus a grand-total row stacked underneath\nSELECT r.city AS city,\n       SUM(CASE WHEN o.payment_method = 'UPI'  THEN o.total_amount ELSE 0 END) AS upi,\n       SUM(CASE WHEN o.payment_method = 'CARD' THEN o.total_amount ELSE 0 END) AS card,\n       SUM(CASE WHEN o.payment_method = 'CASH' THEN o.total_amount ELSE 0 END) AS cash\nFROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.city\nUNION ALL\nSELECT 'ALL CITIES',\n       SUM(CASE WHEN payment_method = 'UPI'  THEN total_amount ELSE 0 END),\n       SUM(CASE WHEN payment_method = 'CARD' THEN total_amount ELSE 0 END),\n       SUM(CASE WHEN payment_method = 'CASH' THEN total_amount ELSE 0 END)\nFROM orders;"},
+  {label:'Who is missing what',sql:"-- One list of everything with no orders, from three EXCEPTs\nSELECT 'customer' AS kind, customer_id AS id FROM (SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders)\nUNION ALL\nSELECT 'restaurant', restaurant_id FROM (SELECT restaurant_id FROM restaurants EXCEPT SELECT restaurant_id FROM orders)\nUNION ALL\nSELECT 'partner', partner_id FROM (SELECT partner_id FROM delivery_partners EXCEPT SELECT partner_id FROM orders WHERE partner_id IS NOT NULL);"},
+  {label:'Reconcile both ways',sql:BOTH},
+  {label:'Pivot, then unpivot back',sql:"WITH wide AS (\n  SELECT customer_id,\n         SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n         SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled\n  FROM orders GROUP BY customer_id\n)\nSELECT customer_id, 'delivered' AS status, delivered AS orders FROM wide\nUNION ALL\nSELECT customer_id, 'cancelled', cancelled FROM wide\nORDER BY customer_id, status;"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'customers has 7 rows and restaurants has 6, covering 4 cities. How many rows does each query return?',code:'SELECT city FROM customers UNION ALL SELECT city FROM restaurants;\nSELECT city FROM customers UNION     SELECT city FROM restaurants;',opts:['13 and 13','13 and 4','7 and 4','4 and 4'],a:1,why:'UNION ALL keeps every row: 7 + 6 = 13. UNION removes repeats across both sides: 4 different cities.'},
+  {q:'What are the result columns called?',code:"SELECT customer_name AS name FROM customers\nUNION ALL\nSELECT restaurant_name AS place FROM restaurants;",opts:['name','place','name and place','customer_name'],a:0,why:'Column names always come from the first query. The alias "place" is ignored.'},
+  {q:'Why does this fail?',code:"SELECT customer_name FROM customers ORDER BY customer_name\nUNION ALL\nSELECT restaurant_name FROM restaurants;",opts:['UNION ALL needs two columns','ORDER BY may only appear once, after the last query','customer_name and restaurant_name have different names','UNION ALL cannot mix two tables'],a:1,why:'ORDER BY sorts the combined result, so it goes once at the end. To sort one branch, wrap it in a subquery.'},
+  {q:'orders.partner_id contains NULLs. "Riders with no orders": EXCEPT returns rider 5, but NOT IN returns 0 rows. Why?',opts:['NOT IN is slower','NOT IN compares with the NULL, gets unknown, and drops every row','EXCEPT ignores the WHERE clause','Rider 5 is not in delivery_partners'],a:1,why:'"5 NOT IN (1, 2, NULL, ...)" can never be true because of the NULL. Set operations compare values and treat NULLs as equal, so EXCEPT is safe.'},
+  {q:'You need one row per city with columns upi, card and cash, in a database without PIVOT. What do you write?',opts:['UNION ALL of three queries','GROUP BY city with one SUM(CASE WHEN payment_method = ... THEN 1 ELSE 0 END) per column','INTERSECT on payment_method','GROUP BY city, payment_method'],a:1,why:'Conditional aggregation pivots in every database. GROUP BY city, payment_method gives the long shape; UNION ALL is the tool for the reverse (unpivot).'},
+  {q:'A native PIVOT with SUM(total_amount) shows Chennai · CARD as…',opts:['0','NULL','an error','it leaves out the Chennai row'],a:1,why:'Chennai has no CARD orders, and SUM of no rows is NULL. Wrap the column in COALESCE(card, 0) for a zero.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l11',tasks:[
+  {q:'List every city that has a customer or a restaurant, each city once. Return one column: city.',sol:"SELECT city FROM customers UNION SELECT city FROM restaurants;",h:'UNION removes repeats; UNION ALL would not.'},
+  {q:'One list of all people names: customer names and delivery partner names, with a second column saying \'customer\' or \'partner\'. Return name and kind (12 rows).',sol:"SELECT customer_name, 'customer' FROM customers UNION ALL SELECT partner_name, 'partner' FROM delivery_partners;",h:"SELECT customer_name, 'customer' FROM customers UNION ALL SELECT partner_name, 'partner' FROM ..."},
+  {q:'Using a set operator, return the customer_id of customers who have never placed an order.',sol:"SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders;",h:'customers EXCEPT orders, on customer_id.'},
+  {q:'Return the customer_id of customers who have paid by UPI at least once and also by CARD at least once.',sol:"SELECT customer_id FROM orders WHERE payment_method = 'UPI' INTERSECT SELECT customer_id FROM orders WHERE payment_method = 'CARD';",h:'Two filtered SELECTs on orders joined by INTERSECT.'},
+  {q:'Return the item_id of menu items that appear in no order (use order_items).',sol:"SELECT item_id FROM menu_items EXCEPT SELECT item_id FROM order_items;",h:'menu_items EXCEPT order_items, on item_id.'},
+  {q:'Pivot: for each customer_id, count orders per status as three columns: delivered, cancelled, and in_progress (PREPARING or OUT_FOR_DELIVERY). Return customer_id, delivered, cancelled, in_progress.',sol:"SELECT customer_id, SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END), SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END), SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END) FROM orders GROUP BY customer_id;",h:"GROUP BY customer_id with SUM(CASE WHEN status = '...' THEN 1 ELSE 0 END) per column; IN (...) for in_progress."},
+  {q:'Pivot: total units sold (sum of order_items.quantity) per menu category, with one column per payment method of the order: upi, card, cash. Return category, upi, card, cash.',sol:"SELECT m.category, SUM(CASE WHEN o.payment_method = 'UPI' THEN oi.quantity ELSE 0 END), SUM(CASE WHEN o.payment_method = 'CARD' THEN oi.quantity ELSE 0 END), SUM(CASE WHEN o.payment_method = 'CASH' THEN oi.quantity ELSE 0 END) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN menu_items m ON m.item_id = oi.item_id GROUP BY m.category;",h:'Join order_items to orders (payment method) and menu_items (category), then SUM(CASE ... THEN oi.quantity ELSE 0 END) per method.'},
+  {q:'Unpivot payment_report into rows of (city, payment_method, orders), using \'UPI\', \'CARD\' and \'CASH\' as the payment_method values. Keep only rows where orders is not NULL (8 rows).',sol:"SELECT * FROM (SELECT city, 'UPI', upi AS n FROM payment_report UNION ALL SELECT city, 'CARD', card FROM payment_report UNION ALL SELECT city, 'CASH', cash FROM payment_report) WHERE n IS NOT NULL;",h:"Three SELECTs stacked with UNION ALL, wrapped in a subquery with WHERE ... IS NOT NULL."},
+  {q:'Unpivot your task 6 result back into rows: return customer_id, a status_group text (\'delivered\', \'cancelled\' or \'in_progress\') and the count, keeping only rows where the count is above 0 (9 rows).',sol:"WITH p AS (SELECT customer_id, SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered, SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END) AS in_progress FROM orders GROUP BY customer_id) SELECT * FROM (SELECT customer_id, 'delivered', delivered AS n FROM p UNION ALL SELECT customer_id, 'cancelled', cancelled FROM p UNION ALL SELECT customer_id, 'in_progress', in_progress FROM p) WHERE n > 0;",h:'Put the task 6 query in a CTE, stack three SELECTs from it with UNION ALL, and filter n > 0 outside.'},
+  {q:'Reconciliation: return the rows (customer_id, customer_name, city) of customers that have no identical row in customers_dw.',sol:"SELECT customer_id, customer_name, city FROM customers EXCEPT SELECT customer_id, customer_name, city FROM customers_dw;",h:'Source EXCEPT target, on all three columns.'}
+]});
+}
+</script>
+</body>
+</html>

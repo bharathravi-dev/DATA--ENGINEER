@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 07: Files and Data Formats</title>
+<meta name="claude:search" content="An interactive Python lesson on files and data formats for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to read and write text, CSV, JSON, JSON Lines and gzip files, walk folders with pathlib, profile and clean a messy orders file, and see why data lakes use Parquet, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+pre,code{font-variant-ligatures:none}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.stpw{display:grid;gap:10px}
+.mut{color:var(--mut)}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,pre+.tbl-wrap,.tbl-wrap+p,.tbl-wrap+pre{margin-top:10px}
+.tbl code{overflow-wrap:normal}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+pre.term{background:var(--pan)}
+pre.term .p{color:var(--mut);user-select:none}
+pre.nr::before{content:"Not runnable on this page";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.txt button{font-family:"Inter",system-ui,sans-serif}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+/* stepper (same look as lesson 03) */
+.stp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:640px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* step 2: a file as a stream of lines */
+.stream{border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:6px 0;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.sl2{display:flex;align-items:center;gap:8px;padding:1px 10px 1px 0;white-space:pre;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.sl2 .no{flex:none;width:28px;text-align:right;color:var(--mut);font-size:11px}
+.sl2 .nl{color:var(--acc-ink);font-size:11px}
+.sl2.done{opacity:.45}
+.sl2.cur{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.sl2.all{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.caret{height:0;border-top:2px solid var(--acc-ink);margin:0 10px 0 36px;position:relative}
+.caret::after{content:"read position";position:absolute;right:0;top:-9px;font:600 10px "Inter",sans-serif;color:var(--acc-ink);background:var(--pan);padding:0 4px}
+.memx{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
+.membar{flex:1 1 160px;height:12px;border-radius:99px;background:var(--pan);border:1px solid var(--line);overflow:hidden}
+.membar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+/* step 3: modes */
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fbox{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;min-height:96px}
+.fbox.miss{border-style:dashed;color:var(--mut)}
+.fbox.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fbox.boom{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.fbox mark{background:color-mix(in srgb,var(--acc) 40%,transparent);color:inherit;border-radius:3px}
+@media(max-width:420px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+/* step 4: characters to bytes */
+.bytes{display:flex;flex-wrap:wrap;gap:6px}
+.bch{display:grid;justify-items:center;gap:4px;border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--card);min-width:44px}
+.bch>b{font:600 18px "JetBrains Mono",monospace}
+.bch>span{display:flex;gap:2px}
+.bch i{font:600 11px "JetBrains Mono",monospace;font-style:normal;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.bch.multi{border-color:var(--acc)}
+.sumline{font-size:15px}
+.moji{border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:15px "JetBrains Mono",monospace;background:var(--pan)}
+/* step 5: path parts and the data/ tree */
+.anat{display:flex;flex-wrap:wrap;gap:4px 2px;font:15px "JetBrains Mono",monospace;align-items:flex-end}
+.anat span{display:grid;gap:2px;text-align:center}
+.anat span small{font:600 11px "Inter",sans-serif;color:var(--mut)}
+.anat span em{font-style:normal;border-bottom:3px solid var(--line2);padding:0 2px}
+.anat span.par em{border-color:var(--mut)}
+.anat span.stem em{border-color:var(--acc)}
+.anat span.suf em{border-color:var(--acc-ink)}
+.tree{display:grid;gap:3px;font:14px "JetBrains Mono",monospace}
+.tree button{display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+.tree button.dir{color:var(--mut)}
+.tree button.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.tree button.dim{opacity:.5}
+.tree button.sel{outline:2px solid var(--acc-ink);outline-offset:1px}
+.tree .d1{margin-left:22px}
+.globout{font:13px/1.5 "JetBrains Mono",monospace;background:var(--card);white-space:pre-wrap}
+/* step 6: cells */
+.cells{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cells span{border:1px solid var(--line2);border-radius:6px;padding:3px 8px;background:var(--card);font:13px "JetBrains Mono",monospace;white-space:pre}
+.cells.badc span{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.cells.okc span{border-color:var(--acc)}
+.cnt{font:600 13px "Inter",sans-serif;color:var(--mut)}
+/* step 7: CSV text next to the parsed row */
+.csvx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.rawl{display:grid;gap:2px;font:12px/1.4 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto}
+.rawl button{display:block;width:100%;min-height:34px;text-align:left;white-space:pre;padding:3px 8px;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.rawl button:hover{border-color:var(--line2)}
+.rawl button.sel{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.rawl button.hdr{color:var(--mut);cursor:default}
+.rawl .flag{color:var(--bad);font-weight:700;display:inline-block;width:1.4ch}
+.rawl .sp{background:color-mix(in srgb,var(--bad) 25%,transparent);border-radius:2px}
+.kv{display:grid;gap:4px;font:13px "JetBrains Mono",monospace}
+.kv div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
+.kv div b{color:var(--mut);font-weight:600}
+.kv div span{overflow-wrap:anywhere;white-space:pre-wrap}
+.kv div.warn{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.note{font-size:14px;margin:0}
+.note.bad{color:var(--bad)}
+@media(max-width:700px){.csvx{grid-template-columns:minmax(0,1fr)}}
+/* bars (steps 8 and 13) */
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font:13px "JetBrains Mono",monospace;transition:opacity .3s}
+.bar>span:first-child{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:18px;border-radius:6px;background:var(--pan);border:1px solid var(--line);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .4s}
+.bar.odd .tr i{background:color-mix(in srgb,var(--bad) 55%,var(--card))}
+.bar>b{text-align:right;font-variant-numeric:tabular-nums}
+/* step 9: quoting output */
+.qout{font:13px/1.55 "JetBrains Mono",monospace;background:var(--card);white-space:pre;overflow-x:auto}
+.qout q{quotes:none;color:var(--acc-ink);font-weight:600}
+/* step 10: JSON next to Python */
+.jcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.jcols>div{display:flex;flex-direction:column}
+.jcols pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.jcols mark{background:color-mix(in srgb,var(--acc) 40%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+@media(max-width:520px){.jcols{grid-template-columns:minmax(0,1fr)}}
+/* step 11: JSON tree */
+.jt{font:14px/1.5 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 6px;overflow-x:auto}
+.jt ul{list-style:none;margin:0;padding-left:18px}
+.jt>ul{padding-left:0}
+.jt li{margin:1px 0}
+.jt .nd{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:1px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;white-space:nowrap}
+.jt .nd:hover{border-color:var(--line2)}
+.jt .tw{display:inline-block;width:1em;color:var(--mut)}
+.jt .key{color:var(--acc-ink)}
+.jt .val{color:var(--ink)}
+.jt .val.nul{color:var(--mut);font-style:italic}
+.jt .nd.path{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.jt .nd.miss{border-color:var(--bad);border-style:dashed;color:var(--bad)}
+.jt li.shut>ul{display:none}
+.pathbox{display:grid;gap:6px}
+.pathbox pre{font-size:13px;white-space:pre-wrap}
+/* step 12: JSON Lines */
+.jl{display:grid;gap:3px;font:12px/1.45 "JetBrains Mono",monospace}
+.jl>div{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:var(--card);transition:background .25s,border-color .25s,opacity .25s}
+.jl>div>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jl>div>em{font:600 11px "Inter",sans-serif;font-style:normal;color:var(--mut)}
+.jl>div.wait{opacity:.5}
+.jl>div.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.jl>div.ok>em{color:var(--ink)}
+.jl>div.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.jl>div.bad>em{color:var(--bad)}
+.jl>div.dead{opacity:.3;border-style:dashed}
+.tally{display:flex;flex-wrap:wrap;gap:8px}
+.tally span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card);font:13px "JetBrains Mono",monospace}
+/* step 14: memory use */
+.memg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.rows14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rows14 span{border:1px solid var(--line2);border-radius:6px;text-align:center;padding:4px 0;font:12px "JetBrains Mono",monospace;background:var(--card);transition:background .25s,border-color .25s,opacity .25s}
+.rows14 span.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 35%,var(--card));font-weight:600}
+.rows14 span.gone{opacity:.35}
+.ram{border:2px dashed var(--line2);border-radius:12px;padding:8px;min-height:92px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;background:var(--pan)}
+.ram span{border:1px solid var(--acc-ink);border-radius:6px;padding:2px 6px;font:12px "JetBrains Mono",monospace;background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+@media(max-width:420px){.memg{grid-template-columns:minmax(0,1fr)}}
+/* step 15: row vs column storage */
+.mtbl{border-collapse:collapse;font:13px "JetBrains Mono",monospace;width:100%}
+.mtbl th,.mtbl td{border:1px solid var(--line);padding:3px 6px;text-align:left}
+.mtbl th{color:var(--mut);font-weight:600}
+.lay{display:grid;gap:4px}
+.strip{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.strip .blk{display:flex;gap:2px;padding:3px;border-radius:8px;border:1px solid var(--line2);background:var(--pan)}
+.strip .cl{font:11.5px "JetBrains Mono",monospace;padding:2px 5px;border-radius:5px;background:var(--card);border:1px solid var(--line);transition:background .25s,border-color .25s,opacity .25s}
+.strip .cl.c0{background:light-dark(#eef3fb,#253041)}
+.strip .cl.c1{background:light-dark(#fbf1e2,#3a3122)}
+.strip .cl.c2{background:light-dark(#eef6ee,#26352a)}
+.strip .cl.c3{background:light-dark(#f6eef6,#352838)}
+.strip .cl.rd{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent);font-weight:600}
+.strip .cl.sk{opacity:.35}
+.readn{font-size:14px;margin:2px 0 0}
+/* step 16: landing, archive, error */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lane{border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:6px;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.lane>b{font:600 12px "Inter",sans-serif;color:var(--mut)}
+.lane>span{border:1px solid var(--line2);border-radius:6px;padding:3px 6px;background:var(--card);font:11.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.lane>span.now{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.lane.err>span{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+@media(max-width:420px){.lanes{grid-template-columns:minmax(0,1fr)}}
+/* shared controls */
+#f1 .stp{grid-template-columns:minmax(0,1fr)}
+.cheat code{font-size:13px}
+.stp.one{grid-template-columns:minmax(0,1fr)}
+.ctl{display:grid;gap:2px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 140px;height:32px;accent-color:var(--acc-ink)}
+.ctl[hidden]{display:none}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:3ch}
+.bars.wide .bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 6.5em}
+.fstate{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fstate i{font:600 11px "Inter",sans-serif;font-style:normal;padding:1px 8px;border-radius:99px;border:1px solid var(--line2)}
+.fstate i.open{border-color:var(--acc-ink);color:var(--acc-ink)}
+.fstate i.shut{color:var(--mut)}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Files and data formats</h1>
+      <p>Lesson 07 of the Python chapter. After this page you can read and write text files, CSV, JSON, JSON Lines and gzip files safely, clean FoodRun's messy order export into a new file, and explain why data lakes store Parquet.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Open a file with <code>with open(...)</code>, read it whole or line by line, and write or append to it</li>
+        <li>Tell text from bytes, and why <code>encoding="utf-8"</code> belongs on every <code>open</code></li>
+        <li>Build paths, find files and make folders with <code>pathlib</code></li>
+        <li>Read and write CSV with the <code>csv</code> module, and spot the mess in a real export</li>
+        <li>Turn JSON into Python and back, dig into nested JSON safely, and stream JSON Lines past a broken line</li>
+        <li>Work with gzip files and files too big for memory</li>
+        <li>Why Parquet stores data by column, and the safe way to move and replace files</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 to 06: variables and strings (<code>.strip()</code>, <code>.upper()</code>, f-strings), <code>if</code>, <code>for</code>, <code>while</code>, comprehensions, lists, dicts, <code>Counter</code>, functions, and string methods and regex. <b>New words here:</b> file, path, mode, read position, encoding, bytes, CSV, delimiter, quoting, JSON, serialize, JSON Lines, compression, chunk, Parquet, columnar, atomic write. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 16</span>
+    <h2>How do you open a file and read it?</h2>
+    <p class="plain"><b>In plain words:</b> every night FoodRun's order system saves the day's orders into a file called <code>orders.csv</code>. A <b>file</b> is text (or other data) saved on disk under a name, so it is still there after your program ends. To use it, you open it, read what is inside, and close it again, like opening a ledger, copying a page and shutting it.</p>
+    <div class="split">
+      <div>
+        <p>The practice files for this page live in a folder called <code>data/</code>. The text <code>"data/orders.csv"</code> is the file's <b>path</b>: the folders to walk through, then the file name. <code>open()</code> gives you a file object, and <code>.readline()</code> reads one line from it:</p>
+<pre class="py">with open("data/orders.csv", encoding="utf-8") as f:
+    first = f.readline()
+print(repr(first))
+print(f.closed)</pre>
+<pre class="out">'order_id,customer_id,restaurant_id,order_date,amount,status,payment_method\n'
+True</pre>
+        <p style="margin-top:12px">Read it piece by piece:</p>
+        <ul>
+          <li><code>open("data/orders.csv", encoding="utf-8")</code> opens the file for reading. <code>encoding</code> says how the text was saved (step 4 explains it; for now, always write it).</li>
+          <li><code>with ... as f:</code> names the open file <code>f</code> and starts a block. When the block ends, Python <b>closes the file for you</b>, even if an error happened inside. That is why <code>f.closed</code> is <code>True</code> afterwards.</li>
+          <li><code>repr()</code> shows a string the way you would type it, so you can see the hidden <code>\n</code> at the end: the "new line" character that ends every line of a file.</li>
+        </ul>
+        <p>To get the whole file as one string, use <code>.read()</code>. <code>.splitlines()</code> then cuts it into a list of lines without the <code>\n</code>:</p>
+<pre class="py">with open("data/orders.csv", encoding="utf-8") as f:
+    text = f.read()
+print(len(text), text.count("\n"))
+lines = text.splitlines()
+print(len(lines))
+print(repr(lines[3]))</pre>
+<pre class="out">606 15
+15
+'103,2,4,2026-03-02,448,DELIVERED ,UPI'</pre>
+        <p style="margin-top:12px">606 characters in 15 lines: a header line and 14 orders. Look closely at line 3: there is a space after <code>DELIVERED</code>. Real files are messy, and this one is messy on purpose. You will find all of its problems on this page.</p>
+      </div>
+      <div class="figure">
+        <div id="f1"></div>
+        <p class="cap">Press Next step. Watch <code>f</code>: it is open inside the block and closed the moment the block ends.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: opening without <code>with</code></h4>
+      <p>You can write <code>f = open(...)</code> and later <code>f.close()</code>. But if an error happens in between, <code>close()</code> never runs: the file stays open, and text you wrote may never reach the disk. A program that opens thousands of files this way runs out of file handles. Use <code>with</code> every time.</p></div>
+    <details class="deeper"><summary>Go deeper: what <code>with</code> really does, and file objects</summary><div>
+      <p><b>A context manager.</b> <code>with</code> works with any object that knows how to "set up" and "clean up". A file's clean-up is <code>close()</code>. Database connections and locks use <code>with</code> the same way. Lesson 10 shows how to write your own.</p>
+      <p><b>The file object.</b> <code>print(f)</code> shows <code>&lt;_io.TextIOWrapper name='data/orders.csv' mode='r' encoding='utf-8'&gt;</code>: a text-mode wrapper around the raw bytes on disk.</p>
+      <p><b>Two files in one <code>with</code>.</b> <code>with open(a) as src, open(b, "w") as dst:</code> opens both and closes both. Step 13 uses this.</p>
+      <p><b>Where is <code>data/</code>?</b> A path without a leading <code>/</code> is <b>relative</b>: Python looks for it inside the current working folder. On this page that folder is <code>/home/pyodide</code>. On your computer it is the folder you ran Python from, which is why scripts that work in one folder fail with <code>FileNotFoundError</code> in another. Step 5 shows how to build paths that don't depend on that.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 16</span>
+    <h2>How do you read a file one line at a time?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's real order file has millions of lines. Reading all of it into one string could fill the computer's memory. Instead you read one line, deal with it, and move on, like a cashier serving a queue one customer at a time.</p>
+    <div class="split">
+      <div>
+        <p>A file object is an iterable (lesson 03): a <code>for</code> loop over it hands you one line per pass, <code>\n</code> included. Only the current line is held in memory, so this works on a 100 GB file as well as on a small one.</p>
+<pre class="py">count = 0
+with open("data/orders.csv", encoding="utf-8") as f:
+    header = f.readline()
+    for line in f:
+        count += 1
+        line = line.rstrip("\n")
+        if line.startswith("110"):
+            print(line)
+print("data rows:", count)</pre>
+<pre class="out">110,3,5,2026-03-08,32O,DELIVERED,UPI
+data rows: 14</pre>
+        <p style="margin-top:12px">The file keeps a <b>read position</b>: a bookmark that says where the next read starts. <code>readline()</code> read the header and moved the bookmark to line 2, so the loop starts there and the header is not counted. <code>.rstrip("\n")</code> removes the line ending.</p>
+        <p>Did you spot it? Order 110's amount is <code>32O</code>, with a capital letter O instead of a zero. Someone typed it by hand.</p>
+        <p>The ways to read, side by side:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Code</th><th>Gives you</th><th>Memory</th></tr>
+          <tr><td><code>f.read()</code></td><td>the rest of the file as one string</td><td>whole file</td></tr>
+          <tr><td><code>f.read(200)</code></td><td>the next 200 characters</td><td>200 characters</td></tr>
+          <tr><td><code>f.readline()</code></td><td>the next line, or <code>''</code> at the end</td><td>one line</td></tr>
+          <tr><td><code>f.readlines()</code></td><td>a list of all remaining lines</td><td>whole file</td></tr>
+          <tr><td><code>for line in f:</code></td><td>one line per pass</td><td>one line</td></tr>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="code" id="f2code"></div>
+        <div class="stream" id="f2s" aria-label="The file orders.csv, line by line"></div>
+        <div class="vars" id="f2v"></div>
+        <div class="memx"><span>In memory:</span><span class="membar"><i id="f2m" style="width:0"></i></span><b id="f2mt">0 lines</b></div>
+        <p class="say" id="f2say" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn pri" id="f2next">Read next line</button><button type="button" class="btn" id="f2play">Play</button><button type="button" class="btn" id="f2all">f.read() instead</button><button type="button" class="btn" id="f2reset">Start again</button></div>
+        <p class="cap">Each press runs one pass of the loop. The line under the read position is the one being read. Compare the memory bar with what <code>f.read()</code> does.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: reading twice</h4><p>After <code>f.read()</code> the read position sits at the end. A second <code>f.read()</code> returns <code>''</code>, and a loop over <code>f</code> runs zero times. Save the text in a variable, or open the file again. (<code>f.seek(0)</code> also moves the bookmark back to the start.)</p></div>
+    <details class="deeper"><summary>Go deeper: <code>tell</code>, <code>seek</code>, and the end of the file</summary><div>
+      <p><code>f.tell()</code> gives the read position as a number. Right after <code>open</code> it is <code>0</code>; after reading the 75-character header line (74 characters plus <code>\n</code>) it is <code>75</code>. <code>f.seek(0)</code> jumps back to the start.</p>
+      <p>At the end of the file, <code>readline()</code> returns the empty string <code>''</code>. That is how loops know to stop. An empty line in the middle of a file is not <code>''</code>: it is <code>'\n'</code>.</p>
+      <p>The last line of a file may or may not end with <code>\n</code>. <code>.rstrip("\n")</code> handles both cases; <code>line[:-1]</code> would chop a real character off a last line without one.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 16</span>
+    <h2>How do you write a file, or add to one?</h2>
+    <p class="plain"><b>In plain words:</b> after counting orders you want to save a small report for the operations team. Writing a file is like writing on a fresh page; appending is like adding a line at the bottom of a page that already has writing on it.</p>
+    <div class="split">
+      <div>
+        <p>The second argument to <code>open</code> is the <b>mode</b>: what you want to do with the file.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Mode</th><th>Meaning</th><th>If the file exists</th><th>If it doesn't</th></tr>
+          <tr><td><code>"r"</code></td><td>read text (the default)</td><td>reads it</td><td><code>FileNotFoundError</code></td></tr>
+          <tr><td><code>"w"</code></td><td>write text</td><td><b>empties it first</b></td><td>creates it</td></tr>
+          <tr><td><code>"a"</code></td><td>append text</td><td>adds at the end</td><td>creates it</td></tr>
+          <tr><td><code>"x"</code></td><td>create</td><td><code>FileExistsError</code></td><td>creates it</td></tr>
+          <tr><td><code>"rb"</code> / <code>"wb"</code></td><td>read / write bytes</td><td colspan="2">for images, gzip, Parquet (step 4)</td></tr>
+        </table></div>
+<pre class="py">with open("data/report.txt", "w", encoding="utf-8") as f:
+    n = f.write("status,count\n")
+    f.writelines(["DELIVERED,11\n", "CANCELLED,1\n"])
+print(n)
+with open("data/report.txt", encoding="utf-8") as f:
+    print(f.read())</pre>
+<pre class="out">13
+status,count
+DELIVERED,11
+CANCELLED,1
+</pre>
+        <p style="margin-top:12px"><code>f.write(text)</code> writes one string and returns how many characters it wrote (13 here). It does <b>not</b> add a line ending: you put <code>\n</code> in yourself. <code>f.writelines(list)</code> writes each string in a list, also without adding <code>\n</code>. You can also send <code>print</code> to a file with <code>print("PREPARING,1", file=f)</code>, which does add the <code>\n</code>.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Does report.txt already exist?</p>
+        <div class="pick txt" id="f3e" role="group" aria-label="Does the file exist"></div>
+        <p class="lbl">Mode</p>
+        <div class="pick" id="f3m" role="group" aria-label="Mode"></div>
+        <div class="code" id="f3code"></div>
+        <div class="mgrid"><div><p class="lbl">Before</p><div class="fbox" id="f3b"></div></div><div><p class="lbl">After</p><div class="fbox" id="f3a" aria-live="polite"></div></div></div>
+        <p class="cap">Pick a mode, with and without an existing file. Watch what <code>"w"</code> does to the old lines.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>"w"</code> wipes the file</h4><p>Opening with <code>"w"</code> empties the file the moment it opens, before you write anything. Point it at the wrong path and yesterday's data is gone. Use <code>"a"</code> to add, or <code>"x"</code> when the file must not already exist:</p>
+<pre class="err">FileExistsError: [Errno 20] File exists: 'data/report.txt'</pre>
+      <p style="margin-top:10px">On your own computer the number reads <code>[Errno 17]</code>; this page's browser Python numbers errors differently. The message is the same.</p></div>
+    <details class="deeper"><summary>Go deeper: buffering, flush and <code>"r+"</code></summary><div>
+      <p><b>Buffering.</b> <code>write</code> puts text into a memory buffer first and sends it to disk in big pieces, which is much faster. Closing the file (the end of the <code>with</code> block) flushes the buffer. <code>f.flush()</code> forces it early, for example in a long-running job whose log file someone is watching.</p>
+      <p><b>Other modes.</b> <code>"r+"</code> reads and writes the same file without emptying it; <code>"w+"</code> empties it and then reads and writes. They are rare in data work: writing a new file and replacing the old one is safer (step 16).</p>
+      <p><b>Folders must exist.</b> <code>open("out/report.txt", "w")</code> fails with <code>FileNotFoundError</code> if the folder <code>out</code> doesn't exist. Step 5 shows <code>mkdir</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 16</span>
+    <h2>What are bytes, and why does every <code>open</code> say <code>encoding</code>?</h2>
+    <p class="plain"><b>In plain words:</b> a disk can only store numbers from 0 to 255, called <b>bytes</b>. An <b>encoding</b> is the rule book that turns letters into bytes and back. If the writer and the reader use different rule books, <code>₹90</code> comes back as gibberish.</p>
+    <div class="split">
+      <div>
+        <p><code>.encode("utf-8")</code> turns a string into bytes; <code>.decode("utf-8")</code> turns bytes back into a string. A bytes value prints with a <code>b</code> in front:</p>
+<pre class="py">text = "Dosa ₹90"
+data = text.encode("utf-8")
+print(data)
+print(len(text), len(data))
+print(data.decode("utf-8"))</pre>
+<pre class="out">b'Dosa \xe2\x82\xb990'
+8 10
+Dosa ₹90</pre>
+        <p style="margin-top:12px">8 characters became 10 bytes. English letters take one byte each in <b>UTF-8</b>, but <code>₹</code> takes three: <code>\xe2\x82\xb9</code> (each <code>\x..</code> is one byte written in hexadecimal). UTF-8 can store every language, from Hindi to Tamil, and it is the standard for files, the web and JSON.</p>
+        <p>Open a file in <b>text mode</b> (<code>"r"</code>, <code>"w"</code>) and Python does the decoding for you, so you get strings. Add <code>b</code> for <b>binary mode</b> and you get the raw bytes, untouched. Use binary for files that are not text: images, gzip, Parquet.</p>
+<pre class="py">with open("data/orders.csv", "rb") as f:
+    head = f.read(20)
+print(head)</pre>
+<pre class="out">b'order_id,customer_id'</pre>
+        <p style="margin-top:12px">Why write <code>encoding="utf-8"</code> every time? Without it, Python uses the computer's default. On a Mac or Linux that is usually UTF-8, but on many Windows machines it is an older table called cp1252, so the same script reads the file correctly on your laptop and wrongly on the server.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4p" role="group" aria-label="Text to encode"></div>
+        <div class="bytes" id="f4b"></div>
+        <p class="sumline" id="f4s"></p>
+        <p class="lbl">Read back with the wrong rule book, <code>encoding="cp1252"</code></p>
+        <div class="moji" id="f4m" aria-live="polite"></div>
+        <p class="cap">Each card is one character; under it are the bytes UTF-8 stores for it. Characters outside English take two to four bytes.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the wrong encoding</h4><p>Read UTF-8 text as cp1252 and you get <b>mojibake</b>: <code>'Masala Dosa â‚¹90\n'</code>, with no error at all. Read it as ASCII (English only) and Python stops:</p>
+<pre class="err">UnicodeDecodeError: 'ascii' codec can't decode byte 0xe2 in position 12: ordinal not in range(128)</pre>
+      <p style="margin-top:10px">Byte <code>0xe2</code> at position 12 is the first byte of <code>₹</code>. The fix is to know the file's encoding and say it. When you get a file from outside, ask which encoding it uses; it is almost always UTF-8.</p></div>
+    <details class="deeper"><summary>Go deeper: <code>errors=</code>, BOMs from Excel, and line endings</summary><div>
+      <p><b>Bad bytes.</b> <code>open(path, encoding="utf-8", errors="replace")</code> swaps bytes it can't decode for <code>&#xFFFD;</code> instead of stopping; <code>errors="ignore"</code> drops them silently. Use them to rescue a damaged file, never to hide a wrong encoding.</p>
+      <p><b>The BOM.</b> Excel's "CSV UTF-8" adds three invisible bytes at the start of the file. Read with <code>encoding="utf-8"</code>, your first column name becomes <code>'\ufefforder_id'</code> (that is how <code>print(repr(...))</code> shows the invisible character) and <code>row["order_id"]</code> fails. <code>encoding="utf-8-sig"</code> strips it.</p>
+      <p><b>Line endings.</b> Windows ends lines with <code>\r\n</code>, Mac and Linux with <code>\n</code>. In text mode Python turns both into <code>\n</code> when reading ("universal newlines"). <code>open(..., newline="")</code> turns that off; the <code>csv</code> module needs it off (step 6).</p>
+      <p><b>The default.</b> <code>locale.getpreferredencoding()</code> shows your computer's default. Python 3.15 is planned to make UTF-8 the default everywhere (PEP 686); until then, be explicit. <code>python -X utf8</code> turns UTF-8 mode on today.</p>
+      <p><b>In PySpark</b> <code>spark.read.option("encoding", "UTF-8").csv(path)</code> does the same job; UTF-8 is the default there.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 16</span>
+    <h2>How do you build paths and find files with <code>pathlib</code>?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's pipeline needs to find "every JSON file in the api folder" and save output in "output/2026/03". Gluing folder names together with <code>+ "/" +</code> breaks on Windows, which uses <code>\</code>. <code>pathlib</code> treats a path as an object that knows its own parts.</p>
+    <div class="split">
+      <div>
+<pre class="py">from pathlib import Path
+data = Path("data")
+p = data / "orders.csv"
+print(p)
+print(p.name, p.stem, p.suffix, p.parent)
+print(p.exists(), p.is_file(), data.is_dir())
+print((data / "nope.csv").exists())</pre>
+<pre class="out">data/orders.csv
+orders.csv orders .csv data
+True True True
+False</pre>
+        <p style="margin-top:12px">The <code>/</code> operator joins path parts, and picks the right separator for the computer. <code>.name</code> is the file name, <code>.stem</code> the name without its ending, <code>.suffix</code> the ending, and <code>.parent</code> the folder it is in.</p>
+        <p><b>Find files by pattern</b> with <code>.glob()</code>. In a pattern, <code>*</code> means "any characters". <code>.rglob()</code> also searches every folder inside. The order is not guaranteed, so sort it:</p>
+<pre class="py">from pathlib import Path
+data = Path("data")
+print(sorted(f.name for f in data.glob("*.csv")))
+print(sorted(str(f) for f in data.rglob("*.json")))</pre>
+<pre class="out">['menu.csv', 'orders.csv']
+['data/api/orders_page_1.json', 'data/api/orders_page_2.json', 'data/api/orders_page_3.json', 'data/customers.json']</pre>
+        <p style="margin-top:12px"><b>Read, write and make folders</b> in one line each:</p>
+<pre class="py">from pathlib import Path
+p = Path("data/orders.csv")
+print(len(p.read_text(encoding="utf-8").splitlines()))
+print(p.stat().st_size)
+out = Path("data/output") / "2026" / "03"
+out.mkdir(parents=True, exist_ok=True)
+print((out / "done.flag").write_text("ok", encoding="utf-8"))
+print(out.exists())</pre>
+<pre class="out">15
+606
+2
+True</pre>
+        <p style="margin-top:12px"><code>read_text</code> opens, reads and closes in one call (fine for small files). <code>.stat().st_size</code> is the size in bytes. <code>mkdir(parents=True)</code> also creates the missing folders above, and <code>exist_ok=True</code> means "no error if it's already there". <code>write_text</code> returns the number of characters written.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Click a file to see its parts</p>
+        <div class="anat" id="f5a"></div>
+        <p class="lbl">Pick a pattern</p>
+        <div class="pick" id="f5p" role="group" aria-label="Glob pattern"></div>
+        <div class="tree" id="f5t"></div>
+        <pre class="globout" id="f5o" aria-live="polite"></pre>
+        <p class="cap">The highlighted files are the ones the pattern matches. <code>*.json</code> stays in <code>data/</code>; <code>rglob</code> also looks inside <code>api/</code>.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Data engineering pattern: date-partitioned folders</h4><p>Data lakes store files in folders named after their date, the same layout Hive and Spark use. Then a query for one day reads one folder only.</p>
+<pre class="py">from pathlib import Path
+year, month, day = 2026, 3, 1
+print(Path("lake/bronze/orders") / f"year={year}" / f"month={month:02d}" / f"day={day:02d}")</pre>
+<pre class="out">lake/bronze/orders/year=2026/month=03/day=01</pre>
+      <p style="margin-top:10px"><code>:02d</code> in an f-string pads a number to two digits, so March is <code>03</code> and folders sort in date order. Lesson 12 builds these from real dates.</p></div>
+    <details class="deeper"><summary>Go deeper: <code>os.path</code>, more Path methods, and Databricks</summary><div>
+      <p><b>Older code</b> uses <code>os.path.join("data", "orders.csv")</code>, <code>os.path.exists(...)</code> and <code>os.listdir(...)</code>. They work on plain strings and still appear everywhere; use <code>pathlib</code> in new code.</p>
+      <p><b>Handy extras:</b> <code>p.with_suffix(".parquet")</code> gives <code>data/orders.parquet</code>; <code>p.with_name("old.csv")</code> gives <code>data/old.csv</code>; <code>p.resolve()</code> gives the full absolute path (<code>/home/pyodide/data/orders.csv</code> here); <code>p.parts</code> gives <code>('data', 'orders.csv')</code>; <code>p.unlink()</code> deletes a file; <code>Path.cwd()</code> is the working folder.</p>
+      <p><b>Paths work everywhere a string did.</b> <code>open(p)</code>, <code>csv</code>, <code>json</code> and pandas all accept Path objects.</p>
+      <p><b>Without <code>exist_ok=True</code></b>, making a folder that exists raises <code>FileExistsError</code>.</p>
+      <p><b>In Databricks</b> use <code>dbutils.fs.ls()</code> for cloud storage, or plain Python and <code>pathlib</code> on <code>/Volumes/...</code> paths, which look like local folders.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 16</span>
+    <h2>Why not just split each line on commas?</h2>
+    <p class="plain"><b>In plain words:</b> a <b>CSV</b> file ("comma-separated values") is a table saved as text: one row per line, columns separated by commas. It looks so simple that everyone tries <code>line.split(",")</code>. That breaks the first time a dish name contains a comma.</p>
+    <div class="split">
+      <div>
+        <p>When a value contains a comma, CSV wraps it in double quotes. <code>split</code> doesn't know about quotes; the <code>csv</code> module does:</p>
+<pre class="py">import csv
+line = '104,Chennai Tiffins,"Pongal, Ghee Roast Dosa",200'
+print(line.split(","))
+for row in csv.reader([line]):
+    print(row)</pre>
+<pre class="out">['104', 'Chennai Tiffins', '"Pongal', ' Ghee Roast Dosa"', '200']
+['104', 'Chennai Tiffins', 'Pongal, Ghee Roast Dosa', '200']</pre>
+        <p style="margin-top:12px"><code>split</code> made 5 columns out of 4 and left the quotes in. <code>csv.reader</code> takes lines and hands out each row as a list of strings. (Here it gets a list with one line; normally it gets a file.)</p>
+        <p>Now read the real file. <code>next(reader)</code> takes one row from the reader: the header. <code>list(reader)</code> takes all the rest:</p>
+<pre class="py">import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    header = next(reader)
+    rows = list(reader)
+print(header)
+print(len(rows))
+print(rows[10])
+print(rows[11])</pre>
+<pre class="out">['order_id', 'customer_id', 'restaurant_id', 'order_date', 'amount', 'status', 'payment_method']
+14
+['110', '3', '5', '2026-03-08', '32O', 'DELIVERED', 'UPI']
+['111', '1', '2', '2026-03-09', '', 'PREPARING', 'CARD']</pre>
+        <p style="margin-top:12px">Two rules for the <code>csv</code> module:</p>
+        <ul>
+          <li><b>Open with <code>newline=""</code>.</b> A quoted value can contain a line break, and the csv module wants to see the raw line endings to handle it. Without it you get blank rows on Windows.</li>
+          <li><b>Every value is a string.</b> <code>'110'</code>, not <code>110</code>. A missing amount is the empty string <code>''</code>, not <code>None</code>. Converting types is your job (step 8).</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f6p" role="group" aria-label="Line to parse"></div>
+        <pre id="f6l"></pre>
+        <p class="lbl">line.split(",") <span class="cnt" id="f6c1"></span></p>
+        <div class="cells badc" id="f6a"></div>
+        <p class="lbl">csv.reader <span class="cnt" id="f6c2"></span></p>
+        <div class="cells okc" id="f6b"></div>
+        <p class="cap">Pick a line. A plain line splits the same both ways; quoted commas and doubled quotes only survive <code>csv.reader</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>split(",")</code> on a CSV</h4><p>It works on today's file and breaks next month when a restaurant names a dish "Pongal, Ghee Roast Dosa". It also leaves quotes inside values and can't handle a line break inside a quoted note. Always use the <code>csv</code> module (or pandas, lesson 15).</p></div>
+    <details class="deeper"><summary>Go deeper: other separators, and PySpark</summary><div>
+      <p><b>Not every "CSV" uses commas.</b> <code>csv.reader(f, delimiter="|")</code> reads pipe-separated files, and <code>delimiter="\t"</code> reads tab-separated (TSV) files. <code>quotechar="'"</code> changes the quote character.</p>
+      <p><b>Guessing the format.</b> <code>csv.Sniffer().sniff(sample)</code> guesses the delimiter from a sample of text. Handy for files from many sources, but check its guess.</p>
+      <p><b>In PySpark</b> the same read is <code>spark.read.option("header", True).csv(path)</code>. Everything is a string there too unless you pass a schema such as <code>.schema("order_id INT, amount INT, ...")</code> or turn on <code>inferSchema</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 16</span>
+    <h2>How do you get each row as a dict with column names?</h2>
+    <p class="plain"><b>In plain words:</b> <code>row[4]</code> says nothing about what column 4 is. <code>row["amount"]</code> does. <code>csv.DictReader</code> uses the header line as keys, so every row becomes a dict like the FoodRun rows you used in lesson 04.</p>
+    <div class="split">
+      <div>
+<pre class="py">import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+print(len(orders))
+print(orders[2])
+print(repr(orders[2]["status"]))
+print(repr(orders[10]["amount"]), repr(orders[11]["amount"]))
+print(orders[7] == orders[8])</pre>
+<pre class="out">14
+{'order_id': '103', 'customer_id': '2', 'restaurant_id': '4', 'order_date': '2026-03-02', 'amount': '448', 'status': 'DELIVERED ', 'payment_method': 'UPI'}
+'DELIVERED '
+'32O' ''
+True</pre>
+        <p style="margin-top:12px">Now the mess is easy to see:</p>
+        <ul>
+          <li><code>'DELIVERED '</code> has a trailing space, so it is not equal to <code>'DELIVERED'</code>.</li>
+          <li>Order 110's amount is <code>'32O'</code> (a letter O), and order 111's amount is blank: <code>''</code>.</li>
+          <li><code>orders[7] == orders[8]</code> is <code>True</code>: order 108 appears twice, an exact duplicate.</li>
+        </ul>
+        <p><code>DictReader</code> is usually the better choice: code that says <code>row["amount"]</code> keeps working when someone adds a column to the file.</p>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f7k" role="group" aria-label="Reader"></div>
+        <div class="csvx">
+          <div><p class="lbl">orders.csv (the text)</p><div class="rawl" id="f7r"></div></div>
+          <div><p class="lbl" id="f7h">What Python gets</p><div class="kv" id="f7v"></div><p class="note" id="f7n" aria-live="polite"></p></div>
+        </div>
+        <p class="cap">Click a line of the file to see the row Python builds from it. Lines with a problem are marked; a trailing space is shaded.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: doing maths on CSV values</h4><p>Every value is a string, so adding a number fails:</p>
+<pre>orders[0]["amount"] + 1</pre>
+<pre class="err">TypeError: can only concatenate str (not "int") to str</pre>
+      <p style="margin-top:10px">Convert first: <code>int(orders[0]["amount"]) + 1</code> gives <code>261</code>. And <code>int('32O')</code> or <code>int('')</code> raise <code>ValueError</code>, which is why the next step checks values before converting.</p></div>
+    <details class="deeper"><summary>Go deeper: <code>fieldnames</code>, short rows, and memory</summary><div>
+      <p><b>No header line?</b> Pass the names: <code>csv.DictReader(f, fieldnames=["order_id", "customer_id", ...])</code>. Then the first line is read as data.</p>
+      <p><b>Short and long rows.</b> If a row has fewer values than the header, the missing keys get <code>None</code> (change it with <code>restval=</code>). Extra values go into a list under the key <code>None</code> (change it with <code>restkey=</code>).</p>
+      <p><b>Memory.</b> <code>list(csv.DictReader(f))</code> holds every row. For a big file, loop over the reader directly: <code>for row in csv.DictReader(f):</code> keeps one row at a time (step 14).</p>
+      <p><b>The header dict.</b> <code>reader.fieldnames</code> gives the column names after the first row is read.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 16</span>
+    <h2>How do you find everything wrong with a file?</h2>
+    <p class="plain"><b>In plain words:</b> before you trust a file, you <b>profile</b> it: count the values in each column and look for the odd ones out. Two minutes of profiling saves a day of wrong reports, like checking a delivery against the bill before you sign.</p>
+    <div class="split">
+      <div>
+        <p><code>Counter</code> (lesson 04) counts how often each value appears. Count the raw statuses first, then the cleaned ones:</p>
+<pre class="py">import csv
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+print(Counter(o["status"] for o in orders))
+print(Counter(o["status"].strip().upper() for o in orders))</pre>
+<pre class="out">Counter({'DELIVERED': 8, 'delivered': 1, 'DELIVERED ': 1, 'Delivered': 1, 'CANCELLED': 1, 'PREPARING': 1, 'OUT_FOR_DELIVERY': 1})
+Counter({'DELIVERED': 11, 'CANCELLED': 1, 'PREPARING': 1, 'OUT_FOR_DELIVERY': 1})</pre>
+        <p style="margin-top:12px">Four spellings of "delivered" become one after <code>.strip().upper()</code>. Now check the other columns, one question each:</p>
+<pre class="py">import csv, re
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+ids = Counter(o["order_id"] for o in orders)
+print([i for i, n in ids.items() if n &gt; 1])
+print([o["order_id"] for o in orders if not o["amount"].isdigit()])
+print([o["order_id"] for o in orders
+       if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", o["order_date"])])
+known = {"1", "2", "3", "4", "5", "6", "7"}
+print([o["order_id"] for o in orders if o["customer_id"] not in known])</pre>
+<pre class="out">['108']
+['110', '111']
+['107']
+['113']</pre>
+        <p style="margin-top:12px">The full list of problems in <code>orders.csv</code>:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Order</th><th>Problem</th><th>Found with</th></tr>
+          <tr><td>102, 103, 104</td><td>status in mixed case, or with a trailing space</td><td><code>.strip().upper()</code></td></tr>
+          <tr><td>107</td><td>date written <code>05/03/2026</code></td><td>regex (lesson 06)</td></tr>
+          <tr><td>108</td><td>exact duplicate row</td><td><code>Counter</code> of ids</td></tr>
+          <tr><td>110</td><td>amount <code>32O</code> with a letter O</td><td><code>.isdigit()</code></td></tr>
+          <tr><td>111</td><td>blank amount</td><td><code>.isdigit()</code> (<code>''</code> is not digits)</td></tr>
+          <tr><td>113</td><td>customer 99 doesn't exist</td><td>a set of known ids</td></tr>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f8p" role="group" aria-label="Raw or cleaned"></div>
+        <div class="bars" id="f8b" aria-live="polite"></div>
+        <p class="cap">Raw statuses: four spellings of one value (shaded red). Press the cleaned button to merge them with <code>.strip().upper()</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: trusting a sum</h4><p>Add up the amounts with the duplicate 108 still in and revenue is ₹1,046 too high. Count delivered orders with <code>== "DELIVERED"</code> on the raw status and you get 8 instead of 11. Neither gives an error. Profile first.</p></div>
+    <details class="deeper"><summary>Go deeper: what to do with each bad row</summary><div>
+      <p>There is no single right answer; it's a business decision, and you should write it down.</p>
+      <ul>
+        <li><b>Fix:</b> clean values whose meaning is certain (<code>'DELIVERED '</code> → <code>'DELIVERED'</code>; <code>05/03/2026</code> → <code>2026-03-05</code> once you know the file uses day/month).</li>
+        <li><b>Drop:</b> exact duplicates.</li>
+        <li><b>Reject:</b> rows you can't fix (<code>32O</code> might be 320 or 32; a blank amount) go to a separate "rejects" file with a reason, so someone can look at them. Never drop them silently.</li>
+        <li><b>Flag:</b> unknown customer 99 may be a new customer the customers table hasn't caught up with yet. Keep the row and flag it.</li>
+      </ul>
+      <p><b>In PySpark</b> the same profiling is <code>df.groupBy("status").count()</code>, and <code>df.dropDuplicates()</code> removes exact duplicates.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 16</span>
+    <h2>How do you write a CSV file?</h2>
+    <p class="plain"><b>In plain words:</b> the finance team wants a CSV of orders with a notes column. Some notes contain commas and quotes, like <code>say "hi" at the door</code>. The <code>csv</code> module adds the quotes CSV needs so the file reads back exactly as you wrote it.</p>
+    <div class="split">
+      <div>
+        <p><code>csv.writer</code> writes lists; <code>.writerow(list)</code> writes one row and <code>.writerows(list_of_lists)</code> writes many. Numbers are turned into text for you:</p>
+<pre class="py">import csv
+from pathlib import Path
+rows = [["order_id", "dish", "note"],
+        [101, "Masala Dosa", "extra chutney, no onion"],
+        [102, "Butter Naan", 'say "hi" at the door']]
+with open("data/notes.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerows(rows)
+print(Path("data/notes.csv").read_text(encoding="utf-8"))</pre>
+<pre class="out">order_id,dish,note
+101,Masala Dosa,"extra chutney, no onion"
+102,Butter Naan,"say ""hi"" at the door"
+</pre>
+        <p style="margin-top:12px">The note with a comma got wrapped in quotes, and the quotes inside a note were doubled (<code>""hi""</code>). That is how CSV writes a quote inside a quoted value. <code>csv.reader</code> undoes both.</p>
+        <p><code>csv.DictWriter</code> writes dicts. You list the columns once in <code>fieldnames</code>, which also fixes their order:</p>
+<pre class="py">import csv
+from pathlib import Path
+clean = [{"order_id": 101, "amount": 260, "note": 'said "fast", please'},
+         {"order_id": 102, "amount": 778, "note": "ring twice\nthen call"}]
+with open("data/clean.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "amount", "note"])
+    w.writeheader()
+    w.writerows(clean)
+print(Path("data/clean.csv").read_text(encoding="utf-8"))</pre>
+<pre class="out">order_id,amount,note
+101,260,"said ""fast"", please"
+102,778,"ring twice
+then call"
+</pre>
+        <p style="margin-top:12px">A line break inside a value is legal in CSV when the value is quoted. <code>split(",")</code> on lines would have broken all three of these values.</p>
+        <p><b>Options you will meet:</b></p>
+        <ul>
+          <li><code>delimiter="|"</code> writes a pipe-separated file.</li>
+          <li><code>quoting=csv.QUOTE_ALL</code> quotes every value; <code>csv.QUOTE_NONNUMERIC</code> quotes all text but not numbers (try them in the figure).</li>
+          <li><code>DictWriter(..., extrasaction="ignore")</code> skips keys that are not in <code>fieldnames</code>. Without it, an extra key raises <code>ValueError: dict contains fields not in fieldnames: 'note'</code>.</li>
+          <li><code>restval=""</code> fills in keys a dict is missing.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f9p" role="group" aria-label="Writer option"></div>
+        <pre class="qout" id="f9o" aria-live="polite"></pre>
+        <p class="note" id="f9n"></p>
+        <p class="cap">The same three rows written with different options. The quote marks the writer added are coloured.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting <code>newline=""</code> when writing</h4><p>The csv module ends each row with <code>\r\n</code>, as the CSV standard says. If the file is opened without <code>newline=""</code>, Windows turns the <code>\n</code> into <code>\r\n</code> again and you get <code>\r\r\n</code>: Excel shows a blank line between every row. Write <code>newline=""</code> on every <code>open</code> you hand to <code>csv</code>, for reading and writing.</p></div>
+    <details class="deeper"><summary>Go deeper: line endings, dialects, Excel</summary><div>
+      <p><b>See the bytes.</b> <code>Path("data/notes.csv").read_bytes()</code> shows <code>b'order_id,dish,note\r\n101,...'</code>. Change it with <code>csv.writer(f, lineterminator="\n")</code> if a tool insists on <code>\n</code>.</p>
+      <p><b>No quoting at all.</b> <code>quoting=csv.QUOTE_NONE, escapechar="\\"</code> writes <code>extra chutney\, no onion</code>: a backslash before each special character. Some old systems want this; most tools expect normal quoting.</p>
+      <p><b>Dialects.</b> <code>csv.writer(f, dialect="excel-tab")</code> writes tab-separated files. You can register your own dialect with <code>csv.register_dialect</code>.</p>
+      <p><b>Excel and UTF-8.</b> Excel on Windows may show <code>₹</code> as gibberish in a plain UTF-8 CSV. Writing with <code>encoding="utf-8-sig"</code> adds the BOM that tells Excel it's UTF-8.</p>
+      <p><b>In PySpark</b> <code>df.write.option("header", True).csv(path)</code> writes a folder of CSV part files, one per partition, not one file.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 16</span>
+    <h2>What is JSON, and how do you turn it into Python?</h2>
+    <p class="plain"><b>In plain words:</b> when FoodRun's app talks to its servers, it sends <b>JSON</b>: text that looks almost exactly like Python dicts and lists. Turning JSON text into Python objects is called <b>parsing</b> (or loading); turning Python objects into JSON text is called <b>serializing</b> (or dumping).</p>
+    <div class="split">
+      <div>
+        <p>The <code>json</code> module has four functions. The ones ending in <b>s</b> work with a <b>s</b>tring; the others work with a file:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Function</th><th>Converts</th></tr>
+          <tr><td><code>json.loads(s)</code></td><td>JSON string → Python object</td></tr>
+          <tr><td><code>json.dumps(obj)</code></td><td>Python object → JSON string</td></tr>
+          <tr><td><code>json.load(f)</code></td><td>JSON file → Python object</td></tr>
+          <tr><td><code>json.dump(obj, f)</code></td><td>Python object → JSON file</td></tr>
+        </table></div>
+<pre class="py">import json
+text = '{"order_id": 107, "amount": 898, "paid": true, "coupon": null, "items": [11, 11]}'
+order = json.loads(text)
+print(order)
+print(order["items"][0], order["coupon"])
+print(json.dumps(order))</pre>
+<pre class="out">{'order_id': 107, 'amount': 898, 'paid': True, 'coupon': None, 'items': [11, 11]}
+11 None
+{"order_id": 107, "amount": 898, "paid": true, "coupon": null, "items": [11, 11]}</pre>
+        <p style="margin-top:12px">Unlike CSV, JSON keeps types: <code>898</code> comes back as an <code>int</code>, <code>true</code> as <code>True</code>. The few differences from Python:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>JSON</th><th>Python</th></tr>
+          <tr><td>object <code>{}</code></td><td><code>dict</code></td></tr>
+          <tr><td>array <code>[]</code></td><td><code>list</code></td></tr>
+          <tr><td>string <code>"..."</code> (double quotes only)</td><td><code>str</code></td></tr>
+          <tr><td>number</td><td><code>int</code> or <code>float</code></td></tr>
+          <tr><td><code>true</code> / <code>false</code></td><td><code>True</code> / <code>False</code></td></tr>
+          <tr><td><code>null</code></td><td><code>None</code></td></tr>
+        </table></div>
+        <p style="margin-top:12px"><b>Pretty printing.</b> <code>indent=2</code> puts each item on its own line; <code>sort_keys=True</code> sorts the keys:</p>
+<pre class="py">import json
+print(json.dumps({"b": 1, "a": [1, 2]}, indent=2, sort_keys=True))</pre>
+<pre class="out">{
+  "a": [
+    1,
+    2
+  ],
+  "b": 1
+}</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10p" role="group" aria-label="Field"></div>
+        <div class="jcols"><div><p class="lbl">JSON text</p><pre id="f10j"></pre></div><div><p class="lbl">Python after json.loads</p><pre id="f10y"></pre></div></div>
+        <p class="say" id="f10s" aria-live="polite"></p>
+        <p class="cap">Click a field to see the same value on both sides and the type each side uses.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: Python is not JSON</h4><p>JSON needs double quotes and allows no trailing comma. Text copied from a Python <code>print</code> is not valid JSON:</p>
+<pre>json.loads("{'order_id': 107}")</pre>
+<pre class="err">JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</pre>
+      <p style="margin-top:10px">To make JSON from Python, always use <code>json.dumps</code>, never <code>str(d)</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: dates, Decimal, and non-English text</summary><div>
+      <p><b>Types JSON can't hold.</b> Dates, <code>Decimal</code> and sets have no JSON form. <code>json.dumps({"d": date(2026, 3, 1)})</code> raises <code>TypeError: Object of type date is not JSON serializable</code>. Pass a fallback converter: <code>json.dumps(obj, default=str)</code> gives <code>'{"d": "2026-03-01"}'</code>. (<code>date</code> comes from the <code>datetime</code> module, lesson 12.)</p>
+      <p><b>Tuples</b> become arrays and come back as lists. <b>Non-string keys</b> become strings: <code>{1: "one"}</code> dumps as <code>{"1": "one"}</code>.</p>
+      <p><b>Non-English text.</b> <code>json.dumps({"city": "சென்னை"})</code> gives <code>\u0b9a...</code> escapes. <code>ensure_ascii=False</code> keeps the text readable; write the file with <code>encoding="utf-8"</code>.</p>
+      <p><b>Compact output.</b> <code>separators=(",", ":")</code> removes the spaces, which saves bytes in big API payloads.</p>
+      <p><b>Speed.</b> For millions of records, <code>orjson</code> is a much faster drop-in library (install it with pip on your own computer).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 16</span>
+    <h2>How do you dig into nested JSON without crashing?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun stores customers as JSON. Each customer has an address inside it, and the address has a city and a pincode inside that. Some customers have no pincode at all. You need the pincode for every customer, and one missing value must not stop the whole job.</p>
+    <div class="split">
+      <div>
+        <p><code>json.load(f)</code> reads a whole JSON file. <code>data/customers.json</code> holds a list of 7 customer dicts. To reach a value inside, chain the keys, one per level:</p>
+<pre class="py">import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+print(len(customers))
+print(customers[0])
+print(customers[0]["address"]["pincode"])</pre>
+<pre class="out">7
+{'customer_id': 1, 'name': 'Anil', 'email': 'anil@mail.com', 'address': {'city': 'Bangalore', 'pincode': '560001'}, 'signup_date': '2025-11-01', 'tags': ['premium']}
+560001</pre>
+        <p style="margin-top:12px">Read <code>customers[0]["address"]["pincode"]</code> left to right: the first customer, then their address, then its pincode. That chain of keys is the <b>path</b> to the value.</p>
+        <p>Not every customer is that tidy. Chetan's pincode is <code>null</code>, and Deepa's address has no <code>"pincode"</code> key at all. <code>["pincode"]</code> crashes on Deepa; <code>.get("pincode")</code> (lesson 04) gives <code>None</code> for both:</p>
+<pre class="py">import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+print([c["address"].get("pincode") for c in customers])
+print([c.get("tags", []) for c in customers][4])
+print("pincode" in customers[2]["address"], "pincode" in customers[3]["address"])</pre>
+<pre class="out">['560001', '400001', None, None, '500001', '400050', '500032']
+[]
+True False</pre>
+        <p style="margin-top:12px"><code>.get</code> hides the difference between "the key is there, set to null" and "the key is missing". Usually that's what you want. When it matters, test with <code>in</code>, as the last line does. Farhan (index 4) has no <code>tags</code> key, so <code>.get("tags", [])</code> gives an empty list.</p>
+        <p><b>Flatten into rows.</b> To save nested data as CSV or load it into a table, pull each nested value up into one flat dict per customer:</p>
+<pre class="py">import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+rows = [{"customer_id": c["customer_id"], "name": c["name"],
+         "city": c["address"].get("city"), "pincode": c["address"].get("pincode"),
+         "tags": "|".join(c.get("tags", []))}
+        for c in customers]
+print(rows[1])
+with open("data/customers_flat.json", "w", encoding="utf-8") as f:
+    json.dump(rows, f, indent=2)</pre>
+<pre class="out">{'customer_id': 2, 'name': 'Bhavna', 'city': 'Mumbai', 'pincode': '400001', 'tags': 'premium|early-adopter'}</pre>
+        <p style="margin-top:12px"><code>"|".join(...)</code> (lesson 06) turns the tags list into one string, because a CSV cell can't hold a list. <code>json.dump(rows, f, indent=2)</code> writes the rows to a new file.</p>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f11p" role="group" aria-label="Customer"></div>
+        <div class="jt" id="f11t"></div>
+        <div class="pathbox">
+          <p class="lbl">With square brackets</p><pre id="f11a" aria-live="polite"></pre>
+          <p class="lbl">With .get</p><pre id="f11b"></pre>
+        </div>
+        <p class="cap">Pick a customer. The highlighted boxes are the path customer → address → pincode. Click ▾ / ▸ to fold a level.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>[ ]</code> on a key that might be missing</h4>
+<pre>customers[3]["address"]["pincode"]</pre>
+<pre class="err">KeyError: 'pincode'</pre>
+      <p style="margin-top:10px">One customer without a pincode stops the whole loop. For keys that may be missing, use <code>.get(key)</code> or <code>.get(key, default)</code>. Keep <code>[ ]</code> for keys that must exist, like <code>customer_id</code>, so a broken record fails loudly.</p></div>
+    <details class="deeper"><summary>Go deeper: deep paths, <code>json.load</code> vs <code>loads</code>, and PySpark</summary><div>
+      <p><b>A missing middle level.</b> If a customer had no <code>address</code> at all, <code>c.get("address").get("pincode")</code> fails with <code>AttributeError: 'NoneType' object has no attribute 'get'</code>. Use <code>c.get("address", {}).get("pincode")</code>: an empty dict as the default lets the next <code>.get</code> work.</p>
+      <p><b>load or loads?</b> <code>json.load(f)</code> takes an open file. <code>json.loads(text)</code> takes a string. Passing a file to <code>loads</code> gives <code>TypeError: the JSON object must be str, bytes or bytearray, not TextIOWrapper</code>.</p>
+      <p><b>pandas</b> has <code>pd.json_normalize(customers)</code>, which flattens nested dicts into columns such as <code>address.city</code> (lesson 15).</p>
+      <p><b>In PySpark</b> <code>spark.read.json(path)</code> reads nested objects as struct columns; you reach inside with <code>F.col("address.pincode")</code>, and a missing field becomes null rather than an error.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 16</span>
+    <h2>What are JSON Lines, and how do you survive one broken line?</h2>
+    <p class="plain"><b>In plain words:</b> the FoodRun app logs every tap (app opened, menu viewed, checkout) as one small JSON object per line. That format is called <b>JSON Lines</b> (files end in <code>.jsonl</code>). You can read it one line at a time, and if one line is damaged, you skip it and keep the other ten.</p>
+    <div class="split">
+      <div>
+        <p>A normal JSON file is one big value: you must read all of it, and one bad character ruins the lot. A JSON Lines file is many small values, one per line, so you parse each line with <code>json.loads</code>. Line 8 of <code>data/events.jsonl</code> was cut off when the app crashed:</p>
+<pre>{"user_id": 3, "event": "app_open", "screen": "home", "ts":</pre>
+        <p style="margin-top:12px">A plain loop stops at that line with an error, and you lose everything after it. To skip a bad line you need <code>try</code> / <code>except</code>: Python <b>tries</b> the indented code, and <b>if</b> that specific error happens, runs the <code>except</code> block instead of stopping. Lesson 08 covers errors properly; this is all you need here.</p>
+<pre class="py">import json
+good, bad = [], []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        try:
+            good.append(json.loads(line))
+        except json.JSONDecodeError as e:
+            bad.append((line_no, e.msg))
+print(len(good), bad)</pre>
+<pre class="out">10 [(8, 'Expecting value')]</pre>
+        <p style="margin-top:12px">10 good events and one bad line, recorded with its line number so someone can look at it. Writing JSON Lines is the reverse: <code>json.dumps</code> each record and add <code>\n</code>:</p>
+<pre class="py">import json
+with open("data/events.jsonl", encoding="utf-8") as f:
+    lines = f.read().splitlines()
+with open("data/checkouts.jsonl", "w", encoding="utf-8") as out:
+    for line in lines:
+        if '"checkout"' in line:
+            e = json.loads(line)
+            out.write(json.dumps({"order_id": e["order_id"], "amount": e["amount"]}) + "\n")
+with open("data/checkouts.jsonl", encoding="utf-8") as f:
+    print(f.read())</pre>
+<pre class="out">{"order_id": 107, "amount": 898}
+{"order_id": 109, "amount": 339}
+</pre>
+        <p style="margin-top:12px">JSON Lines is the standard for logs, Kafka exports and big API dumps. You can append to it (mode <code>"a"</code>) without rewriting the file, split it across workers, and stream it line by line.</p>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f12k" role="group" aria-label="Loop style"></div>
+        <div class="jl" id="f12l"></div>
+        <div class="tally" id="f12t" aria-live="polite"></div>
+        <p class="say" id="f12s"></p>
+        <div class="row"><button type="button" class="btn pri" id="f12n">Read next line</button><button type="button" class="btn" id="f12r">Start again</button><span class="stepn" id="f12c"></span></div>
+        <p class="cap">Read the file line by line. Without <code>try</code>, line 8 stops the program and lines 9 to 11 are never read.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>json.load</code> on a JSON Lines file</h4><p>A .jsonl file is not one JSON value, so <code>json.load(f)</code> reads the first object and then complains about what follows:</p>
+<pre class="err">JSONDecodeError: Extra data: line 2 column 1 (char 84)</pre>
+      <p style="margin-top:10px">Parse it line by line with <code>json.loads(line)</code> instead.</p></div>
+    <details class="deeper"><summary>Go deeper: the events are out of order, and PySpark's bad-record modes</summary><div>
+      <p><b>Out of order.</b> The events were written as they arrived, not in time order: line 6 (<code>21:10</code>) happened before line 1 (<code>21:30</code>). Sort by the timestamp text with <code>sorted(good, key=lambda e: e["ts"])</code> (lesson 05); ISO timestamps like <code>2026-03-05T21:10:00Z</code> sort correctly as strings. Never trust file order to be time order.</p>
+      <p><b>The full error.</b> <code>str(e)</code> gives <code>Expecting value: line 2 column 1 (char 60)</code>. "Line 2" is inside the text you passed: the cut-off line ends with <code>\n</code>, and Python expected a value after it.</p>
+      <p><b>In PySpark</b> JSON Lines is the default for <code>spark.read.json</code> (use <code>multiLine=True</code> for a normal JSON array). Bad lines are handled by <code>.option("mode", "PERMISSIVE")</code>, which puts them in a <code>_corrupt_record</code> column, <code>"DROPMALFORMED"</code>, which drops them, or <code>"FAILFAST"</code>, which stops. On Databricks, <code>badRecordsPath</code> writes them to a separate folder: the same good/bad split you just wrote.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 16</span>
+    <h2>How do you read and write gzip files?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's partners send their order exports as <code>.csv.gz</code> files. <b>Compression</b> shrinks a file by writing repeated patterns once, like writing "DELIVERED ×11" instead of the word eleven times. gzip is the most common kind, and Python reads it almost like a normal file.</p>
+    <div class="split">
+      <div>
+        <p><code>gzip.open</code> works like <code>open</code>. In binary mode (<code>"wb"</code>) you hand it bytes; add <code>t</code> (<code>"rt"</code>, <code>"wt"</code>) for text mode. <code>shutil.copyfileobj</code> copies one open file into another in pieces:</p>
+<pre class="py">import gzip, shutil, csv
+from pathlib import Path
+with open("data/orders.csv", "rb") as src, gzip.open("data/orders.csv.gz", "wb") as dst:
+    shutil.copyfileobj(src, dst)
+print(Path("data/orders.csv").stat().st_size, Path("data/orders.csv.gz").stat().st_size)
+with gzip.open("data/orders.csv.gz", "rt", encoding="utf-8", newline="") as f:
+    print(sum(1 for row in csv.DictReader(f)))</pre>
+<pre class="out">606 302
+14</pre>
+        <p style="margin-top:12px">606 bytes became 302, and reading it back gives the same 14 rows. <code>"rt"</code> means "read text": gzip decompresses, then the text layer decodes UTF-8, so <code>csv</code> sees ordinary lines. Forget the <code>t</code> and you get bytes such as <code>b'order_id,...'</code>, which <code>csv</code> can't read.</p>
+        <p>Compression wins most on big, repetitive files. A file of the same orders repeated 1,000 times:</p>
+<pre class="py">import gzip
+from pathlib import Path
+big = Path("data/orders.csv").read_text(encoding="utf-8") * 1000
+Path("data/big.csv").write_text(big, encoding="utf-8")
+with gzip.open("data/big.csv.gz", "wt", encoding="utf-8") as f:
+    f.write(big)
+print(Path("data/big.csv").stat().st_size, Path("data/big.csv.gz").stat().st_size)</pre>
+<pre class="out">606000 3284</pre>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f13p" role="group" aria-label="File"></div>
+        <div class="bars" id="f13b"></div>
+        <p class="lbl">First bytes of each file</p>
+        <pre id="f13h"></pre>
+        <p class="cap">Bar length is file size. Every gzip file starts with the bytes <code>\x1f\x8b</code>; that's how tools recognise it.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Big data note: a gzip file can't be split</h4><p>To read a gzip file you must start at its first byte, so Spark reads one big <code>.gz</code> file with a single task while the rest of the cluster waits. Prefer many medium-sized files, or formats that can be split, such as Parquet (step 15).</p></div>
+    <details class="deeper"><summary>Go deeper: zip, bz2, lzma and tar</summary><div>
+      <p>The standard library has a module for each common format, all used the same way: <code>bz2.open</code> and <code>lzma.open</code> (.xz) work like <code>gzip.open</code>; <code>zipfile.ZipFile</code> reads and writes .zip archives that hold several files; <code>tarfile</code> handles .tar.gz bundles. bz2 and lzma compress smaller but are slower.</p>
+      <p><b>In PySpark</b> <code>spark.read.csv("orders.csv.gz")</code> decompresses gzip automatically, but each file becomes one partition because it can't be split.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 16</span>
+    <h2>How do you handle a file bigger than memory?</h2>
+    <p class="plain"><b>In plain words:</b> a laptop has perhaps 16 GB of memory, and FoodRun's yearly event file is 50 GB. You never hold it all at once. You read a piece, handle it, let it go, and read the next, like washing dishes a stack at a time instead of piling every dish in the sink.</p>
+    <div class="split">
+      <div>
+        <p><b>1. Line by line</b> (step 2) is the simplest: <code>for line in f:</code> holds one line.</p>
+        <p><b>2. Fixed-size chunks.</b> For binary files, or text without useful lines, read a set number of bytes at a time. <code>f.read(200)</code> returns at most 200 bytes, and <code>b''</code> at the end:</p>
+<pre class="py">chunks = 0
+with open("data/orders.csv", "rb") as f:
+    while True:
+        chunk = f.read(200)
+        if not chunk:
+            break
+        chunks += 1
+        print(chunks, len(chunk))</pre>
+<pre class="out">1 200
+2 200
+3 200
+4 6</pre>
+        <p style="margin-top:12px">Real jobs use chunks of about 1 MB (<code>f.read(1024 * 1024)</code>). <code>shutil.copyfileobj</code> in step 13 works this way inside.</p>
+        <p><b>3. Batches of rows.</b> To insert rows into a database, or send them to an API, 1,000 at a time, take batches. <code>islice(reader, 5)</code> from <code>itertools</code> takes the next 5 items from the reader, or fewer at the end:</p>
+<pre class="py">import csv
+from itertools import islice
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    while True:
+        batch = list(islice(reader, 5))
+        if not batch:
+            break
+        print(len(batch), [r["order_id"] for r in batch])</pre>
+<pre class="out">5 ['101', '102', '103', '104', '105']
+5 ['106', '107', '108', '108', '109']
+4 ['110', '111', '112', '113']</pre>
+        <p style="margin-top:12px">Memory never holds more than one batch, however big the file is.</p>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f14p" role="group" aria-label="How to read"></div>
+        <div class="ctl" id="f14ctl"><label for="f14r">batch size = <output id="f14o">5</output><input type="range" id="f14r" min="1" max="14" value="5"></label></div>
+        <div class="memg"><div><p class="lbl">The file (14 rows)</p><div class="rows14" id="f14f"></div></div><div><p class="lbl">In memory now</p><div class="ram" id="f14m"></div></div></div>
+        <p class="say" id="f14s" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn pri" id="f14n">Next read</button><button type="button" class="btn" id="f14x">Start again</button></div>
+        <p class="cap">Pick a way to read, then press Next read. <code>f.read()</code> fills memory with the whole file at once; batches never hold more than the batch size.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>f.read()</code> or <code>list(...)</code> on a huge file</h4><p>Both load everything. On a file larger than memory the program slows to a crawl and then dies with <code>MemoryError</code>, or the operating system kills it with no Python message at all. Loop over the file or the reader instead.</p></div>
+    <details class="deeper"><summary>Go deeper: the same thing as a generator (lesson 10)</summary><div>
+      <p>The batch loop is usually wrapped in a reusable function. It uses <code>yield</code>, which makes a <b>generator</b>: a function that hands out one value at a time (lesson 10). <code>:=</code> (the "walrus" operator) assigns and tests in one go:</p>
+<pre>from itertools import islice
+
+def batches(iterable, size):
+    it = iter(iterable)
+    while batch := list(islice(it, size)):
+        yield batch
+
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    sizes = [len(b) for b in batches(csv.DictReader(f), 5)]
+print(sizes)     # [5, 5, 4]</pre>
+      <p style="margin-top:10px">Python 3.12 adds <code>itertools.batched(iterable, 5)</code>, which does the same thing (it gives tuples).</p>
+      <p><b>pandas</b> reads big CSVs in pieces with <code>pd.read_csv(path, chunksize=100_000)</code> (lesson 15). <b>Spark</b> splits big files across many machines for you, which is why it exists.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 16</span>
+    <h2>Why do data lakes store Parquet instead of CSV?</h2>
+    <p class="plain"><b>In plain words:</b> CSV stores a table row by row, like a stack of order slips. <b>Parquet</b> stores it column by column, like one list of all order ids, then one list of all amounts. To total the amounts, Parquet reads one list; CSV must read every slip. That is why data lakes (and Delta Lake) store Parquet.</p>
+    <div class="split">
+      <div>
+        <p>Parquet is a <b>columnar</b> binary format. Compared with CSV it:</p>
+        <ul>
+          <li><b>keeps types</b>: an <code>int64</code> column comes back as numbers, not strings;</li>
+          <li><b>compresses well</b>: one column holds similar values (many <code>DELIVERED</code>s), which compress far better than mixed rows;</li>
+          <li><b>reads only the columns you ask for</b> ("column pruning"), and skips blocks of rows that can't match a filter, using small statistics stored in the file.</li>
+        </ul>
+        <p>The usual library is <b>pyarrow</b>. This page's browser Python doesn't include pyarrow, so this code is shown, not run. On your computer, <code>pip install pyarrow</code> first:</p>
+<pre class="nr">import pyarrow as pa
+import pyarrow.parquet as pq
+
+table = pa.Table.from_pylist([
+    {"order_id": 101, "amount": 260, "status": "DELIVERED"},
+    {"order_id": 102, "amount": 778, "status": "DELIVERED"},
+])
+pq.write_table(table, "data/orders.parquet", compression="snappy")
+
+t = pq.read_table("data/orders.parquet", columns=["order_id", "amount"])   # column pruning
+print(t.schema)          # order_id: int64, amount: int64
+print(t.to_pylist())     # [{'order_id': 101, 'amount': 260}, {'order_id': 102, 'amount': 778}]</pre>
+        <p style="margin-top:12px">This page <i>can</i> run a second Parquet library, <b>fastparquet</b>. It works through pandas (lesson 15): <code>pd.DataFrame(rows)</code> turns your list of dicts into a table, and that's all you need to know about pandas for now. It takes a few seconds to load the first time:</p>
+<pre class="py" data-slow="1">import pandas as pd
+import fastparquet
+rows = [{"order_id": 101, "amount": 260, "status": "DELIVERED"},
+        {"order_id": 102, "amount": 778, "status": "DELIVERED"},
+        {"order_id": 105, "amount": 90, "status": "CANCELLED"}]
+fastparquet.write("data/orders.parquet", pd.DataFrame(rows))
+pf = fastparquet.ParquetFile("data/orders.parquet")
+print(pf.columns)
+print(pf.to_pandas(columns=["order_id", "amount"]).to_dict("records"))
+with open("data/orders.parquet", "rb") as f:
+    print(f.read(4))</pre>
+<pre class="out">['order_id', 'amount', 'status']
+[{'order_id': 101, 'amount': 260}, {'order_id': 102, 'amount': 778}, {'order_id': 105, 'amount': 90}]
+b'PAR1'</pre>
+        <p style="margin-top:12px">The amounts come back as numbers, and only the two columns asked for were read. Every Parquet file starts (and ends) with the four bytes <code>PAR1</code>; open one in a text editor and you see only gibberish, because it's binary.</p>
+      </div>
+      <div class="figure">
+        <table class="mtbl" id="f15t"></table>
+        <div class="pick txt" id="f15p" role="group" aria-label="Question"></div>
+        <div class="lay"><p class="lbl">Row-oriented (CSV, JSON Lines, Avro): one row after another</p><div class="strip" id="f15r"></div><p class="readn" id="f15rn"></p></div>
+        <div class="lay"><p class="lbl">Column-oriented (Parquet): one column after another</p><div class="strip" id="f15c"></div><p class="readn" id="f15cn"></p></div>
+        <p class="cap">Pick a question. Outlined cells are the ones the reader must touch; faded cells are skipped. Columns win for "sum one column"; rows win for "fetch one whole order".</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+      <tr><th>Format</th><th>Types kept</th><th>Columnar</th><th>Splittable</th><th>Human-readable</th><th>Typical use</th></tr>
+      <tr><td>CSV</td><td>No</td><td>No</td><td>Yes (if not compressed)</td><td>Yes</td><td>Exports, Excel, small data</td></tr>
+      <tr><td>JSON / JSON Lines</td><td>Partly</td><td>No</td><td>JSON Lines: yes</td><td>Yes</td><td>APIs, events, logs</td></tr>
+      <tr><td>Parquet</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td><td>Data lakes, analytics</td></tr>
+      <tr><td>Avro</td><td>Yes</td><td>No (row-based)</td><td>Yes</td><td>No</td><td>Kafka, streaming</td></tr>
+    </table></div>
+    <div class="callout"><h4>Common mistake: Parquet for everything</h4><p>Parquet is built for reading many rows of a few columns. It's poor at changing single rows (you rewrite the file) and nobody can open it in a text editor. Send CSV to a spreadsheet user, JSON to an API, and store Parquet in the lake.</p></div>
+    <details class="deeper"><summary>Go deeper: row groups, snappy, pandas and Spark</summary><div>
+      <p><b>Inside a Parquet file</b>, rows are grouped into <b>row groups</b> (often 128 MB); inside each, every column is stored as its own <b>column chunk</b>, with min/max statistics. A reader looking for <code>amount &gt; 500</code> skips whole row groups whose max amount is below 500 ("predicate pushdown").</p>
+      <p><b>Compression.</b> snappy (fast, the usual default) and zstd (smaller) are common. Columns can also use dictionary encoding: <code>DELIVERED</code> stored once, then small numbers pointing at it.</p>
+      <p><b>pandas:</b> <code>pd.read_parquet("orders.parquet")</code> and <code>df.to_parquet(...)</code> (lesson 15). <b>DuckDB and Polars</b> read Parquet very fast on a laptop.</p>
+      <p><b>In PySpark:</b> <code>spark.read.parquet(path)</code> and <code>df.write.parquet(path)</code>; with <code>.partitionBy("year", "month")</code> you get the <code>year=2026/month=03</code> folders from step 5. Delta Lake and Iceberg are Parquet files plus a transaction log.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 16</span>
+    <h2>How do you copy, move and replace files safely?</h2>
+    <p class="plain"><b>In plain words:</b> partner files land in a <code>landing/</code> folder. Your job picks each one up, processes it, and moves it to <code>archive/</code> (or <code>error/</code> if it's broken), so a rerun never processes the same file twice. And when you overwrite an important file, nobody should ever catch it half-written.</p>
+    <div class="split">
+      <div>
+        <p>The <code>shutil</code> ("shell utilities") and <code>os</code> modules do the file chores:</p>
+<pre class="py">import shutil, os
+from pathlib import Path
+Path("data/landing").mkdir(exist_ok=True)
+Path("data/archive").mkdir(exist_ok=True)
+shutil.copy("data/orders.csv", "data/landing/orders_2026-03-09.csv")
+print(os.listdir("data/landing"))
+shutil.move("data/landing/orders_2026-03-09.csv", "data/archive/")
+print(os.listdir("data/landing"), os.listdir("data/archive"))</pre>
+<pre class="out">['orders_2026-03-09.csv']
+[] ['orders_2026-03-09.csv']</pre>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Code</th><th>Does</th></tr>
+          <tr><td><code>shutil.copy(src, dst)</code></td><td>copy a file</td></tr>
+          <tr><td><code>shutil.move(src, dst)</code></td><td>move or rename a file or folder</td></tr>
+          <tr><td><code>shutil.rmtree(folder)</code></td><td>delete a folder and <b>everything</b> in it, with no undo</td></tr>
+          <tr><td><code>os.listdir(folder)</code></td><td>names in a folder (older style; <code>Path.iterdir()</code> is newer)</td></tr>
+          <tr><td><code>os.environ.get("ENV", "dev")</code></td><td>read an environment variable, with a default (lesson 11)</td></tr>
+          <tr><td><code>tempfile.TemporaryDirectory()</code></td><td>a scratch folder that is deleted at the end of the <code>with</code></td></tr>
+        </table></div>
+        <p style="margin-top:12px"><b>Atomic writes.</b> Writing a big file takes time. If a dashboard reads <code>state.json</code> while you're halfway through rewriting it, it gets half a file. The fix: write to a temporary file next to it, then rename it over the old one. A rename on the same disk is <b>atomic</b>: it happens all at once, so readers see the old file or the new one, never half of one.</p>
+<pre class="py">import os, json
+from pathlib import Path
+
+def write_json_atomic(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj), encoding="utf-8")
+    os.replace(tmp, path)
+
+write_json_atomic(Path("data/state.json"), {"last_order_id": 113})
+print(Path("data/state.json").read_text(encoding="utf-8"))
+print(Path("data/state.json.tmp").exists())</pre>
+<pre class="out">{"last_order_id": 113}
+False</pre>
+        <p style="margin-top:12px"><code>os.replace(tmp, path)</code> renames <code>tmp</code> to <code>path</code>, replacing the old file if there is one. The <code>.tmp</code> file is gone afterwards because it <i>became</i> <code>state.json</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="lanes"><div class="lane" id="f16l"><b>landing/</b></div><div class="lane" id="f16a"><b>archive/</b></div><div class="lane err" id="f16e"><b>error/</b></div></div>
+        <p class="say" id="f16s" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn pri" id="f16n">Process next file</button><button type="button" class="btn" id="f16r">Start again</button></div>
+        <p class="cap">Each press processes the oldest file in landing/. Good files move to archive/, broken ones to error/, so running the job again finds nothing left to redo.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: deleting with a computed path</h4><p><code>shutil.rmtree(base / folder)</code> with an empty or wrong <code>folder</code> can delete far more than you meant. Print the path first, keep deletes inside one known folder, and prefer moving files to an archive over deleting them.</p></div>
+    <details class="deeper"><summary>Go deeper: Auto Loader, and why same-disk matters</summary><div>
+      <p><b>Same file system only.</b> <code>os.replace</code> is atomic only when both paths are on the same disk. Across disks it raises an error (<code>shutil.move</code> falls back to copy-then-delete, which is not atomic). That's why the temp file goes next to the target, not in <code>/tmp</code>.</p>
+      <p><b>Cloud storage</b> (S3, ADLS) has no true rename: a "rename" is a copy and a delete. Table formats like Delta Lake add a transaction log for exactly this reason: readers see a new version only when the log entry is written.</p>
+      <p><b>Landing → archive</b> is the idea behind Databricks Auto Loader: it records which files it has already processed (in a "checkpoint"), so a rerun picks up only new files.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: clean orders.csv into a new file</h2>
+    <p class="plain"><b>In plain words:</b> read the messy export, fix what can be fixed, drop the duplicate, set aside what can't be fixed with a reason, and write two files: <code>data/clean_orders.csv</code> for the warehouse and <code>data/rejects.csv</code> for a person to check.</p>
+    <p>Everything here is from this page and earlier lessons: <code>DictReader</code>, <code>.strip().upper()</code>, <code>.isdigit()</code>, a regex for the date, a set to spot duplicates, and <code>DictWriter</code> with <code>newline=""</code>. Amounts are converted to <code>int</code> only after the check. Run it, then press the chip to read the file you wrote. Lesson 18 grows this into a full pipeline.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own. Tasks that write files check the file you wrote; press Reset files if you want the original <code>data/</code> folder back.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Open safely</b><code>with open(path, encoding="utf-8") as f:
+    text = f.read()
+for line in f:   # one line at a time</code></div>
+      <div><b>Modes</b><code>"r" read   "w" overwrite!
+"a" append "x" create only
+"rb" / "wb" bytes</code></div>
+      <div><b>Write</b><code>f.write("a,b\n")       # add \n
+f.writelines(list_of_str)
+print("x", file=f)</code></div>
+      <div><b>Text and bytes</b><code>b = s.encode("utf-8")
+s = b.decode("utf-8")
+encoding="utf-8-sig"  # Excel BOM</code></div>
+      <div><b>pathlib</b><code>p = Path("data") / "orders.csv"
+p.name  p.stem  p.suffix  p.parent
+p.exists()  p.read_text(encoding=...)
+Path("out").mkdir(parents=True, exist_ok=True)
+sorted(Path("data").glob("*.csv"))</code></div>
+      <div><b>CSV in</b><code>with open(p, newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+# every value is a str</code></div>
+      <div><b>CSV out</b><code>with open(p, "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=cols)
+    w.writeheader(); w.writerows(rows)</code></div>
+      <div><b>JSON</b><code>json.load(f)    json.dump(obj, f, indent=2)
+json.loads(s)   json.dumps(obj)
+d.get("key", default)
+json.dumps(obj, default=str)</code></div>
+      <div><b>JSON Lines</b><code>for line in f:
+    try:
+        rec = json.loads(line)
+    except json.JSONDecodeError:
+        ...  # record the bad line
+out.write(json.dumps(rec) + "\n")</code></div>
+      <div><b>gzip</b><code>gzip.open(p, "rt", encoding="utf-8", newline="")
+gzip.open(p, "wt", encoding="utf-8")</code></div>
+      <div><b>Big files</b><code>chunk = f.read(1024 * 1024)
+batch = list(islice(reader, 1000))</code></div>
+      <div><b>Files and safety</b><code>shutil.copy / move / rmtree
+tmp.write_text(...); os.replace(tmp, path)</code></div>
+    </div>
+    <h3 style="margin-top:22px">Eight common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Not using <code>with</code></b>, so files are left open and writes may be lost.</li>
+      <li><b><code>open(..., "w")</code> on the wrong file</b>: it wipes it. Use <code>"x"</code> or check first.</li>
+      <li><b>Parsing CSV with <code>split(",")</code></b>: quoted commas, quotes and line breaks break it.</li>
+      <li><b>Forgetting <code>newline=""</code></b> with the <code>csv</code> module: blank lines on Windows.</li>
+      <li><b>Not writing <code>encoding="utf-8"</code></b>: works on your laptop, mojibake on the server.</li>
+      <li><b><code>f.read()</code> on a huge file</b>: <code>MemoryError</code>. Loop or read in chunks.</li>
+      <li><b>Assuming CSV values are typed</b>: they are all strings, and blanks are <code>''</code>.</li>
+      <li><b>Mixing up <code>json.load</code> and <code>json.loads</code></b>: file vs string.</li>
+    </ol>
+    <details class="deeper"><summary>In PySpark</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Python</th><th>PySpark</th></tr>
+        <tr><td><code>csv.DictReader</code></td><td><code>spark.read.option("header", True).csv(path)</code></td></tr>
+        <tr><td>Converting types by hand</td><td><code>.schema("order_id INT, amount INT, ...")</code> or <code>inferSchema</code></td></tr>
+        <tr><td>Skipping bad JSON lines</td><td><code>.option("mode", "PERMISSIVE")</code> + <code>_corrupt_record</code>, or <code>badRecordsPath</code></td></tr>
+        <tr><td><code>json.load</code> of nested JSON</td><td><code>spark.read.json(path)</code> (nested struct columns)</td></tr>
+        <tr><td>JSON Lines</td><td>The default for <code>spark.read.json</code> (<code>multiLine=True</code> for a normal JSON array)</td></tr>
+        <tr><td>gzip</td><td>Read automatically, but not splittable</td></tr>
+        <tr><td>pyarrow Parquet</td><td><code>spark.read.parquet</code>, <code>df.write.parquet</code></td></tr>
+        <tr><td><code>pathlib</code> on DBFS / Volumes</td><td><code>dbutils.fs.ls()</code>, or <code>/Volumes/...</code> paths with plain Python</td></tr>
+      </table></div>
+    </div></details>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Why use <code>with open(...)</code>?</b><br>It closes the file when the block ends, even if an error happens inside, so handles don't leak and buffered writes reach the disk.</p>
+      <p><b>Q. How do you read a 50 GB file in Python?</b><br>Never all at once. Loop over it line by line (<code>for line in f</code>), read fixed-size chunks (<code>f.read(1024 * 1024)</code>), or process rows in batches with <code>islice</code>. Keep only running totals in memory. For heavy work, use a tool that splits the file across machines (Spark), or a columnar format and engine (Parquet with DuckDB or Polars).</p>
+      <p><b>Q. <code>json.load</code> vs <code>json.loads</code>?</b><br><code>load</code> reads from an open file; <code>loads</code> parses a string. Likewise <code>dump</code> writes to a file and <code>dumps</code> returns a string.</p>
+      <p><b>Q. CSV vs JSON vs Parquet: when do you use each?</b><br>CSV for simple flat exports people open in a spreadsheet. JSON for APIs and nested records; JSON Lines for logs and event streams. Parquet for analytics storage: typed, compressed, columnar, and fast when queries touch a few columns of many rows.</p>
+      <p><b>Q. Why is parsing CSV with <code>split(",")</code> wrong?</b><br>CSV values can contain commas, quotes (written <code>""</code>) and line breaks inside quotes. <code>split</code> doesn't understand quoting, so it gives the wrong number of columns and leaves quote marks in values.</p>
+      <p><b>Q. What is JSON Lines, and why is it popular for big data?</b><br>One JSON object per line. You can stream it line by line with constant memory, append to it, split it across workers, and a bad line affects only that record.</p>
+      <p><b>Q. How do you avoid readers seeing half-written files?</b><br>Write to a temporary file on the same file system, then <code>os.replace</code> it onto the real name. The rename is atomic, so readers see either the old or the new file. In data lakes, table formats such as Delta Lake give the same guarantee with a transaction log.</p>
+      <p><b>Q. What's the difference between a missing key and a null in JSON?</b><br>Missing means the key isn't there (<code>["k"]</code> raises <code>KeyError</code>); null means it's there with the value <code>None</code>. <code>.get("k")</code> returns <code>None</code> for both; use <code>"k" in d</code> when the difference matters.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const R=String.raw;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'07');
+
+/* ---------- small helpers ---------- */
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* Python's repr() for the values the figures show */
+const pyS=s=>{const q=s.includes("'")&&!s.includes('"')?'"':"'";let o='';
+  for(const ch of s){const c=ch.codePointAt(0);
+    if(ch==='\\')o+='\\\\';else if(ch===q)o+='\\'+q;else if(ch==='\n')o+='\\n';else if(ch==='\r')o+='\\r';else if(ch==='\t')o+='\\t';
+    else if(c<32||(c>=0x7f&&c<=0xa0))o+='\\x'+c.toString(16).padStart(2,'0');else o+=ch}
+  return q+o+q};
+const pyR=v=>v===null||v===undefined?'None':v===true?'True':v===false?'False':typeof v==='string'?pyS(v):Array.isArray(v)?'['+v.map(pyR).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>pyS(k)+': '+pyR(x)).join(', ')+'}':String(v);
+const pyB=bytes=>{let o='';for(const b of bytes){if(b===0x5c)o+='\\\\';else if(b===0x27)o+="\\'";else if(b===10)o+='\\n';else if(b===13)o+='\\r';else if(b>=32&&b<127)o+=String.fromCharCode(b);else o+='\\x'+b.toString(16).padStart(2,'0')}return "b'"+o+"'"};
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|(b?"[^"]*"|b?'[^']*')|\b(import|from|with|as|for|in|if|else|not|and|or|is|None|True|False|def|return|while|break|try|except)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const markLines=(el,ls)=>[...el.querySelectorAll('.ln')].forEach((ln,j)=>ln.classList.toggle('on',ls.includes(j)));
+const n0=x=>x.toLocaleString('en-US');
+const ORDERS_TXT=PY.FILES['data/orders.csv'];
+const OLINES=ORDERS_TXT.split('\n').slice(0,-1);             /* 15 lines: header + 14 rows */
+const OHEAD=OLINES[0].split(','),OROWS=OLINES.slice(1).map(l=>l.split(','));
+
+/* ---------- a line-by-line stepper (same look as lesson 03) ---------- */
+const stepper=el=>{
+  el.classList.add('stpw');
+  el.innerHTML=`<div class="stp"><div class="code"></div><div class="panel"></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const code=el.querySelector('.code'),panel=el.querySelector('.panel'),say=el.querySelector('.say'),sn=el.querySelector('.stepn');
+  const B=a=>el.querySelector(`[data-a=${a}]`);
+  let P,i=-1,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const draw=()=>{
+    const s=P.steps[i];
+    markLines(code,s?[s.l]:[]);
+    panel.innerHTML=P.panel(s||null);
+    say.textContent=s?s.say:(P.start||'Press Next step to run the first line.');
+    sn.textContent=`step ${i+1} of ${P.steps.length}`;
+    B('back').disabled=i<0;B('next').disabled=i>=P.steps.length-1;B('reset').disabled=i<0;
+    if(i>=P.steps.length-1)stopPlay();
+  };
+  B('next').onclick=()=>{if(i<P.steps.length-1){i++;draw()}};
+  B('back').onclick=()=>{stopPlay();if(i>=0){i--;draw()}};
+  B('reset').onclick=()=>{stopPlay();i=-1;draw()};
+  B('play').onclick=()=>{if(timer){stopPlay();return}if(i>=P.steps.length-1)i=-1;B('play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<P.steps.length-1){i++;draw()}else stopPlay()},calm()?1700:1200)};
+  return {load(p){stopPlay();P=p;i=-1;code.innerHTML=codeHTML(p.code);draw()}};
+};
+/* editor height: one row per line of starter code, plus one */
+const mount=(el,o)=>PY.mount(el,Object.assign({},o,{rows:Math.max(5,o.code.split('\n').length+1)}));
+const varBox=(n,v,chg)=>`<div class="var${chg?' chg':''}"><b>${esc(n)}</b><span>${v}</span></div>`;
+
+/* ---------- Step 1: open, read, close ---------- */
+{
+  const H=OLINES[0]+'\n';
+  const fv=(open,pos)=>`<span class="fstate">data/orders.csv <i class="${open?'open':'shut'}">${open?'open':'closed'}</i>${pos!=null?`<i>read position ${pos}</i>`:''}</span>`;
+  const steps=[
+    {l:0,v:[['f',fv(true,0),1]],out:'',say:'open() finds data/orders.csv and hands back a file object; "as f" names it f. The read position (where the next read starts) is 0: the very first character.'},
+    {l:1,v:[['f',fv(true,75),1],['first',esc(pyS(H)),1]],out:'',say:'f.readline() reads up to and including the first \\n: the header line, 75 characters. The read position moves to 75, the start of line 2.'},
+    {l:2,v:[['f',fv(false,null),1],['first',esc(pyS(H)),0]],out:pyS(H),say:'Line 3 is not indented, so the with block is over: Python closes f before running it. Then repr(first) shows the text the way you would type it, \\n included.'},
+    {l:3,v:[['f',fv(false,null),0],['first',esc(pyS(H)),0]],out:pyS(H)+'\nTrue',say:'f.closed is True. The variable first still holds its text: closing a file does not undo what you already read.'}
+  ];
+  stepper($('#f1')).load({code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    first = f.readline()
+print(repr(first))
+print(f.closed)`,steps,start:'Press Next step to run the first line.',panel:s=>`<p class="lbl">Variables</p><div class="vars">${s?s.v.map(([n,v,c])=>varBox(n,v,c)).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>'}</div><p class="lbl">Printed</p><pre class="sout">${s?esc(s.out):''}</pre>`});
+}
+mount($('#try1'),{id:'p07-try1',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    first = f.readline()
+    second = f.readline()
+print(repr(first))
+print(repr(second))
+print(f.closed)`,examples:[
+  {label:'The whole file with read()',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    text = f.read()
+print(len(text))
+print(text[:150])`},
+  {label:'splitlines()',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    lines = f.read().splitlines()
+print(len(lines))
+print(lines[0])
+print(lines[-1])`},
+  {label:'A file that isn’t there (error)',code:R`with open("data/order.csv", encoding="utf-8") as f:
+    print(f.readline())`},
+  {label:'Reading after the block (error)',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    first = f.readline()
+print(f.readline())`}
+]});
+
+/* ---------- Step 2: a file as a stream of lines ---------- */
+{
+  const loopCode=R`count = 0
+with open("data/orders.csv", encoding="utf-8") as f:
+    header = f.readline()
+    for line in f:
+        count += 1
+print("data rows:", count)`,readCode=R`with open("data/orders.csv", encoding="utf-8") as f:
+    text = f.read()
+print(len(text))`;
+  let k=-1,all=false,timer=null;
+  const N=OLINES.length-1,TOTAL=ORDERS_TXT.length;
+  const stopPlay=()=>{clearInterval(timer);timer=null;$('#f2play').textContent='Play'};
+  const draw=()=>{
+    const code=$('#f2code');
+    if(all){markLines(code,[1])}else markLines(code,k<0?[]:k===0?[2]:k<=N?[3,4]:[5]);
+    let h='';
+    OLINES.forEach((t,i)=>{
+      const cls=all?'all':i<k?'done':i===k&&k<=N?'cur':k>N?'done':'';
+      h+=`<div class="sl2 ${cls}"><span class="no">${i+1}</span><span>${esc(t)}<span class="nl">\\n</span></span></div>`;
+      if(!all&&i===k)h+='<div class="caret"></div>';
+    });
+    if(!all&&k<0)h='<div class="caret"></div>'+h;
+    if(all||k>N)h+='<div class="caret"></div>';
+    $('#f2s').innerHTML=h;
+    const cur=k>=0&&k<=N?OLINES[k]+'\n':'';
+    $('#f2v').innerHTML=all?varBox('text',`${TOTAL} characters: the whole file`,1):
+      (k<0?'<div class="var"><b>…</b><span class="mut">nothing read yet</span></div>':
+      (k>=1?varBox('count',String(Math.min(k,N)),k<=N):varBox('count','0',0))+(k===0?varBox('header',esc(pyS(cur)),1):k<=N?varBox('line',esc(pyS(cur)),1):varBox('line',esc(pyS(OLINES[N]+'\n')),0)));
+    const mem=all?TOTAL:cur.length;
+    $('#f2m').style.width=(mem/TOTAL*100)+'%';
+    $('#f2mt').textContent=all?`${TOTAL} characters (all ${OLINES.length} lines)`:mem?`${mem} characters (1 line)`:k>N?'0 lines (the loop has finished)':'0 lines';
+    $('#f2say').textContent=all?`f.read() pulls the whole file into one string at once: ${TOTAL} characters, all ${OLINES.length} lines. Fine for this small file. A 100 GB file would not fit in memory.`:
+      k<0?'Press Read next line. Nothing has been read yet, so the read position is at the start of the file.':
+      k===0?'header = f.readline() reads line 1 and moves the read position to the start of line 2.':
+      k<=N?`Pass ${k} of the loop: line ${k+1} is read into line, and count becomes ${k}. Only this one line is in memory.`+(OROWS[k-1][4]==='32O'?' Look: this line has the amount 32O.':''):
+      `No lines are left, so the loop ends. print shows data rows: ${N}. At no point was more than one line in memory.`;
+    $('#f2next').disabled=!all&&k>N;
+    if(k>N)stopPlay();
+  };
+  $('#f2code').innerHTML=codeHTML(loopCode);
+  const step=()=>{if(all){all=false;k=-1;$('#f2code').innerHTML=codeHTML(loopCode)}if(k<=N)k++;draw()};
+  $('#f2next').onclick=()=>{stopPlay();step()};
+  $('#f2play').onclick=()=>{if(timer){stopPlay();return}if(all||k>N){all=false;k=-1;$('#f2code').innerHTML=codeHTML(loopCode)}$('#f2play').textContent='Pause';step();timer=setInterval(()=>{if(k<=N)step();else stopPlay()},calm()?1200:650)};
+  $('#f2all').onclick=()=>{stopPlay();all=true;$('#f2code').innerHTML=codeHTML(readCode);draw()};
+  $('#f2reset').onclick=()=>{stopPlay();all=false;k=-1;$('#f2code').innerHTML=codeHTML(loopCode);draw()};
+  draw();
+}
+mount($('#try2'),{id:'p07-try2',code:R`count = 0
+with open("data/orders.csv", encoding="utf-8") as f:
+    header = f.readline()
+    for line in f:
+        count += 1
+        line = line.rstrip("\n")
+        if "DELIVERED" not in line:
+            print(line)
+print("data rows:", count)`,examples:[
+  {label:'readlines()',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    lines = f.readlines()
+print(len(lines))
+print(lines[:2])`},
+  {label:'Reading twice',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    a = f.read()
+    b = f.read()
+print(len(a), len(b))`},
+  {label:'tell() and seek()',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    print(f.tell())
+    f.readline()
+    print(f.tell())
+    f.seek(0)
+    print(f.readline().rstrip("\n"))`},
+  {label:'read(200)',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    piece = f.read(200)
+print(len(piece))
+print(piece)`}
+]});
+
+/* ---------- Step 3: modes ---------- */
+{
+  const OLD='status,count\nDELIVERED,11\nCANCELLED,1\n',NEW='PREPARING,1';
+  let ex=0,md=1;const modes=['r','w','a','x'];
+  const draw=()=>{
+    const m=modes[md],has=ex===0;
+    $('#f3code').innerHTML=codeHTML(m==='r'?`with open("data/report.txt", "r", encoding="utf-8") as f:\n    print(f.read())`:`with open("data/report.txt", "${m}", encoding="utf-8") as f:\n    f.write("${NEW}\\n")`);
+    const b=$('#f3b'),a=$('#f3a');
+    b.className='fbox'+(has?'':' miss');b.innerHTML=has?esc(OLD):'(no file called report.txt)';
+    let cls='fbox',h;
+    if(m==='r'){if(has)h=esc(OLD)+'<span class="mut">(unchanged: "r" only reads, and print shows these lines)</span>';else{cls+=' boom';h="FileNotFoundError: No such file or directory: 'data/report.txt'"}}
+    else if(m==='w'){cls+=' new';h=`<mark>${NEW}</mark>\n<span class="mut">${has?'(the 3 old lines are gone: "w" emptied the file when it opened)':'(new file created)'}</span>`}
+    else if(m==='a'){cls+=' new';h=(has?esc(OLD):'')+`<mark>${NEW}</mark>\n<span class="mut">${has?'(added at the end; the old lines are kept)':'(new file created)'}</span>`}
+    else{if(has){cls+=' boom';h="FileExistsError: File exists: 'data/report.txt'\n<span class=\"mut\">(nothing written: the old file is safe)</span>"}else{cls+=' new';h=`<mark>${NEW}</mark>\n<span class="mut">(new file created)</span>`}}
+    a.className=cls;a.innerHTML=h;
+  };
+  pickRow($('#f3e'),['Yes, it exists','No, not yet'],k=>{ex=k;draw()});
+  pickRow($('#f3m'),modes.map(m=>`"${m}"`),k=>{md=k;draw()});
+  press($('#f3e'),0);press($('#f3m'),1);draw();
+}
+mount($('#try3'),{id:'p07-try3',files:true,autorun:false,code:R`with open("data/report.txt", "w", encoding="utf-8") as f:
+    n = f.write("status,count\n")
+    f.writelines(["DELIVERED,11\n", "CANCELLED,1\n"])
+    print("PREPARING,1", file=f)
+print(n)
+with open("data/report.txt", encoding="utf-8") as f:
+    print(f.read())`,examples:[
+  {label:'Append a line with "a"',code:R`with open("data/report.txt", "w", encoding="utf-8") as f:
+    f.write("status,count\nDELIVERED,11\n")
+with open("data/report.txt", "a", encoding="utf-8") as f:
+    f.write("CANCELLED,1\n")
+with open("data/report.txt", encoding="utf-8") as f:
+    print(f.read())`},
+  {label:'"w" empties the file',code:R`with open("data/report.txt", "w", encoding="utf-8") as f:
+    f.write("status,count\nDELIVERED,11\n")
+with open("data/report.txt", "w", encoding="utf-8") as f:
+    pass                      # write nothing at all
+with open("data/report.txt", encoding="utf-8") as f:
+    print(repr(f.read()))`},
+  {label:'"x" on a file that exists (error)',code:R`with open("data/report.txt", "w", encoding="utf-8") as f:
+    f.write("status,count\n")
+with open("data/report.txt", "x", encoding="utf-8") as f:
+    f.write("this never happens\n")`},
+  {label:'write() adds no \\n',code:R`with open("data/report.txt", "w", encoding="utf-8") as f:
+    f.write("DELIVERED,11")
+    f.write("CANCELLED,1")
+with open("data/report.txt", encoding="utf-8") as f:
+    print(f.read())`}
+]});
+
+/* ---------- Step 4: characters to bytes ---------- */
+{
+  const texts=['Dosa ₹90','UPI','சென்னை','₹1,046'];
+  const enc=new TextEncoder(),undef=new Set([0x81,0x8d,0x8f,0x90,0x9d]),dec=new TextDecoder('windows-1252');
+  pickRow($('#f4p'),texts,k=>{
+    const s=texts[k],ch=Array.from(s),all=enc.encode(s);
+    $('#f4b').innerHTML=ch.map(c=>{const b=enc.encode(c);return `<div class="bch${b.length>1?' multi':''}"><b>${c===' '?'<span class="mut">·</span>':esc(c)}</b><span>${[...b].map(x=>`<i>${x.toString(16).padStart(2,'0')}</i>`).join('')}</span></div>`}).join('');
+    $('#f4s').innerHTML=`<code>${esc(pyS(s))}.encode("utf-8")</code> → <code>${esc(pyB(all))}</code><br>${ch.length} character${ch.length===1?'':'s'} → <b>${all.length} bytes</b>`;
+    const bad=[...all].findIndex(x=>undef.has(x));
+    $('#f4m').innerHTML=bad>=0?`<span style="color:var(--bad)">UnicodeDecodeError: 'charmap' codec can't decode byte 0x${all[bad].toString(16)} in position ${bad}: character maps to &lt;undefined&gt;</span>`:
+      all.length===ch.length?`${esc(pyS(dec.decode(all)))} <span class="mut">(plain English letters look the same in both rule books)</span>`:`${esc(pyS(dec.decode(all)))} <span class="mut">(mojibake: wrong letters, and no error)</span>`;
+  });
+  $('#f4p').firstElementChild.click();
+}
+mount($('#try4'),{id:'p07-try4',autorun:false,code:R`text = "Dosa ₹90"
+data = text.encode("utf-8")
+print(data)
+print(len(text), "characters,", len(data), "bytes")
+print(data.decode("utf-8"))`,examples:[
+  {label:'Wrong rule book: cp1252',code:R`with open("data/note.txt", "w", encoding="utf-8") as f:
+    f.write("Masala Dosa ₹90\n")
+with open("data/note.txt", encoding="cp1252") as f:
+    print(repr(f.read()))`},
+  {label:'Wrong rule book: ascii (error)',code:R`with open("data/note.txt", "w", encoding="utf-8") as f:
+    f.write("Masala Dosa ₹90\n")
+with open("data/note.txt", encoding="ascii") as f:
+    print(f.read())`},
+  {label:'errors="replace"',code:R`with open("data/note.txt", "w", encoding="utf-8") as f:
+    f.write("Masala Dosa ₹90\n")
+with open("data/note.txt", encoding="ascii", errors="replace") as f:
+    print(repr(f.read()))`},
+  {label:'Tamil read as cp1252 (error)',code:R`data = "சென்னை".encode("utf-8")
+print(len("சென்னை"), len(data))
+print(data.decode("cp1252"))`},
+  {label:'Raw bytes with "rb"',code:R`with open("data/orders.csv", "rb") as f:
+    head = f.read(20)
+print(head, type(head))
+print(head.decode("utf-8"))`}
+]});
+
+/* ---------- Step 5: path parts and glob ---------- */
+{
+  const FILES=['data','data/api','data/api/orders_page_1.json','data/api/orders_page_2.json','data/api/orders_page_3.json','data/app.log','data/customers.json','data/events.jsonl','data/menu.csv','data/orders.csv'];
+  const isDir=p=>p==='data'||p==='data/api';
+  const pats=[['glob','*.csv'],['glob','*.json'],['rglob','*.json'],['glob','orders*'],['glob','*']];
+  let sel='data/orders.csv',pat=0;
+  const wild=w=>new RegExp('^'+w.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'[^/]*')+'$');
+  const matches=()=>{const [kind,w]=pats[pat],re=wild(w);return FILES.filter(p=>p!=='data'&&(kind==='rglob'||p.split('/').length===2)&&re.test(p.split('/').pop()))};
+  const anat=()=>{const parts=sel.split('/'),name=parts.pop(),parent=parts.join('/')||'.',dot=name.lastIndexOf('.'),stem=dot>0?name.slice(0,dot):name,suf=dot>0?name.slice(dot):'';
+    $('#f5a').innerHTML=`<span class="par"><em>${esc(parent)}</em><small>.parent</small></span><span><em style="border:0">/</em><small>&nbsp;</small></span><span class="stem"><em>${esc(stem)}</em><small>.stem</small></span>${suf?`<span class="suf"><em>${esc(suf)}</em><small>.suffix</small></span>`:''}`+
+      `<span style="flex-basis:100%;text-align:left"><small>.name = ${esc(pyS(name))}${suf?'':' · .suffix = \'\' (a folder)'}</small></span>`};
+  const draw=()=>{
+    const hit=new Set(matches());
+    $('#f5t').innerHTML=FILES.map(p=>{const d=p.split('/').length-1,nm=p.split('/').pop()+(isDir(p)?'/':'');
+      return `<button type="button" data-p="${esc(p)}" class="${isDir(p)?'dir ':''}${hit.has(p)?'hit ':p==='data'?'':'dim '}${p===sel?'sel':''}" style="margin-left:${d*22}px" aria-pressed="${p===sel}">${esc(nm)}</button>`}).join('');
+    const [kind,w]=pats[pat];
+    $('#f5o').textContent=`>>> sorted(str(p) for p in data.${kind}("${w}"))\n`+pyR([...hit].sort());
+    anat();
+  };
+  pickRow($('#f5p'),pats.map(([k,w])=>`${k}("${w}")`),k=>{pat=k;draw()});
+  $('#f5t').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){sel=b.dataset.p;draw()}});
+  press($('#f5p'),0);draw();
+}
+mount($('#try5'),{id:'p07-try5',files:true,autorun:false,code:R`from pathlib import Path
+data = Path("data")
+p = data / "customers.json"
+print(p.name, p.stem, p.suffix, p.parent)
+print(p.exists(), p.stat().st_size, "bytes")
+print(sorted(f.name for f in data.glob("*.json")))
+print(sorted(str(f) for f in data.rglob("*.json")))`,examples:[
+  {label:'Make nested folders',code:R`from pathlib import Path
+out = Path("data/output") / "2026" / "03"
+out.mkdir(parents=True, exist_ok=True)
+(out / "done.flag").write_text("ok", encoding="utf-8")
+print(sorted(str(p) for p in Path("data/output").rglob("*")))`},
+  {label:'Change the name or ending',code:R`from pathlib import Path
+p = Path("data/orders.csv")
+print(p.with_suffix(".parquet"))
+print(p.with_name("old.csv"))
+print(p.parts)
+print(p.resolve())`},
+  {label:'Date folders',code:R`from pathlib import Path
+for day in [1, 2, 10]:
+    print(Path("lake/bronze/orders") / "year=2026" / "month=03" / f"day={day:02d}")`},
+  {label:'mkdir on a folder that exists (error)',code:R`from pathlib import Path
+Path("data").mkdir()`}
+]});
+
+/* ---------- Step 6: split vs csv.reader ---------- */
+{
+  const csvParse=(line,d=',')=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"'&&cur==='')q=true;else if(c===d){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};
+  const lines=[['plain line','101,Udupi Upahar,Masala Dosa,260'],['comma inside quotes','104,Chennai Tiffins,"Pongal, Ghee Roast Dosa",200'],['quotes inside quotes','109,Punjab Dhaba,"Dal Makhani ""Special""",249'],['empty value','111,1,2,2026-03-09,,PREPARING,CARD']];
+  pickRow($('#f6p'),lines.map(l=>l[0]),k=>{
+    const line=lines[k][1],a=line.split(','),b=csvParse(line),same=a.length===b.length&&a.every((x,i)=>x===b[i]);
+    $('#f6l').innerHTML=esc(line);
+    const cells=xs=>xs.map(x=>`<span>${esc(pyS(x))}</span>`).join('');
+    $('#f6a').innerHTML=cells(a);$('#f6b').innerHTML=cells(b);
+    $('#f6a').className='cells '+(same?'okc':'badc');
+    $('#f6c1').textContent=`${a.length} values${same?'':': wrong'}`;$('#f6c2').textContent=`${b.length} values`;
+  });
+  $('#f6p').children[1].click();
+}
+mount($('#try6'),{id:'p07-try6',autorun:false,code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    header = next(reader)
+    rows = list(reader)
+print(header)
+print(len(rows))
+for row in rows[9:12]:
+    print(row)`,examples:[
+  {label:'split vs csv.reader',code:R`import csv
+line = '104,Chennai Tiffins,"Pongal, Ghee Roast Dosa",200'
+print(line.split(","))
+print(next(csv.reader([line])))`},
+  {label:'Quotes inside quotes',code:R`import csv
+line = '109,Punjab Dhaba,"Dal Makhani ""Special""",249'
+print(next(csv.reader([line])))`},
+  {label:'Pipe-separated',code:R`import csv
+lines = ["order_id|dish|amount", "101|Masala Dosa, Filter Coffee|260"]
+for row in csv.reader(lines, delimiter="|"):
+    print(row)`},
+  {label:'Guess the separator',code:R`import csv
+sample = "order_id;amount\n101;260\n102;778\n"
+print(repr(csv.Sniffer().sniff(sample).delimiter))`}
+]});
+
+/* ---------- Step 7: the text next to what Python builds ---------- */
+{
+  let dict=1,sel=2;
+  const probs=OROWS.map((r,i)=>{const p={};
+    if(r[5]!==r[5].trim().toUpperCase())p.status=r[5]!==r[5].trim()?`status ${pyS(r[5])} has a trailing space, so it is not equal to 'DELIVERED'.`:`status ${pyS(r[5])} is not in capitals, so it is not equal to 'DELIVERED'.`;
+    if(!/^\d+$/.test(r[4]))p.amount=r[4]===''?"amount is blank: the empty string '', not None.":`amount ${pyS(r[4])} has a letter O, not a zero. int() would fail.`;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(r[3]))p.order_date=`date ${pyS(r[3])} is not written YYYY-MM-DD like the others.`;
+    if(i>0&&OLINES[i+1]===OLINES[i])p.order_id='An exact copy of the line above: order 108 appears twice.';
+    if(!['1','2','3','4','5','6','7'].includes(r[1]))p.customer_id=`customer ${r[1]} is not in the customers table.`;
+    return p});
+  const shade=r=>r.map(v=>/\s$/.test(v)?esc(v.trimEnd())+`<span class="sp">${v.slice(v.trimEnd().length)}</span>`:esc(v)).join(',');
+  const draw=()=>{
+    $('#f7r').innerHTML=`<button type="button" class="hdr" disabled><span class="flag"></span>${esc(OLINES[0])}</button>`+OROWS.map((r,i)=>`<button type="button" data-i="${i}" class="${i===sel?'sel':''}" aria-pressed="${i===sel}"><span class="flag">${Object.keys(probs[i]).length?'!':''}</span>${shade(r)}</button>`).join('');
+    const r=OROWS[sel],p=probs[sel];
+    $('#f7h').textContent=dict?`orders[${sel}]: a dict`:`rows[${sel}]: a list`;
+    $('#f7v').innerHTML=r.map((v,j)=>`<div class="${p[OHEAD[j]]?'warn':''}"><b>${dict?esc(pyS(OHEAD[j])):'['+j+']'}</b><span>${esc(pyS(v))}</span></div>`).join('');
+    const msgs=Object.values(p);
+    $('#f7n').className='note'+(msgs.length?' bad':'');
+    $('#f7n').textContent=msgs.length?msgs.join(' '):'Nothing wrong with this row. Every value is still a string, even the numbers.';
+  };
+  $('#f7r').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw()}});
+  pickRow($('#f7k'),['csv.reader','csv.DictReader'],k=>{dict=k;draw()});
+  press($('#f7k'),1);draw();
+}
+mount($('#try7'),{id:'p07-try7',autorun:false,code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+for o in orders[:5]:
+    print(o["order_id"], repr(o["status"]), repr(o["amount"]))
+print(orders[7] == orders[8])`,examples:[
+  {label:'Maths on a string (error)',code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+print(orders[0]["amount"] + 1)`},
+  {label:'Convert first',code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+print(int(orders[0]["amount"]) + 1)
+print(orders[0]["amount"] + "1")`},
+  {label:'fieldnames',code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    print(reader.fieldnames)`},
+  {label:'Short and long rows',code:R`import csv
+lines = ["order_id,amount,status", "101,260", "102,778,DELIVERED,extra"]
+for row in csv.DictReader(lines):
+    print(row)`}
+]});
+
+/* ---------- Step 8: profiling bars ---------- */
+{
+  const raw=OROWS.map(r=>r[5]),keys=[...new Set(raw)];
+  const cnt=(xs,k)=>xs.filter(x=>x===k).length;
+  keys.sort((a,b)=>cnt(raw,b)-cnt(raw,a));
+  const max=11;
+  $('#f8b').innerHTML=keys.map(k=>`<div class="bar" data-k="${esc(k)}"><span>${esc(pyS(k))}</span><span class="tr"><i></i></span><b></b></div>`).join('');
+  const draw=clean=>{
+    const vals=clean?raw.map(x=>x.trim().toUpperCase()):raw;
+    [...$('#f8b').children].forEach((el,i)=>{const k=keys[i],c=cnt(vals,k),odd=k!==k.trim().toUpperCase();
+      el.classList.toggle('odd',odd&&!clean);el.style.opacity=clean&&odd?'.35':'';
+      el.querySelector('i').style.width=(c/max*100)+'%';el.querySelector('b').textContent=clean&&odd?'merged':c});
+  };
+  pickRow($('#f8p'),['Raw status','After .strip().upper()'],k=>draw(k===1));
+  press($('#f8p'),0);draw(false);
+}
+mount($('#try8'),{id:'p07-try8',autorun:false,code:R`import csv
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+print(Counter(o["status"] for o in orders))
+print(Counter(o["status"].strip().upper() for o in orders))
+print(Counter(o["payment_method"] for o in orders))`,examples:[
+  {label:'Every problem, one check each',code:R`import csv, re
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+ids = Counter(o["order_id"] for o in orders)
+print("duplicate ids:", [i for i, n in ids.items() if n > 1])
+print("bad amounts:", [o["order_id"] for o in orders if not o["amount"].isdigit()])
+print("bad dates:", [o["order_id"] for o in orders
+                     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", o["order_date"])])
+known = {"1", "2", "3", "4", "5", "6", "7"}
+print("unknown customers:", [o["order_id"] for o in orders if o["customer_id"] not in known])`},
+  {label:'A sum with the duplicate in',code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+good = [o for o in orders if o["amount"].isdigit()]
+print("with the duplicate:", sum(int(o["amount"]) for o in good))
+seen, total = set(), 0
+for o in good:
+    if o["order_id"] not in seen:
+        seen.add(o["order_id"])
+        total += int(o["amount"])
+print("without it:", total)`},
+  {label:'Empty values per column',code:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+for col in orders[0]:
+    print(col, sum(1 for o in orders if o[col].strip() == ""))`}
+]});
+
+/* ---------- Step 9: what the writer adds ---------- */
+{
+  const ROWS=[['order_id','dish','note'],[101,'Masala Dosa','extra chutney, no onion'],[102,'Butter Naan','say "hi" at the door']];
+  const opts=[
+    {label:'default',code:'w = csv.writer(f)',d:',',q:'min',n:'Quotes only where needed: the comma inside a value, and the quotes inside a value (doubled).'},
+    {label:'QUOTE_ALL',code:'w = csv.writer(f, quoting=csv.QUOTE_ALL)',d:',',q:'all',n:'Every value is quoted, even the numbers and the header. Some older systems want this.'},
+    {label:'QUOTE_NONNUMERIC',code:'w = csv.writer(f, quoting=csv.QUOTE_NONNUMERIC)',d:',',q:'non',n:'Text is quoted, numbers are not. Reading it back with the same option turns unquoted values into floats.'},
+    {label:'delimiter="|"',code:'w = csv.writer(f, delimiter="|")',d:'|',q:'min',n:'Columns are split by | now, so the comma in the first note no longer needs quotes. The quotes in the second note still do.'},
+    {label:'QUOTE_NONE',code:'w = csv.writer(f, quoting=csv.QUOTE_NONE, escapechar="\\\\")',d:',',q:'none',n:'No quotes at all: a backslash goes in front of each comma or quote inside a value. Only some old tools expect this.'}];
+  pickRow($('#f9p'),opts.map(o=>o.label),k=>{
+    const o=opts[k];
+    const cell=v=>{const s=String(v),num=typeof v==='number';
+      if(o.q==='none')return [...s].map(c=>c===o.d||c==='"'?'<q>\\</q>'+esc(c):esc(c)).join('');
+      const need=o.q==='all'||(o.q==='non'&&!num)||(o.q==='min'&&(s.includes(o.d)||s.includes('"')||/[\r\n]/.test(s)));
+      const body=[...s].map(c=>c==='"'?(need?'"<q>"</q>':esc(c)):esc(c)).join('');
+      return need?'<q>"</q>'+body+'<q>"</q>':body};
+    $('#f9o').innerHTML=ROWS.map(r=>r.map(cell).join(esc(o.d))).join('\n');
+    $('#f9n').innerHTML=`<code>${esc(o.code)}</code><br>${esc(o.n)}`;
+  });
+  $('#f9p').firstElementChild.click();
+}
+mount($('#try9'),{id:'p07-try9',files:true,autorun:false,code:R`import csv
+from pathlib import Path
+rows = [["order_id", "dish", "note"],
+        [101, "Masala Dosa", "extra chutney, no onion"],
+        [102, "Butter Naan", 'say "hi" at the door']]
+with open("data/notes.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerows(rows)
+print(Path("data/notes.csv").read_text(encoding="utf-8"))
+with open("data/notes.csv", newline="", encoding="utf-8") as f:
+    print(list(csv.reader(f))[2])`,examples:[
+  {label:'DictWriter',code:R`import csv
+from pathlib import Path
+clean = [{"order_id": 101, "amount": 260, "note": 'said "fast", please'},
+         {"order_id": 102, "amount": 778, "note": "ring twice\nthen call"}]
+with open("data/clean.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "amount", "note"])
+    w.writeheader()
+    w.writerows(clean)
+print(Path("data/clean.csv").read_text(encoding="utf-8"))`},
+  {label:'An extra key (error)',code:R`import csv
+with open("data/clean.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "amount"])
+    w.writeheader()
+    w.writerow({"order_id": 101, "amount": 260, "note": "extra chutney"})`},
+  {label:'extrasaction and restval',code:R`import csv
+from pathlib import Path
+with open("data/clean.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "amount"],
+                       extrasaction="ignore", restval="")
+    w.writeheader()
+    w.writerow({"order_id": 101, "amount": 260, "note": "extra chutney"})
+    w.writerow({"order_id": 111})
+print(Path("data/clean.csv").read_text(encoding="utf-8"))`},
+  {label:'See the \\r\\n line endings',code:R`import csv
+from pathlib import Path
+with open("data/notes.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows([["order_id", "amount"], [101, 260]])
+print(Path("data/notes.csv").read_bytes())`}
+]});
+
+/* ---------- Step 10: JSON next to Python ---------- */
+{
+  const F=[['order_id','107','107','a number','int'],['amount','898','898','a number','int'],['paid','true','True','true/false','bool'],['coupon','null','None','null, "no value"','NoneType'],['items','[11, 11]','[11, 11]','an array','list']];
+  pickRow($('#f10p'),F.map(f=>f[0]),k=>{
+    const mk=(i,txt)=>i===k?`<mark>${txt}</mark>`:txt;
+    $('#f10j').innerHTML='{\n'+F.map((f,i)=>'  '+mk(i,esc(`"${f[0]}": ${f[1]}`))).join(',\n')+'\n}';
+    $('#f10y').innerHTML='{'+F.map((f,i)=>(i?' ':'')+mk(i,esc(`'${f[0]}': ${f[2]}`))).join(',\n')+'}';
+    const f=F[k];
+    $('#f10s').innerHTML=`JSON <code>${esc(f[1])}</code> (${esc(f[3])}) becomes Python <code>${esc(f[2])}</code>, type <code>${f[4]}</code>. The key <code>"${f[0]}"</code> in double quotes becomes the string <code>'${f[0]}'</code>.`+(k===2?' Watch the capital T.':k===3?' JSON has no None; it says null.':'');
+  });
+  $('#f10p').children[2].click();
+}
+mount($('#try10'),{id:'p07-try10',autorun:false,code:R`import json
+text = '{"order_id": 107, "amount": 898, "paid": true, "coupon": null, "items": [11, 11]}'
+order = json.loads(text)
+print(order)
+print(type(order["amount"]), type(order["paid"]), order["coupon"])
+print(json.dumps(order))
+print(json.dumps(order, indent=2))`,examples:[
+  {label:'Single quotes (error)',code:R`import json
+json.loads("{'order_id': 107}")`},
+  {label:'Trailing comma (error)',code:R`import json
+json.loads('{"amount": 898,}')`},
+  {label:'Dates need default=str',code:R`import json
+from datetime import date
+print(json.dumps({"d": date(2026, 3, 1)}, default=str))
+print(json.dumps({"d": date(2026, 3, 1)}))`},
+  {label:'Tamil text and ensure_ascii',code:R`import json
+print(json.dumps({"city": "சென்னை"}))
+print(json.dumps({"city": "சென்னை"}, ensure_ascii=False))`},
+  {label:'Tuples and number keys',code:R`import json
+s = json.dumps({"dish": "Dosa", "tags": ("veg",), 1: "one"})
+print(s)
+print(json.loads(s))`}
+]});
+
+/* ---------- Step 11: the JSON tree ---------- */
+{
+  const CUS=JSON.parse(PY.FILES['data/customers.json']);
+  let cur=0;
+  const tw=open=>`<span class="tw">${open?'▾':'▸'}</span>`;
+  const leaf=v=>v===null?'<span class="val nul">null</span>':`<span class="val">${esc(JSON.stringify(v))}</span>`;
+  const node=(label,v,path,onPath)=>{
+    const box=v!==null&&typeof v==='object',hit=onPath.includes(path);
+    if(!box)return `<li><span class="nd${hit?' path':''}"><span class="tw"></span><span class="key">${label}:</span>${leaf(v)}</span></li>`;
+    const arr=Array.isArray(v),kids=arr?v.map((x,i)=>node('['+i+']',x,path+'.'+i,onPath)):Object.entries(v).map(([k,x])=>node(esc(JSON.stringify(k)),x,path+'.'+k,onPath));
+    if(path==='root.address'&&!('pincode' in v))kids.push(`<li><span class="nd miss"><span class="tw"></span><span>"pincode": (no such key)</span></span></li>`);
+    return `<li><button type="button" class="nd${hit?' path':''}" data-tog aria-expanded="true">${tw(true)}<span class="key">${label}:</span><span class="val">${arr?`[${v.length} item${v.length===1?'':'s'}]`:'{…}'}</span></button><ul>${kids.join('')}</ul></li>`;
+  };
+  const draw=()=>{
+    const c=CUS[cur],a=c.address;
+    $('#f11t').innerHTML=`<ul>${node(`customers[${cur}]`,c,'root',['root','root.address','root.address.pincode'])}</ul>`;
+    const has='pincode' in a,val=has?(a.pincode===null?'None':pyS(a.pincode)):null;
+    $('#f11a').innerHTML=`${esc(`customers[${cur}]["address"]["pincode"]`)}\n→ ${has?esc(val):`<span style="color:var(--bad)">KeyError: 'pincode'</span>`}`;
+    $('#f11b').innerHTML=`${esc(`customers[${cur}]["address"].get("pincode")`)}\n→ ${has?esc(val):'None'}${has&&a.pincode===null?'   <span class="mut">(the key is there, set to null)</span>':has?'':'   <span class="mut">(the key is missing)</span>'}`;
+  };
+  $('#f11t').addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const li=b.parentElement,shut=li.classList.toggle('shut');b.setAttribute('aria-expanded',String(!shut));b.querySelector('.tw').textContent=shut?'▸':'▾'});
+  pickRow($('#f11p'),CUS.map(c=>c.name),k=>{cur=k;draw()});
+  press($('#f11p'),3);cur=3;draw();
+}
+mount($('#try11'),{id:'p07-try11',files:true,autorun:false,code:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+for c in customers:
+    pin = c["address"].get("pincode", "unknown")
+    email = c.get("email") or "(no email)"
+    print(c["customer_id"], c["name"], c["address"]["city"], pin, email)`,examples:[
+  {label:'[ ] on a missing key (error)',code:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+for c in customers:
+    print(c["name"], c["address"]["pincode"])`},
+  {label:'Missing or null?',code:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+for c in customers:
+    print(c["name"], "email" in c, c.get("email"))`},
+  {label:'Flatten and save',code:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+rows = [{"customer_id": c["customer_id"], "name": c["name"],
+         "city": c["address"].get("city"), "pincode": c["address"].get("pincode"),
+         "tags": "|".join(c.get("tags", []))}
+        for c in customers]
+with open("data/customers_flat.json", "w", encoding="utf-8") as f:
+    json.dump(rows, f, indent=2)
+with open("data/customers_flat.json", encoding="utf-8") as f:
+    print(f.read()[:260])`},
+  {label:'A missing middle level',code:R`c = {"customer_id": 8, "name": "Test"}
+print(c.get("address", {}).get("pincode"))
+print(c.get("address").get("pincode"))`}
+]});
+
+/* ---------- Step 12: JSON Lines, one line at a time ---------- */
+{
+  const EV=PY.FILES['data/events.jsonl'].split('\n').filter(Boolean);
+  const parse=l=>{try{return JSON.parse(l)}catch(e){return null}};
+  let k=0,mode=0;
+  const draw=()=>{
+    let good=0,bad=[],stopped=false;
+    $('#f12l').innerHTML=EV.map((l,i)=>{
+      let cls='wait',em='';
+      if(stopped)cls='dead',em='never read';
+      else if(i<k){const o=parse(l);if(o){cls='ok';em=o.event;good++}else{cls='bad';em='JSONDecodeError';bad.push(i+1);if(mode===1)stopped=true}}
+      return `<div class="${cls}"><span class="mut">${i+1}</span><span>${esc(l)}</span><em>${esc(em)}</em></div>`}).join('');
+    const done=stopped||k>=EV.length;
+    $('#f12t').innerHTML=`<span>len(good) = ${good}</span>`+(mode===0?`<span>bad = ${esc(pyR(bad.map(n=>[n,'Expecting value'])).replace(/\[(\d+), /g,'($1, ').replace(/'\]/g,"')"))}</span>`:'');
+    const last=EV[k-1]!==undefined?parse(EV[k-1]):undefined;
+    $('#f12s').textContent=k===0?'Press Read next line. Each press runs one pass of the loop.':
+      stopped?'json.loads raises JSONDecodeError: Expecting value. Nothing catches it, so the program stops here. Lines 9 to 11 are never read, and the script ends with an error instead of a result.':
+      last===null?'Line 8 is cut off, so json.loads raises JSONDecodeError. The except block catches it, records (8, \'Expecting value\') in bad, and the loop carries on with line 9.':
+      done?`Done: ${good} good events and ${bad.length} bad line. One broken line cost one record, not the whole file.`:
+      `Line ${k}: json.loads turns the text into a dict. Its "event" is ${last.event}.`;
+    $('#f12c').textContent=`line ${Math.min(k,EV.length)} of ${EV.length}`;
+    $('#f12n').disabled=done;
+  };
+  pickRow($('#f12k'),['with try / except','plain loop, no try'],i=>{mode=i;k=0;draw()});
+  $('#f12n').onclick=()=>{k++;draw()};
+  $('#f12r').onclick=()=>{k=0;draw()};
+  press($('#f12k'),0);draw();
+}
+mount($('#try12'),{id:'p07-try12',files:true,autorun:false,code:R`import json
+from collections import Counter
+good, bad = [], []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        try:
+            good.append(json.loads(line))
+        except json.JSONDecodeError as e:
+            bad.append((line_no, e.msg))
+print(len(good), bad)
+print(Counter(e["event"] for e in good))`,examples:[
+  {label:'No try (error)',code:R`import json
+with open("data/events.jsonl", encoding="utf-8") as f:
+    events = [json.loads(line) for line in f]
+print(len(events))`},
+  {label:'json.load on .jsonl (error)',code:R`import json
+with open("data/events.jsonl", encoding="utf-8") as f:
+    events = json.load(f)`},
+  {label:'Sort by time',code:R`import json
+good = []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line in f:
+        try:
+            good.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+for e in sorted(good, key=lambda e: e["ts"])[:4]:
+    print(e["ts"], e["user_id"], e["event"])`},
+  {label:'Write and append .jsonl',code:R`import json
+with open("data/checkouts.jsonl", "w", encoding="utf-8") as out:
+    out.write(json.dumps({"order_id": 107, "amount": 898}) + "\n")
+with open("data/checkouts.jsonl", "a", encoding="utf-8") as out:
+    out.write(json.dumps({"order_id": 109, "amount": 339}) + "\n")
+with open("data/checkouts.jsonl", encoding="utf-8") as f:
+    for line in f:
+        print(json.loads(line))`}
+]});
+
+/* ---------- Step 13: file sizes ---------- */
+{
+  const sets=[[['orders.csv',606],['orders.csv.gz',302]],[['big.csv',606000],['big.csv.gz',3284]]];
+  const heads=[["orders.csv","b'order_id'"],["orders.csv.gz","b'\\x1f\\x8b\\x08\\x08'"]];
+  $('#f13b').classList.add('wide');
+  pickRow($('#f13p'),['orders.csv (606 bytes)','big.csv (orders × 1,000)'],k=>{
+    const s=sets[k],max=s[0][1];
+    $('#f13b').innerHTML=s.map(([n,v],i)=>`<div class="bar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(v/max*100,0.6)}%"></i></span><b>${n0(v)}</b></div>`).join('')+
+      `<p class="note">The .gz file is ${(s[1][1]/max*100).toFixed(1)}% of the original size (sizes in bytes).${k?' Repeated text compresses far better.':''}</p>`;
+    $('#f13h').textContent=heads.map(([n,b])=>`${(k?n.replace('orders','big'):n).padEnd(14)}${b}`).join('\n');
+  });
+  $('#f13p').firstElementChild.click();
+}
+mount($('#try13'),{id:'p07-try13',files:true,autorun:false,code:R`import gzip, shutil, csv
+from pathlib import Path
+with open("data/orders.csv", "rb") as src, gzip.open("data/orders.csv.gz", "wb") as dst:
+    shutil.copyfileobj(src, dst)
+print(Path("data/orders.csv").stat().st_size, Path("data/orders.csv.gz").stat().st_size)
+with gzip.open("data/orders.csv.gz", "rt", encoding="utf-8", newline="") as f:
+    rows = list(csv.DictReader(f))
+print(len(rows), rows[0]["status"])`,examples:[
+  {label:'Forget the t',code:R`import gzip
+with gzip.open("data/orders.csv.gz", "wt", encoding="utf-8") as f:
+    f.write("order_id,amount\n101,260\n")
+with gzip.open("data/orders.csv.gz") as f:
+    print(f.readline())
+with gzip.open("data/orders.csv.gz", "rt", encoding="utf-8") as f:
+    print(f.readline())`},
+  {label:'First bytes',code:R`import gzip
+from pathlib import Path
+with gzip.open("data/big.csv.gz", "wt", encoding="utf-8") as f:
+    f.write(Path("data/orders.csv").read_text(encoding="utf-8") * 1000)
+print(Path("data/orders.csv").read_bytes()[:8])
+print(Path("data/big.csv.gz").read_bytes()[:4])`},
+  {label:'A big repetitive file',code:R`import gzip
+from pathlib import Path
+big = Path("data/orders.csv").read_text(encoding="utf-8") * 1000
+Path("data/big.csv").write_text(big, encoding="utf-8")
+with gzip.open("data/big.csv.gz", "wt", encoding="utf-8") as f:
+    f.write(big)
+print(Path("data/big.csv").stat().st_size, Path("data/big.csv.gz").stat().st_size)`},
+  {label:'bz2 and lzma sizes',code:R`import bz2, gzip, lzma
+from pathlib import Path
+big = (Path("data/orders.csv").read_text(encoding="utf-8") * 1000).encode("utf-8")
+print("raw ", len(big))
+print("gzip", len(gzip.compress(big)))
+print("bz2 ", len(bz2.compress(big)))
+print("lzma", len(lzma.compress(big)))`}
+]});
+
+/* ---------- Step 14: what is in memory ---------- */
+{
+  const IDS=OROWS.map(r=>r[0]);
+  let how=1,size=5,pos=0,peak=0;
+  const draw=()=>{
+    const n=IDS.length,per=how===0?n:how===1?1:size,start=Math.max(0,pos-per),now=pos===0?[]:IDS.slice(start,pos);
+    $('#f14ctl').hidden=how!==2;
+    $('#f14f').innerHTML=IDS.map((id,i)=>`<span class="${i>=start&&i<pos?'cur':i<start?'gone':''}">${id}</span>`).join('');
+    $('#f14m').innerHTML=now.map(id=>`<span>${id}</span>`).join('')||'<span class="mut" style="border:0;background:none">empty</span>';
+    const done=pos>=n;
+    const what=how===0?'text = f.read()':how===1?'for row in reader:':`batch = list(islice(reader, ${size}))`;
+    $('#f14s').innerHTML=`<code>${esc(what)}</code><br>`+(pos===0?'Press Next read.':done?`Finished. The most rows ever in memory at once: <b>${peak} of ${n}</b>.`:`Read ${Math.ceil(pos/per)}: ${now.length} row${now.length===1?'':'s'} in memory. The rows before ${now.length===1?'it':'them'} are already let go.`);
+    $('#f14n').disabled=done;
+  };
+  const restart=()=>{pos=0;peak=0;draw()};
+  pickRow($('#f14p'),['f.read()','line by line','batches (islice)'],k=>{how=k;restart()});
+  $('#f14r').addEventListener('input',()=>{size=+$('#f14r').value;$('#f14o').value=size;restart()});
+  $('#f14n').onclick=()=>{const per=how===0?IDS.length:how===1?1:size;pos=Math.min(IDS.length,pos+per);peak=Math.max(peak,Math.min(per,pos));draw()};
+  $('#f14x').onclick=restart;
+  press($('#f14p'),2);how=2;draw();
+}
+mount($('#try14'),{id:'p07-try14',autorun:false,code:R`import csv
+from itertools import islice
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    while True:
+        batch = list(islice(reader, 5))
+        if not batch:
+            break
+        print(len(batch), [r["order_id"] for r in batch])`,examples:[
+  {label:'Fixed-size chunks',code:R`chunks = 0
+with open("data/orders.csv", "rb") as f:
+    while True:
+        chunk = f.read(200)
+        if not chunk:
+            break
+        chunks += 1
+        print(chunks, len(chunk), chunk[:12])`},
+  {label:'A running total, one row at a time',code:R`import csv
+total = 0
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if row["amount"].isdigit():
+            total += int(row["amount"])
+print(total)`},
+  {label:'itertools.batched (3.12)',code:R`import csv
+from itertools import batched
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for batch in batched(csv.DictReader(f), 6):
+        print(len(batch), [r["order_id"] for r in batch])`}
+]});
+
+/* ---------- Step 15: rows vs columns ---------- */
+{
+  const COLS=['order_id','amount','status','payment'],ROWS=[[101,260,'DELIVERED','UPI'],[102,778,'DELIVERED','CARD'],[103,448,'DELIVERED','UPI'],[105,90,'CANCELLED','UPI']];
+  const Q=[
+    {label:'sum(amount)',row:(r,c)=>true,col:(r,c)=>c===1,rn:'reads all 16 values to use 4: every row is read whole to get at its amount.',cn:'reads 4 values: only the amount block.'},
+    {label:'the whole of order 103',row:(r,c)=>r===2,col:(r,c)=>r===2,rn:'reads 4 values that sit next to each other: one row.',cn:'reads 4 values from 4 different blocks: rows win here.'},
+    {label:'sum(amount) where status is DELIVERED',row:(r,c)=>true,col:(r,c)=>c===1||c===2,rn:'reads all 16 values again.',cn:'reads 8 values: the status and amount blocks, and skips the rest.'}];
+  $('#f15t').innerHTML='<tr>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>'+ROWS.map(r=>'<tr>'+r.map(v=>`<td>${esc(String(v))}</td>`).join('')+'</tr>').join('');
+  pickRow($('#f15p'),Q.map(q=>q.label),k=>{
+    const q=Q[k],cell=(r,c,on)=>`<span class="cl c${c}${on?' rd':' sk'}">${esc(String(ROWS[r][c]))}</span>`;
+    $('#f15r').innerHTML=ROWS.map((row,r)=>`<span class="blk">${row.map((v,c)=>cell(r,c,q.row(r,c))).join('')}</span>`).join('');
+    $('#f15c').innerHTML=COLS.map((n,c)=>`<span class="blk">${ROWS.map((row,r)=>cell(r,c,q.col(r,c))).join('')}</span>`).join('');
+    $('#f15rn').textContent='Rows: '+q.rn;$('#f15cn').textContent='Columns: '+q.cn;
+  });
+  $('#f15p').firstElementChild.click();
+}
+mount($('#try15'),{id:'p07-try15',files:true,autorun:false,timeout:120000,code:R`import pandas as pd
+import fastparquet
+rows = [{"order_id": 101, "amount": 260, "status": "DELIVERED"},
+        {"order_id": 102, "amount": 778, "status": "DELIVERED"},
+        {"order_id": 105, "amount": 90, "status": "CANCELLED"}]
+fastparquet.write("data/orders.parquet", pd.DataFrame(rows))
+pf = fastparquet.ParquetFile("data/orders.parquet")
+print(pf.columns)
+print(dict(pf.dtypes))
+back = pf.to_pandas(columns=["amount"])
+print(back["amount"].sum())`,examples:[
+  {label:'Types: CSV vs Parquet',code:R`import csv
+import pandas as pd
+import fastparquet
+rows = [{"order_id": 101, "amount": 260}, {"order_id": 102, "amount": 778}]
+with open("data/tiny.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "amount"])
+    w.writeheader()
+    w.writerows(rows)
+with open("data/tiny.csv", newline="", encoding="utf-8") as f:
+    print("CSV:    ", list(csv.DictReader(f))[0])
+fastparquet.write("data/tiny.parquet", pd.DataFrame(rows))
+print("Parquet:", fastparquet.ParquetFile("data/tiny.parquet").to_pandas().to_dict("records")[0])`},
+  {label:'The schema inside the file',code:R`import pandas as pd
+import fastparquet
+rows = [{"order_id": 101, "amount": 260, "status": "DELIVERED"}]
+fastparquet.write("data/orders.parquet", pd.DataFrame(rows), compression="GZIP")
+print(fastparquet.ParquetFile("data/orders.parquet").schema)`}
+]});
+
+/* ---------- Step 16: landing, archive, error ---------- */
+{
+  const FILES=[['orders_2026-03-07.csv',1,'14 rows read'],['orders_2026-03-08.csv',1,'12 rows read'],['orders_2026-03-09.csv',0,'the header line is missing'],['events_2026-03-09.jsonl',1,'10 events read']];
+  let k=0,again=false;
+  const draw=()=>{
+    const lane=(el,name,list)=>{el.innerHTML=`<b>${name}</b>`+list.map(([f,,],i)=>`<span class="${f===(FILES[k-1]||[])[0]&&!again?'now':''}">${esc(f)}</span>`).join('')};
+    lane($('#f16l'),'landing/',FILES.slice(k));
+    lane($('#f16a'),'archive/',FILES.slice(0,k).filter(f=>f[1]));
+    lane($('#f16e'),'error/',FILES.slice(0,k).filter(f=>!f[1]));
+    const f=FILES[k-1];
+    $('#f16s').textContent=again?'Run the job again: landing/ is empty, so nothing is processed twice. Every file is in exactly one place.':
+      k===0?'Four files are waiting in landing/. Press Process next file.':
+      f[1]?`${f[0]}: ${f[2]}, loaded, then shutil.move(...) to archive/.`:`${f[0]}: ${f[2]}, so it can't be loaded. It moves to error/ for a person to check, and the job carries on.`;
+    $('#f16n').textContent=k>=FILES.length?'Run the job again':'Process next file';
+  };
+  $('#f16n').onclick=()=>{if(k<FILES.length){k++;again=false}else again=true;draw()};
+  $('#f16r').onclick=()=>{k=0;again=false;draw()};
+  draw();
+}
+mount($('#try16'),{id:'p07-try16',files:true,autorun:false,code:R`import shutil, os
+from pathlib import Path
+for folder in ["data/landing", "data/archive", "data/error"]:
+    Path(folder).mkdir(exist_ok=True)
+shutil.copy("data/orders.csv", "data/landing/orders_2026-03-09.csv")
+shutil.copy("data/events.jsonl", "data/landing/events_2026-03-09.jsonl")
+for name in sorted(os.listdir("data/landing")):
+    shutil.move(f"data/landing/{name}", "data/archive/")
+    print("archived", name)
+print(os.listdir("data/landing"), sorted(os.listdir("data/archive")))`,examples:[
+  {label:'Atomic write',code:R`import os, json
+from pathlib import Path
+
+def write_json_atomic(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj), encoding="utf-8")
+    os.replace(tmp, path)
+
+write_json_atomic(Path("data/state.json"), {"last_order_id": 112})
+write_json_atomic(Path("data/state.json"), {"last_order_id": 113})
+print(Path("data/state.json").read_text(encoding="utf-8"))
+print(Path("data/state.json.tmp").exists())`},
+  {label:'A temporary folder',code:R`import tempfile
+from pathlib import Path
+with tempfile.TemporaryDirectory() as d:
+    p = Path(d) / "scratch.csv"
+    p.write_text("order_id,amount\n", encoding="utf-8")
+    print(p.exists())
+print(p.exists())`},
+  {label:'rmtree and os.environ',code:R`import os, shutil
+from pathlib import Path
+Path("data/tmp/a/b").mkdir(parents=True, exist_ok=True)
+shutil.rmtree("data/tmp")
+print(Path("data/tmp").exists())
+print(os.environ.get("ENV", "dev"))`}
+]});
+
+/* ---------- Put it together ---------- */
+mount($('#together-box'),{id:'p07-together',files:true,autorun:false,code:R`import csv, re
+
+KNOWN_CUSTOMERS = {"1", "2", "3", "4", "5", "6", "7"}
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+clean, rejects, seen = [], [], set()
+for row in rows:
+    oid = row["order_id"]
+    if oid in seen:                      # exact duplicate: drop it
+        continue
+    seen.add(oid)
+    date = row["order_date"]
+    if re.fullmatch(r"\d{2}/\d{2}/\d{4}", date):   # day/month/year -> YYYY-MM-DD
+        d, m, y = date.split("/")
+        date = f"{y}-{m}-{d}"
+    if not row["amount"].isdigit():       # can't fix it: set it aside with a reason
+        rejects.append({"order_id": oid, "reason": f"bad amount {row['amount']!r}"})
+        continue
+    clean.append({"order_id": int(oid), "order_date": date, "amount": int(row["amount"]),
+                  "status": row["status"].strip().upper(),
+                  "known_customer": row["customer_id"] in KNOWN_CUSTOMERS})
+
+with open("data/clean_orders.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "order_date", "amount", "status", "known_customer"])
+    w.writeheader()
+    w.writerows(clean)
+with open("data/rejects.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "reason"])
+    w.writeheader()
+    w.writerows(rejects)
+print(f"read {len(rows)} rows: {len(clean)} clean, {len(rejects)} rejected, "
+      f"{len(rows) - len(seen)} duplicate dropped")`,examples:[
+  {label:'Read the files you wrote',code:R`from pathlib import Path
+for name in ["data/clean_orders.csv", "data/rejects.csv"]:
+    p = Path(name)
+    if p.exists():
+        print(f"--- {name}")
+        print(p.read_text(encoding="utf-8"))
+    else:
+        print(f"{name} isn't there yet: run the cleaning code first.")`},
+  {label:'Profile the clean file',code:R`import csv
+from collections import Counter
+from pathlib import Path
+if Path("data/clean_orders.csv").exists():
+    with open("data/clean_orders.csv", newline="", encoding="utf-8") as f:
+        clean = list(csv.DictReader(f))
+    print(Counter(o["status"] for o in clean))
+    print(sum(int(o["amount"]) for o in clean if o["status"] == "DELIVERED"))
+    print(repr(clean[0]["amount"]), "<- a string again after reading the CSV back")
+else:
+    print("Run the cleaning code first.")`}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:R`with open("data/orders.csv", encoding="utf-8") as f:
+    a = f.read()
+    b = f.read()
+print(len(a), len(b))`,opts:['606 0','606 606','0 606'],a:0,why:'The first read() moves the read position to the end of the file, so the second read() has nothing left and returns the empty string.'},
+  {html:true,q:'data/report.txt holds three lines. You run <code>with open("data/report.txt", "w") as f: pass</code>. What is in the file now?',opts:['Nothing: it is empty','The same three lines','Python raises FileExistsError'],a:0,why:'"w" empties the file the moment it opens, even if you write nothing. Use "a" to add, or "x" to refuse an existing file.'},
+  {q:'What does this print?',code:R`import csv
+row = next(csv.reader(["111,1,2,2026-03-09,,PREPARING,CARD"]))
+print(repr(row[4]), type(row[0]).__name__)`,opts:["'' str","None int","'' int"],a:0,why:'csv gives every value as a string. A blank field is the empty string, not None, and "111" is the text 111, not a number.'},
+  {q:'What does this print?',code:R`import json
+print(json.loads('{"paid": true, "coupon": null}'))`,opts:["{'paid': True, 'coupon': None}","{'paid': true, 'coupon': null}","{'paid': 'true', 'coupon': 'null'}"],a:0,why:'json.loads turns JSON true into Python True and null into None. The keys become ordinary strings.'},
+  {q:'What does this print?',code:R`address = {"city": "Chennai", "pincode": None}
+print(address.get("pincode", "unknown"))`,opts:['None','unknown','KeyError'],a:0,why:'The default is used only when the key is missing. Here the key is there with the value None, so .get returns None. Write address.get("pincode") or "unknown" to cover both.'},
+  {q:'Analysts add up one column of a table with 2 billion rows and 40 columns. Which file format lets them read the least data?',opts:['Parquet','CSV','JSON Lines'],a:0,why:'Parquet stores each column on its own, so a reader can fetch just the one column it needs. CSV and JSON Lines store whole rows, so every value of every row is read.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p07',files:true,tasks:[
+  {q:'Count the order rows in data/orders.csv, without the header line. Read the file line by line with a for loop and store the number in count (it should be 14).',starter:R`count = 0
+with open("data/orders.csv", encoding="utf-8") as f:
+    header = f.readline()
+    # loop over the remaining lines and add 1 to count for each
+`,sol:R`count = 0
+with open("data/orders.csv", encoding="utf-8") as f:
+    header = f.readline()
+    for line in f:
+        count += 1`,test:R`assert count == 14, f"count should be 14, you have {count}"`,h:'for line in f: gives one line per pass. Put count += 1 inside it, indented under the with block.'},
+  {q:'Write "status,count" and "DELIVERED,11" as two lines to data/summary.csv with mode "w". Then open it again with mode "a" and add the line "CANCELLED,1". Finally read the whole file into text.',starter:R`with open("data/summary.csv", "w", encoding="utf-8") as f:
+    pass   # write the first two lines (remember the \n)
+
+# open again with "a" and add CANCELLED,1
+
+text = ""   # read the file here
+`,sol:R`with open("data/summary.csv", "w", encoding="utf-8") as f:
+    f.write("status,count\nDELIVERED,11\n")
+with open("data/summary.csv", "a", encoding="utf-8") as f:
+    f.write("CANCELLED,1\n")
+with open("data/summary.csv", encoding="utf-8") as f:
+    text = f.read()`,test:R`want = "status,count\nDELIVERED,11\nCANCELLED,1\n"
+assert open("data/summary.csv", encoding="utf-8").read() == want, "data/summary.csv should hold exactly 3 lines, each ending with \\n"
+assert text == want, f"text should be the file's contents, you have {text!r}"`,h:'f.write does not add line endings: write "status,count\\nDELIVERED,11\\n". Then a second with block using "a", and a third that reads with f.read().'},
+  {q:'Count how many orders have each status after cleaning it with .strip().upper(). Use csv.DictReader and Counter, and store the result in status_counts.',starter:R`import csv
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+status_counts = Counter()   # change this line
+`,sol:R`import csv
+from collections import Counter
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+status_counts = Counter(o["status"].strip().upper() for o in orders)`,test:R`assert dict(status_counts) == {"DELIVERED": 11, "CANCELLED": 1, "PREPARING": 1, "OUT_FOR_DELIVERY": 1}, f"you have {dict(status_counts)}: did you clean every status?"`,h:'Counter(o["status"].strip().upper() for o in orders)'},
+  {q:'Using data/menu.csv, build avg_price: a dict of category → average price, rounded to 2 decimals. Remember that the prices come out of the CSV as strings.',starter:R`import csv
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    menu = list(csv.DictReader(f))
+avg_price = {}
+# collect the prices for each category, then average them
+`,sol:R`import csv
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    menu = list(csv.DictReader(f))
+prices = {}
+for item in menu:
+    prices.setdefault(item["category"], []).append(float(item["price"]))
+avg_price = {cat: round(sum(p) / len(p), 2) for cat, p in prices.items()}`,test:R`assert isinstance(avg_price, dict) and avg_price, "avg_price should be a dict of category -> average"
+assert set(avg_price) == {"Main", "Dessert", "Beverage", "Bread", "Side"}, f"categories should be Main, Dessert, Beverage, Bread, Side; you have {sorted(avg_price)}"
+assert avg_price["Main"] == 234.82, f"Main should be 234.82, you have {avg_price['Main']}"
+assert avg_price["Beverage"] == 94.5 and avg_price["Dessert"] == 99, f"check Beverage (94.5) and Dessert (99); you have {avg_price}"`,h:'Group first: prices.setdefault(category, []).append(float(price)). Then average each list with sum(p) / len(p) and round(..., 2).'},
+  {q:'Work out delivered_revenue: the total amount of orders whose cleaned status is DELIVERED. Skip amounts that are not whole numbers, and count order 108 only once (skip an order_id you have already seen). It should be 4915.',starter:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+delivered_revenue = 0
+seen = set()
+# loop over orders: skip duplicates, bad amounts and other statuses
+`,sol:R`import csv
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    orders = list(csv.DictReader(f))
+delivered_revenue = 0
+seen = set()
+for o in orders:
+    if o["order_id"] in seen:
+        continue
+    seen.add(o["order_id"])
+    if o["status"].strip().upper() == "DELIVERED" and o["amount"].isdigit():
+        delivered_revenue += int(o["amount"])`,test:R`assert delivered_revenue != 5961, "5961 counts order 108 twice: skip an order_id you have already seen"
+assert delivered_revenue != 3489, "3489 misses orders whose status is written differently: clean it with .strip().upper()"
+assert delivered_revenue == 4915, f"delivered_revenue should be 4915, you have {delivered_revenue}"`,h:'Inside the loop: if the id is in seen, continue; otherwise add it to seen. Then check the cleaned status and amount.isdigit() before int(...).'},
+  {q:'Read data/customers.json and build pincodes: a dict of name → pincode. When the pincode is missing or null, use "unknown".',starter:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+pincodes = {}
+# fill pincodes; .get() helps with missing keys
+`,sol:R`import json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+pincodes = {c["name"]: c["address"].get("pincode") or "unknown" for c in customers}`,test:R`assert len(pincodes) == 7, f"there are 7 customers, you have {len(pincodes)}"
+assert pincodes["Anil"] == "560001", "Anil's pincode is 560001"
+assert pincodes["Deepa"] == "unknown", f"Deepa has no pincode key: she should be 'unknown', you have {pincodes['Deepa']!r}"
+assert pincodes["Chetan"] == "unknown", f"Chetan's pincode is null: he should be 'unknown', you have {pincodes['Chetan']!r}"`,h:'c["address"].get("pincode") gives None for both cases. "or" then swaps None for "unknown": x or "unknown".'},
+  {q:'Count events per user in data/events.jsonl. Skip lines that are not valid JSON, and record their line numbers in bad_lines. Store the counts in per_user (user_id → number of events).',starter:R`import json
+per_user = {}
+bad_lines = []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        pass   # parse the line; on JSONDecodeError record line_no
+`,sol:R`import json
+per_user = {}
+bad_lines = []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            bad_lines.append(line_no)
+            continue
+        per_user[e["user_id"]] = per_user.get(e["user_id"], 0) + 1`,test:R`assert bad_lines == [8], f"bad_lines should be [8], you have {bad_lines}"
+assert dict(per_user) == {2: 5, 4: 4, 1: 1}, f"per_user should be {{2: 5, 4: 4, 1: 1}}, you have {dict(per_user)}"`,h:'try: e = json.loads(line) / except json.JSONDecodeError: bad_lines.append(line_no) and continue. Then per_user[e["user_id"]] = per_user.get(e["user_id"], 0) + 1.'},
+  {q:'Flatten data/customers.json into rows (a list of dicts with customer_id, name, city, pincode, tags joined with "|") and write them to data/customers_flat.csv with csv.DictWriter. A missing or null pincode should come out as an empty cell.',starter:R`import csv, json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+cols = ["customer_id", "name", "city", "pincode", "tags"]
+rows = []   # build one flat dict per customer
+# write rows to data/customers_flat.csv
+`,sol:R`import csv, json
+with open("data/customers.json", encoding="utf-8") as f:
+    customers = json.load(f)
+cols = ["customer_id", "name", "city", "pincode", "tags"]
+rows = [{"customer_id": c["customer_id"], "name": c["name"],
+         "city": c["address"].get("city"), "pincode": c["address"].get("pincode"),
+         "tags": "|".join(c.get("tags", []))}
+        for c in customers]
+with open("data/customers_flat.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=cols)
+    w.writeheader()
+    w.writerows(rows)`,test:R`assert len(rows) == 7, f"rows should have 7 dicts, you have {len(rows)}"
+import csv as _csv
+with open("data/customers_flat.csv", newline="", encoding="utf-8") as _f:
+    _back = list(_csv.DictReader(_f))
+assert len(_back) == 7, f"the file should have 7 rows under the header, it has {len(_back)}"
+assert list(_back[0]) == ["customer_id", "name", "city", "pincode", "tags"], f"columns should be customer_id, name, city, pincode, tags; you have {list(_back[0])}"
+assert _back[1]["tags"] == "premium|early-adopter", f"Bhavna's tags should be 'premium|early-adopter', you have {_back[1]['tags']!r}"
+assert _back[3]["pincode"] == "", f"Deepa's pincode cell should be empty, you have {_back[3]['pincode']!r}"`,h:'Use the flatten comprehension from step 11. DictWriter writes None as an empty cell. Open with "w", newline="" and encoding="utf-8", then writeheader() and writerows(rows).'},
+  {q:'Find the saved API pages with Path("data/api").glob("orders_page_*.json") (sorted), put every order from their "data" lists into all_orders, and write them to data/all_orders.jsonl, one JSON object per line.',starter:R`import json
+from pathlib import Path
+all_orders = []
+# loop over the sorted page files, json.load each one, extend all_orders
+# then write data/all_orders.jsonl
+`,sol:R`import json
+from pathlib import Path
+all_orders = []
+for page in sorted(Path("data/api").glob("orders_page_*.json")):
+    with open(page, encoding="utf-8") as f:
+        all_orders.extend(json.load(f)["data"])
+with open("data/all_orders.jsonl", "w", encoding="utf-8") as out:
+    for o in all_orders:
+        out.write(json.dumps(o) + "\n")`,test:R`assert len(all_orders) == 12, f"the 3 pages hold 12 orders, you have {len(all_orders)}"
+assert [o["order_id"] for o in all_orders] == list(range(101, 113)), "orders should run 101 to 112 in page order: did you sort the files?"
+import json as _json
+_lines = open("data/all_orders.jsonl", encoding="utf-8").read().splitlines()
+assert len(_lines) == 12, f"data/all_orders.jsonl should have 12 lines, it has {len(_lines)}"
+assert _json.loads(_lines[0])["order_id"] == 101, "the first line should be order 101"`,h:'Each page is a dict; its orders are page["data"]. all_orders.extend(...) adds a whole list. Write each order with out.write(json.dumps(o) + "\\n").'},
+  {q:'Write a function file_summary(path) for any CSV file. It returns {"rows": number of data rows, "columns": list of column names, "empty_values": {column: number of blank cells}}. Blank means empty after .strip().',starter:R`import csv
+
+def file_summary(path):
+    # open with newline="" and encoding="utf-8", use csv.DictReader
+    return {}
+
+print(file_summary("data/orders.csv"))
+`,sol:R`import csv
+
+def file_summary(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        columns = reader.fieldnames
+        rows = 0
+        empty = {c: 0 for c in columns}
+        for row in reader:
+            rows += 1
+            for c in columns:
+                if row[c].strip() == "":
+                    empty[c] += 1
+    return {"rows": rows, "columns": columns, "empty_values": empty}
+
+print(file_summary("data/orders.csv"))`,test:R`s = file_summary("data/orders.csv")
+assert s.get("rows") == 14, f"orders.csv has 14 data rows, you have {s.get('rows')}"
+assert s.get("columns") == ["order_id", "customer_id", "restaurant_id", "order_date", "amount", "status", "payment_method"], f"columns are wrong: {s.get('columns')}"
+assert s.get("empty_values", {}).get("amount") == 1, "orders.csv has 1 blank amount (order 111)"
+assert sum(s["empty_values"].values()) == 1, f"only the amount column has a blank: {s['empty_values']}"
+m = file_summary("data/menu.csv")
+assert m["rows"] == 16 and sum(m["empty_values"].values()) == 0, "menu.csv has 16 rows and no blanks"`,h:'reader.fieldnames gives the columns. Start empty = {c: 0 for c in columns}, then for each row add 1 where row[c].strip() == "".'}
+]});
+}
+</script>
+</body>
+</html>

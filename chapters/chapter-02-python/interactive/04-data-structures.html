@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists, tuples, sets and dicts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g5:light-dark(#c4577a,#e597b0);--g0:light-dark(#8a8f96,#8d929a)}
+.figure{display:grid;gap:12px;align-content:start}
+.band .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.split pre{font-size:13px}
+.full{margin-top:16px}
+.flab{font-size:14px;color:var(--mut);margin:0 0 -6px}
+#cmp{min-width:760px}
+#cmp td:nth-child(2) code{white-space:nowrap}
+.mut{color:var(--mut)}
+.c{color:var(--mut)}
+.k{color:var(--acc-ink)}
+pre .c{font-style:italic}
+pre.term::before{content:"$ ";color:var(--mut)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 13px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.out{font:14px/1.55 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;overflow-wrap:anywhere;white-space:pre-wrap}
+.out .err,.err{color:var(--bad);font-weight:600}
+.out .ok{color:var(--acc-ink);font-weight:600}
+.ctl{display:grid;gap:6px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+/* list slots */
+.slots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.slot{display:grid;justify-items:center;gap:2px}
+.slot small{font:12px "JetBrains Mono",monospace;color:var(--mut)}
+.slot .v{width:100%;height:46px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:8px;background:var(--card);font:600 15px "JetBrains Mono",monospace;transition:background .25s,border-color .25s,opacity .25s;overflow:hidden}
+.slot.on .v{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.slot.dim .v{opacity:.4}
+.slot.new .v{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.55);opacity:0}}
+@keyframes glow{from{background:color-mix(in srgb,var(--acc) 45%,var(--card))}}
+.flash{animation:glow 1s ease-out}
+/* name boxes and cards */
+.boxes{display:flex;flex-wrap:wrap;gap:8px}
+.nbox{display:grid;border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 12px;min-width:92px}
+.nbox small{font:12px "JetBrains Mono",monospace;color:var(--mut)}
+.nbox b{font:600 15px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.nbox.in-anim b{animation:drop .5s ease-out}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border:1px solid var(--line2);border-radius:10px;background:var(--card);overflow:hidden;font:14px "JetBrains Mono",monospace;transition:border-color .25s,background .25s,opacity .3s}
+.kv>span{padding:7px 9px;overflow-wrap:anywhere}
+.kv>span:first-child{background:var(--pan);color:var(--mut);border-right:1px solid var(--line)}
+.kv>span:last-child{font-weight:600}
+.kv.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.kv.new{animation:pop .45s ease-out}
+/* step through code */
+.code{display:grid;font:13.5px/1.7 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:6px 0;overflow-x:auto}
+.code span{padding:0 12px;white-space:pre}
+.code span.cur{background:color-mix(in srgb,var(--acc) 32%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 8px;border:1px solid var(--line);border-left:4px solid var(--gc,var(--g0));border-radius:8px;background:var(--card);font:13px "JetBrains Mono",monospace;white-space:nowrap;transition:opacity .3s,border-color .3s}
+.chip.done{opacity:.4}
+.chip.cur{border-color:var(--acc);border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+/* venn */
+.venn{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+.venn text{fill:var(--ink);font:14px "Inter",sans-serif}
+.venn text.lab{font-weight:700;fill:var(--mut)}
+.venn .ring{fill:none;stroke:var(--line2);stroke-width:2}
+.venn .vr{fill:transparent;transition:fill .3s}
+.venn .vr.on{fill:color-mix(in srgb,var(--acc) 40%,transparent)}
+/* sorting rows */
+.srows{position:relative}
+.srow{position:absolute;left:0;right:0;height:30px;display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.4em;gap:8px;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:13px "JetBrains Mono",monospace;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.srow span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.srow span:last-child{text-align:right;font-weight:600}
+.srow.tie{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+/* memory picture */
+.mem{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:10px 16px;align-items:start}
+.tags,.objs{display:grid;gap:8px;align-content:start}
+.tag{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line2);border-left:5px solid var(--oc);border-radius:8px;background:var(--card);font:600 14px "JetBrains Mono",monospace;white-space:nowrap}
+.tag small{font-weight:400;color:var(--mut)}
+.obj{border:1px solid color-mix(in srgb,var(--oc) 55%,var(--line));border-left:5px solid var(--oc);border-radius:10px;background:color-mix(in srgb,var(--oc) 6%,var(--card));padding:6px 10px;font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.obj small{display:block;color:var(--mut);font-size:12px}
+/* tally, buckets */
+.tally{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font:13px "JetBrains Mono",monospace}
+.trow .bar{height:22px;border-radius:6px;background:var(--pan);overflow:hidden}
+.trow .bar i{display:block;height:100%;background:color-mix(in srgb,var(--acc) 55%,var(--card));transition:width .35s}
+.trow b{text-align:right}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
+.bk{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 9px;font:13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.bk small{display:block;color:var(--mut)}
+.bk.new{animation:pop .45s ease-out}
+.hash{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.hash div{border:1px dashed var(--line2);border-radius:8px;min-height:44px;display:grid;place-items:center;font:600 13px "JetBrains Mono",monospace;transition:background .25s,border-color .25s}
+.hash div small{font-weight:400;color:var(--mut);font-size:11px}
+.hash div.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.cellbtn{min-height:36px;width:100%;padding:0 6px;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);font:13px "JetBrains Mono",monospace;cursor:pointer;text-align:left}
+.cellbtn:hover{border-color:var(--line2)}
+.cellbtn[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+#f9t td{padding:2px 4px}
+@media(max-width:860px){.band .split{grid-template-columns:minmax(0,1fr)}.lesson-intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){pre{font-size:12.5px}.mem{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2em}.slot .v{font-size:13px}}
+body code,body pre,body .out,body .frp-ed,body .frp-out,body .slot .v,body .kv,body .chip,body .pick button,body .tag,body .obj,body .bk,body .code{font-variant-ligatures:none}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Lists, tuples, sets and dicts</h1>
+      <p>Lesson 04 of the Python chapter. After this page you can hold FoodRun's orders in the right container, pick values out of it, sort it, count it, group it, and copy it without surprises.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Keep many values in one <b>list</b>, pick them out by position, and cut out a stretch</li>
+        <li>Grow, shrink and sort a list</li>
+        <li>Use a <b>tuple</b> for a fixed record and a <b>set</b> for unique values</li>
+        <li>Look values up by name with a <b>dict</b>, and use one as a lookup table</li>
+        <li>Treat a list of dicts as a table, which is how FoodRun's data looks from now on</li>
+        <li>Sort rows, group them, and count them with <code>Counter</code> and <code>defaultdict</code></li>
+        <li>Know when two names share one list, and how to make a real copy</li>
+        <li>Pick the right container, and know why a set is fast to search</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 and 03 (values, types, operators, <code>if</code>, <code>for</code>, <code>range</code>, <code>enumerate</code>, <code>zip</code> and list comprehensions). <b>New words here:</b> list, index, slice, method, mutable, tuple, unpacking, set, dict, key, value, hashable, nested, alias, shallow and deep copy, Counter, defaultdict, deque, namedtuple, Big-O. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 17</span>
+    <h2>How do you keep many values under one name?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's first six orders cost ₹260, ₹778, ₹448, ₹200, ₹90 and ₹796. Instead of six variables called <code>amount1</code> to <code>amount6</code>, you put all six in one <b>list</b>: a row of numbered slots with one name on the whole row.</p>
+    <div class="split">
+      <div>
+        <p>Write a list with square brackets and commas:</p>
+        <pre>amounts = [260, 778, 448, 200, 90, 796]
+print(amounts[0])     <span class="c"># 260</span>
+print(amounts[2])     <span class="c"># 448</span>
+print(amounts[-1])    <span class="c"># 796</span>
+print(len(amounts))   <span class="c"># 6</span></pre>
+        <p style="margin-top:12px">Each slot has a number called its <b>index</b>. Counting starts at <b>0</b>, so <code>amounts[0]</code> is the first value and <code>amounts[2]</code> is the third. Python also counts from the back with <b>negative indexes</b>: <code>amounts[-1]</code> is the last value, <code>amounts[-2]</code> the one before it.</p>
+        <p><code>len(amounts)</code> gives the number of slots, 6. The last index is always <code>len(amounts) - 1</code>, here 5.</p>
+        <p>A list keeps its order and may hold the same value twice. It can hold text too: <code>dishes = ["Masala Dosa", "Idli Vada"]</code>. An empty list is <code>[]</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="slots" id="f1slots"></div>
+        <div class="ctl"><label for="f1r">Index: <output id="f1o">0</output></label><input type="range" id="f1r" min="-7" max="6" value="0"></div>
+        <div class="out" id="f1out" aria-live="polite"></div>
+        <p class="cap">Drag the slider. The number above each slot is its index from the front, the number below is its index from the back. Go past either end to see the error.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: one past the end</h4><p>There are 6 slots, but the last index is 5. <code>amounts[6]</code> stops the program with:</p><pre>IndexError: list index out of range</pre><p style="margin-top:8px">Use <code>amounts[-1]</code> for the last item, so you never have to work out the number.</p></div>
+    <details class="deeper"><summary>Go deeper: what a list really stores, and building lists from other things</summary><div>
+      <p>A list stores <b>references</b> (pointers) to values, not the values themselves, in one block of memory. That is why <code>amounts[5]</code> is just as fast as <code>amounts[0]</code>: Python jumps straight to slot 5. The block is a little bigger than needed, so adding to the end is usually quick too.</p>
+      <p>A list can mix types (<code>[101, "Anil", 260]</code>), but in data work keep one kind of value per list. A record with mixed fields belongs in a tuple or a dict (steps 5 and 7).</p>
+      <p><code>list(...)</code> builds a list from anything you can loop over: <code>list(range(101, 104))</code> gives <code>[101, 102, 103]</code>, and <code>list("UPI")</code> gives <code>['U', 'P', 'I']</code>.</p>
+      <p><b>In PySpark</b>, <code>df.collect()</code> hands you a Python list of rows, and <code>df.columns</code> is a plain list of column names.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 17</span>
+    <h2>How do you take out a stretch of the list?</h2>
+    <p class="plain"><b>In plain words:</b> "Show me orders two to four" or "the last three orders". A <b>slice</b> copies a stretch of slots into a new list. You say where to start and where to stop.</p>
+    <div class="split">
+      <div>
+        <p>A slice is written <code>[start:stop:step]</code>. The <code>stop</code> slot is <b>not included</b>. Leave a part out to mean "from the very start" or "to the very end".</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>You write</th><th>You get</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>amounts[1:4]</code></td><td><code>[778, 448, 200]</code></td><td>slots 1, 2, 3</td></tr>
+            <tr><td><code>amounts[:3]</code></td><td><code>[260, 778, 448]</code></td><td>first three</td></tr>
+            <tr><td><code>amounts[-3:]</code></td><td><code>[200, 90, 796]</code></td><td>last three</td></tr>
+            <tr><td><code>amounts[::2]</code></td><td><code>[260, 448, 90]</code></td><td>every second one</td></tr>
+            <tr><td><code>amounts[::-1]</code></td><td><code>[796, 90, 200, 448, 778, 260]</code></td><td>reversed</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">A slice never raises IndexError. <code>amounts[4:100]</code> simply gives <code>[90, 796]</code>: it stops at the end.</p>
+        <p><b>Batching.</b> APIs and databases often take records in groups, say 5 at a time. A slice inside a list comprehension (lesson 03) cuts a list into batches:</p>
+        <pre>ids = list(range(101, 113))
+batches = [ids[i:i + 5] for i in range(0, len(ids), 5)]
+print(batches)
+<span class="c"># [[101, 102, 103, 104, 105],</span>
+<span class="c">#  [106, 107, 108, 109, 110], [111, 112]]</span></pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Example slices"></div>
+        <div class="slots" id="f2slots"></div>
+        <div class="ctl">
+          <label for="f2s">start: <output id="f2so">1</output></label><input type="range" id="f2s" min="0" max="6" value="1">
+          <label for="f2e">stop: <output id="f2eo">4</output></label><input type="range" id="f2e" min="0" max="6" value="4">
+        </div>
+        <div class="pick" id="f2step" role="group" aria-label="Step"></div>
+        <div class="out" id="f2out" aria-live="polite"></div>
+        <p class="cap">Pick an example or move start and stop. Lit slots are copied into the result; the stop slot is never included.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: slice copies, slice assignment, and itertools.batched</summary><div>
+      <p>A slice always builds a <b>new</b> list, so <code>amounts[:]</code> is a quick (shallow) copy of the whole list. Step 12 explains why that matters.</p>
+      <p>You can also <b>assign</b> to a slice to replace a stretch: <code>amounts[1:3] = [0, 0]</code>. <code>del amounts[0]</code> removes a slot by index.</p>
+      <p><b>Python 3.12</b> added <code>itertools.batched</code>: <code>list(batched(ids, 5))</code> gives the same batches as tuples, <code>[(101, 102, 103, 104, 105), ...]</code>. It also works on things that are not lists, like a file read line by line.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 17</span>
+    <h2>How do you add and remove items?</h2>
+    <p class="plain"><b>In plain words:</b> new orders keep coming in, and some get removed. A list can grow and shrink in place. Python calls this <b>mutable</b>: the same list can be changed after it is made.</p>
+    <div class="split">
+      <div>
+        <p>You change a list with its <b>methods</b>. A method is a function that belongs to a value; you call it with a dot: <code>amounts.append(348)</code>.</p>
+        <pre>amounts = [260, 778, 448]
+amounts.append(200)          <span class="c"># add one to the end</span>
+amounts.extend([90, 796])    <span class="c"># add several to the end</span>
+amounts.insert(0, 320)       <span class="c"># put 320 at index 0</span>
+print(amounts)
+<span class="c"># [320, 260, 778, 448, 200, 90, 796]</span>
+amounts.remove(320)          <span class="c"># remove a value</span>
+last = amounts.pop()         <span class="c"># take off the last</span>
+print(last, amounts)
+<span class="c"># 796 [260, 778, 448, 200, 90]</span></pre>
+        <p style="margin-top:12px">You can also ask a list questions without changing it:</p>
+        <pre>print(len(amounts), sum(amounts), max(amounts), min(amounts))
+<span class="c"># 5 1776 778 90</span>
+print(amounts.index(448), amounts.count(90))
+<span class="c"># 2 1        (448 sits at index 2; 90 appears once)</span>
+print(200 in amounts)
+<span class="c"># True</span></pre>
+      </div>
+      <div class="figure">
+        <div class="slots" id="f3slots"></div>
+        <div class="pick" id="f3pick" role="group" aria-label="List operations"></div>
+        <div class="out" id="f3out" aria-live="polite"></div>
+        <p class="cap">Each button runs one line on the list. New slots pop in. Try <code>remove(200)</code> twice to see the error.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: append a list, get a list inside a list</h4><p><code>amounts.append([90, 796])</code> adds <b>one</b> slot that holds a whole list: <code>[260, 778, 448, [90, 796]]</code>. To add each value, use <code>extend</code>. And <code>remove</code> on a value that isn't there stops with <code>ValueError: list.remove(x): x not in list</code>, so check with <code>in</code> first.</p></div>
+    <details class="deeper"><summary>Go deeper: speed of the front, and more list tools</summary><div>
+      <p><code>append</code> and <code>pop()</code> work at the end and are fast. <code>insert(0, x)</code> and <code>pop(0)</code> work at the front: every other item has to shift one place, so on a list of a million orders they are slow. If you need a queue, use <code>deque</code> (step 15).</p>
+      <p>Other tools: <code>amounts.reverse()</code> flips in place, <code>amounts.clear()</code> empties it, <code>a + b</code> joins two lists into a new one, and <code>[0] * 3</code> gives <code>[0, 0, 0]</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 17</span>
+    <h2>How do you sort a list?</h2>
+    <p class="plain"><b>In plain words:</b> "Show the amounts from smallest to biggest." Python gives you two ways. One makes a <b>new</b> sorted list and leaves the old one alone. The other sorts the list <b>in place</b> and gives back nothing.</p>
+    <div class="split">
+      <div>
+        <pre>amounts = [448, 90, 778, 260, 200]
+print(sorted(amounts))
+<span class="c"># [90, 200, 260, 448, 778]</span>
+print(sorted(amounts, reverse=True))
+<span class="c"># [778, 448, 260, 200, 90]</span>
+print(amounts)
+<span class="c"># [448, 90, 778, 260, 200]   unchanged</span>
+amounts.sort()          <span class="c"># sorts this list itself</span>
+print(amounts)
+<span class="c"># [90, 200, 260, 448, 778]</span></pre>
+        <p style="margin-top:12px"><code>sorted(x)</code> works on any list and returns a new one. <code>x.sort()</code> changes <code>x</code> and returns <code>None</code>. <code>reverse=True</code> works with both. Text sorts A to Z: <code>sorted(["Vijay", "Imran", "Sana"])</code> gives <code>['Imran', 'Sana', 'Vijay']</code>.</p>
+        <p>Sorting whole order records ("by amount", "by status, then amount") needs one more idea, <code>key=</code>. It comes in step 10, once you know dicts.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Sorting lines"></div>
+        <div class="boxes" id="f4box"></div>
+        <div class="out" id="f4out" aria-live="polite"></div>
+        <p class="cap">Press a line. Watch which name changes: <code>sorted</code> fills a new name, <code>.sort()</code> rearranges <code>amounts</code> itself.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>x = amounts.sort()</code></h4><p><code>.sort()</code> returns <code>None</code>, so <code>x</code> is <code>None</code>, and <code>x[0]</code> fails with:</p><pre>TypeError: 'NoneType' object is not subscriptable</pre><p style="margin-top:8px">Write <code>x = sorted(amounts)</code>, or call <code>amounts.sort()</code> on its own line.</p></div>
+    <details class="deeper"><summary>Go deeper: how Python compares text</summary><div>
+      <p>Text is compared letter by letter by character code, so all capitals come before all small letters: <code>sorted(["upi", "CARD", "Cash"])</code> gives <code>['CARD', 'Cash', 'upi']</code>. Step 10 shows <code>key=str.lower</code> to sort ignoring case. Mixing numbers and text in one list fails: <code>TypeError: '&lt;' not supported between instances of 'str' and 'int'</code>.</p>
+      <p>Python's sort algorithm is called Timsort. It takes about <i>n</i> log <i>n</i> steps and is very fast on lists that are already partly sorted.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 17</span>
+    <h2>What if the values should never change?</h2>
+    <p class="plain"><b>In plain words:</b> a delivered order is a sealed envelope: order 101, Anil, ₹260. Nobody should edit it by accident. A <b>tuple</b> is a list that can't be changed. It is written with round brackets.</p>
+    <div class="split">
+      <div>
+        <pre>order = (101, "Anil", 260)
+print(order[1])           <span class="c"># Anil  (like a list)</span>
+order_id, name, amount = order
+print(name, amount)       <span class="c"># Anil 260</span></pre>
+        <p style="margin-top:12px">The middle line is <b>unpacking</b>: one name per slot, and Python fills them left to right. You have done this already: <code>for i, amt in enumerate(amounts)</code> in lesson 03 unpacks a tuple <code>(index, value)</code> each time round.</p>
+        <p><b>Star unpacking</b> collects "the rest" into a list:</p>
+        <pre>first, *rest = [260, 778, 448, 200]
+print(first, rest)        <span class="c"># 260 [778, 448, 200]</span></pre>
+        <p style="margin-top:12px">Two small rules. A one-item tuple needs a trailing comma: <code>(5,)</code> is a tuple, but <code>(5)</code> is just the number 5. And <code>a, b = b, a</code> swaps two variables in one line.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5pick" role="group" aria-label="Tuple lines"></div>
+        <pre id="f5code"></pre>
+        <div class="slots" id="f5slots"></div>
+        <div class="boxes" id="f5box"></div>
+        <div class="out" id="f5out" aria-live="polite"></div>
+        <p class="cap">Pick a line. Unpacking drops each slot into its own named box; changing a slot is refused.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: trying to edit a tuple</h4><p><code>order[2] = 300</code> stops with <code>TypeError: 'tuple' object does not support item assignment</code>. Make a new tuple instead: <code>order = (101, "Anil", 300)</code>. Unpacking the wrong number of names fails too: <code>a, b = order</code> gives <code>ValueError: too many values to unpack (expected 2)</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: why bother with tuples</summary><div>
+      <p>Because a tuple can't change, Python can use it as a <b>dict key</b> or put it in a set (steps 6 and 7); a list can't be used there. Tuples are also slightly smaller and faster than lists, and they tell the reader "this is a fixed record". In lesson 05 you'll see a function return several values at once; it is really returning one tuple.</p>
+      <p>The "can't change" is only one level deep: <code>t = (101, ["premium"])</code> can't swap its slots, but <code>t[1].append("vip")</code> still changes the list inside it.</p>
+      <p>Tuples have only two methods: <code>t.count(x)</code> and <code>t.index(x)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 17</span>
+    <h2>How do you keep each value only once?</h2>
+    <p class="plain"><b>In plain words:</b> a guest list. Each name is on it once, and the only question you ask is "is this person on it?". A <b>set</b> is that: unique values, no positions. Python throws duplicates away for you.</p>
+    <div class="split">
+      <div>
+        <pre>methods = {"UPI", "CARD", "UPI", "CASH", "UPI"}
+print(len(methods))           <span class="c"># 3   (UPI is kept once)</span>
+print("CARD" in methods)      <span class="c"># True</span>
+ids = set([1, 1, 2, 3, 4, 7, 2])
+print(ids)                    <span class="c"># {1, 2, 3, 4, 7}</span>
+ids.add(6)                    <span class="c"># add one value</span>
+ids.discard(99)               <span class="c"># remove if present, no error if not</span></pre>
+        <p style="margin-top:12px">A set has <b>no order</b> and no indexes, so <code>methods[0]</code> fails. The order sets of text print in can change from run to run, so this page wraps them in <code>sorted(...)</code> to get a stable list.</p>
+        <p>Sets really shine at comparing two groups. Here are FoodRun's customers who paid by UPI and by cash:</p>
+        <pre>upi  = {"Anil", "Bhavna", "Chetan", "Deepa", "Harish"}
+cash = {"Chetan", "Gita"}
+sorted(upi &amp; cash)   <span class="c"># in both (intersection)</span>
+<span class="c"># ['Chetan']</span>
+sorted(upi | cash)   <span class="c"># in either (union): all six names</span>
+sorted(upi - cash)   <span class="c"># only UPI (difference)</span>
+<span class="c"># ['Anil', 'Bhavna', 'Deepa', 'Harish']</span>
+sorted(upi ^ cash)   <span class="c"># in exactly one (symmetric difference)</span>
+<span class="c"># ['Anil', 'Bhavna', 'Deepa', 'Gita', 'Harish']</span>
+{"Gita"} &lt;= cash     <span class="c"># subset: is every item also in cash?</span>
+<span class="c"># True</span></pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pair" role="group" aria-label="Which two groups"></div>
+        <svg class="venn" id="f6svg" viewBox="0 0 420 260" role="img" aria-label="Two overlapping circles of customer names"></svg>
+        <div class="pick" id="f6op" role="group" aria-label="Set operation"></div>
+        <div class="out" id="f6out" aria-live="polite"></div>
+        <p class="cap">Real FoodRun customers. Pick two groups, then an operation; the lit area is the result. Udupi Upahar and Punjab Dhaba have exactly the same two customers, and Slice Street and Chennai Tiffins share none.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px"><b>A data engineering use: schema drift.</b> A source file grows a new column and your target table doesn't have it yet. Two sets of column names find it in one line:</p>
+    <pre>source_cols = {"order_id", "total_amount", "status", "coupon_code"}
+target_cols = {"order_id", "total_amount", "status"}
+print(source_cols - target_cols)    <span class="c"># {'coupon_code'}   a new column appeared</span></pre>
+    <div class="callout"><h4>Common mistake: <code>{}</code> is not an empty set</h4><p><code>empty = {}</code> makes an empty <b>dict</b> (next step), and <code>type({})</code> prints <code>&lt;class 'dict'&gt;</code>. For an empty set write <code>set()</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: what may go in a set, frozenset, set comprehensions, PySpark</summary><div>
+      <p>Set items must be <b>hashable</b>: Python must be able to turn the value into a fixed number (its hash) that never changes. Numbers, text and tuples are hashable; lists, dicts and sets are not, so <code>{[1, 2]}</code> fails with <code>TypeError: unhashable type: 'list'</code>. Step 17 shows why hashing makes sets fast.</p>
+      <p><code>remove(x)</code> raises KeyError if <code>x</code> is missing; <code>discard(x)</code> doesn't. A <code>frozenset</code> is a set that can't change, so it can itself go in a set or be a dict key.</p>
+      <p>A <b>set comprehension</b> works like a list comprehension with curly braces: <code>{m.upper() for m in ["upi", "UPI", "card"]}</code> gives <code>{'UPI', 'CARD'}</code>.</p>
+      <p><b>Why text order changes:</b> Python mixes a random number into text hashes each time it starts, as a safety measure. Small whole numbers hash to themselves, which is why <code>{1, 2, 3, 4, 7}</code> printed in order above.</p>
+      <p><b>In PySpark:</b> <code>set(df1.columns) - set(df2.columns)</code> is exactly the same code, and <code>df.select("city").distinct()</code> is the set of cities.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 17</span>
+    <h2>How do you look a value up by its name?</h2>
+    <p class="plain"><b>In plain words:</b> a phone book. You don't ask for "entry number 3", you ask for "Sana's number". A <b>dict</b> (dictionary) stores pairs: a <b>key</b> you look up, and the <b>value</b> it leads to. One FoodRun order fits perfectly: the key <code>"status"</code> leads to <code>"CANCELLED"</code>.</p>
+    <div class="split">
+      <div>
+        <pre>order = {"order_id": 105, "customer_id": 4, "partner_id": None,
+         "status": "CANCELLED", "total_amount": 90}
+print(order["status"])              <span class="c"># CANCELLED</span>
+print(order.get("rating"))          <span class="c"># None   (no such key, no error)</span>
+print(order.get("rating", "n/a"))   <span class="c"># n/a    (your own default)</span>
+order["rating"] = 2                 <span class="c"># add a new key</span>
+order["partner_id"] = 1             <span class="c"># update an existing key</span>
+order.update({"total_amount": 0, "refunded": True})
+print(order.pop("refunded"))        <span class="c"># True   (remove and give back)</span>
+print("status" in order)            <span class="c"># True   (in checks the keys)</span>
+print(list(order.keys()))
+<span class="c"># ['order_id', 'customer_id', 'partner_id', 'status',</span>
+<span class="c">#  'total_amount', 'rating']</span>
+print(list(order.values()))
+<span class="c"># [105, 4, 1, 'CANCELLED', 0, 2]</span></pre>
+        <p style="margin-top:12px">Curly braces, <code>key: value</code> pairs, commas between. Each key appears <b>once</b>; writing to an existing key replaces its value. A dict keeps keys in the order you added them. An empty dict is <code>{}</code>.</p>
+        <p>To loop over the pairs, use <code>.items()</code> and unpack each pair:</p>
+        <pre>for key, value in order.items():
+    print(key, "=", value)</pre>
+      </div>
+      <div class="figure">
+        <div class="cards" id="f7cards"></div>
+        <p class="flab">Key to look up</p>
+        <div class="pick" id="f7key" role="group" aria-label="Key to look up"></div>
+        <p class="flab">Look it up with</p>
+        <div class="pick" id="f7how" role="group" aria-label="How to look it up"></div>
+        <div class="out" id="f7out" aria-live="polite"></div>
+        <p class="flab">Change the dict</p>
+        <div class="pick" id="f7act" role="group" aria-label="Change the dict"></div>
+        <p class="cap">Pick a key and a way to look it up. The matching card lights up. <code>"rating"</code> isn't a key, so square brackets fail and <code>.get</code> does not.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>d[key]</code> on an optional field</h4><p>Real records often leave fields out. <code>order["rating"]</code> stops the whole program with <code>KeyError: 'rating'</code>. When a key may be missing, use <code>order.get("rating")</code> or <code>order.get("rating", default)</code>. Note that <code>.get</code> also gives <code>None</code> for <code>"partner_id"</code>, whose value really is <code>None</code>. If you must tell "missing" from "present but None", ask <code>"partner_id" in order</code>.</p></div>
+    <p><b>Keys must be hashable.</b> Text and numbers are the usual keys. A <b>tuple</b> works too, which is handy for a key made of two parts. A list does not:</p>
+    <pre>sales = {("2026-03-01", "UPI"): 260, ("2026-03-01", "CARD"): 778}
+print(sales[("2026-03-01", "CARD")])     <span class="c"># 778</span>
+bad = {["2026-03-01", "UPI"]: 260}       <span class="c"># TypeError: unhashable type: 'list'</span></pre>
+    <details class="deeper"><summary>Go deeper: more ways to build and empty dicts, and dict order</summary><div>
+      <p><b>Order:</b> since Python 3.7 a dict is guaranteed to keep insertion order. Before that, order was not promised, which is why older code uses <code>OrderedDict</code> (step 16).</p>
+      <p><b>Building:</b> <code>dict(zip(["UPI", "CARD"], [7, 3]))</code> gives <code>{'UPI': 7, 'CARD': 3}</code>; <code>dict(status="DELIVERED", total_amount=260)</code> works for text keys.</p>
+      <p><b>Removing:</b> <code>del order["rating"]</code> removes a key (KeyError if missing); <code>order.pop("rating", None)</code> removes it quietly; <code>order.popitem()</code> removes the last pair added; <code>order.clear()</code> empties the dict.</p>
+      <p><b>Inside:</b> a dict is a hash table. Looking up a key costs about the same whether the dict has 5 keys or 5 million (step 17).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 17</span>
+    <h2>How does a dict act as a lookup table?</h2>
+    <p class="plain"><b>In plain words:</b> an order only says <code>partner_id 4</code>. Who is rider 4? Keep a small dict from id to name and ask it. This is what SQL calls a <b>join</b>, done one row at a time.</p>
+    <div class="split">
+      <div>
+        <pre>partner_names = {1: "Ramesh", 2: "Sana", 3: "Vijay",
+                 4: "Kiran", 5: "Imran"}
+rides = [(101, 1), (105, None), (106, 4), (111, None), (112, 4)]
+named = [(oid, partner_names.get(pid, "Unassigned"))
+         for oid, pid in rides]
+print(named)
+<span class="c"># [(101, 'Ramesh'), (105, 'Unassigned'), (106, 'Kiran'),</span>
+<span class="c">#  (111, 'Unassigned'), (112, 'Kiran')]</span></pre>
+        <p style="margin-top:12px">Orders 105 and 111 have no rider yet (<code>None</code>), and <code>.get</code> with a default turns that into a readable word instead of a crash.</p>
+        <h3>Merging two dicts</h3>
+        <p>Pipelines keep settings in layers: defaults first, then overrides. When both dicts have a key, the <b>later one wins</b>:</p>
+        <pre>defaults  = {"retries": 3, "timeout": 30, "env": "dev"}
+overrides = {"env": "prod"}
+print({**defaults, **overrides})
+<span class="c"># {'retries': 3, 'timeout': 30, 'env': 'prod'}</span>
+print(defaults | overrides)      <span class="c"># same result, Python 3.9+</span></pre>
+        <p style="margin-top:12px"><code>**d</code> means "spread out all the pairs of d here". Both ways make a <b>new</b> dict; <code>defaults.update(overrides)</code> changes <code>defaults</code> itself.</p>
+        <h3>Turning a dict around</h3>
+        <p>A <b>dict comprehension</b> is a list comprehension that builds <code>key: value</code> pairs in curly braces. Swap each pair to look up the other way:</p>
+        <pre>code_to_city = {"BLR": "Bangalore", "BOM": "Mumbai", "MAA": "Chennai"}
+city_to_code = {city: code for code, city in code_to_city.items()}
+print(city_to_code)
+<span class="c"># {'Bangalore': 'BLR', 'Mumbai': 'BOM', 'Chennai': 'MAA'}</span></pre>
+      </div>
+      <div class="figure">
+        <div class="chips" id="f8rows"></div>
+        <div class="cards" id="f8cards"></div>
+        <div class="out" id="f8out" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f8next">Look up next order</button><button type="button" class="btn" id="f8reset">Start again</button></div>
+        <p class="cap">Each press takes one order, finds its partner_id among the cards, and adds the name to the result. No card matches None, so the default is used.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Inverting loses repeated values</h4><p>If two keys share a value, only the last one survives the swap: <code>{"Anil": "Bangalore", "Deepa": "Bangalore"}</code> turned around is <code>{'Bangalore': 'Deepa'}</code>. To keep both, group them into lists (step 14).</p></div>
+    <details class="deeper"><summary>Go deeper: broadcast joins, update operators, layered config</summary><div>
+      <p><b>In PySpark</b> this is a <b>broadcast join</b>: a small lookup table is sent to every machine and probed for each row of a big table. For a handful of values, <code>F.create_map</code> builds a lookup map inside a column expression.</p>
+      <p><code>defaults |= overrides</code> (3.9+) updates in place, like <code>update</code>. Real config is often three layers: defaults ← config file ← environment variables, merged as <code>{**defaults, **from_file, **from_env}</code>. Lesson 11 builds that.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 17</span>
+    <h2>What do you get when you put dicts inside a list?</h2>
+    <p class="plain"><b>In plain words:</b> one dict is one row. Put many dicts in a list and you have a <b>table</b>. This "list of dicts" is the shape of JSON from an API, and it is how FoodRun's data arrives from now on.</p>
+    <div class="split">
+      <div>
+        <p>FoodRun's six tables come in a ready-made module called <code>foodrun</code>. Each table is a list of dicts, one dict per row, with the same columns as the SQL chapter:</p>
+        <pre>from foodrun import orders, show
+print(len(orders))                    <span class="c"># 12</span>
+print(orders[0]["total_amount"])      <span class="c"># 260</span>
+show(orders, 3)                       <span class="c"># first 3 rows as a table</span></pre>
+        <p style="margin-top:12px">Read <code>orders[0]["total_amount"]</code> left to right: take row 0 from the list, then the <code>"total_amount"</code> key from that dict. Everything from lesson 03 still works on rows:</p>
+        <pre>delivered = [o["order_id"] for o in orders
+             if o["status"] == "DELIVERED"]
+print(len(delivered))                                     <span class="c"># 9</span>
+print(sum([o["total_amount"] for o in orders]))           <span class="c"># 5723</span></pre>
+        <p style="margin-top:12px">The other tables are <code>customers</code>, <code>restaurants</code>, <code>menu_items</code>, <code>order_items</code> and <code>delivery_partners</code>. Missing values are <code>None</code>: orders 105 and 111 have <code>partner_id</code> None, and Gita and Harish have no email.</p>
+      </div>
+      <div class="figure">
+        <div class="tbl-wrap"><table class="tbl" id="f9t"></table></div>
+        <div class="out" id="f9out" aria-live="polite"></div>
+        <p class="cap">The first six orders as a table (four of the eight columns). Press a row label for the whole dict, or a cell for one value.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Dicts inside dicts</h3>
+    <p>JSON records nest: a customer has an address, which is itself a dict, and tags, which are a list. Chain the brackets to reach inside:</p>
+    <pre>customer = {"customer_id": 1, "name": "Anil",
+            "address": {"city": "Bangalore", "pincode": "560001"},
+            "tags": ["premium"]}
+print(customer["address"]["city"])                        <span class="c"># Bangalore</span>
+print(customer["tags"][0])                                <span class="c"># premium</span>
+print(customer.get("address", {}).get("country", "IN"))   <span class="c"># IN</span></pre>
+    <p style="margin-top:12px">The last line is <b>safe navigation</b>: if <code>"address"</code> were missing, <code>.get("address", {})</code> gives an empty dict, so the second <code>.get</code> still works and returns the default <code>"IN"</code>.</p>
+    <p><b>Flattening</b> pulls nested keys up to the top level, so the record fits in a flat table or CSV. This is what Spark's <code>select("address.*")</code> does. <code>isinstance(value, dict)</code> asks "is this value a dict?":</p>
+    <pre>flat = {}
+for key, value in customer.items():
+    if isinstance(value, dict):
+        for inner_key, inner_value in value.items():
+            flat[key + "_" + inner_key] = inner_value
+    else:
+        flat[key] = value
+print(flat)
+<span class="c"># {'customer_id': 1, 'name': 'Anil', 'address_city': 'Bangalore',</span>
+<span class="c">#  'address_pincode': '560001', 'tags': ['premium']}</span></pre>
+    <details class="deeper"><summary>Go deeper: flattening any depth (preview of lesson 05), and the file version</summary><div>
+      <p>The loop above flattens one level. To flatten dicts nested to any depth, a function calls itself on each inner dict. You'll learn <code>def</code> in lesson 05; here is the shape so you recognise it in interviews. It gives the same result for Anil:</p>
+      <pre><span class="k">def</span> flatten(d, parent_key="", sep="_"):
+    out = {}
+    <span class="k">for</span> k, v <span class="k">in</span> d.items():
+        key = f"{parent_key}{sep}{k}" <span class="k">if</span> parent_key <span class="k">else</span> k
+        <span class="k">if</span> isinstance(v, dict):
+            out.update(flatten(v, key, sep))
+        <span class="k">else</span>:
+            out[key] = v
+    <span class="k">return</span> out</pre>
+      <p style="margin-top:12px">The practice file <code>data/customers.json</code> has this nested shape with real gaps: Chetan's pincode is null, Deepa has no pincode key and Harish has no email key. Lesson 07 reads it.</p>
+      <p><b>In PySpark,</b> <code>spark.createDataFrame(list_of_dicts)</code> turns a list of dicts into a DataFrame, and <code>df.select("address.city")</code> reaches into a nested column.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 17</span>
+    <h2>How do you sort rows by a column?</h2>
+    <p class="plain"><b>In plain words:</b> "Biggest orders first." Python can't compare two whole dicts, so you tell it <b>which value</b> to compare for each row. That is the <code>key=</code> argument, Python's version of SQL's <code>ORDER BY</code>.</p>
+    <div class="split">
+      <div>
+        <pre>from foodrun import orders
+by_amount = sorted(orders, key=lambda o: o["total_amount"],
+                   reverse=True)
+print([o["order_id"] for o in by_amount][:3])
+<span class="c"># [108, 107, 106]</span></pre>
+        <p style="margin-top:12px"><code>lambda o: o["total_amount"]</code> is a tiny function with no name: "given one row <code>o</code>, hand back its total_amount". <code>sorted</code> calls it once per row and sorts by what comes back. You'll write full functions with <code>def</code> in lesson 05; for now, read <code>lambda o:</code> as "for each row o, sort by...".</p>
+        <p>The standard library has a ready-made key that does the same, without lambda:</p>
+        <pre>from operator import itemgetter
+by_amount = sorted(orders, key=itemgetter("total_amount"),
+                   reverse=True)</pre>
+        <p style="margin-top:12px"><b>Two columns</b> (<code>ORDER BY status, total_amount DESC</code>): return a tuple. Tuples compare slot by slot, so rows are sorted by status first, and amount only breaks ties. A minus sign flips a number to sort it the other way:</p>
+        <pre>rows = sorted(orders,
+              key=lambda o: (o["status"], -o["total_amount"]))
+print([o["order_id"] for o in rows][:4])
+<span class="c"># [105, 108, 107, 106]</span></pre>
+        <p style="margin-top:12px"><b>Stable sort.</b> Orders 104 and 111 both cost ₹200. When keys tie, Python keeps rows in their original order, so 104 stays before 111. You can rely on this.</p>
+        <p><code>key=</code> works with <code>min</code> and <code>max</code> too: <code>max(orders, key=lambda o: o["total_amount"])["order_id"]</code> is 108.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Sort key"></div>
+        <pre id="f10code"></pre>
+        <div class="srows" id="f10rows"></div>
+        <p class="cap">All 12 orders: id, status, amount. Pick a key and the rows slide into place. The outlined rows tie at ₹200; watch them keep their order.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: sorting dicts with no key</h4><p><code>sorted(orders)</code> fails with <code>TypeError: '&lt;' not supported between instances of 'dict' and 'dict'</code>. Python won't guess the column; pass <code>key=</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: descending text, None in keys, ignoring case, PySpark</summary><div>
+      <p><b>Descending text.</b> You can't put a minus sign on text. Use stability instead: sort by the second key first, then by the first key. <code>rows = sorted(orders, key=itemgetter("order_id"), reverse=True)</code> then <code>rows = sorted(rows, key=itemgetter("status"))</code> gives status A to Z with order_id high to low inside each status.</p>
+      <p><b>None in a key</b> fails: <code>sorted(orders, key=itemgetter("partner_id"))</code> raises <code>TypeError: '&lt;' not supported between instances of 'NoneType' and 'int'</code>. Put missing values last with a tuple: <code>key=lambda o: (o["partner_id"] is None, o["partner_id"] or 0)</code>.</p>
+      <p><b>Ignoring case:</b> <code>sorted(names, key=str.lower)</code>. Any function that takes one value can be a key, for example <code>key=len</code> to sort dish names by length.</p>
+      <p><b>In PySpark:</b> <code>df.orderBy("status", F.col("total_amount").desc())</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 17</span>
+    <h2>How do you total each group, like GROUP BY?</h2>
+    <p class="plain"><b>In plain words:</b> keep a running total for each status on a notepad. Read the orders one by one; for each, find its status on the notepad (write it down with 0 if it's new) and add the amount. The notepad is a dict.</p>
+    <div class="split">
+      <div>
+        <pre>from foodrun import orders
+totals = {}
+for o in orders:
+    key = o["status"]
+    totals[key] = totals.get(key, 0) + o["total_amount"]
+print(totals)
+<span class="c"># {'DELIVERED': 5085, 'CANCELLED': 90, 'PREPARING': 200,</span>
+<span class="c">#  'OUT_FOR_DELIVERY': 348}</span></pre>
+        <p style="margin-top:12px"><code>totals.get(key, 0)</code> is the trick: the first time a status appears there is no total yet, so it starts from 0. This is the same answer as <code>GROUP BY status</code> with <code>SUM(total_amount)</code> in SQL lesson 06.</p>
+        <p>Group by <code>customer_id</code> instead and ask who spent most:</p>
+        <pre>spent = {}
+for o in orders:
+    cid = o["customer_id"]
+    spent[cid] = spent.get(cid, 0) + o["total_amount"]
+print(spent)
+<span class="c"># {1: 1238, 2: 1346, 3: 520, 4: 429, 7: 1144, 6: 1046}</span>
+print(max(spent, key=spent.get))        <span class="c"># 2   (Bhavna)</span>
+by_value = sorted(spent.items(), key=lambda kv: kv[1], reverse=True)
+print(by_value[:2])
+<span class="c"># [(2, 1346), (1, 1238)]</span></pre>
+        <p style="margin-top:12px"><code>max(spent, key=spent.get)</code> loops over the keys and compares them by their value. <code>spent.items()</code> gives <code>(key, value)</code> pairs, and <code>kv[1]</code> is the value.</p>
+        <p>To collect the rows of each group instead of a total, <code>setdefault</code> makes the empty list for you the first time: <code>groups.setdefault(o["status"], []).append(o["order_id"])</code>. Step 14 shows a neater tool.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f11pick" role="group" aria-label="Group by"></div>
+        <div class="code" id="f11code"></div>
+        <div class="chips" id="f11rows"></div>
+        <div class="out" id="f11out" aria-live="polite"></div>
+        <div class="cards" id="f11cards"></div>
+        <div class="row"><button type="button" class="btn pri" id="f11next">Next order</button><button type="button" class="btn" id="f11all">Run to the end</button><button type="button" class="btn" id="f11reset">Start again</button></div>
+        <p class="cap">One press is one trip round the loop. The current line is lit, and the card for this order's group grows. New groups pop in.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: changing a dict while you loop over it</h4><p>Deleting small totals inside <code>for k in totals:</code> stops with <code>RuntimeError: dictionary changed size during iteration</code>. Loop over a copy of the keys, <code>for k in list(totals):</code>, or build a new dict: <code>{k: v for k, v in totals.items() if v &gt;= 300}</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: the PySpark version</summary><div>
+      <p>The loop is what a database does inside <code>GROUP BY</code>. In PySpark: <code>df.groupBy("status").agg(F.sum("total_amount"))</code>. On a cluster the dict is split across machines, and rows with the same key are first moved to the same machine (a <b>shuffle</b>).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 17</span>
+    <h2>Why did changing one list change the other?</h2>
+    <p class="plain"><b>In plain words:</b> <code>b = a</code> does <b>not</b> copy the list. It sticks a second name tag on the <b>same</b> list. Change it through either name and both "see" the change. Two names for one object are called <b>aliases</b>.</p>
+    <div class="split">
+      <div>
+        <pre>a = [260, 778]
+b = a                 <span class="c"># a second name, same list</span>
+b.append(448)
+print(a)              <span class="c"># [260, 778, 448]   a changed too</span>
+print(a is b)         <span class="c"># True   same object</span>
+c = a.copy()          <span class="c"># a new list with the same values</span>
+c.append(200)
+print(a, c)           <span class="c"># [260, 778, 448] [260, 778, 448, 200]</span>
+print(a == c, a is c) <span class="c"># False False</span></pre>
+        <p style="margin-top:12px"><code>==</code> asks "same values?"; <code>is</code> asks "same object?". Numbers, text and tuples can't change, so sharing them is harmless. Lists, dicts and sets can change, so sharing them is where surprises come from.</p>
+        <p><b>Shallow vs deep.</b> <code>.copy()</code> copies only the outer container. Anything nested inside is still shared:</p>
+        <pre>import copy
+original = {"name": "Anil", "tags": ["premium"]}
+shallow = original.copy()          <span class="c"># new outer dict, SAME inner list</span>
+shallow["tags"].append("vip")
+print(original["tags"])            <span class="c"># ['premium', 'vip']   changed!</span>
+deep = copy.deepcopy(original)     <span class="c"># copies all the way down</span>
+deep["tags"].append("new")
+print(original["tags"])            <span class="c"># ['premium', 'vip']   safe</span></pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f12pick" role="group" aria-label="How b was made"></div>
+        <pre id="f12code"></pre>
+        <div class="mem"><div class="tags" id="f12tags"></div><div class="objs" id="f12objs"></div></div>
+        <div class="row"><button type="button" class="btn pri" id="f12act">Change it</button><button type="button" class="btn" id="f12reset">Start again</button></div>
+        <div class="out" id="f12out" aria-live="polite"></div>
+        <p class="cap">Each name tag points at an object (the colour and #number show which). Pick how the second name was made, then press Change it.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+      <thead><tr><th>What you write</th><th>Kind</th><th>Things nested inside</th></tr></thead>
+      <tbody>
+        <tr><td><code>b = a</code></td><td>no copy at all</td><td>the very same object</td></tr>
+        <tr><td><code>a.copy()</code>, <code>list(a)</code>, <code>a[:]</code>, <code>dict(d)</code>, <code>{**d}</code></td><td>shallow copy</td><td>shared</td></tr>
+        <tr><td><code>copy.deepcopy(a)</code></td><td>deep copy</td><td>independent</td></tr>
+      </tbody>
+    </table></div>
+    <details class="deeper"><summary>Go deeper: id(), the list-of-lists trap, and a preview of lesson 05</summary><div>
+      <p><code>id(a)</code> gives the object's identity number; <code>a is b</code> is the same as <code>id(a) == id(b)</code>.</p>
+      <p><b>The grid trap:</b> <code>grid = [[0] * 3] * 2</code> makes a list holding the <b>same</b> inner list twice, so <code>grid[0][0] = 9</code> gives <code>[[9, 0, 0], [9, 0, 0]]</code>. Build it with a comprehension instead: <code>[[0] * 3 for _ in range(2)]</code>.</p>
+      <p>Passing a list to a function also passes the same object, not a copy. Lesson 05 shows the classic bug this causes with default arguments like <code>def f(rows=[])</code>.</p>
+      <p><code>deepcopy</code> is slower and copies everything; use it only when nested parts must be independent.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 17</span>
+    <h2>Is there a quicker way to count things?</h2>
+    <p class="plain"><b>In plain words:</b> tally marks. You read each order's status and add a mark next to it. <code>Counter</code>, from the standard <code>collections</code> module, does the whole tally in one line.</p>
+    <div class="split">
+      <div>
+        <pre>from collections import Counter
+from foodrun import orders
+statuses = [o["status"] for o in orders]
+c = Counter(statuses)
+print(c)
+<span class="c"># Counter({'DELIVERED': 9, 'CANCELLED': 1, 'PREPARING': 1,</span>
+<span class="c">#          'OUT_FOR_DELIVERY': 1})</span>
+print(c.most_common(1))      <span class="c"># [('DELIVERED', 9)]</span>
+print(c["REFUNDED"])         <span class="c"># 0   a missing key counts as 0, no error</span></pre>
+        <p style="margin-top:12px">A Counter is a dict of value → count, so <code>c["DELIVERED"]</code> is 9 and <code>.items()</code> works. <code>most_common(n)</code> gives the top <i>n</i> as <code>(value, count)</code> tuples, biggest first.</p>
+        <p>It counts anything you can loop over, even the letters of text: <code>Counter("masala dosa").most_common(2)</code> gives <code>[('a', 4), ('s', 2)]</code>.</p>
+        <p><b>Finding duplicates</b>, a common interview task. Which customers ordered more than once?</p>
+        <pre>ids = [o["customer_id"] for o in orders]
+print([k for k, v in Counter(ids).items() if v &gt; 1])
+<span class="c"># [1, 2, 3, 4, 7]</span></pre>
+      </div>
+      <div class="figure">
+        <div class="chips" id="f13rows"></div>
+        <div class="tally" id="f13tally"></div>
+        <div class="out" id="f13out" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f13next">Count next order</button><button type="button" class="btn" id="f13all">Count all</button><button type="button" class="btn" id="f13reset">Start again</button></div>
+        <p class="cap">Each press reads one order's status and adds one to its bar. The line shows the Counter so far, exactly as Python prints it.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: adding counters, ties, PySpark</summary><div>
+      <p>Counters add and subtract: <code>Counter(a) + Counter(b)</code> merges two tallies, and <code>c.update(more_values)</code> adds to an existing one. <code>c.total()</code> (Python 3.10+) gives the sum of all counts, 12 here.</p>
+      <p>When counts tie, <code>most_common</code> keeps the order values were first seen: CANCELLED, PREPARING, OUT_FOR_DELIVERY.</p>
+      <p><b>In PySpark:</b> <code>df.groupBy("status").count()</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 17</span>
+    <h2>How do you skip the "is this key new?" check?</h2>
+    <p class="plain"><b>In plain words:</b> a <code>defaultdict</code> is a dict that fills in a starting value by itself the first time you use a new key: an empty list, or 0. Grouping code gets one line shorter and can't hit KeyError.</p>
+    <div class="split">
+      <div>
+        <pre>from collections import defaultdict
+from foodrun import orders
+by_restaurant = defaultdict(list)   <span class="c"># missing key starts as []</span>
+for o in orders:
+    by_restaurant[o["restaurant_id"]].append(o["order_id"])
+print(dict(by_restaurant))
+<span class="c"># {2: [101, 105, 111], 3: [102, 109], 4: [103, 107, 108],</span>
+<span class="c">#  5: [104, 110], 1: [106, 112]}</span>
+
+totals = defaultdict(int)          <span class="c"># missing key starts as 0</span>
+for o in orders:
+    totals[o["payment_method"]] += o["total_amount"]
+print(dict(totals))
+<span class="c"># {'UPI': 2703, 'CARD': 1774, 'CASH': 1246}</span></pre>
+        <p style="margin-top:12px">You pass the <b>maker</b> of the starting value, without brackets: <code>list</code> makes <code>[]</code>, <code>int</code> makes <code>0</code>, <code>set</code> makes an empty set. <code>dict(...)</code> around it just prints it as a plain dict.</p>
+        <p>With a plain <code>{}</code>, the first <code>by_restaurant[2].append(101)</code> would stop with <code>KeyError: 2</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f14pick" role="group" aria-label="Which dict"></div>
+        <pre id="f14code"></pre>
+        <div class="chips" id="f14rows"></div>
+        <div class="out" id="f14out" aria-live="polite"></div>
+        <div class="bks" id="f14bks"></div>
+        <div class="row"><button type="button" class="btn pri" id="f14next">Next order</button><button type="button" class="btn" id="f14reset">Start again</button></div>
+        <p class="cap">Step through the orders with a plain dict, then with a defaultdict. Watch what happens the first time a restaurant id shows up.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: just looking creates the key</h4><p>With a defaultdict, even reading a missing key adds it. <code>print(by_restaurant[6])</code> prints <code>[]</code>, and now Green Bowl (restaurant 6, no orders) is a key with an empty list. To check without adding, use <code>6 in by_restaurant</code> or <code>by_restaurant.get(6)</code>.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 17</span>
+    <h2>What if you only need the newest few items?</h2>
+    <p class="plain"><b>In plain words:</b> the kitchen screen shows only the last 3 orders. When a new one arrives, the oldest falls off. A <code>deque</code> (say "deck", short for double-ended queue) is a list that is fast at <b>both</b> ends and can have a size limit.</p>
+    <div class="split">
+      <div>
+        <pre>from collections import deque
+recent = deque(maxlen=3)                 <span class="c"># keeps only the last 3</span>
+for oid in [101, 102, 103, 104]:
+    recent.append(oid)
+print(list(recent))                      <span class="c"># [102, 103, 104]</span>
+
+queue = deque(["cook 105", "cook 106"])
+queue.append("cook 107")                 <span class="c"># join at the back</span>
+print(queue.popleft())                   <span class="c"># cook 105  (the front)</span>
+print(list(queue))                       <span class="c"># ['cook 106', 'cook 107']</span></pre>
+        <p style="margin-top:12px"><code>popleft()</code> takes from the front in one step, however long the queue. A list's <code>pop(0)</code> has to shift every remaining item. Use a deque for queues of jobs, the last N lines of a log, or a sliding window over a stream of events.</p>
+      </div>
+      <div class="figure">
+        <div class="slots" id="f15slots" style="--n:3"></div>
+        <div class="out" id="f15out" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f15add">append next order</button><button type="button" class="btn" id="f15pop">popleft()</button><button type="button" class="btn" id="f15reset">Start again</button></div>
+        <p class="cap">A deque with maxlen=3. Appending to a full deque pushes the oldest order out of the left end.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: more deque methods</summary><div>
+      <p><code>appendleft(x)</code> and <code>pop()</code> work the other way round, and <code>rotate(n)</code> shifts everything n places. Reading <code>recent[0]</code> works, but a deque is slow in the middle, so don't use it for random access.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 17</span>
+    <h2>Can a tuple have names for its slots?</h2>
+    <p class="plain"><b>In plain words:</b> <code>order[2]</code> doesn't say what slot 2 is. A <code>namedtuple</code> is a tuple whose slots also have names, so you can write <code>order.status</code>. It stays a fixed, unchangeable record.</p>
+    <div class="split">
+      <div>
+        <pre>from collections import namedtuple
+Order = namedtuple("Order", ["order_id", "amount", "status"])
+o = Order(105, 90, "CANCELLED")
+print(o.amount, o[2])        <span class="c"># 90 CANCELLED</span>
+print(o)
+<span class="c"># Order(order_id=105, amount=90, status='CANCELLED')</span>
+print(o._asdict())
+<span class="c"># {'order_id': 105, 'amount': 90, 'status': 'CANCELLED'}</span></pre>
+        <p style="margin-top:12px">The first line makes a new record type called <code>Order</code> with three field names. Each <code>Order(...)</code> is then one record. It unpacks like any tuple, and <code>_asdict()</code> turns it into a dict. For records that need defaults or type hints, lesson 09 uses <b>dataclasses</b>.</p>
+      </div>
+      <div class="figure">
+        <div class="cards" id="f16cards"></div>
+        <div class="out" id="f16out" aria-live="polite"></div>
+        <p class="cap">One Order record. Press a field to read it by name and by position; both give the same value.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: OrderedDict, and when you still need it</summary><div>
+      <p>Before Python 3.7, plain dicts did not promise to keep order, so <code>collections.OrderedDict</code> was the way to keep it. Today a plain dict keeps insertion order, and OrderedDict matters only for two extras:</p>
+      <pre>from collections import OrderedDict
+seen = OrderedDict([(101, "a"), (102, "b"), (103, "c")])
+seen.move_to_end(101)         <span class="c"># 101 is now the newest</span>
+print(list(seen))             <span class="c"># [102, 103, 101]</span>
+seen.popitem(last=False)      <span class="c"># drop the oldest (102)</span>
+print(OrderedDict(a=1, b=2) == OrderedDict(b=2, a=1))   <span class="c"># False: order counts</span>
+print(dict(a=1, b=2) == dict(b=2, a=1))                 <span class="c"># True</span></pre>
+      <p style="margin-top:12px"><code>move_to_end</code> plus <code>popitem(last=False)</code> is the classic way to build a small "least recently used" cache.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- STEP 17 -->
+<section class="band alt" id="step-17">
+  <div class="in">
+    <span class="step-no">Step 17 of 17</span>
+    <h2>Which one should you pick, and why is a set so fast?</h2>
+    <p class="plain"><b>In plain words:</b> a list is a queue of people (order matters, someone can stand twice). A tuple is a sealed envelope. A set is a guest list (each name once, you ask "are they on it?"). A dict is a phone book (look up a number by name).</p>
+    <div class="tbl-wrap"><table class="tbl" id="cmp">
+      <thead><tr><th></th><th>Written</th><th>Keeps order</th><th>Can change</th><th>Duplicates</th><th>Find by</th><th>Use for</th></tr></thead>
+      <tbody>
+        <tr><td><b>list</b></td><td><code>[1, 2, 2]</code></td><td>yes</td><td>yes</td><td>yes</td><td>index</td><td>sequences, rows</td></tr>
+        <tr><td><b>tuple</b></td><td><code>(1, 2)</code></td><td>yes</td><td>no</td><td>yes</td><td>index</td><td>fixed records, dict keys, several values together</td></tr>
+        <tr><td><b>set</b></td><td><code>{1, 2}</code></td><td>no</td><td>yes</td><td>no</td><td>membership</td><td>unique values, removing duplicates, fast "seen it?" checks</td></tr>
+        <tr><td><b>dict</b></td><td><code>{"id": 1}</code></td><td>yes (insertion order)</td><td>yes</td><td>keys unique</td><td>key</td><td>records, lookups, grouping, JSON</td></tr>
+      </tbody>
+    </table></div>
+    <div class="split" style="margin-top:18px">
+      <div>
+        <p><b>Big-O</b> is a rough way to say how the work grows as the data grows. <b>O(n)</b> means "look at every item": twice the data, twice the work. <b>O(1)</b> means "about the same work however big it gets".</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Operation</th><th>list</th><th>set / dict</th></tr></thead>
+          <tbody>
+            <tr><td><code>x in ...</code></td><td><b>O(n)</b>: checks items one by one</td><td><b>O(1)</b>: one hash lookup</td></tr>
+            <tr><td>get by index / key</td><td>O(1)</td><td>O(1)</td></tr>
+            <tr><td>append / add</td><td>O(1)</td><td>O(1)</td></tr>
+            <tr><td>insert or delete at the front</td><td>O(n)</td><td>does not apply</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">A set works out <b>where</b> a value would be stored from the value itself (its hash), then looks only there. A list has no idea where a value is, so it checks from the start.</p>
+        <p>This matters in real pipelines. Checking 1 million orders against a <b>list</b> of 100,000 valid customer ids can take up to 100 billion comparisons. Turn the list into a set once and it is about 1 million quick lookups:</p>
+        <pre><span class="c"># slow: each `in` scans the whole list</span>
+good = [o for o in orders if o["customer_id"] in valid_ids_list]
+<span class="c"># fast: make a set once, then each `in` is one lookup</span>
+valid_ids = set(valid_ids_list)
+good = [o for o in orders if o["customer_id"] in valid_ids]</pre>
+        <p style="margin-top:12px">That one-line change can turn a two-hour script into a two-second one. It comes up in interviews and in code reviews.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f17pick" role="group" aria-label="Value to find"></div>
+        <div class="slots" id="f17list" style="--n:6"></div>
+        <div class="out" id="f17lo" aria-live="polite">list: press Search the list.</div>
+        <div class="hash" id="f17set"></div>
+        <div class="out" id="f17so" aria-live="polite">set: press Search the set.</div>
+        <div class="row"><button type="button" class="btn pri" id="f17l">Search the list</button><button type="button" class="btn pri" id="f17s">Search the set</button></div>
+        <p class="cap">The 12 order ids, stored as a list (top) and as a set (bottom, each id in its own drawer). The list checks one slot at a time; the set works out the drawer and looks once. Here the drawer number is just id % 12, a stand-in for Python's real hash.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it: time it yourself</h3><div id="try17"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with FoodRun's tables. Each chip is a small report that mixes ideas from this page.</p>
+    <div id="sandbox"></div>
+    <details class="deeper"><summary>In PySpark: the same ideas on big data</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Plain Python</th><th>PySpark</th></tr></thead>
+        <tbody>
+          <tr><td>Grouping with a dict or defaultdict</td><td><code>df.groupBy("customer_id").agg(F.sum("total_amount"))</code></td></tr>
+          <tr><td>Dict lookup, <code>partner_names.get(pid)</code></td><td>join with a small table (broadcast join), or <code>F.create_map</code></td></tr>
+          <tr><td><code>Counter</code></td><td><code>df.groupBy("status").count()</code></td></tr>
+          <tr><td>Set difference of columns</td><td><code>set(df1.columns) - set(df2.columns)</code>, the very same code</td></tr>
+          <tr><td>Flatten a nested dict</td><td><code>df.select("address.*")</code></td></tr>
+          <tr><td>A list of dicts</td><td><code>spark.createDataFrame(list_of_dicts)</code></td></tr>
+          <tr><td><code>sorted(key=...)</code></td><td><code>df.orderBy(F.col("total_amount").desc())</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b><code>x = mylist.sort()</code></b> makes x <code>None</code>. Use <code>sorted(mylist)</code>.</li>
+      <li><b><code>{}</code> for an empty set.</b> It is an empty dict. Use <code>set()</code>.</li>
+      <li><b><code>d[key]</code> on an optional field</b> raises KeyError. Use <code>d.get(key, default)</code>.</li>
+      <li><b>Shallow-copying nested data and then changing it.</b> The inner lists are shared. Use <code>copy.deepcopy</code>.</li>
+      <li><b><code>in</code> against a big list inside a loop.</b> Make it a set once, before the loop.</li>
+      <li><b>Changing a dict while looping over it</b> raises <code>RuntimeError: dictionary changed size during iteration</code>. Loop over <code>list(d)</code>.</li>
+      <li><b>A list as a dict key</b> raises <code>TypeError: unhashable type: 'list'</code>. Use a tuple.</li>
+      <li><b><code>append</code> when you meant <code>extend</code></b> puts a list inside your list.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. The tasks go from easy to harder.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>List: index and slice</b><code>a[0]  a[-1]  len(a)
+a[1:4]  a[:3]  a[-3:]
+a[::2]  a[::-1]</code></div>
+      <div><b>Change a list</b><code>a.append(x)  a.extend([...])
+a.insert(i, x)  a.remove(x)
+a.pop()  a.pop(i)</code></div>
+      <div><b>Sort</b><code>sorted(a)       # new list
+a.sort()        # in place, None
+reverse=True</code></div>
+      <div><b>Sort rows</b><code>sorted(rows,
+  key=lambda r: (r["s"], -r["n"]))
+key=itemgetter("total_amount")</code></div>
+      <div><b>Tuple</b><code>t = (101, "Anil", 260)
+oid, name, amt = t
+first, *rest = a     (5,)</code></div>
+      <div><b>Set</b><code>set(a)  x in s  s.add(x)
+a &amp; b  a | b  a - b  a ^ b
+set()   # not {}</code></div>
+      <div><b>Dict</b><code>d[k]  d.get(k, default)
+d[k] = v  d.update(...)
+d.pop(k)  k in d  d.items()</code></div>
+      <div><b>Merge and invert</b><code>{**a, **b}   a | b
+{v: k for k, v in d.items()}</code></div>
+      <div><b>Group and total</b><code>t[k] = t.get(k, 0) + x
+max(t, key=t.get)</code></div>
+      <div><b>Counter</b><code>c = Counter(values)
+c.most_common(2)
+c["missing"]   # 0</code></div>
+      <div><b>defaultdict</b><code>g = defaultdict(list)
+g[k].append(x)
+t = defaultdict(int); t[k] += x</code></div>
+      <div><b>Copies</b><code>b = a           # same object
+a.copy(), a[:]  # shallow
+copy.deepcopy(a)</code></div>
+      <div><b>Keep order, drop duplicates</b><code>list(dict.fromkeys(a))</code></div>
+      <div><b>deque, namedtuple</b><code>deque(maxlen=3)  q.popleft()
+Order = namedtuple("Order",
+  ["order_id", "amount"])</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. List vs tuple vs set vs dict?</b><br>List: ordered, changeable, allows duplicates, found by index. Tuple: like a list but can't change; good for fixed records and dict keys. Set: unique values, no order, fast membership. Dict: key → value pairs, keys unique, fast lookup by key, keeps insertion order.</p>
+      <p><b>Q. Why can a tuple be a dict key but a list can't?</b><br>Keys must be hashable: their hash must never change. A tuple of hashable values can't change, so its hash is fixed. A list can change, so Python refuses it: <code>TypeError: unhashable type: 'list'</code>.</p>
+      <p><b>Q. How do you remove duplicates from a list but keep the order?</b><br><code>list(dict.fromkeys(items))</code>. Dict keys are unique and keep insertion order. <code>list(set(items))</code> removes duplicates but loses the order. For FoodRun's customer ids <code>[1, 1, 2, 3, 4, 7, 2, 6, 4, 3, 1, 7]</code> it gives <code>[1, 2, 3, 4, 7, 6]</code>.</p>
+      <p><b>Q. How do you find the most frequent element?</b><br><code>Counter(items).most_common(1)[0]</code>, or <code>max(counts, key=counts.get)</code> on a dict of counts.</p>
+      <p><b>Q. How do you merge two dicts? What if keys overlap?</b><br><code>{**a, **b}</code> or <code>a | b</code> (3.9+) make a new dict; <code>a.update(b)</code> changes <code>a</code>. On overlap the later dict wins.</p>
+      <p><b>Q. Shallow vs deep copy?</b><br>A shallow copy (<code>.copy()</code>, <code>list(a)</code>, <code>a[:]</code>) makes a new outer container but shares the nested objects. A deep copy (<code>copy.deepcopy</code>) copies everything recursively, so changes to nested parts don't leak back.</p>
+      <p><b>Q. Time complexity of <code>in</code> for a list vs a set?</b><br>List: O(n), it scans. Set and dict: O(1) on average, a hash lookup. Convert a big list to a set before checking membership in a loop.</p>
+      <p><b>Q. How would you group a list of records by a key?</b><br>Loop once and append to <code>defaultdict(list)</code>, or use <code>d.setdefault(k, []).append(row)</code>. For totals use <code>d[k] = d.get(k, 0) + x</code> or <code>defaultdict(int)</code>.</p>
+      <p><b>Q. How do you sort a list of dicts by two keys, one descending?</b><br>Return a tuple from the key and negate the numeric one: <code>sorted(rows, key=lambda r: (r["status"], -r["total_amount"]))</code>. For descending text, sort twice, relying on the stable sort: by the secondary key first, then the primary.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const O=PY.rowsOf('orders'),C=PY.rowsOf('customers'),R=PY.rowsOf('restaurants');
+const cname=id=>(C.find(c=>c.customer_id===id)||{}).customer_name;
+const pv=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?pl(v):String(v);
+const pl=a=>'['+a.map(pv).join(', ')+']';
+const pick=(el,labels,on,start)=>{
+  el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===start}">${esc(l)}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;if(start!==undefined)[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(+b.dataset.i)});
+};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const slots=(el,vals,o={})=>{
+  el.style.setProperty('--n',o.cols||Math.max(vals.length,1));
+  const n=vals.length;
+  el.innerHTML=vals.map((v,i)=>`<div class="slot${o.on&&o.on.has(i)?' on':''}${o.dim&&!o.on.has(i)?' dim':''}${o.isNew&&o.isNew.has(i)?' new':''}">${o.top===false?'':`<small>${i}</small>`}<span class="v">${esc(o.fmt?o.fmt(v):v)}</span>${o.neg?`<small>${i-n}</small>`:''}</div>`).join('')||'<span class="mut">(empty list)</span>';
+};
+const flash=el=>{if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+const pyErr=t=>`<span class="err">${esc(t)}</span>`;
+
+PY.nav($('#nav'),'04');
+
+/* ---- F1: indexing ---- */
+{
+  const A=[260,778,448,200,90,796],r=$('#f1r');
+  const draw=()=>{
+    const i=+r.value,n=A.length,ok=i>=-n&&i<n,j=i<0?i+n:i;
+    $('#f1o').textContent=i;
+    slots($('#f1slots'),A,{on:new Set(ok?[j]:[]),neg:true});
+    $('#f1out').innerHTML=`amounts[${i}]  →  `+(ok?`<span class="ok">${A[j]}</span>`+(i<0?`   <span class="mut">(same slot as amounts[${j}])</span>`:''):pyErr('IndexError: list index out of range'));
+  };
+  r.addEventListener('input',draw);draw();
+}
+PY.mount($('#try1'),{id:'p04-try1',rows:7,code:`amounts = [260, 778, 448, 200, 90, 796]
+print(amounts[0])                  # first
+print(amounts[-1])                 # last
+print(amounts[-2])                 # second from the end
+print(len(amounts))                # how many slots
+print(amounts[len(amounts) - 1])   # also the last`});
+
+/* ---- F2: slicing ---- */
+{
+  const A=[260,778,448,200,90,796],st={s:1,e:4,k:1};
+  const idx=(n,s,e,k)=>{const out=[];
+    if(k>0){let a=s==null?0:s<0?Math.max(0,s+n):Math.min(s,n),b=e==null?n:e<0?Math.max(0,e+n):Math.min(e,n);for(let i=a;i<b;i+=k)out.push(i)}
+    else{let a=s==null?n-1:s<0?Math.max(-1,s+n):Math.min(s,n-1),b=e==null?-1:e<0?Math.max(-1,e+n):Math.min(e,n-1);for(let i=a;i>b;i+=k)out.push(i)}
+    return out};
+  const P=[['[1:4]',1,4,1],['[:3]',null,3,1],['[-3:]',-3,null,1],['[::2]',null,null,2],['[::-1]',null,null,-1],['[4:100]',4,100,1]];
+  const steps=[1,2,-1];
+  const draw=()=>{
+    const ix=idx(A.length,st.s,st.e,st.k);
+    slots($('#f2slots'),A,{on:new Set(ix),dim:true,neg:true});
+    $('#f2so').textContent=st.s==null?'(blank)':st.s;$('#f2eo').textContent=st.e==null?'(blank)':st.e;
+    const expr=`amounts[${st.s??''}:${st.e??''}${st.k!==1?':'+st.k:''}]`;
+    $('#f2out').innerHTML=`${esc(expr)}  →  <span class="ok">${esc(pl(ix.map(i=>A[i])))}</span>`;
+    press($('#f2step'),steps.indexOf(st.k));
+  };
+  pick($('#f2pick'),P.map(p=>'amounts'+p[0]),i=>{[,st.s,st.e,st.k]=P[i];if(st.s!=null&&st.s>=0&&st.s<=6)$('#f2s').value=st.s;if(st.e!=null&&st.e>=0&&st.e<=6)$('#f2e').value=st.e;draw()},0);
+  pick($('#f2step'),steps.map(k=>'step '+k),i=>{st.k=steps[i];draw()},0);
+  $('#f2s').addEventListener('input',e=>{st.s=+e.target.value;press($('#f2pick'),-1);draw()});
+  $('#f2e').addEventListener('input',e=>{st.e=+e.target.value;press($('#f2pick'),-1);draw()});
+  draw();
+}
+PY.mount($('#try2'),{id:'p04-try2',rows:8,code:`amounts = [260, 778, 448, 200, 90, 796]
+print(amounts[1:4])
+print(amounts[-3:])
+print(amounts[::-1])
+
+ids = list(range(101, 113))
+batches = [ids[i:i + 5] for i in range(0, len(ids), 5)]
+print(batches)`});
+
+/* ---- F3: changing a list ---- */
+{
+  let A,born;
+  const ops=[
+    ['append(348)',()=>{A.push(348);born=new Set([A.length-1]);return ''}],
+    ['extend([320, 200])',()=>{A.push(320,200);born=new Set([A.length-2,A.length-1]);return ''}],
+    ['insert(0, 90)',()=>{A.unshift(90);born=new Set([0]);return ''}],
+    ['remove(200)',()=>{const i=A.indexOf(200);if(i<0)throw 'ValueError: list.remove(x): x not in list';A.splice(i,1);born=new Set();return ''}],
+    ['pop()',()=>{if(!A.length)throw 'IndexError: pop from empty list';born=new Set();return 'returned '+A.pop()}],
+    ['pop(0)',()=>{if(!A.length)throw 'IndexError: pop from empty list';born=new Set();return 'returned '+A.shift()}],
+    ['start again',()=>{A=[260,778,448];born=new Set();return ''}]
+  ];
+  const draw=(line,msg,err)=>{
+    slots($('#f3slots'),A,{isNew:born});
+    $('#f3out').innerHTML=(line?`amounts.${esc(line)}\n`:'')+(err?pyErr(err)+'\n':msg?`<span class="ok">${esc(msg)}</span>\n`:'')+`amounts is ${esc(pl(A))}   len ${A.length}`;
+  };
+  A=[260,778,448];born=new Set();
+  pick($('#f3pick'),ops.map(o=>o[0]),i=>{try{const m=ops[i][1]();draw(i===6?'':ops[i][0],m)}catch(e){born=new Set();draw(ops[i][0],'',e)}});
+  draw();
+}
+PY.mount($('#try3'),{id:'p04-try3',rows:10,autorun:false,code:`amounts = [260, 778, 448]
+amounts.append(200)
+amounts.extend([90, 796])
+amounts.insert(0, 320)
+print(amounts)
+amounts.remove(320)
+last = amounts.pop()
+print(last, amounts)
+print(len(amounts), sum(amounts), max(amounts), min(amounts))
+print(amounts.index(448), amounts.count(90), 200 in amounts)`});
+
+/* ---- F4: sorted vs sort ---- */
+{
+  const start=[448,90,778,260,200];let st;
+  const reset=()=>{st={amounts:start.slice(),other:null,name:'',chg:''}};
+  const L=[
+    ['new = sorted(amounts)',()=>{st.other=st.amounts.slice().sort((a,b)=>a-b);st.name='new';st.chg='new'}],
+    ['amounts.sort()',()=>{st.amounts.sort((a,b)=>a-b);st.chg='amounts'}],
+    ['x = amounts.sort()',()=>{st.amounts.sort((a,b)=>a-b);st.other='None';st.name='x';st.chg='both'}],
+    ['new = sorted(amounts, reverse=True)',()=>{st.other=st.amounts.slice().sort((a,b)=>b-a);st.name='new';st.chg='new'}],
+    ['start again',reset]
+  ];
+  const draw=line=>{
+    const anim=n=>st.chg===n||st.chg==='both'?' in-anim':'';
+    $('#f4box').innerHTML=`<div class="nbox${anim('amounts')}"><small>amounts</small><b>${esc(pl(st.amounts))}</b></div>`+(st.name?`<div class="nbox${st.chg==='new'||st.chg==='both'?' in-anim':''}"><small>${st.name}</small><b>${esc(Array.isArray(st.other)?pl(st.other):st.other)}</b></div>`:'');
+    $('#f4out').innerHTML=line?esc(line)+'\n'+(line.startsWith('x =')?'<span class="err">x is None: .sort() changed amounts and returned nothing.</span>':line.startsWith('new')?'amounts is unchanged; new holds a sorted copy.':line==='amounts.sort()'?'amounts itself is now sorted.':''):'Press a line.';
+  };
+  reset();
+  pick($('#f4pick'),L.map(l=>l[0]),i=>{L[i][1]();draw(i===4?'':L[i][0])});
+  draw('');
+}
+PY.mount($('#try4'),{id:'p04-try4',rows:8,autorun:false,code:`amounts = [448, 90, 778, 260, 200]
+print(sorted(amounts))
+print(sorted(amounts, reverse=True))
+print(amounts)          # still the old order
+amounts.sort()
+print(amounts)          # now sorted in place
+x = amounts.sort()
+print(x)                # None!`});
+
+/* ---- F5: tuples ---- */
+{
+  const L=[
+    {c:'order = (101, "Anil", 260)\norder_id, name, amount = order',t:[101,'Anil',260],names:['order_id','name','amount'],v:[101,"'Anil'",260],o:'print(name, amount)  →  Anil 260'},
+    {c:'amounts = (260, 778, 448, 200)\nfirst, *rest = amounts',t:[260,778,448,200],names:['first','rest'],v:[260,'[778, 448, 200]'],o:'print(first, rest)  →  260 [778, 448, 200]'},
+    {c:'order = (101, "Anil", 260)\norder[2] = 300',t:[101,'Anil',260],names:[],v:[],err:"TypeError: 'tuple' object does not support item assignment"},
+    {c:'single = (5,)\nnot_tuple = (5)',t:[5],names:['type(single)','type(not_tuple)'],v:["<class 'tuple'>","<class 'int'>"],o:'Only the comma makes a tuple.'}
+  ];
+  const draw=i=>{const x=L[i];
+    $('#f5code').textContent=x.c;
+    slots($('#f5slots'),x.t,{fmt:v=>typeof v==='string'?`"${v}"`:v,on:new Set(x.err?[2]:[])});
+    $('#f5box').innerHTML=x.names.map((n,j)=>`<div class="nbox in-anim"><small>${esc(n)}</small><b style="animation-delay:${j*0.15}s">${esc(x.v[j])}</b></div>`).join('');
+    $('#f5out').innerHTML=x.err?pyErr(x.err):esc(x.o);
+  };
+  pick($('#f5pick'),['unpack','star unpack','change a slot','one-item tuple'],draw,0);draw(0);
+}
+PY.mount($('#try5'),{id:'p04-try5',rows:9,autorun:false,code:`order = (101, "Anil", 260)
+order_id, name, amount = order
+print(name, amount)
+
+first, *rest = [260, 778, 448, 200]
+print(first, rest)
+
+print(type((5,)), type((5)))
+order[2] = 300          # see the error, then delete this line`});
+
+/* ---- F6: Venn ---- */
+{
+  const names=ids=>[...new Set(ids)].map(cname);
+  const byPay=m=>names(O.filter(o=>o.payment_method===m).map(o=>o.customer_id));
+  const byRest=r=>names(O.filter(o=>o.restaurant_id===r).map(o=>o.customer_id));
+  const rn=id=>R.find(r=>r.restaurant_id===id).restaurant_name;
+  const PAIRS=[['upi','cash','Paid by UPI','Paid by cash',byPay('UPI'),byPay('CASH')],
+    ['udupi','punjab',rn(2),rn(3),byRest(2),byRest(3)],
+    ['slice_st','tiffins',rn(4),rn(5),byRest(4),byRest(5)]];
+  const OPS=[['&','both'],['|','either'],['-','only first'],['-r','only second'],['^','exactly one']];
+  let p=0,op=0;
+  const svg=$('#f6svg');
+  svg.innerHTML=`<defs><clipPath id="p04cA"><circle cx="150" cy="140" r="105"/></clipPath>
+    <mask id="p04nB"><rect width="420" height="260" fill="white"/><circle cx="270" cy="140" r="105" fill="black"/></mask>
+    <mask id="p04nA"><rect width="420" height="260" fill="white"/><circle cx="150" cy="140" r="105" fill="black"/></mask></defs>
+    <circle class="vr" id="p04rA" cx="150" cy="140" r="105" mask="url(#p04nB)"/>
+    <circle class="vr" id="p04rB" cx="270" cy="140" r="105" mask="url(#p04nA)"/>
+    <circle class="vr" id="p04rAB" cx="270" cy="140" r="105" clip-path="url(#p04cA)"/>
+    <circle class="ring" cx="150" cy="140" r="105"/><circle class="ring" cx="270" cy="140" r="105"/>
+    <text class="lab" id="p04la" x="110" y="22" text-anchor="middle"></text><text class="lab" id="p04lb" x="310" y="22" text-anchor="middle"></text><g id="p04nm"></g>`;
+  const col=(arr,x)=>arr.map((n,i)=>`<text x="${x}" y="${140+(i-(arr.length-1)/2)*21+5}" text-anchor="middle">${esc(n)}</text>`).join('');
+  const draw=()=>{
+    const [va,vb,la,lb,A,B]=PAIRS[p];
+    const a=new Set(A),b=new Set(B);
+    const onlyA=A.filter(n=>!b.has(n)).sort(),both=A.filter(n=>b.has(n)).sort(),onlyB=B.filter(n=>!a.has(n)).sort();
+    $('#p04la').textContent=la;$('#p04lb').textContent=lb;
+    $('#p04nm').innerHTML=col(onlyA,92)+col(both,210)+col(onlyB,328);
+    const k=OPS[op][0];
+    const lit={'&':[0,1,0],'|':[1,1,1],'-':[1,0,0],'-r':[0,0,1],'^':[1,0,1]}[k];
+    ['p04rA','p04rAB','p04rB'].forEach((id,i)=>$('#'+id).classList.toggle('on',!!lit[i]));
+    const res=[...onlyA.filter((_,i)=>lit[0]),...both.filter(()=>lit[1]),...onlyB.filter(()=>lit[2])].sort();
+    const expr=k==='-r'?`${vb} - ${va}`:`${va} ${k} ${vb}`;
+    $('#f6out').innerHTML=`${va} = set of ${A.length} names, ${vb} = set of ${B.length}\nsorted(${esc(expr)})  →  <span class="ok">${esc(pl(res))}</span>`;
+  };
+  pick($('#f6pair'),PAIRS.map(x=>x[2]+' / '+x[3]),i=>{p=i;draw()},0);
+  pick($('#f6op'),OPS.map(o=>(o[0]==='-r'?'b - a':'a '+o[0]+' b')+'  '+o[1]),i=>{op=i;draw()},0);
+  draw();
+}
+PY.mount($('#try6'),{id:'p04-try6',rows:11,autorun:false,code:`upi  = {"Anil", "Bhavna", "Chetan", "Deepa", "Harish", "Anil"}
+cash = {"Chetan", "Gita"}
+print(len(upi))              # Anil was typed twice, kept once
+print("Gita" in upi)
+print(sorted(upi & cash))    # paid both ways
+print(sorted(upi | cash))
+print(sorted(upi - cash))
+print(sorted(upi ^ cash))
+print({"Gita"} <= cash)
+print(type({}), type(set()))`});
+
+/* ---- F7: dict cards ---- */
+{
+  const base=()=>[['order_id',105],['customer_id',4],['partner_id',null],['status','CANCELLED'],['total_amount',90]];
+  let D=base(),key=3,how=0,bornKey='';
+  const KEYS=['order_id','partner_id','total_amount','status','rating'];
+  key=3;
+  const HOW=[k=>`order["${k}"]`,k=>`order.get("${k}")`,k=>`order.get("${k}", "n/a")`,k=>`"${k}" in order`];
+  const draw=()=>{
+    const k=KEYS[key],hit=D.find(p=>p[0]===k);
+    $('#f7cards').innerHTML=D.map(p=>`<div class="kv${p[0]===k?' on':''}${p[0]===bornKey?' new':''}"><span>"${esc(p[0])}"</span><span>${esc(pv(p[1]))}</span></div>`).join('');
+    let r;
+    if(how===3)r=`<span class="ok">${hit?'True':'False'}</span>`;
+    else if(hit)r=`<span class="ok">${esc(pv(hit[1]))}</span>`+(hit[1]===null&&how>0?'   <span class="mut">(the key exists; its value is None)</span>':'');
+    else r=how===0?pyErr(`KeyError: '${k}'`):how===1?'<span class="ok">None</span>   <span class="mut">(no such key)</span>':`<span class="ok">'n/a'</span>`;
+    $('#f7out').innerHTML=`${esc(HOW[how](k))}  →  ${r}`;
+    bornKey='';
+  };
+  pick($('#f7key'),KEYS.map(k=>`"${k}"`),i=>{key=i;draw()},key);
+  pick($('#f7how'),['order[key]','order.get(key)','order.get(key, "n/a")','key in order'],i=>{how=i;draw()},0);
+  const ACT=[['order["rating"] = 2',()=>{const h=D.find(p=>p[0]==='rating');if(h)h[1]=2;else{D.push(['rating',2]);bornKey='rating'}}],
+    ['order["partner_id"] = 1',()=>{D.find(p=>p[0]==='partner_id')[1]=1}],
+    ['order.pop("partner_id")',()=>{D=D.filter(p=>p[0]!=='partner_id')}],
+    ['start again',()=>{D=base()}]];
+  pick($('#f7act'),ACT.map(a=>a[0]),i=>{if(i===2&&!D.find(p=>p[0]==='partner_id')){draw();$('#f7out').innerHTML=pyErr("KeyError: 'partner_id'");return}ACT[i][1]();draw()});
+  draw();
+}
+PY.mount($('#try7'),{id:'p04-try7',rows:12,autorun:false,code:`order = {"order_id": 105, "customer_id": 4, "partner_id": None,
+         "status": "CANCELLED", "total_amount": 90}
+print(order["status"])
+print(order.get("rating"))
+print(order.get("rating", "n/a"))
+order["rating"] = 2
+order["partner_id"] = 1
+print(order)
+for key, value in order.items():
+    print(key, "=", value)
+print(order["coupon"])     # KeyError: read the message, then fix it with .get`});
+
+/* ---- F8: lookup join ---- */
+{
+  const names={1:'Ramesh',2:'Sana',3:'Vijay',4:'Kiran',5:'Imran'};
+  const rides=[[101,1],[105,null],[106,4],[111,null],[112,4]];
+  let i=0,res=[];
+  const draw=()=>{
+    const cur=i>0?rides[i-1]:null;
+    $('#f8rows').innerHTML=rides.map((r,j)=>`<span class="chip${j===i-1?' cur':j<i-1?' done':''}">(${r[0]}, ${pv(r[1])})</span>`).join('');
+    $('#f8cards').innerHTML=Object.entries(names).map(([k,v])=>`<div class="kv${cur&&cur[1]===+k?' on':''}"><span>${k}</span><span>'${v}'</span></div>`).join('');
+    $('#f8out').innerHTML=(cur?`partner_names.get(${pv(cur[1])}, "Unassigned")  →  <span class="ok">'${esc(cur[1]==null?'Unassigned':names[cur[1]])}'</span>${cur[1]==null?'   <span class="mut">(None is not a key)</span>':''}\n`:'Press the button to look up the first order.\n')+'named = '+esc('['+res.map(r=>`(${r[0]}, '${r[1]}')`).join(', ')+']');
+    $('#f8next').disabled=i>=rides.length;
+  };
+  $('#f8next').addEventListener('click',()=>{const r=rides[i++];res.push([r[0],r[1]==null?'Unassigned':names[r[1]]]);draw()});
+  $('#f8reset').addEventListener('click',()=>{i=0;res=[];draw()});
+  draw();
+}
+PY.mount($('#try8'),{id:'p04-try8',rows:12,autorun:false,code:`partner_names = {1: "Ramesh", 2: "Sana", 3: "Vijay", 4: "Kiran", 5: "Imran"}
+rides = [(101, 1), (105, None), (106, 4), (111, None), (112, 4)]
+print([(oid, partner_names.get(pid, "Unassigned")) for oid, pid in rides])
+
+defaults  = {"retries": 3, "timeout": 30, "env": "dev"}
+overrides = {"env": "prod"}
+print({**defaults, **overrides})
+print(defaults | overrides)
+
+code_to_city = {"BLR": "Bangalore", "BOM": "Mumbai", "MAA": "Chennai"}
+print({city: code for code, city in code_to_city.items()})`});
+
+/* ---- F9: table <-> list of dicts ---- */
+{
+  const cols=['order_id','customer_id','status','total_amount'],rows=O.slice(0,6);
+  const t=$('#f9t');
+  t.innerHTML=`<thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td><button type="button" class="cellbtn" data-r="${i}" aria-pressed="false">orders[${i}]</button></td>${cols.map(c=>`<td><button type="button" class="cellbtn" data-r="${i}" data-c="${c}" aria-pressed="false">${esc(r[c])}</button></td>`).join('')}</tr>`).join('')}</tbody>`;
+  const show=(i,c)=>{
+    t.querySelectorAll('.cellbtn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===i&&(b.dataset.c||'')===(c||''))));
+    const r=rows[i];
+    $('#f9out').innerHTML=c?`orders[${i}]["${c}"]  →  <span class="ok">${esc(pv(r[c]))}</span>`:`orders[${i}]  →  <span class="ok">{${esc(Object.entries(r).map(([k,v])=>`'${k}': ${pv(v)}`).join(', '))}}</span>`;
+  };
+  t.addEventListener('click',e=>{const b=e.target.closest('.cellbtn');if(b)show(+b.dataset.r,b.dataset.c)});
+  show(0);
+}
+PY.mount($('#try9'),{id:'p04-try9',rows:10,autorun:false,examples:[
+  {label:'Rows as dicts',code:`from foodrun import orders, show
+print(len(orders))
+print(orders[0])
+print(orders[0]["total_amount"])
+show(orders, 3)`},
+  {label:'Walk a nested path',code:`customer = {"customer_id": 1, "name": "Anil",
+            "address": {"city": "Bangalore", "pincode": "560001"},
+            "tags": ["premium"]}
+path = ["address", "city"]      # try ["address", "country"]
+value = customer
+for key in path:
+    if isinstance(value, dict) and key in value:
+        value = value[key]
+    else:
+        value = None
+        break
+print(value)`},
+  {label:'Flatten one level',code:`customer = {"customer_id": 1, "name": "Anil",
+            "address": {"city": "Bangalore", "pincode": "560001"},
+            "tags": ["premium"]}
+flat = {}
+for key, value in customer.items():
+    if isinstance(value, dict):
+        for inner_key, inner_value in value.items():
+            flat[key + "_" + inner_key] = inner_value
+    else:
+        flat[key] = value
+print(flat)`}],
+  code:`from foodrun import orders, customers, show
+delivered = [o["order_id"] for o in orders if o["status"] == "DELIVERED"]
+print(len(delivered), delivered)
+print(sum([o["total_amount"] for o in orders]))
+no_email = [c["customer_name"] for c in customers if c["email"] is None]
+print(no_email)
+show(customers)`});
+
+/* ---- F10: sort by key ---- */
+{
+  const H=34,box=$('#f10rows');box.style.height=(O.length*H)+'px';
+  const els=O.map(o=>{const d=document.createElement('div');d.className='srow'+(o.total_amount===200?' tie':'');d.innerHTML=`<span>${o.order_id}</span><span>${esc(o.status)}</span><span>₹${o.total_amount}</span>`;box.appendChild(d);return d});
+  const by=(f)=>O.map((o,i)=>i).sort((a,b)=>{const x=f(O[a]),y=f(O[b]);for(let k=0;k<x.length;k++){if(x[k]<y[k])return -1;if(x[k]>y[k])return 1}return 0});
+  const K=[
+    ['original order','orders',()=>O.map((o,i)=>i)],
+    ['by amount','sorted(orders, key=lambda o: o["total_amount"])',()=>by(o=>[o.total_amount])],
+    ['amount, biggest first','sorted(orders, key=lambda o: o["total_amount"],\n       reverse=True)',()=>by(o=>[-o.total_amount])],
+    ['by status','sorted(orders, key=itemgetter("status"))',()=>by(o=>[o.status])],
+    ['status, then amount DESC','sorted(orders,\n       key=lambda o: (o["status"], -o["total_amount"]))',()=>by(o=>[o.status,-o.total_amount])]
+  ];
+  const draw=i=>{$('#f10code').textContent=K[i][1];K[i][2]().forEach((oi,pos)=>{els[oi].style.transform=`translateY(${pos*H}px)`})};
+  pick($('#f10pick'),K.map(k=>k[0]),draw,0);draw(0);
+}
+PY.mount($('#try10'),{id:'p04-try10',rows:10,autorun:false,code:`from foodrun import orders
+from operator import itemgetter
+by_amount = sorted(orders, key=lambda o: o["total_amount"], reverse=True)
+print([o["order_id"] for o in by_amount][:3])
+
+rows = sorted(orders, key=lambda o: (o["status"], -o["total_amount"]))
+for o in rows:
+    print(o["status"], o["total_amount"], o["order_id"])
+
+print(max(orders, key=itemgetter("total_amount"))["order_id"])`});
+
+/* ---- F11: grouping stepper ---- */
+{
+  const G=['status','customer_id','payment_method'];let g=0,i=0,tot={},last='',born='';
+  const lines=k=>['totals = {}','for o in orders:',`    key = o["${k}"]`,'    totals[key] = totals.get(key, 0) + o["total_amount"]'];
+  const draw=()=>{
+    const k=G[g];
+    $('#f11code').innerHTML=lines(k).map((l,j)=>`<span class="${(i===0&&j===0)||(i>0&&j===3)?'cur':''}">${esc(l)}</span>`).join('');
+    $('#f11rows').innerHTML=O.map((o,j)=>`<span class="chip${j===i-1?' cur':j<i-1?' done':''}">${o.order_id} · ${esc(String(o[k]).replace('OUT_FOR_DELIVERY','OUT_FOR_DEL…'))}</span>`).join('');
+    $('#f11cards').innerHTML=Object.entries(tot).map(([kk,v])=>`<div class="kv${kk===last?' on':''}${kk===born?' new':''}"><span>${esc(pv(k==='customer_id'?+kk:kk))}</span><span>${v}</span></div>`).join('');
+    if(i===0)$('#f11out').innerHTML='totals = {}   <span class="mut">(empty notepad)</span>';
+    else{const o=O[i-1],kv=pv(o[k]),before=tot[String(o[k])]-o.total_amount;
+      $('#f11out').innerHTML=`o is order ${o.order_id}, so key = ${esc(kv)}\ntotals.get(${esc(kv)}, 0) is ${before}${before===0&&born?'  <span class="mut">(new key)</span>':''}; ${before} + ${o.total_amount} = <span class="ok">${before+o.total_amount}</span>`+(i===O.length?'\n<span class="ok">Done: one card per group.</span>':'');}
+    $('#f11next').disabled=$('#f11all').disabled=i>=O.length;
+    born='';
+  };
+  const step=()=>{const o=O[i++],kk=String(o[G[g]]);if(!(kk in tot)){tot[kk]=0;born=kk}tot[kk]+=o.total_amount;last=kk};
+  const reset=()=>{i=0;tot={};last='';born='';draw()};
+  pick($('#f11pick'),G.map(x=>'group by '+x),j=>{g=j;reset()},0);
+  $('#f11next').addEventListener('click',()=>{step();draw()});
+  $('#f11all').addEventListener('click',()=>{while(i<O.length)step();born='';draw()});
+  $('#f11reset').addEventListener('click',reset);
+  reset();
+}
+PY.mount($('#try11'),{id:'p04-try11',rows:12,autorun:false,code:`from foodrun import orders
+totals = {}
+for o in orders:
+    key = o["status"]
+    totals[key] = totals.get(key, 0) + o["total_amount"]
+print(totals)
+
+spent = {}
+for o in orders:
+    cid = o["customer_id"]
+    spent[cid] = spent.get(cid, 0) + o["total_amount"]
+print(max(spent, key=spent.get))
+print(sorted(spent.items(), key=lambda kv: kv[1], reverse=True))`});
+
+/* ---- F12: aliasing ---- */
+{
+  const M=[
+    {l:'b = a',code:'a = [260, 778]\nb = a',act:'b.append(448)'},
+    {l:'b = a.copy()',code:'a = [260, 778]\nb = a.copy()',act:'b.append(448)'},
+    {l:'nested: .copy()',code:'original = {"name": "Anil", "tags": ["premium"]}\nshallow = original.copy()',act:'shallow["tags"].append("vip")'},
+    {l:'nested: deepcopy',code:'original = {"name": "Anil", "tags": ["premium"]}\ndeep = copy.deepcopy(original)',act:'deep["tags"].append("vip")'}
+  ];
+  const colr=['--g2','--g3','--g1','--g4'];
+  let m=0,done=false;
+  const draw=()=>{
+    const x=M[m];let tags,objs,out;
+    if(m<2){
+      const listA=[260,778],listB=[260,778];
+      if(done){(m===0?listA:listB).push(448)}
+      const bObj=m===0?1:2;
+      tags=[['a',1],['b',bObj]];
+      objs=[[1,'list',pl(m===0&&done?listA:listA)]];if(m===1)objs.push([2,'list',pl(listB)]);
+      out=done?`print(a)  →  ${pl(listA)}\nprint(b)  →  ${pl(m===0?listA:listB)}\na is b  →  ${m===0?'True':'False'}`:`a is b  →  ${m===0?'True':'False'}     a == b  →  True`;
+    }else{
+      const deep=m===3,inner1=['premium'],inner2=['premium'];
+      if(done)(deep?inner2:inner1).push('vip');
+      const n2=deep?'deep':'shallow';
+      tags=[['original',1],[n2,2]];
+      objs=[[1,'dict',`{'name': 'Anil', 'tags': → #3}`],[2,'dict',`{'name': 'Anil', 'tags': → #${deep?4:3}}`],[3,'list',pl(inner1)]];
+      if(deep)objs.push([4,'list',pl(inner2)]);
+      out=done?`print(original["tags"])  →  ${pl(inner1)}${deep?'   safe':'   changed too!'}\nprint(${n2}["tags"])  →  ${pl(deep?inner2:inner1)}`:`original is ${n2}  →  False     original["tags"] is ${n2}["tags"]  →  ${deep?'False':'True'}`;
+    }
+    $('#f12code').textContent=x.code+(done?'\n'+x.act:'');
+    $('#f12tags').innerHTML=tags.map(t=>`<span class="tag" style="--oc:var(${colr[t[1]-1]})">${esc(t[0])} <small>→ #${t[1]}</small></span>`).join('');
+    $('#f12objs').innerHTML=objs.map(o=>`<div class="obj" style="--oc:var(${colr[o[0]-1]})" id="p04o${o[0]}"><small>#${o[0]} ${o[1]}</small>${esc(o[2])}</div>`).join('');
+    $('#f12out').innerHTML=esc(out);
+    $('#f12act').textContent=x.act;$('#f12act').disabled=done;
+  };
+  pick($('#f12pick'),M.map(x=>x.l),i=>{m=i;done=false;draw()},0);
+  $('#f12act').addEventListener('click',()=>{done=true;draw();const id=m===0?1:m===1?2:m===2?3:4;flash($('#p04o'+id))});
+  $('#f12reset').addEventListener('click',()=>{done=false;draw()});
+  draw();
+}
+PY.mount($('#try12'),{id:'p04-try12',rows:14,autorun:false,code:`import copy
+a = [260, 778]
+b = a
+b.append(448)
+print(a, a is b)
+c = a.copy()
+c.append(200)
+print(a, c, a is c)
+
+original = {"name": "Anil", "tags": ["premium"]}
+shallow = original.copy()
+shallow["tags"].append("vip")
+print(original["tags"])
+deep = copy.deepcopy(original)
+deep["tags"].append("new")
+print(original["tags"], deep["tags"])`});
+
+/* ---- F13: Counter tally ---- */
+{
+  let i=0,cnt={};const S=O.map(o=>o.status),ALL=[...new Set(S)];
+  const draw=()=>{
+    $('#f13rows').innerHTML=O.map((o,j)=>`<span class="chip${j===i-1?' cur':j<i-1?' done':''}">${o.order_id}</span>`).join('');
+    $('#f13tally').innerHTML=ALL.map(s=>`<div class="trow"><span>${esc(s)}</span><span class="bar"><i style="width:${(cnt[s]||0)/9*100}%"></i></span><b>${cnt[s]||0}</b></div>`).join('');
+    const seen=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+    $('#f13out').innerHTML=(i?`order ${O[i-1].order_id} is ${esc(S[i-1])}\n`:'')+'Counter({'+esc(seen.map(s=>`'${s}': ${cnt[s]}`).join(', '))+'})'+(i===O.length?`\nc.most_common(1)  →  <span class="ok">[('DELIVERED', 9)]</span>`:'');
+    $('#f13next').disabled=$('#f13all').disabled=i>=O.length;
+  };
+  const step=()=>{const s=S[i++];cnt[s]=(cnt[s]||0)+1};
+  $('#f13next').addEventListener('click',()=>{step();draw()});
+  $('#f13all').addEventListener('click',()=>{while(i<O.length)step();draw()});
+  $('#f13reset').addEventListener('click',()=>{i=0;cnt={};draw()});
+  draw();
+}
+PY.mount($('#try13'),{id:'p04-try13',rows:11,autorun:false,code:`from collections import Counter
+from foodrun import orders
+c = Counter([o["status"] for o in orders])
+print(c)
+print(c.most_common(1))
+print(c["REFUNDED"])
+print(Counter("masala dosa").most_common(2))
+
+ids = [o["customer_id"] for o in orders]
+print([k for k, v in Counter(ids).items() if v > 1])
+print(list(dict.fromkeys(ids)))      # unique ids, first-seen order`});
+
+/* ---- F14: defaultdict ---- */
+{
+  let mode=1,i=0,g={},born='',err='';
+  const rows=O.slice(0,6);
+  const code=()=>`${mode?'by_restaurant = defaultdict(list)':'by_restaurant = {}'}\nfor o in orders:\n    by_restaurant[o["restaurant_id"]].append(o["order_id"])`;
+  const draw=()=>{
+    $('#f14code').textContent=code();
+    $('#f14rows').innerHTML=rows.map((o,j)=>`<span class="chip${j===i-1?' cur':j<i-1?' done':''}">${o.order_id} → r${o.restaurant_id}</span>`).join('')+'<span class="chip">…</span>';
+    $('#f14bks').innerHTML=Object.entries(g).map(([k,v])=>`<div class="bk${k===born?' new':''}"><small>key ${k}</small>${esc(pl(v))}</div>`).join('');
+    const o=rows[i-1];
+    $('#f14out').innerHTML=err?pyErr(err)+'\n<span class="mut">A plain dict has no list for a key it has never seen.</span>':i===0?'Press Next order.':born?`key ${o.restaurant_id} was missing, so list() made [] for it\nthen .append(${o.order_id})`:`key ${o.restaurant_id} already there: .append(${o.order_id})`;
+    $('#f14next').disabled=!!err||i>=rows.length;
+    born='';
+  };
+  pick($('#f14pick'),['plain dict {}','defaultdict(list)'],j=>{mode=j;i=0;g={};err='';draw()},1);
+  $('#f14next').addEventListener('click',()=>{const o=rows[i++],k=String(o.restaurant_id);if(!(k in g)){if(!mode){err=`KeyError: ${k}`;draw();return}g[k]=[];born=k}g[k].push(o.order_id);draw()});
+  $('#f14reset').addEventListener('click',()=>{i=0;g={};err='';draw()});
+  draw();
+}
+PY.mount($('#try14'),{id:'p04-try14',rows:12,autorun:false,code:`from collections import defaultdict
+from foodrun import orders
+by_restaurant = defaultdict(list)
+for o in orders:
+    by_restaurant[o["restaurant_id"]].append(o["order_id"])
+print(dict(by_restaurant))
+
+totals = defaultdict(int)
+for o in orders:
+    totals[o["payment_method"]] += o["total_amount"]
+print(dict(totals))
+print(6 in by_restaurant)`});
+
+/* ---- F15: deque ---- */
+{
+  let q=[],next=101,born=new Set(),msg='';
+  const draw=()=>{
+    slots($('#f15slots'),q,{isNew:born});$('#f15slots').style.setProperty('--n',3);
+    $('#f15out').innerHTML=(msg?msg+'\n':'')+`list(recent)  →  ${esc(pl(q))}`;
+    $('#f15pop').disabled=!q.length;born=new Set();msg='';
+  };
+  $('#f15add').addEventListener('click',()=>{const v=next++;let drop='';if(q.length===3)drop=q.shift();q.push(v);born=new Set([q.length-1]);msg=`recent.append(${v})`+(drop?`   <span class="mut">(full, so ${drop} fell off the left)</span>`:'');if(next>112)next=101;draw()});
+  $('#f15pop').addEventListener('click',()=>{const v=q.shift();msg=`recent.popleft()  →  <span class="ok">${v}</span>`;draw()});
+  $('#f15reset').addEventListener('click',()=>{q=[];next=101;draw()});
+  draw();
+}
+PY.mount($('#try15'),{id:'p04-try15',rows:11,autorun:false,code:`from collections import deque
+recent = deque(maxlen=3)
+for oid in [101, 102, 103, 104]:
+    recent.append(oid)
+print(list(recent))
+
+queue = deque(["cook 105", "cook 106"])
+queue.append("cook 107")
+print(queue.popleft())
+print(list(queue))`});
+
+/* ---- F16: namedtuple ---- */
+{
+  const F=[['order_id',105],['amount',90],['status','CANCELLED']];
+  $('#f16cards').innerHTML=F.map((f,i)=>`<button type="button" class="btn" data-i="${i}" style="display:grid;text-align:left;padding:6px 12px;height:auto"><small class="mut">[${i}] ${f[0]}</small><span style="font-family:'JetBrains Mono',monospace">${esc(pv(f[1]))}</span></button>`).join('');
+  const show=i=>{const f=F[i];$('#f16out').innerHTML=`o.${f[0]}  →  <span class="ok">${esc(pv(f[1]))}</span>\no[${i}]  →  <span class="ok">${esc(pv(f[1]))}</span>`};
+  $('#f16cards').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+  show(2);
+}
+PY.mount($('#try16'),{id:'p04-try16',rows:8,autorun:false,code:`from collections import namedtuple
+Order = namedtuple("Order", ["order_id", "amount", "status"])
+o = Order(105, 90, "CANCELLED")
+print(o.amount, o[2])
+print(o)
+print(o._asdict())
+order_id, amount, status = o
+print(status)`});
+
+/* ---- F17: list vs set search ---- */
+{
+  const ids=O.map(o=>o.order_id),T=[101,107,112,999];let t=1,timer=null;
+  const drawList=on=>slots($('#f17list'),ids,{on:new Set(on),cols:6});
+  $('#f17list').style.setProperty('--n',6);
+  const buckets=Array.from({length:12},(_,b)=>ids.find(x=>x%12===b));
+  const drawSet=on=>{$('#f17set').innerHTML=buckets.map((v,b)=>`<div class="${b===on?'on':''}"><small>drawer ${b}</small>${v??''}</div>`).join('')};
+  const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+  pick($('#f17pick'),T.map(x=>'find '+x),i=>{t=i;stop();drawList([]);drawSet(-1);$('#f17lo').textContent='list: press Search the list.';$('#f17so').textContent='set: press Search the set.'},1);
+  $('#f17l').addEventListener('click',()=>{
+    stop();const target=T[t],end=ids.indexOf(target);let k=0;const last=end<0?ids.length-1:end;
+    const tick=()=>{drawList([k]);const found=k===end;$('#f17lo').innerHTML=`list: ${target} in order_ids … check ${k+1}${found?` → <span class="ok">found after ${k+1} checks</span>`:k===last?` → <span class="err">not there, after all ${ids.length} checks</span>`:''}`;if(k>=last){stop();return}k++};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){k=last;tick()}else{tick();timer=setInterval(tick,220)}
+  });
+  $('#f17s').addEventListener('click',()=>{const target=T[t],b=target%12,hit=buckets[b]===target;drawSet(b);$('#f17so').innerHTML=`set: ${target} % 12 = ${b}, open drawer ${b} → `+(hit?'<span class="ok">found, 1 check</span>':'<span class="err">not there, 1 check</span>')});
+  drawList([]);drawSet(-1);
+}
+PY.mount($('#try17'),{id:'p04-try17',rows:11,autorun:false,code:`import timeit
+ids_list = list(range(100_000))
+ids_set = set(ids_list)
+# look for the last id many times, then work out the time for one look
+t_list = timeit.timeit("99_999 in ids_list", globals=globals(), number=200) / 200
+t_set = timeit.timeit("99_999 in ids_set", globals=globals(), number=200_000) / 200_000
+print(f"one look in the list: {t_list * 1_000_000:,.1f} microseconds")
+print(f"one look in the set:  {t_set * 1_000_000:,.3f} microseconds")
+print(f"the set was roughly {t_list / t_set:,.0f} times faster")`});
+
+/* ---- sandbox ---- */
+PY.mount($('#sandbox'),{id:'p04-sandbox',rows:12,autorun:false,examples:[
+  {label:'Revenue per restaurant, named',code:`from collections import defaultdict
+from foodrun import orders, restaurants
+names = {r["restaurant_id"]: r["restaurant_name"] for r in restaurants}
+revenue = defaultdict(int)
+for o in orders:
+    if o["status"] == "DELIVERED":
+        revenue[names[o["restaurant_id"]]] += o["total_amount"]
+for name, total in sorted(revenue.items(), key=lambda kv: kv[1], reverse=True):
+    print(name, total)`},
+  {label:'Restaurants with no orders',code:`from foodrun import orders, restaurants
+ordered_from = {o["restaurant_id"] for o in orders}
+for r in restaurants:
+    if r["restaurant_id"] not in ordered_from:
+        print(r["restaurant_name"])`},
+  {label:'Top dishes sold',code:`from collections import Counter
+from foodrun import order_items, menu_items
+dish = {m["item_id"]: m["item_name"] for m in menu_items}
+sold = Counter()
+for line in order_items:
+    sold[dish[line["item_id"]]] += line["quantity"]
+print(sold.most_common(3))`}],
+  code:`from foodrun import orders, customers, show
+# Your own report here. For example, orders per city:
+city = {c["customer_id"]: c["city"] for c in customers}
+per_city = {}
+for o in orders:
+    c = city[o["customer_id"]]
+    per_city[c] = per_city.get(c, 0) + 1
+print(per_city)`});
+
+/* ---- quiz ---- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'a = [260, 778, 448, 200]\nprint(a[-1], a[1:3])',opts:['448 [778, 448, 200]','200 [778, 448]','200 [260, 778, 448]','260 [778, 448]'],a:1,why:'a[-1] is the last item, 200. The slice 1:3 takes slots 1 and 2; slot 3 is not included.'},
+  {q:'What does this print?',code:'x = [448, 90, 778].sort()\nprint(x)',opts:['[90, 448, 778]','[778, 448, 90]','None','An error'],a:2,why:'.sort() sorts the list in place and returns None, so x is None. Use sorted(...) to get a new list.'},
+  {q:'What does this print?',code:'methods = {"UPI", "CARD", "UPI", "UPI"}\nprint(len(methods))',opts:['4','3','2','1'],a:2,why:'A set keeps each value once: UPI and CARD.'},
+  {q:'What does this print?',code:'order = {"order_id": 105, "status": "CANCELLED"}\nprint(order.get("total_amount", 0))',opts:['None','0','KeyError','105'],a:1,why:'The key is missing, so .get returns the default you gave, 0. Square brackets would raise KeyError.'},
+  {q:'What does this print?',code:'a = [260, 778]\nb = a\nb.append(448)\nprint(a)',opts:['[260, 778]','[260, 778, 448]','[448]','An error'],a:1,why:'b = a makes a second name for the same list, so the change shows through a too.'},
+  {q:'What does this print?',code:'from collections import Counter\nc = Counter(["UPI", "CARD", "UPI"])\nprint(c.most_common(1))',opts:["[('UPI', 2)]","['UPI']","{'UPI': 2}","[('CARD', 1)]"],a:0,why:'most_common(1) gives a list with the top (value, count) tuple.'}
+]});
+
+/* ---- practice ---- */
+PY.practice($('#practice-box'),{id:'p04',tasks:[
+  {q:'Print the last three amounts using a negative slice. Expected output: [90, 796, 898]',starter:`amounts = [260, 778, 448, 200, 90, 796, 898]
+# print the last three here
+`,sol:`amounts = [260, 778, 448, 200, 90, 796, 898]
+print(amounts[-3:])`,h:'Start the slice at -3 and leave the stop blank: amounts[-3:].'},
+  {q:'Starting from amounts = [260, 778, 448]: append 200, insert 90 at the front, remove 778, then print the list and its length on one line with print(amounts, len(amounts)).',starter:`amounts = [260, 778, 448]
+# append, insert, remove here
+
+print(amounts, len(amounts))`,sol:`amounts = [260, 778, 448]
+amounts.append(200)
+amounts.insert(0, 90)
+amounts.remove(778)
+print(amounts, len(amounts))`,h:'append(200), insert(0, 90), remove(778). Expected: [90, 260, 448, 200] 4'},
+  {q:'Make a variable coffee that holds the price of "Filter Coffee", and a variable pizza that holds the price of "Margherita Pizza", or 0 because it is not in this dict.',starter:`prices = {"Masala Dosa": 90, "Idli Vada": 70, "Filter Coffee": 40}
+coffee = ...
+pizza = ...
+`,sol:`prices = {"Masala Dosa": 90, "Idli Vada": 70, "Filter Coffee": 40}
+coffee = prices["Filter Coffee"]
+pizza = prices.get("Margherita Pizza", 0)`,test:`assert coffee == 40, "coffee should be 40"
+assert pizza == 0, "pizza should be 0: use .get with a default"`,h:'Square brackets for a key you know is there; .get(key, 0) for one that may be missing.'},
+  {q:'Using the customers table, make cities: a sorted list of the different cities, each once.',starter:`from foodrun import customers
+cities = ...
+print(cities)`,sol:`from foodrun import customers
+cities = sorted({c["city"] for c in customers})
+print(cities)`,test:`assert isinstance(cities, list), "cities should be a list (sorted() gives one)"
+assert cities == ["Bangalore", "Chennai", "Hyderabad", "Mumbai"], f"got {cities}"`,h:'Build a set of c["city"] (or set([...])) to drop repeats, then wrap it in sorted().'},
+  {q:'Print the names of the 5 most expensive dishes in menu_items, highest price first. When two dishes cost the same, put them A to Z by name. One name per line.',starter:`from foodrun import menu_items
+# sort with key=lambda m: (..., ...)
+`,sol:`from foodrun import menu_items
+for m in sorted(menu_items, key=lambda m: (-m["price"], m["item_name"]))[:5]:
+    print(m["item_name"])`,h:'Use a tuple key: (-m["price"], m["item_name"]). The minus sorts price high to low; the name breaks ties A to Z. Then slice [:5].'},
+  {q:'Group the order ids by restaurant: make by_restaurant, a dict from restaurant_id to the list of its order_ids, in the order they appear.',starter:`from foodrun import orders
+by_restaurant = {}
+for o in orders:
+    # add o["order_id"] to the list for o["restaurant_id"]
+    pass
+print(by_restaurant)`,sol:`from collections import defaultdict
+from foodrun import orders
+by_restaurant = defaultdict(list)
+for o in orders:
+    by_restaurant[o["restaurant_id"]].append(o["order_id"])
+print(dict(by_restaurant))`,test:`assert dict(by_restaurant) == {2: [101, 105, 111], 3: [102, 109], 4: [103, 107, 108], 5: [104, 110], 1: [106, 112]}, f"got {dict(by_restaurant)}"`,h:'Use defaultdict(list), or by_restaurant.setdefault(rid, []).append(oid).'},
+  {q:'Count the payment methods in orders and print the two most common, exactly as most_common prints them.',starter:`from collections import Counter
+from foodrun import orders
+`,sol:`from collections import Counter
+from foodrun import orders
+c = Counter([o["payment_method"] for o in orders])
+print(c.most_common(2))`,h:'Counter([o["payment_method"] for o in orders]).most_common(2)'},
+  {q:'march and april hold the customer ids who ordered in each month (with repeats). Make three sets: retained (ordered in both months), churned (March only) and new (April only).',starter:`march = [1, 1, 2, 3, 4, 7]
+april = [2, 4, 5, 2]
+retained = ...
+churned = ...
+new = ...
+`,sol:`march = [1, 1, 2, 3, 4, 7]
+april = [2, 4, 5, 2]
+retained = set(march) & set(april)
+churned = set(march) - set(april)
+new = set(april) - set(march)`,test:`assert retained == {2, 4}, f"retained should be {{2, 4}}, got {retained}"
+assert churned == {1, 3, 7}, f"churned should be {{1, 3, 7}}, got {churned}"
+assert new == {5}, f"new should be {{5}}, got {new}"`,h:'Turn each list into a set, then use & for both and - for one but not the other.'},
+  {q:'Make second, the second-highest distinct amount in amounts (299 appears twice, so the answer is not 299).',starter:`amounts = [299, 249, 99, 299, 249, 149]
+second = ...
+print(second)`,sol:`amounts = [299, 249, 99, 299, 249, 149]
+second = sorted(set(amounts))[-2]
+print(second)`,test:`assert second == 249, f"second should be 249, got {second}"`,h:'Remove repeats with set() first, sort once, then take index -2.'},
+  {q:'Build stats: for each customer_id in orders, a dict {"orders": how many, "total": sum of total_amount, "max": biggest total_amount}.',starter:`from foodrun import orders
+stats = {}
+for o in orders:
+    cid = o["customer_id"]
+    # first time? start with {"orders": 0, "total": 0, "max": 0}
+    # then update the three numbers
+print(stats)`,sol:`from foodrun import orders
+stats = {}
+for o in orders:
+    cid = o["customer_id"]
+    s = stats.setdefault(cid, {"orders": 0, "total": 0, "max": 0})
+    s["orders"] += 1
+    s["total"] += o["total_amount"]
+    s["max"] = max(s["max"], o["total_amount"])
+print(stats)`,test:`expected = {1: {"orders": 3, "total": 1238, "max": 778}, 2: {"orders": 2, "total": 1346, "max": 898}, 3: {"orders": 2, "total": 520, "max": 320}, 4: {"orders": 2, "total": 429, "max": 339}, 7: {"orders": 2, "total": 1144, "max": 796}, 6: {"orders": 1, "total": 1046, "max": 1046}}
+for k, v in expected.items():
+    assert k in stats, f"customer {k} is missing"
+    assert stats[k] == v, f"customer {k}: expected {v}, got {stats[k]}"
+assert len(stats) == 6, "there should be 6 customers (Farhan has no orders)"`,h:'stats.setdefault(cid, {"orders": 0, "total": 0, "max": 0}) gives you the inner dict, new or existing. Then add 1, add the amount, and keep the max.'}
+]});
+}
+</script>
+</body>
+</html>

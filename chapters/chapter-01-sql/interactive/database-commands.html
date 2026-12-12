@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Commands Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere;font-variant-ligatures:none}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto;font-variant-ligatures:none}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- page-specific styles below ---- */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}
+.side h3{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 6px}
+.side h3:first-of-type{margin-top:0}
+.side a{display:flex;align-items:center;min-height:38px;padding:4px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.side a:hover{background:var(--pan)}
+.side a[aria-current=page]{background:color-mix(in srgb,var(--acc) 22%,var(--card));font-weight:600}
+.pick{display:none}
+.pick select,.search input{width:100%;min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:16px "Inter",system-ui,sans-serif;padding:0 12px}
+.search{margin-bottom:18px;position:relative}
+.search input:focus-visible,.pick select:focus-visible{outline:2px solid var(--acc-ink);outline-offset:1px}
+.hits{margin-top:10px;display:grid;gap:8px}
+.hits button{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.45 "Inter",system-ui,sans-serif;cursor:pointer}
+.hits button:hover{border-color:var(--acc)}
+.hits b{display:block;font-size:14px}
+.hits small{color:var(--mut)}
+.hits mark{background:color-mix(in srgb,var(--acc) 40%,transparent);color:inherit;border-radius:3px}
+.doc h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin-bottom:6px}
+.doc h2{font-size:24px;margin:36px 0 12px;padding-top:6px;scroll-margin-top:16px}
+.doc h3{font-size:19px;margin:26px 0 10px;scroll-margin-top:16px}
+.doc h4{font-size:17px;margin:20px 0 8px}
+.doc ul,.doc ol{margin:0 0 14px;padding-left:22px;max-width:72ch}
+.doc li{margin-bottom:4px}
+.doc blockquote{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:0 10px 10px 0;max-width:80ch}
+.doc blockquote p:last-child{margin:0}
+.doc a{color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.doc hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.meta{color:var(--mut);font-size:14px;margin-bottom:14px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.toc a{padding:6px 12px;border:1px solid var(--line2);border-radius:99px;font-size:14px;text-decoration:none;color:var(--ink);background:var(--card)}
+.toc a:hover{border-color:var(--acc)}
+.key{display:inline-block;font-size:.85em;letter-spacing:1px;color:var(--acc-ink);margin-left:4px;white-space:nowrap}
+.code{position:relative;margin:0 0 16px}
+.code .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:0 2px 4px}
+.code .bar span{font-family:"JetBrains Mono",monospace}
+.code .bar .acts{display:flex;gap:6px}
+.code .bar button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "Inter",system-ui,sans-serif;cursor:pointer}
+.code .bar button.run{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.tw{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tw table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+.tw th,.tw td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tw th{font-weight:600;background:var(--pan);white-space:nowrap}
+.tw tr:last-child td{border-bottom:0}
+.tw td:first-child{font-weight:600}
+.cols{margin:-6px 0 8px;font-size:13px;color:var(--mut)}
+.cols label{display:inline-flex;align-items:center;gap:5px;margin:0 10px 6px 0;min-height:32px;cursor:pointer;color:var(--ink)}
+.cols input{width:16px;height:16px;accent-color:var(--acc)}
+.hide{display:none}
+#runbox{margin:-4px 0 18px;padding:14px;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+#runbox .note{font-size:14px;color:var(--mut);margin-bottom:8px}
+.empty{color:var(--mut)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{display:none}.pick{display:block;margin-bottom:12px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Database commands explorer</h1>
+      <p>The chapter's reference notes for 23 databases, in one place: how to connect, list and describe tables, and what each one does differently. Search across all of them, compare them side by side, and run the SQLite commands right here.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in layout">
+    <nav class="side" id="side" aria-label="Databases"></nav>
+    <div>
+      <div class="pick"><label for="pick" class="meta">Database</label><select id="pick"></select></div>
+      <div class="search" role="search">
+        <label for="q" class="meta">Search every database's notes</label>
+        <input id="q" type="search" placeholder="Try: upsert, describe table, TTL, partition, JSON" autocomplete="off">
+        <div class="hits" id="hits" aria-live="polite"></div>
+      </div>
+      <article class="doc" id="doc"></article>
+    </div>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="foot"></div></footer>
+
+<script src="foodrun.js"></script>
+<script src="dbcmd-data.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=FR.esc;
+const FILES=(window.DBCMD&&DBCMD.files)||[];
+const byId=Object.fromEntries(FILES.map(f=>[f.id,f]));
+const byPath=Object.fromEntries(FILES.map(f=>[f.path,f]));
+
+/* ---------- link targets ---------- */
+const lessonFor=href=>{const m=href.match(/(?:^|\/)(\d\d)-[\w-]+\.md(#.*)?$/);if(!m)return null;const l=FR.LESSONS.find(x=>x[0]===m[1]);return l?FR.lessonHref(l):null};
+const linkFor=(href,from)=>{
+  if(/^https?:\/\//.test(href))return {h:href,ext:true};
+  if(href.startsWith('#'))return {h:'#'+from.id+'--'+href.slice(1)};
+  const base=from.path.includes('/')?from.path.replace(/[^/]+$/,''):'';
+  const parts=(base+href.split('#')[0]).split('/'),st=[];
+  parts.forEach(p=>{if(p==='..')st.pop();else if(p&&p!=='.')st.push(p)});
+  const rel=st.join('/');
+  if(byPath[rel])return {h:'#'+byPath[rel].id};
+  const lesson=lessonFor(href);if(lesson)return {h:lesson};
+  if(/sample-data\//.test(href))return FR.LOCAL?{h:'../'+href.replace(/^(\.\.\/)+/,'')}:{text:true};
+  return {text:true};
+};
+
+/* ---------- small markdown renderer (input escaped first) ---------- */
+const inline=(s,from)=>{
+  const codes=[];
+  s=s.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000'});
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>{const L=linkFor(u.replace(/&amp;/g,'&'),from);if(L.text)return t;return `<a href="${esc(L.h)}"${L.ext?' target="_blank" rel="noopener"':''}>${t}</a>`});
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  s=s.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s.,;:)!?]|$)/g,'$1<em>$2</em>');
+  s=s.replace(/⭐+/g,m=>`<span class=key title="${m.length>1?'Priority '+m.length+' of 3':'Key topic'}">${'★'.repeat(m.length)}</span>`);
+  return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>`<code>${esc(codes[+i])}</code>`);
+};
+const cells=line=>{const out=[];let cur='',tick=false;const t=line.trim().replace(/^\|/,'').replace(/\|$/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];if(c==='`')tick=!tick;if(c==='\\'&&t[i+1]==='|'){cur+='|';i++;continue}if(c==='|'&&!tick){out.push(cur.trim());cur='';continue}cur+=c}
+  out.push(cur.trim());return out};
+const slug=s=>s.toLowerCase().replace(/<[^>]+>/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+let codeId=0;
+const render=f=>{
+  const L=f.md.split('\n'),out=[],toc=[];let i=0,para=[];
+  const flush=()=>{if(para.length){out.push(`<p>${inline(para.join(' '),f)}</p>`);para=[]}};
+  while(i<L.length){
+    const line=L[i];
+    if(/^```/.test(line)){flush();const lang=line.slice(3).trim();const buf=[];i++;while(i<L.length&&!/^```/.test(L[i]))buf.push(L[i++]);i++;
+      const code=buf.join('\n'),id='cb'+(codeId++);
+      const runnable=f.id==='sqlite'&&lang==='sql'&&!buf.some(x=>/^\s*\./.test(x));
+      out.push(`<div class=code><div class=bar><span>${esc(lang||'text')}</span><span class=acts>${runnable?`<button type=button class=run data-run="${id}">Run in SQLite</button>`:''}<button type=button data-copy="${id}">Copy</button></span></div><pre id="${id}"><code>${esc(code)}</code></pre></div>`);continue}
+    const h=line.match(/^(#{1,4})\s+(.+)$/);
+    if(h){flush();const lv=h[1].length,txt=h[2].trim();
+      if(lv===1){out.push(`<h1>${inline(txt,f)}</h1><p class=meta>Notes file: database-commands/${esc(f.path)}</p><div class=toc id=toc></div>`)}
+      else{const id=f.id+'--'+slug(txt);if(lv===2)toc.push([id,txt]);out.push(`<h${lv} id="${esc(id)}">${inline(txt,f)}</h${lv}>`)}
+      i++;continue}
+    if(/^\s*\|/.test(line)&&L[i+1]&&/^\s*\|?\s*:?-{2,}/.test(L[i+1])){flush();const head=cells(line);i+=2;const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(cells(L[i++]));
+      const wide=head.length>=5;
+      out.push(`${wide?`<div class=cols data-cols>${head.slice(1).map((c,k)=>`<label><input type=checkbox checked data-col="${k+1}">${inline(c,f)}</label>`).join('')}</div>`:''}<div class=tw><table><thead><tr>${head.map((c,k)=>`<th data-c="${k}">${inline(c,f)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${head.map((_,k)=>`<td data-c="${k}">${inline(r[k]||'',f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);continue}
+    if(/^>\s?/.test(line)){flush();const buf=[];while(i<L.length&&/^>\s?/.test(L[i]))buf.push(L[i++].replace(/^>\s?/,''));
+      out.push(`<blockquote>${buf.join('\n').split(/\n\s*\n/).map(p=>`<p>${p.split('\n').map(x=>inline(x,f)).join('<br>')}</p>`).join('')}</blockquote>`);continue}
+    const li=line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if(li){flush();const ordered=/\d/.test(li[2]);const items=[];
+      while(i<L.length){const m=L[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+        if(m){items.push([m[1].length>=2,m[3]]);i++;continue}
+        if(/^\s{2,}\S/.test(L[i])&&items.length){items[items.length-1][1]+=' '+L[i].trim();i++;continue}
+        break}
+      const tag=ordered?'ol':'ul';let html=`<${tag}>`,inSub=false;
+      items.forEach(([sub,t])=>{if(sub&&!inSub){html+='<ul>';inSub=true}if(!sub&&inSub){html+='</ul>';inSub=false}html+=`<li>${inline(t,f)}</li>`});
+      out.push(html+(inSub?'</ul>':'')+`</${tag}>`);continue}
+    if(/^\s*-{3,}\s*$/.test(line)){flush();out.push('<hr>');i++;continue}
+    if(!line.trim()){flush();i++;continue}
+    para.push(line.trim());i++;
+  }
+  flush();
+  return {html:out.join(''),toc};
+};
+
+/* ---------- navigation ---------- */
+const groups=[...new Set(FILES.map(f=>f.group))];
+$('#side').innerHTML=groups.map(g=>`<h3>${esc(g)}</h3>${FILES.filter(f=>f.group===g).map(f=>`<a href="#${esc(f.id)}" data-id="${esc(f.id)}">${esc(f.short)}</a>`).join('')}`).join('');
+$('#pick').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${FILES.filter(f=>f.group===g).map(f=>`<option value="${esc(f.id)}">${esc(f.short)}</option>`).join('')}</optgroup>`).join('');
+$('#pick').onchange=e=>{location.hash=e.target.value};
+
+let runApi=null,current=null,first=true;
+const show=(id,anchor)=>{
+  const f=byId[id]||byId.compare;if(!f){$('#doc').innerHTML='<p class=empty>The notes could not be loaded. Check that dbcmd-data.js sits beside this page.</p>';return}
+  if(current!==f.id){
+    current=f.id;runApi=null;
+    const r=render(f);
+    $('#doc').innerHTML=r.html;
+    const toc=$('#toc');if(toc)toc.innerHTML=r.toc.map(([a,t])=>`<a href="#${esc(a)}">${inline(t.replace(/^\d+\.\s*/,''),f)}</a>`).join('');
+    document.querySelectorAll('#side a').forEach(a=>{if(a.dataset.id===f.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    $('#pick').value=f.id;
+    document.title=(f.id==='compare'?'Database Commands Explorer':f.short+' Commands')+'';
+  }
+  const target=anchor&&document.getElementById(anchor);
+  if(target)target.scrollIntoView({block:'start'});else if(!anchor&&!first)$('#doc').scrollIntoView({block:'start'});
+  first=false;
+};
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h){show('compare');return}const id=h.split('--')[0];show(byId[id]?id:'compare',h.includes('--')?h:null)};
+addEventListener('hashchange',route);
+
+/* ---------- code buttons and column toggles ---------- */
+$('#doc').addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const t=document.getElementById(c.dataset.copy).textContent;
+    Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{c.textContent='Copied'},()=>{c.textContent='Select and copy'}).finally(()=>setTimeout(()=>{c.textContent='Copy'},1600))}
+  const r=e.target.closest('[data-run]');
+  if(r){const code=document.getElementById(r.dataset.run).textContent;
+    let box=$('#runbox');
+    if(!box){box=document.createElement('div');box.id='runbox';box.innerHTML='<p class=note>This runs in the in-browser SQLite with the FoodRun tables. The notes’ examples were written for their own practice data, so a name like <code>employees</code> or <code>orders.amount</code> isn’t here: change it to a FoodRun table or column (for example <code>orders.total_amount</code>). Commands that need a file on disk will also show an error.</p><div id=runmount></div>';}
+    r.closest('.code').after(box);
+    if(!runApi)runApi=FR.mount($('#runmount'),{id:'dbcmd-sqlite',rows:6,keep:false,sql:code,autorun:false});
+    runApi.set(code,false);FR.load().then(()=>runApi.set(code,true));box.scrollIntoView({block:'nearest'})}
+});
+$('#doc').addEventListener('change',e=>{
+  const cb=e.target.closest('[data-col]');if(!cb)return;
+  const tw=cb.closest('.cols').nextElementSibling;
+  tw.querySelectorAll(`[data-c="${cb.dataset.col}"]`).forEach(x=>x.classList.toggle('hide',!cb.checked));
+});
+
+/* ---------- search ---------- */
+const INDEX=[];
+FILES.forEach(f=>{let sec='',secId='';f.md.split('\n').forEach(line=>{const h=line.match(/^#{2,4}\s+(.+)$/);if(h){sec=h[1].trim();secId=f.id+'--'+slug(sec)}else if(line.trim())INDEX.push({f,sec,secId,text:line.trim()})})});
+let qt;
+$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{
+  const q=e.target.value.trim().toLowerCase();const box=$('#hits');
+  if(q.length<2){box.innerHTML='';return}
+  const words=q.split(/\s+/);const seen=new Set(),res=[];
+  for(const x of INDEX){const t=(x.sec+' '+x.text).toLowerCase();if(words.every(w=>t.includes(w))){const k=x.f.id+x.secId;if(seen.has(k))continue;seen.add(k);res.push(x);if(res.length>=40)break}}
+  const hl=s=>{let h=esc(s.length>160?s.slice(0,160)+'…':s);words.forEach(w=>{if(w.length>1)h=h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`)});return h};
+  box.innerHTML=res.length?`<small>${res.length===40?'First 40 matches':res.length+' match'+(res.length===1?'':'es')}</small>`+res.map(x=>`<button type=button data-go="${esc(x.secId||x.f.id)}"><b>${esc(x.f.short)}${x.sec?' · '+esc(x.sec.replace(/⭐/g,'').trim()):''}</b>${hl(x.text.replace(/[|`*#>]/g,' ').replace(/\s+/g,' '))}</button>`).join(''):'<small>No matches. Try a shorter word.</small>';
+},150)});
+$('#hits').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(location.hash==='#'+g)route();else location.hash=g});
+
+/* ---------- footer ---------- */
+const home=FR.href(FR.HOME[0],FR.HOME[1]),pg=FR.href(FR.PLAYGROUND[0],FR.PLAYGROUND[1]);
+$('#foot').innerHTML=`<nav class=frn aria-label="Lessons"><span></span><span class=frn-mid>${home?`<a class=frn-pg href="${esc(home)}">All lessons</a>`:''}<a class=frn-pg href="${esc(pg)}">SQL playground</a></span><span></span></nav>`;
+FR.nav(document.createElement('div'),'01');/* loads the shared nav styles */
+
+route();
+}
+</script>
+</body>
+</html>

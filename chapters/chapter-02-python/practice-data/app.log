@@ -1,0 +1,7 @@
+2026-03-01 09:00:01 INFO  pipeline started run_id=a1
+2026-03-01 09:00:02 INFO  extracted rows=12 source=orders.csv
+2026-03-01 09:00:02 WARNING bad amount order_id=11 value=12a
+2026-03-01 09:00:02 WARNING bad date order_id=10 value=25/03/2026
+2026-03-01 09:00:03 ERROR db connection failed attempt=1
+2026-03-01 09:00:05 INFO  loaded rows=8 target=orders
+2026-03-01 09:00:05 INFO  pipeline finished run_id=a1 seconds=4.2
