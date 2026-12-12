@@ -1,0 +1,4 @@
+{"page": 1, "per_page": 3, "total_pages": 3, "data": [
+  {"order_id": 1, "customer_id": 1, "amount": 60800, "status": "DELIVERED"},
+  {"order_id": 2, "customer_id": 2, "amount": 800, "status": "DELIVERED"},
+  {"order_id": 3, "customer_id": 1, "amount": 12000, "status": "DELIVERED"}]}

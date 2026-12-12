@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 06: Strings and Regular Expressions</title>
+<meta name="claude:search" content="An interactive Python lesson on strings and regular expressions for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to clean messy order text, slice and format strings, and match patterns with regex, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,.cheat,.cheat *,pre,code{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.stpw{display:grid;gap:10px}
+.mut{color:var(--mut)}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,.tbl-wrap+p{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad);white-space:pre-wrap}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.readout{font:15px/1.6 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;overflow-wrap:anywhere}
+.readout b{color:var(--acc-ink)}
+.readout small{display:block;font:14px/1.5 "Inter",system-ui,sans-serif;color:var(--mut);margin-top:4px}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+/* stepper (same look as lesson 03) */
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.stp.one{grid-template-columns:minmax(0,1fr)}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.sl{padding:1px 7px;border:1px solid var(--line2);border-radius:6px;font-size:13px;background:var(--card);white-space:pre}
+.sl.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.sl.dim{opacity:.4}
+.sout{min-height:44px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:640px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* sliders */
+.ctl{display:grid;gap:2px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 140px;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:4ch}
+.ctl input[type=checkbox],.tog input{width:22px;height:22px;accent-color:var(--acc-ink)}
+.ctl .blank{font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;min-height:44px}
+/* character cells */
+.cells{display:flex;flex-wrap:wrap;gap:3px}
+.cell{width:32px;border:1px solid var(--line2);border-radius:7px;background:var(--card);display:grid;justify-items:center;padding:1px 0;font:600 17px/1.35 "JetBrains Mono",monospace;position:relative;transition:background .25s,border-color .25s}
+.cell small{font:500 10.5px/1.2 "JetBrains Mono",monospace;color:var(--mut)}
+.cell .sp{color:var(--mut);font-weight:400}
+.cell.on{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:var(--acc)}
+.cell.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.cell.sep{border-style:dashed;border-color:var(--acc-ink);background:var(--pan)}
+.cell i{position:absolute;top:-9px;right:-5px;font:700 10px/16px "Inter",sans-serif;font-style:normal;min-width:16px;height:16px;border-radius:99px;background:var(--acc-ink);color:var(--card);text-align:center}
+.cells.thin .cell{width:26px;font-size:15px}
+.cell.try{outline:2px solid var(--acc-ink);outline-offset:1px}
+/* cleaning pipeline */
+.pipe{display:grid;gap:6px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);transition:border-color .3s,background .3s,opacity .3s}
+.stage .tog{display:flex;align-items:center;gap:8px;font:600 14px "JetBrains Mono",monospace;min-height:36px;cursor:pointer}
+.stage .val{font:15px "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;justify-self:end}
+.stage.off{opacity:.5;border-style:dashed}
+.stage.lit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.stage.raw,.stage.fin{grid-template-columns:auto minmax(0,1fr)}
+.stage.fin{border-color:var(--acc-ink)}
+.vs{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:8px;padding:3px 9px;background:var(--card);font:14px "JetBrains Mono",monospace;white-space:pre;transition:background .3s,border-color .3s,opacity .3s}
+.chip small{font:600 11px "Inter",sans-serif;color:var(--mut)}
+.chip.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.chip.dim{opacity:.4}
+.chip.empty{border-style:dashed;border-color:var(--acc-ink)}
+/* truth grid */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.tg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace}
+.tg b{font-weight:700}
+.tg.y{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.tg.n b{color:var(--mut)}
+/* aligned report */
+.rep{font:15px/1.45 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto}
+.rep div{white-space:pre;width:max-content}
+.rep .pad{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc-ink);border-radius:2px}
+.rep .over{text-decoration:underline wavy var(--bad);text-underline-offset:4px}
+/* bytes */
+.bgrid{display:flex;flex-wrap:wrap;gap:8px}
+.bch{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 8px;display:grid;gap:4px;justify-items:center}
+.bch>b{font:600 20px "JetBrains Mono",monospace;min-height:28px}
+.bch .bs{display:flex;gap:3px}
+.bch .bs span{font:13px "JetBrains Mono",monospace;padding:1px 5px;border-radius:5px;background:var(--pan);border:1px solid var(--line)}
+.bch.multi{border-color:var(--acc)}
+.bch .moj{font:14px "JetBrains Mono",monospace;color:var(--bad);display:flex;gap:3px}
+.bch .moj span{min-width:30px;text-align:center}
+/* regex tester */
+.rxin{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:0 10px;font:16px "JetBrains Mono",monospace}
+.rxin span{color:var(--mut)}
+.rxin input{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:16px "JetBrains Mono",monospace;padding:0 2px;outline:none}
+.rxin:focus-within{outline:2px solid var(--acc-ink);outline-offset:2px}
+.rxrow{display:grid;gap:8px}
+.lines{display:grid;gap:4px}
+.lnx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px/1.7 "JetBrains Mono",monospace}
+.lnx .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.lnx .badge{font:600 12px/1.9 "Inter",sans-serif;color:var(--mut);white-space:nowrap}
+.lnx.hit{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.lnx.hit .badge{color:var(--acc-ink)}
+.lnx .after{grid-column:1/-1;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}
+.lnx .after::before{content:"→ ";color:var(--acc-ink)}
+.hm{background:color-mix(in srgb,var(--acc) 34%,transparent);border-radius:3px;box-shadow:0 1px 0 var(--acc-ink)}
+.g1{background:light-dark(#cfe3f5,#2b4660);border-radius:3px}
+.g2{background:light-dark(#d5ebcf,#2f4d2c);border-radius:3px}
+.g3{background:light-dark(#f3d9e6,#5a3247);border-radius:3px}
+.g4{background:light-dark(#e3dbf5,#43355e);border-radius:3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut)}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.rxerr{color:var(--bad);font-size:15px;margin:0}
+.rxout{font:13px/1.55 "JetBrains Mono",monospace;background:var(--card);border-style:dashed;white-space:pre;max-height:260px;overflow:auto}
+.rxout::before{content:"Python prints";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+.ok{color:var(--acc-ink);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+/* match / search / fullmatch rows */
+.three{display:grid;gap:8px}
+.tri{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);display:grid;gap:6px}
+.tri .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font:14px "JetBrains Mono",monospace}
+.tri .h b{color:var(--acc-ink)}
+.tri.none{opacity:.75}
+.tri.none .h b{color:var(--mut)}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Strings and regular expressions</h1>
+      <p>Lesson 06 of the Python chapter. After this page you can clean messy FoodRun text, pull fields out of log lines, and find patterns such as order ids and dates with regular expressions.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Cut any part out of a string with slices, counting from the front or the back</li>
+        <li>Clean values like <code>"DELIVERED "</code> and <code>"delivered"</code> with string methods, and know why <code>s.strip()</code> on its own does nothing</li>
+        <li>Split CSV and log lines into pieces, check what a value contains, and line up a neat report</li>
+        <li>Understand text versus bytes, UTF-8, and the <code>UnicodeDecodeError</code> you will meet in real files</li>
+        <li>Read <code>key=value</code> fields out of FoodRun's pipeline log</li>
+        <li>Find, extract, replace and validate with regular expressions: <code>re.search</code>, <code>match</code>, <code>fullmatch</code>, <code>findall</code>, <code>sub</code>, groups and named groups</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 to 05 (strings, <code>len</code>, indexing and a first look at slicing, <code>.strip()</code>, <code>.upper()</code>, <code>.split()</code> and f-strings; <code>if</code>, <code>for</code> and comprehensions; lists, tuples, dicts and <code>Counter</code>; functions with <code>def</code>). <b>New words here:</b> step, immutable, method chaining, whitespace, delimiter, padding, bytes, encoding, UTF-8, BOM, mojibake, parsing, regular expression (regex), raw string, match object, character class, quantifier, anchor, group, named group, backreference, flag, greedy, lazy. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 14</span>
+    <h2>How do you cut any piece out of a string?</h2>
+    <p class="plain"><b>In plain words:</b> every FoodRun log line starts with a timestamp like <code>2026-03-10 02:00:05</code>. The date is always the first 10 characters and the time is always the last 8. A <b>slice</b> lets you take "characters 0 to 9" or "the last 8" without counting by hand.</p>
+    <div class="split">
+      <div>
+        <p>Lesson 02 showed that each character sits in a numbered slot, starting at 0, and that <code>-1</code> is the last slot. A slice <code>s[start:stop]</code> takes the slots from <code>start</code> up to, but not including, <code>stop</code>:</p>
+<pre class="py">stamp = "2026-03-10 02:00:05"
+print(stamp[0], stamp[-1])
+print(stamp[:10])     # the date: slots 0 to 9
+print(stamp[-8:])     # the time: the last 8 slots
+print(stamp[5:7])     # the month</pre>
+<pre class="out">2 5
+2026-03-10
+02:00:05
+03</pre>
+        <p style="margin-top:12px">A slice can take a third number, the <b>step</b>: <code>s[start:stop:step]</code>. A step of 2 takes every second slot. A negative step walks backwards, so <code>s[::-1]</code> is the string reversed. A blank start or stop means "from the edge".</p>
+<pre class="py">word = "DELIVERED"
+print(word[::2])     # every 2nd character
+print(word[::-1])    # reversed
+print(word[-3:])     # the last 3
+print(word[2:-2])    # drop 2 from each end</pre>
+<pre class="out">DLVRD
+DEREVILED
+RED
+LIVER</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="Text"></div>
+        <div class="cells" id="f1cells"></div>
+        <div class="ctl" id="f1ctl"></div>
+        <div class="readout" id="f1out" aria-live="polite"></div>
+        <p class="cap">Top numbers count from the front, bottom ones from the back. Move start, stop and step; tick "blank" to leave a number out. The small badges show the order the characters are taken in.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: one slot past the end</h4><p>A slice never fails: <code>word[5:100]</code> just stops at the end and gives <code>'ERED'</code>. A single index past the end does fail:</p>
+<pre>word = "DELIVERED"
+print(word[9])</pre>
+<pre class="err">IndexError: string index out of range</pre>
+<p style="margin-top:10px">"DELIVERED" has 9 characters, so its slots are 0 to 8. The last one is <code>word[8]</code>, or more simply <code>word[-1]</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: how Python reads a slice, and slice objects</summary><div>
+      <p><b>The rule.</b> A negative start or stop has the length added to it first, so in "DELIVERED" (length 9) <code>-2</code> means slot 7. Numbers past either end are moved back to the end. Then Python walks from start towards stop in jumps of step, and stops before reaching stop. With a negative step, a blank start means "the last slot" and a blank stop means "past the first slot".</p>
+      <p><b>A step of 0</b> is not allowed: <code>word[::0]</code> raises <code>ValueError: slice step cannot be zero</code>.</p>
+      <p><b>Slice objects.</b> <code>DATE = slice(0, 10)</code> gives a slice a name, and <code>stamp[DATE]</code> uses it. That is handy for fixed-width files, where every field sits at the same character positions on every line.</p>
+      <p><b>In PySpark</b> the same cut is <code>F.substring("ts", 1, 10)</code>. Note that SQL and Spark count from 1, not 0.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 14</span>
+    <h2>Why does <code>status.strip()</code> on its own do nothing?</h2>
+    <p class="plain"><b>In plain words:</b> a string can never be changed once it is made. String methods don't edit the text you have; they hand you a <b>new</b> string. If you don't catch that new string with a name, it is thrown away.</p>
+    <div class="split">
+      <div>
+        <p>Order 103's status in <code>data/orders.csv</code> is <code>"DELIVERED "</code>, with a space at the end. Here is the trap:</p>
+<pre class="py">status = " delivered "
+status.strip()
+print(f"[{status}]")
+status = status.strip().upper()
+print(f"[{status}]")</pre>
+<pre class="out">[ delivered ]
+[DELIVERED]</pre>
+        <p style="margin-top:12px">Line 2 made a clean copy and dropped it on the floor. Line 4 made a clean copy <em>and</em> tied the name <code>status</code> to it. The square brackets in the f-string are only there so you can see where the spaces are.</p>
+        <p>A value that can't be changed is called <b>immutable</b>. Strings, numbers and tuples are immutable; lists and dicts (lesson 04) are not. Because a string never changes, it is safe to use as a dict key and safe to share between names.</p>
+      </div>
+      <div class="figure">
+        <div id="f2"></div>
+        <p class="cap">Press Next step. Each card is a string in memory. A card with no name tied to it is lost for good.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: changing one character</h4><p>You can read a slot, but you can't assign to it:</p>
+<pre>status = "delivered"
+status[0] = "D"</pre>
+<pre class="err">TypeError: 'str' object does not support item assignment</pre>
+<p style="margin-top:10px">Build a new string instead: <code>status = "D" + status[1:]</code>, or use a method such as <code>status.capitalize()</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: building long strings, and why += is slow</summary><div>
+      <p>Because strings are immutable, <code>report += line</code> inside a loop builds a brand-new, longer string every time and copies everything so far into it. For thousands of lines that is a lot of copying. The usual fix is to collect the pieces in a list and glue them once at the end with <code>"".join(parts)</code> (step 4). CPython sometimes optimises <code>+=</code> on strings, but you shouldn't rely on it, and other Pythons don't.</p>
+      <p>Immutability is also why <code>a = "UPI"; b = a</code> is never a problem: there is no way to change the text through <code>b</code> and surprise <code>a</code>, unlike the shared lists in lesson 04.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 14</span>
+    <h2>How do you clean a messy value?</h2>
+    <p class="plain"><b>In plain words:</b> <code>data/orders.csv</code> spells one status four ways: <code>DELIVERED</code>, <code>delivered</code>, <code>Delivered</code> and <code>DELIVERED </code> with a trailing space. To count them as one, you trim the spaces, make the case the same, and swap characters you don't want.</p>
+    <div class="split">
+      <div>
+        <p><b>Whitespace</b> means invisible characters: spaces, tabs and line breaks. <code>.strip()</code> removes it from both ends, <code>.lstrip()</code> from the left only, <code>.rstrip()</code> from the right only. Give it characters and it removes those instead:</p>
+<pre class="py">s = "  Anil Kumar, Bangalore  "
+print(f"[{s.strip()}]")
+print(f"[{s.lstrip()}]")
+print(f"[{s.rstrip()}]")
+print("--DELIVERED--".strip("-"))</pre>
+<pre class="out">[Anil Kumar, Bangalore]
+[Anil Kumar, Bangalore  ]
+[  Anil Kumar, Bangalore]
+DELIVERED</pre>
+        <p style="margin-top:12px">Case and replacing:</p>
+<pre class="py">print("delivered".upper(), "DELIVERED".lower())
+print("out for delivery".title())
+print("out for delivery".capitalize())
+print("Chicken Dum Biryani".replace("Chicken", "Veg"))
+print("1,046".replace(",", ""))</pre>
+<pre class="out">DELIVERED delivered
+Out For Delivery
+Out for delivery
+Veg Dum Biryani
+1046</pre>
+        <p style="margin-top:12px"><code>.title()</code> capitalises every word; <code>.capitalize()</code> only the first letter of the whole string. <code>.replace(old, new)</code> swaps <em>every</em> match.</p>
+        <p>Each method returns a string, so you can call the next method straight on the result. Writing several calls in a row like this is called <b>method chaining</b>. Python runs it left to right:</p>
+<pre class="py">raw = "  Out_For_Delivery "
+clean = raw.strip().lower().replace("_", " ")
+print(f"[{clean}]")</pre>
+<pre class="out">[out for delivery]</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">raw value (status column of orders.csv)</p>
+        <div class="pick" id="f3pick" role="group" aria-label="Raw value"></div>
+        <div class="pipe" id="f3pipe"></div>
+        <div class="readout" id="f3code"></div>
+        <p class="lbl">All the different statuses in the file, after the ticked steps</p>
+        <div class="chips" id="f3set"></div>
+        <p class="cap">Pick a raw value and watch it pass through each step. A dot · stands for a space. Untick a step to skip it and see how many different statuses are left.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: strip("order") does not remove the word "order"</h4><p>The argument to <code>.strip()</code> is a <em>set of characters</em>, not a word. <code>"order_id".strip("order")</code> removes every o, r, d and e from both ends and gives <code>'_i'</code>. To remove a word from the front, use <code>"order_id".removeprefix("order_")</code>, which gives <code>'id'</code> (Python 3.9+; there is also <code>.removesuffix()</code>).</p></div>
+    <details class="deeper"><summary>Go deeper: casefold, swapcase, and the same steps in PySpark</summary><div>
+      <p><b><code>.casefold()</code></b> is a stronger <code>.lower()</code> for comparing text in any language: the German ß becomes "ss". Use it when you compare names typed by people. <code>.swapcase()</code> flips upper and lower case; you will rarely need it.</p>
+      <p><b><code>.replace(old, new, count)</code></b> takes an optional third number to swap only the first few matches: <code>"a-b-c".replace("-", "/", 1)</code> gives <code>'a/b-c'</code>.</p>
+      <p><b>In PySpark</b> the chain <code>s.strip().upper()</code> becomes <code>F.upper(F.trim("status"))</code>, and <code>.replace</code> becomes <code>F.regexp_replace</code> (step 11).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 14</span>
+    <h2>How do you split a line into fields, and glue them back?</h2>
+    <p class="plain"><b>In plain words:</b> each line of <code>data/orders.csv</code> is one string with commas between the fields. <code>.split(",")</code> cuts it at every comma and gives you a list of the pieces. <code>",".join(pieces)</code> does the opposite.</p>
+    <div class="split">
+      <div>
+        <p>The character you cut on is called the <b>delimiter</b> (or separator). Order 111 has no amount, so two commas sit side by side. Split keeps the empty field as <code>''</code>, which is exactly what you want: the columns still line up.</p>
+<pre class="py">line = "111,1,2,2026-03-09,,PREPARING,CARD"
+parts = line.split(",")
+print(parts)
+print(len(parts), parts[4] == "")</pre>
+<pre class="out">['111', '1', '2', '2026-03-09', '', 'PREPARING', 'CARD']
+7 True</pre>
+        <p style="margin-top:12px">A few useful variations:</p>
+<pre class="py">print("2026-03-09".split("-", 1))
+print("orders_2026_03.csv".rsplit("_", 1))
+print("anil@mail.com".partition("@"))
+log = "02:00:01 INFO  pipeline started"
+print(log.split(" "))   # every single space
+print(log.split())      # any run of whitespace</pre>
+<pre class="out">['2026', '03-09']
+['orders_2026', '03.csv']
+('anil', '@', 'mail.com')
+['02:00:01', 'INFO', '', 'pipeline', 'started']
+['02:00:01', 'INFO', 'pipeline', 'started']</pre>
+        <p style="margin-top:12px"><code>split("-", 1)</code> makes at most one cut. <code>rsplit</code> counts its cuts from the right, which splits a file name at its last <code>_</code>. <code>partition</code> always gives three parts: before, the separator, after.</p>
+        <p>The log has two spaces after <code>INFO</code>. <code>split(" ")</code> sees an empty field between them; <code>split()</code> with no argument treats any run of spaces, tabs or line breaks as one cut and drops empty pieces. <code>.splitlines()</code> cuts a whole file's text into lines.</p>
+        <p><code>sep.join(list)</code> glues strings with <code>sep</code> between them. Every item must already be a string:</p>
+<pre class="py">print(", ".join(["UPI", "CARD", "CASH"]))
+ids = [101, 102, 103]
+print(", ".join(str(i) for i in ids))</pre>
+<pre class="out">UPI, CARD, CASH
+101, 102, 103</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Call"></div>
+        <div class="readout" id="f4code"></div>
+        <div class="cells thin" id="f4cells"></div>
+        <p class="lbl">Result</p>
+        <div class="chips" id="f4res"></div>
+        <p class="cap">Dashed cells are where the string is cut. Each piece becomes one item; dashed items are empty strings <code>''</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: joining numbers</h4>
+<pre>print(", ".join([101, 102, 103]))</pre>
+<pre class="err">TypeError: sequence item 0: expected str instance, int found</pre>
+<p style="margin-top:10px">Turn each item into text first: <code>", ".join(str(i) for i in ids)</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: why not split CSV lines yourself, and join for speed</summary><div>
+      <p><b>Quoted commas.</b> A real CSV field can contain a comma inside quotes: <code>104,"Idli, Vada",70</code>. <code>.split(",")</code> cuts that in the wrong place. The <code>csv</code> module (lesson 07) understands quotes, so use it for real files. <code>.split(",")</code> is fine for simple lines you control.</p>
+      <p><b><code>maxsplit</code>.</b> <code>s.split(sep, n)</code> makes at most n cuts, so you get at most n + 1 pieces. <code>rsplit</code> counts its cuts from the right, which is how you split a file name from its last <code>_</code> or <code>.</code>.</p>
+      <p><b>Speed.</b> Build big strings with <code>"".join(parts)</code>, not <code>+=</code> in a loop (see step 2). <code>"\n".join(lines)</code> is the standard way to build a multi-line report.</p>
+      <p><b>In PySpark:</b> <code>F.split("col", ",")</code> gives an array column, and <code>F.concat_ws(", ", ...)</code> joins.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 14</span>
+    <h2>How do you ask what a string contains?</h2>
+    <p class="plain"><b>In plain words:</b> before you turn an amount into a number, you want to know if it is all digits. Order 110's amount is <code>32O</code>, with a letter O where a zero should be. A check like <code>.isdigit()</code> answers yes or no.</p>
+    <div class="split">
+      <div>
+        <p>The <code>is…</code> methods return <code>True</code> or <code>False</code> for the whole string. An empty string is <code>False</code> for all of them.</p>
+<pre class="py">for v in ["260", "32O", "", "19.5", "-5"]:
+    print(f"[{v}]", v.isdigit())
+print("Anil".isalpha(), "UPI2".isalnum(), "   ".isspace())</pre>
+<pre class="out">[260] True
+[32O] False
+[] False
+[19.5] False
+[-5] False
+True True True</pre>
+        <p style="margin-top:12px">Searching inside a string:</p>
+<pre class="py">print("DELIVERED".startswith("DEL"))
+print("orders_2026.csv".endswith((".csv", ".csv.gz")))
+print("mail.com" in "anil@mail.com")
+print("anil@mail.com".find("@"), "anil@mail.com".find("#"))
+print("Masala Dosa".count("a"))</pre>
+<pre class="out">True
+True
+True
+4 -1
+4</pre>
+        <p style="margin-top:12px"><code>.endswith</code> and <code>.startswith</code> accept a tuple of options. <code>.find</code> gives the slot where the text first appears, or <code>-1</code> if it isn't there. <code>.count</code> counts how many times it appears.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">value</p>
+        <div class="pick" id="f5pick" role="group" aria-label="Value"></div>
+        <div class="cells" id="f5cells"></div>
+        <div class="tgrid" id="f5grid"></div>
+        <div class="readout" id="f5say" aria-live="polite"></div>
+        <p class="cap">Shaded cells are digits, red ones are not. <code>.isdigit()</code> is True only if every cell is a digit and there is at least one cell.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: isdigit() for prices</h4><p><code>"-5".isdigit()</code> and <code>"19.5".isdigit()</code> are both <code>False</code>, because <code>-</code> and <code>.</code> aren't digits. <code>.isdigit()</code> is only right for whole, positive numbers such as FoodRun's amounts. For any number, the reliable test is to try <code>float(v)</code> and catch the <code>ValueError</code> if it fails; lesson 08 teaches <code>try</code>/<code>except</code>.</p>
+      <p>And <code>.index()</code> is like <code>.find()</code> but fails when the text is missing: <code>"anil@mail.com".index("#")</code> raises <code>ValueError: substring not found</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: isdigit, isdecimal and isnumeric</summary><div>
+      <p>Python has three digit checks. <code>.isdecimal()</code> accepts only characters that can form a normal number (0–9 in any script, such as the Devanagari "३"). <code>.isdigit()</code> also accepts superscripts like "²". <code>.isnumeric()</code> also accepts fractions like "½" and other number-like signs. For data checks, <code>.isdecimal()</code> is the strictest and the closest to "will <code>int()</code> accept this?".</p>
+      <p>Since <code>int()</code> accepts digits from other scripts, <code>int("३")</code> is 3. If you only want 0–9, use a regex: <code>re.fullmatch(r"[0-9]+", v)</code> (step 10).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 14</span>
+    <h2>How do you line values up in a neat report?</h2>
+    <p class="plain"><b>In plain words:</b> to print a menu where the prices line up, every name must take the same width. <b>Padding</b> means adding filler characters, usually spaces, until a value fills its width.</p>
+    <div class="split">
+      <div>
+        <p>The string methods for padding:</p>
+<pre class="py">print("7".zfill(3))
+print("Anil".ljust(8, ".") + "|")
+print("Anil".rjust(8) + "|")
+print("Anil".center(10, "*"))</pre>
+<pre class="out">007
+Anil....|
+    Anil|
+***Anil***</pre>
+        <p style="margin-top:12px">In practice you'll pad inside f-strings. Lesson 02 gave you <code>:,</code>, <code>.2f</code>, <code>&lt;8</code> and <code>&gt;8</code>. They combine in this order: <b>fill, align, width, comma, decimals</b>.</p>
+<pre class="py">menu = [("Masala Dosa", 90), ("Butter Chicken", 349),
+        ("Pepperoni Pizza", 449)]
+for name, price in menu:
+    print(f"{name:<16}₹{price:>7,.2f}")
+print(f"[{'Anil':.<8}]  [{1046:08,}]  [{0.0833:.1%}]")</pre>
+<pre class="out">Masala Dosa     ₹  90.00
+Butter Chicken  ₹ 349.00
+Pepperoni Pizza ₹ 449.00
+[Anil....]  [0,001,046]  [8.3%]</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Spec</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td><code>{name:&lt;16}</code></td><td>left-align in 16 characters (the default for text)</td></tr>
+            <tr><td><code>{price:&gt;7,.2f}</code></td><td>right-align in 7, comma groups, 2 decimals (right is the default for numbers)</td></tr>
+            <tr><td><code>{name:.&lt;8}</code></td><td>fill with dots instead of spaces</td></tr>
+            <tr><td><code>{n:08,}</code></td><td>pad with zeros to width 8</td></tr>
+            <tr><td><code>{name:&lt;{w}}</code></td><td>the width comes from the variable <code>w</code></td></tr>
+            <tr><td><code>{name!r}</code></td><td>show the value the way Python writes it, quotes included: <code>'Anil'</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f6w">name width <input type="range" id="f6w" min="8" max="22" value="16"><output id="f6wo">16</output></label>
+        </div>
+        <p class="lbl">align the name</p>
+        <div class="pick" id="f6al" role="group" aria-label="Align"></div>
+        <p class="lbl">fill character</p>
+        <div class="pick" id="f6fill" role="group" aria-label="Fill"></div>
+        <p class="lbl">price</p>
+        <div class="pick" id="f6price" role="group" aria-label="Price spec"></div>
+        <div class="readout" id="f6code"></div>
+        <div class="rep" id="f6rep"></div>
+        <p class="cap">Shaded characters are padding added by the spec. A wavy line marks a name longer than its width: the width is a minimum, so the line just gets longer.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the width does not cut long values</h4><p>"Chicken Dum Biryani" has 19 characters. <code>f"{name:&lt;16}"</code> doesn't shorten it to 16, it prints all 19 and pushes the price out of line. Make the width fit the longest value, for example <code>w = max(len(n) for n in names)</code>, or cut on purpose with a slice: <code>name[:16]</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: the full spec, and older styles</summary><div>
+      <p>The whole format spec is <code>[[fill]align][sign][0][width][,][.precision][type]</code>. Sign <code>+</code> always shows a sign (<code>f"{5:+}"</code> is <code>+5</code>); type <code>d</code> is a whole number, <code>f</code> fixed decimals, <code>%</code> a percentage, <code>e</code> scientific, <code>x</code> hexadecimal. <code>^</code> centres.</p>
+      <p><code>{x!r}</code> calls <code>repr(x)</code>; <code>{x!s}</code> calls <code>str(x)</code>. <code>!r</code> is very useful in log and error messages, because it shows hidden spaces: <code>f"bad status {s!r}"</code> prints <code>bad status 'DELIVERED '</code>.</p>
+      <p>Older code uses <code>"{:&lt;16}".format(name)</code> and <code>"%-16s" % name</code>. They mean the same; f-strings are the modern choice.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 14</span>
+    <h2>Why is <code>"₹"</code> one character but three bytes?</h2>
+    <p class="plain"><b>In plain words:</b> inside Python, a string is text: letters from any language, plus symbols like ₹. Files and networks can only carry <b>bytes</b>, numbers from 0 to 255. An <b>encoding</b> is the rule that turns text into bytes and back. The standard rule today is <b>UTF-8</b>.</p>
+    <div class="split">
+      <div>
+        <p>Python's <code>str</code> is <b>Unicode</b> text: it can hold "நன்றி", "धन्यवाद" and "₹" side by side. <code>.encode("utf-8")</code> turns text into bytes; <code>.decode("utf-8")</code> turns bytes back into text. A bytes value prints with a <code>b</code> in front.</p>
+<pre class="py">print(len("₹"), len("₹".encode("utf-8")))
+print("₹".encode("utf-8"))
+print(b"\xe2\x82\xb9".decode("utf-8"))</pre>
+<pre class="out">1 3
+b'\xe2\x82\xb9'
+₹</pre>
+        <p style="margin-top:12px">In UTF-8, plain English letters take 1 byte each; ₹, é and Indian scripts take 2 to 4. That is why MySQL has both <code>LENGTH</code> (bytes) and <code>CHAR_LENGTH</code> (characters), as you saw in the SQL chapter.</p>
+        <p>Trouble starts when bytes are decoded with the wrong rule. You get a <code>UnicodeDecodeError</code>, or worse, quietly garbled text called <b>mojibake</b>:</p>
+<pre class="py">print("Café".encode("utf-8").decode("latin-1"))
+raw = b"Anil\x92s order"   # saved by an old Windows tool
+print(raw.decode("cp1252"))
+print(raw.decode("utf-8", errors="replace"))</pre>
+<pre class="out">CafÃ©
+Anil’s order
+Anil&#xFFFD;s order</pre>
+        <p style="margin-top:12px">Byte <code>0x92</code> is a curly apostrophe in Windows-1252 (<code>cp1252</code>), the encoding of many Excel exports, but it is not valid UTF-8. <code>errors="replace"</code> puts <code>&#xFFFD;</code> in place of bad bytes so you can keep going and look later.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f7pick" role="group" aria-label="Text"></div>
+        <div class="readout" id="f7sum"></div>
+        <div class="bgrid" id="f7grid"></div>
+        <label class="blank tog" style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px"><input type="checkbox" id="f7moj"> decode these bytes with the wrong rule (latin-1)</label>
+        <div class="readout" id="f7wrong" aria-live="polite"></div>
+        <p class="cap">Each card is one character with its UTF-8 bytes in hex underneath. Tick the box to see what a program that wrongly assumes 1 byte = 1 character shows.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:16px"><table class="tbl">
+      <thead><tr><th>What you see</th><th>Why</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td><code>UnicodeDecodeError: 'utf-8' codec can't decode byte 0x92 in position 4: invalid start byte</code></td><td>The file is really Windows-1252 or Latin-1, common for Excel exports</td><td><code>open(p, encoding="cp1252")</code>, or <code>errors="replace"</code> to keep going</td></tr>
+        <tr><td>A strange <code>ï»¿</code> or an invisible character before the first column name, so <code>row["order_id"]</code> fails</td><td>A UTF-8 <b>BOM</b> (byte order mark), three bytes Excel puts at the start of a file</td><td><code>encoding="utf-8-sig"</code></td></tr>
+        <tr><td><code>Café</code> shows as <code>CafÃ©</code></td><td>UTF-8 bytes decoded with the wrong encoding (mojibake)</td><td>Decode with the right encoding</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><h4>Common mistake: not saying the encoding</h4><p><code>open(path)</code> without <code>encoding=</code> uses your computer's default, which is UTF-8 on Mac and Linux but often cp1252 on Windows. The same script then works on your laptop and breaks on a colleague's. Always write <code>open(path, encoding="utf-8")</code>. Lesson 07 covers files.</p></div>
+    <details class="deeper"><summary>Go deeper: the BOM, code points and normalisation</summary><div>
+      <p><b>The BOM in practice.</b> Decoding a BOM file as plain UTF-8 leaves the character <code>\ufeff</code> glued to the first header. <code>repr()</code> shows a string the way Python writes it, escape codes included, so it makes the hidden character visible:</p>
+<pre class="py">raw = b"\xef\xbb\xbforder_id,amount"
+print(repr(raw.decode("utf-8")))
+print(repr(raw.decode("utf-8-sig")))
+print("\ufefforder_id".lstrip("\ufeff"))</pre>
+<pre class="out">'\ufefforder_id,amount'
+'order_id,amount'
+order_id</pre>
+      <p style="margin-top:10px"><b>Code points.</b> Every character has a number, its code point: <code>ord("₹")</code> is 8377 and <code>chr(8377)</code> is "₹". UTF-8 is one way to store those numbers as bytes; UTF-16 is another.</p>
+      <p><b>Normalisation.</b> "é" can be stored as one code point or as "e" plus an accent mark. They look the same but aren't <code>==</code>. <code>unicodedata.normalize("NFC", s)</code> makes them match; do it before comparing names from different systems.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 14</span>
+    <h2>How do you read the fields out of a log line?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's nightly pipeline writes lines like <code>... INFO  loaded rows=11 target=orders</code>. <b>Parsing</b> means turning that one long string into pieces you can use: the level, and a dict like <code>{'rows': '11', 'target': 'orders'}</code>.</p>
+    <div class="split">
+      <div>
+        <p>Every line starts with a date, a time and a level, then a message with <code>key=value</code> fields. <code>split()</code> plus unpacking with <code>*rest</code> (lesson 04) takes the fixed part; splitting each <code>key=value</code> once at <code>=</code> gives pairs, and <code>dict()</code> turns pairs into a dict.</p>
+<pre class="py">line = "2026-03-10 02:00:06 INFO  loaded rows=11 target=orders"
+date, time, level, *rest = line.split()
+print(level)
+print(rest)
+fields = dict(part.split("=", 1) for part in rest if "=" in part)
+print(fields)
+print(int(fields["rows"]) + 1)</pre>
+<pre class="out">INFO
+['loaded', 'rows=11', 'target=orders']
+{'rows': '11', 'target': 'orders'}
+12</pre>
+        <p style="margin-top:12px">Why <code>split("=", 1)</code>? A value may itself contain <code>=</code>; cutting only at the first one keeps the value whole. The values are still strings, so convert them when you need numbers.</p>
+        <p>Now the whole file. <code>open(...).read()</code> gives the file's text as one string; lesson 07 explains files properly.</p>
+<pre class="py">text = open("data/app.log", encoding="utf-8").read()
+for line in text.splitlines():
+    date, time, level, *rest = line.split()
+    if level == "WARNING":
+        fields = dict(p.split("=", 1) for p in rest if "=" in p)
+        print(fields["order_id"], fields.get("value"))</pre>
+<pre class="out">110 32O
+107 05/03/2026
+108 None</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">line of data/app.log</p>
+        <div class="pick" id="f8pick" role="group" aria-label="Log line"></div>
+        <div id="f8"></div>
+        <p class="cap">Press Next step to run the parser one line at a time on the log line you picked.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Another format: a URL's query string</h3>
+    <p>API links carry <code>key=value</code> pairs after a <code>?</code>, joined by <code>&amp;</code>. Don't split those by hand; <code>urllib.parse</code> handles repeated keys and special characters:</p>
+<pre class="py">from urllib.parse import urlparse, parse_qs
+url = "https://api.foodrun.test/v1/orders?page=2&amp;status=DELIVERED&amp;status=CANCELLED"
+parsed = urlparse(url)
+print(parsed.netloc, parsed.path)
+print(parse_qs(parsed.query))</pre>
+<pre class="out">api.foodrun.test /v1/orders
+{'page': ['2'], 'status': ['DELIVERED', 'CANCELLED']}</pre>
+    <div class="callout"><h4>Common mistake: a line that doesn't fit the shape</h4><p>If a line is blank, <code>date, time, level, *rest = line.split()</code> fails with <code>ValueError: not enough values to unpack (expected at least 3, got 0)</code>. And <code>fields["value"]</code> fails with <code>KeyError: 'value'</code> on the duplicate line, which has no value field. Skip blank lines with <code>if not line.strip(): continue</code>, and use <code>fields.get("value")</code> for optional keys.</p></div>
+    <details class="deeper"><summary>Go deeper: structured logs</summary><div>
+      <p>Parsing free-text logs is fragile: one changed message breaks your parser. Modern pipelines write <b>structured logs</b>, one JSON object per line (<code>{"level": "INFO", "rows": 11, ...}</code>), so readers use <code>json.loads</code> instead of splitting. Lesson 07 reads JSON Lines and lesson 08 shows how to make <code>logging</code> write them.</p>
+      <p><code>parse_qs</code> always returns lists, because a key can repeat. <code>parse_qsl</code> returns a list of <code>(key, value)</code> pairs, and <code>urlencode</code> builds a query string from a dict.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 14</span>
+    <h2>What is a regular expression?</h2>
+    <p class="plain"><b>In plain words:</b> string methods find exact text, like <code>"rows="</code>. Sometimes you need "rows= followed by any number" or "anything that looks like a date". A <b>regular expression</b> (<b>regex</b>) is a short pattern that describes the shape of the text you want.</p>
+    <div class="split">
+      <div>
+        <p>Python's regex tools live in the <code>re</code> module. <code>re.search(pattern, text)</code> looks for the first place the pattern fits. In a pattern, <code>\d</code> means "any digit" and <code>+</code> means "one or more of the thing before", so <code>rows=\d+</code> means "rows= then one or more digits".</p>
+<pre class="py">import re
+line = "2026-03-10 02:00:06 INFO  loaded rows=11 target=orders"
+m = re.search(r"rows=\d+", line)
+print(m)
+print(m.group())
+print(re.search(r"seconds=\d+", line))</pre>
+<pre class="out">&lt;re.Match object; span=(33, 40), match='rows=11'&gt;
+rows=11
+None</pre>
+        <p style="margin-top:12px">A hit gives a <b>match object</b>: <code>span</code> is where the match starts and stops, and <code>.group()</code> is the matched text. No hit gives <code>None</code>.</p>
+        <p>The <code>r</code> before the quotes makes a <b>raw string</b>: backslashes are kept as they are, which regex needs. Always write patterns as <code>r"..."</code>.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">pattern (edit it, or pick one)</p>
+        <div id="f9"></div>
+        <p class="cap">Matches are shaded in FoodRun's log lines as you type. The figure uses your browser's regex engine; every pattern on this page works the same in Python's <code>re</code>.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">The building blocks</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Pattern</th><th>Matches</th><th>Example on the log</th></tr></thead>
+      <tbody>
+        <tr><td><code>.</code></td><td>any one character except a line break</td><td><code>0.:00</code> fits <code>02:00</code></td></tr>
+        <tr><td><code>\d</code> / <code>\D</code></td><td>a digit / anything but a digit</td><td><code>\d\d:\d\d</code></td></tr>
+        <tr><td><code>\w</code> / <code>\W</code></td><td>a word character: letter, digit or <code>_</code> / anything else</td><td><code>\w+=</code> fits <code>order_id=</code></td></tr>
+        <tr><td><code>\s</code> / <code>\S</code></td><td>whitespace / anything but whitespace</td><td><code>value=\S+</code> fits <code>value=05/03/2026</code></td></tr>
+        <tr><td><code>[abc]</code>, <code>[A-Z]</code>, <code>[^0-9]</code></td><td>one character from a set, a range, or (with <code>^</code> inside) NOT in the set. This is a <b>character class</b>.</td><td><code>[A-Z]+</code> fits <code>INFO</code></td></tr>
+        <tr><td><code>*</code> / <code>+</code> / <code>?</code></td><td>0 or more / 1 or more / 0 or 1 of the thing before. These are <b>quantifiers</b>.</td><td><code>attempt=\d+</code></td></tr>
+        <tr><td><code>{3}</code>, <code>{2,4}</code></td><td>exactly 3 / from 2 to 4</td><td><code>\d{4}-\d{2}-\d{2}</code></td></tr>
+        <tr><td><code>^</code> / <code>$</code></td><td>the start / the end of the text. These <b>anchors</b> match a position, not a character.</td><td><code>\d+$</code> fits the number at the end</td></tr>
+        <tr><td><code>\b</code></td><td>a word boundary: the edge between a word character and a non-word character</td><td><code>\bok\b</code></td></tr>
+        <tr><td><code>a|b</code></td><td>a or b</td><td><code>WARNING|ERROR</code></td></tr>
+        <tr><td><code>\.</code>, <code>\$</code>, <code>\(</code></td><td>a backslash makes a special character plain</td><td><code>data/orders\.csv</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><h4>Common mistake: forgetting the r</h4><p>Without <code>r</code>, Python reads the backslashes first. <code>"\d"</code> happens to survive (with a <code>SyntaxWarning: invalid escape sequence '\d'</code> in Python 3.12), but <code>"\b"</code> silently becomes a backspace character, so the pattern finds nothing:</p>
+<pre class="py">import re
+line = "2026-03-10 02:00:06 INFO  loaded rows=11 target=orders"
+print(re.search("\bINFO\b", line))
+print(re.search(r"\bINFO\b", line))</pre>
+<pre class="out">None
+&lt;re.Match object; span=(20, 24), match='INFO'&gt;</pre></div>
+    <details class="deeper"><summary>Go deeper: when not to use a regex, and how fast it is</summary><div>
+      <p>If a string method does the job, use it: <code>s.startswith("ERR")</code> is clearer and faster than <code>re.match(r"ERR", s)</code>, and <code>s.replace(",", "")</code> beats <code>re.sub(r",", "", s)</code>. Reach for a regex when the text has a <em>shape</em> (digits, optional parts, several delimiters) rather than fixed characters.</p>
+      <p><b>Unicode.</b> In Python, <code>\d</code> and <code>\w</code> also match digits and letters from other scripts ("३", "த"). Add the flag <code>re.ASCII</code> if you mean only 0–9 and A–Z. Browsers' JavaScript regex is ASCII-only by default, which is why this page's figures use plain FoodRun text.</p>
+      <p><b>Slow patterns.</b> Nested quantifiers such as <code>(a+)+</code> can take exponential time on text that almost matches ("catastrophic backtracking"). Keep patterns simple and anchored.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 14</span>
+    <h2>match, search or fullmatch?</h2>
+    <p class="plain"><b>In plain words:</b> the three functions differ only in <em>where</em> the pattern may fit. <code>search</code> looks anywhere in the text, <code>match</code> only at the very start, and <code>fullmatch</code> needs the pattern to cover the whole text from first to last character.</p>
+    <div class="split">
+      <div>
+<pre class="py">import re
+stamp = "2026-03-10 02:00:05"
+print(re.match(r"\d{4}", stamp))
+print(re.match(r"\d{2}:\d{2}", stamp))
+print(re.search(r"\d{2}:\d{2}", stamp))
+print(re.fullmatch(r"\d{4}-\d{2}-\d{2}", "2026-03-10") is not None)
+print(re.fullmatch(r"\d{4}-\d{2}-\d{2}", "05/03/2026") is None)</pre>
+<pre class="out">&lt;re.Match object; span=(0, 4), match='2026'&gt;
+None
+&lt;re.Match object; span=(11, 16), match='02:00'&gt;
+True
+True</pre>
+        <p style="margin-top:12px">Use <code>fullmatch</code> to <b>validate</b> a value ("is this whole thing a date?"), <code>search</code> to <b>find</b> something inside a longer text, and <code>match</code> rarely. Because the result is <code>None</code> when there is no match, check it before you use it:</p>
+<pre class="py">import re
+for line in ["duplicate order_id=108", "db connection ok attempt=2"]:
+    m = re.search(r"order_id=\d+", line)
+    if m:
+        print("found", m.group())
+    else:
+        print("no order id in:", line)</pre>
+<pre class="out">found order_id=108
+no order id in: db connection ok attempt=2</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">pattern</p>
+        <div class="pick" id="f10p" role="group" aria-label="Pattern"></div>
+        <p class="lbl">text</p>
+        <div class="pick" id="f10s" role="group" aria-label="Text"></div>
+        <div class="three" id="f10"></div>
+        <p class="cap">Each row shows what that function returns for the same pattern and text. Shaded cells are the match.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: match when you meant search, and .group() on None</h4><p><code>re.match(r"order_id=\d+", line)</code> is <code>None</code> for every log line, because no line <em>starts</em> with <code>order_id</code>. Calling <code>.group()</code> on that <code>None</code> gives:</p>
+<pre class="err">AttributeError: 'NoneType' object has no attribute 'group'</pre>
+<p style="margin-top:10px">Use <code>re.search</code> to look anywhere, and always check <code>if m:</code> first.</p></div>
+    <details class="deeper"><summary>Go deeper: anchors do the same job, and finditer</summary><div>
+      <p><code>re.match(p, s)</code> is like <code>re.search("^" + p, s)</code>, and <code>re.fullmatch(p, s)</code> is like <code>re.search("^(?:" + p + r")\Z", s)</code>. <code>fullmatch</code> is safer than adding <code>^...$</code> yourself, because <code>$</code> also matches just before a final line break, so <code>re.search(r"^\d+$", "260\n")</code> succeeds.</p>
+      <p><code>re.finditer(p, s)</code> gives a match object for every match, one at a time, so you can read <code>.span()</code> and groups for each.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 14</span>
+    <h2>How do you find every match, replace, or split on a pattern?</h2>
+    <p class="plain"><b>In plain words:</b> <code>findall</code> collects every piece that fits the pattern into a list. <code>sub</code> (substitute) replaces every piece that fits with something else. <code>re.split</code> cuts the text wherever the pattern fits.</p>
+    <div class="split">
+      <div>
+<pre class="py">import re
+print(re.findall(r"\d+", "order 110 has 3 items worth 320"))
+print(re.sub(r"\s+", " ", "Masala    Dosa   ₹90"))
+print(re.split(r"[;,|]", "UPI,CARD;CASH|UPI"))</pre>
+<pre class="out">['110', '3', '320']
+Masala Dosa ₹90
+['UPI', 'CARD', 'CASH', 'UPI']</pre>
+        <p style="margin-top:12px"><code>\s+</code> squeezes any run of spaces into one. <code>re.split</code> handles several delimiters at once, which <code>str.split</code> can't.</p>
+        <p>A very common job: turning messy column headers into clean <code>snake_case</code> names (lowercase words joined with <code>_</code>). <code>[^a-z0-9]+</code> means "one or more characters that are not a lowercase letter or digit":</p>
+<pre class="py">import re
+raw_cols = [" Order ID", "Customer-Name", "amount (INR)", "Order Date "]
+print([re.sub(r"[^a-z0-9]+", "_", c.strip().lower()).strip("_")
+       for c in raw_cols])
+print(re.sub(r"[^\d.]", "", "₹1,046.00"))</pre>
+<pre class="out">['order_id', 'customer_name', 'amount_inr', 'order_date']
+1046.00</pre>
+      </div>
+      <div class="figure">
+        <div id="f11"></div>
+        <p class="cap">Edit the pattern or the replacement. Each value shows its matches shaded and, after the arrow, what <code>re.sub</code> returns.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the argument order</h4><p>It is <code>re.sub(pattern, replacement, text)</code>: the text comes <em>last</em>. Swapping them gives no error, just a wrong result, because every argument is a string. The same goes for <code>re.findall(pattern, text)</code>: pattern first.</p></div>
+    <details class="deeper"><summary>Go deeper: count, a function as the replacement, and PySpark</summary><div>
+      <p><code>re.sub(p, r, s, count=1)</code> replaces only the first match. <code>re.subn</code> returns the new string and how many replacements it made.</p>
+      <p>The replacement can be a function that receives each match object: <code>re.sub(r"\d+", lambda m: str(int(m.group()) * 2), "2 dosas, 3 vadas")</code> gives <code>'4 dosas, 6 vadas'</code>.</p>
+      <p><b>In PySpark:</b> <code>re.sub(p, r, s)</code> is <code>F.regexp_replace("col", p, r)</code>. Spark uses Java's regex engine, where the replacement refers to groups as <code>$1</code> rather than <code>\1</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 14</span>
+    <h2>How do you pull out just the parts you need?</h2>
+    <p class="plain"><b>In plain words:</b> you don't want <code>"order_id=110"</code>, you want <code>"110"</code>. Put round brackets around the part you want. That part is a <b>group</b>, and the match object hands it to you separately.</p>
+    <div class="split">
+      <div>
+<pre class="py">import re
+line = "2026-03-10 02:00:02 WARNING bad amount order_id=110 value=32O"
+m = re.search(r"order_id=(\d+) value=(\S+)", line)
+print(m.group(0))
+print(m.group(1), m.group(2))
+print(m.groups())</pre>
+<pre class="out">order_id=110 value=32O
+110 32O
+('110', '32O')</pre>
+        <p style="margin-top:12px"><code>group(0)</code> is the whole match; groups are numbered from 1 by their opening bracket. With groups, <code>findall</code> returns the groups instead of the whole match, as tuples when there are several:</p>
+<pre class="py">import re
+line = "2026-03-10 02:00:02 WARNING bad amount order_id=110 value=32O"
+print(re.findall(r"order_id=(\d+)", line))
+print(re.findall(r"(\w+)=(\S+)", line))</pre>
+<pre class="out">['110']
+[('order_id', '110'), ('value', '32O')]</pre>
+        <p style="margin-top:12px">Numbers get confusing with four groups. A <b>named group</b> <code>(?P&lt;name&gt;...)</code> lets you ask by name. <code>re.compile</code> turns a pattern into a reusable object, so you write it once and use it in a loop:</p>
+<pre class="py">import re
+LOG = re.compile(r"^(?P&lt;date&gt;\S+) (?P&lt;time&gt;\S+) (?P&lt;level&gt;\w+)\s+(?P&lt;msg&gt;.*)$")
+line = "2026-03-10 02:00:02 WARNING bad amount order_id=110 value=32O"
+m = LOG.match(line)
+print(m.group("level"))
+print(m.group("msg"))
+print(m.groupdict()["date"])</pre>
+<pre class="out">WARNING
+bad amount order_id=110 value=32O
+2026-03-10</pre>
+      </div>
+      <div class="figure">
+        <div id="f12"></div>
+        <p class="cap">Each group gets its own colour. The output shows <code>m.groups()</code>, or <code>m.groupdict()</code> when the groups have names, for the first match on each line.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Using groups in a replacement</h3>
+    <p>In <code>re.sub</code>, <code>\1</code> and <code>\2</code> in the replacement mean "whatever group 1 and group 2 matched". These are called <b>backreferences</b>. Here they hide a customer's email but keep its first letter and its domain:</p>
+<pre class="py">import re
+print(re.sub(r"(^.).*(@.*$)", r"\1***\2", "anil@mail.com"))
+print(re.sub(r"(\d{4})-(\d{2})-(\d{2})", r"\3/\2/\1", "2026-03-10"))</pre>
+<pre class="out">a***@mail.com
+10/03/2026</pre>
+    <div class="callout"><h4>Common mistake: brackets you only meant for grouping</h4><p><code>re.findall(r"(WARNING|ERROR) \w+", text)</code> returns only <code>'WARNING'</code> and <code>'ERROR'</code>, not the whole match, because the brackets made a group. When you need brackets only to group an <code>|</code>, write a <b>non-capturing group</b> <code>(?:WARNING|ERROR)</code>: it groups but isn't returned.</p></div>
+    <details class="deeper"><summary>Go deeper: missing groups, compile and the cache, PySpark</summary><div>
+      <p>A group that took no part in the match is <code>None</code> in <code>m.groups()</code> but <code>''</code> in <code>findall</code>. <code>m.groups(default="")</code> changes that default. <code>m.start(1)</code> and <code>m.end(1)</code> give a group's position; <code>m["level"]</code> is short for <code>m.group("level")</code>.</p>
+      <p><code>re.compile</code> once, then reuse it in loops. Python caches recently used patterns anyway, so the speed gain is small; the real win is that the pattern has a name and lives in one place. Compiled patterns have the same methods: <code>LOG.search</code>, <code>LOG.findall</code>, <code>LOG.sub</code>.</p>
+      <p>Python writes named groups as <code>(?P&lt;name&gt;...)</code>. Inside the same pattern, <code>(?P=name)</code> means "the same text again", and in a replacement <code>\g&lt;name&gt;</code> inserts the group. Python 3.11 added atomic groups <code>(?&gt;...)</code> and possessive quantifiers such as <code>*+</code>, which never give back text and so avoid slow backtracking.</p>
+      <p><b>In PySpark:</b> <code>re.search(r"rows=(\d+)", s).group(1)</code> is <code>F.regexp_extract("col", r"rows=(\d+)", 1)</code>. It returns an empty string, not null, when there is no match.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 14</span>
+    <h2>Why did <code>.*</code> grab too much?</h2>
+    <p class="plain"><b>In plain words:</b> <code>*</code> and <code>+</code> are <b>greedy</b>: they take as much text as they can and give back only what they must. Add a <code>?</code> after them (<code>*?</code>, <code>+?</code>) and they become <b>lazy</b>: they take as little as they can.</p>
+    <div class="split">
+      <div>
+        <p>A log line with quoted values. You want each value between quotes:</p>
+<pre class="py">import re
+line = 'msg="bad amount" value="32O"'
+print(re.findall(r'"(.*)"', line))
+print(re.findall(r'"(.*?)"', line))
+print(re.findall(r'"([^"]*)"', line))</pre>
+<pre class="out">['bad amount" value="32O']
+['bad amount', '32O']
+['bad amount', '32O']</pre>
+        <p style="margin-top:12px">The greedy <code>.*</code> ran to the end of the line, then backed up only as far as the <em>last</em> quote. The lazy <code>.*?</code> stops at the <em>first</em> closing quote. The third pattern, <code>[^"]*</code> ("any characters except a quote"), says exactly what you mean and is often the clearest choice.</p>
+        <p>The same happens with HTML-like tags:</p>
+<pre class="py">import re
+html = "&lt;b&gt;Anil&lt;/b&gt; and &lt;b&gt;Bhavna&lt;/b&gt;"
+print(re.findall(r"&lt;b&gt;(.*)&lt;/b&gt;", html))
+print(re.findall(r"&lt;b&gt;(.*?)&lt;/b&gt;", html))</pre>
+<pre class="out">['Anil&lt;/b&gt; and &lt;b&gt;Bhavna']
+['Anil', 'Bhavna']</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f13pick" role="group" aria-label="Pattern"></div>
+        <div id="f13"></div>
+        <p class="cap">Press Next step to watch the regex engine try each length. The shaded cells are what <code>.*</code> or <code>.*?</code> has taken so far; the outlined cell is where it looks for the closing quote.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>.*</code> in the middle of a pattern</h4><p>A greedy <code>.*</code> between two markers spans from the first opening marker to the <em>last</em> closing one on the line. If the result is suspiciously long, make it lazy (<code>.*?</code>) or use a negated class such as <code>[^"]*</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: backtracking, and parsing real HTML</summary><div>
+      <p>The step-by-step trying you see in the figure is called <b>backtracking</b>. Greedy and lazy patterns often give the same final answer; they differ when several answers are possible, and in how many steps they take to find it.</p>
+      <p>Don't parse real HTML or JSON with regex: nesting and escaping break simple patterns. Use <code>json</code> (lesson 07) for JSON and an HTML parser such as BeautifulSoup for web pages.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 14</span>
+    <h2>How do you validate emails, dates and ids?</h2>
+    <p class="plain"><b>In plain words:</b> to validate is to check that a value has the right shape before you trust it. A compiled pattern plus <code>fullmatch</code> answers "is this whole value shaped like an email, a date, a FoodRun order id?" A <b>flag</b> changes how a pattern behaves, for example ignoring case.</p>
+    <div class="split">
+      <div>
+<pre class="py">import re
+print(re.findall(r"delivered", "DELIVERED, Delivered, delivered",
+                 flags=re.IGNORECASE))
+EMAIL = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
+emails = ["anil@mail.com", "bad@", "gita.r+food@mail.co.in"]
+print([bool(EMAIL.match(e)) for e in emails])
+PAN = re.compile(r"^[A-Z]{5}\d{4}[A-Z]$")     # Indian PAN card format
+print(bool(PAN.match("ABCDE1234F")), bool(PAN.match("ABC123")))
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+print(bool(DATE.fullmatch("2026-03-10")), bool(DATE.fullmatch("2026-02-30")))</pre>
+<pre class="out">['DELIVERED', 'Delivered', 'delivered']
+[True, False, True]
+True False
+True True</pre>
+        <p style="margin-top:12px">The last line is the catch: <code>2026-02-30</code> has the right <em>shape</em>, but February has no 30th. A regex checks shape only. To check that a date really exists, parse it with <code>datetime</code> (lesson 12) and catch the error (lesson 08).</p>
+        <p>Flags you will use: <code>re.IGNORECASE</code> (or <code>re.I</code>) ignores case; <code>re.MULTILINE</code> (<code>re.M</code>) makes <code>^</code> and <code>$</code> match at the start and end of every line of a long text; <code>re.VERBOSE</code> (<code>re.X</code>) lets you spread a pattern over lines with comments.</p>
+<pre class="py">import re
+text = open("data/app.log", encoding="utf-8").read()
+print(re.findall(r"^\S+ (\S+) ERROR", text, flags=re.M))</pre>
+<pre class="out">['02:00:03']</pre>
+      </div>
+      <div class="figure">
+        <div id="f14"></div>
+        <p class="cap">Pick a validator or edit the pattern. Each value is checked with <code>fullmatch</code>: the whole value must fit.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Don't over-engineer</h4><p>A "perfect" email regex is enormous and still wrong. Check the rough shape, and let the system that actually sends the email do the real check. The same goes for phone numbers and addresses: a simple pattern catches typos, and the real test is elsewhere.</p></div>
+    <details class="deeper"><summary>Go deeper: VERBOSE patterns, and validating a real date</summary><div>
+      <p><code>re.VERBOSE</code> ignores spaces and <code>#</code> comments inside the pattern, which makes long patterns readable:</p>
+<pre class="py">import re
+DATE = re.compile(r"""
+    (?P&lt;year&gt;\d{4}) -   # year
+    (?P&lt;month&gt;\d{2}) -  # month
+    (?P&lt;day&gt;\d{2})      # day
+""", re.VERBOSE)
+print(DATE.fullmatch("2026-03-10").groupdict())</pre>
+<pre class="out">{'year': '2026', 'month': '03', 'day': '10'}</pre>
+      <p style="margin-top:10px">A full date check needs lessons 08 and 12. On your own computer it looks like this:</p>
+<pre>from datetime import date
+
+def is_real_date(s):
+    try:
+        date.fromisoformat(s)
+        return True
+    except ValueError:      # "day is out of range for month"
+        return False</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: clean <code>data/orders.csv</code></h2>
+    <p class="plain"><b>In plain words:</b> read the raw file, split each line into fields, clean the status, check the amount and the date, and print a neat report plus a list of problem rows for someone to look at.</p>
+    <p>Everything here is from this page: <code>splitlines</code> and <code>split</code>, <code>strip().upper()</code>, <code>isdigit</code>, a compiled <code>fullmatch</code>, f-string widths and <code>!r</code>. The duplicate order 108 slips through; lesson 07 deals with duplicates, and <a id="l18" href="#">lesson 18</a> builds the full pipeline.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Slices</b><code>s[:10]  s[-8:]  s[2:-2]
+s[::2]  s[::-1]   # reversed</code></div>
+      <div><b>Clean (returns a new string)</b><code>s = s.strip().lower()
+s.replace("_", " ")
+s.removeprefix("order_")</code></div>
+      <div><b>Split and join</b><code>line.split(",")      # keeps ''
+log.split()          # any spaces
+s.split("=", 1)  s.rsplit("_", 1)
+", ".join(str(x) for x in xs)</code></div>
+      <div><b>Check</b><code>v.isdigit()  v.isalpha()
+s.startswith(("a", "b"))
+"@" in s   s.find("@")   s.count("a")</code></div>
+      <div><b>Pad and format</b><code>"7".zfill(3)   "Anil".ljust(8, ".")
+f"{name:&lt;16}₹{price:&gt;7,.2f}"
+f"{s!r}"   f"{name:&lt;{w}}"</code></div>
+      <div><b>Text and bytes</b><code>"₹".encode("utf-8")   # b'\xe2\x82\xb9'
+b.decode("cp1252")
+open(p, encoding="utf-8-sig")</code></div>
+      <div><b>key=value</b><code>date, time, level, *rest = line.split()
+dict(p.split("=", 1) for p in rest
+     if "=" in p)</code></div>
+      <div><b>re functions</b><code>re.search(p, s)     # anywhere
+re.match(p, s)      # at the start
+re.fullmatch(p, s)  # whole string
+re.findall(p, s)   re.sub(p, r, s)
+re.split(r"[;,|]", s)</code></div>
+      <div><b>Building blocks</b><code>.  \d \w \s  \D \W \S  [A-Z] [^0-9]
+*  +  ?  {4}  {2,4}  ^  $  \b  a|b</code></div>
+      <div><b>Groups</b><code>m = re.search(r"id=(\d+)", s)
+if m: m.group(1)
+(?P&lt;level&gt;\w+)  m.groupdict()
+(?:a|b)   r"\1***\2"</code></div>
+      <div><b>Greedy vs lazy</b><code>".*"    # as much as possible
+".*?"   # as little as possible
+"[^"]*" # anything but a quote</code></div>
+      <div><b>Compile and flags</b><code>P = re.compile(r"...", re.I)
+P.fullmatch(v)  P.findall(text)
+re.M  re.VERBOSE</code></div>
+    </div>
+    <h3 style="margin-top:22px">Six common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Forgetting that strings are immutable.</b> <code>s.strip()</code> alone does nothing; write <code>s = s.strip()</code>.</li>
+      <li><b>Patterns without <code>r"..."</code>.</b> <code>"\b"</code> becomes a backspace and the pattern silently fails.</li>
+      <li><b><code>re.match</code> when you meant <code>re.search</code>.</b> <code>match</code> only checks the start of the text.</li>
+      <li><b>A greedy <code>.*</code> swallowing too much.</b> Use <code>.*?</code> or a negated class like <code>[^"]*</code>.</li>
+      <li><b>Not saying <code>encoding=</code></b> when opening files, so the script breaks on another computer.</li>
+      <li><b>Using <code>isdigit()</code> for negative or decimal numbers.</b> It is False for <code>"-5"</code> and <code>"19.5"</code>.</li>
+    </ol>
+    <details class="deeper"><summary>In PySpark</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Python</th><th>PySpark</th></tr></thead>
+        <tbody>
+          <tr><td><code>s.strip().upper()</code></td><td><code>F.upper(F.trim("col"))</code></td></tr>
+          <tr><td><code>s.split(",")</code></td><td><code>F.split("col", ",")</code></td></tr>
+          <tr><td><code>re.search(r"rows=(\d+)", s).group(1)</code></td><td><code>F.regexp_extract("col", r"rows=(\d+)", 1)</code></td></tr>
+          <tr><td><code>re.sub(p, r, s)</code></td><td><code>F.regexp_replace("col", p, r)</code></td></tr>
+          <tr><td><code>re.fullmatch(...)</code></td><td><code>F.col("col").rlike("^…$")</code></td></tr>
+          <tr><td>Normalising column names</td><td><code>df.toDF(*[normalize(c) for c in df.columns])</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. <code>split()</code> vs <code>split(" ")</code>?</b><br><code>split()</code> with no argument cuts on any run of whitespace (spaces, tabs, line breaks) and drops empty pieces, so <code>"a  b".split()</code> is <code>['a', 'b']</code>. <code>split(" ")</code> cuts at every single space and keeps empty pieces: <code>['a', '', 'b']</code>.</p>
+      <p><b>Q. <code>re.match</code> vs <code>re.search</code> vs <code>re.fullmatch</code>?</b><br><code>match</code> only tries at the start of the string; <code>search</code> finds the first match anywhere; <code>fullmatch</code> requires the pattern to cover the whole string. Use <code>fullmatch</code> to validate and <code>search</code> to extract.</p>
+      <p><b>Q. Greedy vs non-greedy matching?</b><br>Greedy quantifiers (<code>*</code>, <code>+</code>) take as much text as possible and back off only as needed; lazy ones (<code>*?</code>, <code>+?</code>) take as little as possible. <code>"(.*)"</code> spans from the first quote to the last; <code>"(.*?)"</code> stops at the next quote.</p>
+      <p><b>Q. How do you reverse a string? Check whether it's a palindrome?</b><br><code>s[::-1]</code> reverses. A palindrome check: <code>t = s.lower(); t == t[::-1]</code>, so "Malayalam" is one. To ignore spaces and punctuation, clean first: <code>t = re.sub(r"[^a-z0-9]", "", s.lower())</code>.</p>
+      <p><b>Q. What is a UnicodeDecodeError, and how do you fix it?</b><br>Python tried to turn bytes into text with an encoding (usually UTF-8) and met bytes that aren't valid in it, typically because the file was saved as Windows-1252 or Latin-1. Fix it by opening with the right <code>encoding=</code> (<code>cp1252</code>, or <code>utf-8-sig</code> for a BOM), or use <code>errors="replace"</code> to carry on and inspect the bad rows.</p>
+      <p><b>Q. How would you extract all the numbers from a string?</b><br><code>re.findall(r"\d+", s)</code> for whole numbers; <code>re.findall(r"-?\d+(?:\.\d+)?", s)</code> to include signs and decimals. Then convert with <code>int</code> or <code>float</code>.</p>
+      <p><b>Q. Why are strings immutable, and what does that mean for building big strings?</b><br>Immutable values can be shared safely and used as dict keys. The cost is that every change makes a new string, so <code>+=</code> in a loop copies again and again; collect pieces in a list and use <code>"".join(parts)</code>.</p>
+      <p><b>Q. Why use <code>re.compile</code>?</b><br>It gives the pattern a name, keeps it in one place and avoids looking it up again inside loops. Python caches recent patterns, so the speed gain is small; readability is the main reason.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const R=String.raw;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'06');
+{const l18=PY.LESSONS.find(l=>l[0]==='18'),h=PY.lessonHref(l18);if(h)$('#l18').href=h;else $('#l18').removeAttribute('href');}
+
+/* ---------- small helpers ---------- */
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* Python's repr() for the values the figures show */
+const pyS=s=>{const q=s.includes("'")&&!s.includes('"')?'"':"'";let o='';
+  for(const ch of s){const c=ch.codePointAt(0);
+    if(ch==='\\')o+='\\\\';else if(ch===q)o+='\\'+q;else if(ch==='\n')o+='\\n';else if(ch==='\t')o+='\\t';
+    else if(c<32||(c>=0x7f&&c<=0xa0)||c===0xad)o+='\\x'+c.toString(16).padStart(2,'0');
+    else if(c===0xfeff)o+='\\ufeff';else o+=ch}
+  return q+o+q};
+const tup=a=>{a.tuple=true;return a};
+const pyR=v=>v===null||v===undefined?'None':v===true?'True':v===false?'False':typeof v==='string'?pyS(v):Array.isArray(v)?(v.tuple?'('+v.map(pyR).join(', ')+(v.length===1?',':'')+')':'['+v.map(pyR).join(', ')+']'):typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>pyS(k)+': '+pyR(x)).join(', ')+'}':String(v);
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|(r?"[^"]*"|r?'[^']*')|\b(import|for|in|if|else|not|and|or|is|None|True|False|def|return)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const vis=s=>esc(s).replace(/ /g,'<span class="sp">·</span>');
+const chars=s=>Array.from(s);
+const cellsHTML=(s,f=()=>({}))=>chars(s).map((ch,i)=>{const o=f(i,ch);return `<span class="cell ${o.cls||''}">${o.top!=null?`<small>${o.top}</small>`:''}${ch===' '?'<span class="sp">·</span>':esc(ch)}${o.bot!=null?`<small>${o.bot}</small>`:''}${o.badge?`<i>${o.badge}</i>`:''}</span>`}).join('');
+const rawLit=p=>(p.includes('"')&&!p.includes("'")?`r'${p}'`:`r"${p}"`);
+const LOGLINES=PY.FILES['data/app.log'].trim().split('\n');
+const CSV=PY.FILES['data/orders.csv'].trim().split('\n').slice(1).map(l=>l.split(','));
+
+/* ---------- a line-by-line stepper (same look as lesson 03) ---------- */
+const stepper=el=>{
+  el.classList.add('stpw');
+  el.innerHTML=`<div class="stp"><div class="code"></div><div class="panel"></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const stp=el.querySelector('.stp'),code=el.querySelector('.code'),panel=el.querySelector('.panel'),say=el.querySelector('.say'),sn=el.querySelector('.stepn');
+  const B=a=>el.querySelector(`[data-a=${a}]`);
+  let P,i=-1,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const draw=()=>{
+    const s=P.steps[i];
+    [...code.querySelectorAll('.ln')].forEach((ln,j)=>ln.classList.toggle('on',!!s&&j===s.l));
+    panel.innerHTML=P.panel(s||null);
+    say.textContent=s?s.say:(P.start||'Press Next step to run the first line.');
+    sn.textContent=`step ${i+1} of ${P.steps.length}`;
+    B('back').disabled=i<0;B('next').disabled=i>=P.steps.length-1;B('reset').disabled=i<0;
+    if(i>=P.steps.length-1)stopPlay();
+  };
+  B('next').onclick=()=>{if(i<P.steps.length-1){i++;draw()}};
+  B('back').onclick=()=>{stopPlay();if(i>=0){i--;draw()}};
+  B('reset').onclick=()=>{stopPlay();i=-1;draw()};
+  B('play').onclick=()=>{if(timer){stopPlay();return}if(i>=P.steps.length-1)i=-1;B('play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<P.steps.length-1){i++;draw()}else stopPlay()},calm()?1600:1100)};
+  return {load(p){stopPlay();P=p;i=-1;code.hidden=!p.code;stp.classList.toggle('one',!p.code);if(p.code)code.innerHTML=codeHTML(p.code);draw()}};
+};
+const varBox=(n,v,chg)=>`<div class="var${chg?' chg':''}"><b>${esc(n)}</b>${v}</div>`;
+const slotsHTML=(xs,dim)=>xs.length?`<span class="slots">${xs.map((x,k)=>`<span class="sl${dim&&dim(x,k)?' dim':''}">${esc(pyR(x))}</span>`).join('')}</span>`:'<span>[]</span>';
+
+/* ---------- regex: Python pattern -> browser RegExp ---------- */
+const toJS=p=>{
+  if(/\(\?<(?![=!])/.test(p))throw new Error('Python writes a named group as (?P<name>...), with a P.');
+  let f='';
+  let s=p.replace(/^\(\?([aiLmsux]+)\)/,(m,fl)=>{if(fl.includes('x'))throw new Error('VERBOSE patterns can\'t be shown in this figure; try them in a code box.');if(fl.includes('i'))f+='i';if(fl.includes('m'))f+='m';if(fl.includes('s'))f+='s';return ''});
+  s=s.replace(/\(\?P</g,'(?<').replace(/\(\?P=(\w+)\)/g,'\\k<$1>').replace(/\\A/g,'^').replace(/\\Z/g,'$');
+  return {src:s,flags:f};
+};
+const mkRe=(p,extra,ic)=>{const j=toJS(p);return new RegExp(j.src,extra+j.flags+(ic&&!j.flags.includes('i')?'i':''))};
+const allMatches=(re,s)=>{re.lastIndex=0;const out=[];let m;while((m=re.exec(s))){out.push(m);if(m[0]==='')re.lastIndex++;if(out.length>300)break}return out};
+const paint=(s,ms)=>{const n=s.length,cls=new Array(n).fill('');
+  ms.forEach(m=>{const [a,b]=m.indices[0];for(let k=a;k<b;k++)cls[k]='hm';
+    for(let g=1;g<m.indices.length;g++){const r=m.indices[g];if(!r)continue;for(let k=r[0];k<r[1];k++)cls[k]='g'+((g-1)%4+1)}});
+  let out='',k=0;while(k<n){let e=k;while(e<n&&cls[e]===cls[k])e++;const t=esc(s.slice(k,e));out+=cls[k]?`<span class="${cls[k]}">${t}</span>`:t;k=e}
+  return out||'<span class="mut">(empty string)</span>'};
+const expandRepl=(r,m)=>r.replace(/\\(g<(\w+)>|\d{1,2}|n|t|\\|.)/g,(all,x,name)=>{
+  if(name!=null){if(/^\d+$/.test(name)){if(+name>=m.length)throw new Error(`invalid group reference ${name}`);return m[+name]||''}if(!m.groups||!(name in m.groups))throw new Error(`unknown group name '${name}'`);return m.groups[name]||''}
+  if(/^\d+$/.test(x)){if(+x>=m.length)throw new Error(`invalid group reference ${x}`);return m[+x]||''}
+  if(x==='n')return '\n';if(x==='t')return '\t';if(x==='\\')return '\\';
+  throw new Error(`bad escape \\${x}`)});
+const SETS={
+  log:{label:'lines of data/app.log',v:LOGLINES},
+  cols:{label:'column names after .strip().lower()',v:['order id','customer-name','amount (inr)','order date']},
+  amts:{label:'messy amounts',v:['₹1,046.00','Rs 260',' 448 ','32O','1,046']},
+  emails:{label:'emails',v:['anil@mail.com','bhavna@mail.com','bad@','gita.r+food@mail.co.in','anil@mail','@mail.com']},
+  dates:{label:'dates',v:['2026-03-10','05/03/2026','2026-02-30','2026-3-1','2026-03-10 02:00']},
+  ids:{label:'order ids',v:['101','113','99','1100','110a']},
+  money:{label:'amount column values',v:['260','32O','','19.5','1,046','-5']},
+  pan:{label:'PAN numbers',v:['ABCDE1234F','ABC123','abcde1234f','ABCDE12345']}
+};
+const tester=(el,o)=>{
+  el.innerHTML=`<div class="pick" role="group" aria-label="Examples"></div>
+  <div class="rxrow"><div class="rxin"><span>${o.mode==='sub'?'pattern&nbsp;':''}r"</span><input class="rxp" aria-label="Pattern" spellcheck="false" autocapitalize="off" autocomplete="off"><span>"</span></div>
+  ${o.mode==='sub'?'<div class="rxin"><span>replacement&nbsp;r"</span><input class="rxr" aria-label="Replacement" spellcheck="false" autocapitalize="off" autocomplete="off"><span>"</span></div>':''}
+  <label class="blank tog" style="display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px"><input type="checkbox" class="rxi"> re.IGNORECASE</label></div>
+  <p class="rxerr" aria-live="polite" hidden></p>
+  <pre class="rxcode" style="font-size:13px"></pre>
+  <div class="key"></div>
+  <p class="lbl rxset"></p>
+  <div class="lines"></div>
+  ${o.mode==='sub'?'':'<pre class="rxout"></pre>'}`;
+  const pk=el.querySelector('.pick'),inp=el.querySelector('.rxp'),rin=el.querySelector('.rxr'),ic=el.querySelector('.rxi'),err=el.querySelector('.rxerr'),code=el.querySelector('.rxcode'),key=el.querySelector('.key'),lines=el.querySelector('.lines'),out=el.querySelector('.rxout'),setl=el.querySelector('.rxset');
+  let set=o.presets[0].set||'log';
+  const draw=()=>{
+    const p=inp.value,subs=SETS[set].v;setl.textContent=SETS[set].label;
+    const fl=ic.checked?', flags=re.I':'';
+    code.innerHTML=(o.mode==='find'?`for line in lines:\n    print(re.findall(${rawLit(p)}, line${fl}))`:o.mode==='groups'?`m = re.search(${rawLit(p)}, line${fl})\nprint(m.groupdict() or m.groups() if m else None)`:o.mode==='sub'?`re.sub(${rawLit(p)}, ${rawLit(rin.value)}, value${fl})`:`P = re.compile(${rawLit(p)}${ic.checked?', re.I':''})\nprint([bool(P.fullmatch(v)) for v in values])`).split('\n').map(hl).join('\n');
+    let re;
+    try{re=o.mode==='full'?mkRe('^(?:'+p+')$','d',ic.checked):mkRe(p,o.mode==='groups'?'d':'gd',ic.checked);if(o.mode==='full')toJS(p);err.hidden=true}
+    catch(e){err.hidden=false;err.textContent='Not a valid pattern yet: '+e.message.replace(/^Invalid regular expression: /,'');lines.innerHTML=subs.map(s=>`<div class="lnx"><span class="t">${esc(s)}</span><span class="badge">–</span></div>`).join('');if(out)out.textContent='re.error';key.innerHTML='';return}
+    const ng=new RegExp(re.source+'|').exec('').length-1;
+    key.innerHTML=(o.mode==='full'?'':'<span><i class="hm"></i>whole match</span>')+Array.from({length:Math.min(ng,4)},(_,g)=>`<span><i class="g${g+1}"></i>group ${g+1}</span>`).join('');
+    const prints=[];let html='';
+    for(const s of subs){
+      if(o.mode==='find'){const ms=allMatches(re,s);html+=`<div class="lnx${ms.length?' hit':''}"><span class="t">${paint(s,ms)}</span><span class="badge">${ms.length} match${ms.length===1?'':'es'}</span></div>`;
+        prints.push(pyR(ms.map(m=>ng===0?m[0]:ng===1?(m[1]??''):tup(m.slice(1).map(x=>x??'')))))}
+      else if(o.mode==='groups'){re.lastIndex=0;const m=re.exec(s);html+=`<div class="lnx${m?' hit':''}"><span class="t">${paint(s,m?[m]:[])}</span><span class="badge">${m?'match':'None'}</span></div>`;
+        prints.push(!m?'None':m.groups&&Object.keys(m.groups).length?pyR(Object.fromEntries(Object.entries(m.groups).map(([k,v])=>[k,v??null]))):pyR(tup(m.slice(1).map(x=>x??null))))}
+      else if(o.mode==='sub'){const ms=allMatches(re,s);let after;try{let last=0;after='';ms.forEach(m=>{after+=s.slice(last,m.index)+expandRepl(rin.value,m);last=m.index+m[0].length});after+=s.slice(last);err.hidden=true}catch(e){err.hidden=false;err.textContent='Not a valid replacement yet: '+e.message;after='?'}
+        html+=`<div class="lnx${ms.length?' hit':''}"><span class="t">${paint(s,ms)}</span><span class="badge">${ms.length} replaced</span><span class="after">${esc(pyS(after))}</span></div>`}
+      else{const m=re.exec(s);html+=`<div class="lnx${m?' hit':''}"><span class="t">${m?paint(s,[m]):esc(s)||'<span class="mut">(empty string)</span>'}</span><span class="badge ${m?'ok':'no'}">${m?'✓ True':'✗ False'}</span></div>`;prints.push(m?'True':'False')}
+    }
+    lines.innerHTML=html;
+    if(out)out.textContent=o.mode==='full'?'['+prints.join(', ')+']':prints.join('\n');
+  };
+  const choose=k=>{const x=o.presets[k];inp.value=x.p;if(rin)rin.value=x.r||'';ic.checked=!!x.i;set=x.set||set;press(pk,k);draw()};
+  pickRow(pk,o.presets.map(x=>x.label),choose);
+  inp.addEventListener('input',()=>{press(pk,-1);draw()});if(rin)rin.addEventListener('input',()=>{press(pk,-1);draw()});ic.addEventListener('change',draw);
+  choose(0);
+};
+
+/* ---------- Step 1: slicing with start, stop and step ---------- */
+{
+  const words=['DELIVERED','2026-03-10 02:00:05','Malayalam'],steps=[null,2,3,-1,-2];
+  let w=words[0],st=null;
+  const ctl=$('#f1ctl');
+  ctl.innerHTML=['start','stop'].map(k=>`<label>${k} <input type="range" id="f1${k}"><output id="f1${k}o"></output><span class="blank"><input type="checkbox" id="f1${k}b"> blank</span></label>`).join('')+'<p class="lbl" style="margin-top:4px">step</p><div class="pick" id="f1step" role="group" aria-label="Step"></div>';
+  const A=$('#f1start'),Bs=$('#f1stop'),Ab=$('#f1startb'),Bb=$('#f1stopb');
+  const sliceIdx=(n,a,b,c)=>{c=c??1;const lo=c>0?0:-1,hi=c>0?n:n-1;
+    const fix=(x,d)=>{if(x==null)return d;if(x<0){x+=n;if(x<0)x=lo}else if(x>=n)x=hi;return x};
+    const s=fix(a,c>0?lo:hi),e=fix(b,c>0?hi:lo),out=[];
+    if(c>0)for(let i=s;i<e;i+=c)out.push(i);else for(let i=s;i>e;i+=c)out.push(i);return out};
+  const draw=()=>{
+    const n=w.length,a=Ab.checked?null:+A.value,b=Bb.checked?null:+Bs.value;
+    A.disabled=Ab.checked;Bs.disabled=Bb.checked;
+    $('#f1starto').value=a==null?'–':a;$('#f1stopo').value=b==null?'–':b;
+    const idx=sliceIdx(n,a,b,st),order=new Map(idx.map((x,k)=>[x,k+1]));
+    $('#f1cells').innerHTML=cellsHTML(w,i=>({top:i,bot:i-n,cls:order.has(i)?'on':'',badge:order.get(i)}));
+    const txt=`${a??''}:${b??''}${st==null?'':':'+st}`,res=idx.map(i=>w[i]).join('');
+    const why=(x,name)=>x==null?`${name} blank (${name==='start'?(st<0?'from the last slot':'from the first slot'):(st<0?'up to and including the first slot':'to the end')})`:x<0?`${name} ${x} = ${n} − ${-x} = ${x+n<0?'before slot 0':'slot '+(x+n)}`:`${name} ${x}`;
+    $('#f1out').innerHTML=`<b>word[${esc(txt)}]</b> → ${esc(pyS(res))}<small>${esc(why(a,'start'))} · ${esc(why(b,'stop'))}${b==null?'':', not included'} · step ${st??'1 (blank)'} · ${idx.length} character${idx.length===1?'':'s'}</small>`;
+  };
+  const setWord=k=>{w=words[k];const n=w.length;[A,Bs].forEach(r=>{r.min=-n;r.max=n});
+    if(k===0){A.value=2;Bs.value=-2}else if(k===1){A.value=0;Bs.value=10}else{A.value=0;Bs.value=n}
+    Ab.checked=k===2;Bb.checked=k===2;st=k===2?-1:null;press($('#f1step'),steps.indexOf(st));draw()};
+  pickRow($('#f1pick'),words.map(x=>pyS(x)),setWord);
+  pickRow($('#f1step'),steps.map(x=>x==null?'blank':String(x)),k=>{st=steps[k];draw()});
+  [A,Bs].forEach(r=>r.addEventListener('input',draw));[Ab,Bb].forEach(c=>c.addEventListener('change',draw));
+  press($('#f1pick'),0);setWord(0);
+}
+PY.mount($('#try1'),{id:'p06-try1',rows:6,code:R`stamp = "2026-03-10 02:00:05"
+print(stamp[:10])     # the date
+print(stamp[11:13])   # the hour
+print(stamp[-2:])     # the seconds
+print(stamp[::-1])    # reversed`,examples:[
+  {label:'Every 2nd character',code:R`word = "DELIVERED"
+print(word[::2])
+print(word[1::2])`},
+  {label:'Palindrome check',code:R`word = "Malayalam"
+w = word.lower()
+print(w, w[::-1])
+print("palindrome:", w == w[::-1])`},
+  {label:'Slice past the end',code:R`word = "DELIVERED"
+print(word[5:100])
+print(word[-100:3])`},
+  {label:'Index past the end (error)',code:R`word = "DELIVERED"
+print(word[9])`}
+]});
+
+/* ---------- Step 2: immutability ---------- */
+{
+  const code=R`status = " delivered "
+status.strip()
+print(f"[{status}]")
+status = status.strip().upper()
+print(f"[{status}]")`;
+  const A={v:' delivered '},Bv={v:'delivered'},D={v:'DELIVERED'};
+  const steps=[
+    {l:0,cards:[[A,'status',1]],out:[],say:'Python makes the text " delivered " and ties the name status to it.'},
+    {l:1,cards:[[A,'status',0],[Bv,null,1]],out:[],say:'.strip() builds a NEW string without the spaces. No name is tied to it, so it is thrown away. status still points at the old text.'},
+    {l:2,cards:[[A,'status',0]],out:['[ delivered ]'],say:'print shows the old value, spaces and all. Line 2 changed nothing.'},
+    {l:3,cards:[[A,null,0],[Bv,null,0],[D,'status',1]],out:['[ delivered ]'],say:'.strip() makes "delivered", .upper() makes "DELIVERED" from that, and = ties status to the last one. The other two strings now have no name.'},
+    {l:4,cards:[[D,'status',0]],out:['[ delivered ]','[DELIVERED]'],say:'Now status is the clean value. The original string was never changed; status simply points at a different one.'}
+  ];
+  stepper($('#f2')).load({code,steps,panel:s=>`<p class="lbl">Strings in memory</p><div class="vars">${s?s.cards.map(([c,n,hot])=>`<div class="var${hot?' chg':''}"${n?'':' style="opacity:.55;border-style:dashed"'}><b>${n?esc(n)+' →':'no name'}</b><span>${vis(pyS(c.v))}</span></div>`).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>'}</div><p class="lbl">Printed</p><pre class="sout">${s?esc(s.out.join('\n')):''}</pre>`});
+}
+PY.mount($('#try2'),{id:'p06-try2',rows:5,code:R`status = " delivered "
+status.strip()            # the result is thrown away
+print(f"[{status}]")
+status = status.strip()   # keep the result
+print(f"[{status}]")`,examples:[
+  {label:'Change one letter (error)',code:R`status = "delivered"
+status[0] = "D"`},
+  {label:'Build a new string',code:R`status = "delivered"
+status = "D" + status[1:]
+print(status)`},
+  {label:'Two names, one string',code:R`a = "UPI"
+b = a
+b = b.lower()
+print(a, b)`}
+]});
+
+/* ---------- Step 3: the cleaning pipeline ---------- */
+{
+  const raws=[...new Set(CSV.map(r=>r[5]))];
+  const stages=[{m:'.strip()',f:s=>s.replace(/^\s+|\s+$/g,'')},{m:'.lower()',f:s=>s.toLowerCase()},{m:'.replace("_", " ")',f:s=>s.split('_').join(' ')}];
+  const on=[true,true,true];let cur=0,timers=[];
+  const run=s=>stages.reduce((v,st,k)=>on[k]?st.f(v):v,s);
+  const draw=anim=>{
+    timers.forEach(clearTimeout);timers=[];
+    let v=raws[cur];const vals=[v];stages.forEach((st,k)=>{if(on[k])v=st.f(v);vals.push(v)});
+    $('#f3pipe').innerHTML=`<div class="stage raw"><span class="lbl" style="margin:0">raw</span><span class="val">${vis(pyS(raws[cur]))}</span></div>`+
+      stages.map((st,k)=>`<div class="stage${on[k]?'':' off'}" data-k="${k}"><label class="tog"><input type="checkbox" data-k="${k}"${on[k]?' checked':''}> ${esc(st.m)}</label><span class="val">${on[k]?vis(pyS(vals[k+1])):'<span class="vs">skipped</span>'}</span></div>`).join('')+
+      `<div class="stage fin"><span class="lbl" style="margin:0">clean</span><span class="val"><b>${vis(pyS(v))}</b></span></div>`;
+    $('#f3code').innerHTML=hl(`clean = raw${stages.filter((s,k)=>on[k]).map(s=>s.m).join('')}`);
+    const after=[...new Set(raws.map(run))],mine=run(raws[cur]);
+    $('#f3set').innerHTML=`<span class="vs" style="font-size:14px;align-self:center">${raws.length} different raw values → ${after.length} after cleaning:</span>`+after.map(x=>`<span class="chip${x===mine?' hot':''}">${vis(pyS(x))}</span>`).join('');
+    if(anim&&!calm()){const st=[...$('#f3pipe').children];st.forEach(e=>e.style.opacity=e.classList.contains('off')?'':'.35');st.forEach((e,k)=>timers.push(setTimeout(()=>{e.style.opacity='';e.classList.add('lit');timers.push(setTimeout(()=>e.classList.remove('lit'),450))},k*300)))}
+  };
+  pickRow($('#f3pick'),raws.map(pyS),k=>{cur=k;draw(true)});
+  $('#f3pipe').addEventListener('change',e=>{const k=e.target.dataset.k;if(k!=null){on[+k]=e.target.checked;draw(false)}});
+  press($('#f3pick'),0);draw(false);
+}
+PY.mount($('#try3'),{id:'p06-try3',rows:6,autorun:false,code:R`statuses = ["DELIVERED", "delivered", "DELIVERED ", "Delivered", "OUT_FOR_DELIVERY"]
+for s in statuses:
+    clean = s.strip().lower().replace("_", " ")
+    print(f"[{s}] -> [{clean}]")`,examples:[
+  {label:'Different values before and after',code:R`statuses = ["DELIVERED", "delivered", "DELIVERED ", "Delivered", "CANCELLED"]
+print(len(set(statuses)), "before")
+clean = {s.strip().upper() for s in statuses}
+print(len(clean), "after:", sorted(clean))`},
+  {label:'strip() with characters',code:R`print("--DELIVERED--".strip("-"))
+print("order_id".strip("order"))
+print("order_id".removeprefix("order_"))`},
+  {label:'title vs capitalize',code:R`name = "chicken dum biryani"
+print(name.title())
+print(name.capitalize())
+print(name.upper())`}
+]});
+
+/* ---------- Step 4: split visualiser ---------- */
+{
+  const row="111,1,2,2026-03-09,,PREPARING,CARD",log="02:00:01 INFO  pipeline started",em="anil@mail.com";
+  const calls=[
+    {label:'line.split(",")',v:'line',s:row,k:'split',sep:',',max:-1},
+    {label:'line.split(",", 2)',v:'line',s:row,k:'split',sep:',',max:2},
+    {label:'line.rsplit(",", 1)',v:'line',s:row,k:'rsplit',sep:',',max:1},
+    {label:'log.split(" ")',v:'log',s:log,k:'split',sep:' ',max:-1},
+    {label:'log.split()',v:'log',s:log,k:'ws'},
+    {label:'email.partition("@")',v:'email',s:em,k:'part',sep:'@'}];
+  const doSplit=c=>{const s=c.s,cuts=new Set();
+    if(c.k==='split'){let n=0;for(let i=0;i<s.length;i++)if(s[i]===c.sep&&(c.max<0||n<c.max)){cuts.add(i);n++}}
+    else if(c.k==='rsplit'){let n=0;for(let i=s.length-1;i>=0;i--)if(s[i]===c.sep&&(c.max<0||n<c.max)){cuts.add(i);n++}}
+    else if(c.k==='ws'){for(let i=0;i<s.length;i++)if(/\s/.test(s[i]))cuts.add(i)}
+    else cuts.add(s.indexOf(c.sep));
+    const parts=[];let cur='';for(let i=0;i<s.length;i++){if(cuts.has(i)){parts.push(cur);cur='';if(c.k==='part')parts.push(c.sep)}else cur+=s[i]}parts.push(cur);
+    return {cuts,parts:c.k==='ws'?parts.filter(p=>p!==''):parts}};
+  pickRow($('#f4pick'),calls.map(c=>c.label),k=>{
+    const c=calls[k],{cuts,parts}=doSplit(c);
+    $('#f4code').innerHTML=`${hl(`${c.v} = "${c.s}"`)}<br>${hl(c.label)}<small>${parts.length} piece${parts.length===1?'':'s'}${c.k==='ws'?', empty pieces dropped':parts.includes('')?', including empty strings':''}${c.k==='part'?'; partition always gives a 3-item tuple':''}</small>`;
+    $('#f4cells').innerHTML=cellsHTML(c.s,i=>({cls:cuts.has(i)?'sep':''}));
+    $('#f4res').innerHTML=`<span class="vs" style="align-self:center;font:14px 'JetBrains Mono',monospace">${c.k==='part'?'(':'['}</span>`+parts.map((p,i)=>`<span class="chip${p===''?' empty':''}"><small>${i}</small>${esc(pyS(p))}</span>`).join('')+`<span class="vs" style="align-self:center;font:14px 'JetBrains Mono',monospace">${c.k==='part'?')':']'}</span>`;
+  });
+  $('#f4pick').firstElementChild.click();
+}
+PY.mount($('#try4'),{id:'p06-try4',rows:5,autorun:false,code:R`line = "111,1,2,2026-03-09,,PREPARING,CARD"
+order_id, customer_id, restaurant_id, order_date, amount, status, payment = line.split(",")
+print(order_id, status, payment)
+print("amount is empty:", amount == "")`,examples:[
+  {label:'Header + line → dict',code:R`header = "order_id,customer_id,restaurant_id,order_date,amount,status,payment_method"
+line = "110,3,5,2026-03-08,32O,DELIVERED,UPI"
+row = dict(zip(header.split(","), line.split(",")))
+print(row["amount"], row["status"])`},
+  {label:'split() vs split(" ")',code:R`log = "02:00:01 INFO  pipeline started"
+print(log.split(" "))
+print(log.split())`},
+  {label:'Join numbers',code:R`ids = [101, 102, 103]
+print(", ".join(str(i) for i in ids))
+print("-".join(["2026", "03", "10"]))`},
+  {label:'Join without str() (error)',code:R`ids = [101, 102, 103]
+print(", ".join(ids))`}
+]});
+
+/* ---------- Step 5: what does this value contain? ---------- */
+{
+  const vals=['260','32O','','19.5','-5',' 448','1046'];
+  const checks=[['v.isdigit()',v=>/^[0-9]+$/.test(v)],['v.isalnum()',v=>/^[A-Za-z0-9]+$/.test(v)],['v.isalpha()',v=>/^[A-Za-z]+$/.test(v)],['v.isspace()',v=>/^\s+$/.test(v)],['v.strip().isdigit()',v=>/^[0-9]+$/.test(v.trim())],['"." in v',v=>v.includes('.')]];
+  const intOf=v=>/^\s*[-+]?[0-9]+\s*$/.test(v)?`int(v) gives ${parseInt(v,10)}`:`int(v) raises ValueError: invalid literal for int() with base 10: ${pyS(v)}`;
+  pickRow($('#f5pick'),vals.map(pyS),k=>{
+    const v=vals[k];
+    $('#f5cells').innerHTML=v?cellsHTML(v,(i,ch)=>({top:i,cls:/[0-9]/.test(ch)?'on':'bad'})):'<span class="mut" style="font-size:15px">(empty string: no cells at all)</span>';
+    $('#f5grid').innerHTML=checks.map(([n,f])=>{const r=f(v);return `<div class="tg ${r?'y':'n'}"><span>${esc(n)}</span><b>${r?'True':'False'}</b></div>`}).join('');
+    const note=v==='-5'?' Note: int() accepts "-5" even though isdigit() says False.':v===' 448'?' int() ignores the space, but isdigit() does not: strip first.':v==='19.5'?' float(v) would work: 19.5.':'';
+    $('#f5say').innerHTML=`${esc(intOf(v))}<small>${esc(note||'isdigit() is a safe test before int() only for whole, positive numbers.')}</small>`;
+  });
+  $('#f5pick').children[1].click();
+}
+PY.mount($('#try5'),{id:'p06-try5',rows:7,autorun:false,code:R`amounts = ["260", "778", "32O", "", "1046"]
+for a in amounts:
+    if a.isdigit():
+        print(a, "ok ->", int(a))
+    else:
+        print(f"[{a}] is not a whole number")`,examples:[
+  {label:'find and count',code:R`email = "anil@mail.com"
+at = email.find("@")
+print(at, email[:at], email[at + 1:])
+print("Masala Dosa".count("a"), "Masala Dosa".lower().count("a"))`},
+  {label:'startswith / endswith / in',code:R`files = ["orders_2026.csv", "orders_2026.csv.gz", "menu.json"]
+for f in files:
+    print(f, f.endswith((".csv", ".csv.gz")), f.startswith("orders"), "2026" in f)`},
+  {label:'index fails (error)',code:R`print("anil@mail.com".index("#"))`}
+]});
+
+/* ---------- Step 6: padding and alignment ---------- */
+{
+  const menu=[['Masala Dosa',90],['Butter Chicken',349],['Pepperoni Pizza',449],['Filter Coffee',40],['Chicken Dum Biryani',299]];
+  const als=['<','^','>'],fills=[' ','.','-'],prices=['>8,.2f','>8','<8'];
+  let al=0,fi=0,pr=0;
+  const pad=(s,w,f,a)=>{const n=w-chars(s).length;if(n<=0)return [s,'',''];const l=a==='<'?0:a==='>'?n:Math.floor(n/2);return [s,f.repeat(l),f.repeat(n-l)]};
+  const num=(p,v)=>p.endsWith('f')?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(v);
+  const draw=()=>{
+    const w=+$('#f6w').value;$('#f6wo').value=w;const a=als[al],f=fills[fi],p=prices[pr];
+    $('#f6code').innerHTML=hl(`f"{name:${f===' '?'':f}${a}${w}}₹{price:${p}}"`);
+    $('#f6rep').innerHTML=menu.map(([n,v])=>{const [s,l,r]=pad(n,w,f,a),pv=num(p,v),pw=8-pv.length,pl=p[0]==='>'?' '.repeat(Math.max(pw,0)):'',prr=p[0]==='<'?' '.repeat(Math.max(pw,0)):'';
+      const P=x=>x?`<span class="pad">${esc(x)}</span>`:'';
+      return `<div>${P(l)}<span${chars(n).length>w?' class="over"':''}>${esc(s)}</span>${P(r)}₹${P(pl)}${esc(pv)}${P(prr)}</div>`}).join('');
+  };
+  pickRow($('#f6al'),['< left','^ centre','> right'],k=>{al=k;draw()});
+  pickRow($('#f6fill'),['space','.','-'],k=>{fi=k;draw()});
+  pickRow($('#f6price'),prices,k=>{pr=k;draw()});
+  press($('#f6al'),0);press($('#f6fill'),0);press($('#f6price'),0);
+  $('#f6w').addEventListener('input',draw);draw();
+}
+PY.mount($('#try6'),{id:'p06-try6',rows:8,autorun:false,code:R`menu = [("Masala Dosa", 90), ("Butter Chicken", 349), ("Filter Coffee", 40),
+        ("Chicken Dum Biryani", 299)]
+w = max(len(name) for name, price in menu)
+for name, price in menu:
+    print(f"{name:<{w}}  ₹{price:>7,.2f}")
+print("-" * (w + 11))
+total = sum(price for name, price in menu)
+print(f"{'Total':<{w}}  ₹{total:>7,.2f}")`,examples:[
+  {label:'zfill for ids',code:R`for n in [7, 42, 113]:
+    print("FR" + str(n).zfill(5), f"FR{n:05d}")`},
+  {label:'!r shows hidden spaces',code:R`status = "DELIVERED "
+print(f"bad status {status}")
+print(f"bad status {status!r}")`},
+  {label:'Build a report with join',code:R`parts = []
+for oid, amt in [(101, 260), (102, 778), (103, 448)]:
+    parts.append(f"{oid}: ₹{amt:,}")
+print(" | ".join(parts))`}
+]});
+
+/* ---------- Step 7: text and bytes ---------- */
+{
+  const texts=['Anil','₹260','Café','நன்றி','Dosa ₹90'];let cur=0;
+  const enc=new TextEncoder();
+  const lat=b=>{const ch=String.fromCharCode(b);return b<32||(b>=0x7f&&b<=0xa0)||b===0xad?'\\x'+b.toString(16).padStart(2,'0'):ch};
+  const draw=()=>{
+    const t=texts[cur],cps=chars(t),bytes=[...enc.encode(t)],moj=$('#f7moj').checked;
+    $('#f7sum').innerHTML=`len(text) = <b>${cps.length}</b> character${cps.length===1?'':'s'} · len(text.encode("utf-8")) = <b>${bytes.length}</b> bytes${cur===3?'<small>Some Tamil letters are a consonant plus a vowel sign, so len() counts 5 even though you see fewer letters.</small>':''}`;
+    $('#f7grid').innerHTML=cps.map(ch=>{const b=[...enc.encode(ch)];return `<div class="bch${b.length>1?' multi':''}"><b>${ch===' '?'<span class="sp">·</span>':esc(ch)}</b><span class="bs">${b.map(x=>`<span>${x.toString(16).padStart(2,'0')}</span>`).join('')}</span>${moj?`<span class="moj">${b.map(x=>`<span>${esc(lat(x))}</span>`).join('')}</span>`:''}</div>`}).join('');
+    const wrong=bytes.map(b=>String.fromCharCode(b)).join('');
+    $('#f7wrong').innerHTML=moj?`<b>data.decode("latin-1")</b> → ${esc(pyS(wrong))}<small>${bytes.length===cps.length?'Plain English letters survive: each is 1 byte in both rules.':'Each byte became its own character: '+bytes.length+' characters of mojibake instead of '+cps.length+'.'}</small>`:`<b>data.decode("utf-8")</b> → ${esc(pyS(t))}<small>The right rule gives the text back exactly.</small>`;
+  };
+  pickRow($('#f7pick'),texts,k=>{cur=k;draw()});press($('#f7pick'),0);
+  $('#f7moj').addEventListener('change',draw);draw();
+}
+PY.mount($('#try7'),{id:'p06-try7',rows:4,autorun:false,code:R`for text in ["Anil", "₹260", "Café", "நன்றி"]:
+    data = text.encode("utf-8")
+    print(f"{text}: {len(text)} characters, {len(data)} bytes, {data}")`,examples:[
+  {label:'Decode error (error)',code:R`raw = b"Anil\x92s order"
+print(raw.decode("utf-8"))`},
+  {label:'Fix it with the right encoding',code:R`raw = b"Anil\x92s order"
+print(raw.decode("cp1252"))
+print(raw.decode("utf-8", errors="replace"))`},
+  {label:'Mojibake',code:R`print("Café".encode("utf-8").decode("latin-1"))
+print("₹".encode("utf-8").decode("latin-1"))`},
+  {label:'BOM',code:R`raw = b"\xef\xbb\xbforder_id,amount"
+header = raw.decode("utf-8").split(",")
+print(header, header[0] == "order_id")
+header = raw.decode("utf-8-sig").split(",")
+print(header, header[0] == "order_id")`}
+]});
+
+/* ---------- Step 8: parse a log line, step by step ---------- */
+{
+  const labels=['started','extracted','bad amount','bad date','duplicate','db failed','db ok','loaded','finished'];
+  const st=stepper($('#f8'));
+  const build=k=>{
+    const line=LOGLINES[k],parts=line.split(/\s+/),[date,time,level,...rest]=parts;
+    const pairs=rest.filter(p=>p.includes('=')).map(p=>{const i=p.indexOf('=');return [p.slice(0,i),p.slice(i+1)]});
+    const fields=Object.fromEntries(pairs);
+    const code=`line = "${line}"\nparts = line.split()\ndate, time, level, *rest = parts\npairs = [p.split("=", 1) for p in rest if "=" in p]\nfields = dict(pairs)\nprint(level, fields)`;
+    const V={line:()=>`<span>${esc(pyS(line))}</span>`,parts:()=>slotsHTML(parts),date:()=>`<span>${esc(pyS(date))}</span>`,time:()=>`<span>${esc(pyS(time))}</span>`,level:()=>`<span>${esc(pyS(level))}</span>`,rest:d=>slotsHTML(rest,d?(x=>!x.includes('=')):null),pairs:()=>slotsHTML(pairs),fields:()=>Object.keys(fields).length?`<span class="chips">${Object.entries(fields).map(([a,b])=>`<span class="chip"><b>${esc(pyS(a))}</b>→ ${esc(pyS(b))}</span>`).join('')}</span>`:'<span>{}</span>'};
+    const steps=[
+      {l:0,show:['line'],chg:['line'],say:'line holds one long string: the whole log line.'},
+      {l:1,show:['line','parts'],chg:['parts'],say:`split() cuts at every run of whitespace: ${parts.length} pieces.${/  /.test(line)?' The double space after the level makes no empty piece.':''}`},
+      {l:2,show:['parts','date','time','level','rest'],chg:['date','time','level','rest'],say:`The first three pieces go to date, time and level; *rest collects the other ${rest.length} into a list.`},
+      {l:3,show:['date','time','level','rest','pairs'],chg:['pairs'],dim:true,say:pairs.length?`Pieces without = (faded) are skipped. Each of the ${pairs.length} others is cut once at = into [key, value].`:'No piece has an =, so pairs is an empty list.'},
+      {l:4,show:['date','time','level','fields'],chg:['fields'],say:pairs.length?'dict() turns each [key, value] pair into one entry. The values are still strings.':'dict() of an empty list is an empty dict.'},
+      {l:5,show:['date','time','level','fields'],chg:[],out:true,say:'Done: the level and the fields are now separate values you can test and use.'}];
+    st.load({code,steps,panel:s=>`<p class="lbl">Variables</p><div class="vars">${s?s.show.map(n=>varBox(n,V[n](s.dim),s.chg.includes(n))).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>'}</div><p class="lbl">Printed</p><pre class="sout">${s&&s.out?esc(level+' '+pyR(fields)):''}</pre>`});
+  };
+  pickRow($('#f8pick'),labels,build);press($('#f8pick'),7);build(7);
+}
+PY.mount($('#try8'),{id:'p06-try8',rows:6,autorun:false,code:R`text = open("data/app.log", encoding="utf-8").read()
+for line in text.splitlines():
+    date, time, level, *rest = line.split()
+    fields = dict(p.split("=", 1) for p in rest if "=" in p)
+    print(f"{time} {level:<8}{fields}")`,examples:[
+  {label:'Count lines per level',code:R`from collections import Counter
+text = open("data/app.log", encoding="utf-8").read()
+levels = Counter(line.split()[2] for line in text.splitlines())
+print(levels)`},
+  {label:'Rows extracted vs loaded',code:R`text = open("data/app.log", encoding="utf-8").read()
+for line in text.splitlines():
+    fields = dict(p.split("=", 1) for p in line.split() if "=" in p)
+    if "rows" in fields:
+        print(line.split()[3], int(fields["rows"]))`},
+  {label:'Query string',code:R`from urllib.parse import urlparse, parse_qs
+url = "https://api.foodrun.test/v1/orders?page=2&per_page=5&status=DELIVERED"
+q = parse_qs(urlparse(url).query)
+print(q)
+print(int(q["page"][0]) + 1)`}
+]});
+
+/* ---------- Step 9: the live regex tester ---------- */
+tester($('#f9'),{mode:'find',presets:[
+  {label:'rows=\\d+',p:R`rows=\d+`},{label:'\\d+',p:R`\d+`},{label:'date',p:R`\d{4}-\d{2}-\d{2}`},{label:'time',p:R`\d\d:\d\d:\d\d`},{label:'[A-Z]{4,}',p:R`[A-Z]{4,}`},
+  {label:'WARNING|ERROR',p:R`WARNING|ERROR`},{label:'\\w+=\\S+',p:R`\w+=\S+`},{label:'\\d+$',p:R`\d+$`},{label:'\\s{2,}',p:R`\s{2,}`},{label:'\\bok\\b',p:R`\bok\b`}]});
+PY.mount($('#try9'),{id:'p06-try9',rows:6,autorun:false,code:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+for line in text.splitlines():
+    m = re.search(r"rows=\d+", line)
+    if m:
+        print(m.group(), "at", m.span())`,examples:[
+  {label:'Without r (\\b breaks)',code:R`import re
+line = "2026-03-10 02:00:06 INFO  loaded rows=11 target=orders"
+print(repr("\bINFO\b"), repr(r"\bINFO\b"))
+print(re.search("\bINFO\b", line))
+print(re.search(r"\bINFO\b", line))`},
+  {label:'A time anywhere',code:R`import re
+m = re.search(r"\d\d:\d\d:\d\d", "pipeline finished at 02:00:06 today")
+print(m.group(), m.start(), m.end())`},
+  {label:'Character classes',code:R`import re
+for v in ["260", "32O", "UPI", "upi"]:
+    print(v, re.search(r"[A-Z]", v), re.search(r"[^0-9]", v))`}
+]});
+
+/* ---------- Step 10: match / search / fullmatch ---------- */
+{
+  const pats=[R`\d{4}`,R`\d{2}:\d{2}`,R`\d{4}-\d{2}-\d{2}`,R`INFO`],subs=['2026-03-10 02:00:05','2026-03-10','05/03/2026','loaded INFO 2026'];
+  let p=0,s=0;
+  const draw=()=>{
+    const P=pats[p],S=subs[s],j=toJS(P);
+    const res=[['re.match',new RegExp(j.src,'y')],['re.search',new RegExp(j.src)],['re.fullmatch',new RegExp('^(?:'+j.src+')$')]].map(([f,re])=>{re.lastIndex=0;const m=re.exec(S);return {f,m}});
+    $('#f10').innerHTML=res.map(({f,m})=>{const a=m?m.index:-1,b=m?a+m[0].length:-1;
+      return `<div class="tri${m?'':' none'}"><div class="h"><span>${esc(f)}(${esc(rawLit(P))}, ${esc(pyS(S))})</span><b>${m?esc(`<re.Match object; span=(${a}, ${b}), match=${pyS(m[0])}>`):'None'}</b></div><div class="cells thin">${cellsHTML(S,i=>({cls:i>=a&&i<b?'on':''}))}</div></div>`}).join('');
+  };
+  pickRow($('#f10p'),pats.map(x=>x),k=>{p=k;draw()});pickRow($('#f10s'),subs.map(pyS),k=>{s=k;draw()});
+  press($('#f10p'),1);p=1;press($('#f10s'),0);draw();
+}
+PY.mount($('#try10'),{id:'p06-try10',rows:7,autorun:false,code:R`import re
+DATE = r"\d{4}-\d{2}-\d{2}"
+for value in ["2026-03-10", "05/03/2026", "2026-03-10 02:00", "x2026-03-10"]:
+    print(f"{value:<18}",
+          "match:", bool(re.match(DATE, value)),
+          "search:", bool(re.search(DATE, value)),
+          "full:", bool(re.fullmatch(DATE, value)))`,examples:[
+  {label:'.group() on None (error)',code:R`import re
+line = "2026-03-10 02:00:05 INFO  db connection ok attempt=2"
+m = re.match(r"attempt=\d+", line)
+print(m.group())`},
+  {label:'Check with if m:',code:R`import re
+line = "2026-03-10 02:00:05 INFO  db connection ok attempt=2"
+m = re.search(r"attempt=\d+", line)
+if m:
+    print("found", m.group())
+else:
+    print("not found")`}
+]});
+
+/* ---------- Step 11: findall / sub ---------- */
+tester($('#f11'),{mode:'sub',presets:[
+  {label:'snake_case names',p:R`[^a-z0-9]+`,r:'_',set:'cols'},
+  {label:'keep digits and dot',p:R`[^\d.]`,r:'',set:'amts'},
+  {label:'squeeze spaces',p:R`\s+`,r:' ',set:'log'},
+  {label:'hide run_id',p:R`run_id=\w+`,r:'run_id=***',set:'log'},
+  {label:'reorder the date',p:R`(\d{4})-(\d{2})-(\d{2})`,r:R`\3/\2/\1`,set:'log'}]});
+PY.mount($('#try11'),{id:'p06-try11',rows:5,autorun:false,code:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+print(re.findall(r"order_id=\d+", text))
+print(re.findall(r"\d+\.\d+", text))
+print(re.sub(r"\s+", " ", "Masala    Dosa   ₹90"))`,examples:[
+  {label:'Clean column names',code:R`import re
+raw_cols = [" Order ID", "Customer-Name", "amount (INR)", "Order Date "]
+for c in raw_cols:
+    print(repr(c), "->", re.sub(r"[^a-z0-9]+", "_", c.strip().lower()).strip("_"))`},
+  {label:'Split on ; , |',code:R`import re
+print(re.split(r"\s*[;,|]\s*", "UPI , CARD;CASH | UPI"))`},
+  {label:'Careful: 32O',code:R`import re
+for amt in ["₹1,046.00", "260", "32O"]:
+    print(amt, "->", re.sub(r"[^\d.]", "", amt))`}
+]});
+
+/* ---------- Step 12: groups ---------- */
+tester($('#f12'),{mode:'groups',presets:[
+  {label:'(\\w+)=(\\S+)',p:R`(\w+)=(\S+)`},
+  {label:'order_id=(\\d+)',p:R`order_id=(\d+)`},
+  {label:'time parts',p:R`(\d{2}):(\d{2}):(\d{2})`},
+  {label:'named: level + msg',p:R`(?P<level>WARNING|ERROR) (?P<msg>.*)`},
+  {label:'the full LOG pattern',p:R`^(?P<date>\S+) (?P<time>\S+) (?P<level>\w+)\s+(?P<msg>.*)$`}]});
+PY.mount($('#try12'),{id:'p06-try12',rows:7,autorun:false,code:R`import re
+LOG = re.compile(r"^(?P<date>\S+) (?P<time>\S+) (?P<level>\w+)\s+(?P<msg>.*)$")
+text = open("data/app.log", encoding="utf-8").read()
+for line in text.splitlines():
+    m = LOG.match(line)
+    if m.group("level") != "INFO":
+        print(m.group("time"), m.group("level"), "|", m.group("msg"))`,examples:[
+  {label:'findall pairs → dict',code:R`import re
+line = "2026-03-10 02:00:02 WARNING bad amount order_id=110 value=32O"
+fields = dict(re.findall(r"(\w+)=(\S+)", line))
+print(fields)`},
+  {label:'Mask emails',code:R`import re
+for e in ["anil@mail.com", "bhavna@mail.com"]:
+    print(re.sub(r"(^.).*(@.*$)", r"\1***\2", e))`},
+  {label:'Non-capturing group',code:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+print(re.findall(r"(WARNING|ERROR) (\w+)", text))
+print(re.findall(r"(?:WARNING|ERROR) (\w+)", text))`}
+]});
+
+/* ---------- Step 13: greedy vs lazy, step by step ---------- */
+{
+  const S='msg="bad amount" value="32O"',q1=S.indexOf('"'),st=stepper($('#f13'));
+  const build=lazy=>{
+    const steps=[],n=S.length;
+    steps.push({q:[q1],take:null,tr:null,res:[],say:`The pattern starts with a quote. The first quote in the line is at slot ${q1}.`});
+    if(!lazy){
+      steps.push({q:[q1],take:[q1+1,n],tr:null,res:[],say:`.* is greedy: it takes every character to the end of the line (${n-q1-1} characters). Now the pattern needs a closing quote, but the line has ended.`});
+      steps.push({q:[q1],take:[q1+1,n-1],tr:n-1,ok:true,res:[],say:'It gives back one character. The next character is a quote, so the pattern fits.'});
+      steps.push({q:[q1,n-1],take:[q1+1,n-1],tr:null,res:[S.slice(q1+1,n-1)],say:'findall keeps group 1 and searches again after the match, but the line has ended: one result, far too long.'});
+    }else{
+      const q2=S.indexOf('"',q1+1);
+      for(let k=q1+1;k<=q2;k++){const ok=S[k]==='"';steps.push({q:[q1],take:k>q1+1?[q1+1,k]:null,tr:k,ok,res:[],say:ok?`.*? has taken ${k-q1-1} characters and the next one is a quote: the pattern fits.`:k===q1+1?`.*? is lazy: it first tries taking nothing. Is the next character a quote? ${pyS(S[k])} is not.`:`Still no quote (${pyS(S[k])}), so .*? takes one more character.`})}
+      steps.push({q:[q1,q2],take:[q1+1,q2],tr:null,res:[S.slice(q1+1,q2)],say:'findall keeps group 1 and searches again from just after the closing quote.'});
+      const q3=S.indexOf('"',q2+1),q4=S.indexOf('"',q3+1);
+      steps.push({q:[q1,q2,q3,q4],take:null,both:[[q1+1,q2],[q3+1,q4]],tr:null,res:[S.slice(q1+1,q2),S.slice(q3+1,q4)],say:`The same steps find the second pair of quotes, so the result has two values.`});
+    }
+    st.load({code:null,start:'Press Next step to watch the engine look for '+(lazy?'"(.*?)"':'"(.*)"')+' in the line.',steps,panel:s=>{
+      const inT=i=>s&&(s.take&&i>=s.take[0]&&i<s.take[1]||s.both&&s.both.some(r=>i>=r[0]&&i<r[1]));
+      return `<p class="lbl">re.findall(${esc(rawLit(lazy?'"(.*?)"':'"(.*)"'))}, line)</p><div class="cells thin">${cellsHTML(S,i=>({top:i,cls:(s&&s.q.includes(i)?'sep ':'')+(inT(i)?'on ':'')+(s&&s.tr===i?(s.ok?'try':'try bad'):'')}))}</div><p class="lbl" style="margin-top:10px">Result so far</p><pre class="sout">${s?esc(pyR(s.res)):''}</pre>`}});
+  };
+  pickRow($('#f13pick'),['greedy  "(.*)"','lazy  "(.*?)"'],k=>build(k===1));press($('#f13pick'),0);build(false);
+}
+PY.mount($('#try13'),{id:'p06-try13',rows:5,autorun:false,code:R`import re
+line = 'msg="bad amount" value="32O"'
+print(re.findall(r'"(.*)"', line))
+print(re.findall(r'"(.*?)"', line))
+print(re.findall(r'"([^"]*)"', line))`,examples:[
+  {label:'HTML tags',code:R`import re
+html = "<b>Anil</b> and <b>Bhavna</b>"
+print(re.findall(r"<b>(.*)</b>", html))
+print(re.findall(r"<b>(.*?)</b>", html))`},
+  {label:'Lazy +?',code:R`import re
+print(re.search(r"\d+", "order 110").group())
+print(re.search(r"\d+?", "order 110").group())`}
+]});
+
+/* ---------- Step 14: validators ---------- */
+tester($('#f14'),{mode:'full',presets:[
+  {label:'email',p:R`[\w.+-]+@[\w-]+(\.[\w-]+)+`,set:'emails'},
+  {label:'date shape',p:R`\d{4}-\d{2}-\d{2}`,set:'dates'},
+  {label:'FoodRun order id',p:R`1\d{2}`,set:'ids'},
+  {label:'amount',p:R`\d+(\.\d{1,2})?`,set:'money'},
+  {label:'PAN',p:R`[A-Z]{5}\d{4}[A-Z]`,set:'pan'}]});
+PY.mount($('#try14'),{id:'p06-try14',rows:8,autorun:false,code:R`import re
+EMAIL = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
+emails = ["anil@mail.com", "bhavna@mail.com", None, "bad@", "gita.r+food@mail.co.in"]
+for e in emails:
+    if e is None:
+        print("missing email")
+    else:
+        print(e, bool(EMAIL.match(e)))`,examples:[
+  {label:'Dates: shape only',code:R`import re
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+for d in ["2026-03-10", "2026-02-30", "2026-13-45", "05/03/2026"]:
+    print(d, bool(DATE.fullmatch(d)))`},
+  {label:'IGNORECASE',code:R`import re
+statuses = ["DELIVERED", "Delivered", "delivered ", "CANCELLED"]
+print([s for s in statuses if re.fullmatch(r"delivered\s*", s, flags=re.I)])`},
+  {label:'MULTILINE',code:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+print(re.findall(r"^\S+ (\S+) WARNING", text))
+print(re.findall(r"^\S+ (\S+) WARNING", text, flags=re.M))`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p06-together',rows:24,autorun:false,code:R`import re
+
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+text = open("data/orders.csv", encoding="utf-8").read()
+lines = text.splitlines()
+header = lines[0].split(",")
+
+clean, problems = [], []
+for line in lines[1:]:
+    row = dict(zip(header, line.split(",")))
+    status = row["status"].strip().upper()
+    amount = row["amount"].strip()
+    if not amount.isdigit():
+        problems.append(f"{row['order_id']}: amount {amount!r}")
+        continue
+    if not DATE.fullmatch(row["order_date"]):
+        problems.append(f"{row['order_id']}: date {row['order_date']!r}")
+        continue
+    clean.append((int(row["order_id"]), status, int(amount)))
+
+print(f"{'order':<7}{'status':<18}{'amount':>8}")
+for oid, status, amount in clean:
+    print(f"{oid:<7}{status:<18}₹{amount:>7,}")
+print("problems:", problems)`,examples:[
+  {label:'Statuses before and after',code:R`text = open("data/orders.csv", encoding="utf-8").read()
+raw = [line.split(",")[5] for line in text.splitlines()[1:]]
+print(sorted(set(raw)))
+print(sorted({s.strip().upper() for s in raw}))`},
+  {label:'Warnings from the log',code:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+for m in re.finditer(r"WARNING (?P<what>.*?) order_id=(?P<id>\d+)", text):
+    print(m.group("id"), "->", m.group("what"))`}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:R`word = "DELIVERED"
+print(word[::-1][:3])`,opts:['DER','DEL','RED'],a:0,why:'word[::-1] is "DEREVILED"; its first 3 characters are "DER".'},
+  {q:'What does this print?',code:R`s = " upi "
+s.upper()
+print(f"[{s}]")`,opts:['[ upi ]','[ UPI ]','[UPI]'],a:0,why:'Strings are immutable. s.upper() made a new string that nobody kept, so s is unchanged.'},
+  {q:'What does this print?',code:R`print("111,,PREPARING".split(","))`,opts:["['111', '', 'PREPARING']","['111', 'PREPARING']","['111', ',', 'PREPARING']"],a:0,why:'split(",") keeps the empty field between two commas, so the columns still line up.'},
+  {q:'What does this print?',code:R`import re
+print(re.match(r"\d+", "order 110"))`,opts:['None',"<re.Match object; span=(6, 9), match='110'>","110"],a:0,why:'re.match only tries at the very start, and "order 110" starts with a letter. re.search would find 110.'},
+  {q:'What does this print?',code:R`import re
+print(re.findall(r'"(.*)"', 'a="x" b="y"'))`,opts:[`['x" b="y']`,"['x', 'y']",`['"x"', '"y"']`],a:0,why:'.* is greedy: it runs to the last quote on the line. Use .*? or [^"]* to get each value.'},
+  {q:'What does this print?',code:R`print("-5".isdigit(), int("-5"))`,opts:['False -5','True -5','False, then a ValueError'],a:0,why:'"-" is not a digit, so isdigit() is False, but int() understands a minus sign. isdigit() is only a safe test for whole, positive numbers.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p06',tasks:[
+  {q:'Clean raw into clean: no spaces at either end, all capitals. clean should be "OUT_FOR_DELIVERY".',starter:R`raw = "  out_for_delivery "
+clean = raw   # change this line
+`,sol:R`raw = "  out_for_delivery "
+clean = raw.strip().upper()`,test:R`assert clean == "OUT_FOR_DELIVERY", f"clean should be 'OUT_FOR_DELIVERY', you have {clean!r}"`,h:'Chain two methods: raw.strip().upper(). Remember to assign the result.'},
+  {q:'From stamp, print the date (first 10 characters) on one line and the hour (the 2 digits after the space) on the next.',starter:R`stamp = "2026-03-10 02:00:05"
+# print the date, then the hour
+`,sol:R`stamp = "2026-03-10 02:00:05"
+print(stamp[:10])
+print(stamp[11:13])`,h:'stamp[:10] is the date. The space is slot 10, so the hour is stamp[11:13].'},
+  {q:'Make is_palindrome True if word reads the same backwards, ignoring upper and lower case.',starter:R`word = "Malayalam"
+is_palindrome = ...
+`,sol:R`word = "Malayalam"
+w = word.lower()
+is_palindrome = w == w[::-1]`,test:R`assert isinstance(is_palindrome, bool), "is_palindrome should be True or False"
+assert is_palindrome is True, "Malayalam IS a palindrome once you ignore case: compare word.lower() with its reverse"`,h:'Lower-case it first, then compare with w[::-1].'},
+  {q:'Print each dish with its name left-aligned in 16 characters, then ₹, then the price right-aligned in 4 characters. The first line must be exactly "Masala Dosa     ₹  90".',starter:R`menu = [("Masala Dosa", 90), ("Butter Chicken", 349), ("Filter Coffee", 40)]
+for name, price in menu:
+    print(name, price)   # change this line
+`,sol:R`menu = [("Masala Dosa", 90), ("Butter Chicken", 349), ("Filter Coffee", 40)]
+for name, price in menu:
+    print(f"{name:<16}₹{price:>4}")`,h:'f"{name:<16}₹{price:>4}"'},
+  {q:'Parse the key=value fields of line into a dict called fields. It should be {"run_id": "r42", "seconds": "5.1"}.',starter:R`line = "2026-03-10 02:00:06 INFO  pipeline finished run_id=r42 seconds=5.1"
+fields = {}
+`,sol:R`line = "2026-03-10 02:00:06 INFO  pipeline finished run_id=r42 seconds=5.1"
+fields = dict(p.split("=", 1) for p in line.split() if "=" in p)`,test:R`assert fields == {"run_id": "r42", "seconds": "5.1"}, f"fields should be {{'run_id': 'r42', 'seconds': '5.1'}}, you have {fields}"`,h:'dict(p.split("=", 1) for p in line.split() if "=" in p)'},
+  {q:'Write mask_card(number) that returns the number with every digit except the last 4 replaced by *. mask_card("4111111111111111") gives "************1111".',starter:R`def mask_card(number):
+    ...
+`,sol:R`def mask_card(number):
+    return "*" * (len(number) - 4) + number[-4:]`,test:R`assert mask_card("4111111111111111") == "************1111", f"got {mask_card('4111111111111111')!r}"
+assert mask_card("12345678") == "****5678", "it should work for any length: mask_card('12345678') -> '****5678'"
+assert mask_card("1234") == "1234", "with only 4 digits there is nothing to hide"`,h:'"*" repeated len(number) - 4 times, plus the slice number[-4:].'},
+  {q:'Read data/app.log and make warn_ids: the order_id value from every WARNING line, in file order, as strings.',starter:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+warn_ids = []
+`,sol:R`import re
+text = open("data/app.log", encoding="utf-8").read()
+warn_ids = []
+for line in text.splitlines():
+    if " WARNING " in line:
+        m = re.search(r"order_id=(\d+)", line)
+        if m:
+            warn_ids.append(m.group(1))`,test:R`assert warn_ids == ["110", "107", "108"], f"warn_ids should be ['110', '107', '108'], you have {warn_ids}"`,h:'Loop over text.splitlines(); keep lines containing " WARNING "; re.search(r"order_id=(\d+)", line).group(1).'},
+  {q:'Write is_iso_date(s) that returns True only if the WHOLE string looks like YYYY-MM-DD (4 digits, dash, 2 digits, dash, 2 digits). Note that "2026-02-30" will pass: a regex checks shape, not whether the day exists.',starter:R`import re
+
+def is_iso_date(s):
+    ...
+`,sol:R`import re
+
+def is_iso_date(s):
+    return re.fullmatch(r"\d{4}-\d{2}-\d{2}", s) is not None`,test:R`assert is_iso_date("2026-03-10") is True, "2026-03-10 is a valid shape"
+assert is_iso_date("05/03/2026") is False, "05/03/2026 is the wrong shape"
+assert is_iso_date("2026-3-1") is False, "months and days need 2 digits"
+assert is_iso_date("2026-03-10x") is False, "the WHOLE string must match: use re.fullmatch"
+assert is_iso_date("x2026-03-10") is False, "the WHOLE string must match: use re.fullmatch"`,h:'return re.fullmatch(r"\d{4}-\d{2}-\d{2}", s) is not None'},
+  {q:'Count the words in text, ignoring punctuation and case. Make words (a list of lower-case words) and counts (a Counter of them). counts["dosa"] should be 3.',starter:R`import re
+from collections import Counter
+text = "Dosa, dosa everywhere! Not a dosa left to eat."
+words = []
+counts = Counter()
+`,sol:R`import re
+from collections import Counter
+text = "Dosa, dosa everywhere! Not a dosa left to eat."
+words = re.findall(r"[a-z]+", text.lower())
+counts = Counter(words)`,test:R`assert len(words) == 9, f"there are 9 words, you have {len(words)}: {words}"
+assert counts["dosa"] == 3, f"dosa appears 3 times, your count is {counts['dosa']}"
+assert all(w.isalpha() and w.islower() for w in words), "words should be lower-case with no punctuation"`,h:'re.findall(r"[a-z]+", text.lower()) gives the words; Counter(words) counts them.'},
+  {q:'Write to_snake(name) that turns camelCase into snake_case: "orderDate" → "order_date", "customerID" → "customer_id", "totalAmountINR" → "total_amount_inr".',starter:R`import re
+
+def to_snake(name):
+    ...
+`,sol:R`import re
+
+def to_snake(name):
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()`,test:R`for raw, want in [("orderDate", "order_date"), ("customerID", "customer_id"), ("totalAmountINR", "total_amount_inr"), ("order_id", "order_id")]:
+    got = to_snake(raw)
+    assert got == want, f"to_snake({raw!r}) should be {want!r}, you have {got!r}"`,h:'Put _ between a lower-case letter or digit and the capital after it: re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name), then .lower().'}
+]});
+}
+</script>
+</body>
+</html>

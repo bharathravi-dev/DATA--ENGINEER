@@ -1,0 +1,11 @@
+{
+  "orders_path": "../practice-data/orders.csv",
+  "customers_path": "../practice-data/customers.json",
+  "db_path": "output/warehouse.db",
+  "rejects_path": "output/rejects.csv",
+  "summary_path": "output/run_summary.json",
+  "reject_threshold": 0.30,
+  "valid_statuses": ["DELIVERED", "SHIPPED", "CANCELLED", "PENDING"],
+  "date_formats": ["%Y-%m-%d"],
+  "log_level": "INFO"
+}

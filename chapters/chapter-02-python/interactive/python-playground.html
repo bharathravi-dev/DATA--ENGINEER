@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodRun Python Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,50px)}
+h2{font-size:24px}
+p{margin:0 0 10px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.top .in{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:end;justify-content:space-between}
+.top p{margin:8px 0 0;font-size:16px;max-width:66ch}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}
+.work{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--pan);border-radius:14px;padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-bottom:12px}
+.tab{flex:1;min-height:44px;border:0;background:none;color:var(--mut);font:700 17px "Inter",sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab b{font-size:12px;background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.pane{overflow:auto;flex:1;padding-right:2px}
+.pane[hidden]{display:none}
+.tb{border:1.5px solid var(--line);background:var(--card);border-radius:10px;margin-bottom:8px}
+.tb summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:baseline;gap:8px;min-height:44px}
+.tb summary::-webkit-details-marker{display:none}
+.tb summary b{font-family:"JetBrains Mono",monospace;font-size:14px}
+.tb summary span{color:var(--mut);font-size:13px;margin-left:auto;white-space:nowrap}
+.tb[open] summary{border-bottom:1px solid var(--line)}
+.tb .about{font-size:13px;color:var(--mut);padding:8px 12px 0;margin:0}
+.cols{list-style:none;margin:0;padding:6px 6px 8px}
+.cols button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;color:var(--ink);font:14px "JetBrains Mono",monospace;padding:5px 6px;border-radius:6px;cursor:pointer;text-align:left;min-height:32px}
+.cols button:hover{background:var(--pan)}
+.cols em{font-style:normal;color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
+.peek{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px}
+.mini{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 13px "Inter",sans-serif;cursor:pointer}
+.mini:hover{background:var(--pan)}
+.tip{font-size:13px;color:var(--mut);margin:6px 2px 10px}
+.grp h3{font-size:18px;margin:14px 0 6px}
+.grp h3:first-child{margin-top:2px}
+.ex{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;margin-bottom:6px;font:600 14px "Inter",sans-serif;cursor:pointer;min-height:44px}
+.ex:hover{border-color:var(--acc)}
+.ex small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;font-weight:600}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.ch{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:6px;font:15px/1.4 "Inter",sans-serif;cursor:pointer;min-height:44px}
+.ch:hover{border-color:var(--acc)}
+.ch.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.ch .no{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:700 14px "Inter",sans-serif}
+.ch.done .no{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.ch small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.cbar{border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg));border-radius:12px;padding:12px 14px}
+.cbar[hidden]{display:none}
+.cbar h2{margin-bottom:4px}
+.cbar p{margin:0 0 8px}
+.cbar .row{display:flex;flex-wrap:wrap;gap:8px}
+.cbar .hint{font-size:14px;color:var(--mut);margin-top:8px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.head p{margin:0;color:var(--mut);font-size:14px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.btn:hover{background:var(--pan)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 28px;font-size:15px}
+.notes h3{font-size:19px;margin-bottom:6px}
+.notes p{color:var(--mut)}
+.fine{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;order:2}.pane{max-height:70vh}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>FoodRun Python playground</h1>
+      <p>Real Python on the data of FoodRun, a made-up food-delivery app like Swiggy or Zomato. Import the tables, clean the messy files in <code>data/</code>, call the practice API. Break anything; Reset files puts it back.</p>
+    </div>
+    <nav aria-label="Lessons" id="topnav"></nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in work">
+    <aside class="panel" aria-label="Practice panel">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-data" aria-selected="true" aria-controls="p-data">Data</button>
+        <button class="tab" role="tab" id="t-ex" aria-selected="false" aria-controls="p-ex">Examples</button>
+        <button class="tab" role="tab" id="t-ch" aria-selected="false" aria-controls="p-ch">Challenges<b id="chcount">0/15</b></button>
+      </div>
+      <div class="pane" id="p-data" role="tabpanel">
+        <p class="tip">Tables come from <code>import foodrun</code> as lists of dicts. Click a column to type its key into the editor.</p>
+        <div id="tables"></div>
+        <p class="tip" style="margin-top:14px">Files in <code>data/</code>, messy on purpose:</p>
+        <div id="files"></div>
+      </div>
+      <div class="pane" id="p-ex" role="tabpanel" hidden><div class="grp" id="examples"></div></div>
+      <div class="pane" id="p-ch" role="tabpanel" hidden>
+        <div class="prog"><span id="chtext">0 of 15 solved</span><span class="bar"><i id="chbar" style="width:0"></i></span></div>
+        <div id="chlist"></div>
+        <button class="mini" id="chreset">Clear my progress</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="cbar" id="cbar" hidden>
+        <h2 id="ctitle"></h2>
+        <p id="ctext"></p>
+        <div class="row"><button class="btn" id="chint">Hint</button><button class="btn" id="cans">Show answer</button><button class="btn" id="cnext">Next challenge</button><button class="btn" id="cclose">Close</button></div>
+        <p class="hint" id="chintx" hidden></p>
+      </div>
+      <div class="head"><h2>Write Python</h2><p>Python 3.12 running in your browser. Nothing leaves this page.</p></div>
+      <div id="pg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--pan)">
+  <div class="in notes">
+    <div><h3>This is real Python</h3><p>The standard library works (csv, json, re, datetime, collections, sqlite3, logging). pandas and numpy load the first time you import them, which takes a few seconds. There is no pip or terminal, and threads can’t run in parallel here.</p></div>
+    <div><h3>A pretend web API</h3><p><code>import requests</code> talks to <code>https://api.foodrun.test/v1</code>: paged <code>/orders</code>, <code>/secure/orders</code> with a token, and <code>/flaky</code>, <code>/limited</code> and <code>/slow</code> for practising retries. The same code works against real APIs.</p></div>
+    <div><h3>Your work is remembered</h3><p>Your last code and solved challenges stay in this browser only. Each run starts fresh, so variables don’t carry over; files you write in <code>data/</code> do, until Reset files. Ctrl or ⌘ + Enter runs; Tab indents; Stop ends a loop that never finishes.</p></div>
+  </div>
+</section>
+<footer class="band fine"><div class="in">FoodRun, its rows, files and API are made up for practice.</div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=PY.esc;
+const home=PY.href(PY.HOME[0],PY.HOME[1]),l01=PY.lessonHref(PY.LESSONS[0]),sql=PY.href(PY.SQL_HOME[0],PY.SQL_HOME[1]);
+$('#topnav').innerHTML=[[home,'All Python lessons'],[l01,'Lesson 01'],[sql,'SQL chapter']].filter(x=>x[0]).map(x=>`<a href="${esc(x[0])}">${x[1]}</a>`).join('');
+
+const EX=[
+  {g:'Start here',x:[
+    ['Hello, FoodRun','name = "Anil"\norders = 3\nprint(f"{name} placed {orders} orders")','Variables and an f-string'],
+    ['Look at the orders table','from foodrun import orders, show\nshow(orders, 5)\nprint(len(orders), "orders in total")','show() prints rows as a table'],
+    ['One row is a dict','from foodrun import orders\norders[0]','The last line’s value is shown, like a REPL'],
+    ['Loop and add up','from foodrun import orders\ntotal = 0\nfor o in orders:\n    if o["status"] == "DELIVERED":\n        total += o["total_amount"]\nprint(f"Delivered revenue: ₹{total:,}")','for, if and a running total'],
+    ['Ask for input','name = input("Your name? ")\nprint(f"Welcome to FoodRun, {name}!")','Answers come from the page']]},
+  {g:'Lists, dicts and counting',x:[
+    ['Cheapest dishes first','from foodrun import menu_items\nfor m in sorted(menu_items, key=lambda m: m["price"])[:5]:\n    print(f\'{m["item_name"]:<20} ₹{m["price"]}\')','sorted with a key'],
+    ['Orders per status','from collections import Counter\nfrom foodrun import orders\nCounter(o["status"] for o in orders)','Counter tallies values'],
+    ['Look up names by id','from foodrun import orders, customers\nname = {c["customer_id"]: c["customer_name"] for c in customers}\nfor o in orders[:5]:\n    print(o["order_id"], name[o["customer_id"]])','A dict is a fast lookup, like a join'],
+    ['Revenue by city','from collections import defaultdict\nfrom foodrun import orders, restaurants\ncity = {r["restaurant_id"]: r["city"] for r in restaurants}\nrev = defaultdict(int)\nfor o in orders:\n    if o["status"] == "DELIVERED":\n        rev[city[o["restaurant_id"]]] += o["total_amount"]\ndict(rev)','GROUP BY, by hand'],
+    ['Customers with no orders','from foodrun import orders, customers\nordered = {o["customer_id"] for o in orders}\n[c["customer_name"] for c in customers if c["customer_id"] not in ordered]','Sets make "not in" fast']]},
+  {g:'Files and messy data',x:[
+    ['What is in data/','import os\nfor root, dirs, files in os.walk("data"):\n    for f in files:\n        print(os.path.join(root, f))','List the practice files'],
+    ['Read the CSV','import csv\nwith open("data/orders.csv") as f:\n    rows = list(csv.DictReader(f))\nfor r in rows:\n    print(r["order_id"], repr(r["status"]), repr(r["amount"]))','repr() shows hidden spaces'],
+    ['Clean the CSV','import csv\nclean, bad, seen = [], [], set()\nwith open("data/orders.csv") as f:\n    for r in csv.DictReader(f):\n        if r["order_id"] in seen:\n            continue\n        seen.add(r["order_id"])\n        r["status"] = r["status"].strip().upper()\n        try:\n            r["amount"] = int(r["amount"])\n        except ValueError:\n            bad.append(r["order_id"])\n            continue\n        clean.append(r)\nprint(len(clean), "clean rows; bad amounts in", bad)','Dedupe, trim, cast, quarantine'],
+    ['Nested JSON','import json\nwith open("data/customers.json") as f:\n    people = json.load(f)\nfor p in people:\n    pin = p.get("address", {}).get("pincode")\n    print(p["name"], pin, p.get("email", "no email key"))','.get() survives missing keys'],
+    ['JSON Lines with a broken line','import json\ngood = []\nwith open("data/events.jsonl") as f:\n    for n, line in enumerate(f, 1):\n        try:\n            good.append(json.loads(line))\n        except json.JSONDecodeError as e:\n            print(f"line {n} skipped: {e.msg}")\nprint(len(good), "events read")','Skip what you can’t parse'],
+    ['Write a file','import json\nwith open("data/summary.json", "w") as f:\n    json.dump({"orders": 14, "bad": 2}, f, indent=2)\nprint(open("data/summary.json").read())','Reset files removes it again']]},
+  {g:'Errors and logging',x:[
+    ['Read an error','price = "249"\nprint(price + 1)','The hint explains the TypeError'],
+    ['Catch an error','for raw in ["260", "32O", ""]:\n    try:\n        print(int(raw))\n    except ValueError as e:\n        print("bad amount:", repr(raw), "-", e)','try / except keeps going'],
+    ['Logging','import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")\nlog = logging.getLogger("etl")\nlog.info("extracted rows=%d", 14)\nlog.warning("bad amount order_id=%s", 110)','Levels instead of print']]},
+  {g:'APIs',x:[
+    ['Call the API','import requests\nr = requests.get("https://api.foodrun.test/v1/orders", params={"page": 1})\nprint(r.status_code)\nbody = r.json()\nprint(body["total"], "orders;", len(body["data"]), "on this page; next:", body["next"])','status_code and json()'],
+    ['Follow every page','import requests\nurl = "https://api.foodrun.test/v1/orders"\nrows = []\nwhile url:\n    body = requests.get(url, timeout=10).json()\n    rows += body["data"]\n    url = body["next"]\nprint(len(rows), "orders fetched")','Pagination with next links'],
+    ['Retry a flaky endpoint','import time, requests\nfor attempt in range(1, 5):\n    r = requests.get("https://api.foodrun.test/v1/flaky/orders", timeout=10)\n    print("attempt", attempt, "->", r.status_code)\n    if r.ok:\n        break\n    time.sleep(0.2 * 2 ** attempt)','Back off and try again'],
+    ['Send a token','import requests\nr = requests.get("https://api.foodrun.test/v1/secure/orders")\nprint("no token:", r.status_code)\nr = requests.get("https://api.foodrun.test/v1/secure/orders",\n                 headers={"Authorization": "Bearer foodrun-demo-token"})\nprint("with token:", r.status_code)','401 until you authenticate']]},
+  {g:'Databases and pandas',x:[
+    ['SQL from Python','import sqlite3\nfrom foodrun import make_db\ncon = sqlite3.connect(make_db())\nq = "SELECT status, COUNT(*) FROM orders GROUP BY status"\nfor row in con.execute(q):\n    print(row)','The SQL chapter’s tables, in sqlite3'],
+    ['Safe parameters','import sqlite3\nfrom foodrun import make_db\ncon = sqlite3.connect(make_db())\ncity = "Bangalore"\nrows = con.execute("SELECT restaurant_name FROM restaurants WHERE city = ?", (city,)).fetchall()\nprint(rows)','? placeholders, never f-strings'],
+    ['pandas: load and look','import pandas as pd\ndf = pd.read_csv("data/orders.csv")\nprint(df.head())\nprint(df.dtypes)','First run loads pandas (a few seconds)'],
+    ['pandas: group by','import pandas as pd\nfrom foodrun import orders\ndf = pd.DataFrame(orders)\nprint(df[df.status == "DELIVERED"].groupby("payment_method")["total_amount"].agg(["count", "sum"]))','Like GROUP BY in SQL']]}
+];
+const CH=[
+  {t:'Say hello',q:'Make a variable dish = "Masala Dosa" and print: I ordered Masala Dosa',sol:'dish = "Masala Dosa"\nprint(f"I ordered {dish}")',lvl:'Basics',h:'Use an f-string: f"I ordered {dish}".'},
+  {t:'Bill with tax',q:'A bill is ₹448. Make total = the bill plus 5% tax, and print it rounded to 2 decimals.',sol:'bill = 448\ntotal = bill * 1.05\nprint(round(total, 2))',lvl:'Basics',h:'Multiply by 1.05, then round(total, 2).'},
+  {t:'Count the orders',q:'Print how many orders there are in foodrun.orders.',sol:'from foodrun import orders\nprint(len(orders))',lvl:'Lists',h:'len() of the list.'},
+  {t:'Delivered revenue',q:'Make delivered = the sum of total_amount over DELIVERED orders.',sol:'from foodrun import orders\ndelivered = sum(o["total_amount"] for o in orders if o["status"] == "DELIVERED")',test:"from foodrun import orders as _o\nassert delivered == sum(o['total_amount'] for o in _o if o['status']=='DELIVERED'), 'delivered is not the right sum'",lvl:'Lists',h:'Loop over orders with an if, or use sum() with a generator.'},
+  {t:'Veg dishes',q:'Print the item_name of every veg menu item (is_veg is True), one per line, in table order.',sol:'from foodrun import menu_items\nfor m in menu_items:\n    if m["is_veg"]:\n        print(m["item_name"])',lvl:'Lists',h:'is_veg is already True or False, so if m["is_veg"]: is enough.'},
+  {t:'Status tally',q:'Make counts = a dict (or Counter) of status → number of orders.',sol:'from collections import Counter\nfrom foodrun import orders\ncounts = Counter(o["status"] for o in orders)',test:"from collections import Counter as _C\nfrom foodrun import orders as _o\nassert dict(counts) == dict(_C(o['status'] for o in _o)), 'counts does not match the orders'",lvl:'Dicts',h:'collections.Counter(o["status"] for o in orders).'},
+  {t:'Name lookup',q:'Make names = a dict from customer_id to customer_name, then print the name for customer 4.',sol:'from foodrun import customers\nnames = {c["customer_id"]: c["customer_name"] for c in customers}\nprint(names[4])',lvl:'Dicts',h:'A dict comprehension: {c["customer_id"]: c["customer_name"] for c in customers}.'},
+  {t:'Clean an amount',q:'Write clean_amount(text) that returns an int, or None when the text is empty or not a number. "260" → 260, " 90 " → 90, "32O" → None, "" → None.',sol:'def clean_amount(text):\n    try:\n        return int(text.strip())\n    except ValueError:\n        return None',test:"assert clean_amount('260') == 260\nassert clean_amount(' 90 ') == 90, 'strip the spaces first'\nassert clean_amount('32O') is None, '32O has a letter O, so return None'\nassert clean_amount('') is None, 'empty text should give None'",lvl:'Functions',h:'int() raises ValueError for bad text: catch it and return None. strip() first.'},
+  {t:'Fix the statuses',q:'Read data/orders.csv and print the sorted list of distinct statuses after stripping spaces and making them upper case.',sol:'import csv\nwith open("data/orders.csv") as f:\n    rows = list(csv.DictReader(f))\nprint(sorted({r["status"].strip().upper() for r in rows}))',lvl:'Files',h:'csv.DictReader, then a set of r["status"].strip().upper(), then sorted().'},
+  {t:'Find the duplicates',q:'Print the order_id values that appear more than once in data/orders.csv, as a list.',sol:'import csv\nfrom collections import Counter\nwith open("data/orders.csv") as f:\n    ids = Counter(r["order_id"] for r in csv.DictReader(f))\nprint([i for i, n in ids.items() if n > 1])',lvl:'Files',h:'Count each order_id with Counter and keep the ones with a count above 1.'},
+  {t:'Missing pincodes',q:'From data/customers.json, print the name of every customer whose address has no pincode (missing key or null), one per line.',sol:'import json\nwith open("data/customers.json") as f:\n    people = json.load(f)\nfor p in people:\n    if p.get("address", {}).get("pincode") is None:\n        print(p["name"])',lvl:'Files',h:'.get("pincode") returns None both when the key is missing and when it is null.'},
+  {t:'Every page',q:'Fetch all pages of https://api.foodrun.test/v1/orders (follow "next" until it is None) and make all_orders = the combined list.',sol:'import requests\nurl = "https://api.foodrun.test/v1/orders"\nall_orders = []\nwhile url:\n    body = requests.get(url, timeout=10).json()\n    all_orders += body["data"]\n    url = body["next"]',test:"from foodrun import orders as _o\nassert len(all_orders) == len(_o), f'expected {len(_o)} orders, got {len(all_orders)}'",lvl:'APIs',h:'A while loop: get, add body["data"], set url = body["next"].'},
+  {t:'Survive the flaky API',q:'Write get_with_retry(url, tries=4) that calls requests.get and returns the response once r.ok, retrying on 5xx. Test it on https://api.foodrun.test/v1/flaky/orders.',sol:'import requests\ndef get_with_retry(url, tries=4):\n    for attempt in range(tries):\n        r = requests.get(url, timeout=10)\n        if r.ok:\n            return r\n    r.raise_for_status()',test:"r = get_with_retry('https://api.foodrun.test/v1/flaky/orders')\nassert r.status_code == 200, 'the third try should succeed'",lvl:'APIs',h:'A for loop over range(tries): return r when r.ok. The flaky endpoint fails twice, then works.'},
+  {t:'SQL by city',q:'Using sqlite3 and make_db(), make rows = a list of (city, number of restaurants) tuples, sorted by city.',sol:'import sqlite3\nfrom foodrun import make_db\ncon = sqlite3.connect(make_db())\nrows = con.execute("SELECT city, COUNT(*) FROM restaurants GROUP BY city ORDER BY city").fetchall()',test:"assert rows == [('Bangalore', 2), ('Chennai', 1), ('Hyderabad', 1), ('Mumbai', 2)], 'rows should be (city, count) sorted by city'",lvl:'Databases',h:'GROUP BY city ORDER BY city, then .fetchall().'},
+  {t:'pandas top spender',q:'With pandas, print the customer_id who spent the most on DELIVERED orders.',sol:'import pandas as pd\nfrom foodrun import orders\ndf = pd.DataFrame(orders)\nprint(df[df.status == "DELIVERED"].groupby("customer_id")["total_amount"].sum().idxmax())',lvl:'pandas',h:'Filter, groupby("customer_id"), sum the amounts, then .idxmax().'}
+];
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('pyp-solved')||'[]'))}catch(e){}
+const saveSolved=()=>{try{localStorage.setItem('pyp-solved',JSON.stringify([...solved]))}catch(e){}};
+let active=-1;
+
+const api=PY.mount($('#pg'),{id:'pg',rows:12,files:true,timeout:60000,
+  code:'from foodrun import orders, show\n\n# Every order, as a table\nshow(orders)',
+  onSolve:c=>{if(!solved.has(c.i)){solved.add(c.i);saveSolved();drawCh()}}});
+
+/* data */
+const insert=t=>{const ed=api.ed;ed.focus();ed.setRangeText(t,ed.selectionStart,ed.selectionEnd,'end')};
+$('#tables').innerHTML=PY.ORDER.map((n,ti)=>{const t=PY.T[n];
+  return `<details class=tb${ti===4?' open':''}><summary><b>${n}</b><span>${t.rows.length} rows</span></summary><p class=about>${esc(t.about)}</p><ul class=cols>${t.cols.map(([c,ty])=>`<li><button data-col="${c}">"${c}"<em>${/BOOL/.test(ty)?'bool':/INT/.test(ty)?'int':/DEC/.test(ty)?'number':'str'}</em></button></li>`).join('')}</ul><div class=peek><button class=mini data-peek="${n}">Show rows</button><button class=mini data-row="${n}">First row</button></div></details>`}).join('');
+const files=Object.keys(PY.FILES);
+$('#files').innerHTML=files.map(f=>`<details class=tb><summary><b>${esc(f.replace('data/',''))}</b><span>${PY.FILES[f].split('\n').filter(Boolean).length} lines</span></summary><p class=about>${esc(PY.FILES_ABOUT[f]||(f.includes('/api/')?'A saved page of the practice API':''))}</p><div class=peek style="padding-top:8px"><button class=mini data-file="${esc(f)}">Print it</button></div></details>`).join('');
+$('#p-data').addEventListener('click',e=>{
+  const c=e.target.closest('[data-col]'),p=e.target.closest('[data-peek]'),r=e.target.closest('[data-row]'),f=e.target.closest('[data-file]');
+  if(c)insert(`["${c.dataset.col}"]`);
+  if(p){closeCh();api.set(`from foodrun import ${p.dataset.peek}, show\nshow(${p.dataset.peek})`,true)}
+  if(r){closeCh();api.set(`from foodrun import ${r.dataset.row}\n${r.dataset.row}[0]`,true)}
+  if(f){closeCh();api.set(`print(open("${f.dataset.file}").read())`,true)}
+});
+
+/* examples */
+$('#examples').innerHTML=EX.map((g,gi)=>`<h3>${g.g}</h3>${g.x.map((x,xi)=>`<button class=ex data-g="${gi}" data-x="${xi}">${esc(x[0])}<small>${esc(x[2])}</small></button>`).join('')}`).join('');
+$('#examples').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;closeCh();const x=EX[+b.dataset.g].x[+b.dataset.x];api.stdin=/input\(/.test(x[1])?['Anil']:null;api.set(x[1],true);if(innerWidth<900)$('#pg').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* challenges */
+const drawCh=()=>{
+  $('#chlist').innerHTML=CH.map((c,i)=>`<button class="ch${solved.has(i)?' done':''}${i===active?' on':''}" data-c="${i}"><span class=no>${solved.has(i)?'✓':i+1}</span><span>${esc(c.t)}<small>${esc(c.lvl)}</small></span></button>`).join('');
+  const n=solved.size;$('#chcount').textContent=`${n}/${CH.length}`;$('#chtext').textContent=`${n} of ${CH.length} solved`;$('#chbar').style.width=(100*n/CH.length)+'%';
+};
+const openCh=i=>{
+  active=i;const c=CH[i];
+  api.challenge={i,sol:c.sol,test:c.test||null};api.stdin=null;
+  $('#cbar').hidden=false;$('#ctitle').textContent=`Challenge ${i+1}: ${c.t}`;
+  $('#ctext').textContent=c.q+(c.test?' The check tests your variables or function.':' The check compares what you print with the expected output.');
+  $('#chintx').hidden=true;$('#chintx').textContent=c.h;
+  api.set(`# Challenge ${i+1}: ${c.t}\n`,false);api.ed.focus();drawCh();
+  if(innerWidth<900)$('#cbar').scrollIntoView({behavior:'smooth',block:'start'});
+};
+const closeCh=()=>{active=-1;api.challenge=null;$('#cbar').hidden=true;drawCh()};
+$('#chlist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openCh(+b.dataset.c)});
+$('#chint').onclick=()=>{$('#chintx').hidden=false};
+$('#cans').onclick=()=>{if(active<0)return;api.set('# One correct answer (others exist)\n'+CH[active].sol,true)};
+$('#cnext').onclick=()=>{const nx=CH.findIndex((c,i)=>i>active&&!solved.has(i));openCh(nx>=0?nx:(active+1)%CH.length)};
+$('#cclose').onclick=closeCh;
+$('#chreset').onclick=()=>{solved.clear();saveSolved();drawCh()};
+drawCh();
+
+/* tabs */
+const tabs=['data','ex','ch'];
+const showTab=k=>tabs.forEach(t=>{$('#t-'+t).setAttribute('aria-selected',t===k);$('#p-'+t).hidden=t!==k});
+tabs.forEach(t=>$('#t-'+t).onclick=()=>showTab(t));
+if(location.hash==='#challenges')showTab('ch');
+window.PG={EX,CH};
+}
+</script>
+</body>
+</html>

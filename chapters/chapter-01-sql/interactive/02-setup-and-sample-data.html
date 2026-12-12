@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set Up FoodRun Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a workbench, calm and exact, the same series look as lesson 03
+   IDEA a setup bench for a food-delivery app's database: the script console beside the tables it builds
+   PICTURE the load animation: CREATE TABLE forms six empty table cards, INSERT pours one square per row into each
+   COLOUR white ground, black ink, vermilion #ff4a1c marks "now" and rows; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles and table names, Instrument Sans for text, JetBrains Mono for SQL
+   LAYOUT laptop: vermilion title band, console left and table cards right; phone: console, cards, then sections stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece6);--mut:light-dark(#5f5954,#a99d94);--line:light-dark(#e2ddd8,#3a2e28);--pan:light-dark(#f5f3f1,#1b1411);--card:light-dark(#ffffff,#231a16);--acc:#ff4a1c;--bad:light-dark(#c4122f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:22px;margin-bottom:8px}
+h4{font-size:19px}
+p{margin:0 0 12px;max-width:68ch}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.92em;overflow-wrap:anywhere}
+a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.top{background:var(--acc);color:#111}
+.top p{margin:10px 0 0;font-size:17px;max-width:64ch}
+.alt{background:var(--pan)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--pan)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.small{font-size:13px;min-height:34px;padding:0 12px}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fine{font-size:13px;color:var(--mut)}
+.panel{background:var(--pan);border-radius:14px;padding:16px}
+.alt .panel{background:var(--bg)}
+pre{margin:0;background:var(--pan);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;overflow-x:auto;white-space:pre}
+.alt pre{background:var(--card)}
+.cb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px;font-weight:600;color:var(--mut)}
+.warn{border-left:3px solid var(--bad);padding:6px 12px;margin:10px 0 0;font-size:14px}
+/* section 1: load */
+.load{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.console{background:#1f2227;color:#dcdad5;border-radius:14px;padding:14px 16px;height:430px;overflow:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.cl{white-space:pre-wrap;overflow-wrap:anywhere;padding:1px 6px;border-radius:4px;margin:0 -6px}
+.cl b{color:#e9b872;font-weight:600}
+.cl.cm{color:#8d939c}
+.cl.res{color:#f0c27e;font-weight:600}
+.cl.now{background:rgba(240,178,87,.16)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tc{border:1.5px dashed var(--line);border-radius:12px;padding:12px;min-height:150px;transition:border-color .3s,background-color .3s}
+.tc h4{color:var(--mut);overflow-wrap:anywhere;transition:color .3s}
+.tc .st{font-size:13px;color:var(--mut);margin:4px 0 0}
+.tc.made{border:1px solid var(--line2);background:var(--card)}
+.tc.made h4{color:var(--ink)}
+.tc.full .st{color:var(--ink);font-weight:700}
+.tc.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.sq{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.sq i{width:13px;height:13px;border-radius:3px;background:var(--acc);animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(0)}}
+.check{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;min-height:44px}
+.check .ok{font-weight:700;font-size:17px}
+.check .ok b{background:var(--acc);color:#111;padding:0 8px;border-radius:6px}
+/* section 2: picker */
+.pickrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.stepl{font:700 18px "Inter",sans-serif;padding-top:10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,var(--card));color:var(--ink);border-color:var(--acc)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#scr{max-height:330px}
+/* section 3: ER */
+.er{position:relative;margin-top:8px}
+.ergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:84px;row-gap:64px;align-items:start;position:relative;z-index:1}
+.ergrid>[data-t=customers]{grid-area:1/1}
+.ergrid>[data-t=orders]{grid-area:1/2}
+.ergrid>[data-t=restaurants]{grid-area:1/3}
+.ergrid>[data-t=delivery_partners]{grid-area:2/1}
+.ergrid>[data-t=order_items]{grid-area:2/2}
+.ergrid>[data-t=menu_items]{grid-area:2/3}
+#ersvg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.rel{fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;transition:stroke .2s}
+.rel.hi{stroke:var(--acc);stroke-width:3.5}
+.tb{background:var(--card);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.tb.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.th{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:0;background:var(--ink);color:var(--bg);font:700 19px "Inter",sans-serif;cursor:pointer;text-align:left}
+.tb.sel .th{background:var(--acc);color:#111}
+.th small{font:600 13px "Inter",sans-serif;opacity:.85;white-space:nowrap}
+.col{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;min-height:38px;border:0;border-top:1px solid var(--line);font:14px "Inter",sans-serif;width:100%;background:none;color:var(--ink);text-align:left}
+button.col{cursor:pointer}
+button.col:hover{background:var(--pan)}
+.col .cn{flex:1;font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.col .ty{color:var(--mut);font-size:13px;white-space:nowrap}
+.tag{font:700 12px "Inter",sans-serif;padding:0 6px;border-radius:4px;border:1px solid var(--ink);line-height:18px}
+.tag.pk{background:var(--ink);color:var(--bg)}
+.tag.fk{border-color:var(--acc)}
+.tag.br{background:var(--acc);color:#111;border-color:var(--acc)}
+.col.hi{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.col .to{display:none;width:100%;font-size:13px;color:var(--mut)}
+.ercap{min-height:52px;margin:16px 0 0;font-size:16px}
+.ercap b{color:var(--ink)}
+.detail{margin-top:20px}
+.tw{overflow:auto;max-height:420px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.dt{border-collapse:collapse;width:100%;font-size:14px}
+.dt th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dt td{padding:6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dt .nul{color:var(--mut);font-style:italic}
+.rels{margin:0 0 12px;padding-left:20px}
+.rels li{margin-bottom:4px}
+/* section 4: tricky */
+.tricks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.tk{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.tk p{margin:0;font-size:14px}
+.tk .lbl{color:var(--mut);font-weight:600}
+.tk .btn{margin-top:auto;align-self:flex-start}
+.tk.on{border-color:var(--acc)}
+/* section 5: practice */
+.prac{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px;align-items:start}
+.tlist{display:grid;gap:8px}
+.tn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Inter",sans-serif;cursor:pointer;text-align:left}
+.tn:hover{border-color:var(--ink)}
+.tn small{font:600 13px "Inter",sans-serif;color:var(--mut);white-space:nowrap}
+.tcols{font:13px/1.5 "JetBrains Mono",monospace;color:var(--mut);padding:2px 4px 6px;overflow-wrap:anywhere}
+/* section 6: shell */
+.cmds{display:grid;gap:0;border-top:1px solid var(--line2);margin-top:12px}
+.cmd{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cmd .task{font-weight:600}
+.cmd code{font-size:14px}
+.cmd .acts{display:flex;gap:6px}
+.eq{margin-top:20px}
+@media(max-width:999px){.ergrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:16px}.ergrid>.tb{grid-area:auto!important}#ersvg{display:none}.col .to{display:block}.load,.setup,.prac{grid-template-columns:minmax(0,1fr)}.console{height:300px}}
+@media(max-width:640px){.ergrid,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ergrid{grid-template-columns:minmax(0,1fr)}.pickrow{grid-template-columns:minmax(0,1fr);gap:4px}.stepl{padding-top:0}.cmd{grid-template-columns:minmax(0,1fr) auto}.cmd .task{grid-column:1/-1}.tc{min-height:120px;padding:10px}.sq i{width:11px;height:11px}}
+@media(prefers-reduced-motion:reduce){.sq i{animation:none}.tc,.tc h4,.rel{transition:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <h1>Set up and meet the data</h1>
+    <p>Lesson 02 of the SQL chapter. Get a database to practise on, load the practice data, and meet FoodRun: a made-up food-delivery app, like Swiggy or Zomato, whose six tables every lesson uses.</p>
+  </div>
+</header>
+
+<section class="band" id="load">
+  <div class="in">
+    <h2>Watch the practice script load the data</h2>
+    <p>A setup script does two jobs: CREATE TABLE builds each empty table, then INSERT fills it with rows. Each square below is one row.</p>
+    <div class="load">
+      <div class="console" id="console" aria-live="off"></div>
+      <div>
+        <div class="cards" id="cards"></div>
+        <div class="check" id="check">
+          <button class="btn pri" id="replay">Run script</button>
+          <button class="btn" id="skip">Skip to the end</button>
+          <span class="ok" id="checkok"></span>
+        </div>
+        <p class="fine">Safe to rerun: the script drops and recreates every table, so you can always get the original data back after experimenting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="where">
+  <div class="in">
+    <h2>Pick where to practise</h2>
+    <p>Start with zero install today. Move to a local database when you practise seriously: PostgreSQL is the recommended main one.</p>
+    <div class="pickrow"><span class="stepl">1. Database</span><div class="pick" id="pdb" role="group" aria-label="Database"></div></div>
+    <div class="pickrow"><span class="stepl">2. How</span><div class="pick" id="pway" role="group" aria-label="Way to practise"></div></div>
+    <div class="setup">
+      <div class="panel" id="pout" aria-live="polite"></div>
+      <div class="panel" id="loadfr">
+        <h3>Load FoodRun into it</h3>
+        <p class="fine">Copy the script, save it as the file name shown, then run the command. Same tables, same rows, in each database's own syntax.</p>
+        <div class="tabs" id="dtabs" role="group" aria-label="SQL dialect"></div>
+        <div id="dout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tables">
+  <div class="in">
+    <h2>Meet the six tables</h2>
+    <p>Click a table to see every row. Click a foreign key (FK) to light up the relationship it creates. The forked end of each line is the "many" side.</p>
+    <div class="er" id="er"><svg id="ersvg" aria-hidden="true"></svg><div class="ergrid" id="ergrid"></div></div>
+    <p class="ercap" id="ercap" aria-live="polite">Click a <b>FK</b> column, such as orders.customer_id.</p>
+    <div class="detail" id="detail"></div>
+  </div>
+</section>
+
+<section class="band alt" id="tricky">
+  <div class="in">
+    <h2>The tricky rows, added on purpose</h2>
+    <p>Real data is messy, and interview questions test exactly these cases. Press Show me to run the query that exposes each one.</p>
+    <div class="tricks" id="tricks"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practise here</h2>
+    <p>This is real SQL running in your browser (SQLite, which is close to standard SQL). Try an UPDATE or DELETE, then press Reset data to get everything back, just like rerunning the script.</p>
+    <div class="prac">
+      <aside class="tlist" id="tlist" aria-label="Tables"></aside>
+      <div id="pg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="shell">
+  <div class="in">
+    <h2>Shell commands you'll use daily</h2>
+    <p>Each database has its own command-line client. The tasks are the same everywhere; only the spelling changes.</p>
+    <div class="pick" id="tools" role="group" aria-label="Client"></div>
+    <div class="cmds" id="cmds"></div>
+    <div class="panel eq">
+      <h3>The same in this page's playground</h3>
+      <p>The playground has no backslash commands, so ask the catalogue with SQL instead. The equivalent of <code>\dt</code> is <code>SELECT name FROM sqlite_master WHERE type='table';</code> and of <code>\d orders</code> is <code>PRAGMA table_info(orders);</code></p>
+      <div class="ctl"><button class="btn pri" data-run="SELECT name FROM sqlite_master WHERE type='table';">Run the \dt equivalent</button><button class="btn" data-run="PRAGMA table_info(orders);">Describe orders</button></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="frnav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>FR.nav(document.getElementById('frnav'),'02');</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const E=FR.esc,T=FR.T;
+const LAYOUT=['customers','orders','restaurants','delivery_partners','order_items','menu_items'];
+const fmtv=v=>v===null?'NULL':typeof v==='number'?String(v):"'"+v+"'";
+
+/* ---------- copy buttons and run-in-playground buttons ---------- */
+let cid=0;
+const block=(label,text)=>{const id='c'+(++cid);return `<div class=cb><span>${E(label)}</span><button class="btn small" data-copy="${id}">Copy</button></div><pre id="${id}">${E(text)}</pre>`};
+const copy=async(t,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent=o},1500)};
+
+/* ---------- playground (mounted first so other sections can drive it) ---------- */
+const EX=[
+  {label:'Every order',sql:'SELECT * FROM orders;'},
+  {label:'Veg dishes under 150',sql:'SELECT item_name, price\nFROM menu_items\nWHERE is_veg = 1 AND price < 150\nORDER BY price;'},
+  {label:'Who ordered from where',sql:'SELECT o.order_id, c.customer_name, r.restaurant_name, o.status, o.total_amount\nFROM orders o\nJOIN customers c   ON c.customer_id = o.customer_id\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nORDER BY o.order_id;'},
+  {label:'Revenue by city',sql:"SELECT r.city, SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status = 'DELIVERED'\nGROUP BY r.city\nORDER BY revenue DESC;"},
+  {label:'What is in order 108',sql:'SELECT m.item_name, oi.quantity, m.price, m.price * oi.quantity AS line_total\nFROM order_items oi\nJOIN menu_items m ON m.item_id = oi.item_id\nWHERE oi.order_id = 108;'},
+  {label:'Top-rated restaurants',sql:'SELECT restaurant_name, cuisine, city, rating\nFROM restaurants\nORDER BY rating DESC;'},
+  {label:'Busiest rider',sql:"SELECT p.partner_name, COUNT(*) AS deliveries\nFROM orders o\nJOIN delivery_partners p ON p.partner_id = o.partner_id\nWHERE o.status = 'DELIVERED'\nGROUP BY p.partner_name\nORDER BY deliveries DESC;"},
+  {label:'Try an UPDATE',sql:'UPDATE menu_items SET price = price + 10 WHERE restaurant_id = 2;\nSELECT item_name, price FROM menu_items WHERE restaurant_id = 2;\n-- now press Reset data and run it again'}
+];
+const api=FR.mount($('#pg'),{id:'l02',rows:7,sql:'SELECT * FROM orders;',examples:EX});
+const runHere=q=>{api.set(q,true);$('#practice').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');if(c){copy(document.getElementById(c.dataset.copy).textContent,c);return}
+  const r=e.target.closest('[data-run]');if(r)runHere(r.dataset.run);
+});
+
+/* ---------- 1. load animation ---------- */
+const con=$('#console'),cards=$('#cards');
+cards.innerHTML=LAYOUT.map(n=>`<div class=tc id="tc-${n}"><h4>${n}</h4><p class=st>not created yet</p><div class=sq></div></div>`).join('');
+let run=0,fast=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM||fast?0:ms));
+const line=(html,cls='')=>{con.querySelectorAll('.now').forEach(x=>x.classList.remove('now'));const d=document.createElement('div');d.className='cl now '+cls;d.innerHTML=html;con.appendChild(d);con.scrollTop=con.scrollHeight};
+const colSum=t=>{const f=t.cols.slice(0,2).map(([c,ty,x])=>`${c} ${ty}${x==='PK'?' PRIMARY KEY':x&&x.startsWith('FK:')?' REFERENCES '+x.slice(3).split('.')[0]:''}`);const more=t.cols.length-2;return f.join(', ')+(more>0?`, … ${more} more`:'')+(t.pk?`, PRIMARY KEY (${t.pk.join(', ')})`:'')};
+const rowSum=t=>{const r=t.rows[0];return '('+r.slice(0,4).map(fmtv).join(', ')+(r.length>4?', …':'')+')'};
+const card=n=>$('#tc-'+n);
+const resetLoad=()=>{con.innerHTML='';LAYOUT.forEach(n=>{const c=card(n);c.className='tc';c.querySelector('.st').textContent='not created yet';c.querySelector('.sq').innerHTML=''});$('#checkok').textContent=''};
+const countOrders=()=>Promise.race([FR.query('SELECT COUNT(*) FROM orders;').then(r=>r.values[0][0]),new Promise(r=>setTimeout(()=>r(null),6000))]).catch(()=>null);
+const play=async()=>{
+  const id=++run;fast=false;resetLoad();
+  $('#replay').textContent='Rerun script';$('#skip').disabled=false;
+  line('-- FoodRun practice data. Safe to rerun: drops and recreates every table.','cm');await sleep(500);if(id!==run)return;
+  for(const n of [...FR.ORDER].reverse()){line(`<b>DROP TABLE IF EXISTS</b> ${E(n)};`);await sleep(130);if(id!==run)return}
+  line('-- parents first: a foreign key can only point at a table that already exists','cm');await sleep(500);if(id!==run)return;
+  for(const n of FR.ORDER){
+    const t=T[n],c=card(n);
+    line(`<b>CREATE TABLE</b> ${E(n)} (${E(colSum(t))});`);
+    c.classList.add('made','now');c.querySelector('.st').textContent=`created · ${t.cols.length} columns · 0 rows`;
+    await sleep(480);c.classList.remove('now');if(id!==run)return;
+  }
+  for(const n of FR.ORDER){
+    const t=T[n],c=card(n),sq=c.querySelector('.sq'),N=t.rows.length;
+    line(`<b>INSERT INTO</b> ${E(n)} VALUES ${E(rowSum(t))}, … ${N} rows;`);
+    c.classList.add('now');
+    for(let i=1;i<=N;i++){sq.appendChild(document.createElement('i'));c.querySelector('.st').textContent=`${i} of ${N} rows`;await sleep(Math.max(40,700/N));if(id!==run)return}
+    c.querySelector('.st').textContent=`${t.cols.length} columns · ${N} rows`;c.classList.remove('now');c.classList.add('full');
+  }
+  line('<b>SELECT COUNT(*) FROM</b> orders;');
+  const real=await countOrders();if(id!==run)return;
+  const n=real??T.orders.rows.length;
+  line(`-- ${n}${real===null?'   (expected count; the SQL engine is still loading)':''}`,'res');
+  $('#checkok').innerHTML=`Check: <code>SELECT COUNT(*) FROM orders;</code> returns <b>${E(n)}</b>`;
+  $('#skip').disabled=true;
+};
+$('#replay').onclick=play;
+$('#skip').onclick=()=>{fast=true};
+play();
+
+/* ---------- 2. where to practise ---------- */
+const PW='These passwords are throwaway values for a local practice container only. Never reuse them anywhere real.';
+const WAYS=[['online','Zero install (online)'],['local','Local install'],['docker','Docker']];
+const DB=[
+  {n:'PostgreSQL',d:'postgresql',gui:'pgAdmin or DBeaver',
+   online:{t:'Open db-fiddle.com, sqlfiddle.com or onecompiler.com, choose PostgreSQL, paste the FoodRun PostgreSQL script and run it.'},
+   local:{t:'The recommended main database. On a Mac, install it with Homebrew, create a practice database and load FoodRun. Save the PostgreSQL script as foodrun-postgresql.sql first.',c:'brew install postgresql@16\nbrew services start postgresql@16\ncreatedb practice\npsql -d practice -f foodrun-postgresql.sql\npsql -d practice            # opens the interactive shell'},
+   docker:{t:'Runs PostgreSQL 16 in a container on port 5432. Run the load line from the folder that holds the script.',c:'docker run -d --name pg -e POSTGRES_PASSWORD=practice -p 5432:5432 postgres:16\ndocker exec -i pg psql -U postgres < foodrun-postgresql.sql\ndocker exec -it pg psql -U postgres     # opens the shell',pw:1}},
+  {n:'MySQL',d:'mysql',gui:'MySQL Workbench or DBeaver',
+   online:{t:'Open db-fiddle.com, sqlfiddle.com or onecompiler.com, choose MySQL 8, paste the FoodRun MySQL script and run it.'},
+   local:{t:'Install with Homebrew. A fresh Homebrew MySQL lets root in without a password.',c:'brew install mysql\nbrew services start mysql\nmysql -u root -e "CREATE DATABASE practice"\nmysql -u root practice < foodrun-mysql.sql\nmysql -u root practice'},
+   docker:{t:'Runs MySQL 8.4 on port 3306. Give it about 20 seconds to start before loading.',c:'docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=practice -p 3306:3306 mysql:8.4\ndocker exec -i mysql mysql -uroot -ppractice -e "CREATE DATABASE practice"\ndocker exec -i mysql mysql -uroot -ppractice practice < foodrun-mysql.sql',pw:1}},
+  {n:'SQL Server',d:'sqlserver',gui:'SSMS or Azure Data Studio, or DBeaver on a Mac',
+   online:{t:'Open sqlfiddle.com or onecompiler.com, choose SQL Server, paste the FoodRun SQL Server script and run it.'},
+   local:{t:'There is no native macOS install. Use Docker instead.',go:'docker'},
+   docker:{t:'On Apple Silicon this runs under emulation, which is slow; Azure SQL Edge is lighter. The load lines need the sqlcmd tool (brew install sqlcmd).',c:"docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Practice#2026' -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest\nsqlcmd -S localhost -U sa -P 'Practice#2026' -Q \"CREATE DATABASE practice\"\nsqlcmd -S localhost -U sa -P 'Practice#2026' -d practice -i foodrun-sqlserver.sql",pw:1}},
+  {n:'Oracle',d:'oracle',gui:'SQL Developer or DBeaver',
+   online:{t:'Oracle Live SQL (livesql.oracle.com) is free with an account. Paste the FoodRun Oracle script into a worksheet and run it.'},
+   local:{t:'Use the free Oracle container image with Docker.',go:'docker'},
+   docker:{t:'Oracle Free on port 1521. Wait until the logs say the database is ready. The load line needs sqlplus (Oracle Instant Client), or paste the script into SQL Developer.',c:'docker run -d --name oracle -e ORACLE_PASSWORD=practice -p 1521:1521 gvenzl/oracle-free\ndocker logs -f oracle          # wait for: DATABASE IS READY TO USE!\nsqlplus system/practice@//localhost:1521/FREEPDB1 @foodrun-oracle.sql',pw:1}},
+  {n:'Databricks',gui:'the Databricks SQL editor',note:'FoodRun scripts are generated here for PostgreSQL, MySQL, SQL Server, Oracle and SQLite. For Databricks, see the chapter file sample-data/spark-databricks.sql for the syntax, and adapt the PostgreSQL FoodRun script the same way.',
+   online:{t:'Databricks Free Edition (free account): use the SQL editor or a notebook %sql cell.'},local:{t:'Databricks runs in the cloud only. Use the Free Edition.',go:'online'},docker:{t:'Databricks runs in the cloud only. Use the Free Edition.',go:'online'}},
+  {n:'Snowflake',gui:'a Snowsight worksheet',note:'Start from the PostgreSQL FoodRun script; see sample-data/snowflake.sql for Snowflake syntax.',
+   online:{t:'Open a 30-day free trial account, create a worksheet, paste a script and use Run All.'},local:{t:'Snowflake is cloud-only. Use the free trial.',go:'online'},docker:{t:'Snowflake is cloud-only. Use the free trial.',go:'online'}},
+  {n:'BigQuery',gui:'the BigQuery console editor',note:'Start from the PostgreSQL FoodRun script; see sample-data/bigquery.sql for GoogleSQL types such as INT64 and STRING.',
+   online:{t:'BigQuery Sandbox is free with no credit card. Some DML limits apply.'},local:{t:'BigQuery is cloud-only. Use the Sandbox.',go:'online'},docker:{t:'BigQuery is cloud-only. Use the Sandbox.',go:'online'}},
+  {n:'MongoDB',gui:'MongoDB Compass',nosql:'MongoDB stores documents, not tables. FoodRun in MongoDB would embed each order\'s items inside the order document instead of a separate order_items table. See sample-data/mongodb.js for that pattern.',
+   online:{t:'MongoDB Atlas free tier: create an M0 cluster and open its shell.'},local:{t:'The simplest local route is Docker.',go:'docker'},docker:{t:'Runs MongoDB 8 on port 27017 and opens the mongosh shell.',c:'docker run -d --name mongo -p 27017:27017 mongo:8\ndocker exec -it mongo mongosh'}},
+  {n:'Cassandra',gui:'cqlsh, or the Astra DB CQL console',nosql:'Cassandra has no joins: you design one table per query and copy data into several tables. See sample-data/cassandra.cql.',
+   online:{t:'DataStax Astra DB free tier, with a CQL console in the browser.'},local:{t:'The simplest local route is Docker.',go:'docker'},docker:{t:'Runs Cassandra 5 on port 9042. It takes about a minute to start.',c:'docker run -d --name cassandra -p 9042:9042 cassandra:5\ndocker exec -it cassandra cqlsh'}},
+  {n:'Redis',gui:'redis-cli',nosql:'Redis is a key-value store. FoodRun would keep carts and login sessions here, never the orders themselves.',
+   online:{t:'Redis Cloud free tier, or an online Redis console.'},local:{t:'The simplest local route is Docker.',go:'docker'},docker:{t:'Runs Redis 7 on port 6379 and opens redis-cli.',c:'docker run -d --name redis -p 6379:6379 redis:7\ndocker exec -it redis redis-cli'}},
+  {n:'Neo4j',gui:'Neo4j Browser (built in, at http://localhost:7474)',nosql:'Neo4j is a graph database: nodes joined by relationships. FoodRun would keep who-ordered-from-where and who-referred-whom here for recommendations. Lesson 01 shows the idea; database-commands/nosql/neo4j.md has the commands.',
+   online:{t:'Neo4j AuraDB Free: create a free instance and open its query editor.'},local:{t:'The simplest local route is Docker.',go:'docker'},docker:{t:'Runs Neo4j 5. Browser UI on port 7474, drivers on 7687. The password must be at least 8 characters.',c:'docker run -d --name neo4j -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/password123 neo4j:5\ndocker exec -it neo4j cypher-shell -u neo4j -p password123',pw:1}},
+  {n:'Qdrant',gui:'the Qdrant dashboard (built in, at http://localhost:6333/dashboard)',nosql:'Qdrant is a vector database: it stores embeddings (lists of numbers) and finds the nearest ones. FoodRun would use it for "dishes like this one" search. See database-commands/vector/qdrant.md.',
+   online:{t:'Qdrant Cloud has a free cluster tier.'},local:{t:'The simplest local route is Docker.',go:'docker'},docker:{t:'Runs Qdrant. REST API and dashboard on port 6333, gRPC on 6334. The second line checks it is up.',c:'docker run -d --name qdrant -p 6333:6333 -p 6334:6334 qdrant/qdrant\ncurl -s http://localhost:6333/'}},
+  {n:'pgvector',gui:'psql, pgAdmin or DBeaver (it is still PostgreSQL)',nosql:'pgvector adds a vector column type and similarity search to PostgreSQL, so FoodRun dishes and their embeddings can live in one table. See database-commands/vector/pgvector.md.',
+   online:{t:'Most managed PostgreSQL services (Supabase, Neon, RDS, Cloud SQL, Azure) offer pgvector: run CREATE EXTENSION vector; there.'},local:{t:'The simplest local route is Docker: the image is PostgreSQL with pgvector already installed.',go:'docker'},docker:{t:'Runs PostgreSQL 17 with pgvector on port 5433, so it can sit next to a plain Postgres on 5432. The second line turns the extension on.',c:'docker run -d --name pgvector -e POSTGRES_PASSWORD=practice -p 5433:5432 pgvector/pgvector:pg17\ndocker exec -it pgvector psql -U postgres -c "CREATE EXTENSION IF NOT EXISTS vector;"\ndocker exec -it pgvector psql -U postgres',pw:1}}
+];
+const DIAL=[['postgresql','PostgreSQL'],['mysql','MySQL'],['sqlserver','SQL Server'],['oracle','Oracle'],['sqlite','SQLite']];
+const DRUN={postgresql:'psql -d practice -f foodrun-postgresql.sql',mysql:'mysql -u root practice < foodrun-mysql.sql',sqlserver:'sqlcmd -S localhost -U sa -d practice -i foodrun-sqlserver.sql',oracle:'sqlplus system/practice@//localhost:1521/FREEPDB1 @foodrun-oracle.sql',sqlite:'sqlite3 practice.db < foodrun-sqlite.sql    # sqlite3 comes with macOS'};
+const DNOTE={postgresql:'BOOLEAN columns take TRUE and FALSE. Everything else is plain ANSI SQL.',
+  mysql:'TIMESTAMP becomes DATETIME, because a MySQL TIMESTAMP converts time zones behind your back.',
+  sqlserver:'DROP TABLE IF EXISTS needs SQL Server 2016 or later. BOOLEAN becomes BIT, and TIMESTAMP becomes DATETIME2: a SQL Server TIMESTAMP is a row-version number, not a date.',
+  oracle:'Compare it with PostgreSQL: VARCHAR2 instead of VARCHAR, NUMBER instead of INT and DECIMAL, DATE and TIMESTAMP literals, one INSERT per row instead of a multi-row INSERT, and a PL/SQL block instead of DROP TABLE IF EXISTS.',
+  sqlite:'The same script this page runs in your browser. SQLite accepts these type names but stores values loosely.'};
+let sel={db:0,way:'local',d:'postgresql'};
+const drawPick=()=>{
+  $('#pdb').innerHTML=DB.map((x,i)=>`<button class=opt aria-pressed="${i===sel.db}" data-db="${i}">${E(x.n)}</button>`).join('');
+  $('#pway').innerHTML=WAYS.map(([k,l])=>`<button class=opt aria-pressed="${k===sel.way}" data-way="${k}">${E(l)}</button>`).join('');
+  const x=DB[sel.db],w=x[sel.way],wl=WAYS.find(a=>a[0]===sel.way)[1];
+  let h=`<h3>${E(x.n)}: ${E(wl.toLowerCase())}</h3><p>${E(w.t)}</p>`;
+  if(w.c)h+=block(sel.way==='docker'?'Terminal (Docker Desktop installed)':'Terminal',w.c);
+  if(w.pw)h+=`<p class=warn>${E(PW)}</p>`;
+  if(w.go)h+=`<div class=ctl style="margin-top:8px"><button class="btn" data-way="${w.go}">Show the ${w.go==='docker'?'Docker':'online'} option</button></div>`;
+  h+=`<p class=fine style="margin-top:12px">GUI tool: ${E(x.gui)}. DBeaver is free and connects to almost every database here.</p>`;
+  if(x.nosql)h+=`<p class=fine>${E(x.nosql)}</p>`;
+  if(x.note)h+=`<p class=fine>${E(x.note)}</p>`;
+  $('#pout').innerHTML=h;
+  if(x.d&&x.d!==sel.d){sel.d=x.d;drawDial()}
+};
+const drawDial=()=>{
+  $('#dtabs').innerHTML=DIAL.map(([k,l])=>`<button class=opt aria-pressed="${k===sel.d}" data-d="${k}">${E(l)}</button>`).join('');
+  const s=FR.sql(sel.d);
+  $('#dout').innerHTML=`<div class=cb><span>foodrun-${sel.d}.sql · ${s.split('\n').length} lines</span><button class="btn small" data-copy="scr">Copy script</button></div><pre id="scr">${E(s)}</pre>${block('Then run',DRUN[sel.d])}<p class=fine style="margin-top:10px">${E(DNOTE[sel.d])}</p>`;
+};
+$('#where').addEventListener('click',e=>{
+  const a=e.target.closest('[data-db]'),b=e.target.closest('[data-way]'),c=e.target.closest('[data-d]');
+  if(a){sel.db=+a.dataset.db;drawPick()}
+  if(b){sel.way=b.dataset.way;drawPick()}
+  if(c){sel.d=c.dataset.d;drawDial()}
+});
+drawDial();drawPick();
+
+/* ---------- 3. ER diagram ---------- */
+const RELS=[];
+FR.ORDER.forEach(n=>T[n].cols.forEach(([c,,x])=>{if(x&&x.startsWith('FK:')){const [p,pk]=x.slice(3).split('.');RELS.push({c:n,fk:c,p,pk})}}));
+const SENT={'orders.customer_id':'One customer places many orders. Each order has exactly one customer.',
+  'orders.restaurant_id':'One restaurant receives many orders.',
+  'orders.partner_id':'One rider delivers many orders. partner_id is NULL while no rider is assigned: orders 105 and 111.',
+  'menu_items.restaurant_id':'One restaurant has many dishes on its menu.',
+  'order_items.order_id':'One order has many lines in order_items: order 102 has three.',
+  'order_items.item_id':'One dish appears in many order lines. With order_id, this makes orders and menu_items many-to-many, through the bridge table order_items.'};
+const grid=$('#ergrid'),svg=$('#ersvg');
+grid.innerHTML=LAYOUT.map(n=>{const t=T[n];return `<div class=tb data-t="${n}"><button class=th data-sel="${n}">${n}<small>${n==='order_items'?'<span class="tag br">bridge</span> ':''}${t.rows.length} rows</small></button>${t.cols.map(([c,ty,x])=>{
+  const pk=x==='PK'||(t.pk&&t.pk.includes(c)),fk=x&&x.startsWith('FK:');
+  const tags=(pk?'<span class="tag pk">PK</span>':'')+(fk?'<span class="tag fk">FK</span>':'');
+  const inner=`<span class=cn>${c}</span><span class=ty>${ty}</span>${tags}${fk?`<span class=to>→ ${x.slice(3)}</span>`:''}`;
+  return fk?`<button class=col data-c="${c}" data-rel="${n}.${c}">${inner}</button>`:`<div class=col data-c="${c}">${inner}</div>`}).join('')}</div>`}).join('');
+let hiRel=null,selT='orders';
+const box=n=>grid.querySelector(`[data-t="${n}"]`);
+const drawER=()=>{
+  if(getComputedStyle(svg).display==='none'){svg.innerHTML='';return}
+  const G=$('#er').getBoundingClientRect();
+  const rr=el=>{const r=el.getBoundingClientRect();return {l:r.left-G.left,r:r.right-G.left,t:r.top-G.top,b:r.bottom-G.top,cx:(r.left+r.right)/2-G.left,cy:(r.top+r.bottom)/2-G.top}};
+  svg.innerHTML=RELS.map(R=>{
+    const cb=rr(box(R.c)),pb=rr(box(R.p)),cr=rr(box(R.c).querySelector(`[data-c="${R.fk}"]`)),pr=rr(box(R.p).querySelector(`[data-c="${R.pk}"]`));
+    let d,foot,bar;
+    if(Math.abs(cb.cx-pb.cx)<20){
+      const x=cb.cx,y1=cb.t,y2=pb.b;
+      d=`M${x},${y1} L${x},${y2}`;
+      foot=`M${x},${y1-14} L${x-8},${y1} M${x},${y1-14} L${x},${y1} M${x},${y1-14} L${x+8},${y1}`;
+      bar=`M${x-8},${y2+9} L${x+8},${y2+9}`;
+    }else{
+      const dir=pb.cx<cb.cx?-1:1,x1=dir<0?cb.l:cb.r,y1=cr.cy,x2=dir<0?pb.r:pb.l,y2=pr.cy,k=Math.max(30,Math.abs(x2-x1)*.5);
+      d=`M${x1},${y1} C${x1+dir*k},${y1} ${x2-dir*k},${y2} ${x2},${y2}`;
+      foot=`M${x1+dir*14},${y1} L${x1},${y1-8} M${x1+dir*14},${y1} L${x1},${y1} M${x1+dir*14},${y1} L${x1},${y1+8}`;
+      bar=`M${x2-dir*9},${y2-8} L${x2-dir*9},${y2+8}`;
+    }
+    return `<g class="rel${hiRel===R.c+'.'+R.fk?' hi':''}"><path d="${d}"/><path d="${foot}"/><path d="${bar}"/></g>`;
+  }).join('');
+};
+const setRel=k=>{
+  hiRel=hiRel===k?null:k;
+  grid.querySelectorAll('.col.hi').forEach(x=>x.classList.remove('hi'));
+  if(hiRel){const R=RELS.find(r=>r.c+'.'+r.fk===hiRel);box(R.c).querySelector(`[data-c="${R.fk}"]`).classList.add('hi');box(R.p).querySelector(`[data-c="${R.pk}"]`).classList.add('hi');
+    $('#ercap').innerHTML=`<b>${E(R.c)}.${E(R.fk)} → ${E(R.p)}.${E(R.pk)}</b>. ${E(SENT[hiRel]||'')}`}
+  else $('#ercap').innerHTML='Click a <b>FK</b> column, such as orders.customer_id.';
+  drawER();
+};
+const cell=v=>v===null?'<td class=nul>NULL</td>':typeof v==='number'?`<td class=n>${E(v)}</td>`:`<td>${E(v)}</td>`;
+const showT=n=>{
+  selT=n;grid.querySelectorAll('.tb').forEach(b=>b.classList.toggle('sel',b.dataset.t===n));
+  const t=T[n],rel=RELS.filter(r=>r.c===n||r.p===n);
+  $('#detail').innerHTML=`<h3>${E(n)}: ${E(t.about.toLowerCase())}</h3>
+  <ul class=rels>${t.pk?`<li>Composite primary key: (${E(t.pk.join(', '))}). One row per dish per order.</li>`:''}${rel.map(r=>`<li>${E(SENT[r.c+'.'+r.fk])}</li>`).join('')}</ul>
+  <div class=tw><table class=dt><thead><tr>${t.cols.map(c=>`<th>${E(c[0])}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class=ctl style="margin-top:10px"><button class="btn" data-run="SELECT * FROM ${n};">Query ${E(n)} in the playground</button></div>`;
+};
+grid.addEventListener('click',e=>{const s=e.target.closest('[data-sel]'),r=e.target.closest('[data-rel]');if(s)showT(s.dataset.sel);if(r){setRel(r.dataset.rel);showT(r.dataset.rel.split('.')[0])}});
+grid.addEventListener('mouseover',e=>{const r=e.target.closest('[data-rel]');if(r&&!hiRel){const k=r.dataset.rel;svg.querySelectorAll('.rel').forEach((g,i)=>g.classList.toggle('hi',RELS[i].c+'.'+RELS[i].fk===k))}});
+grid.addEventListener('mouseout',e=>{if(e.target.closest('[data-rel]')&&!hiRel)svg.querySelectorAll('.rel').forEach(g=>g.classList.remove('hi'))});
+const erRO=new ResizeObserver(()=>drawER());erRO.observe(grid);
+if(document.fonts)document.fonts.ready.then(drawER);
+showT('orders');
+
+/* ---------- 4. tricky rows ---------- */
+$('#tricks').innerHTML=FR.TRICKY.map((k,i)=>`<div class=tk data-k="${i}"><h4>${E(k.t)}</h4><p><span class=lbl>Rows:</span> ${E(k.rows)}</p><p><span class=lbl>Tests:</span> ${E(k.tests)}</p><button class="btn" data-tk="${i}">Show me</button></div>`).join('');
+$('#tricks').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b)return;document.querySelectorAll('.tk.on').forEach(x=>x.classList.remove('on'));b.closest('.tk').classList.add('on');runHere(FR.TRICKY[+b.dataset.tk].sql)});
+
+/* ---------- 5. table list beside the playground ---------- */
+$('#tlist').innerHTML='<h3>Tables</h3>'+FR.ORDER.map(n=>`<div><button class=tn data-run="SELECT * FROM ${n} LIMIT 20;">${n}<small>${T[n].rows.length} rows</small></button><div class=tcols>${T[n].cols.map(c=>E(c[0])+' '+E(c[1])).join(', ')}</div></div>`).join('')+'<p class=fine>Click a table to see its rows.</p>';
+
+/* ---------- 6. shell commands ---------- */
+const TASKS=['Connect','List databases','Switch database','List tables','Describe a table','Run a script','Quit'];
+const TOOLS=[
+  ['PostgreSQL (psql)',['psql -h host -U user -d db','\\l','\\c db','\\dt','\\d orders','\\i file.sql','\\q']],
+  ['MySQL (mysql)',['mysql -h host -u user -p db','SHOW DATABASES;','USE db;','SHOW TABLES;','DESCRIBE orders;','SOURCE file.sql;','exit']],
+  ['SQL Server (sqlcmd)',['sqlcmd -S host -U user -d db','SELECT name FROM sys.databases;','USE db;','SELECT name FROM sys.tables;',"EXEC sp_help 'orders';",':r file.sql','exit']],
+  ['Oracle (sqlplus)',['sqlplus user@//host:1521/service','SELECT name FROM v$database;','(connect to another service)','SELECT table_name FROM user_tables;','DESC orders','@file.sql','exit']],
+  ['SQLite (sqlite3)',['sqlite3 practice.db','.databases','(one file is one database: open another file)',".tables   or   SELECT name FROM sqlite_master WHERE type='table';",'PRAGMA table_info(orders);','.read file.sql','.quit'],{3:"SELECT name FROM sqlite_master WHERE type='table';",4:'PRAGMA table_info(orders);'}]
+];
+let tool=0;
+const drawTools=()=>{
+  $('#tools').innerHTML=TOOLS.map((t,i)=>`<button class=opt aria-pressed="${i===tool}" data-tool="${i}">${E(t[0])}</button>`).join('');
+  const [,cmds,runs={}]=TOOLS[tool];
+  $('#cmds').innerHTML=TASKS.map((k,i)=>{const c=cmds[i],plain=c.startsWith('(');return `<div class=cmd><span class=task>${E(k)}</span>${plain?`<span class=fine>${E(c)}</span>`:`<code id="sh${i}">${E(c)}</code>`}<span class=acts>${plain?'':`<button class="btn small" data-copy="sh${i}">Copy</button>`}${runs[i]?`<button class="btn small" data-run="${E(runs[i])}">Run here</button>`:''}</span></div>`}).join('');
+};
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b){tool=+b.dataset.tool;drawTools()}});
+drawTools();
+}
+</script>
+</body>
+</html>

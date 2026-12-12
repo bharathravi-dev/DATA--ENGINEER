@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Totals and groups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g5:light-dark(#c4577a,#e597b0);--g0:light-dark(#8a8f96,#8d929a)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.full{margin-top:16px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.mut{color:var(--mut)}
+.nul{color:var(--mut);font-style:italic}
+.bad-t{color:var(--bad);font-weight:600}
+/* step 1: rows fold into one */
+.stackbox{position:relative}
+.orows{display:flex;flex-direction:column;gap:4px;overflow:hidden;transition:height .6s cubic-bezier(.2,.7,.2,1)}
+.orow{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px;align-items:center;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;transition:transform .6s cubic-bezier(.2,.7,.2,1);flex:none}
+.orow .st{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow b{font-variant-numeric:tabular-nums;font-weight:600}
+.orow>*{transition:opacity .3s}
+.folded .orow>*{opacity:0}
+.folded .orow{box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pile{position:absolute;left:12px;top:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.result{min-height:64px;border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.result.on{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.result .big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.result .mut{font-size:14px}
+/* step 2: counting cells */
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.pc{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 8px;display:grid;font-size:13px;transition:background .25s,border-color .25s,opacity .25s}
+.pc small{color:var(--mut)}
+.pc b{font:600 16px "JetBrains Mono",monospace}
+.pc.cnt{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.pc.skip{opacity:.45;text-decoration:line-through}
+.pc.dup{opacity:.55;border-style:dashed}
+.counter{font:600 18px "JetBrains Mono",monospace}
+.counter b{font-size:26px;color:var(--acc-ink)}
+/* buckets (steps 3, 4, 6, 9) */
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool:empty{display:none}
+.oc{--gc:var(--g0);max-width:100%;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-left:4px solid var(--gc);border-radius:8px;background:var(--card);font-size:13px;white-space:nowrap;transition:opacity .3s}
+.oc b{font-weight:600}
+.oc small{font:12px "JetBrains Mono",monospace;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.oc b,.oc span{flex:none}
+.oc span{font-variant-numeric:tabular-nums}
+.oc.out{opacity:.4;text-decoration:line-through}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;align-items:start}
+.bks:empty{display:none}
+.bk{--gc:var(--g0);border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gc) 6%,var(--card));padding:8px;display:grid;gap:6px;align-content:start;transition:opacity .3s,border-color .3s}
+.bk>header{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.bk>header small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.bk .body{display:flex;flex-wrap:wrap;gap:4px;min-height:32px}
+.bk>footer{font-size:13px;color:var(--mut);min-height:20px}
+.bk.done>footer{color:var(--ink);font-weight:600}
+.bk.out{opacity:.5;border-style:dashed;border-color:var(--bad)}
+.bk.out>footer{color:var(--bad)}
+.bres:empty{display:none}
+table.tbl td code{overflow-wrap:normal}
+#f7t th,#f7t td{padding:7px 9px}
+.tbl td.hl{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.tbl tr.sub td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:600}
+.tbl tr.grand td{background:color-mix(in srgb,var(--acc) 26%,transparent);font-weight:700}
+.tbl tfoot td{border-top:1px solid var(--line2);font-weight:700}
+.tbl .cx{display:none}
+.tbl.showcx .cx{display:table-cell;animation:glow 1.2s ease-out}
+@keyframes glow{from{background:color-mix(in srgb,var(--acc) 40%,transparent)}}
+.zero{color:var(--mut)}
+.ctl{display:grid;gap:8px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+select.sel{font:15px "JetBrains Mono",monospace;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);max-width:100%}
+.ritem{display:inline-flex;align-items:center;height:30px;padding:0 9px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font-size:13px;white-space:nowrap;transition:opacity .35s,transform .35s}
+.melt .ritem{opacity:0;transform:scale(.6)}
+.joined{font:13px/1.5 "JetBrains Mono",monospace;background:color-mix(in srgb,var(--acc) 16%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere;width:100%}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+.order-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px "JetBrains Mono",monospace;margin:8px 0 12px}
+.order-line span{padding:4px 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card)}
+.order-line span.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.order-line i{font-style:normal;color:var(--mut)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Totals and groups</h1>
+      <p>Lesson 06 of the SQL chapter. After this page you can turn FoodRun's orders into totals, counts and averages, split them into groups, filter the groups, and build small reports with subtotals.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Fold many rows into one number with COUNT, SUM, AVG, MIN and MAX</li>
+        <li>Count rows, filled-in values and different values, and know which is which</li>
+        <li>Split rows into groups with GROUP BY and get one result row per group</li>
+        <li>Filter rows with WHERE and filter groups with HAVING</li>
+        <li>Count several things in one pass with CASE inside SUM</li>
+        <li>Add subtotals and grand totals, and join many values into one string</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 05 (SELECT, WHERE, ORDER BY, LIMIT, CASE, NULL and COALESCE, and the order a query runs in). <b>New words here:</b> aggregate, group, GROUP BY, HAVING, conditional aggregation, subtotal, ROLLUP. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 9</span>
+    <h2>How do you turn 12 orders into one number?</h2>
+    <p class="plain"><b>In plain words:</b> the FoodRun owner asks, "How much money did all our orders add up to?" She wants one number, not 12 rows. A function that squeezes many rows into one value is called an <b>aggregate</b>.</p>
+    <div class="split">
+      <div>
+        <p>So far every query gave back one output row per table row. An <b>aggregate function</b> is different: it reads many rows and returns <b>one value</b>. The five you will use every day:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Function</th><th>What it does</th><th>On FoodRun orders</th></tr></thead>
+          <tbody>
+            <tr><td><code>COUNT(*)</code></td><td>counts rows</td><td class="n">12</td></tr>
+            <tr><td><code>SUM(total_amount)</code></td><td>adds the values</td><td class="n">₹5,723</td></tr>
+            <tr><td><code>AVG(total_amount)</code></td><td>adds, then divides by how many</td><td class="n">₹476.92</td></tr>
+            <tr><td><code>MIN(total_amount)</code></td><td>smallest value</td><td class="n">₹90</td></tr>
+            <tr><td><code>MAX(total_amount)</code></td><td>largest value</td><td class="n">₹1,046</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">You can ask for all of them at once:</p>
+        <pre>SELECT COUNT(*)                     AS orders,
+       SUM(total_amount)            AS total,
+       ROUND(AVG(total_amount), 2)  AS average,
+       MIN(total_amount)            AS smallest,
+       MAX(total_amount)            AS largest
+FROM orders;</pre>
+        <p style="margin-top:12px"><code>SUM</code> and <code>AVG</code> need numbers. <code>MIN</code> and <code>MAX</code> also work on dates and text: <code>MIN(order_time)</code> is the first order (2026-03-01 08:15:00), and <code>MAX(item_name)</code> is the last name in A to Z order (Veg Biryani).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="Aggregate function"></div>
+        <pre id="f1sql">SELECT ... FROM orders;</pre>
+        <div class="stackbox"><div class="orows" id="f1rows"></div><div class="pile" id="f1pile" hidden>12 rows, folded</div></div>
+        <div class="result" id="f1res" aria-live="polite"><span class="mut">The result will appear here.</span></div>
+        <div class="row"><button type="button" class="btn" id="f1back" disabled>Show the 12 rows again</button></div>
+        <p class="cap" id="f1cap">Pick a function. The 12 order rows fold into one result row.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the revenue trap</h4><p>₹5,723 is the total of <b>every</b> order, including order 105 (cancelled, ₹90), 111 (still preparing, ₹200) and 112 (out for delivery, ₹348). Money actually earned from delivered orders is <b>₹5,085</b>. Before you call a SUM "revenue", ask which rows should count. You will fix this properly in steps 6 and 7.</p></div>
+    <details class="deeper"><summary>Go deeper: statistics, medians and integer averages in other databases</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Function</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>STDDEV</code>, <code>VARIANCE</code></td><td>Spread of the values. Names vary: <code>STDEV</code> / <code>VAR</code> in SQL Server, <code>STDDEV_SAMP</code> / <code>STDDEV_POP</code> in PostgreSQL, Snowflake and BigQuery. SQLite (this playground) has none of them; the "Variance by hand" chip below computes it with AVG.</td></tr>
+          <tr><td><code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)</code></td><td>The median. PostgreSQL, Oracle, Snowflake. SQL Server allows it only as a window function: <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x) OVER ()</code>.</td></tr>
+          <tr><td><code>MEDIAN(x)</code></td><td>Oracle, Snowflake, Databricks.</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Integer AVG.</b> <code>AVG</code> of an INT column returns a decimal in PostgreSQL, MySQL and SQLite, but a <b>cut-off integer</b> in SQL Server (AVG of 1 and 2 gives 1). In SQL Server write <code>AVG(total_amount * 1.0)</code> or <code>AVG(CAST(total_amount AS DECIMAL(12,2)))</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 9</span>
+    <h2>COUNT(*), COUNT(column) or COUNT(DISTINCT column)?</h2>
+    <p class="plain"><b>In plain words:</b> "How many orders?", "How many orders already have a rider?" and "How many different riders?" sound alike but have three different answers: 12, 10 and 4.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>You write</th><th>It counts</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>COUNT(*)</code></td><td>every row, NULLs included</td><td class="n">12</td></tr>
+            <tr><td><code>COUNT(partner_id)</code></td><td>rows where the value is not NULL</td><td class="n">10</td></tr>
+            <tr><td><code>COUNT(DISTINCT partner_id)</code></td><td>different non-NULL values</td><td class="n">4</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Orders 105 and 111 have no rider yet (partner_id is NULL), so <code>COUNT(partner_id)</code> skips them. The 10 that remain were carried by only 4 riders, so <code>COUNT(DISTINCT partner_id)</code> is 4.</p>
+        <p>The same rule holds for every aggregate: <b>SUM, AVG, MIN and MAX ignore NULLs</b>. So <code>AVG(x)</code> is <code>SUM(x) / COUNT(x)</code>, not <code>SUM(x) / COUNT(*)</code>. If a NULL should count as 0, wrap it first: <code>AVG(COALESCE(x, 0))</code> (lesson 05).</p>
+        <p>Customers show it too: 7 customers, but Gita and Harish have no email, so <code>COUNT(email)</code> is 5.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Which count"></div>
+        <div class="counter" aria-live="polite"><span id="f2fn">COUNT(*)</span> = <b id="f2n">0</b></div>
+        <div class="pcs" id="f2cells"></div>
+        <p class="cap" id="f2cap">Each card is one order: its id and its partner_id. Pick a count and watch which cards it counts.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>No rows at all</h4><p>If WHERE leaves nothing, <code>COUNT(*)</code> returns <b>0</b> but <code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code> return <b>NULL</b>. Try the "No rows" chip below. Use <code>COALESCE(SUM(total_amount), 0)</code> when a report must show 0.</p></div>
+    <details class="deeper"><summary>Go deeper: COUNT(1), and counting distinct values on billions of rows</summary><div>
+      <p><code>COUNT(1)</code> counts rows exactly like <code>COUNT(*)</code>; modern databases run them the same way. Pick <code>COUNT(*)</code> for readability.</p>
+      <p>An exact <code>COUNT(DISTINCT)</code> on billions of rows is slow, because every value must be compared with every other (in Spark that means a full shuffle). Big-data engines offer approximate versions built on the HyperLogLog algorithm, usually within 1 to 2% of the true answer:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Function</th></tr></thead>
+        <tbody>
+          <tr><td>Spark / Databricks, BigQuery, SQL Server 2019+, Oracle 12c+</td><td><code>APPROX_COUNT_DISTINCT(col)</code></td></tr>
+          <tr><td>Snowflake</td><td><code>APPROX_COUNT_DISTINCT(col)</code> or <code>HLL(col)</code></td></tr>
+          <tr><td>Redshift</td><td><code>APPROXIMATE COUNT(DISTINCT col)</code></td></tr>
+          <tr><td>Percentiles</td><td><code>APPROX_PERCENTILE(col, 0.5)</code> (Spark, Snowflake), <code>APPROX_QUANTILES</code> (BigQuery)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">Use them for dashboards and monitoring, <b>never</b> for money. SQLite has none of them; at FoodRun's size an exact count is instant anyway.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 9</span>
+    <h2>How do you get one total per status, not one for everything?</h2>
+    <p class="plain"><b>In plain words:</b> sort the order slips into piles, one pile per status. Then count each pile. <code>GROUP BY</code> does exactly that: it splits rows into <b>groups</b> (rows that share a value), then runs the aggregate once per group.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT status,
+       COUNT(*)          AS orders,
+       SUM(total_amount) AS revenue
+FROM orders
+GROUP BY status;</pre>
+        <p style="margin-top:12px">What the database does inside:</p>
+        <ol>
+          <li><b>Rows:</b> take the 12 orders.</li>
+          <li><b>Group:</b> put every row with the same status into one bucket. 4 statuses, so 4 buckets.</li>
+          <li><b>Aggregate:</b> run COUNT and SUM inside each bucket. Each bucket becomes one result row.</li>
+        </ol>
+      </div>
+      <div>
+        <p>The result: 12 rows in, 4 rows out.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>status</th><th>orders</th><th>revenue</th></tr></thead>
+          <tbody>
+            <tr><td>CANCELLED</td><td class="n">1</td><td class="n">90</td></tr>
+            <tr><td>DELIVERED</td><td class="n">9</td><td class="n">5085</td></tr>
+            <tr><td>OUT_FOR_DELIVERY</td><td class="n">1</td><td class="n">348</td></tr>
+            <tr><td>PREPARING</td><td class="n">1</td><td class="n">200</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">There is the ₹5,085 of delivered revenue, on its own row. In the figure below, press the buttons in order, then pick another column to group by.</p>
+      </div>
+    </div>
+    <div class="figure full" id="f3"></div>
+    <div class="callout"><h4>Common mistake: expecting groups in order</h4><p>GROUP BY does not promise any row order. SQLite often happens to return groups sorted; other databases do not. If order matters, add <code>ORDER BY</code>, for example <code>ORDER BY revenue DESC</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: NULL forms its own group</summary><div>
+      <p>Group by <code>partner_id</code> in the figure: orders 105 and 111 have no rider, and they land together in one <b>NULL</b> group (2 orders, ₹290). For grouping, all NULLs count as the same value, even though <code>NULL = NULL</code> is not true in WHERE. Rename it in reports with <code>COALESCE(partner_id, 0)</code> or a CASE.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 9</span>
+    <h2>What if you group by two columns, or by a calculation?</h2>
+    <p class="plain"><b>In plain words:</b> "How many UPI orders were delivered? How many were cancelled?" Now a pile is one <b>combination</b>: UPI + DELIVERED is one pile, UPI + CANCELLED another.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT payment_method, status,
+       COUNT(*)          AS orders,
+       SUM(total_amount) AS revenue
+FROM orders
+GROUP BY payment_method, status
+ORDER BY payment_method, status;</pre>
+        <p style="margin-top:12px">Only combinations that really exist get a group. FoodRun has 3 payment methods and 4 statuses, but only 6 combinations appear (there is no CASH order that was cancelled, for example).</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>payment_method</th><th>status</th><th>orders</th><th>revenue</th></tr></thead>
+          <tbody>
+            <tr><td>CARD</td><td>DELIVERED</td><td class="n">2</td><td class="n">1574</td></tr>
+            <tr><td>CARD</td><td>PREPARING</td><td class="n">1</td><td class="n">200</td></tr>
+            <tr><td>CASH</td><td>DELIVERED</td><td class="n">2</td><td class="n">1246</td></tr>
+            <tr><td>UPI</td><td>CANCELLED</td><td class="n">1</td><td class="n">90</td></tr>
+            <tr><td>UPI</td><td>DELIVERED</td><td class="n">5</td><td class="n">2265</td></tr>
+            <tr><td>UPI</td><td>OUT_FOR_DELIVERY</td><td class="n">1</td><td class="n">348</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Group by a calculation</h3>
+        <p>You can group by any expression, not only a plain column. A CASE (lesson 04) turns each amount into a size band, then GROUP BY counts each band:</p>
+        <pre>SELECT CASE WHEN total_amount &lt; 300 THEN 'small'
+            WHEN total_amount &lt; 700 THEN 'medium'
+            ELSE 'large' END AS size_band,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY CASE WHEN total_amount &lt; 300 THEN 'small'
+              WHEN total_amount &lt; 700 THEN 'medium'
+              ELSE 'large' END;</pre>
+        <p style="margin-top:12px">FoodRun splits neatly: 4 small, 4 medium, 4 large. Orders per day works the same way with <code>date(order_time)</code>, which keeps only the date part (lesson 07 covers date functions).</p>
+      </div>
+    </div>
+    <div class="figure full" id="f4"></div>
+    <details class="deeper"><summary>Go deeper: GROUP BY an alias or a position</summary><div>
+      <p>Repeating a long CASE is tiring. PostgreSQL, MySQL, SQLite, Spark, Snowflake and BigQuery let you write <code>GROUP BY size_band</code> (the alias) or <code>GROUP BY 1</code> (the first SELECT column). SQL Server and Oracle require the full expression. Positions break silently when someone reorders the SELECT list, so prefer names in code that lives a long time.</p>
+      <pre>-- PostgreSQL: hires per year in the notes, orders per day here
+SELECT EXTRACT(DAY FROM order_time) AS day_no, COUNT(*) AS orders
+FROM orders
+GROUP BY EXTRACT(DAY FROM order_time)
+ORDER BY day_no;</pre>
+      <p style="margin-top:12px">SQLite has no <code>EXTRACT</code>; it uses <code>strftime('%d', order_time)</code> or <code>date(order_time)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 9</span>
+    <h2>Why can't you SELECT order_id when you group by payment method?</h2>
+    <p class="plain"><b>In plain words:</b> after grouping, each pile becomes <b>one</b> line on the report. The UPI pile has 7 different order ids. One line can't show 7 ids, so the database needs you to say which single value you want: a count, a smallest, a largest.</p>
+    <div class="split">
+      <div>
+        <p><b>The golden rule:</b> every column in SELECT must either be in <code>GROUP BY</code> or be inside an aggregate.</p>
+        <pre>-- Breaks the rule: order_id is not grouped
+SELECT payment_method, order_id, COUNT(*)
+FROM orders
+GROUP BY payment_method;
+
+-- Follows the rule
+SELECT payment_method, COUNT(*) AS orders
+FROM orders
+GROUP BY payment_method;</pre>
+        <p style="margin-top:12px"><code>payment_method</code> is fine because it has one value per group. <code>order_id</code> has many, so wrap it: <code>COUNT(order_id)</code>, <code>MIN(order_id)</code>, or the list of all of them (step 9).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5pick" role="group" aria-label="Second SELECT column"></div>
+        <pre id="f5sql"></pre>
+        <div class="bks" id="f5bks"></div>
+        <div class="tbl-wrap"><table class="tbl" id="f5tbl"></table></div>
+        <div class="verdict" id="f5say" aria-live="polite"></div>
+        <p class="cap">Three buckets, one result row each. Pick what to show next to payment_method.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: trusting SQLite here</h4><p>PostgreSQL, SQL Server and Oracle stop with an error such as <code>column "orders.order_id" must appear in the GROUP BY clause or be used in an aggregate function</code>. SQLite (this playground) and old MySQL <b>quietly pick one value</b> from the group with no warning. The query "works", but the order_id it shows means nothing. Follow the rule even when the database lets you off.</p></div>
+    <details class="deeper"><summary>Go deeper: when a non-grouped column is allowed</summary><div>
+      <p>MySQL 5.7+ (with the default <code>ONLY_FULL_GROUP_BY</code> mode) and PostgreSQL accept a column that is <b>functionally dependent</b> on the grouped key: if you <code>GROUP BY orders.order_id</code>, the primary key, any other orders column is allowed because it can only have one value per group. MySQL also has <code>ANY_VALUE(col)</code> to say "any one value is fine, I know it's the same". SQLite has a special case: with a lone <code>MIN()</code> or <code>MAX()</code>, the bare columns come from the row that holds the minimum or maximum.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 9</span>
+    <h2>WHERE or HAVING: filter rows, or filter groups?</h2>
+    <p class="plain"><b>In plain words:</b> WHERE throws away order slips <b>before</b> you sort them into piles. HAVING throws away whole piles <b>after</b> they are counted. "Only delivered orders" is a WHERE. "Only restaurants that earned more than ₹1,000" is a HAVING, because you can't know a restaurant's total until its pile is added up.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>WHERE</th><th>HAVING</th></tr></thead>
+          <tbody>
+            <tr><td>Filters</td><td>single rows</td><td>groups</td></tr>
+            <tr><td>Runs</td><td>before GROUP BY</td><td>after GROUP BY</td></tr>
+            <tr><td>Can use SUM, COUNT...?</td><td>No</td><td>Yes</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Remember the run order from lesson 03:</p>
+        <div class="order-line"><span>FROM</span><i>→</i><span class="hot">WHERE</span><i>→</i><span>GROUP BY</span><i>→</i><span class="hot">HAVING</span><i>→</i><span>SELECT</span><i>→</i><span>ORDER BY</span><i>→</i><span>LIMIT</span></div>
+        <pre>SELECT restaurant_id,
+       COUNT(*)          AS orders,
+       SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'          -- row filter
+GROUP BY restaurant_id
+HAVING SUM(total_amount) &gt; 1000;    -- group filter</pre>
+        <p style="margin-top:12px">With the WHERE, restaurant 1 (Biryani Junction) drops from ₹1,144 to ₹796, because its order 112 is still out for delivery. Then HAVING removes it. Only restaurants 3 (₹1,117) and 4 (₹2,392) are left. Turn the WHERE on and off in the figure to see it.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label><input type="checkbox" id="f6w"> Use <code>WHERE status = 'DELIVERED'</code></label>
+          <label for="f6r">HAVING SUM(total_amount) &gt; <output id="f6o">1000</output></label>
+          <input type="range" id="f6r" min="0" max="2400" step="100" value="1000" aria-label="HAVING threshold in rupees">
+        </div>
+        <pre id="f6sql"></pre>
+        <div class="bks" id="f6bks"></div>
+        <div class="tbl-wrap"><table class="tbl" id="f6tbl"></table></div>
+        <p class="cap" id="f6cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes</h4><p><b>Aggregate in WHERE:</b> <code>WHERE SUM(total_amount) &gt; 1000</code> fails (SQLite says "misuse of aggregate"). WHERE runs before any group exists, so there is no SUM yet. Move it to HAVING.</p><p><b>Row condition in HAVING:</b> <code>HAVING status = 'DELIVERED'</code> after <code>GROUP BY status</code> gives the right answer, but the database builds every group first and throws most away. Filter rows in WHERE: less work, and it reads more clearly.</p></div>
+    <details class="deeper"><summary>Go deeper: aliases in HAVING, HAVING without GROUP BY</summary><div>
+      <p><b>Alias in HAVING:</b> MySQL and SQLite accept <code>HAVING revenue &gt; 1000</code>. PostgreSQL, SQL Server and Oracle don't, because HAVING runs before SELECT names the column. Repeat the expression to be safe.</p>
+      <p><b>HAVING with no GROUP BY</b> treats the whole table as one group: <code>SELECT COUNT(*) FROM orders HAVING COUNT(*) &gt; 10</code> returns one row (12) or no rows at all.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 9</span>
+    <h2>Can one query count delivered, cancelled and revenue together?</h2>
+    <p class="plain"><b>In plain words:</b> give each order a 1 if it was delivered and a 0 if not, then add the 1s. That gives the delivered count, in the same pass as every other total. Putting a <code>CASE</code> inside an aggregate is called <b>conditional aggregation</b>. It is the most useful trick in reporting SQL.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT COUNT(*) AS total_orders,
+       SUM(CASE WHEN status = 'DELIVERED'
+                THEN 1 ELSE 0 END) AS delivered,
+       SUM(CASE WHEN status = 'CANCELLED'
+                THEN 1 ELSE 0 END) AS cancelled,
+       SUM(CASE WHEN status = 'DELIVERED'
+                THEN total_amount
+                ELSE 0 END)        AS delivered_revenue,
+       ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED'
+                THEN 1 ELSE 0 END) / COUNT(*), 1)
+                                   AS cancel_pct
+FROM orders;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>total_orders</th><th>delivered</th><th>cancelled</th><th>delivered_revenue</th><th>cancel_pct</th></tr></thead>
+          <tbody><tr><td class="n">12</td><td class="n">9</td><td class="n">1</td><td class="n">5085</td><td class="n">8.3</td></tr></tbody>
+        </table></div>
+        <p style="margin-top:12px">WHERE could give you delivered revenue too, but WHERE removes rows for <b>every</b> column. Conditional aggregation lets each column pick its own rows, so all-orders and delivered-only numbers sit side by side.</p>
+        <p>Add GROUP BY and you get a <b>mini pivot</b>: statuses turned into columns, one row per payment method. The first Try it chip shows it.</p>
+      </div>
+      <div class="figure">
+        <label class="row" style="font-size:15px">Condition: <select class="sel" id="f7c" aria-label="Status in the CASE"></select></label>
+        <div class="row"><button type="button" class="btn pri" id="f7a">1. Add the CASE columns</button><button type="button" class="btn" id="f7b" disabled>2. SUM each column</button><button type="button" class="btn" id="f7z">Start over</button></div>
+        <div class="tbl-wrap"><table class="tbl" id="f7t"></table></div>
+        <p class="cap" id="f7cap">The orders table. Step 1 adds two CASE columns, step 2 adds them up.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: integer division</h4><p><code>100 * 1 / 12</code> is <b>8</b> in SQLite, PostgreSQL and SQL Server, because whole number divided by whole number throws away the fraction. Write <code>100.0 * ...</code> to get 8.33. MySQL and Oracle return the decimal anyway, so the bug hides until the query moves.</p></div>
+    <details class="deeper"><summary>Go deeper: shorter forms in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Count where</th><th>Sum where</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI / all</td><td><code>SUM(CASE WHEN c THEN 1 ELSE 0 END)</code></td><td><code>SUM(CASE WHEN c THEN x END)</code></td></tr>
+          <tr><td>PostgreSQL, SQLite</td><td><code>COUNT(*) FILTER (WHERE c)</code></td><td><code>SUM(x) FILTER (WHERE c)</code></td></tr>
+          <tr><td>Spark / Databricks</td><td><code>COUNT_IF(c)</code> or <code>COUNT(*) FILTER (WHERE c)</code></td><td><code>SUM(x) FILTER (WHERE c)</code></td></tr>
+          <tr><td>Snowflake</td><td><code>COUNT_IF(c)</code></td><td><code>SUM(IFF(c, x, 0))</code></td></tr>
+          <tr><td>BigQuery</td><td><code>COUNTIF(c)</code></td><td><code>SUM(IF(c, x, 0))</code></td></tr>
+          <tr><td>MySQL</td><td><code>SUM(c)</code> (true is 1, false is 0)</td><td><code>SUM(IF(c, x, 0))</code></td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">FILTER runs in this playground (try the chip). <b>ELSE 0 or no ELSE?</b> <code>SUM(CASE WHEN c THEN x END)</code> returns NULL if no row matches; with <code>ELSE 0</code> it returns 0. Lesson 11 uses this same trick to pivot rows into columns.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 9</span>
+    <h2>How do you add subtotals and a grand total?</h2>
+    <p class="plain"><b>In plain words:</b> a report shows revenue per payment method and status, then a <b>subtotal</b> line for each payment method, then one grand total at the bottom, like the last lines of a bill. <code>ROLLUP</code>, <code>CUBE</code> and <code>GROUPING SETS</code> ask for several groupings in one query.</p>
+    <div class="split">
+      <div>
+        <pre>-- Standard SQL (not SQLite)
+SELECT payment_method, status, SUM(total_amount) AS revenue
+FROM orders
+GROUP BY ROLLUP (payment_method, status)
+ORDER BY payment_method, status;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>You write</th><th>Groupings you get</th></tr></thead>
+          <tbody>
+            <tr><td><code>ROLLUP(a, b)</code></td><td>(a, b), (a), (): subtotals that follow the order you list</td></tr>
+            <tr><td><code>CUBE(a, b)</code></td><td>(a, b), (a), (b), (): every combination</td></tr>
+            <tr><td><code>GROUPING SETS ((a), (b), ())</code></td><td>exactly the ones you list</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">On a subtotal row, the column being "totalled over" shows <b>NULL</b>. The grand total has NULL in both.</p>
+        <p><b>The playground can't run ROLLUP:</b> SQLite doesn't have it. You can build the same result by stacking three ordinary GROUP BY queries with <code>UNION ALL</code> (lesson 11 explains UNION ALL; for now, read it as "put these results one under the other"). The Try it box does that.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="Grouping type"></div>
+        <pre id="f8sql"></pre>
+        <div class="tbl-wrap"><table class="tbl" id="f8t"></table></div>
+        <p class="cap" id="f8cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a subtotal NULL or a real NULL?</h4><p>If a grouped column already contains NULLs (like partner_id for orders 105 and 111), a ROLLUP subtotal row and a real NULL group look the same. Use <code>GROUPING(col)</code>: it returns 1 on subtotal rows and 0 on normal rows.</p>
+<pre>SELECT CASE WHEN GROUPING(payment_method) = 1 THEN 'ALL'
+            ELSE payment_method END AS payment_method,
+       SUM(total_amount) AS revenue
+FROM orders
+GROUP BY ROLLUP (payment_method);</pre></div>
+    <details class="deeper"><summary>Go deeper: syntax by database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Syntax</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, SQL Server, Oracle, Snowflake, Spark, BigQuery, Redshift</td><td><code>GROUP BY ROLLUP (a, b)</code>, <code>CUBE (a, b)</code>, <code>GROUPING SETS (...)</code></td></tr>
+          <tr><td>MySQL, SQL Server (older form)</td><td><code>GROUP BY a, b WITH ROLLUP</code></td></tr>
+          <tr><td>SQLite</td><td>none: stack GROUP BY queries with <code>UNION ALL</code></td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">In the UNION ALL version you write the "which level is this row" label yourself (the <code>row_type</code> column), which does the job of <code>GROUPING()</code>. ROLLUP reads the table once; the UNION ALL version reads it once per level, which matters only on big tables.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 9</span>
+    <h2>How do you list every dish of a restaurant on one line?</h2>
+    <p class="plain"><b>In plain words:</b> instead of counting the items in a pile, glue their names together: "Chicken Dum Biryani, Veg Biryani, Double Ka Meetha". This is <b>string aggregation</b>: it joins the values of a group into one piece of text.</p>
+    <div class="split">
+      <div>
+        <p>In SQLite and MySQL it is <code>group_concat</code>. The second argument is the separator. Add <code>ORDER BY</code> inside to fix the order; without it the order is not guaranteed.</p>
+        <pre>SELECT restaurant_id,
+       group_concat(item_name, ', '
+                    ORDER BY item_name) AS dishes
+FROM menu_items
+GROUP BY restaurant_id;</pre>
+        <p style="margin-top:12px">Every database has this, under a different name:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Database</th><th>Syntax</th></tr></thead>
+          <tbody>
+            <tr><td>SQLite 3.44+</td><td><code>group_concat(x, ', ' ORDER BY x)</code> or <code>string_agg(x, ', ')</code></td></tr>
+            <tr><td>MySQL</td><td><code>GROUP_CONCAT(x ORDER BY x SEPARATOR ', ')</code></td></tr>
+            <tr><td>PostgreSQL, BigQuery</td><td><code>STRING_AGG(x, ', ' ORDER BY x)</code></td></tr>
+            <tr><td>SQL Server 2017+</td><td><code>STRING_AGG(x, ', ') WITHIN GROUP (ORDER BY x)</code></td></tr>
+            <tr><td>Oracle, Snowflake, Redshift, Db2</td><td><code>LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x)</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f9go">Join each group into one string</button><button type="button" class="btn" id="f9z">Start over</button></div>
+        <div class="pick" id="f9pick" role="group" aria-label="Order inside the group"></div>
+        <pre id="f9sql"></pre>
+        <div class="bks" id="f9bks"></div>
+        <p class="cap" id="f9cap">The 16 menu items, grouped by restaurant. Press the button to join each group's names.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: Spark, Hive and arrays</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Engine</th><th>Syntax</th></tr></thead>
+        <tbody>
+          <tr><td>Spark / Databricks</td><td><code>ARRAY_JOIN(ARRAY_SORT(COLLECT_LIST(x)), ', ')</code>, or <code>STRING_AGG</code> / <code>LISTAGG</code> on newer runtimes</td></tr>
+          <tr><td>Hive</td><td><code>CONCAT_WS(', ', COLLECT_LIST(x))</code></td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Collect into an array</b> instead of a string (handy for Spark jobs and JSON output): <code>ARRAY_AGG(x)</code> in PostgreSQL, Snowflake and BigQuery; <code>COLLECT_LIST(x)</code> and <code>COLLECT_SET(x)</code> in Spark and Hive (SET drops duplicates). In SQLite, <code>group_concat(DISTINCT x)</code> drops duplicates, but then the separator must be the default comma.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with everything from this page. Each chip is a small report. The last chip peeks at lesson 08.</p>
+    <div id="sandbox"></div>
+    <details class="deeper"><summary>Preview: totals with restaurant names (JOIN, lesson 08)</summary><div>
+      <p>Restaurant names live in the <code>restaurants</code> table, not in <code>orders</code>. A JOIN glues the two tables together row by row; you'll learn it properly in lesson 08. Here is just what it looks like with GROUP BY:</p>
+      <pre>SELECT r.restaurant_name,
+       COUNT(*)            AS orders,
+       SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_name
+ORDER BY revenue DESC;</pre>
+      <p style="margin-top:12px">Slice Street comes first with ₹2,392. One trap for later: after a LEFT JOIN, <code>COUNT(*)</code> gives Farhan (who never ordered) a count of 1, because his row is still there with NULLs. <code>COUNT(o.order_id)</code> gives the true 0.</p>
+    </div></details>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>Selecting a column that is neither grouped nor aggregated.</b> Wrap it (<code>COUNT</code>, <code>MIN</code>, <code>group_concat</code>) or add it to GROUP BY. SQLite won't warn you.</li>
+      <li><b>Aggregate conditions in WHERE.</b> <code>WHERE SUM(...) &gt; 1000</code> fails. Use HAVING.</li>
+      <li><b>Row conditions in HAVING.</b> Works but wastes effort. Put them in WHERE.</li>
+      <li><b>Integer division in averages and ratios.</b> <code>100 * a / b</code> with whole numbers gives a whole number in PostgreSQL, SQL Server and SQLite. Use <code>100.0</code>.</li>
+      <li><b>Mixing up ROLLUP's subtotal NULLs with real NULLs.</b> Use <code>GROUPING()</code>.</li>
+      <li><b><code>COUNT(*)</code> after a LEFT JOIN</b> counts 1 for a group with no match. Count a column from the right-hand table instead (lesson 08).</li>
+      <li><b>The revenue trap.</b> <code>SUM(total_amount)</code> over all orders is ₹5,723; delivered revenue is ₹5,085. Decide which rows count.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the values do.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>One number from many rows</b><code>SELECT COUNT(*), SUM(x),
+  AVG(x), MIN(x), MAX(x)
+FROM t;</code></div>
+      <div><b>Three counts</b><code>COUNT(*)    -- all rows
+COUNT(col)  -- non-NULL
+COUNT(DISTINCT col)
+  -- different values</code></div>
+      <div><b>One row per group</b><code>SELECT status, COUNT(*)
+FROM orders
+GROUP BY status;</code></div>
+      <div><b>The golden rule</b><code>Every SELECT column is
+in GROUP BY or inside
+an aggregate.</code></div>
+      <div><b>Filter rows, then groups</b><code>WHERE status = 'DELIVERED'
+GROUP BY restaurant_id
+HAVING SUM(total_amount)
+       &gt; 1000</code></div>
+      <div><b>Run order</b><code>FROM → WHERE
+→ GROUP BY → HAVING
+→ SELECT → ORDER BY
+→ LIMIT</code></div>
+      <div><b>Count or sum only some rows</b><code>SUM(CASE WHEN c
+    THEN 1 ELSE 0 END)
+SUM(CASE WHEN c
+    THEN x ELSE 0 END)
+COUNT(*) FILTER (WHERE c)</code></div>
+      <div><b>Subtotals</b><code>GROUP BY ROLLUP (a, b)
+  -- (a,b), (a), ()
+GROUP BY CUBE (a, b)
+  -- adds (b)
+SQLite: UNION ALL</code></div>
+      <div><b>Values into one string</b><code>group_concat(x, ', '
+  ORDER BY x)
+STRING_AGG, LISTAGG
+  in other databases</code></div>
+      <div><b>Empty input</b><code>COUNT → 0
+SUM/AVG/MIN/MAX → NULL
+COALESCE(SUM(x), 0)</code></div>
+      <div><b>Ratios</b><code>ROUND(100.0 * part
+      / whole, 1)</code></div>
+      <div><b>Delivered revenue</b><code>SUM(CASE WHEN status =
+  'DELIVERED' THEN
+  total_amount ELSE 0 END)
+-- 5085, not 5723</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. WHERE vs HAVING?</b><br>WHERE filters rows before grouping and can't use aggregates. HAVING filters groups after grouping and can. Put row conditions in WHERE so fewer rows get grouped.</p>
+      <p><b>Q. COUNT(*) vs COUNT(1) vs COUNT(col)?</b><br>COUNT(*) and COUNT(1) both count rows and run the same in modern databases. COUNT(col) skips NULLs. On FoodRun orders: 12, 12, and COUNT(partner_id) = 10.</p>
+      <p><b>Q. What is conditional aggregation? Give an example.</b><br>A CASE inside an aggregate, so each column counts its own rows in one pass: <code>SUM(CASE WHEN status = 'DELIVERED' THEN total_amount ELSE 0 END)</code> gives delivered revenue next to the all-orders total. It is also how you pivot rows into columns.</p>
+      <p><b>Q. ROLLUP vs CUBE?</b><br>ROLLUP(a, b) gives (a, b), (a) and the grand total: subtotals in the listed order. CUBE(a, b) adds (b) too: every combination. GROUPING SETS lists exactly the groupings you want. GROUPING(col) tells subtotal NULLs from real NULLs.</p>
+      <p><b>Q. How do you concatenate values from many rows into one string in MySQL, PostgreSQL and Oracle?</b><br>MySQL <code>GROUP_CONCAT(x ORDER BY x SEPARATOR ', ')</code>; PostgreSQL <code>STRING_AGG(x, ', ' ORDER BY x)</code>; Oracle <code>LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x)</code>.</p>
+      <p><b>Q. How would you count distinct users on 10 billion rows quickly?</b><br>Use an approximate count such as <code>APPROX_COUNT_DISTINCT</code> (HyperLogLog, about 1 to 2% error) when a close answer is enough, or keep a pre-aggregated daily table. An exact COUNT(DISTINCT) needs every value compared, which means a big shuffle in Spark.</p>
+      <p><b>Q. Why does SUM over zero rows return NULL while COUNT returns 0?</b><br>COUNT answers "how many", and none is 0. SUM of nothing has no value to add, so the standard says NULL. Wrap it in COALESCE when a report needs 0.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const O=FR.rowsOf('orders'),M=FR.rowsOf('menu_items'),RS=FR.rowsOf('restaurants');
+const rname=id=>(RS.find(r=>r.restaurant_id===id)||{}).restaurant_name||'';
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const r2=x=>Math.round(x*100)/100;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL=['--g1','--g2','--g3','--g4','--g5'];
+const kt=v=>v===null?'NULL':String(v);
+const cmp=(a,b)=>a===b?0:a===null?1:b===null?-1:typeof a==='number'?a-b:String(a)<String(b)?-1:1;
+const cell=v=>v===null?'<td class="nul">NULL</td>':typeof v==='number'?`<td class="n">${esc(v)}</td>`:`<td>${esc(v)}</td>`;
+const tableHTML=(cols,rows,rowCls)=>`<thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${rowCls&&rowCls(r,i)?` class="${rowCls(r,i)}"`:''}>${r.map(cell).join('')}</tr>`).join('')}</tbody>`;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* move elements and animate from where they were (FLIP) */
+const flip=(els,mutate)=>{
+  const first=els.map(e=>e.getBoundingClientRect());
+  mutate();
+  if(calm())return;
+  els.forEach((e,i)=>{const a=first[i],b=e.getBoundingClientRect();e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`});
+  document.body.offsetHeight;
+  els.forEach((e,i)=>{e.style.transition=`transform .6s cubic-bezier(.2,.7,.2,1) ${i*30}ms,opacity .3s`;e.style.transform=''});
+};
+const groupBy=(rows,keyFn)=>{const m=new Map();rows.forEach(r=>{const k=JSON.stringify(keyFn(r));if(!m.has(k))m.set(k,{key:keyFn(r),rows:[]});m.get(k).rows.push(r)});return [...m.values()].sort((a,b)=>{for(let i=0;i<a.key.length;i++){const c=cmp(a.key[i],b.key[i]);if(c)return c}return 0})};
+
+FR.nav($('#nav'),'06');
+
+/* ---------- Step 1: rows fold into one value ---------- */
+{
+  const box=$('#f1rows'),pile=$('#f1pile'),res=$('#f1res'),cap=$('#f1cap'),back=$('#f1back'),sq=$('#f1sql'),pk=$('#f1pick');
+  box.innerHTML=O.map(o=>`<div class="orow"><span>#${o.order_id}</span><span class="st">${esc(o.status)}</span><b>${rs(o.total_amount)}</b></div>`).join('');
+  const rows=[...box.children],tot=sum(O.map(o=>o.total_amount)),n=O.length;
+  const lo=O.reduce((a,b)=>b.total_amount<a.total_amount?b:a),hi=O.reduce((a,b)=>b.total_amount>a.total_amount?b:a);
+  const F=[
+    ['COUNT(*)','COUNT(*)',String(n),`COUNT(*) counts the rows: ${n} orders went in, one number came out.`],
+    ['SUM','SUM(total_amount)',rs(tot),`SUM adds all ${n} amounts into one total: ${rs(tot)}. That includes cancelled and unfinished orders.`],
+    ['AVG','ROUND(AVG(total_amount), 2)',rs(r2(tot/n)),`AVG adds the amounts and divides by how many: ${rs(tot)} ÷ ${n} = ${rs(r2(tot/n))}.`],
+    ['MIN','MIN(total_amount)',rs(lo.total_amount),`MIN keeps the smallest amount, from order ${lo.order_id}.`],
+    ['MAX','MAX(total_amount)',rs(hi.total_amount),`MAX keeps the largest amount, from order ${hi.order_id}.`]];
+  let folded=false;
+  const fold=()=>{
+    if(folded)return;folded=true;
+    box.style.height=box.scrollHeight+'px';box.offsetHeight;
+    const rh=rows[0].offsetHeight+4;
+    rows.forEach((r,i)=>{r.style.transitionDelay=(i*25)+'ms';r.style.transform=`translateY(${-i*rh+Math.min(i,3)*5}px)`});
+    box.classList.add('folded');box.style.height=(rows[0].offsetHeight+16)+'px';
+    pile.hidden=false;back.disabled=false;
+  };
+  const unfold=()=>{
+    folded=false;box.classList.remove('folded');
+    rows.forEach(r=>{r.style.transitionDelay='0ms';r.style.transform=''});
+    box.style.height=box.scrollHeight+'px';pile.hidden=true;back.disabled=true;
+    res.className='result';res.innerHTML='<span class="mut">The result will appear here.</span>';
+    sq.textContent='SELECT ... FROM orders;';press(pk,-1);
+    cap.textContent='Pick a function. The 12 order rows fold into one result row.';
+    setTimeout(()=>{if(!folded)box.style.height=''},calm()?0:700);
+  };
+  pickRow(pk,F.map(f=>f[0]),i=>{
+    const f=F[i];fold();
+    sq.textContent=`SELECT ${f[1]}\nFROM orders;`;
+    res.className='result on';res.innerHTML=`<span class="big">${esc(f[2])}</span><span class="mut">${n} rows in, 1 row out</span>`;
+    cap.textContent=f[3];
+  });
+  back.onclick=unfold;
+}
+FR.mount($('#try1'),{id:'l06-try1',rows:7,sql:"SELECT COUNT(*)                     AS orders,\n       SUM(total_amount)            AS total,\n       ROUND(AVG(total_amount), 2)  AS average,\n       MIN(total_amount)            AS smallest,\n       MAX(total_amount)            AS largest\nFROM orders;",examples:[
+  {label:'All five',sql:"SELECT COUNT(*) AS orders, SUM(total_amount) AS total,\n       ROUND(AVG(total_amount), 2) AS average,\n       MIN(total_amount) AS smallest, MAX(total_amount) AS largest\nFROM orders;"},
+  {label:'MIN and MAX on dates and text',sql:"SELECT MIN(order_time) AS first_order,\n       MAX(order_time) AS last_order\nFROM orders;\n\n-- and on text (A to Z):\n-- SELECT MIN(item_name), MAX(item_name) FROM menu_items;"},
+  {label:'Delivered only (WHERE first)',sql:"SELECT COUNT(*) AS delivered_orders,\n       SUM(total_amount) AS delivered_revenue\nFROM orders\nWHERE status = 'DELIVERED';"},
+  {label:'Variance by hand',sql:"-- SQLite has no VARIANCE(); population variance = average of squares minus square of average\nSELECT AVG(total_amount * total_amount)\n       - AVG(total_amount) * AVG(total_amount) AS variance_pop\nFROM orders;"}
+]});
+
+/* ---------- Step 2: three counts ---------- */
+{
+  const cells=$('#f2cells'),fn=$('#f2fn'),num=$('#f2n'),cap=$('#f2cap'),pk=$('#f2pick');
+  cells.innerHTML=O.map(o=>`<div class="pc"><small>#${o.order_id}</small><b>${o.partner_id===null?'NULL':o.partner_id}</b></div>`).join('');
+  const cs=[...cells.children];let timers=[];
+  const modes=[['COUNT(*)','COUNT(*) counts every row. The NULLs count too: 12.'],['COUNT(partner_id)','COUNT(partner_id) skips the two NULLs (orders 105 and 111): 10.'],['COUNT(DISTINCT partner_id)','COUNT(DISTINCT partner_id) skips NULLs and repeats. Riders 1, 2, 3 and 4 are each counted once: 4.']];
+  pickRow(pk,modes.map(m=>m[0]),mi=>{
+    timers.forEach(clearTimeout);timers=[];cs.forEach(c=>c.className='pc');
+    fn.textContent=modes[mi][0];num.textContent='0';cap.textContent='Counting…';
+    let count=0;const seen=new Set();
+    O.forEach((o,i)=>{
+      const p=o.partner_id;let st='cnt';
+      if(mi>0&&p===null)st='skip';else if(mi===2){if(seen.has(p))st='dup';else seen.add(p)}
+      const step=()=>{cs[i].classList.add(st);if(st==='cnt')num.textContent=String(++count);if(i===O.length-1)cap.textContent=modes[mi][1]};
+      if(calm())step();else timers.push(setTimeout(step,i*140));
+    });
+  });
+}
+FR.mount($('#try2'),{id:'l06-try2',rows:5,sql:"SELECT COUNT(*)                   AS all_orders,\n       COUNT(partner_id)          AS with_rider,\n       COUNT(DISTINCT partner_id) AS riders_used\nFROM orders;",examples:[
+  {label:'Orders and riders',sql:"SELECT COUNT(*) AS all_orders,\n       COUNT(partner_id) AS with_rider,\n       COUNT(DISTINCT partner_id) AS riders_used\nFROM orders;"},
+  {label:'Customers and emails',sql:"SELECT COUNT(*) AS customers,\n       COUNT(email) AS with_email,\n       COUNT(DISTINCT city) AS cities\nFROM customers;"},
+  {label:'No rows: 0 vs NULL',sql:"SELECT COUNT(*)          AS how_many,\n       SUM(total_amount) AS total,\n       COALESCE(SUM(total_amount), 0) AS total_or_zero\nFROM orders\nWHERE status = 'REFUNDED';"}
+]});
+
+/* ---------- bucket figure used in steps 3 and 4 ---------- */
+const bucketFig=(root,choices,lead)=>{
+  root.innerHTML=`<div class="pick" role="group" aria-label="Group by"></div>
+  <pre></pre>
+  <div class="row"><button type="button" class="btn pri go1">1. Split into groups</button><button type="button" class="btn go2" disabled>2. Count and sum each group</button><button type="button" class="btn go0">Start over</button></div>
+  <div class="pool"></div><div class="bks"></div><div class="bres tbl-wrap"></div><p class="cap"></p>`;
+  const q=s=>root.querySelector(s),pk=q('.pick'),pool=q('.pool'),bks=q('.bks'),bres=q('.bres'),cap=q('.cap'),pre=q('pre'),b1=q('.go1'),b2=q('.go2');
+  const chips=O.map(o=>{const d=document.createElement('div');d.className='oc';d.innerHTML=`<b>#${o.order_id}</b><small></small><span>${rs(o.total_amount)}</span>`;d._o=o;pool.appendChild(d);return d});
+  let ci=0,groups=[];
+  const C=()=>choices[ci],kv=o=>C().cols.map(c=>o[c]);
+  const paint=()=>{
+    const firsts=[...new Set(O.map(o=>o[C().cols[0]]))].sort(cmp);
+    chips.forEach(d=>{const o=d._o,f=o[C().cols[0]];d.querySelector('small').textContent=kv(o).map(kt).join(' · ');d.style.setProperty('--gc',f===null?'var(--g0)':`var(${PAL[firsts.indexOf(f)%5]})`)});
+    const cl=C().cols.join(', ');
+    pre.textContent=`SELECT ${cl},\n       COUNT(*)          AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\nGROUP BY ${cl};`;
+    return firsts;
+  };
+  const reset=()=>{
+    flip(chips,()=>{chips.forEach(d=>pool.appendChild(d));bks.innerHTML='';});
+    bres.innerHTML='';b1.disabled=false;b2.disabled=true;paint();
+    cap.textContent=`${lead} Each chip shows its ${C().cols.join(' and ')} value. Press 1 to split them.`;
+  };
+  b1.onclick=()=>{
+    const firsts=paint();
+    groups=groupBy(O,kv);
+    flip(chips,()=>{
+      bks.innerHTML='';
+      groups.forEach(g=>{
+        const b=document.createElement('div');b.className='bk';
+        const f=g.key[0];b.style.setProperty('--gc',f===null?'var(--g0)':`var(${PAL[firsts.indexOf(f)%5]})`);
+        b.innerHTML=`<header>${esc(g.key.map(kt).join(' · '))}</header><div class="body"></div><footer>${g.rows.length} row${g.rows.length>1?'s':''}</footer>`;
+        g.rows.forEach(o=>b.querySelector('.body').appendChild(chips.find(d=>d._o===o)));
+        g.el=b;bks.appendChild(b);
+      });
+    });
+    b1.disabled=true;b2.disabled=false;
+    cap.textContent=`${groups.length} groups. Every order with the same ${C().cols.join(' and ')} sits in the same bucket.`;
+  };
+  b2.onclick=()=>{
+    groups.forEach(g=>{g.el.classList.add('done');g.el.querySelector('footer').textContent=`COUNT(*) = ${g.rows.length} · SUM = ${rs(sum(g.rows.map(o=>o.total_amount)))}`});
+    bres.innerHTML=`<table class="tbl">${tableHTML([...C().cols,'orders','revenue'],groups.map(g=>[...g.key,g.rows.length,sum(g.rows.map(o=>o.total_amount))]))}</table>`;
+    b2.disabled=true;
+    cap.textContent=`12 rows went in. ${groups.length} result rows came out: one per bucket.`;
+  };
+  q('.go0').onclick=reset;
+  pickRow(pk,choices.map(c=>'GROUP BY '+c.cols.join(', ')),i=>{ci=i;reset()});
+  press(pk,0);paint();
+  cap.textContent=`${lead} Each chip shows its ${C().cols.join(' and ')} value. Press 1 to split them.`;
+};
+bucketFig($('#f3'),[{cols:['status']},{cols:['payment_method']},{cols:['partner_id']}],'The 12 orders.');
+bucketFig($('#f4'),[{cols:['payment_method']},{cols:['payment_method','status']}],'Compare one column with two.');
+FR.mount($('#try3'),{id:'l06-try3',rows:6,sql:"SELECT status,\n       COUNT(*)          AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\nGROUP BY status;",examples:[
+  {label:'Per status',sql:"SELECT status, COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM orders\nGROUP BY status;"},
+  {label:'Per payment method',sql:"SELECT payment_method, COUNT(*) AS orders,\n       ROUND(AVG(total_amount), 2) AS avg_order\nFROM orders\nGROUP BY payment_method;"},
+  {label:'Per rider (NULL group)',sql:"SELECT partner_id, COUNT(*) AS orders\nFROM orders\nGROUP BY partner_id;"},
+  {label:'Per restaurant, biggest first',sql:"SELECT restaurant_id, SUM(total_amount) AS revenue\nFROM orders\nGROUP BY restaurant_id\nORDER BY revenue DESC;"},
+  {label:'Menu: items per category',sql:"SELECT category, COUNT(*) AS items, MIN(price) AS cheapest\nFROM menu_items\nGROUP BY category;"}
+]});
+FR.mount($('#try4'),{id:'l06-try4',rows:7,sql:"SELECT payment_method, status,\n       COUNT(*)          AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\nGROUP BY payment_method, status\nORDER BY payment_method, status;",examples:[
+  {label:'Two columns',sql:"SELECT payment_method, status, COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM orders\nGROUP BY payment_method, status\nORDER BY payment_method, status;"},
+  {label:'Size bands (CASE)',sql:"SELECT CASE WHEN total_amount < 300 THEN 'small'\n            WHEN total_amount < 700 THEN 'medium'\n            ELSE 'large' END AS size_band,\n       COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM orders\nGROUP BY size_band;"},
+  {label:'Orders per day',sql:"SELECT date(order_time) AS order_day, COUNT(*) AS orders\nFROM orders\nGROUP BY date(order_time)\nORDER BY order_day;"},
+  {label:'GROUP BY 1 (position)',sql:"SELECT restaurant_id, COUNT(*) AS orders\nFROM orders\nGROUP BY 1\nORDER BY 1;"}
+]});
+
+/* ---------- Step 5: the golden rule ---------- */
+{
+  const groups=groupBy(O,o=>[o.payment_method]);
+  $('#f5bks').innerHTML=groups.map(g=>`<div class="bk"><header>${esc(g.key[0])}</header><div class="body">${g.rows.map(o=>`<span class="oc"><b>#${o.order_id}</b><span>${rs(o.total_amount)}</span></span>`).join('')}</div></div>`).join('');
+  const opts=[
+    ['order_id',null,'Breaks the rule. Each bucket holds several order ids, and one row can show only one. PostgreSQL, SQL Server and Oracle stop with an error; SQLite quietly shows one of them.'],
+    ['COUNT(order_id)',g=>g.rows.length,'Follows the rule. COUNT turns each bucket into one number.'],
+    ['MIN(order_id)',g=>Math.min(...g.rows.map(o=>o.order_id)),'Follows the rule. MIN picks one clear value per bucket: the smallest id.'],
+    ['MAX(total_amount)',g=>Math.max(...g.rows.map(o=>o.total_amount)),'Follows the rule. Each bucket gives its largest order amount.']];
+  const draw=i=>{
+    const [lab,f,say]=opts[i];
+    $('#f5sql').textContent=`SELECT payment_method, ${lab}\nFROM orders\nGROUP BY payment_method;`;
+    $('#f5tbl').innerHTML=`<thead><tr><th>payment_method</th><th>${esc(lab)}</th></tr></thead><tbody>${groups.map(g=>`<tr><td>${esc(g.key[0])}</td>${f?`<td class="n hl">${esc(f(g))}</td>`:`<td class="bad-t">${esc(g.rows.map(o=>o.order_id).join(' or '))} ?</td>`}</tr>`).join('')}</tbody>`;
+    const v=$('#f5say');v.className='verdict'+(f?'':' no');v.textContent=say;
+  };
+  pickRow($('#f5pick'),opts.map(o=>o[0]),draw);press($('#f5pick'),0);draw(0);
+}
+FR.mount($('#try5'),{id:'l06-try5',rows:5,sql:"-- SQLite runs this without complaint. It picked one order_id per group, with no warning.\nSELECT payment_method, order_id, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method;",examples:[
+  {label:'Breaks the rule',sql:"SELECT payment_method, order_id, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method;"},
+  {label:'Fixed with aggregates',sql:"SELECT payment_method, COUNT(order_id) AS orders,\n       MIN(order_id) AS first_order, MAX(order_id) AS last_order\nFROM orders\nGROUP BY payment_method;"},
+  {label:'Fixed by grouping it too',sql:"-- Now every order_id is its own group: one row per order\nSELECT payment_method, order_id, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method, order_id;"}
+]});
+
+/* ---------- Step 6: WHERE vs HAVING ---------- */
+{
+  const w=$('#f6w'),rg=$('#f6r'),out=$('#f6o'),bks=$('#f6bks'),cap=$('#f6cap');
+  const groups=groupBy(O,o=>[o.restaurant_id]);
+  bks.innerHTML=groups.map((g,i)=>`<div class="bk" style="--gc:var(${PAL[i%5]})"><header>restaurant_id ${g.key[0]}<small>${esc(rname(g.key[0]))}</small></header><div class="body">${g.rows.map(o=>`<span class="oc" style="--gc:var(${PAL[i%5]})" title="${esc(o.status)}"><b>#${o.order_id}</b><span>${rs(o.total_amount)}</span></span>`).join('')}</div><footer></footer></div>`).join('');
+  const bEls=[...bks.children];
+  const draw=()=>{
+    const useW=w.checked,min=+rg.value;out.textContent=min;
+    $('#f6sql').textContent=`SELECT restaurant_id, COUNT(*) AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\n${useW?"WHERE status = 'DELIVERED'\n":''}GROUP BY restaurant_id\nHAVING SUM(total_amount) > ${min};`;
+    const kept=[];let gone=0;
+    groups.forEach((g,i)=>{
+      const b=bEls[i],chips=[...b.querySelectorAll('.oc')];
+      let n=0,s=0;
+      g.rows.forEach((o,j)=>{const ok=!useW||o.status==='DELIVERED';chips[j].classList.toggle('out',!ok);if(ok){n++;s+=o.total_amount}});
+      const pass=n>0&&s>min;
+      b.classList.toggle('out',!pass);
+      b.querySelector('footer').textContent=n?`${n} row${n>1?'s':''} · ${rs(s)} ${pass?'· kept':'· removed by HAVING'}`:'no rows left · no group';
+      if(pass)kept.push([g.key[0],n,s]);else gone++;
+    });
+    $('#f6tbl').innerHTML=tableHTML(['restaurant_id','orders','revenue'],kept);
+    const struck=useW?O.filter(o=>o.status!=='DELIVERED').length:0;
+    cap.textContent=`${useW?`WHERE struck out ${struck} rows that are not delivered, before grouping. `:'No WHERE: every row goes into a group. '}HAVING then removed ${gone} of ${groups.length} groups, leaving ${kept.length}.`;
+  };
+  w.onchange=draw;rg.oninput=draw;draw();
+}
+FR.mount($('#try6'),{id:'l06-try6',rows:7,sql:"SELECT restaurant_id,\n       COUNT(*)          AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY restaurant_id\nHAVING SUM(total_amount) > 1000;",examples:[
+  {label:'WHERE and HAVING',sql:"SELECT restaurant_id, COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY restaurant_id\nHAVING SUM(total_amount) > 1000;"},
+  {label:'Aggregate in WHERE (error)',sql:"SELECT restaurant_id, SUM(total_amount) AS revenue\nFROM orders\nWHERE SUM(total_amount) > 1000\nGROUP BY restaurant_id;"},
+  {label:'Restaurants with 3+ orders',sql:"SELECT restaurant_id, COUNT(*) AS orders\nFROM orders\nGROUP BY restaurant_id\nHAVING COUNT(*) >= 3;"},
+  {label:'Row condition in HAVING (works, wasteful)',sql:"SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status\nHAVING status = 'DELIVERED';"}
+]});
+
+/* ---------- Step 7: conditional aggregation ---------- */
+{
+  const sel=$('#f7c'),t=$('#f7t'),a=$('#f7a'),b=$('#f7b'),cap=$('#f7cap');
+  const STS=[...new Set(O.map(o=>o.status))].sort();
+  sel.innerHTML=STS.map(s=>`<option${s==='DELIVERED'?' selected':''}>${esc(s)}</option>`).join('');
+  let stage=0;
+  const draw=()=>{
+    const s=sel.value,is=O.map(o=>o.status===s?1:0),amt=O.map((o,i)=>is[i]?o.total_amount:0);
+    t.className='tbl'+(stage>0?' showcx':'');
+    t.innerHTML=`<thead><tr><th>order_id</th><th>status</th><th>total_amount</th><th class="cx">1 or 0</th><th class="cx">amount or 0</th></tr></thead><tbody>${O.map((o,i)=>`<tr><td class="n">${o.order_id}</td><td>${esc(o.status)}</td><td class="n">${o.total_amount}</td><td class="n cx${is[i]?' hl':' zero'}">${is[i]}</td><td class="n cx${is[i]?' hl':' zero'}">${amt[i]}</td></tr>`).join('')}</tbody>${stage>1?`<tfoot><tr><td>SUM →</td><td>COUNT(*) = ${O.length}</td><td class="n">${sum(O.map(o=>o.total_amount))}</td><td class="n cx">${sum(is)}</td><td class="n cx">${sum(amt)}</td></tr></tfoot>`:''}`;
+    if(stage===0)cap.textContent='The orders table. Step 1 adds two CASE columns, step 2 adds them up.';
+    if(stage===1)cap.textContent=`Each row now carries a 1 or 0 (is it ${s}?) and its amount or 0. Nothing is filtered out.`;
+    if(stage===2)cap.textContent=`One pass, four numbers: ${O.length} orders worth ${rs(sum(O.map(o=>o.total_amount)))} in all, of which ${sum(is)} ${s} worth ${rs(sum(amt))}.`;
+  };
+  a.onclick=()=>{stage=1;a.disabled=true;b.disabled=false;draw()};
+  b.onclick=()=>{stage=2;b.disabled=true;draw()};
+  $('#f7z').onclick=()=>{stage=0;a.disabled=false;b.disabled=true;draw()};
+  sel.onchange=draw;draw();
+}
+FR.mount($('#try7'),{id:'l06-try7',rows:8,sql:"-- A mini pivot: statuses become columns\nSELECT payment_method,\n       SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,\n       SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END) AS in_progress,\n       COUNT(*) AS total\nFROM orders\nGROUP BY payment_method;",examples:[
+  {label:'Mini pivot',sql:"SELECT payment_method,\n       SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,\n       SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY') THEN 1 ELSE 0 END) AS in_progress,\n       COUNT(*) AS total\nFROM orders\nGROUP BY payment_method;"},
+  {label:'Revenue trap side by side',sql:"SELECT SUM(total_amount) AS all_orders,\n       SUM(CASE WHEN status = 'DELIVERED' THEN total_amount ELSE 0 END) AS delivered_revenue,\n       SUM(CASE WHEN status <> 'CANCELLED' THEN total_amount ELSE 0 END) AS not_cancelled\nFROM orders;"},
+  {label:'Per customer',sql:"SELECT customer_id,\n       COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'DELIVERED' THEN total_amount ELSE 0 END) AS delivered_amount,\n       MAX(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS ever_cancelled\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"},
+  {label:'FILTER (PostgreSQL, SQLite)',sql:"SELECT COUNT(*) FILTER (WHERE status = 'DELIVERED') AS delivered,\n       SUM(total_amount) FILTER (WHERE status = 'DELIVERED') AS delivered_revenue\nFROM orders;"},
+  {label:'Integer division',sql:"SELECT 100 * 1 / 12   AS whole_numbers,\n       100.0 * 1 / 12 AS with_decimal,\n       ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct\nFROM orders;"}
+]});
+
+/* ---------- Step 8: ROLLUP / CUBE / GROUPING SETS ---------- */
+{
+  const K=['payment_method','status'];
+  const modes=[
+    ['ROLLUP','GROUP BY ROLLUP (payment_method, status)',[[0,1],[0],[]]],
+    ['CUBE','GROUP BY CUBE (payment_method, status)',[[0,1],[0],[1],[]]],
+    ['GROUPING SETS','GROUP BY GROUPING SETS ((payment_method), (status), ())',[[0],[1],[]]]];
+  const draw=i=>{
+    const [,clause,sets]=modes[i];let rows=[];
+    sets.forEach(set=>groupBy(O,o=>K.map((k,j)=>set.includes(j)?o[k]:null)).forEach(g=>rows.push([...g.key,sum(g.rows.map(o=>o.total_amount)),set.length===2?'detail':set.length===1?'subtotal':'grand total'])));
+    rows.sort((a,b)=>cmp(a[0],b[0])||cmp(a[1],b[1]));
+    $('#f8sql').textContent=`SELECT payment_method, status,\n       SUM(total_amount) AS revenue\nFROM orders\n${clause};`;
+    $('#f8t').innerHTML=tableHTML(['payment_method','status','revenue','row'],rows,r=>r[3]==='subtotal'?'sub':r[3]==='grand total'?'grand':'');
+    const c=t=>rows.filter(r=>r[3]===t).length;
+    $('#f8cap').textContent=`${rows.length} rows: ${c('detail')} detail, ${c('subtotal')} subtotal, ${c('grand total')} grand total (${rs(rows.find(r=>r[3]==='grand total')[2])}). Shaded rows are the extra totals.`;
+  };
+  pickRow($('#f8pick'),modes.map(m=>m[0]),draw);press($('#f8pick'),0);draw(0);
+}
+const ROLL="-- ROLLUP (payment_method, status), built from plain GROUP BYs\nSELECT payment_method, status, SUM(total_amount) AS revenue, 'detail' AS row_type\nFROM orders\nGROUP BY payment_method, status\nUNION ALL\nSELECT payment_method, NULL, SUM(total_amount), 'subtotal'\nFROM orders\nGROUP BY payment_method\nUNION ALL\nSELECT NULL, NULL, SUM(total_amount), 'grand total'\nFROM orders\nORDER BY payment_method NULLS LAST, status NULLS LAST;";
+FR.mount($('#try8'),{id:'l06-try8',rows:12,sql:ROLL,examples:[
+  {label:'ROLLUP equivalent',sql:ROLL},
+  {label:'CUBE equivalent',sql:"-- CUBE adds a subtotal per status as well\nSELECT payment_method, status, SUM(total_amount) AS revenue, 'detail' AS row_type\nFROM orders GROUP BY payment_method, status\nUNION ALL\nSELECT payment_method, NULL, SUM(total_amount), 'per method'\nFROM orders GROUP BY payment_method\nUNION ALL\nSELECT NULL, status, SUM(total_amount), 'per status'\nFROM orders GROUP BY status\nUNION ALL\nSELECT NULL, NULL, SUM(total_amount), 'grand total'\nFROM orders\nORDER BY payment_method NULLS LAST, status NULLS LAST;"},
+  {label:'GROUPING SETS ((payment_method), ())',sql:"SELECT payment_method, SUM(total_amount) AS revenue\nFROM orders GROUP BY payment_method\nUNION ALL\nSELECT 'ALL', SUM(total_amount)\nFROM orders;"},
+  {label:'Standard ROLLUP (fails here)',sql:"-- SQLite has no ROLLUP, so this errors in the playground.\n-- It runs in PostgreSQL, SQL Server, Oracle, Snowflake, Spark and BigQuery.\nSELECT payment_method, status, SUM(total_amount) AS revenue\nFROM orders\nGROUP BY ROLLUP (payment_method, status);"}
+]});
+
+/* ---------- Step 9: string aggregation ---------- */
+{
+  const bks=$('#f9bks'),cap=$('#f9cap'),go=$('#f9go'),pk=$('#f9pick');
+  const groups=groupBy(M,m=>[m.restaurant_id]);
+  let sorted=true,joined=false,timer=0;
+  const names=g=>{const n=g.rows.map(m=>m.item_name);return sorted?[...n].sort():n};
+  const sqlTxt=()=>{$('#f9sql').textContent=`SELECT restaurant_id,\n       group_concat(item_name, ', '${sorted?'\n                    ORDER BY item_name':''}) AS dishes\nFROM menu_items\nGROUP BY restaurant_id;`};
+  const build=()=>{
+    clearTimeout(timer);joined=false;go.disabled=false;
+    bks.innerHTML=groups.map(g=>`<div class="bk"><header>restaurant_id ${g.key[0]}<small>${esc(rname(g.key[0]))}</small></header><div class="body">${g.rows.map(m=>`<span class="ritem">${esc(m.item_name)}</span>`).join('')}</div><footer>${g.rows.length} rows</footer></div>`).join('');
+    cap.textContent='The 16 menu items, grouped by restaurant. Press the button to join each group\'s names.';
+  };
+  const showJoined=()=>{[...bks.children].forEach((b,i)=>{b.classList.add('done');b.querySelector('.body').classList.remove('melt');b.querySelector('.body').innerHTML=`<div class="joined">${esc(names(groups[i]).join(', '))}</div>`;b.querySelector('footer').textContent='1 value'});cap.textContent=`16 rows became ${groups.length} strings, one per restaurant.${sorted?' Names are in A to Z order.':' With no ORDER BY, SQLite keeps the order it read them in, but nothing guarantees that.'}`};
+  go.onclick=()=>{if(joined)return;joined=true;go.disabled=true;[...bks.children].forEach(b=>{const items=[...b.querySelectorAll('.ritem')];items.forEach((it,j)=>it.style.transitionDelay=(j*60)+'ms');b.querySelector('.body').classList.add('melt')});if(calm())showJoined();else timer=setTimeout(showJoined,600)};
+  $('#f9z').onclick=build;
+  pickRow(pk,['ORDER BY item_name','no ORDER BY'],i=>{sorted=i===0;sqlTxt();if(joined){clearTimeout(timer);showJoined()}});
+  press(pk,0);sqlTxt();build();
+}
+FR.mount($('#try9'),{id:'l06-try9',rows:5,sql:"SELECT restaurant_id,\n       group_concat(item_name, ', ' ORDER BY item_name) AS dishes\nFROM menu_items\nGROUP BY restaurant_id;",examples:[
+  {label:'Dishes per restaurant',sql:"SELECT restaurant_id,\n       group_concat(item_name, ', ' ORDER BY item_name) AS dishes\nFROM menu_items\nGROUP BY restaurant_id;"},
+  {label:'Order ids per customer',sql:"SELECT customer_id,\n       COUNT(*) AS orders,\n       group_concat(order_id, ', ' ORDER BY order_id) AS order_ids\nFROM orders\nGROUP BY customer_id;"},
+  {label:'Distinct categories',sql:"SELECT group_concat(DISTINCT category) AS categories\nFROM menu_items;"},
+  {label:'string_agg spelling',sql:"SELECT status, string_agg(order_id, ' | ') AS orders\nFROM orders\nGROUP BY status;"}
+]});
+
+/* ---------- Put it together ---------- */
+FR.mount($('#sandbox'),{id:'l06-sandbox',rows:12,sql:"-- Delivered revenue per restaurant, with order counts, only restaurants above ₹500\nSELECT restaurant_id,\n       COUNT(*)                    AS delivered_orders,\n       SUM(total_amount)           AS revenue,\n       ROUND(AVG(total_amount), 2) AS avg_order\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY restaurant_id\nHAVING SUM(total_amount) > 500\nORDER BY revenue DESC;",examples:[
+  {label:'Restaurant report',sql:"SELECT restaurant_id,\n       COUNT(*) AS delivered_orders,\n       SUM(total_amount) AS revenue,\n       ROUND(AVG(total_amount), 2) AS avg_order\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY restaurant_id\nHAVING SUM(total_amount) > 500\nORDER BY revenue DESC;"},
+  {label:'Best-selling dishes',sql:"SELECT item_id,\n       COUNT(DISTINCT order_id) AS orders,\n       SUM(quantity)            AS units\nFROM order_items\nGROUP BY item_id\nORDER BY units DESC, item_id\nLIMIT 5;"},
+  {label:'Rider workload',sql:"SELECT COALESCE(partner_id, 0) AS rider,\n       COUNT(*) AS orders,\n       group_concat(order_id, ', ' ORDER BY order_id) AS order_ids\nFROM orders\nGROUP BY partner_id\nORDER BY orders DESC;"},
+  {label:'Customer summary',sql:"SELECT COUNT(*) AS customers,\n       SUM(CASE WHEN signup_date >= '2026-01-01' THEN 1 ELSE 0 END) AS joined_2026,\n       SUM(CASE WHEN city = 'Bangalore' THEN 1 ELSE 0 END) AS from_bangalore,\n       COUNT(email) AS with_email\nFROM customers;"},
+  {label:'JOIN preview: by restaurant name',sql:"-- You'll learn JOIN in lesson 08\nSELECT r.restaurant_name,\n       COUNT(*) AS orders,\n       SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.restaurant_name\nORDER BY revenue DESC;"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'What does this return on FoodRun? (Orders 105 and 111 have no rider.)',code:'SELECT COUNT(*), COUNT(partner_id), COUNT(DISTINCT partner_id)\nFROM orders;',opts:['12, 12, 5','12, 10, 4','10, 10, 4','12, 10, 5'],a:1,why:'COUNT(*) counts all 12 rows. COUNT(partner_id) skips the 2 NULLs: 10. Those 10 orders were carried by riders 1, 2, 3 and 4: 4 distinct.'},
+  {q:'You want restaurants whose delivered revenue is above ₹1,000. Where do the two conditions go?',opts:["Both in WHERE","Both in HAVING","status = 'DELIVERED' in WHERE, SUM(total_amount) > 1000 in HAVING","SUM(total_amount) > 1000 in WHERE, status in HAVING"],a:2,why:'The status test is about single rows, so it goes in WHERE and runs before grouping. The SUM only exists after grouping, so it goes in HAVING.'},
+  {q:'What is wrong with this query?',code:'SELECT payment_method, order_id, COUNT(*)\nFROM orders\nGROUP BY payment_method;',opts:['Nothing, it runs everywhere','order_id is neither grouped nor aggregated','COUNT(*) needs a column name','GROUP BY must come before FROM'],a:1,why:'Each payment method group holds several order ids. PostgreSQL, SQL Server and Oracle reject it; SQLite quietly shows one arbitrary id.'},
+  {q:'SELECT SUM(total_amount) FROM orders returns ₹5,723. Why is that not "revenue"?',opts:['It includes cancelled and unfinished orders','SUM skips NULL amounts','It counts order 108 twice','It is the right revenue'],a:0,why:'It adds order 105 (cancelled, ₹90), 111 (preparing, ₹200) and 112 (out for delivery, ₹348). Delivered revenue is ₹5,085: use WHERE status = \'DELIVERED\' or SUM(CASE WHEN ...).'},
+  {q:'Which groupings does GROUP BY ROLLUP (payment_method, status) produce?',opts:['(payment_method, status) only','(payment_method, status), (payment_method), ()','(payment_method, status), (payment_method), (status), ()','(payment_method), (status)'],a:1,why:'ROLLUP removes columns from the right, one at a time, down to the grand total (). The four-grouping version is CUBE.'},
+  {q:'What does SQLite return for this?',code:'SELECT 100 * 1 / 12;',opts:['8.33','8','0','8.3'],a:1,why:'Whole number divided by whole number drops the fraction. Write 100.0 * 1 / 12 to get 8.33.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l06',tasks:[
+  {q:'Count orders per status. Return status and the number of orders.',sol:"SELECT status, COUNT(*) FROM orders GROUP BY status;",h:'GROUP BY status, and COUNT(*) in the SELECT.'},
+  {q:'For all orders, return four numbers: the total of total_amount, the average rounded to 2 decimals, the smallest and the largest.',sol:"SELECT SUM(total_amount), ROUND(AVG(total_amount), 2), MIN(total_amount), MAX(total_amount) FROM orders;",h:'No GROUP BY needed. SUM, ROUND(AVG(...), 2), MIN, MAX.'},
+  {q:'From customers, return two numbers: how many customers there are, and how many have an email.',sol:"SELECT COUNT(*), COUNT(email) FROM customers;",h:'COUNT(*) counts rows; COUNT(email) skips NULL emails.'},
+  {q:'In one query on customers, return three numbers: total customers, customers who signed up in 2026 (signup_date on or after 2026-01-01), and customers from Bangalore.',sol:"SELECT COUNT(*), SUM(CASE WHEN signup_date >= '2026-01-01' THEN 1 ELSE 0 END), SUM(CASE WHEN city = 'Bangalore' THEN 1 ELSE 0 END) FROM customers;",h:"SUM(CASE WHEN condition THEN 1 ELSE 0 END) once per condition."},
+  {q:'Average total_amount per restaurant_id, rounded to 2 decimals, only for restaurants whose average is above 500. Return restaurant_id and the average.',sol:"SELECT restaurant_id, ROUND(AVG(total_amount), 2) FROM orders GROUP BY restaurant_id HAVING AVG(total_amount) > 500;",h:'GROUP BY restaurant_id, then HAVING AVG(total_amount) > 500.'},
+  {q:'From order_items, for each item_id return the number of different orders it appears in and the total units sold (sum of quantity).',sol:"SELECT item_id, COUNT(DISTINCT order_id), SUM(quantity) FROM order_items GROUP BY item_id;",h:'COUNT(DISTINCT order_id) and SUM(quantity), grouped by item_id.'},
+  {q:'Delivered revenue per payment_method: only DELIVERED orders, return payment_method and the sum of total_amount, highest first.',sol:"SELECT payment_method, SUM(total_amount) AS revenue FROM orders WHERE status = 'DELIVERED' GROUP BY payment_method ORDER BY revenue DESC;",ordered:true,h:"WHERE status = 'DELIVERED' before GROUP BY, then ORDER BY the sum DESC."},
+  {q:'From menu_items, per category return the category, the number of items and the cheapest price, only for categories with more than 1 item.',sol:"SELECT category, COUNT(*), MIN(price) FROM menu_items GROUP BY category HAVING COUNT(*) > 1;",h:'GROUP BY category, HAVING COUNT(*) > 1.'},
+  {q:'Per customer_id, return customer_id, the number of orders, and the number of DELIVERED orders.',sol:"SELECT customer_id, COUNT(*), SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) FROM orders GROUP BY customer_id;",h:"COUNT(*) for all, SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) for delivered."},
+  {q:'List each customer_id with all its order ids in one string, smallest first, separated by a comma with no space (like 101,102,111). Return customer_id and the string.',sol:"SELECT customer_id, group_concat(order_id, ',' ORDER BY order_id) FROM orders GROUP BY customer_id;",h:"group_concat(order_id, ',' ORDER BY order_id), grouped by customer_id."}
+]});
+}
+</script>
+</body>
+</html>

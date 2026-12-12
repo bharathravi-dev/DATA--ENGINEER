@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with text, numbers and dates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.opt{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.opt.mono{font:600 13px "JetBrains Mono",monospace}
+.opt[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:var(--acc)}
+select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:15px "Inter",sans-serif;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--acc-ink);height:32px}
+.lbl{font-size:14px;color:var(--mut);font-weight:600}
+.out{font:14px/1.6 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;overflow-wrap:anywhere}
+.out b{color:var(--acc-ink)}
+.gap{display:grid;gap:10px}
+.tbl code{overflow-wrap:normal;font-size:13px}
+.dbt td{min-width:9.5em}
+.dbt td:first-child{min-width:8em}
+.fm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:14px 0}
+.fmv{font:600 15px "JetBrains Mono",monospace;padding:10px 8px;border:1px solid var(--line2);border-radius:10px;background:var(--pan);text-align:center;min-height:46px;transition:transform .45s,opacity .45s;overflow-wrap:anywhere;white-space:pre-wrap}
+.fmbox{padding:12px 12px;border-radius:14px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));font:700 14px "JetBrains Mono",monospace;text-align:center}
+.fmv.go{transform:translateX(45%);opacity:0}
+.fmv.res{opacity:0;transform:translateX(-35%)}
+.fmv.res.show{opacity:1;transform:none}
+.cbs{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0;align-items:flex-end}
+.cb{width:27px;border:1px solid var(--line2);border-radius:6px;background:var(--card);text-align:center;font:600 15px/1.2 "JetBrains Mono",monospace;padding:5px 0 2px;transition:background .3s,opacity .3s,width .3s;overflow:hidden;white-space:pre}
+.cb small{display:block;font:500 10px "Inter",sans-serif;color:var(--mut)}
+.cb.sp{border-style:dashed;color:var(--mut)}
+.cb.on{background:color-mix(in srgb,var(--acc) 40%,var(--card));border-color:var(--acc)}
+.cb.gone{opacity:0;width:0;padding:0;border-width:0}
+.trow{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;gap:6px}
+.trow>span{font-size:13px;color:var(--mut)}
+.nl{position:relative;height:88px;margin:14px 6px 4px}
+.nl .track{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--line2)}
+.nl .tick{position:absolute;top:34px;width:2px;height:22px;background:var(--mut);transform:translateX(-1px)}
+.nl .tick.h{height:12px;top:39px;opacity:.6}
+.nl .tl{position:absolute;top:60px;transform:translateX(-50%);font:600 13px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
+.nl .mk{position:absolute;top:8px;transform:translateX(-50%);transition:left .5s;font:700 14px "JetBrains Mono",monospace;color:var(--acc-ink);white-space:nowrap}
+.nl .dot{position:absolute;top:38px;width:14px;height:14px;border-radius:50%;background:var(--acc);transform:translateX(-50%);transition:left .5s}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.6em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:22px;background:var(--pan);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar .fl{position:absolute;top:0;bottom:0;left:0;background:var(--acc);width:0;transition:width .6s,left .6s}
+.bar .v{font:600 14px "JetBrains Mono",monospace;text-align:right}
+.bar.moved .v{color:var(--acc-ink)}
+.ts{display:flex;flex-wrap:wrap;gap:2px;font:600 21px "JetBrains Mono",monospace;margin:10px 0;align-items:center}
+.ts button{font:inherit;min-height:48px;padding:0 5px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer}
+.ts button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 40%,var(--card));border-color:var(--acc)}
+.ts span{color:var(--mut)}
+.tk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tk.b{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.bk{border:1px dashed var(--line2);border-radius:10px;padding:6px;display:grid;gap:6px;align-content:start}
+.bk h4{margin:0;font:600 13px "JetBrains Mono",monospace;color:var(--acc-ink)}
+.sc{padding:5px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
+.sc small{display:block;font:400 12px "JetBrains Mono",monospace;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
+.cal div{text-align:center;padding:6px 0;border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums;border:1px solid transparent;transition:background .3s}
+.cal .h{font-size:12px;color:var(--mut);font-weight:600}
+.cal .o{color:var(--mut)}
+.cal .mid{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.cal .src{border-color:var(--ink);font-weight:700}
+.cal .dst{background:var(--acc);color:#1f1a12;font-weight:700}
+.gt .bar{grid-template-columns:4.6em minmax(0,1fr) 4.4em}
+.steps{display:grid;gap:6px;margin-top:10px}
+.steps div{font:14px "JetBrains Mono",monospace;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--pan);opacity:.25;transition:opacity .4s,border-color .4s;overflow-wrap:anywhere}
+.steps div.show{opacity:1}
+.steps div.now{border-color:var(--acc)}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--acc);color:var(--acc-ink);font:600 12px "Inter",sans-serif;margin-left:6px}
+.jtree{font:14px/1.5 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.jtree button{display:block;width:100%;text-align:left;min-height:44px;font:inherit;background:none;border:1px solid transparent;border-radius:8px;color:var(--ink);cursor:pointer;padding:0 8px;overflow-wrap:anywhere}
+.jtree button:hover{border-color:var(--line2)}
+.jtree button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 30%,transparent);border-color:var(--acc)}
+.jtree .k{color:var(--acc-ink);font-weight:600}
+.mapt td:nth-child(2),.mapt td:nth-child(3){min-width:12em}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Working with text, numbers and dates</h1>
+      <p>Lesson 07 of the SQL chapter. After this page you can clean messy names and emails, round money correctly, and pull the hour, day or month out of FoodRun's order times.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Change text: capitals, spaces, cutting out a piece, gluing pieces together, replacing</li>
+        <li>Work with numbers: rounding up, down and to the nearest, and the whole-number division trap</li>
+        <li>Work with dates: take out the month or hour, round down to the month, add days, count days between</li>
+        <li>Why data engineers store times in UTC, and how to change a value's type safely</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 04 to 06 (SELECT, WHERE, ORDER BY, CASE, NULL, GROUP BY). <b>New words here:</b> function, argument, string, substring, timestamp, truncate, interval, UTC, cast. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<section class="band alt" id="engine">
+  <div class="in">
+    <h2>A word about this playground's engine</h2>
+    <p class="plain"><b>In plain words:</b> every database can do the jobs on this page, but each one spells the functions a little differently. Dates are where they differ most.</p>
+    <p>The boxes on this page run <b>SQLite</b>, a small database that lives inside your browser. Some of its functions are its own spelling. Each step shows the SQLite version you can run, names the version used by PostgreSQL and Spark, and folds away a table for seven big databases. You don't need to memorise those tables. Learn the <b>PostgreSQL</b> and <b>Spark / Databricks</b> columns well, and know the others exist.</p>
+    <div id="map"></div>
+  </div>
+</section>
+
+<section class="band" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 14</span>
+    <h2>What is a function?</h2>
+    <p class="plain"><b>In plain words:</b> a function is a small machine. You put a value in, it hands a new value back. <code>UPPER('Anil')</code> gives back <code>'ANIL'</code>. The customers table itself does not change.</p>
+    <div class="split">
+      <div>
+        <p>A <b>function</b> has a name and brackets. The value inside the brackets is the <b>argument</b>. What comes out is the result: the function <b>returns</b> it. A text value is called a <b>string</b>.</p>
+        <p>In a SELECT, the function runs once for every row, so each customer gets their own result:</p>
+<pre>SELECT customer_name,
+       UPPER(customer_name)  AS shout,
+       LENGTH(customer_name) AS letters
+FROM customers;</pre>
+        <p>You already know some functions from lesson 06: <code>SUM</code> and <code>COUNT</code> take many rows and return one value. The functions on this page take <b>one value from one row</b> and return one value.</p>
+      </div>
+      <div class="figure">
+        <div class="gap">
+          <div class="row"><span class="lbl">Value in</span><div class="row" id="fmIn"></div></div>
+          <div class="row"><span class="lbl">Machine</span><div class="row" id="fmFn"></div></div>
+        </div>
+        <div class="fm"><div class="fmv" id="fmA"></div><div class="fmbox" id="fmB"></div><div class="fmv res" id="fmC"></div></div>
+        <button type="button" class="btn pri" id="fmGo">Feed the machine</button>
+        <p class="cap">Pick a value and a machine, then feed it. The real SQLite engine computes each result. Notice the spaces around <code>' bangalore '</code>.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>The table stays the same</h4><p>A function in a SELECT only changes what you see. The stored names are still <code>Anil</code>, <code>Bhavna</code> and so on. Changing stored data is lesson 12 (UPDATE).</p></div>
+    <details class="deeper"><summary>Go deeper: where functions can go</summary><div>
+      <p>A function can be used anywhere a value can: in SELECT, in WHERE (<code>WHERE LENGTH(customer_name) = 4</code>), in ORDER BY (<code>ORDER BY LENGTH(item_name) DESC</code>) and in GROUP BY. If you feed a function NULL, you almost always get NULL back: <code>LENGTH(NULL)</code>, <code>UPPER(NULL)</code> and <code>ROUND(NULL)</code> are all NULL.</p>
+      <p>Functions that take one row's value are called <b>scalar</b> functions. Functions like SUM that squash many rows are <b>aggregate</b> functions.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 14</span>
+    <h2>How do you make messy text match?</h2>
+    <p class="plain"><b>In plain words:</b> people type the same city in many ways: <code>' bangalore'</code>, <code>'Bangalore '</code>. To a computer these are different strings. <code>TRIM</code> cuts the spaces off the ends; <code>UPPER</code> and <code>LOWER</code> make all letters capitals or all small.</p>
+    <p>To practise cleaning, this page adds a small table called <code>staging_orders</code>. It is a raw file of orders loaded as plain text, before anyone cleaned it. Data engineers call this a <b>staging</b> table: the waiting room where raw data lands first.</p>
+    <div class="split">
+      <div>
+<pre>SELECT city_text,
+       TRIM(city_text)        AS trimmed,
+       UPPER(TRIM(city_text)) AS clean
+FROM staging_orders;</pre>
+        <ul>
+          <li><code>TRIM(s)</code> removes spaces from both ends. <code>LTRIM</code> only the left end, <code>RTRIM</code> only the right.</li>
+          <li><code>UPPER(s)</code> and <code>LOWER(s)</code> change the case of every letter.</li>
+          <li>SQLite can trim other characters too: <code>TRIM('--Mumbai--', '-')</code> gives <code>'Mumbai'</code>. The standard spelling is <code>TRIM(BOTH '-' FROM '--Mumbai--')</code>.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="row" id="trOpts"></div>
+        <div id="trRows" style="margin-top:10px"></div>
+        <p class="out" id="trSay"></p>
+        <p class="cap">Dashed boxes are spaces. Trim them, then make the case the same, and 6 different spellings become 4 cities.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: not trimming keys</h4><p><code>WHERE city_text = 'Bangalore'</code> finds <b>0</b> rows here, because the stored values are <code>' bangalore'</code> and <code>'Bangalore '</code>. <code>WHERE UPPER(TRIM(city_text)) = 'BANGALORE'</code> finds both. Text coming from files or Excel should always be trimmed (and often uppercased) before you compare or join it. <code>'Pune '</code> is not <code>'Pune'</code>, and this is one of the most common reasons a join "loses" rows.</p></div>
+    <details class="deeper"><summary>Go deeper: trimming and case in other databases</summary><div>
+      <div id="dbTrim"></div>
+      <p>In SQLite, <code>=</code> is case-sensitive: <code>WHERE city = 'mumbai'</code> finds no FoodRun customers. SQLite's <code>UPPER</code> and <code>LOWER</code> only change the English letters a to z; a letter like é stays as it is. There is no <code>INITCAP</code> (capital first letter of each word) in SQLite. For a single word you can write <code>UPPER(SUBSTR(s, 1, 1)) || LOWER(SUBSTR(s, 2))</code>, which uses tools from the next two steps.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 14</span>
+    <h2>How do you cut a piece out of text?</h2>
+    <p class="plain"><b>In plain words:</b> think of a string as a row of numbered boxes, one character per box, starting at 1. <code>LENGTH</code> counts the boxes. <code>INSTR</code> tells you which box holds the <code>@</code>. <code>SUBSTR</code> cuts out some boxes: start here, take this many.</p>
+    <div class="split">
+      <div>
+        <p>A piece of a string is a <b>substring</b>. For <code>anil@mail.com</code>, the <code>@</code> is in box 5, so the username is boxes 1 to 4 and the domain starts at box 6:</p>
+<pre>SELECT email,
+       LENGTH(email)                         AS len,
+       INSTR(email, '@')                     AS at_pos,
+       SUBSTR(email, 1, INSTR(email,'@') - 1) AS username,
+       SUBSTR(email, INSTR(email,'@') + 1)   AS domain
+FROM customers;</pre>
+        <p><code>SUBSTR(s, start, length)</code>: leave out the length to take everything to the end. A negative start counts from the right: <code>SUBSTR(email, -8)</code> is the last 8 characters, <code>mail.com</code>.</p>
+        <p><b>SQLite spelling:</b> <code>INSTR</code> and <code>SUBSTR</code>. <b>Standard spelling:</b> <code>POSITION('@' IN email)</code> and <code>SUBSTRING(email FROM 1 FOR 4)</code>. PostgreSQL and Spark also have <code>SPLIT_PART(email, '@', 2)</code>, which takes the domain in one go.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><label class="lbl" for="emSel">Customer</label><select id="emSel"></select></div>
+        <div class="cbs" id="emBox"></div>
+        <div class="row" id="emOpts"></div>
+        <div class="gap" style="margin-top:10px">
+          <label class="lbl">start: <span id="emS"></span><input type="range" id="emStart" min="1" max="15" value="1"></label>
+          <label class="lbl">length: <span id="emL"></span><input type="range" id="emLen" min="0" max="15" value="4"></label>
+        </div>
+        <p class="out" id="emOut"></p>
+        <p class="cap">Pick a function, or drag start and length to cut your own substring. Gita has no email: NULL in, NULL out.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: counting from 0</h4><p>SQL string positions start at <b>1</b>, not 0. <code>SUBSTR(email, 0, 4)</code> does not give you 4 characters in SQLite. (Spark arrays are the exception: <code>SPLIT(s, '@')[0]</code> is the first part. More in the table below.)</p></div>
+    <details class="deeper"><summary>Go deeper: string functions in every database</summary><div>
+      <div id="dbStr"></div>
+      <ul>
+        <li><b>MySQL <code>LENGTH()</code> returns bytes</b>, not characters. <code>LENGTH('é') = 2</code> in UTF-8, so use <code>CHAR_LENGTH</code>. SQLite's <code>LENGTH</code> counts characters; <code>OCTET_LENGTH('₹')</code> gives the bytes (3).</li>
+        <li><b>SQL Server <code>LEN()</code> ignores trailing spaces</b>: <code>LEN('ab  ') = 2</code>. <code>DATALENGTH</code> returns bytes.</li>
+        <li><b>MySQL <code>||</code> means OR</b> (unless <code>PIPES_AS_CONCAT</code> is set). Always use <code>CONCAT</code> in MySQL.</li>
+        <li><b>SQL Server <code>+</code></b> returns NULL if any part is NULL; <code>CONCAT</code> treats NULL as empty.</li>
+        <li><b>Spark arrays are 0-based</b> (<code>SPLIT(s,'@')[0]</code>); <code>SPLIT_PART</code> and SQL string positions are 1-based.</li>
+        <li><b>No LEFT, RIGHT or LPAD in SQLite.</b> Use <code>SUBSTR(s, 1, 2)</code>, <code>SUBSTR(s, -2)</code>, and for a padded order code <code>printf('%06d', order_id)</code> or <code>SUBSTR('000000' || order_id, -6)</code>, both giving <code>000101</code>.</li>
+      </ul>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 14</span>
+    <h2>How do you glue text together, and what does NULL do?</h2>
+    <p class="plain"><b>In plain words:</b> to <b>concatenate</b> means to glue strings end to end. <code>'Anil' || ' (' || 'Bangalore' || ')'</code> gives <code>'Anil (Bangalore)'</code>. But glue anything to NULL with <code>||</code> and the whole result becomes NULL.</p>
+    <div class="split">
+      <div>
+        <p>Remember lesson 05: NULL means "unknown". Unknown glued to known text is still unknown. Gita and Harish have no email, so this label vanishes for them:</p>
+<pre>customer_name || ' &lt;' || email || '&gt;'</pre>
+        <p>Three ways out:</p>
+        <ul>
+          <li><code>concat(a, b, ...)</code> skips NULL parts in SQLite: <code>Gita &lt;&gt;</code>.</li>
+          <li><code>COALESCE(email, 'no email')</code> (lesson 05) swaps NULL for text first: <code>Gita &lt;no email&gt;</code>.</li>
+          <li><code>concat_ws(', ', a, b, c)</code> puts a separator between parts and skips NULLs ("ws" means "with separator").</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="row" id="ccOpts"></div>
+        <div id="ccOut" style="margin-top:10px"></div>
+        <p class="cap">Switch the method. Watch Gita's and Harish's rows: NULL email, three different results.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the NULL trap</h4><p>A report of "name &lt;email&gt;" labels that is missing two customers usually has a NULL inside a <code>||</code>. Wrap the column that can be NULL in <code>COALESCE</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: concatenation in other databases</summary><div>
+      <p><code>||</code> is the SQL standard, and works in PostgreSQL, Oracle, Spark, Snowflake, BigQuery and SQLite. <b>MySQL reads <code>||</code> as OR</b>, and SQL Server uses <code>+</code>. <code>CONCAT</code> exists everywhere, so it is the portable choice.</p>
+      <p>Careful: <code>CONCAT</code> does not handle NULL the same way everywhere. SQLite, PostgreSQL and SQL Server skip NULL parts. MySQL, Spark, Snowflake and BigQuery return NULL if any part is NULL. Oracle's <code>CONCAT</code> takes only 2 arguments and treats NULL as empty. <code>CONCAT_WS</code> (not in Oracle or BigQuery) skips NULLs. The safe habit everywhere: <code>COALESCE</code> the columns that can be NULL.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 14</span>
+    <h2>How do you replace text, and chain functions?</h2>
+    <p class="plain"><b>In plain words:</b> <code>REPLACE(s, 'old', 'new')</code> swaps every copy of one piece of text for another. You can put a function inside another function; SQL works from the <b>inside out</b>, like opening nested boxes.</p>
+    <div class="split">
+      <div>
+<pre>-- order 112's status, made readable
+REPLACE(status, '_', ' ')        -- OUT FOR DELIVERY
+
+-- a web-address name for each restaurant
+LOWER(REPLACE(TRIM(restaurant_name), ' ', '-'))
+                                 -- biryani-junction</pre>
+        <p>The innermost function runs first, and its result becomes the argument of the next one out.</p>
+        <p><b>Patterns.</b> To check a shape rather than exact text, use <code>LIKE</code> from lesson 04. A rough email check: <code>email LIKE '%_@_%._%'</code> (something, @, something, a dot, something). SQLite also has <code>GLOB</code>, its own pattern matcher: it is case-sensitive, uses <code>*</code> and <code>?</code>, and understands ranges like <code>[0-9]</code>. <code>amount_text GLOB '*[^0-9]*'</code> means "contains a character that is not a digit".</p>
+      </div>
+      <div class="figure">
+        <div class="row"><label class="lbl" for="nsSel">Value</label><select id="nsSel"></select></div>
+        <div class="out" id="nsExpr"></div>
+        <div class="steps" id="nsSteps"></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="nsNext">Next step</button><button type="button" class="btn" id="nsReset">Start again</button></div>
+        <p class="cap">Step through <code>LOWER(REPLACE(TRIM(x), ' ', '-'))</code> from the inside out.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: wrong case in REPLACE</h4><p><code>REPLACE</code> is case-sensitive. <code>REPLACE(email, '@MAIL.COM', '@foodrun.in')</code> changes nothing, because the stored text is lowercase. Use <code>REPLACE(LOWER(email), '@mail.com', '@foodrun.in')</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: regular expressions, and cleaning emails</summary><div>
+      <p>A <b>regular expression</b> (regex) is a powerful pattern language, like LIKE with superpowers. Most databases have <code>REGEXP_REPLACE</code> and <code>REGEXP_EXTRACT</code> or <code>REGEXP_SUBSTR</code> (see the string table in step 3). <b>This playground cannot run regex</b>: plain SQLite has no regex function built in. Use LIKE and GLOB here. In PostgreSQL or Spark you would write:</p>
+<pre>-- keep only the digits of '₹796'
+SELECT REGEXP_REPLACE('₹796', '[^0-9]', '', 'g');   -- PostgreSQL ('g' = every match)
+SELECT REGEXP_REPLACE('₹796', '[^0-9]', '');        -- Spark, Snowflake, BigQuery
+SELECT REGEXP_EXTRACT('anil@mail.com', '@(.*)', 1); -- Spark: mail.com</pre>
+      <p>The notes' "clean and parse emails" example, in SQLite. Gita and Harish fall into the ELSE branch, because <code>NULL LIKE ...</code> is NULL, not true:</p>
+<pre>SELECT customer_name,
+       LOWER(TRIM(email))                     AS email_clean,
+       SUBSTR(email, 1, INSTR(email,'@') - 1) AS username,
+       SUBSTR(email, INSTR(email,'@') + 1)    AS domain,
+       CASE WHEN email LIKE '%_@_%._%' THEN 'valid' ELSE 'invalid/missing' END AS email_check
+FROM customers;</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 14</span>
+    <h2>How do you round money?</h2>
+    <p class="plain"><b>In plain words:</b> 5% GST on a ₹299 biryani is ₹313.95. <code>ROUND</code> goes to the nearest value, <code>CEIL</code> always goes up, <code>FLOOR</code> always goes down.</p>
+    <div class="split">
+      <div>
+<pre>SELECT item_name, price,
+       ROUND(price * 1.05, 2) AS with_gst,  -- 313.95
+       ROUND(price * 1.05)    AS nearest,   -- 314
+       CEIL(price * 1.05)     AS up,        -- 314
+       FLOOR(price * 1.05)    AS down       -- 313
+FROM menu_items;</pre>
+        <ul>
+          <li><code>ROUND(x, 2)</code> keeps 2 decimal places. No second number means 0 places. A value exactly halfway, like 94.5, goes away from zero: 95.</li>
+          <li><code>CAST(x AS INTEGER)</code> just chops the decimals off: 313.95 becomes 313, and -4.9 becomes -4.</li>
+          <li><code>ABS(x)</code> drops the minus sign: <code>ABS(total_amount - 500)</code> is how far an order is from ₹500.</li>
+          <li><code>x % y</code> gives the remainder: <code>10 % 3</code> is 1, <code>778 % 100</code> is 78. Other databases call it <code>MOD(x, y)</code>.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="row" id="nlOpts"></div>
+        <div class="nl" id="nl"></div>
+        <div class="out" id="nlOut"></div>
+        <p class="cap">Pick a value. The dot sits between its floor and ceiling. On negatives, FLOOR and CAST give different answers.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>SQLite difference: no negative places</h4><p>In PostgreSQL, <code>ROUND(97777.7777, -3)</code> rounds to thousands: 98000. SQLite ignores the minus and returns 97778. SQLite also has no <code>TRUNC(x, 1)</code> for numbers; use <code>CAST(x * 10 AS INTEGER) / 10.0</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: number functions and divide-by-zero</summary><div>
+<pre>SELECT ROUND(97777.7777, 2),   -- 97777.78
+       ROUND(97777.7777, -3),  -- 98000   (negative = round to thousands; not in SQLite)
+       CEIL(4.1),              -- 5       (CEILING in SQL Server)
+       FLOOR(4.9),             -- 4
+       TRUNC(4.987, 1),        -- 4.9     (TRUNCATE in MySQL; ROUND(x,1,1) in SQL Server)
+       ABS(-5),                -- 5
+       MOD(10, 3),             -- 1       (% in SQL Server/MySQL/Spark/Snowflake, and SQLite)
+       POWER(2, 10),           -- 1024
+       SQRT(16);               -- 4</pre>
+      <p>In this playground <code>CEIL</code>, <code>FLOOR</code>, <code>POWER</code> and <code>SQRT</code> work. <code>MOD()</code> and <code>TRUNC()</code> do not; use <code>%</code> and the CAST trick.</p>
+      <p><b>Divide by zero.</b> PostgreSQL, SQL Server, Oracle and Snowflake raise an <b>error</b>. MySQL, Spark (non-ANSI mode) and SQLite return NULL. Safe everywhere: <code>a / NULLIF(b, 0)</code>. BigQuery also has <code>SAFE_DIVIDE(a, b)</code>, and Snowflake has <code>DIV0(a, b)</code> / <code>DIV0NULL</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 14</span>
+    <h2>Why does 7 / 12 give 0?</h2>
+    <p class="plain"><b>In plain words:</b> when both numbers are whole numbers, SQLite does whole-number division and throws the fraction away. 7 UPI orders out of 12 is 0.58, but <code>7 / 12</code> returns <b>0</b>.</p>
+    <div class="split">
+      <div>
+        <p>This is the <b>integer-division trap</b>. An integer is a whole number. <code>COUNT(*)</code> is an integer, and FoodRun's amounts are stored as whole rupees, so it bites often:</p>
+<pre>SELECT SUM(total_amount) / COUNT(*)       AS wrong_avg,  -- 476
+       SUM(total_amount) * 1.0 / COUNT(*) AS right_avg   -- 476.92 (rounded)
+FROM orders;</pre>
+        <p>Put a decimal number into the sum and the answer keeps its decimals. The habit that works in every database: <b>write percentages as <code>100.0 * part / total</code></b>.</p>
+      </div>
+      <div class="figure">
+        <div class="row" id="idOpts"></div>
+        <div class="bars" id="idBars"></div>
+        <p class="cap">Share of FoodRun's 12 orders by payment method. Same data, three ways of writing the division.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: integer division in ratios</h4><p>A conversion rate or share that shows 0 for every row is almost always whole-number division. Multiply by <code>100.0</code> (or <code>1.0</code>) <b>before</b> dividing.</p></div>
+    <details class="deeper"><summary>Go deeper: 5 / 2 in every database</summary><div><div id="dbDiv"></div></div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 14</span>
+    <h2>How do you pull the month or hour out of a time?</h2>
+    <p class="plain"><b>In plain words:</b> <code>2026-03-01 08:15:00</code> says: year 2026, March, the 1st, at 8:15 in the morning. You can take out any one piece, like the hour, to see when people order food.</p>
+    <div class="split">
+      <div>
+        <p>A <b>DATE</b> is a calendar day, like <code>signup_date</code>. A <b>timestamp</b> is a date plus a time of day, like <code>order_time</code>. SQLite has no special date type: it stores them as text in the order year, month, day. That order sorts correctly, which is why it is the format to use.</p>
+        <p>To take out a part, SQLite uses <code>strftime</code> (string-format-time) with a code:</p>
+<pre>SELECT order_id,
+       strftime('%Y', order_time) AS yr,     -- '2026'
+       strftime('%m', order_time) AS mon,    -- '03'
+       strftime('%H', order_time) AS hr,     -- '08'
+       strftime('%w', order_time) AS weekday -- '0' = Sunday
+FROM orders;</pre>
+        <p><b>SQLite spelling:</b> <code>strftime</code>. <b>Standard spelling</b> (PostgreSQL, MySQL, Oracle, Spark, Snowflake, BigQuery): <code>EXTRACT(HOUR FROM order_time)</code>. <code>date(order_time)</code> keeps only the day; <code>time(order_time)</code> only the clock time.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><label class="lbl" for="tsSel">Order</label><select id="tsSel"></select></div>
+        <div class="ts" id="tsParts"></div>
+        <div class="row"><span class="lbl">Hidden parts</span><div class="row" id="tsHidden"></div></div>
+        <div class="out" id="tsOut"></div>
+        <p class="cap">Click a part of the timestamp. Some parts, like the weekday, are not written in it but can still be worked out.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: strftime returns text</h4><p><code>strftime('%H', order_time)</code> returns the text <code>'08'</code>, not the number 8. In SQLite, text compared with a number is always "bigger", so <code>strftime('%H', order_time) &gt;= 19</code> is true for <b>every</b> order, even the 08:15 breakfast. Write <code>CAST(strftime('%H', order_time) AS INTEGER) &gt;= 19</code>. (CAST is step 13.)</p></div>
+    <details class="deeper"><summary>Go deeper: today's date, parts and weekdays in other databases</summary><div>
+      <p><b>Current date and time.</b> In SQLite, <code>date('now')</code> and <code>datetime('now')</code> give today and now, in UTC. This page's practice uses fixed dates instead, because FoodRun's data is from March 2026 and "now" keeps moving.</p>
+      <div id="dbNow"></div>
+<pre>-- PostgreSQL (EXTRACT is ANSI: works in MySQL, Oracle, Spark, Snowflake, BigQuery too)
+SELECT order_time,
+       EXTRACT(YEAR FROM order_time)    AS yr,       -- 2026
+       EXTRACT(MONTH FROM order_time)   AS mon,      -- 3
+       EXTRACT(DAY FROM order_time)     AS dy,       -- 1
+       EXTRACT(DOW FROM order_time)     AS weekday,  -- 0 = Sunday … 6 = Saturday (PostgreSQL)
+       EXTRACT(QUARTER FROM order_time) AS qtr       -- 1
+FROM orders WHERE order_id = 101;</pre>
+      <div id="dbPart" style="margin-top:12px"></div>
+      <p style="margin-top:12px">Day-of-week numbering differs: 0 or 1 can be Sunday, and ISO uses 1 = Monday (<code>strftime('%u', d)</code> in SQLite). Always check before writing weekend logic. SQLite has no month name or quarter function; use <code>SUBSTR('JanFebMarAprMayJunJulAugSepOctNovDec', 3 * strftime('%m', d) - 2, 3)</code> and <code>(CAST(strftime('%m', d) AS INTEGER) + 2) / 3</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 14</span>
+    <h2>How do you group by month or by day?</h2>
+    <p class="plain"><b>In plain words:</b> to <b>truncate</b> a date is to cut it back to the start of its period. Every January signup becomes <code>2026-01-01</code>. Then GROUP BY (lesson 06) can put them in one bucket per month.</p>
+    <div class="split">
+      <div>
+<pre>-- signups per month
+SELECT date(signup_date, 'start of month') AS month,
+       COUNT(*) AS signups
+FROM customers
+GROUP BY month
+ORDER BY month;</pre>
+        <ul>
+          <li>Per month as text: <code>strftime('%Y-%m', signup_date)</code> gives <code>'2026-01'</code>.</li>
+          <li>Per day: <code>date(order_time)</code> cuts off the clock time.</li>
+          <li>Per hour: <code>strftime('%Y-%m-%d %H:00', order_time)</code>.</li>
+          <li>Per week starting Monday: <code>date(order_time, 'weekday 0', '-6 days')</code>.</li>
+        </ul>
+        <p><b>SQLite spelling:</b> <code>date(d, 'start of month')</code>. <b>Standard spelling:</b> <code>DATE_TRUNC('month', d)</code> in PostgreSQL, Snowflake and Spark.</p>
+      </div>
+      <div class="figure">
+        <button type="button" class="btn pri" id="tkGo">Truncate to month</button>
+        <div class="tk" id="tk"></div>
+        <p class="cap">FoodRun's 7 customers by signup date. Truncating moves each one into its month's bucket.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: comparing a timestamp to a date with =</h4><p>Two orders were placed on 1 March, but <code>WHERE order_time = '2026-03-01'</code> returns <b>0</b> rows: <code>'2026-03-01 08:15:00'</code> is not equal to <code>'2026-03-01'</code>. And <code>BETWEEN '2026-03-01' AND '2026-03-09'</code> returns 10 orders, not 12: it stops at midnight at the start of 9 March. Use <code>date(order_time) = '2026-03-01'</code>, or better, a range: <code>order_time &gt;= '2026-03-01' AND order_time &lt; '2026-03-02'</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: first day of the month everywhere, and functions in WHERE</summary><div>
+      <div id="dbTrunc"></div>
+<pre style="margin-top:12px">-- PostgreSQL: delivered revenue per day
+SELECT DATE_TRUNC('day', order_time)::date AS day, SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY 1
+ORDER BY 1;</pre>
+      <p style="margin-top:12px">Run the SQLite version in the box below: 1 March gives ₹1038, and 3 March is missing because order 105 was cancelled.</p>
+      <p><b>Functions on indexed columns slow queries.</b> <code>WHERE strftime('%Y', order_time) = '2026'</code> (or <code>WHERE YEAR(order_date) = 2026</code> elsewhere) makes the database compute the function for every row, which blocks index use and partition pruning. Write a range instead: <code>WHERE order_time &gt;= '2026-01-01' AND order_time &lt; '2027-01-01'</code>. Lesson 14 explains why.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 14</span>
+    <h2>How do you add days to a date?</h2>
+    <p class="plain"><b>In plain words:</b> a delivery promised 45 minutes after the order; a coupon that expires 7 days after signup. You start from a date and move it forward or back.</p>
+    <div class="split">
+      <div>
+        <p>A length of time like "7 days" or "1 month" is called an <b>interval</b>. SQLite moves dates with <b>modifiers</b>: short instructions in quotes after the date, applied left to right.</p>
+<pre>SELECT order_id,
+       datetime(order_time, '+45 minutes') AS eta,
+       date(order_time, '+7 days')         AS coupon_ends,
+       date(order_time, '-3 days')         AS three_days_before,
+       date(order_time, 'start of month', '+1 month', '-1 day') AS month_end
+FROM orders;</pre>
+        <p><b>SQLite spelling:</b> modifiers like <code>'+7 days'</code> (only SQLite has these). <b>Standard spelling:</b> <code>order_time + INTERVAL '7 days'</code> in PostgreSQL, <code>DATE_ADD(d, 7)</code> in Spark, <code>DATEADD(day, 7, d)</code> in SQL Server and Snowflake.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><label class="lbl" for="calSel">Start</label><select id="calSel"></select></div>
+        <div class="row" id="calOpts" style="margin-top:8px"></div>
+        <div class="cal" id="cal"></div>
+        <div class="out" id="calOut"></div>
+        <p class="cap">Outlined: the start date. Filled: where the modifier lands. Weeks start on Monday.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>SQLite difference: adding a month to 31 January</h4><p><code>date('2026-01-31', '+1 month')</code> gives <b>2026-03-03</b> in SQLite: "31 February" does not exist, so it rolls over. PostgreSQL's <code>+ INTERVAL '1 month'</code> and <code>ADD_MONTHS</code> in Oracle and Spark stop at the last day of February instead. Check month-end dates whenever you add months.</p></div>
+    <details class="deeper"><summary>Go deeper: adding time in every database</summary><div><div id="dbAdd"></div></div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 14</span>
+    <h2>How many days between two dates?</h2>
+    <p class="plain"><b>In plain words:</b> how long has Anil been a customer? Take the later date minus the earlier date and count the days.</p>
+    <div class="split">
+      <div>
+        <p>SQLite can't subtract text dates directly. <code>julianday(d)</code> turns a date into a day number (days counted from a start point thousands of years ago, with a fraction for the time of day). Two day numbers can be subtracted:</p>
+<pre>-- days from signup to the last day in FoodRun's data
+SELECT customer_name, signup_date,
+       CAST(julianday('2026-03-09') - julianday(signup_date)
+            AS INTEGER) AS days_since_signup
+FROM customers;</pre>
+        <p>For hours, multiply the day difference by 24. For whole months: <code>(strftime('%Y', d2) - strftime('%Y', d1)) * 12 + strftime('%m', d2) - strftime('%m', d1)</code>.</p>
+        <p><b>SQLite spelling:</b> <code>julianday(d2) - julianday(d1)</code>. <b>Standard spelling:</b> <code>d2 - d1</code> in PostgreSQL (dates give whole days), <code>DATEDIFF(d2, d1)</code> in Spark.</p>
+      </div>
+      <div class="figure gt">
+        <button type="button" class="btn pri" id="gtGo">Measure to 2026-03-09</button>
+        <div class="bars" id="gt"></div>
+        <p class="cap">Each bar runs from a customer's signup date to 9 March 2026, the day of FoodRun's latest order.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: DATEDIFF argument order</h4><p>MySQL and Spark write <code>DATEDIFF(end, start)</code>. SQL Server and Snowflake write <code>DATEDIFF(unit, start, end)</code>. Swap them and every answer comes out negative, or silently wrong.</p></div>
+    <details class="deeper"><summary>Go deeper: date differences in every database, and ages</summary><div>
+      <div id="dbDiff"></div>
+      <p style="margin-top:12px"><code>DATEDIFF(month, '2026-01-31', '2026-02-01')</code> returns <b>1</b> in SQL Server and Snowflake (one month boundary crossed), even though only 1 day has passed.</p>
+<pre>-- PostgreSQL: how long each customer has been with FoodRun
+SELECT customer_name, signup_date,
+       DATE '2026-03-09' - signup_date                      AS days_with_us,
+       EXTRACT(MONTH FROM AGE(DATE '2026-03-09', signup_date)) AS full_months
+FROM customers
+ORDER BY signup_date
+LIMIT 3;   -- Anil 128 days, Bhavna 84, Chetan 61</pre>
+      <p style="margin-top:12px"><b>Age from a date of birth</b>: years between, minus 1 if this year's birthday hasn't come yet. PostgreSQL: <code>EXTRACT(YEAR FROM AGE(CURRENT_DATE, dob))</code>. SQLite: <code>(strftime('%Y','now') - strftime('%Y',dob)) - (strftime('%m-%d','now') &lt; strftime('%m-%d',dob))</code>.</p>
+      <p>"Days from signup to first order" needs the customers and orders tables together. That is a JOIN, the next lesson.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 14</span>
+    <h2>Whose clock is it? Time zones and UTC</h2>
+    <p class="plain"><b>In plain words:</b> 20:40 in London is 02:10 the next morning in India. A timestamp with no time zone written on it can't tell you which. So data engineers store every event in one agreed clock, UTC, and change it to local time only when showing it.</p>
+    <div class="split">
+      <div>
+        <p><b>UTC</b> (Coordinated Universal Time) is the world's reference clock. India Standard Time (<b>IST</b>) is UTC + 5 hours 30 minutes.</p>
+        <ul>
+          <li><b>Store event times in UTC</b>; convert to local time only for display.</li>
+          <li>A pipeline that runs "daily at midnight IST" cuts the day at 18:30 UTC.</li>
+          <li>Daylight saving time (in the US and Europe) makes some days 23 or 25 hours long. UTC never jumps.</li>
+        </ul>
+        <p>FoodRun's <code>order_time</code> has no time zone. <b>Suppose</b> it was stored in UTC, as advised. SQLite has no named time zones, so you add the offset with modifiers:</p>
+<pre>SELECT order_id, order_time AS utc_time,
+       datetime(order_time, '+5 hours', '+30 minutes') AS ist_time
+FROM orders;</pre>
+      </div>
+      <div class="figure">
+        <div class="row" id="tzOpts"></div>
+        <div class="bars" id="tzBars"></div>
+        <p class="out" id="tzSay"></p>
+        <p class="cap">Orders per day. Evening UTC orders are after midnight in India, so they move to the next day.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Why it matters</h4><p>"Orders on 1 March" is 2 orders by UTC day but 1 by Indian day. A daily report must say which clock its days use, and every table feeding it must agree.</p></div>
+    <details class="deeper"><summary>Go deeper: converting UTC to India time everywhere</summary><div>
+      <div id="dbTz"></div>
+      <p style="margin-top:12px">SQLite's <code>'localtime'</code> and <code>'utc'</code> modifiers use the time zone of the computer running the query, which changes from machine to machine. Don't rely on them in pipelines.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 14</span>
+    <h2>How do you change a value's type?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes a number arrives as text (<code>'448'</code>) or a date in the wrong shape (<code>'01/03/2026'</code>). <code>CAST</code> turns a value of one type into another type, like text into a number.</p>
+    <div class="split">
+      <div>
+<pre>SELECT CAST('448' AS INTEGER),         -- 448, a number now
+       CAST(total_amount AS TEXT),      -- '260', text now
+       strftime('%d/%m/%Y', order_time),-- date shown as '01/03/2026'
+       printf('₹%.2f', total_amount)    -- '₹260.00'
+FROM orders;</pre>
+        <p><code>typeof(x)</code> tells you what SQLite thinks a value is: integer, real (decimal), text or null.</p>
+        <p><b>SQLite never raises an error on a bad cast.</b> <code>CAST('12a' AS INTEGER)</code> quietly gives 12, and <code>CAST('₹796' AS INTEGER)</code> gives 0. There is no <code>TRY_CAST</code>, so check the text first:</p>
+<pre>CASE WHEN TRIM(amount_text) &lt;&gt; ''
+      AND TRIM(amount_text) NOT GLOB '*[^0-9]*'
+     THEN CAST(TRIM(amount_text) AS INTEGER)
+END AS amount   -- NULL for '12a', '' and '₹796'</pre>
+        <p>SQLite only understands dates written as <code>YYYY-MM-DD</code>; <code>date('01/03/2026')</code> is NULL. Rebuild the text with SUBSTR: <code>SUBSTR(d,7,4) || '-' || SUBSTR(d,4,2) || '-' || SUBSTR(d,1,2)</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="row" id="tyOpts"></div>
+        <div class="out" id="tyOut"></div>
+        <p class="cap">Pick an expression. The engine shows the result and its type. Look for the ones that surprise you.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: wrong date format codes</h4><p>PostgreSQL and Oracle use <code>MM</code> = month and <code>MI</code> = minute. Spark (Java style) uses <code>MM</code> = month and <code>mm</code> = minute. MySQL and SQLite use <code>%m</code> = month and <code>%M</code> (SQLite) or <code>%i</code> (MySQL) = minute. Writing <code>yyyy-mm-dd</code> in Spark means year-<b>minute</b>-day.</p></div>
+    <details class="deeper"><summary>Go deeper: casting, safe casting, formatting and parsing everywhere</summary><div>
+<pre>SELECT CAST('123' AS INT),              -- ANSI: works everywhere
+       CAST(price AS DECIMAL(12,2)),
+       CAST(signup_date AS VARCHAR(10)),
+       '2026-01-05'::date                -- PostgreSQL / Redshift / Snowflake / Databricks shorthand
+FROM ...;</pre>
+      <div id="dbCast" style="margin-top:12px"></div>
+      <p style="margin-top:12px"><b>Why safe casting matters in pipelines:</b> one bad value (<code>'12a'</code>) in a billion-row file can fail the whole job. Use <code>TRY_CAST</code>, route the NULL results to a <b>quarantine table</b> (a side table for rows to fix later), and keep the job running.</p>
+<pre>-- Find the bad rows before loading (Spark / Snowflake / SQL Server)
+SELECT raw_amount FROM staging WHERE raw_amount IS NOT NULL AND TRY_CAST(raw_amount AS INT) IS NULL;
+-- SQLite version: see the "Find bad amounts" chip below</pre>
+      <div id="dbFmt" style="margin-top:12px"></div>
+      <p style="margin-top:12px">In SQLite: <code>unixepoch('2026-01-01')</code> gives 1767225600 (seconds since 1 Jan 1970), and <code>datetime(1767225600, 'unixepoch')</code> turns it back.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 14</span>
+    <h2>A preview: reading a field out of JSON</h2>
+    <p class="plain"><b>In plain words:</b> apps and APIs often send data as JSON: labelled values inside curly braces, which can hold more labelled values inside. SQL can reach in and pull out one field, like the customer's city.</p>
+    <div class="split">
+      <div>
+        <p>This page adds a small table, <code>order_events</code>, with one JSON text column called <code>payload</code>. Data like this comes from API responses and event streams such as Kafka. A <b>path</b> like <code>$.customer.city</code> means: start at the top (<code>$</code>), go into <code>customer</code>, take <code>city</code>.</p>
+<pre>SELECT event_id,
+       payload -&gt;&gt; '$.order_id'      AS order_id,
+       payload -&gt;&gt; '$.customer.city' AS city
+FROM order_events;</pre>
+        <p><code>-&gt;&gt;</code> returns a plain value; <code>-&gt;</code> returns a piece of JSON. <code>json_extract(payload, '$.customer.city')</code> does the same job. The course covers JSON fully with Spark later.</p>
+      </div>
+      <div class="figure">
+        <div class="jtree" id="jt"></div>
+        <div class="out" id="jtOut"></div>
+        <p class="cap">Event 1's payload. Click a field to see its path and what SQL returns.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: JSON in every database</summary><div><div id="dbJson"></div></div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A small sandbox with every table on this page. The chips combine several steps; change them and see what breaks.</p>
+    <div id="sandbox"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <p>SQLite spelling first; the standard or PostgreSQL / Spark spelling after the arrow.</p>
+    <div class="cheat">
+      <div><b>Case and spaces</b><code>UPPER(s)  LOWER(s)  TRIM(s)
+LTRIM(s)  RTRIM(s)  TRIM(s, '-')</code></div>
+      <div><b>Length and position</b><code>LENGTH(s)
+INSTR(s, '@')  → POSITION('@' IN s)</code></div>
+      <div><b>Cut a piece</b><code>SUBSTR(s, 1, 3)  SUBSTR(s, -3)
+→ SUBSTRING(s, 1, 3), SPLIT_PART</code></div>
+      <div><b>Glue</b><code>a || b      -- NULL if any part NULL
+concat(a, b)  concat_ws(', ', a, b)
+a || COALESCE(b, '')</code></div>
+      <div><b>Replace and patterns</b><code>REPLACE(s, '_', ' ')
+s LIKE '%_@_%._%'   s GLOB '*[0-9]*'</code></div>
+      <div><b>Numbers</b><code>ROUND(x, 2)  CEIL(x)  FLOOR(x)
+ABS(x)  x % y  CAST(x AS INTEGER)</code></div>
+      <div><b>Division</b><code>100.0 * part / total
+a / NULLIF(b, 0)</code></div>
+      <div><b>Parts of a date</b><code>strftime('%Y' | '%m' | '%d' | '%H' | '%w', d)
+→ EXTRACT(MONTH FROM d)</code></div>
+      <div><b>Truncate</b><code>date(d, 'start of month')  date(d)
+→ DATE_TRUNC('month', d)</code></div>
+      <div><b>Add time</b><code>date(d, '+7 days')  datetime(t, '+45 minutes')
+→ d + INTERVAL '7 days', DATE_ADD(d, 7)</code></div>
+      <div><b>Difference</b><code>julianday(d2) - julianday(d1)
+→ d2 - d1, DATEDIFF(d2, d1)</code></div>
+      <div><b>One day, safely</b><code>t &gt;= '2026-03-01' AND t &lt; '2026-03-02'</code></div>
+      <div><b>Time zones</b><code>Store UTC. IST = UTC + 05:30
+datetime(t, '+5 hours', '+30 minutes')</code></div>
+      <div><b>Types</b><code>CAST(x AS INTEGER | REAL | TEXT)  typeof(x)
+→ TRY_CAST / SAFE_CAST elsewhere</code></div>
+    </div>
+    <details class="deeper"><summary>Common mistakes, all in one place</summary><div><ol>
+      <li><code>DATEDIFF</code> argument order differs across databases (step 11).</li>
+      <li>Wrong date format codes: <code>mm</code> vs <code>MM</code> (step 13).</li>
+      <li>Integer division in ratios: write <code>100.0 * part / total</code> (step 7).</li>
+      <li>Comparing a timestamp to a date with <code>=</code> misses the time part (step 9).</li>
+      <li>Not trimming string keys before comparing or joining (step 2).</li>
+      <li><code>LENGTH</code> in MySQL returns bytes; use <code>CHAR_LENGTH</code> (step 3).</li>
+      <li>Functions on indexed or partition columns in WHERE block index use; use ranges (step 9, lesson 14).</li>
+    </ol></div></details>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. How do you get the first day of the month in PostgreSQL, SQL Server and Spark?</b><br>PostgreSQL: <code>DATE_TRUNC('month', d)::date</code>. SQL Server 2022+: <code>DATETRUNC(month, d)</code>; older: <code>DATEFROMPARTS(YEAR(d), MONTH(d), 1)</code>. Spark: <code>TRUNC(d, 'MM')</code> (a date) or <code>DATE_TRUNC('MONTH', d)</code> (a timestamp). SQLite: <code>date(d, 'start of month')</code>.</p>
+      <p><b>Q. What's the difference between CAST and TRY_CAST?</b><br><code>CAST</code> fails the whole query when one value can't be converted. <code>TRY_CAST</code> (SQL Server, Spark, Snowflake; <code>SAFE_CAST</code> in BigQuery) returns NULL for that value instead, so you can find and quarantine bad rows while the job keeps running.</p>
+      <p><b>Q. What does SELECT 5/2 return in PostgreSQL? In MySQL?</b><br>PostgreSQL: 2, because both are integers. MySQL: 2.5000. SQL Server and SQLite also give 2; write <code>5 / 2.0</code> or <code>100.0 * a / b</code> to be safe.</p>
+      <p><b>Q. How do you calculate a customer's age from date of birth?</b><br>Years between the two dates, minus 1 if this year's birthday hasn't happened yet. PostgreSQL: <code>EXTRACT(YEAR FROM AGE(CURRENT_DATE, dob))</code>. Don't divide days by 365: leap years make it wrong near birthdays.</p>
+      <p><b>Q. Why store timestamps in UTC?</b><br>UTC is one clock for every server and user, has no daylight-saving jumps (no 23- or 25-hour days), and makes events from different countries comparable and sortable. Convert to local time only when displaying.</p>
+      <p><b>Q. How would you extract the domain from an email in SQL?</b><br>PostgreSQL / Snowflake: <code>SPLIT_PART(email, '@', 2)</code>. MySQL: <code>SUBSTRING_INDEX(email, '@', -1)</code>. Spark: <code>SPLIT(email, '@')[1]</code>. SQLite: <code>SUBSTR(email, INSTR(email, '@') + 1)</code>. Usually after <code>LOWER(TRIM(email))</code>.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), E=FR.esc, Q=s=>"'"+String(s).replace(/'/g,"''")+"'";
+FR.addSetup(`CREATE TABLE staging_orders (line_no INT, city_text TEXT, amount_text TEXT, date_text TEXT);
+INSERT INTO staging_orders VALUES (1,' bangalore','260','01/03/2026'),(2,'Bangalore ','778','01/03/2026'),(3,'MUMBAI',' 448','02/03/2026'),(4,'chennai','12a','02/03/2026'),(5,'Mumbai','','03/03/2026'),(6,' Hyderabad ','₹796','04/03/2026'),(7,'Mumbai',NULL,'05/03/2026');
+CREATE TABLE order_events (event_id INT, payload TEXT);
+INSERT INTO order_events VALUES (1,'{"order_id":101,"status":"DELIVERED","customer":{"name":"Anil","city":"Bangalore"}}'),(2,'{"order_id":103,"status":"DELIVERED","customer":{"name":"Bhavna","city":"Mumbai"}}'),(3,'{"order_id":111,"status":"PREPARING","customer":{"name":"Anil","city":"Bangalore"}}');`);
+FR.nav($('#nav'),'07');
+
+/* ---------- helpers ---------- */
+const cell=v=>v==null?'':v[0]==='!'?E(v.slice(1)):`<code>${E(v)}</code>`;
+const tbl=(sel,head,rows,cls='dbt')=>{$(sel).innerHTML=`<div class=tbl-wrap><table class="tbl ${cls}"><thead><tr>${head.map(h=>`<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${cell(v)}</td>`:`<td><b>${E(v)}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+const opts=(el,labels,pick,start=0,mono)=>{el.innerHTML=labels.map((l,i)=>`<button type=button class="opt${mono?' mono':''}" data-i="${i}" aria-pressed="${i===start}">${E(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;el.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pick(+b.dataset.i)}};
+const shown=v=>v===null?'NULL':typeof v==='number'?String(Math.round(v*100)/100):`'${v}'`;
+const ALL=['SQLite (this page)','PostgreSQL','MySQL','SQL Server','Oracle','Spark / Databricks','Snowflake','BigQuery'];
+const mount=(sel,id,sql,examples,rows=5)=>FR.mount($(sel),{id:'l07-'+id,rows,sql,examples});
+
+/* ---------- engine map ---------- */
+tbl('#map',['Job','SQLite spelling (runs here)','Standard / PostgreSQL / Spark spelling'],[
+ ['Find a character','INSTR(email, \'@\')','POSITION(\'@\' IN email)'],
+ ['Cut a piece','SUBSTR(email, 1, 4)','SUBSTRING(email, 1, 4)'],
+ ['Glue text','a || b','CONCAT(a, b)  (|| is standard too, but not in MySQL or SQL Server)'],
+ ['Part of a date','strftime(\'%m\', d)','EXTRACT(MONTH FROM d)'],
+ ['Start of the month','date(d, \'start of month\')','DATE_TRUNC(\'month\', d)'],
+ ['Add time','date(d, \'+7 days\')','d + INTERVAL \'7 days\'  /  DATEADD / DATE_ADD'],
+ ['Days between','julianday(d2) - julianday(d1)','d2 - d1  /  DATEDIFF']
+],'mapt');
+
+/* ---------- step 1: function machine ---------- */
+{
+ const ins=['Anil','Chicken Dum Biryani',' bangalore ','299'], fns=['UPPER','LOWER','LENGTH','TRIM'];
+ let vi=0,fi=0;
+ const show=()=>{$('#fmA').textContent=`'${ins[vi]}'`;$('#fmA').classList.remove('go');$('#fmB').textContent=fns[fi]+'( )';const c=$('#fmC');c.classList.remove('show');c.textContent='?'};
+ opts($('#fmIn'),ins.map(v=>`'${v}'`),i=>{vi=i;show()},0,true);
+ opts($('#fmFn'),fns,i=>{fi=i;show()});
+ $('#fmGo').onclick=()=>{
+  show();requestAnimationFrame(()=>requestAnimationFrame(()=>$('#fmA').classList.add('go')));
+  FR.query(`SELECT ${fns[fi]}(${Q(ins[vi])})`).then(r=>setTimeout(()=>{const c=$('#fmC');c.textContent=shown(r.values[0][0]);c.classList.add('show')},450));
+ };
+ show();
+}
+mount('#try1','try1','SELECT customer_name,\n       UPPER(customer_name)  AS shout,\n       LENGTH(customer_name) AS letters\nFROM customers;',[
+ {label:'Item names in small letters',sql:'SELECT item_name, LOWER(item_name) AS small\nFROM menu_items;'},
+ {label:'Function in WHERE',sql:'SELECT customer_name\nFROM customers\nWHERE LENGTH(customer_name) = 4;'},
+ {label:'NULL in, NULL out',sql:'SELECT customer_name, email, UPPER(email) AS loud_email\nFROM customers;'}]);
+
+/* ---------- step 2: trim and case ---------- */
+{
+ const raw=[' bangalore','Bangalore ','MUMBAI','chennai','Mumbai',' Hyderabad ','Mumbai'];
+ let st=0;
+ const draw=()=>{
+  $('#trRows').innerHTML=raw.map((s,n)=>{
+   const L=s.length-s.trimStart().length, R=s.length-s.trimEnd().length;
+   return `<div class=trow><span>${n+1}</span><div class=cbs>${[...s].map((c,i)=>{const edge=c===' '&&(i<L||i>=s.length-R);const ch=st===2?c.toUpperCase():c;return `<span class="cb${c===' '?' sp':''}${st>0&&edge?' gone':''}">${c===' '?'·':E(ch)}</span>`}).join('')}</div></div>`}).join('');
+  const vals=raw.map(s=>st===0?s:st===1?s.trim():s.trim().toUpperCase()), n=new Set(vals).size;
+  $('#trSay').innerHTML=`${['city_text','TRIM(city_text)','UPPER(TRIM(city_text))'][st]}: <b>${n} different values</b> in 7 rows`;
+ };
+ opts($('#trOpts'),['Raw','TRIM','UPPER(TRIM( ))'],i=>{st=i;draw()});
+ draw();
+}
+tbl('#dbTrim',['Task',...ALL],[
+ ['Capitals / small','UPPER(s), LOWER(s)','UPPER, LOWER','UPPER, LOWER','UPPER, LOWER','UPPER, LOWER','UPPER, LOWER','UPPER, LOWER','UPPER, LOWER'],
+ ['Trim spaces','TRIM, LTRIM, RTRIM','TRIM, LTRIM, RTRIM','TRIM, LTRIM, RTRIM','TRIM (2017+), LTRIM, RTRIM','TRIM, LTRIM, RTRIM','TRIM, LTRIM, RTRIM','TRIM, LTRIM, RTRIM','TRIM, LTRIM, RTRIM'],
+ ['Trim a character','TRIM(s, \'-\')','TRIM(BOTH \'-\' FROM s)','TRIM(BOTH \'-\' FROM s)','TRIM(\'-\' FROM s)','TRIM(BOTH \'-\' FROM s)','TRIM(BOTH \'-\' FROM s)','TRIM(s, \'-\')','TRIM(s, \'-\')'],
+ ['Ignore case when comparing','COLLATE NOCASE or UPPER both sides','ILIKE or LOWER both sides','!Default collation already ignores case','!Default collation usually ignores case','UPPER both sides','ILIKE or LOWER both sides','ILIKE','LOWER both sides']
+]);
+mount('#try2','try2',"SELECT line_no, city_text,\n       '[' || city_text || ']'       AS raw_with_edges,\n       UPPER(TRIM(city_text))         AS clean\nFROM staging_orders;",[
+ {label:'The WHERE trap',sql:"SELECT line_no, city_text\nFROM staging_orders\nWHERE city_text = 'Bangalore';"},
+ {label:'The fix',sql:"SELECT line_no, city_text\nFROM staging_orders\nWHERE UPPER(TRIM(city_text)) = 'BANGALORE';"},
+ {label:'Group raw vs clean',sql:"SELECT UPPER(TRIM(city_text)) AS city, COUNT(*) AS orders\nFROM staging_orders\nGROUP BY UPPER(TRIM(city_text));"},
+ {label:'LTRIM and RTRIM',sql:"SELECT '[' || LTRIM(city_text) || ']' AS left_trimmed,\n       '[' || RTRIM(city_text) || ']' AS right_trimmed,\n       TRIM('--Mumbai--', '-') AS custom\nFROM staging_orders;"}]);
+
+/* ---------- step 3: email boxes ---------- */
+{
+ const cs=FR.rowsOf('customers'); let mode=2;
+ $('#emSel').innerHTML=cs.map((c,i)=>`<option value="${i}">${E(c.customer_name)}</option>`).join('');
+ const sS=$('#emStart'),sL=$('#emLen');
+ const draw=()=>{
+  const em=cs[+$('#emSel').value].email;
+  if(em===null){$('#emBox').innerHTML='<span class=cb style="width:auto;padding:5px 10px">NULL</span>';$('#emOut').innerHTML='email is NULL, so LENGTH, INSTR and SUBSTR all return <b>NULL</b>';sS.disabled=sL.disabled=true;return}
+  sS.disabled=sL.disabled=false;
+  const n=em.length,at=em.indexOf('@')+1;sS.max=n;sL.max=n;
+  if(mode===2){sS.value=1;sL.value=at-1}else if(mode===3){sS.value=at+1;sL.value=n-at}
+  const s=+sS.value,l=+sL.value;$('#emS').textContent=s;$('#emL').textContent=l;
+  const on=i=>mode===0?true:mode===1?i===at:i>=s&&i<s+l;
+  $('#emBox').innerHTML=[...em].map((c,i)=>`<span class="cb${on(i+1)?' on':''}">${E(c)}<small>${i+1}</small></span>`).join('');
+  const sub=em.substr(s-1,l);
+  $('#emOut').innerHTML=mode===0?`LENGTH(email) → <b>${n}</b>`:mode===1?`INSTR(email, '@') → <b>${at}</b>`:mode===2?`SUBSTR(email, 1, INSTR(email,'@') - 1) = SUBSTR(email, 1, ${at-1}) → <b>'${E(sub)}'</b>`:mode===3?`SUBSTR(email, INSTR(email,'@') + 1) = SUBSTR(email, ${at+1}) → <b>'${E(sub)}'</b>`:`SUBSTR(email, ${s}, ${l}) → <b>'${E(sub)}'</b>`;
+ };
+ opts($('#emOpts'),['LENGTH','INSTR @','username','domain'],i=>{mode=i;draw()},2);
+ const free=()=>{mode=4;$('#emOpts').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));draw()};
+ sS.oninput=free;sL.oninput=free;$('#emSel').onchange=draw;draw();
+}
+tbl('#dbStr',['Task',...ALL],[
+ ['Length (characters)','LENGTH(s)','LENGTH(s)','CHAR_LENGTH(s) ⚠️','LEN(s) ⚠️','LENGTH(s)','LENGTH(s)','LENGTH(s)','LENGTH(s)'],
+ ['Substring','SUBSTR(s,1,3)','SUBSTRING(s,1,3)','SUBSTRING(s,1,3)','SUBSTRING(s,1,3)','SUBSTR(s,1,3)','SUBSTRING(s,1,3)','SUBSTR(s,1,3)','SUBSTR(s,1,3)'],
+ ['Concatenate','||, concat','||, CONCAT','CONCAT ⚠️','+, CONCAT','||, CONCAT (2 args)','||, CONCAT','||, CONCAT','||, CONCAT'],
+ ['Concat with separator','concat_ws(\',\',a,b)','CONCAT_WS(\',\',a,b)','CONCAT_WS','CONCAT_WS (2017+)','!none','CONCAT_WS','CONCAT_WS','!none'],
+ ['Find position','INSTR(s,\'@\')','POSITION(\'@\' IN s), STRPOS(s,\'@\')','LOCATE(\'@\',s), INSTR(s,\'@\')','CHARINDEX(\'@\',s)','INSTR(s,\'@\')','INSTR(s,\'@\'), LOCATE(\'@\',s)','POSITION(\'@\',s), CHARINDEX','STRPOS(s,\'@\'), INSTR'],
+ ['Split and take part','SUBSTR(s, INSTR(s,\'@\')+1)','SPLIT_PART(s,\'@\',2)','SUBSTRING_INDEX(s,\'@\',-1)','!PARSENAME hack / STRING_SPLIT (table)','REGEXP_SUBSTR(s,\'[^@]+\',1,2)','SPLIT(s,\'@\')[1] (0-based), SPLIT_PART','SPLIT_PART(s,\'@\',2)','SPLIT(s,\'@\')[OFFSET(1)]'],
+ ['Pad left','printf(\'%06d\', n)','LPAD(s,6,\'0\')','LPAD','RIGHT(\'000000\'+s,6) / FORMAT','LPAD','LPAD','LPAD','LPAD'],
+ ['Reverse','!not in plain SQLite','REVERSE','REVERSE','REVERSE','REVERSE','REVERSE','REVERSE','REVERSE'],
+ ['Proper case','!none (UPPER first letter by hand)','INITCAP','!none','!none','INITCAP','INITCAP','INITCAP','INITCAP'],
+ ['Regex extract','!none','SUBSTRING(s FROM \'regex\'), REGEXP_MATCH','REGEXP_SUBSTR','!none (2025+)','REGEXP_SUBSTR','REGEXP_EXTRACT(s,\'re\',1)','REGEXP_SUBSTR','REGEXP_EXTRACT'],
+ ['Regex replace','!none (LIKE / GLOB only match)','REGEXP_REPLACE','REGEXP_REPLACE','!none (2025+)','REGEXP_REPLACE','REGEXP_REPLACE','REGEXP_REPLACE','REGEXP_REPLACE']
+]);
+mount('#try3','try3',"SELECT customer_name, email,\n       INSTR(email, '@')                      AS at_pos,\n       SUBSTR(email, 1, INSTR(email,'@') - 1) AS username,\n       SUBSTR(email, INSTR(email,'@') + 1)    AS domain\nFROM customers;",[
+ {label:'Longest item names',sql:'SELECT item_name, LENGTH(item_name) AS letters\nFROM menu_items\nORDER BY letters DESC;'},
+ {label:'First word of a restaurant',sql:"SELECT restaurant_name,\n       SUBSTR(restaurant_name, 1, INSTR(restaurant_name, ' ') - 1) AS first_word\nFROM restaurants;"},
+ {label:'City code',sql:'SELECT DISTINCT city, UPPER(SUBSTR(city, 1, 3)) AS code\nFROM customers;'},
+ {label:'Padded order code',sql:"SELECT order_id,\n       printf('%06d', order_id)         AS code1,\n       SUBSTR('000000' || order_id, -6) AS code2\nFROM orders;"}]);
+
+/* ---------- step 4: concat ---------- */
+{
+ const ex=["customer_name || ' <' || email || '>'","concat(customer_name, ' <', email, '>')","customer_name || ' <' || COALESCE(email, 'no email') || '>'","concat_ws(', ', customer_name, city, email)"];
+ const run=i=>FR.query(`SELECT customer_name, ${ex[i]} AS label FROM customers`).then(r=>{
+  $('#ccOut').innerHTML=`<div class=out style="margin:0 0 8px">${E(ex[i])}</div><div class=tbl-wrap><table class=tbl><thead><tr><th>customer_name</th><th>label</th></tr></thead><tbody>${r.values.map(v=>`<tr${v[0]==='Gita'||v[0]==='Harish'?' style="background:color-mix(in srgb,var(--acc) 12%,transparent)"':''}><td>${E(v[0])}</td><td>${v[1]===null?'<i style="color:var(--mut)">NULL</i>':E(v[1])}</td></tr>`).join('')}</tbody></table></div>`});
+ opts($('#ccOpts'),['||','concat()','|| + COALESCE','concat_ws'],run,0,true);run(0);
+}
+mount('#try4','try4',"SELECT customer_name || ' (' || city || ')' AS name_city,\n       customer_name || ' <' || email || '>' AS risky,\n       customer_name || ' <' || COALESCE(email, 'no email') || '>' AS safe\nFROM customers;",[
+ {label:'concat skips NULL',sql:"SELECT concat(customer_name, ' <', email, '>') AS label\nFROM customers;"},
+ {label:'concat_ws',sql:"SELECT concat_ws(', ', customer_name, city, email) AS card\nFROM customers;"},
+ {label:'Order summary line',sql:"SELECT 'Order ' || order_id || ': ' || status || ', ₹' || total_amount AS line\nFROM orders;"}]);
+
+/* ---------- step 5: nested functions ---------- */
+{
+ const vals=['Biryani Junction',' Hyderabad ','Chicken Dum Biryani','Udupi Upahar'];
+ const steps=[['TRIM(x)',v=>v.trim()],["REPLACE(…, ' ', '-')",v=>v.split(' ').join('-')],['LOWER(…)',v=>v.toLowerCase()]];
+ let k=0;
+ $('#nsSel').innerHTML=vals.map((v,i)=>`<option value="${i}">'${E(v)}'</option>`).join('');
+ const draw=()=>{
+  const x=vals[+$('#nsSel').value];let v=x;
+  const parts=[`x = '${E(x)}'`];
+  steps.forEach(s=>{v=s[1](v);parts.push(`${E(s[0])} → '${E(v)}'`)});
+  $('#nsExpr').innerHTML=`LOWER( REPLACE( <b>TRIM( x )</b>, ' ', '-' ) )`;
+  if(k===2)$('#nsExpr').innerHTML=`LOWER( <b>REPLACE( TRIM( x ), ' ', '-' )</b> )`;
+  if(k===3)$('#nsExpr').innerHTML=`<b>LOWER( REPLACE( TRIM( x ), ' ', '-' ) )</b>`;
+  $('#nsSteps').innerHTML=parts.map((p,i)=>`<div class="${i<=k?'show':''}${i===k?' now':''}">${i?'Step '+i+': ':''}${p}</div>`).join('');
+  $('#nsNext').disabled=k>=3;
+ };
+ $('#nsNext').onclick=()=>{k++;draw()};$('#nsReset').onclick=()=>{k=0;draw()};$('#nsSel').onchange=()=>{k=0;draw()};draw();
+}
+mount('#try5','try5',"SELECT order_id, status,\n       REPLACE(status, '_', ' ')        AS readable,\n       LOWER(REPLACE(status, '_', ' ')) AS small\nFROM orders;",[
+ {label:'Restaurant web names',sql:"SELECT restaurant_name,\n       LOWER(REPLACE(TRIM(restaurant_name), ' ', '-')) AS slug\nFROM restaurants;"},
+ {label:'Change email domain',sql:"SELECT email, REPLACE(email, '@mail.com', '@foodrun.in') AS new_email\nFROM customers;"},
+ {label:'Email check',sql:"SELECT customer_name,\n       CASE WHEN email LIKE '%_@_%._%' THEN 'valid' ELSE 'invalid/missing' END AS email_check\nFROM customers;"},
+ {label:'GLOB: amounts with non-digits',sql:"SELECT line_no, amount_text\nFROM staging_orders\nWHERE amount_text GLOB '*[^0-9]*';"}]);
+
+/* ---------- step 6: number line ---------- */
+{
+ const vs=[['Chicken Dum Biryani + GST',313.95],['Masala Dosa + GST',94.5],['Butter Naan + GST',47.25],['A refund: -4.1',-4.1]];
+ const rnd=x=>Math.sign(x)*Math.floor(Math.abs(x)+0.5);
+ const draw=i=>{
+  const x=vs[i][1],f=Math.floor(x),c=Math.ceil(x),p=10+80*(x-f);
+  $('#nl').innerHTML=`<div class=track></div><div class=tick style="left:10%"></div><div class="tick h" style="left:50%"></div><div class=tick style="left:90%"></div><div class=tl style="left:10%">${f}</div><div class=tl style="left:50%">${f+0.5}</div><div class=tl style="left:90%">${c===f?f+1:c}</div><div class=dot style="left:${p}%"></div><div class=mk style="left:${p}%">${x}</div>`;
+  $('#nlOut').innerHTML=`ROUND(${x}) → <b>${rnd(x)}</b><br>CEIL(${x}) → <b>${c}</b><br>FLOOR(${x}) → <b>${f}</b><br>CAST(${x} AS INTEGER) → <b>${Math.trunc(x)}</b>`;
+ };
+ opts($('#nlOpts'),vs.map(v=>v[0]),draw);draw(0);
+}
+mount('#try6','try6','SELECT item_name, price,\n       ROUND(price * 1.05, 2) AS with_gst,\n       CEIL(price * 1.05)     AS up,\n       FLOOR(price * 1.05)    AS down\nFROM menu_items;',[
+ {label:'Ratings: round, ceil, floor, cast',sql:'SELECT restaurant_name, rating,\n       ROUND(rating) AS nearest, CEIL(rating) AS up,\n       FLOOR(rating) AS down, CAST(rating AS INTEGER) AS chopped\nFROM restaurants;'},
+ {label:'ABS: distance from ₹500',sql:'SELECT order_id, total_amount,\n       ABS(total_amount - 500) AS distance\nFROM orders\nORDER BY distance;'},
+ {label:'Remainder with %',sql:'SELECT order_id, total_amount,\n       total_amount % 100 AS last_two_digits\nFROM orders;'},
+ {label:'Divide by zero',sql:'SELECT 5 / 0 AS sqlite_gives_null,\n       5 / NULLIF(0, 0) AS safe_everywhere;'}]);
+
+/* ---------- step 7: integer division ---------- */
+{
+ const fx=['COUNT(*) / 12','100 * COUNT(*) / 12','100.0 * COUNT(*) / 12'];
+ FR.query(`SELECT payment_method, ${fx.join(', ')} FROM orders GROUP BY payment_method ORDER BY payment_method`).then(r=>{
+  const draw=i=>{$('#idBars').innerHTML=`<div class=out style="margin:0">${E(fx[i])}</div>`+r.values.map(v=>`<div class=bar><span>${E(v[0])}</span><span class=tr><span class=fl style="width:0" data-w="${i===0?v[1]*100:v[i+1]}"></span></span><span class=v>${Math.round(v[i+1]*100)/100}${i?'%':''}</span></div>`).join('');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>$('#idBars').querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%')))};
+  opts($('#idOpts'),fx,draw,0,true);draw(0);
+ });
+}
+tbl('#dbDiv',['Database','5 / 2','How to get 2.5'],[
+ ['PostgreSQL, SQL Server, Redshift, SQLite','!2','5 / 2.0, 5 * 1.0 / 2, CAST(5 AS DECIMAL) / 2'],
+ ['MySQL','!2.5000','!(5 DIV 2 gives integer division)'],['Oracle','!2.5','!—'],
+ ['Spark / Databricks','!2.5','!(5 DIV 2 gives integer division)'],['Snowflake','!2.500000','!—'],
+ ['BigQuery','!2.5','!(DIV(5, 2) gives integer division)']]);
+mount('#try7','try7','SELECT 5 / 2   AS whole,\n       5 / 2.0 AS decimal_result,\n       7 / 12  AS upi_share_wrong,\n       ROUND(100.0 * 7 / 12, 1) AS upi_pct;',[
+ {label:'Average order value',sql:'SELECT SUM(total_amount) / COUNT(*)       AS wrong_avg,\n       SUM(total_amount) * 1.0 / COUNT(*) AS right_avg,\n       ROUND(AVG(total_amount), 2)        AS with_avg\nFROM orders;'},
+ {label:'Share by payment method',sql:'SELECT payment_method, COUNT(*) AS orders,\n       100 * COUNT(*) / 12             AS int_pct,\n       ROUND(100.0 * COUNT(*) / 12, 1) AS pct\nFROM orders\nGROUP BY payment_method;'}]);
+
+/* ---------- step 8: timestamp anatomy ---------- */
+{
+ const os=FR.rowsOf('orders');
+ const parts=[['year','%Y','YEAR',0,4],['month','%m','MONTH',5,7],['day','%d','DAY',8,10],['hour','%H','HOUR',11,13],['minute','%M','MINUTE',14,16],['second','%S','SECOND',17,19]];
+ const hidden=[['weekday','%w','DOW (PostgreSQL)'],['day of year','%j','DOY (PostgreSQL)'],['date only','date()','CAST(… AS DATE)'],['time only','time()','CAST(… AS TIME)']];
+ let pick=['p',3];
+ $('#tsSel').innerHTML=os.map((o,i)=>`<option value="${i}">${o.order_id}</option>`).join('');
+ const draw=()=>{
+  const t=os[+$('#tsSel').value].order_time;
+  $('#tsParts').innerHTML=parts.map((p,i)=>`${i===3?'<span>&nbsp;</span>':i===1||i===2?'<span>-</span>':i>3?'<span>:</span>':''}<button type=button data-p="${i}" aria-pressed="${pick[0]==='p'&&pick[1]===i}" aria-label="${p[0]}">${t.slice(p[3],p[4])}</button>`).join('');
+  $('#tsHidden').innerHTML=hidden.map((h,i)=>`<button type=button class=opt data-h="${i}" aria-pressed="${pick[0]==='h'&&pick[1]===i}">${h[0]}</button>`).join('');
+  const isP=pick[0]==='p',d=isP?parts[pick[1]]:hidden[pick[1]];
+  const sqlite=isP||pick[1]<2?`strftime('${d[1]}', order_time)`:`${d[1].slice(0,-1)}order_time)`;
+  FR.query(`SELECT ${sqlite.replace('order_time',Q(t))}`).then(r=>{
+   $('#tsOut').innerHTML=`<b>${d[0]}</b><br>SQLite: ${E(sqlite)} → <b>'${E(r.values[0][0])}'</b> (text)<br>Standard: ${isP?`EXTRACT(${d[2]} FROM order_time) → ${+r.values[0][0]}`:pick[1]<2?`EXTRACT(${d[2].split(' ')[0]} FROM order_time)`:E(d[2].replace('…','order_time'))}${isP?'':pick[1]===0?'<br>0 = Sunday … 6 = Saturday':''}`});
+ };
+ $('#tsParts').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pick=['p',+b.dataset.p];draw()}};
+ $('#tsHidden').onclick=e=>{const b=e.target.closest('[data-h]');if(b){pick=['h',+b.dataset.h];draw()}};
+ $('#tsSel').onchange=draw;draw();
+}
+tbl('#dbNow',['Task',...ALL],[
+ ['Today',"date('now')",'CURRENT_DATE','CURDATE()','CAST(GETDATE() AS DATE)','TRUNC(SYSDATE)','CURRENT_DATE()','CURRENT_DATE()','CURRENT_DATE()'],
+ ['Now (timestamp)',"datetime('now')",'NOW(), CURRENT_TIMESTAMP','NOW()','GETDATE(), SYSDATETIME()','SYSTIMESTAMP','CURRENT_TIMESTAMP()','CURRENT_TIMESTAMP()','CURRENT_TIMESTAMP()'],
+ ['Now in UTC',"datetime('now') (always UTC)","NOW() AT TIME ZONE 'UTC'",'UTC_TIMESTAMP()','GETUTCDATE()','SYS_EXTRACT_UTC(SYSTIMESTAMP)','!CURRENT_TIMESTAMP() in a UTC session','SYSDATE() (UTC)','CURRENT_TIMESTAMP() (always UTC)']]);
+tbl('#dbPart',['Task','SQLite','SQL Server','MySQL','Spark','BigQuery'],[
+ ['Year',"strftime('%Y', d)",'YEAR(d) / DATEPART(year, d)','YEAR(d)','YEAR(d)','EXTRACT(YEAR FROM d)'],
+ ['Month',"strftime('%m', d)",'MONTH(d)','MONTH(d)','MONTH(d)','EXTRACT(MONTH FROM d)'],
+ ['Day of week',"strftime('%w', d) (0 = Sunday)",'DATEPART(weekday, d) (1 = Sunday by default)','DAYOFWEEK(d) (1 = Sunday)','DAYOFWEEK(d) (1 = Sunday)','EXTRACT(DAYOFWEEK FROM d) (1 = Sunday)'],
+ ['Month name','!none (SUBSTR trick below)','DATENAME(month, d)','MONTHNAME(d)',"DATE_FORMAT(d,'MMMM')","FORMAT_DATE('%B', d)"]]);
+mount('#try8','try8',"SELECT order_id, order_time,\n       strftime('%m', order_time) AS mon,\n       strftime('%H', order_time) AS hr,\n       strftime('%w', order_time) AS weekday\nFROM orders;",[
+ {label:'Day name with CASE',sql:"SELECT order_id,\n       CASE strftime('%w', order_time)\n         WHEN '0' THEN 'Sunday'   WHEN '1' THEN 'Monday'\n         WHEN '2' THEN 'Tuesday'  WHEN '3' THEN 'Wednesday'\n         WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday'\n         ELSE 'Saturday' END AS day_name\nFROM orders;"},
+ {label:'Orders per hour',sql:"SELECT strftime('%H', order_time) AS hr, COUNT(*) AS orders\nFROM orders\nGROUP BY hr\nORDER BY hr;"},
+ {label:'The text trap',sql:"SELECT order_id, strftime('%H', order_time) AS hr,\n       strftime('%H', order_time) >= 19                   AS wrong,\n       CAST(strftime('%H', order_time) AS INTEGER) >= 19 AS right\nFROM orders;"},
+ {label:'Month name',sql:"SELECT customer_name, signup_date,\n       SUBSTR('JanFebMarAprMayJunJulAugSepOctNovDec',\n              3 * strftime('%m', signup_date) - 2, 3) AS mon\nFROM customers;"}]);
+
+/* ---------- step 9: truncate (FLIP) ---------- */
+{
+ const cs=FR.rowsOf('customers').slice().sort((a,b)=>a.signup_date<b.signup_date?-1:1);
+ let on=false;const box=$('#tk');
+ const card=c=>`<div class=sc data-id="${c.customer_id}">${E(c.customer_name)}<small>${c.signup_date}</small></div>`;
+ const render=()=>{
+  if(!on){box.className='tk';box.innerHTML=cs.map(card).join('');return}
+  const ms=[...new Set(cs.map(c=>c.signup_date.slice(0,7)))];box.className='tk b';
+  box.innerHTML=ms.map(m=>{const g=cs.filter(c=>c.signup_date.startsWith(m));return `<div class=bk><h4>${m}-01 (${g.length})</h4>${g.map(card).join('')}</div>`}).join('');
+ };
+ $('#tkGo').onclick=()=>{
+  const before={};box.querySelectorAll('.sc').forEach(el=>before[el.dataset.id]=el.getBoundingClientRect());
+  on=!on;render();$('#tkGo').textContent=on?'Show the raw dates':'Truncate to month';
+  box.querySelectorAll('.sc').forEach(el=>{const a=before[el.dataset.id],b=el.getBoundingClientRect();if(!a)return;
+   el.style.transition='none';el.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='transform .6s';el.style.transform=''}))});
+ };
+ render();
+}
+tbl('#dbTrunc',['Database','First day of the month'],[
+ ['SQLite',"date(d, 'start of month')"],['PostgreSQL, Redshift, Snowflake',"DATE_TRUNC('month', d)"],
+ ['Spark / Databricks',"DATE_TRUNC('MONTH', d) (returns a timestamp) or TRUNC(d, 'MM') (returns a date)"],
+ ['BigQuery','DATE_TRUNC(d, MONTH) ⚠️ arguments reversed'],['Oracle',"TRUNC(d, 'MM')"],
+ ['SQL Server 2022+','DATETRUNC(month, d) · older: DATEFROMPARTS(YEAR(d), MONTH(d), 1)'],
+ ['MySQL',"DATE_FORMAT(d, '%Y-%m-01') (string) or DATE_SUB(d, INTERVAL DAY(d)-1 DAY)"]]);
+mount('#try9','try9',"SELECT date(signup_date, 'start of month') AS month,\n       COUNT(*) AS signups\nFROM customers\nGROUP BY month\nORDER BY month;",[
+ {label:'Delivered revenue per day',sql:"SELECT date(order_time) AS day, SUM(total_amount) AS revenue\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY day\nORDER BY day;"},
+ {label:'Orders per week',sql:"SELECT date(order_time, 'weekday 0', '-6 days') AS week_start,\n       COUNT(*) AS orders\nFROM orders\nGROUP BY week_start;"},
+ {label:'The = trap',sql:"SELECT COUNT(*) AS orders_found\nFROM orders\nWHERE order_time = '2026-03-01';"},
+ {label:'The BETWEEN trap',sql:"SELECT COUNT(*) AS orders_found\nFROM orders\nWHERE order_time BETWEEN '2026-03-01' AND '2026-03-09';"},
+ {label:'The fix: a range',sql:"SELECT order_id, order_time\nFROM orders\nWHERE order_time >= '2026-03-01'\n  AND order_time <  '2026-03-02';"}]);
+
+/* ---------- step 10: calendar ---------- */
+{
+ const days=[...new Set(FR.rowsOf('orders').map(o=>o.order_time.slice(0,10)))];
+ const mods=["'+1 day'","'+7 days'","'-3 days'","'+14 days'","'start of month'","'start of month', '+1 month', '-1 day'","'weekday 0'"];
+ const labels=['+1 day','+7 days','-3 days','+14 days','start of month','last day of month','next Sunday'];
+ let mi=1;
+ $('#calSel').innerHTML=days.map(d=>`<option>${d}</option>`).join('');$('#calSel').value='2026-03-04';
+ const iso=i=>new Date(Date.UTC(2026,1,23+i)).toISOString().slice(0,10);
+ const draw=()=>{
+  const src=$('#calSel').value,sql=`date('${src}', ${mods[mi]})`;
+  FR.query('SELECT '+sql).then(r=>{
+   const dst=r.values[0][0],lo=src<dst?src:dst,hi=src<dst?dst:src;
+   $('#cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class=h>${d}</div>`).join('')+Array.from({length:42},(_,i)=>{const d=iso(i);
+    return `<div class="${d.slice(5,7)!=='03'?'o ':''}${d===src?'src ':''}${d===dst?'dst ':''}${d>lo&&d<hi?'mid':''}">${+d.slice(8)}</div>`}).join('');
+   $('#calOut').innerHTML=`${E(sql)} → <b>${dst}</b>`;
+  });
+ };
+ opts($('#calOpts'),labels,i=>{mi=i;draw()},1);$('#calSel').onchange=draw;draw();
+}
+tbl('#dbAdd',['Task',...ALL],[
+ ['+7 days',"date(d, '+7 days')","d + INTERVAL '7 days' or d + 7",'DATE_ADD(d, INTERVAL 7 DAY)','DATEADD(day, 7, d)','d + 7','DATE_ADD(d, 7)','DATEADD(day, 7, d)','DATE_ADD(d, INTERVAL 7 DAY)'],
+ ['+1 month',"date(d, '+1 month')","d + INTERVAL '1 month'",'DATE_ADD(d, INTERVAL 1 MONTH)','DATEADD(month, 1, d)','ADD_MONTHS(d, 1)','ADD_MONTHS(d, 1)','DATEADD(month, 1, d)','DATE_ADD(d, INTERVAL 1 MONTH)'],
+ ['Last day of month',"date(d, 'start of month', '+1 month', '-1 day')","(DATE_TRUNC('month', d) + INTERVAL '1 month - 1 day')::date",'LAST_DAY(d)','EOMONTH(d)','LAST_DAY(d)','LAST_DAY(d)','LAST_DAY(d)','LAST_DAY(d)']]);
+mount('#try10','try10',"SELECT order_id, order_time,\n       datetime(order_time, '+45 minutes') AS eta,\n       date(order_time, '+7 days')         AS coupon_ends\nFROM orders;",[
+ {label:'Welcome offer ends',sql:"SELECT customer_name, signup_date,\n       date(signup_date, '+30 days') AS offer_ends,\n       date(signup_date, 'start of month', '+1 month', '-1 day') AS month_end\nFROM customers;"},
+ {label:'Last 3 days of data',sql:"-- latest order is on 2026-03-09 (check with MAX)\nSELECT order_id, order_time\nFROM orders\nWHERE order_time >= date('2026-03-09', '-3 days');"},
+ {label:'31 January + 1 month',sql:"SELECT date('2026-01-31', '+1 month') AS rolls_over,\n       date('2026-01-31', 'start of month', '+2 months', '-1 day') AS feb_end;"}]);
+
+/* ---------- step 11: gantt ---------- */
+FR.query("SELECT customer_name, signup_date, CAST(julianday('2026-03-09') - julianday(signup_date) AS INTEGER) FROM customers ORDER BY signup_date").then(r=>{
+ const span=Math.max(...r.values.map(v=>v[2]));let on=false;
+ $('#gt').innerHTML=r.values.map(v=>`<div class=bar><span>${E(v[0])}</span><span class=tr title="${v[1]}"><span class=fl style="left:100%" data-l="${100-100*v[2]/span}"></span></span><span class=v>${v[2]} d</span></div>`).join('');
+ const vs=$('#gt').querySelectorAll('.v');vs.forEach(x=>x.style.visibility='hidden');
+ $('#gtGo').onclick=()=>{on=!on;$('#gt').querySelectorAll('.fl').forEach(f=>{f.style.left=on?f.dataset.l+'%':'100%';f.style.width=on?(100-f.dataset.l)+'%':'0'});vs.forEach(x=>x.style.visibility=on?'visible':'hidden');$('#gtGo').textContent=on?'Clear':'Measure to 2026-03-09'};
+});
+tbl('#dbDiff',['Database','Days between d1 and d2','Months between'],[
+ ['SQLite','julianday(d2) - julianday(d1)',"(strftime('%Y',d2) - strftime('%Y',d1)) * 12 + strftime('%m',d2) - strftime('%m',d1)"],
+ ['PostgreSQL','d2 - d1 (dates → integer) · AGE(d2, d1) → interval','EXTRACT(YEAR FROM AGE(d2,d1))*12 + EXTRACT(MONTH FROM AGE(d2,d1))'],
+ ['MySQL','DATEDIFF(d2, d1)','TIMESTAMPDIFF(MONTH, d1, d2)'],['SQL Server','DATEDIFF(day, d1, d2)','DATEDIFF(month, d1, d2) ⚠️ counts boundaries crossed'],
+ ['Oracle','d2 - d1','MONTHS_BETWEEN(d2, d1)'],['Spark','DATEDIFF(d2, d1)','MONTHS_BETWEEN(d2, d1)'],
+ ['Snowflake, Redshift','DATEDIFF(day, d1, d2)','DATEDIFF(month, d1, d2)'],['BigQuery','DATE_DIFF(d2, d1, DAY)','DATE_DIFF(d2, d1, MONTH)']]);
+mount('#try11','try11',"SELECT customer_name, signup_date,\n       CAST(julianday('2026-03-09') - julianday(signup_date) AS INTEGER) AS days_since_signup\nFROM customers\nORDER BY days_since_signup DESC;",[
+ {label:'First to last order, per customer',sql:'SELECT customer_id,\n       MIN(order_time) AS first_order,\n       MAX(order_time) AS last_order,\n       ROUND(julianday(MAX(order_time)) - julianday(MIN(order_time)), 1) AS days_between\nFROM orders\nGROUP BY customer_id;'},
+ {label:'Hours since order 101',sql:"SELECT order_id, order_time,\n       ROUND((julianday(order_time) - julianday('2026-03-01 08:15:00')) * 24, 1) AS hours_after_101\nFROM orders;"},
+ {label:'Months since signup',sql:"SELECT customer_name, signup_date,\n       (strftime('%Y','2026-03-09') - strftime('%Y',signup_date)) * 12\n       + strftime('%m','2026-03-09') - strftime('%m',signup_date) AS months\nFROM customers;"}]);
+
+/* ---------- step 12: time zones ---------- */
+FR.query("SELECT order_id, date(order_time) AS utc_day, date(order_time, '+5 hours', '+30 minutes') AS ist_day FROM orders").then(r=>{
+ const days=Array.from({length:10},(_,i)=>`2026-03-${String(i+1).padStart(2,'0')}`);
+ const draw=k=>{
+  const c=days.map(d=>r.values.filter(v=>v[k+1]===d).length),u=days.map(d=>r.values.filter(v=>v[1]===d).length);
+  $('#tzBars').innerHTML=days.map((d,i)=>`<div class="bar${k&&c[i]!==u[i]?' moved':''}"><span>${d.slice(5)}</span><span class=tr><span class=fl style="width:0" data-w="${c[i]/3*100}"></span></span><span class=v>${c[i]}</span></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#tzBars').querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%')));
+  const mv=r.values.filter(v=>v[1]!==v[2]).map(v=>v[0]);
+  $('#tzSay').innerHTML=k?`In IST, orders <b>${mv.join(', ')}</b> fall on the next day. Coloured numbers changed.`:`Grouped by <b>date(order_time)</b>, the UTC day.`;
+ };
+ opts($('#tzOpts'),['Days in UTC','Days in IST'],draw);draw(0);
+});
+tbl('#dbTz',['Database','Convert UTC → India time'],[
+ ['SQLite',"datetime(ts, '+5 hours', '+30 minutes') (no named time zones)"],
+ ['PostgreSQL',"ts AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata'"],['MySQL',"CONVERT_TZ(ts, '+00:00', '+05:30')"],
+ ['SQL Server',"ts AT TIME ZONE 'UTC' AT TIME ZONE 'India Standard Time'"],['Oracle',"FROM_TZ(ts, 'UTC') AT TIME ZONE 'Asia/Kolkata'"],
+ ['Spark',"FROM_UTC_TIMESTAMP(ts, 'Asia/Kolkata')"],['Snowflake',"CONVERT_TIMEZONE('UTC', 'Asia/Kolkata', ts)"],['BigQuery',"DATETIME(ts, 'Asia/Kolkata')"]]);
+mount('#try12','try12',"SELECT order_id,\n       order_time                                       AS utc_time,\n       datetime(order_time, '+5 hours', '+30 minutes') AS ist_time\nFROM orders;",[
+ {label:'Orders per IST day',sql:"SELECT date(order_time, '+5 hours', '+30 minutes') AS ist_day,\n       COUNT(*) AS orders\nFROM orders\nGROUP BY ist_day\nORDER BY ist_day;"},
+ {label:'Which orders change day?',sql:"SELECT order_id, order_time\nFROM orders\nWHERE date(order_time) <> date(order_time, '+5 hours', '+30 minutes');"},
+ {label:'Now, in UTC and IST',sql:"SELECT datetime('now') AS utc_now,\n       datetime('now', '+5 hours', '+30 minutes') AS ist_now;"}]);
+
+/* ---------- step 13: type inspector ---------- */
+{
+ const ex=["CAST('448' AS INTEGER)","'10' + 5","'10' || 5","'9' < '10'","CAST('12a' AS INTEGER)","CAST('₹796' AS INTEGER)","CAST(4.9 AS INTEGER)","CAST(778 AS TEXT)","strftime('%H', '2026-03-01 08:15:00')","date('01/03/2026')","5 / 2.0"];
+ const run=i=>FR.query(`SELECT ${ex[i]}, typeof(${ex[i]})`).then(r=>{const [v,t]=r.values[0];
+  $('#tyOut').innerHTML=`${E(ex[i])}<br>→ <b>${E(t==='text'?`'${v}'`:v===null?'NULL':String(v))}</b><span class=badge>${E(t)}</span>`});
+ opts($('#tyOpts'),ex,run,0,true);run(0);
+}
+tbl('#dbCast',['Database','Cast','Safe cast (NULL instead of an error on bad data)'],[
+ ['SQLite','CAST(x AS INTEGER)','!never errors: bad text becomes 0 or its leading digits; check with CASE + GLOB'],
+ ['PostgreSQL','CAST(x AS INT), x::int','!none built in (use a CASE + regex check)'],
+ ['MySQL','CAST(x AS SIGNED), CONVERT(x, SIGNED)','!(bad strings become 0 with a warning ⚠️)'],
+ ['SQL Server','CAST, CONVERT(INT, x)','TRY_CAST(x AS INT), TRY_CONVERT'],
+ ['Oracle','CAST, TO_NUMBER, TO_CHAR, TO_DATE','CAST(x AS NUMBER DEFAULT NULL ON CONVERSION ERROR) (12.2+)'],
+ ['Spark / Databricks','CAST, x::int','TRY_CAST(x AS INT) (in ANSI mode, CAST raises errors)'],
+ ['Snowflake','CAST, x::int, TO_NUMBER','TRY_CAST, TRY_TO_NUMBER, TRY_TO_DATE'],['BigQuery','CAST(x AS INT64)','SAFE_CAST(x AS INT64)']]);
+tbl('#dbFmt',['Task','SQLite','PostgreSQL / Oracle / Snowflake','MySQL','SQL Server','Spark','BigQuery'],[
+ ["Date → 'YYYY-MM'","strftime('%Y-%m', d)","TO_CHAR(d, 'YYYY-MM')","DATE_FORMAT(d, '%Y-%m')","FORMAT(d, 'yyyy-MM')","DATE_FORMAT(d, 'yyyy-MM')","FORMAT_DATE('%Y-%m', d)"],
+ ["'05/01/2026' → date","SUBSTR(s,7,4)||'-'||SUBSTR(s,4,2)||'-'||SUBSTR(s,1,2)","TO_DATE('05/01/2026', 'DD/MM/YYYY')","STR_TO_DATE('05/01/2026', '%d/%m/%Y')","CONVERT(DATE, '05/01/2026', 103)","TO_DATE('05/01/2026', 'dd/MM/yyyy')","PARSE_DATE('%d/%m/%Y', '05/01/2026')"],
+ ['String → timestamp','datetime(s) (ISO text only)',"TO_TIMESTAMP(s, 'YYYY-MM-DD HH24:MI:SS')","STR_TO_DATE(s, '%Y-%m-%d %H:%i:%s')",'CONVERT(DATETIME2, s, 120)',"TO_TIMESTAMP(s, 'yyyy-MM-dd HH:mm:ss')","PARSE_DATETIME('%Y-%m-%d %H:%M:%S', s)"],
+ ['Unix epoch → timestamp',"datetime(1767225600, 'unixepoch')",'TO_TIMESTAMP(1767225600)','FROM_UNIXTIME(1767225600)',"DATEADD(second, 1767225600, '1970-01-01')",'FROM_UNIXTIME(1767225600) / TIMESTAMP_SECONDS','TIMESTAMP_SECONDS(1767225600)']]);
+const SAFE="CASE WHEN TRIM(amount_text) <> '' AND TRIM(amount_text) NOT GLOB '*[^0-9]*'\n            THEN CAST(TRIM(amount_text) AS INTEGER) END";
+mount('#try13','try13',`SELECT line_no, amount_text,\n       CAST(amount_text AS INTEGER) AS plain_cast,\n       ${SAFE} AS safe_amount\nFROM staging_orders;`,[
+ {label:'Find bad amounts',sql:`SELECT line_no, amount_text\nFROM staging_orders\nWHERE amount_text IS NOT NULL\n  AND (${SAFE}) IS NULL;`},
+ {label:'Parse dd/mm/yyyy',sql:"SELECT date_text,\n       date(date_text) AS sqlite_cannot_read,\n       SUBSTR(date_text,7,4) || '-' || SUBSTR(date_text,4,2) || '-' || SUBSTR(date_text,1,2) AS iso_date\nFROM staging_orders;"},
+ {label:'Format for a report',sql:"SELECT order_id,\n       strftime('%d/%m/%Y', order_time) AS day,\n       strftime('%H:%M', order_time)    AS clock,\n       printf('₹%.2f', total_amount)    AS amount\nFROM orders;"},
+ {label:'What type is it?',sql:"SELECT typeof(order_time), typeof(total_amount),\n       typeof(CAST(total_amount AS TEXT)), typeof(signup_date)\nFROM orders, customers\nLIMIT 1;"},
+ {label:'Unix time',sql:"SELECT order_id, unixepoch(order_time) AS seconds_since_1970,\n       datetime(unixepoch(order_time), 'unixepoch') AS back_again\nFROM orders;"}]);
+
+/* ---------- step 14: JSON tree ---------- */
+{
+ const lines=[['$.order_id','"order_id": 101',1],['$.status','"status": "DELIVERED"',1],['$.customer','"customer": { … }',1],['$.customer.name','"name": "Anil"',2],['$.customer.city','"city": "Bangalore"',2]];
+ $('#jt').innerHTML='{'+lines.map((l,i)=>`<button type=button data-i="${i}" aria-pressed="${i===4}" style="padding-left:${l[2]*16}px"><span class=k>${E(l[1].split(':')[0])}</span>:${E(l[1].slice(l[1].indexOf(':')+1))}</button>`).join('')+'}';
+ const run=i=>{$('#jt').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  const p=lines[i][0];FR.query(`SELECT payload ->> ${Q(p)}, payload -> ${Q(p)} FROM order_events WHERE event_id = 1`).then(r=>{
+   $('#jtOut').innerHTML=`path ${E(p)}<br>payload ->> '${E(p)}' → <b>${E(String(r.values[0][0]))}</b><br>payload -> '${E(p)}' → ${E(String(r.values[0][1]))}`})};
+ $('#jt').onclick=e=>{const b=e.target.closest('[data-i]');if(b)run(+b.dataset.i)};run(4);
+}
+tbl('#dbJson',['Database','Get customer.city from a JSON column payload'],[
+ ['SQLite',"payload ->> '$.customer.city' or json_extract(payload, '$.customer.city')"],
+ ['PostgreSQL',"payload->'customer'->>'city' (-> returns JSON, ->> returns text)"],
+ ['MySQL',"payload->>'$.customer.city' or JSON_UNQUOTE(JSON_EXTRACT(payload, '$.customer.city'))"],
+ ['SQL Server',"JSON_VALUE(payload, '$.customer.city')"],['Oracle',"JSON_VALUE(payload, '$.customer.city')"],
+ ['Spark / Databricks',"payload:customer.city (string column) or GET_JSON_OBJECT(payload, '$.customer.city'), FROM_JSON(...)"],
+ ['Snowflake','payload:customer.city::string (VARIANT column)'],['BigQuery',"JSON_VALUE(payload, '$.customer.city')"]]);
+mount('#try14','try14',"SELECT event_id,\n       payload ->> '$.order_id'      AS order_id,\n       payload ->> '$.customer.city' AS city\nFROM order_events;",[
+ {label:'json_extract',sql:"SELECT event_id, json_extract(payload, '$.customer.name') AS name\nFROM order_events;"},
+ {label:'-> keeps JSON',sql:"SELECT event_id, payload -> '$.customer' AS customer_json\nFROM order_events;"},
+ {label:'Count by status',sql:"SELECT payload ->> '$.status' AS status, COUNT(*) AS events\nFROM order_events\nGROUP BY status;"}]);
+
+/* ---------- sandbox ---------- */
+mount('#sandbox','sandbox',`SELECT line_no,\n       UPPER(TRIM(city_text)) AS city,\n       ${SAFE} AS amount,\n       SUBSTR(date_text,7,4) || '-' || SUBSTR(date_text,4,2) || '-' || SUBSTR(date_text,1,2) AS order_date\nFROM staging_orders;`,[
+ {label:'Clean the staging file',sql:`SELECT line_no,\n       UPPER(TRIM(city_text)) AS city,\n       ${SAFE} AS amount,\n       SUBSTR(date_text,7,4) || '-' || SUBSTR(date_text,4,2) || '-' || SUBSTR(date_text,1,2) AS order_date\nFROM staging_orders;`},
+ {label:'Daily report',sql:"SELECT date(order_time) AS day,\n       COUNT(*) AS orders,\n       printf('₹%d', SUM(total_amount)) AS revenue,\n       ROUND(100.0 * SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) / COUNT(*), 1) AS upi_pct\nFROM orders\nGROUP BY day\nORDER BY day;"},
+ {label:'Customer cards',sql:"SELECT UPPER(SUBSTR(city, 1, 3)) || '-' || printf('%03d', customer_id) AS code,\n       customer_name || ' <' || COALESCE(email, 'no email') || '>' AS contact,\n       CAST(julianday('2026-03-09') - julianday(signup_date) AS INTEGER) || ' days' AS with_us\nFROM customers;"}],8);
+
+/* ---------- quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+ {q:'What does this return?',code:"SELECT LENGTH(TRIM('  Mumbai '));",opts:['9','6','7'],a:1,why:"TRIM removes the spaces at both ends, leaving 'Mumbai', which has 6 characters."},
+ {q:'Gita has no email (NULL). What does this give for her row?',code:"customer_name || ' <' || email || '>'",opts:["'Gita <>'",'NULL',"'Gita <NULL>'"],a:1,why:'With ||, any NULL part makes the whole result NULL. concat() or COALESCE(email, ...) avoids it.'},
+ {q:'In SQLite (and PostgreSQL), what does SELECT 7 / 12 return?',opts:['0.58','0','1'],a:1,why:'Both numbers are integers, so the fraction is thrown away. Write 100.0 * 7 / 12 to get 58.33.'},
+ {q:"Two FoodRun orders were placed on 1 March. How many rows does WHERE order_time = '2026-03-01' return?",opts:['2','0','12'],a:1,why:"order_time holds a clock time too: '2026-03-01 08:15:00' is not equal to '2026-03-01'. Use date(order_time) = '2026-03-01' or a range."},
+ {q:'Which one gives the first day of the month in SQLite?',opts:["date(d, 'start of month')","DATE_TRUNC('month', d)","strftime('%m', d)"],a:0,why:"DATE_TRUNC is the PostgreSQL / Spark / Snowflake spelling and doesn't exist in SQLite. strftime('%m') returns only the month number, like '03'."},
+ {q:"What does CAST('12a' AS INTEGER) return in SQLite?",opts:['An error','NULL','12'],a:2,why:'SQLite reads the leading digits and never raises an error. SQL Server or Spark would use TRY_CAST to get NULL; here, check the text with GLOB first.'}
+]});
+
+/* ---------- practice ---------- */
+FR.practice($('#practice-box'),{id:'l07',tasks:[
+ {q:'Show customer_name, the name in capitals (name_upper) and its length (name_len). Longest names first; break ties by customer_name.',ordered:true,sol:'SELECT customer_name, UPPER(customer_name) AS name_upper, LENGTH(customer_name) AS name_len\nFROM customers\nORDER BY name_len DESC, customer_name;',h:'UPPER() and LENGTH(), then ORDER BY two columns.'},
+ {q:'Show item_name and the price with 5% GST added, rounded to 2 decimals (price_with_gst).',sol:'SELECT item_name, ROUND(price * 1.05, 2) AS price_with_gst\nFROM menu_items;',h:'ROUND(price * 1.05, 2).'},
+ {q:'Show each email domain (the part after @) as domain, and how many customers use it (customers). Skip customers with no email.',sol:"SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain, COUNT(*) AS customers\nFROM customers\nWHERE email IS NOT NULL\nGROUP BY domain;",h:"SUBSTR(email, INSTR(email, '@') + 1), then GROUP BY it."},
+ {q:"For every order, show order_id, the day name (Sunday … Saturday) as day_name, and 'Weekend' or 'Weekday' as day_type.",sol:"SELECT order_id,\n  CASE strftime('%w', order_time) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday'\n    WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS day_name,\n  CASE WHEN strftime('%w', order_time) IN ('0', '6') THEN 'Weekend' ELSE 'Weekday' END AS day_type\nFROM orders;",h:"strftime('%w', order_time) returns '0' for Sunday to '6' for Saturday, as text. Use CASE twice."},
+ {q:"Count signups per month: month as 'YYYY-MM' (month) and the number of customers (signups). Oldest month first.",ordered:true,sol:"SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) AS signups\nFROM customers\nGROUP BY month\nORDER BY month;",h:"strftime('%Y-%m', signup_date), GROUP BY, ORDER BY."},
+ {q:'Show customer_name and days_since_signup: whole days from signup_date to 2026-03-09. Most days first.',ordered:true,sol:"SELECT customer_name, CAST(julianday('2026-03-09') - julianday(signup_date) AS INTEGER) AS days_since_signup\nFROM customers\nORDER BY days_since_signup DESC;",h:"julianday('2026-03-09') - julianday(signup_date), wrapped in CAST(... AS INTEGER)."},
+ {q:"Show order_id and order_time for orders placed in the last 3 days of the data: on or after date('2026-03-09', '-3 days').",sol:"SELECT order_id, order_time\nFROM orders\nWHERE order_time >= date('2026-03-09', '-3 days');",h:"WHERE order_time >= date('2026-03-09', '-3 days')."},
+ {q:"For every order, show order_id and meal: 'Breakfast' if the hour is before 11, 'Lunch' if before 17, otherwise 'Dinner'.",sol:"SELECT order_id,\n  CASE WHEN CAST(strftime('%H', order_time) AS INTEGER) < 11 THEN 'Breakfast'\n       WHEN CAST(strftime('%H', order_time) AS INTEGER) < 17 THEN 'Lunch'\n       ELSE 'Dinner' END AS meal\nFROM orders;",h:"strftime('%H') returns text. CAST it to INTEGER before comparing with 11 and 17."},
+ {q:'Over all orders, show the average order value rounded to 2 decimals (avg_amount) and the share of UPI orders as a percentage rounded to 1 decimal (upi_pct).',sol:"SELECT ROUND(AVG(total_amount), 2) AS avg_amount,\n       ROUND(100.0 * SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) / COUNT(*), 1) AS upi_pct\nFROM orders;",h:'Use 100.0 (not 100) so the division keeps its decimals. Expected: 476.92 and 58.3.'},
+ {q:'Clean staging_orders: show line_no, the city trimmed and in capitals (city), and amount: the trimmed amount_text as an integer when it is only digits, otherwise NULL.',sol:"SELECT line_no, UPPER(TRIM(city_text)) AS city,\n  CASE WHEN TRIM(amount_text) <> '' AND TRIM(amount_text) NOT GLOB '*[^0-9]*'\n       THEN CAST(TRIM(amount_text) AS INTEGER) END AS amount\nFROM staging_orders;",h:"UPPER(TRIM(...)) for the city. For the amount: CASE WHEN TRIM(amount_text) <> '' AND TRIM(amount_text) NOT GLOB '*[^0-9]*' THEN CAST(...) END."}
+]});
+}
+</script>
+</body>
+</html>

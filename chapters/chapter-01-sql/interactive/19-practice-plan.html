@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your SQL practice plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.mut{color:var(--mut)}
+.small{font-size:15px}
+main a,.platforms a{color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.key{display:inline-block;font-size:12px;font-weight:600;color:var(--acc-ink);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:99px;padding:0 8px;margin-left:4px;vertical-align:1px}
+.pill{display:inline-block;font:600 13px "JetBrains Mono",monospace;color:var(--mut);background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--acc-ink);flex:none;cursor:pointer}
+/* where you are */
+.where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+.datebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.datebox label{font-weight:600}
+.datebox input{min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px "Inter",system-ui,sans-serif}
+.status{margin:0}
+.status b{color:var(--acc-ink)}
+.stats{display:grid;gap:12px}
+.stat{display:grid;gap:4px}
+.stat>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.stat b{font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:var(--pan);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s ease}
+/* tick rows (routine, days, checklist) */
+.ticks{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.tk input{margin-top:2px}
+.tk>span{flex:1;display:grid;gap:2px}
+.tk small{color:var(--mut);font-size:14px}
+.tk.done>span>.tx{color:var(--mut)}
+.tk:hover{border-color:var(--line2)}
+.tk a{position:relative}
+.routine .tk>span{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.routine .pill{order:-1}
+/* drill */
+.drillq{border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:12px;padding:12px 16px;margin:0 0 12px}
+.drillq p{margin:0 0 8px}
+.drillq p:last-child{margin:0}
+.solved{font-weight:600;color:var(--acc-ink)}
+.hintline{margin:8px 0 0;color:var(--mut);font-size:15px}
+/* timeline */
+.tl{position:relative;display:grid;gap:16px;padding-left:30px;margin-top:16px}
+.tl::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:2px;background:var(--line2);border-radius:2px}
+.wk{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.wk::before{content:"";position:absolute;left:-27px;top:20px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--line2);box-sizing:border-box}
+.wk.done::before{background:var(--acc);border-color:var(--acc)}
+.wk.now{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.wk.now::before{border-color:var(--acc-ink)}
+.wk-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
+.wk-h h3{margin:0}
+.wk-h .sp{flex:1}
+.wk-h .btn{min-height:40px;font-size:14px;padding:0 12px}
+.nowtag{font-size:13px;font-weight:600;color:#1f1a12;background:var(--acc);border-radius:99px;padding:1px 10px}
+.wk-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 6px;font-size:15px}
+.wk-meta dt{color:var(--mut);font-weight:600}
+.wk-meta dd{margin:0}
+.topics{display:flex;flex-wrap:wrap;gap:4px 14px}
+details.days{margin-top:6px}
+details.days>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;list-style:none}
+details.days>summary::before{content:"+";display:inline-block;width:1.2em;color:var(--acc-ink)}
+details.days[open]>summary::before{content:"−"}
+.day .dn{font-weight:600;font-size:14px;color:var(--mut)}
+.day.now{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.day.now .dn{color:var(--acc-ink)}
+.after{margin-top:16px}
+/* checklist */
+.ckhead{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-bottom:8px}
+.ring{width:120px;height:120px;flex:none}
+.ring circle{fill:none;stroke-width:10}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dasharray .4s ease}
+.ring text{fill:var(--ink);font:700 24px "Inter",system-ui,sans-serif}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start}
+.grp h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.grp h3 small{font:600 14px "Inter",sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.grp>p{font-size:15px;color:var(--mut);margin-bottom:8px}
+.grp .tk a{font-size:14px}
+/* platforms */
+.platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0 0;padding:0;list-style:none}
+.platforms li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px}
+.platforms a{font-weight:600}
+.platforms p{margin:4px 0 0;font-size:15px}
+.counter{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+.counter output{font:700 26px "JetBrains Mono",monospace;color:var(--acc-ink);min-width:3ch}
+.counter .bar{flex:1 1 200px}
+/* reset */
+.confirm{margin-top:12px;border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card));border-radius:0 12px 12px 0;padding:12px 16px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger:hover{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+@media(max-width:860px){.where{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.tl{padding-left:22px}.tl::before{left:6px}.wk::before{left:-23px}.wk{padding:12px}.wk-meta{grid-template-columns:minmax(0,1fr)}.wk-meta dt{margin-top:4px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Your SQL practice plan</h1>
+      <p>Page 19 of the SQL chapter. A 6-week plan, a short routine for each day, one FoodRun drill a day and the checklist that tells you Chapter 1 is done. Your ticks stay in this browser.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="today">
+  <div class="in where">
+    <div>
+      <h2>Where you are today</h2>
+      <p class="plain"><b>In plain words:</b> pick the day you start week 1. The page then works out which week and day it is, and marks it in the plan below. You can skip the date and just tick things off.</p>
+      <div class="datebox">
+        <label for="l19-start">My start date</label>
+        <input type="date" id="l19-start">
+        <button type="button" class="btn" id="l19-start-clear">Clear date</button>
+      </div>
+      <p class="status" id="l19-status" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Your progress</h3>
+      <div class="stats" id="l19-stats"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="routine">
+  <div class="in">
+    <h2>Today's routine</h2>
+    <p>About 1.5 to 2 hours, alongside the course. Tick each part as you finish it. The list clears itself at the start of a new day.</p>
+    <ul class="ticks routine" id="l19-routine"></ul>
+    <p class="mut small" id="l19-routine-note"></p>
+  </div>
+</section>
+
+<section class="band" id="drill">
+  <div class="in">
+    <h2>Daily drill</h2>
+    <p>One short FoodRun question a day. Everyone gets the same question on the same date, and a new one tomorrow. Write the query, press Run query, and the page checks your result.</p>
+    <div id="l19-drillq"></div>
+    <div id="l19-drill"></div>
+  </div>
+</section>
+
+<section class="band alt" id="plan">
+  <div class="in">
+    <h2>The 6-week plan</h2>
+    <p>Each week has its topic pages, a side track of database commands from the notes, and an online target. The day split is a suggestion: move days around freely. Tick a day when you have done it, or mark a whole week at once.</p>
+    <div class="tl" id="l19-plan"></div>
+    <div class="callout tip after"><h4>After week 6</h4><p>Keep it warm: 2 problems a day, plus one mock SQL interview a week.</p></div>
+  </div>
+</section>
+
+<section class="band" id="checklist">
+  <div class="in">
+    <h2>Chapter 1 completion checklist</h2>
+    <div class="ckhead">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="l19-ring-t"><title id="l19-ring-t">Checklist progress</title><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="l19-ring" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/><text id="l19-ring-n" x="60" y="68" text-anchor="middle">0%</text></svg>
+      <div>
+        <p id="l19-ck-sum" aria-live="polite"></p>
+        <p class="mut small">Tick an item only when you could do it tomorrow without notes. Where a page proves the skill, the item links to it.</p>
+      </div>
+    </div>
+    <div class="groups" id="l19-check"></div>
+  </div>
+</section>
+
+<section class="band alt" id="platforms">
+  <div class="in">
+    <h2>Online practice platforms</h2>
+    <p>The daily routine has 2 online problems. These sites are where to find them.</p>
+    <ul class="platforms" id="l19-platforms">
+      <li><a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank" rel="noopener">LeetCode: SQL 50 study plan</a><p><b>Best for:</b> fundamentals up to window functions.</p><p class="mut">The free tier covers most of it. Choose PostgreSQL or MySQL.</p></li>
+      <li><a href="https://datalemur.com/" target="_blank" rel="noopener">DataLemur</a><p><b>Best for:</b> real company-style data questions.</p><p class="mut">Many free questions, with clear explanations.</p></li>
+      <li><a href="https://www.stratascratch.com/" target="_blank" rel="noopener">StrataScratch</a><p><b>Best for:</b> real interview questions from FAANG and product companies.</p><p class="mut">Filter by difficulty and company.</p></li>
+      <li><a href="https://www.hackerrank.com/domains/sql" target="_blank" rel="noopener">HackerRank SQL</a><p><b>Best for:</b> basics, and some company screening tests.</p><p class="mut">Many service-based companies use it for screening.</p></li>
+      <li><a href="https://sqlzoo.net/" target="_blank" rel="noopener">SQLZoo</a> and <a href="https://sqlbolt.com/" target="_blank" rel="noopener">SQLBolt</a><p><b>Best for:</b> absolute basics, interactive.</p><p class="mut">A good week 1 warm-up.</p></li>
+      <li><a href="https://pgexercises.com/" target="_blank" rel="noopener">pgexercises.com</a><p><b>Best for:</b> PostgreSQL-specific practice.</p><p class="mut">Good for joins and aggregates.</p></li>
+      <li><a href="https://www.databricks.com/learn/free-edition" target="_blank" rel="noopener">Databricks Free Edition</a><p><b>Best for:</b> practising Spark SQL on real Delta tables.</p><p class="mut">Use it alongside the course.</p></li>
+    </ul>
+    <div class="callout tip"><h4>Problem-solving rule</h4><p>Stuck for 20 minutes? Read the solution. Then close it and solve the problem again from scratch the next day. Keep a mistakes log: one line per mistake.</p></div>
+    <div class="card">
+      <h3>Online problems solved</h3>
+      <p class="mut small">The checklist asks for 100 or more. Count them here as you go.</p>
+      <div class="counter">
+        <output id="l19-solved" aria-live="polite">0</output>
+        <button type="button" class="btn" data-add="-1" aria-label="Remove one">−1</button>
+        <button type="button" class="btn pri" data-add="1" aria-label="Add one">+1</button>
+        <button type="button" class="btn" data-add="5" aria-label="Add five">+5</button>
+        <div class="bar" aria-hidden="true"><i id="l19-solved-bar"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="reset">
+  <div class="in">
+    <h2>Start over</h2>
+    <p>This clears your start date, every tick, your drill history and the problem count on this page. Your colour theme and the other lessons are not touched.</p>
+    <button type="button" class="btn danger" id="l19-reset">Reset my progress</button>
+    <div class="confirm" id="l19-confirm" hidden>
+      <p><b>Clear everything on this page?</b> This cannot be undone.</p>
+      <div class="row"><button type="button" class="btn danger" id="l19-reset-yes">Yes, clear my progress</button><button type="button" class="btn" id="l19-reset-no">Keep my progress</button></div>
+    </div>
+    <p class="mut small" id="l19-reset-msg" aria-live="polite"></p>
+    <p class="mut small">Next chapter in the notes: Chapter 2, Python for Data Engineering.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+FR.nav($('#nav'),'19');
+
+/* ---------- saving: every key starts with fr-l19- ---------- */
+const P='fr-l19-';
+const get=(k,d)=>{try{const v=localStorage.getItem(P+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- local dates (never toISOString) ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseLocal=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const todayDate=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const daysBetween=(a,b)=>Math.round((b-a)/864e5);
+const fmtLong=d=>d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtShort=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+
+/* ---------- links ---------- */
+const lesson=n=>FR.LESSONS.find(l=>l[0]===n);
+const L=n=>{const l=lesson(n),h=FR.lessonHref(l),t=`${n} ${l[1]}`;return h?`<a href="${esc(h)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`};
+const PG=FR.href(FR.PLAYGROUND[0],FR.PLAYGROUND[1]);
+const PGA=`<a href="${esc(PG)}">SQL playground</a>`;
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+
+/* ---------- the 6-week plan ---------- */
+const READ='Read the page, run every example (predict the output first), then its Try it questions';
+const WEEKS=[
+  {name:'Foundations',topics:['01','02','03','04','05'],side:'PostgreSQL',online:'LeetCode SQL 50: the first 15 (select, basic joins)',days:[
+    {ls:['01'],t:READ},{ls:['02'],t:'Set up a database and load the FoodRun data'},{ls:['03'],t:READ},{ls:['04'],t:READ},{ls:['05'],t:READ},
+    {t:'Side track: PostgreSQL commands from the notes. Catch up on the online target'},
+    {t:'Review day: reread this week\'s "Common mistakes" and practise freely in the',pg:1}]},
+  {name:'Groups, functions and joins',topics:['06','07','08'],side:'MySQL, SQL Server',online:'15 more SQL 50 problems (aggregation, joins)',days:[
+    {ls:['06'],t:'First half'},{ls:['06'],t:'Second half and its practice'},{ls:['07'],t:'First half'},{ls:['07'],t:'Second half and its practice'},{ls:['08'],t:'First half'},{ls:['08'],t:'Second half and its practice'},
+    {t:'Side track: MySQL and SQL Server commands. Review the week\'s mistakes in the',pg:1}]},
+  {name:'Subqueries and window functions',topics:['09','10'],key:'10',side:'Spark SQL / Databricks',online:'Finish SQL 50, plus 10 window-function problems',days:[
+    {ls:['09'],t:'First half'},{ls:['09'],t:'Second half and its practice'},{ls:['10'],t:'Ranking functions'},{ls:['10'],t:'LAG, LEAD, running totals and frames'},{ls:['10'],t:'Practice, plus window-function problems online'},
+    {t:'Side track: Spark SQL / Databricks commands'},
+    {t:'Review day: redo the window-function examples from memory in the',pg:1}]},
+  {name:'Sets, changing data and transactions',topics:['11','12','13'],side:'Snowflake or BigQuery or Redshift',online:'DataLemur: 15 easy or medium',days:[
+    {ls:['11'],t:READ},{ls:['12'],t:'Creating tables, INSERT, UPDATE, DELETE'},{ls:['12'],t:'MERGE, upserts and idempotency'},{ls:['13'],t:'Views'},{ls:['13'],t:'Transactions, ACID and isolation'},
+    {t:'Side track: your target warehouse (Snowflake, BigQuery or Redshift)'},
+    {t:'Review day: reread this week\'s "Common mistakes" and practise in the',pg:1}]},
+  {name:'Performance and interview patterns',topics:['14','15'],key:'15',side:'Oracle, Hive',online:'DataLemur / StrataScratch: 15 medium',days:[
+    {ls:['14'],t:'Indexes and EXPLAIN'},{ls:['14'],t:'Sargable filters, partitioning and its practice'},{ls:['15'],t:'Patterns, part 1'},{ls:['15'],t:'Patterns, part 2'},{ls:['15'],t:'Solve each pattern again without looking'},
+    {t:'Side track: Oracle and Hive commands'},
+    {t:'Review day: time yourself on 3 patterns in the',pg:1}]},
+  {name:'Exercises and interview practice',topics:['16','18'],side:'Cassandra, MongoDB, Redis, DynamoDB',online:'10 hard problems + 2 timed mock interviews',days:[
+    {ls:['16'],t:'Exercises, first third'},{ls:['16'],t:'Exercises, second third'},{ls:['16'],t:'Exercises, last third'},{ls:['18'],t:'Answer the first half aloud'},{ls:['18'],t:'Answer the second half aloud'},
+    {t:'Side track: Cassandra, MongoDB, Redis and DynamoDB. Timed mock interview 1'},
+    {t:'Timed mock interview 2, then go through the completion checklist below'}]}
+];
+const TOTAL_DAYS=WEEKS.length*7;
+const dayText=d=>(d.ls?d.ls.map(L).join(', ')+'. ':'')+esc(d.t)+(d.pg?' '+PGA+'.':'');
+const dayPlain=d=>(d.ls?d.ls.map(n=>`${n} ${lesson(n)[1]}`).join(', ')+': ':'')+d.t+(d.pg?' SQL playground':'');
+
+/* ---------- state ---------- */
+let start=parseLocal(get('start',''));
+let days=new Set(get('days',[]));
+let checks=new Set(get('check',[]));
+const now=()=>{
+  if(!start)return null;
+  const i=daysBetween(start,todayDate());
+  return {i,w:Math.floor(i/7)+1,d:i%7+1,inPlan:i>=0&&i<TOTAL_DAYS};
+};
+
+/* ---------- where you are ---------- */
+const startIn=$('#l19-start');
+const drawStatus=()=>{
+  const t=todayDate(),n=now(),el=$('#l19-status');
+  if(!n){el.innerHTML=`Today is ${esc(fmtLong(t))}. No start date yet, so nothing is highlighted.`;return}
+  if(n.i<0){el.innerHTML=`Your plan starts on <b>${esc(fmtLong(start))}</b>, in ${-n.i} day${n.i===-1?'':'s'}.`;return}
+  if(!n.inPlan){el.innerHTML=`You reached the end of the 6 weeks on ${esc(fmtLong(addDays(start,TOTAL_DAYS-1)))}. Now keep it warm: 2 problems a day and one mock SQL interview a week.`;return}
+  const d=WEEKS[n.w-1].days[n.d-1];
+  el.innerHTML=`Today is ${esc(fmtLong(t))}: <b>Week ${n.w}, Day ${n.d}</b>. Today's plan: ${dayText(d)}${d.pg?'':'.'} <a href="#l19-w${n.w}d${n.d}">Go to today in the plan</a>`;
+};
+const drawStats=()=>{
+  const nCheck=CHECK.reduce((a,g)=>a+g.items.length,0),solved=get('solved',0),drills=get('drills',[]).length;
+  const rows=[['Plan days ticked',days.size,TOTAL_DAYS],['Checklist items',checks.size,nCheck],['Online problems',solved,100]];
+  $('#l19-stats').innerHTML=rows.map(([l,v,m])=>`<div class=stat><div><span>${l}</span><b>${v} of ${m}</b></div><div class=bar role=progressbar aria-label="${l}" aria-valuemin=0 aria-valuemax=${m} aria-valuenow=${Math.min(v,m)}><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join('')+`<p class="mut small" style="margin:0">Daily drills solved: <b>${drills}</b></p>`;
+};
+startIn.addEventListener('change',()=>{start=parseLocal(startIn.value);put('start',start?keyOf(start):'');drawAll()});
+$('#l19-start-clear').onclick=()=>{start=null;startIn.value='';put('start','');drawAll()};
+
+/* ---------- today's routine (resets each day) ---------- */
+const ROUTINE=[
+  ['45 min','Read one topic page and run every example. Predict the output first.'],
+  ['30 min','Do the "Try it" questions for that page.'],
+  ['30 min','Solve 2 online problems (LeetCode, DataLemur or StrataScratch).'],
+  ['10 min','Revise yesterday\'s "Common mistakes" section.']
+];
+const routineDone=()=>{const r=get('routine',null),k=keyOf(todayDate());return new Set(r&&r.date===k?r.done:[])};
+const drawRoutine=()=>{
+  const done=routineDone(),n=now();
+  const topic=n&&n.inPlan?WEEKS[n.w-1].days[n.d-1]:null;
+  $('#l19-routine').innerHTML=ROUTINE.map(([t,x],i)=>`<li><label class="tk${done.has(i)?' done':''}"><input type=checkbox data-r="${i}"${done.has(i)?' checked':''}><span><span class=pill>${t}</span><span class=tx>${esc(x)}</span>${i===0&&topic?`<small>Today's page: ${topic.ls?topic.ls.map(L).join(', '):esc(topic.t)}</small>`:''}</span></label></li>`).join('');
+  $('#l19-routine-note').textContent=`${done.size} of ${ROUTINE.length} done today (${fmtShort(todayDate())}).`;
+};
+$('#l19-routine').addEventListener('change',e=>{
+  const c=e.target.closest('[data-r]');if(!c)return;
+  const done=routineDone(),i=+c.dataset.r;c.checked?done.add(i):done.delete(i);
+  put('routine',{date:keyOf(todayDate()),done:[...done]});
+  c.closest('.tk').classList.toggle('done',c.checked);
+  $('#l19-routine-note').textContent=`${done.size} of ${ROUTINE.length} done today (${fmtShort(todayDate())}).`;
+});
+
+/* ---------- the plan as a timeline ---------- */
+const openWeeks=new Set();
+const buildPlan=()=>{
+  const n=now();
+  $('#l19-plan').innerHTML=WEEKS.map((w,wi)=>{
+    const W=wi+1,range=start?` · ${fmtShort(addDays(start,wi*7))} to ${fmtShort(addDays(start,wi*7+6))}`:'';
+    const isNow=n&&n.inPlan&&n.w===W;
+    return `<article class="wk${isNow?' now':''}" data-w="${W}" id="l19-w${W}">
+      <div class=wk-h><h3>Week ${W}</h3>${isNow?'<span class=nowtag>This week</span>':''}<span class="mut small">${esc(w.name)}${esc(range)}</span><span class=sp></span><span class="mut small wk-c"></span><button type=button class=btn data-wk="${W}"></button></div>
+      <dl class=wk-meta><dt>Topics</dt><dd class=topics>${w.topics.map(t=>`<span>${L(t)}${w.key===t?'<span class=key>key topic</span>':''}</span>`).join('')}</dd>
+      <dt>Side track</dt><dd>${esc(w.side)} commands, in the notes' database-commands folder</dd>
+      <dt>Online</dt><dd>${esc(w.online)}</dd></dl>
+      <details class=days data-w="${W}"${openWeeks.has(W)?' open':''}><summary>Days</summary>
+      <ul class=ticks>${w.days.map((d,di)=>{const D=di+1,id=`${W}-${D}`,today=isNow&&n.d===D;
+        return `<li><label class="tk day${today?' now':''}" id="l19-w${W}d${D}"><input type=checkbox data-d="${id}" aria-label="Week ${W}, day ${D} done"><span><span class=dn>Day ${D}${start?' · '+esc(fmtShort(addDays(start,wi*7+di))):''}${today?' · Today':''}</span><span class=tx>${dayText(d)}</span></span></label></li>`}).join('')}</ul></details>
+    </article>`;
+  }).join('');
+  syncPlan();
+};
+const syncPlan=()=>{
+  document.querySelectorAll('#l19-plan [data-d]').forEach(c=>{c.checked=days.has(c.dataset.d);c.closest('.tk').classList.toggle('done',c.checked)});
+  document.querySelectorAll('#l19-plan .wk').forEach(a=>{
+    const W=a.dataset.w;let k=0;for(let D=1;D<=7;D++)if(days.has(`${W}-${D}`))k++;
+    a.classList.toggle('done',k===7);
+    a.querySelector('.wk-c').textContent=`${k} of 7 days`;
+    a.querySelector('summary').textContent=`Days (${k} of 7 done)`;
+    a.querySelector('[data-wk]').textContent=k===7?'Untick week':'Mark week done';
+  });
+};
+const planEl=$('#l19-plan');
+planEl.addEventListener('change',e=>{
+  const c=e.target.closest('[data-d]');if(!c)return;
+  c.checked?days.add(c.dataset.d):days.delete(c.dataset.d);put('days',[...days]);syncPlan();drawStats();
+});
+planEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wk]');if(!b)return;
+  const W=b.dataset.wk,all=[1,2,3,4,5,6,7].every(D=>days.has(`${W}-${D}`));
+  for(let D=1;D<=7;D++)all?days.delete(`${W}-${D}`):days.add(`${W}-${D}`);
+  put('days',[...days]);syncPlan();drawStats();
+});
+planEl.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.days')){const W=+d.dataset.w;d.open?openWeeks.add(W):openWeeks.delete(W)}},true);
+
+/* ---------- completion checklist ---------- */
+const CHECK=[
+  {g:'Concepts',items:[
+    ['c1','I can explain OLTP vs OLAP, SQL vs NoSQL and the CAP theorem with examples','01'],
+    ['c2','I know the main data types and their differences across databases (DATETIME2, VARCHAR2, STRING, INT64…)','01'],
+    ['c3','I can explain the logical order of execution and fix alias, aggregate and window errors','03']]},
+  {g:'Core SQL',items:[
+    ['s1','SELECT, WHERE (all operators), ORDER BY with NULL ordering, LIMIT/TOP/FETCH','04'],
+    ['s2','I avoid the NULL traps: `= NULL`, `NOT IN`, `<>` dropping NULLs, COUNT(col), AVG','05'],
+    ['s3','GROUP BY, HAVING, conditional aggregation, ROLLUP, string aggregation','06'],
+    ['s4','String and date functions in PostgreSQL and in my target database (plus the DATEDIFF argument-order trap)','07'],
+    ['s5','All join types, ON vs WHERE, anti/semi joins, the fan-out trap, self joins','08'],
+    ['s6','Scalar/correlated subqueries, IN vs EXISTS, CTE chains, recursive CTEs','09']]},
+  {g:'Advanced SQL',items:[
+    ['a1','ROW_NUMBER / RANK / DENSE_RANK / NTILE, and I know which to use when','10'],
+    ['a2','LAG/LEAD, FIRST/LAST_VALUE, running totals, moving averages','10'],
+    ['a3','ROWS vs RANGE and the default-frame trap','10'],
+    ['a4','UNION vs UNION ALL, EXCEPT for reconciliation, pivot/unpivot','11'],
+    ['a5','CREATE/ALTER/CTAS, UPDATE with JOIN in 2+ databases, DELETE vs TRUNCATE vs DROP','12'],
+    ['a6','MERGE / upserts in PostgreSQL, MySQL, SQL Server and Databricks; dedupe the source first; null-safe change detection','12'],
+    ['a7','Idempotency patterns','12'],
+    ['a8','Views vs materialized views, transactions, ACID, isolation levels, deadlocks','13'],
+    ['a9','Indexes (clustered, composite, covering), EXPLAIN plans, sargable filters, partitioning','14']]},
+  {g:'Patterns',note:'I can solve these in 15 minutes or less without help.',items:[
+    ['p1','Nth highest · top N per group · dedup latest · anti-join · X-and-Y / X-not-Y','15'],
+    ['p2','Gaps & islands · period-over-period growth · running totals/YTD · percent of total','15'],
+    ['p3','Sessionization · retention · hierarchy (recursive) · pivot · median · date-series fill','15']]},
+  {g:'Databases',note:'These come from the database-commands side track in the notes. There is no interactive page for them yet.',items:[
+    ['d1','I can connect to, explore and describe tables in PostgreSQL, MySQL, SQL Server and Databricks','02'],
+    ['d2','I know my target warehouse\'s specifics (Snowflake / BigQuery / Redshift): loading, cost and performance'],
+    ['d3','I can explain Cassandra data modeling (partition/clustering keys, query-first design)'],
+    ['d4','I can write MongoDB find/update/aggregate queries'],
+    ['d5','I know when and how Redis and DynamoDB are used'],
+    ['d6','I can write a simple Cypher query and say when a graph database beats SQL joins','01'],
+    ['d7','I can explain embeddings, cosine distance and HNSW, and run a filtered search in Qdrant or pgvector','01'],
+    ['d8','I can say when to use a time-series database (TimescaleDB, InfluxDB) and a NewSQL database (CockroachDB, Spanner)','01']]},
+  {g:'Practice',items:[
+    ['r1','All "Try it yourself" questions done'],
+    ['r2','All 36 exercises in the exercises page done','16'],
+    ['r3','100+ online problems solved','#platforms'],
+    ['r4','2 timed mock interviews done','18'],
+    ['r5','All 79 interview questions answered aloud','18']]}
+];
+const proof=ref=>{
+  if(!ref)return '';
+  if(ref[0]==='#')return `<small><a href="${ref}">Count them below</a></small>`;
+  const l=lesson(ref),h=FR.lessonHref(l);
+  return `<small>${h?`Proof: <a href="${esc(h)}">${esc(ref+' '+l[1])}</a>`:`Proof: ${esc(ref+' '+l[1])} (page coming)`}</small>`;
+};
+$('#l19-check').innerHTML=CHECK.map((g,gi)=>`<div class="grp card" data-g="${gi}"><h3>${esc(g.g)} <small></small></h3>${g.note?`<p>${esc(g.note)}</p>`:''}<ul class=ticks>${g.items.map(([id,t,ref])=>`<li><label class=tk><input type=checkbox data-c="${id}"><span><span class=tx>${fmt(t)}</span>${proof(ref)}</span></label></li>`).join('')}</ul></div>`).join('');
+const syncCheck=()=>{
+  const total=CHECK.reduce((a,g)=>a+g.items.length,0),n=checks.size,pct=Math.round(n/total*100);
+  document.querySelectorAll('#l19-check [data-c]').forEach(c=>{c.checked=checks.has(c.dataset.c);c.closest('.tk').classList.toggle('done',c.checked)});
+  document.querySelectorAll('#l19-check .grp').forEach(el=>{const g=CHECK[+el.dataset.g],k=g.items.filter(i=>checks.has(i[0])).length;el.querySelector('h3 small').textContent=`${k} of ${g.items.length}`});
+  $('#l19-ring').setAttribute('stroke-dasharray',`${pct} 100`);
+  $('#l19-ring-n').textContent=pct+'%';
+  $('#l19-ck-sum').innerHTML=n===total?'<b>Every item is ticked.</b> Chapter 1 is done. On to Chapter 2: Python for Data Engineering.':`<b>${n} of ${total}</b> items ticked.`;
+};
+$('#l19-check').addEventListener('change',e=>{
+  const c=e.target.closest('[data-c]');if(!c)return;
+  c.checked?checks.add(c.dataset.c):checks.delete(c.dataset.c);put('check',[...checks]);syncCheck();drawStats();
+});
+
+/* ---------- online problems counter ---------- */
+const drawSolved=()=>{const v=get('solved',0);$('#l19-solved').textContent=v;$('#l19-solved-bar').style.width=Math.min(100,v)+'%'};
+document.querySelector('.counter').addEventListener('click',e=>{
+  const b=e.target.closest('[data-add]');if(!b)return;
+  put('solved',Math.max(0,get('solved',0)+(+b.dataset.add)));drawSolved();drawStats();
+});
+
+/* ---------- daily drill: one question per date ---------- */
+const DRILLS=[
+  {q:'Show the restaurant_name of every restaurant in Bangalore.',sol:"SELECT restaurant_name FROM restaurants WHERE city = 'Bangalore';",h:'WHERE city = ...',l:'04'},
+  {q:'Show the customer_name of every customer whose email is missing.',sol:'SELECT customer_name FROM customers WHERE email IS NULL;',h:'A missing value is NULL. Use IS NULL, not = NULL.',l:'05'},
+  {q:'How many orders were delivered? Return one column, delivered_orders.',sol:"SELECT COUNT(*) AS delivered_orders FROM orders WHERE status = 'DELIVERED';",h:'COUNT(*) with a WHERE on status.',l:'06'},
+  {q:'What is the total_amount of all delivered orders added together? Return one column, revenue.',sol:"SELECT SUM(total_amount) AS revenue FROM orders WHERE status = 'DELIVERED';",h:'SUM(total_amount) with a WHERE on status.',l:'06'},
+  {q:'How many orders used each payment method? Return payment_method and orders.',sol:'SELECT payment_method, COUNT(*) AS orders FROM orders GROUP BY payment_method;',h:'GROUP BY payment_method, then COUNT(*).',l:'06'},
+  {q:'Show item_name and price for every menu item under ₹100, cheapest first.',sol:'SELECT item_name, price FROM menu_items WHERE price < 100 ORDER BY price;',h:'WHERE price < 100, then ORDER BY price.',l:'04',ordered:true},
+  {q:'Show the item_name and price of the 3 most expensive menu items, most expensive first.',sol:'SELECT item_name, price FROM menu_items ORDER BY price DESC LIMIT 3;',h:'ORDER BY price DESC, then LIMIT 3.',l:'04',ordered:true},
+  {q:'Show each order_id with the customer_name of the person who placed it.',sol:'SELECT o.order_id, c.customer_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id;',h:'JOIN customers ON the customer_id columns.',l:'08'},
+  {q:'Show the customer_name of every customer who has never placed an order.',sol:'SELECT c.customer_name FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL;',h:'LEFT JOIN orders, then keep the rows where the order side IS NULL.',l:'08'},
+  {q:'Show every restaurant_name with its number of orders, as orders. Restaurants with no orders show 0.',sol:'SELECT r.restaurant_name, COUNT(o.order_id) AS orders FROM restaurants r LEFT JOIN orders o ON o.restaurant_id = r.restaurant_id GROUP BY r.restaurant_name;',h:'LEFT JOIN, and COUNT(o.order_id) rather than COUNT(*).',l:'08'},
+  {q:'Show each restaurant_id with the average price of its menu items, rounded to 2 decimals, as avg_price.',sol:'SELECT restaurant_id, ROUND(AVG(price), 2) AS avg_price FROM menu_items GROUP BY restaurant_id;',h:'GROUP BY restaurant_id and ROUND(AVG(price), 2).',l:'06'},
+  {q:'Which cities have more than one customer? Return city and customers.',sol:'SELECT city, COUNT(*) AS customers FROM customers GROUP BY city HAVING COUNT(*) > 1;',h:'Filter groups with HAVING, not WHERE.',l:'06'},
+  {q:'Show order_id and total_amount of every order above the average order amount.',sol:'SELECT order_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders);',h:'Compare with a subquery: (SELECT AVG(total_amount) FROM orders).',l:'09'},
+  {q:'Rank menu items by price, highest first, with no gaps after ties. Return item_name, price and price_rank.',sol:'SELECT item_name, price, DENSE_RANK() OVER (ORDER BY price DESC) AS price_rank FROM menu_items;',h:'DENSE_RANK() OVER (ORDER BY price DESC).',l:'10'},
+  {q:'Show each customer_name with the time of their first order, as first_order. Skip customers with no orders.',sol:'SELECT c.customer_name, MIN(o.order_time) AS first_order FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_name;',h:'JOIN, GROUP BY the customer, then MIN(order_time).',l:'08'},
+  {q:'How many orders were placed on each day? Return order_date and orders.',sol:'SELECT date(order_time) AS order_date, COUNT(*) AS orders FROM orders GROUP BY date(order_time);',h:'date(order_time) turns a timestamp into a date. Group by it.',l:'07'},
+  {q:'Show order_id and status of every order that has no delivery partner yet.',sol:'SELECT order_id, status FROM orders WHERE partner_id IS NULL;',h:'partner_id IS NULL.',l:'05'},
+  {q:'Show order_id, total_amount and a running total of total_amount by order_time, as running_total, in time order.',sol:'SELECT order_id, total_amount, SUM(total_amount) OVER (ORDER BY order_time) AS running_total FROM orders ORDER BY order_time;',h:'SUM(total_amount) OVER (ORDER BY order_time).',l:'10',ordered:true},
+  {q:'Show the most expensive dish in each restaurant: restaurant_id, item_name and price.',sol:'WITH ranked AS (SELECT restaurant_id, item_name, price, ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS rn FROM menu_items) SELECT restaurant_id, item_name, price FROM ranked WHERE rn = 1;',h:'ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price DESC) in a CTE, then keep rn = 1.',l:'10'},
+  {q:'How many menu items are veg and how many are not? Return is_veg and items.',sol:'SELECT is_veg, COUNT(*) AS items FROM menu_items GROUP BY is_veg;',h:'GROUP BY is_veg.',l:'06'}
+];
+const drillFor=d=>{const n=daysBetween(new Date(2026,0,1),d);return DRILLS[((n%DRILLS.length)+DRILLS.length)%DRILLS.length]};
+let drillKey='',drill=null;
+const starter=()=>`-- Today's drill: ${drill.q}\n-- Write your query below, then press Run query\n`;
+const drawDrillQ=()=>{
+  const solved=get('drills',[]).includes(drillKey);
+  $('#l19-drillq').innerHTML=`<div class=drillq><p><span class=pill>${esc(fmtShort(todayDate()))}</span> <span class="mut small">From ${L(drill.l)}</span>${solved?' <span class=solved>· Solved today</span>':''}</p><p><b>${esc(drill.q)}</b>${drill.ordered?' <span class="mut small">Row order matters.</span>':''}</p><div class=row><button type=button class=btn id=l19-dh>Hint</button><button type=button class=btn id=l19-da>Show answer</button></div><p class=hintline id=l19-dhint hidden>${esc(drill.h)}</p></div>`;
+  $('#l19-dh').onclick=()=>{$('#l19-dhint').hidden=false};
+  $('#l19-da').onclick=()=>drillApi.set('-- One correct answer (others exist)\n'+drill.sol,true);
+};
+const onSolve=()=>{const s=get('drills',[]);if(!s.includes(drillKey)){s.push(drillKey);put('drills',s.slice(-400))}drawDrillQ();drawStats()};
+const drillApi=FR.mount($('#l19-drill'),{id:'l19-drill',rows:6,keep:false,autorun:false,sql:'',onSolve});
+const setDrill=()=>{
+  const t=todayDate(),k=keyOf(t);if(k===drillKey)return;
+  drillKey=k;drill=drillFor(t);
+  drillApi.challenge={sol:drill.sol,ordered:!!drill.ordered};
+  drillApi.set(starter(),false);
+  drawDrillQ();
+};
+
+/* ---------- reset with a two-step confirm ---------- */
+$('#l19-reset').onclick=()=>{$('#l19-confirm').hidden=false;$('#l19-reset').hidden=true;$('#l19-reset-msg').textContent='';$('#l19-reset-no').focus()};
+$('#l19-reset-no').onclick=()=>{$('#l19-confirm').hidden=true;$('#l19-reset').hidden=false;$('#l19-reset').focus()};
+$('#l19-reset-yes').onclick=()=>{
+  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('fr-l19-')||k.startsWith('frp-l19-')))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
+  start=null;days=new Set();checks=new Set();startIn.value='';
+  drillKey='';setDrill();drawAll();
+  $('#l19-confirm').hidden=true;$('#l19-reset').hidden=false;
+  $('#l19-reset-msg').textContent='Your progress on this page is cleared.';$('#l19-reset').focus();
+};
+
+/* ---------- draw everything; redraw when a new day starts ---------- */
+let shownDay='';
+const drawAll=()=>{
+  shownDay=keyOf(todayDate());
+  const n=now();openWeeks.clear();openWeeks.add(n&&n.inPlan?n.w:1);
+  drawStatus();drawRoutine();buildPlan();syncCheck();drawSolved();drawStats();
+};
+if(start)startIn.value=keyOf(start);
+setDrill();drawAll();
+const dayCheck=()=>{if(keyOf(todayDate())!==shownDay){setDrill();drawAll()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+setInterval(dayCheck,60000);
+}
+</script>
+</body>
+</html>
