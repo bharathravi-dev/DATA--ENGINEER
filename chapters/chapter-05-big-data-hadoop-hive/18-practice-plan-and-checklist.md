@@ -133,4 +133,4 @@ Tick an item only when you can do it **without looking at the notes**.
 ---
 
 **Previous chapter:** [Chapter 4: Data Modeling](../chapter-04-data-modeling/README.md)
-**Next chapter:** [Chapter 6: Databricks Platform](../../DATA_ENGINEERING_ROADMAP.md#chapter-6-databricks-platform) (detailed notes coming before the matching course class)
+**Next chapter:** [Chapter 6: Databricks Platform](../chapter-06-databricks-platform/README.md)

@@ -1,0 +1,95 @@
+== Step 0: start fresh ==
+
+== Step 1: batch 1 lands (2026-03-01), then bronze picks it up ==
+wrote   506 lines -> data/landing/orders/orders_2026-03-01_part1.json
+wrote   507 lines -> data/landing/orders/orders_2026-03-01_part2.json
+micro-batches with data this run: 1
+  batch 0: 1013 rows
+bronze rows: before=0  added=1013  now=1013
+rows per source file in bronze (rescued = rows with something in _rescued_data):
+  orders_2026-03-01_part1.json: rows=506  rescued=1
+  orders_2026-03-01_part2.json: rows=507  rescued=0
+
+== Step 2: run bronze AGAIN with no new files (expect added=0) ==
+micro-batches with data this run: 0
+bronze rows: before=1013  added=0  now=1013
+rows per source file in bronze (rescued = rows with something in _rescued_data):
+  orders_2026-03-01_part1.json: rows=506  rescued=1
+  orders_2026-03-01_part2.json: rows=507  rescued=0
+
+== Step 3: batches 2 and 3 land (batch 3 has a NEW field, tip_amount) ==
+wrote   506 lines -> data/landing/orders/orders_2026-03-02_part1.json
+wrote   507 lines -> data/landing/orders/orders_2026-03-02_part2.json
+wrote   506 lines -> data/landing/orders/orders_2026-03-03_part1.json
+wrote   507 lines -> data/landing/orders/orders_2026-03-03_part2.json
+micro-batches with data this run: 2
+  batch 1: 1013 rows
+  batch 2: 1013 rows
+bronze rows: before=1013  added=2026  now=3039
+rows per source file in bronze (rescued = rows with something in _rescued_data):
+  orders_2026-03-01_part1.json: rows=506  rescued=1
+  orders_2026-03-01_part2.json: rows=507  rescued=0
+  orders_2026-03-02_part1.json: rows=506  rescued=0
+  orders_2026-03-02_part2.json: rows=507  rescued=1
+  orders_2026-03-03_part1.json: rows=506  rescued=506
+  orders_2026-03-03_part2.json: rows=507  rescued=507
+  example: order_id=120000  _rescued_data={"tip_amount":"20"}
+  example: order_id=120001  _rescued_data={"tip_amount":"10"}
+
+== Step 4: silver (clean, dedupe, enrich) ==
+bronze rows:      3039
+good before dedup: 3015
+silver rows:      3000  (one per order_id: 3000)
+quarantined rows: 24
+  bad_amount: 9
+  malformed_json: 3
+  missing_order_id: 6
+  unknown_restaurant: 6
+tips by day (tip_amount came from _rescued_data):
+  2026-03-01: 0
+  2026-03-02: 0
+  2026-03-03: 17990
+
+== Step 5: gold (business tables) ==
+
+== daily_city_revenue ==
++----------+---------+------+-------+---------+
+|order_date|city     |orders|revenue|avg_order|
++----------+---------+------+-------+---------+
+|2026-03-01|Bangalore|362   |117813 |325.5    |
+|2026-03-01|Chennai  |113   |24193  |214.1    |
+|2026-03-01|Hyderabad|188   |111681 |594.0    |
+|2026-03-01|Mumbai   |218   |134402 |616.5    |
+|2026-03-02|Bangalore|341   |120711 |354.0    |
+|2026-03-02|Chennai  |126   |26234  |208.2    |
+|2026-03-02|Hyderabad|181   |104713 |578.5    |
+|2026-03-02|Mumbai   |223   |138154 |619.5    |
+|2026-03-03|Bangalore|339   |116020 |342.2    |
+|2026-03-03|Chennai  |112   |24144  |215.6    |
+|2026-03-03|Hyderabad|197   |111967 |568.4    |
+|2026-03-03|Mumbai   |233   |145694 |625.3    |
++----------+---------+------+-------+---------+
+
+
+== restaurant_leaderboard ==
++----------------+---------+------+-------+----+
+|restaurant_name |city     |orders|revenue|rank|
++----------------+---------+------+-------+----+
+|Biryani Junction|Hyderabad|566   |328361 |1   |
+|Slice Street    |Mumbai   |448   |323968 |2   |
+|Punjab Dhaba    |Bangalore|390   |195488 |3   |
+|Udupi Upahar    |Bangalore|652   |159056 |4   |
+|Green Bowl      |Mumbai   |226   |94282  |5   |
+|Chennai Tiffins |Chennai  |351   |74571  |6   |
++----------------+---------+------+-------+----+
+
+
+== payment_mix ==
++--------------+-----+----+
+|payment_method|count|pct |
++--------------+-----+----+
+|UPI           |1557 |59.1|
+|CARD          |667  |25.3|
+|CASH          |409  |15.5|
++--------------+-----+----+
+

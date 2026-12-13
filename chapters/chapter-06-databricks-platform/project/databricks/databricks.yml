@@ -1,0 +1,29 @@
+# Declarative Automation Bundle (formerly "Databricks Asset Bundle") for FoodRun. Lesson 16.
+#
+# ⚠️ NOT RUN YET. Check it with:   databricks bundle validate
+# Then deploy and run with:        databricks bundle deploy -t dev
+#                                  databricks bundle run -t dev foodrun_daily
+bundle:
+  name: foodrun_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog the job and pipeline write to
+    default: foodrun_dev
+
+targets:
+  dev:
+    mode: development          # names get a [dev yourname] prefix; schedules are paused
+    default: true
+    workspace:
+      host: https://YOUR-WORKSPACE.cloud.databricks.com
+
+  prod:
+    mode: production
+    workspace:
+      host: https://YOUR-WORKSPACE.cloud.databricks.com
+    variables:
+      catalog: foodrun_prod

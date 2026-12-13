@@ -15,6 +15,7 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 | 3 | Linux, Shell & Git | [chapters/chapter-03-linux-shell/](chapters/chapter-03-linux-shell/README.md) | 21 lessons, shell pipeline project |
 | 4 | Data Modeling | [chapters/chapter-04-data-modeling/](chapters/chapter-04-data-modeling/README.md) | 20 lessons, case studies |
 | 5 | Big Data, Hadoop & Hive | [chapters/chapter-05-big-data-hadoop-hive/](chapters/chapter-05-big-data-hadoop-hive/README.md) | 13 lessons, MapReduce + Hive mini project, 50 interview questions |
+| 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 16 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
 
 All practice data uses **FoodRun**, a made-up food-delivery app.
 
@@ -32,7 +33,7 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 | What | State |
 |---|---|
 | Roadmap Ch 0–28 (topic checklists) | ✅ Complete |
-| Detailed notes, Ch 1–5 | ✅ Written |
-| Detailed notes, Ch 6–28 | ⏳ Written one chapter at a time, ahead of the matching course class |
+| Detailed notes, Ch 1–6 | ✅ Written |
+| Detailed notes, Ch 7–28 | ⏳ Written one chapter at a time, ahead of the matching course class |
 
 [ADDITIONAL_SYLLABUS.md](ADDITIONAL_SYLLABUS.md) is a shorter list of only the topics the course doesn't cover. It uses its own chapter numbers; the roadmap's numbers are the master.
