@@ -3,13 +3,19 @@
 > Goal: Get job-ready as a Data Engineer and compete with candidates who have years of experience.
 > The plan combines the instructor's 3 phases with the extra topics that interviews test.
 >
-> **Legend:** 🎓 = covered in the course · ➕ = extra, study on your own · ⭐ = high interview priority
+> **Legend:** 🎓 = covered in the course · ➕ = extra, study on your own · ⭐ = high interview priority · 📝 = detailed notes already written in [`chapters/`](chapters/)
+>
+> **Levels:** 🟢 Beginner · 🔵 Intermediate (job-ready) · 🟣 Advanced (mid / senior) · 🟠 Architect
 
 ---
 
 ## Table of Contents
 
+- [Start Here: Can I Start?](#start-here-can-i-start)
+- [The Level Ladder: Beginner → Architect](#the-level-ladder-beginner--architect)
+- [Course Syllabus Coverage Map](#course-syllabus-coverage-map)
 - [Part A: Foundations (start now, alongside Phase 1)](#part-a-foundations-start-now-alongside-phase-1)
+  - [Chapter 0: Prerequisites & Software Setup](#chapter-0-prerequisites--software-setup-)
   - [Chapter 1: SQL ⭐](#chapter-1-sql-)
   - [Chapter 2: Python for Data Engineering ⭐](#chapter-2-python-for-data-engineering-)
   - [Chapter 3: Linux, Shell & Git](#chapter-3-linux-shell--git)
@@ -41,6 +47,11 @@
   - [Chapter 22: Data Engineering System Design ⭐](#chapter-22-data-engineering-system-design-)
   - [Chapter 23: Production Scenario Questions ⭐](#chapter-23-production-scenario-questions-)
   - [Chapter 24: DSA Basics & Behavioral Rounds](#chapter-24-dsa-basics--behavioral-rounds)
+- [Part G: Path to Data Engineering Architect](#part-g-path-to-data-engineering-architect)
+  - [Chapter 25: Architecture Patterns & Trade-offs](#chapter-25-architecture-patterns--trade-offs)
+  - [Chapter 26: Non-functional Requirements](#chapter-26-non-functional-requirements)
+  - [Chapter 27: Platform Engineering & Operating Model](#chapter-27-platform-engineering--operating-model)
+  - [Chapter 28: Architect Skills Beyond Technology](#chapter-28-architect-skills-beyond-technology)
 - [Certifications](#certifications)
 - [Portfolio Project Ideas](#portfolio-project-ideas)
 - [Parallel Study Timeline](#parallel-study-timeline)
@@ -48,9 +59,142 @@
 
 ---
 
+# Start Here: Can I Start?
+
+**Yes.** Start today with Chapter 0, then Chapters 1–4. They don't depend on any course class and they're fully written. Chapter 5 (Hadoop & Hive) is written too: study it just before the course's first Phase 1 classes.
+
+| Chapter | What exists today (2026-12-12) | Start when |
+|---|---|---|
+| 0 Setup | Checklist in this file; setup lessons inside Ch 1, 2 and 3 | Week 1 |
+| 1 SQL 📝 | 19 lessons, playground, exercises, solutions, database handbook | Now |
+| 2 Python 📝 | 22 lessons, mini ETL project, exercises, solutions | Now |
+| 3 Linux, Shell & Git 📝 | 21 lessons (Git in lesson 16), mini project | Now |
+| 4 Data Modeling 📝 | 20 lessons, case studies, exercises, solutions | Now |
+| 5 Hadoop & Hive 📝 | 13 lessons, MapReduce + Hive mini project, exercises, solutions, 50 interview questions | After Ch 4, before course Phase 1 |
+| 6–24 | Topic checklist in this file; detailed notes get written chapter by chapter, **before** the matching course class | With the course |
+| 25–28 Architect | Topic checklist in this file | After you're working as a data engineer |
+
+**Order of study:** Ch 0 → Ch 1 SQL (daily) + Ch 2 Python → Ch 3 → Ch 4 → Ch 5 (already written, so it can be read before the course gets to it). Then follow the course: Phase 1 (Ch 5–7, where Ch 5 is now a review) → Phase 2 (Ch 8–12) → Resume (Part D) → Phase 3 (Ch 13–21) → Interviews (Part F) → Architect (Part G).
+
+---
+
+# The Level Ladder: Beginner → Architect
+
+You climb one level at a time. Don't skip ahead: every level uses what the one before it taught.
+
+| Level | You can… | Chapters | Proof you've reached it |
+|---|---|---|---|
+| 🟢 **Beginner** | Write SQL queries, write small Python scripts, use the terminal, explain tables, keys and star schemas | 0–4, 5 | Ch 1–5 exercises done without the solutions |
+| 🔵 **Intermediate** (job-ready junior) | Build a batch pipeline end to end on Databricks and Spark: ingest → Bronze / Silver / Gold → scheduled job | 6–12, Project 1 & 2, Part D | Both course projects on GitHub with READMEs; Databricks Associate cert |
+| 🟣 **Advanced** (mid / senior) | Add streaming, orchestration, one cloud in depth, CI/CD, data quality and tuning; answer design and scenario interviews | 13–24 | A streaming or CDC portfolio project; you can explain a tuning story with numbers |
+| 🟠 **Architect** | Design a whole data platform across teams: choose technologies, justify trade-offs, plan for cost, security, reliability and governance | 25–28 | Written design docs and ADRs; designs reviewed by others |
+
+> **Being honest about the architect step:** the knowledge is all listed here, but architects are trusted because they've **run pipelines in production and fixed them at 2 a.m.** Treat Part G as a map you read lightly now and study properly once you're on the job.
+
+---
+
+# Course Syllabus Coverage Map
+
+Every topic from your course's 3 phases, and where it lives in this roadmap. **Nothing from the course is missing.** The right-hand column is what this roadmap adds beyond the course.
+
+### Phase 1: Important
+
+| Course topic | Roadmap section | Added beyond the course ➕ |
+|---|---|---|
+| Pre-requisite sessions | [Ch 0](#chapter-0-prerequisites--software-setup-), Ch 1–4 | SQL, Python, Linux and modeling in full depth |
+| Software overview | [0.2](#02-software-overview-install-and-test-each) | Safety habits (0.3) |
+| Big Data Evolution (deep) | [5.1](#51-big-data-evolution-) | CAP theorem, scaling |
+| Databricks: Intro | [6.1](#61-databricks-intro-) | Serverless, Git folders |
+| Databricks: Ingestions | [6.2](#62-data-ingestion-) | `COPY INTO`, JDBC |
+| Databricks: Volumes, Catalogs | [6.3](#63-unity-catalog-volumes--catalogs-) | Row filters, column masks, lineage |
+| Cloud Integration (AWS, Azure, GCP) | [6.4](#64-cloud-integration-) | Secret scopes, managed identities |
+| Auto Loader | [6.2](#62-data-ingestion-) | Schema evolution, rescued data |
+| Delta | [7.2](#72-delta-lake-) | Liquid clustering, CDF, deletion vectors |
+| Partitions | [7.3](#73-partitioning-) | Small-file problem |
+| Hadoop | [5.2](#52-hadoop-) | Why Spark replaced MapReduce |
+| Hive | [5.3](#53-hive-) | — |
+| 1 Project | [Project 1](#project-1) | Medallion, SCD2, governance upgrades |
+| — | — | Ch 7.1 file formats, 7.4 Iceberg / Hudi, 6.5 Workflows / DLT |
+
+### Phase 2: Game Changer (PySpark + AI)
+
+| Course topic | Roadmap section | Added beyond the course ➕ |
+|---|---|---|
+| Spark Theory | [8.1](#81-spark-theory-) | Catalyst, Tungsten |
+| Spark Core RDD | [8.2](#82-spark-core--rdd-) | — |
+| Spark DataFrame | [Ch 9](#chapter-9-spark-dataframes--spark-sql) | Spark SQL, bad records, UDF trade-offs |
+| Spark semi-structured | [10.1](#101-semi-structured-data-) | — |
+| Spark Complex Data | [10.2](#102-complex-data-types-) | Higher-order functions |
+| Spark Databricks full execution | [6.1](#61-databricks-intro-), [6.5](#65-workflows--pipelines-), [12.1](#121-cloud-deployment-) | Asset Bundles |
+| Spark Cloud Deployment | [12.1](#121-cloud-deployment-) | Cluster sizing and cost |
+| Spark Cloud orchestration | [12.2](#122-cloud-orchestration-) | — |
+| Spark API read | [12.3](#123-api-reading-) | Incremental API loads |
+| Spark Integrations | [12.4](#124-integrations-) | Parallel JDBC reads |
+| 1 Project | [Project 2](#project-2) | Tests, CI/CD, tuning numbers |
+| — | — | **Ch 11 Spark Performance Tuning** (biggest gap in the course) |
+
+### Resume
+
+| Course topic | Roadmap section |
+|---|---|
+| Resume | [Part D](#part-d-resume--job-readiness-checkpoint) |
+
+### Phase 3: Advanced
+
+| Course topic | Roadmap section | Added beyond the course ➕ |
+|---|---|---|
+| Kafka | [Ch 13](#chapter-13-kafka--event-streaming) | Exactly-once, Schema Registry, Connect |
+| Spark Streaming | [14.1](#141-structured-streaming-) | CDC with Debezium (14.2) |
+| Cassandra (optional) | [Ch 15](#chapter-15-nosql-cassandra-optional) | MongoDB, Redis (also in the Ch 1 database handbook) |
+| Airflow | [Ch 16](#chapter-16-orchestration-with-airflow-) | TaskFlow, backfills, dynamic mapping |
+| GIT | [3.2](#32-git--phase-3-but-start-early) and Ch 3 lesson 16 📝 | Branching strategies |
+| AI / LLM / RAG | [Ch 21](#chapter-21-ai-for-data-engineers-llm-rag) | Vector DBs (Ch 1 handbook has pgvector, Qdrant) |
+| AWS: S3, EMR, EC2, Kinesis, Bedrock | [18.2](#182-aws-track-) | IAM, Glue, Athena, Lambda, Redshift |
+| Azure: Blob / ADLS, Databricks, Data Factory, AI Foundry | [18.3](#183-azure-track-) | Key Vault, Synapse / Fabric, Event Hubs |
+| GCP: GCS, Dataproc, Composer, Cloud SQL, Vertex AI | [18.4](#184-gcp-track-) | BigQuery, Pub/Sub, Dataflow |
+| — | — | Ch 17 dbt / Snowflake, Ch 19 DevOps, Ch 20 Quality & Governance |
+
+### Beyond the course entirely
+
+Part F interview prep (Ch 22–24) and Part G architect track (Ch 25–28).
+
+---
+
 # Part A: Foundations (start now, alongside Phase 1)
 
 These are **not in the course roadmap**, but almost every interview tests them.
+
+## Chapter 0: Prerequisites & Software Setup 🎓
+
+🟢 **Level:** Beginner. This matches the course's *Pre-requisite sessions* and *Software overview*. Do it once, in week 1.
+
+### 0.1 The big picture (pre-requisite)
+- [ ] What a client, server, database, file and network are
+- [ ] What "the cloud" means: renting someone else's computers by the hour
+- [ ] Data engineer vs data analyst vs data scientist vs ML engineer: who does what
+- [ ] The data lifecycle: source → ingest → store → transform → serve → monitor
+- [ ] Batch (every hour / day) vs streaming (every second), in one sentence each
+
+### 0.2 Software overview: install and test each
+| Tool | Why you need it | Check it works | Lesson |
+|---|---|---|---|
+| Terminal (macOS Terminal, or WSL on Windows) | Run every other tool | `echo hello` | [Ch 3 lesson 1](chapters/chapter-03-linux-shell/01-why-linux-and-setup.md) |
+| Python 3 + `venv` | Ch 2, PySpark | `python3 --version` | [Ch 2 lesson 1](chapters/chapter-02-python/01-why-python-and-setup.md) |
+| VS Code (Python and Jupyter extensions) | Writing code and notes | Open this folder | — |
+| Git + a GitHub account | Saving and sharing your work | `git --version` | [Ch 3 lesson 16](chapters/chapter-03-linux-shell/16-git-advanced.md) |
+| SQLite (built in) and PostgreSQL | Ch 1 practice | `sqlite3 --version` | [Ch 1 lesson 2](chapters/chapter-01-sql/02-setup-and-sample-data.md) |
+| Docker Desktop | Run Postgres, Kafka and Airflow locally later | `docker run hello-world` | Ch 19 |
+| Java runtime (JDK) | Only needed to run PySpark on your own laptop | `java -version` | Ch 8 |
+| Databricks account | Phase 1 and 2 practice | Create a notebook, run `print(1)` | Ch 6. ⚠️ VERIFY: check databricks.com for the current free or trial option before signing up |
+| AWS, Azure and GCP accounts | Phase 3 | Log in to each console | Ch 18. Check each provider's current free-tier page |
+
+### 0.3 Safety habits from day 1
+- [ ] Set a **billing alert / budget** on every cloud account before creating anything
+- [ ] **Terminate** clusters and stop VMs when you finish practising
+- [ ] Never put passwords or keys in code or Git: use `.env` files + `.gitignore`
+- [ ] Keep one folder per chapter and commit your notes weekly
+
+---
 
 ## Chapter 1: SQL ⭐
 
@@ -704,6 +848,94 @@ Prepare clear answers for:
 
 ---
 
+# Part G: Path to Data Engineering Architect
+
+🟠 **Level:** Architect. ➕ Not in the course. Read it lightly now so the words feel familiar. Study it properly once you've shipped pipelines at work. Each chapter builds on everything before it.
+
+## Chapter 25: Architecture Patterns & Trade-offs
+
+### 25.1 Reference architectures
+- [ ] Lambda vs Kappa vs lakehouse (batch and streaming on one platform)
+- [ ] Medallion at company scale: who owns each layer, and the SLA for each layer
+- [ ] Data mesh: domain ownership, data as a product, self-serve platform, federated governance
+- [ ] Data fabric (concept), and how it differs from data mesh
+- [ ] Event-driven architecture; event sourcing and CQRS (awareness)
+- [ ] Central vs hub-and-spoke vs federated data teams
+
+### 25.2 Choosing technology (trade-off thinking)
+- [ ] Warehouse vs lakehouse vs both
+- [ ] Delta vs Iceberg vs Hudi; open formats and avoiding vendor lock-in
+- [ ] Batch vs micro-batch vs record-at-a-time streaming (Spark Structured Streaming vs Apache Flink, awareness)
+- [ ] Real-time analytics stores for sub-second dashboards: ClickHouse, Apache Druid, Apache Pinot (awareness)
+- [ ] Build vs buy (custom ingestion vs Fivetran / Airbyte); managed vs self-hosted
+- [ ] The right database for each job (polyglot persistence). Use the [Ch 1 database handbook](chapters/chapter-01-sql/database-commands/)
+- [ ] **Architecture Decision Records (ADRs):** context → options → decision → consequences
+
+### 25.3 Serving and sharing data
+- [ ] Semantic layer / metrics layer: one agreed definition of "revenue"
+- [ ] Data contracts between producer and consumer teams
+- [ ] Sharing data with other companies (Delta Sharing, Snowflake data sharing)
+- [ ] Reverse ETL, APIs over data, feature serving for ML
+
+---
+
+## Chapter 26: Non-functional Requirements
+
+### 26.1 Scale and capacity estimation
+- [ ] Back-of-the-envelope sizing: events/day × bytes/event → storage per day and per year
+- [ ] Throughput, latency and freshness targets
+- [ ] Data layout that survives 10× growth (partitioning, clustering)
+
+### 26.2 Reliability
+- [ ] SLA vs SLO vs SLI for data products
+- [ ] Idempotency, end-to-end exactly-once, replay and backfill design
+- [ ] Disaster recovery: **RPO** (how much data you can lose) and **RTO** (how long you can be down), backups, cross-region copies
+- [ ] Failure handling: poison messages, dead-letter queues, retries with backoff
+
+### 26.3 Security architecture
+- [ ] Identity: SSO, service principals, least privilege, role design
+- [ ] Network: private endpoints, VPC / VNet design, no public storage buckets
+- [ ] Encryption: customer-managed keys at rest, TLS in transit
+- [ ] Secrets management, and audit logs of who read what
+- [ ] Data classification (public / internal / confidential / PII) driving access rules
+
+### 26.4 Cost architecture (FinOps)
+- [ ] Unit economics: cost per pipeline, per TB, per query, per team
+- [ ] Tagging, showback and chargeback
+- [ ] Storage tiers and lifecycle rules; right-sizing; spot vs on-demand; serverless vs provisioned
+- [ ] Guardrails: budgets, cluster policies, query limits
+
+---
+
+## Chapter 27: Platform Engineering & Operating Model
+- [ ] Building an internal data platform: templates, "golden paths", self-serve ingestion
+- [ ] Environment layout: dev / test / prod, multiple workspaces and cloud accounts
+- [ ] Infrastructure as code at scale: Terraform modules, policy as code
+- [ ] Testing pyramid for pipelines: unit → integration → data tests, all in CI/CD
+- [ ] Metadata, catalog and lineage strategy (Unity Catalog, Purview, OpenLineage)
+- [ ] Multi-cloud and hybrid: when it's worth it and when it isn't
+- [ ] Migrations: on-prem Hadoop → cloud, warehouse → lakehouse; strangler pattern, parallel run, reconciliation checks
+- [ ] Governance operating model: data owners, data stewards, review boards
+- [ ] AI data platform: RAG pipelines at scale, refreshing vector indexes, evaluation, guardrails, LLM cost control
+
+---
+
+## Chapter 28: Architect Skills Beyond Technology
+- [ ] Turning a business problem into requirements: who uses it, how fresh, how correct, how big, what budget
+- [ ] Clear diagrams: C4 model (context → container → component) and data-flow diagrams
+- [ ] Writing design docs and explaining trade-offs to non-technical people
+- [ ] Estimating effort and planning a phased delivery roadmap
+- [ ] Reviewing other engineers' designs and code; mentoring juniors
+- [ ] Working with stakeholders, including saying "no" with reasons
+
+### Architect practice ladder
+1. Re-draw each portfolio project and write one ADR for every key decision
+2. Write a one-page design doc for **FoodRun's** data platform (orders, riders, restaurants, payments), from 1,000 to 10 million orders a day, with a cost estimate
+3. Critique a public reference architecture from the Databricks, AWS, Azure or GCP architecture centres
+4. Optional, later: a cloud architect certification (for example AWS Solutions Architect, Azure Solutions Architect Expert, GCP Professional Cloud Architect). ⚠️ VERIFY current names and exam codes before booking
+
+---
+
 # Certifications
 
 | Order | Certification | When |
@@ -747,6 +979,7 @@ Build **2–3 production-grade projects** on GitHub, beyond the course projects:
 | **Resume** | Part D checklist · GitHub & LinkedIn cleanup |
 | **Phase 3:** Kafka, Airflow, Cloud, AI | Ch 17 dbt / Snowflake · Ch 19 DevOps · Ch 20 Quality & Governance · Cloud cert |
 | **Throughout** | Ch 22–24 interview prep · portfolio projects |
+| **After you're working as a data engineer** | Part G Ch 25–28, one chapter per quarter alongside real projects |
 
 ---
 
