@@ -4,6 +4,10 @@
 > Study these alongside the course to compete with experienced candidates.
 >
 > ⭐ = high interview priority · Each chapter gets its own folder under [`chapters/`](chapters/)
+>
+> **Numbering:** this file numbers its own chapters 1–17. The **master numbering** is in [DATA_ENGINEERING_ROADMAP.md](DATA_ENGINEERING_ROADMAP.md) (Ch 0–28), and future folders under `chapters/` follow it. The *Notes* column below says which roadmap chapter each item belongs to.
+>
+> **Beyond this list:** the roadmap's [Part G](DATA_ENGINEERING_ROADMAP.md#part-g-path-to-data-engineering-architect) (Ch 25–28) covers the path from data engineer to **data engineering architect**.
 
 | # | Chapter | Study alongside | Priority | Notes |
 |---|---|---|---|---|
@@ -11,19 +15,19 @@
 | 2 | [Python for Data Engineering](#chapter-2-python-for-data-engineering-) | Phase 1 | ⭐⭐ | [chapter-02-python/](chapters/chapter-02-python/README.md) |
 | 3 | [Linux & Shell Scripting (+ Git)](#chapter-3-linux--shell-scripting) | Phase 1 | ⭐ | [chapter-03-linux-shell/](chapters/chapter-03-linux-shell/README.md) |
 | 4 | [Data Modeling & Warehousing](#chapter-4-data-modeling--warehousing-) | Phase 1 | ⭐⭐⭐ | [chapter-04-data-modeling/](chapters/chapter-04-data-modeling/README.md) |
-| 5 | [File Formats & Open Table Formats](#chapter-5-file-formats--open-table-formats) | Phase 1 | ⭐⭐ | Pending |
-| 6 | [Databricks Advanced](#chapter-6-databricks-advanced) | Phase 1–2 | ⭐⭐ | Pending |
-| 7 | [Spark Performance Tuning & Testing](#chapter-7-spark-performance-tuning--testing-) | Phase 2 | ⭐⭐⭐ | Pending |
-| 8 | [Kafka Deep Dive & CDC](#chapter-8-kafka-deep-dive--cdc) | Phase 3 | ⭐⭐ | Pending |
-| 9 | [Airflow Advanced](#chapter-9-airflow-advanced-) | Phase 3 | ⭐⭐ | Pending |
-| 10 | [Modern Data Stack: Snowflake, BigQuery, dbt](#chapter-10-modern-data-stack-snowflake-bigquery-dbt) | Phase 3 | ⭐⭐ | Pending |
-| 11 | [Additional Cloud Services & Concepts](#chapter-11-additional-cloud-services--concepts) | Phase 3 | ⭐⭐ | Pending |
-| 12 | [DevOps for Data](#chapter-12-devops-for-data) | Phase 3 | ⭐⭐ | Pending |
-| 13 | [Data Quality, Governance & Observability](#chapter-13-data-quality-governance--observability) | Phase 3 | ⭐⭐ | Pending |
-| 14 | [Other Awareness Topics](#chapter-14-other-awareness-topics) | Phase 3 | ⭐ | Pending |
-| 15 | [Data Engineering System Design](#chapter-15-data-engineering-system-design-) | Phase 3 onwards | ⭐⭐⭐ | Pending |
-| 16 | [Production Scenario Questions](#chapter-16-production-scenario-questions-) | Phase 2 onwards | ⭐⭐⭐ | Pending |
-| 17 | [DSA & Behavioral Rounds](#chapter-17-dsa--behavioral-rounds) | Throughout | ⭐⭐ | Pending |
+| 5 | [File Formats & Open Table Formats](#chapter-5-file-formats--open-table-formats) | Phase 1 | ⭐⭐ | Roadmap Ch 7 (planned) |
+| 6 | [Databricks Advanced](#chapter-6-databricks-advanced) | Phase 1–2 | ⭐⭐ | Roadmap Ch 6 (planned) |
+| 7 | [Spark Performance Tuning & Testing](#chapter-7-spark-performance-tuning--testing-) | Phase 2 | ⭐⭐⭐ | Roadmap Ch 11 (planned) |
+| 8 | [Kafka Deep Dive & CDC](#chapter-8-kafka-deep-dive--cdc) | Phase 3 | ⭐⭐ | Roadmap Ch 13–14 (planned) |
+| 9 | [Airflow Advanced](#chapter-9-airflow-advanced-) | Phase 3 | ⭐⭐ | Roadmap Ch 16 (planned) |
+| 10 | [Modern Data Stack: Snowflake, BigQuery, dbt](#chapter-10-modern-data-stack-snowflake-bigquery-dbt) | Phase 3 | ⭐⭐ | Roadmap Ch 17 (planned) |
+| 11 | [Additional Cloud Services & Concepts](#chapter-11-additional-cloud-services--concepts) | Phase 3 | ⭐⭐ | Roadmap Ch 18 (planned) |
+| 12 | [DevOps for Data](#chapter-12-devops-for-data) | Phase 3 | ⭐⭐ | Roadmap Ch 19 (planned) |
+| 13 | [Data Quality, Governance & Observability](#chapter-13-data-quality-governance--observability) | Phase 3 | ⭐⭐ | Roadmap Ch 20 (planned) |
+| 14 | [Other Awareness Topics](#chapter-14-other-awareness-topics) | Phase 3 | ⭐ | Roadmap Ch 15, 21, 25 (planned) |
+| 15 | [Data Engineering System Design](#chapter-15-data-engineering-system-design-) | Phase 3 onwards | ⭐⭐⭐ | Roadmap Ch 22 (planned) |
+| 16 | [Production Scenario Questions](#chapter-16-production-scenario-questions-) | Phase 2 onwards | ⭐⭐⭐ | Roadmap Ch 23 (planned) |
+| 17 | [DSA & Behavioral Rounds](#chapter-17-dsa--behavioral-rounds) | Throughout | ⭐⭐ | Roadmap Ch 24 (planned) |
 | — | [Certifications](#certifications) · [Portfolio Projects](#portfolio-projects) | — | — | — |
 
 ---
