@@ -16,7 +16,7 @@
 | 3 | [Linux & Shell Scripting (+ Git)](#chapter-3-linux--shell-scripting) | Phase 1 | ⭐ | [chapter-03-linux-shell/](chapters/chapter-03-linux-shell/README.md) |
 | 4 | [Data Modeling & Warehousing](#chapter-4-data-modeling--warehousing-) | Phase 1 | ⭐⭐⭐ | [chapter-04-data-modeling/](chapters/chapter-04-data-modeling/README.md) |
 | 5 | [File Formats & Open Table Formats](#chapter-5-file-formats--open-table-formats) | Phase 1 | ⭐⭐ | Roadmap Ch 7 (planned) |
-| 6 | [Databricks Advanced](#chapter-6-databricks-advanced) | Phase 1–2 | ⭐⭐ | Roadmap Ch 6 (planned) |
+| 6 | [Databricks Advanced](#chapter-6-databricks-advanced) | Phase 1–2 | ⭐⭐ | Roadmap Ch 6 ([notes](chapters/chapter-06-databricks-platform/README.md)) |
 | 7 | [Spark Performance Tuning & Testing](#chapter-7-spark-performance-tuning--testing-) | Phase 2 | ⭐⭐⭐ | Roadmap Ch 11 (planned) |
 | 8 | [Kafka Deep Dive & CDC](#chapter-8-kafka-deep-dive--cdc) | Phase 3 | ⭐⭐ | Roadmap Ch 13–14 (planned) |
 | 9 | [Airflow Advanced](#chapter-9-airflow-advanced-) | Phase 3 | ⭐⭐ | Roadmap Ch 16 (planned) |
