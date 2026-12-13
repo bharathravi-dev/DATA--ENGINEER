@@ -91,4 +91,4 @@
 ---
 
 **Previous chapter:** [Chapter 3: Linux & Shell Scripting](../chapter-03-linux-shell/README.md)
-**Next chapter:** [Chapter 5: File Formats & Open Table Formats](../../ADDITIONAL_SYLLABUS.md#chapter-5-file-formats--open-table-formats)
+**Next chapter:** [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md)
