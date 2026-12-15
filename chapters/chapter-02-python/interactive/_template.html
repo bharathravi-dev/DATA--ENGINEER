@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Title Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Lesson title in plain words</h1>
+      <p>Lesson NN of the Python chapter. One sentence: what you will be able to do after this page, using FoodRun's data.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn"><li>Plain-words goal one</li><li>Plain-words goal two</li><li>Plain-words goal three</li></ul>
+    </div>
+    <div class="before"><b>Before this:</b> lesson NN-1 (what it gave you). <b>New words here:</b> term, term, term. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- One section per idea. Alternate class="band" and class="band alt". -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of N</span>
+    <h2>The idea as a question</h2>
+    <p class="plain"><b>In plain words:</b> one or two sentences, no jargon, a FoodRun example.</p>
+    <div class="split">
+      <div>
+        <p>Short explanation. Then the code:</p>
+        <pre>price = 249
+print(price)</pre>
+      </div>
+      <div class="figure"><div id="fig1"></div><p class="cap">What the animation shows, in one line.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>What beginners get wrong, and the fix.</p></div>
+    <details class="deeper"><summary>Go deeper</summary><div><p>Version notes, internals, edge cases and "In PySpark" notes live here, folded away.</p></div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat"><div><b>Thing</b><code>python pattern</code></div></div>
+    <details class="deeper"><summary>Interview questions</summary><div><p><b>Q.</b> ... <br>A short answer.</p></div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+PY.nav($('#nav'),'NN');
+PY.mount($('#try1'),{id:'pNN-try1',rows:4,code:`price = 249
+print(price)`});
+PY.quiz($('#quiz'),{qs:[{q:'What does this print?',code:'x = 2\nprint(x * 3)',opts:['23','6','x * 3'],a:1,why:'x holds 2, and 2 * 3 is 6.'}]});
+PY.practice($('#practice-box'),{id:'pNN',tasks:[
+  {q:'Make a variable total that holds 249 + 199.',starter:'# make total here\n',sol:'total = 249 + 199',test:"assert total == 448, 'total should be 448'",h:'Use = to give a name to a value.'},
+  {q:'Print the word FoodRun.',sol:'print("FoodRun")',h:'print() shows a value.'}
+]});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 13: APIs with requests</title>
+<meta name="claude:search" content="An interactive Python lesson on calling web APIs with the requests library for beginners, using a made-up food-delivery app and an offline practice API. Readers run real Python in the browser to send GET and POST requests, read status codes, add timeouts and tokens, follow pagination, handle retries and 429 rate limits, load incrementally with a watermark, land raw JSON and mock the network in tests, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.figure.full{margin-top:18px}
+.mut{color:var(--mut)}
+.split pre{font-size:13px}
+@media(min-width:861px){.split.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+a[data-l]{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a[data-l]:not([href]){color:inherit;text-decoration:none}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,ol+pre,pre+.tbl-wrap,.tbl-wrap+pre{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+pre.term{background:var(--pan)}
+pre.term .p{color:var(--mut);user-select:none}
+pre.norun{border-style:dotted}
+pre.norun::before{content:"Read only: this page can't run it";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#recap .cheat code{white-space:pre;overflow-x:auto;font-size:12.5px}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.log{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",monospace;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.log:empty::before{content:"(nothing yet)";color:var(--mut)}
+.log .e{color:var(--bad)}
+.log .m{color:var(--mut)}
+.log .o{color:var(--acc-ink);font-weight:600}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.no b{color:var(--bad)}
+.verdict.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.tog{display:flex;flex-wrap:wrap;gap:6px}
+.tog label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font:600 13px "Inter",system-ui,sans-serif;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc-ink)}
+.tog label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.api{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 14px;font-size:15px}
+.api code{font-size:13px}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+/* stepper (house style from lesson 03) */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* request / response envelopes */
+.envs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.env{border:1px solid var(--line2);border-radius:12px;background:var(--pan);padding:10px 12px;display:grid;gap:6px;align-content:start;transition:border-color .3s,background .3s,transform .45s,opacity .3s}
+.env>header{font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.env .first{font:600 14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.env .hd{font:13px/1.5 "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere;border-top:1px dashed var(--line2);padding-top:6px}
+.env .hd b{color:var(--ink);font-weight:600}
+.env .bd{font:12px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:0;max-height:220px;overflow:auto}
+.env .bd.none{color:var(--mut)}
+.env.live{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.env.badr{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.env.wait{opacity:.5;border-style:dashed}
+.env.fly{transform:translateX(12px)}
+.env .tag{display:inline-block;padding:1px 8px;border-radius:99px;font:600 12px "Inter",sans-serif;border:1px solid var(--line2);margin-left:6px}
+.env .tag.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.env .tag.no{border-color:var(--bad);color:var(--bad)}
+.arrows{display:flex;flex-direction:column;justify-content:center;gap:10px;font:600 20px "Inter",sans-serif;color:var(--line2)}
+.arrows span{transition:color .3s}
+.arrows span.on{color:var(--acc-ink)}
+.hl-ok{color:var(--acc-ink)}
+.hl-bad{color:var(--bad)}
+@media(max-width:620px){.envs{grid-template-columns:minmax(0,1fr)}.arrows{flex-direction:row;justify-content:center}.arrows span{display:inline-block;transform:rotate(90deg)}}
+/* status codes */
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.codes button{min-height:44px;min-width:56px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "JetBrains Mono",monospace;cursor:pointer}
+.codes button.f2{border-bottom:3px solid var(--g3)}
+.codes button.f3{border-bottom:3px solid var(--g2)}
+.codes button.f4{border-bottom:3px solid var(--g1)}
+.codes button.f5{border-bottom:3px solid var(--bad)}
+.codes button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.scard{border:1px solid var(--line2);border-radius:12px;background:var(--pan);padding:12px 14px;display:grid;gap:6px;font-size:15px;animation:pop .3s ease-out}
+.scard>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}
+.scard>div>span:first-child{color:var(--mut);font-size:14px}
+.scard .big{font:700 20px "JetBrains Mono",monospace}
+@media(max-width:420px){.scard>div{grid-template-columns:minmax(0,1fr)}}
+/* URL builder */
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.sel label{display:grid;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}
+.sel select{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:14px "JetBrains Mono",monospace;padding:0 8px}
+.urlbox{font:14px/1.6 "JetBrains Mono",monospace;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.urlbox .u1{color:var(--mut)}
+.urlbox .u2{font-weight:600}
+.urlbox .u3{color:var(--acc-ink);font-weight:600}
+.urlbox .u4{color:var(--mut)}
+.mini{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mini span{padding:2px 8px;border-radius:6px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card));font:13px "JetBrains Mono",monospace;animation:pop .3s ease-out}
+.mini em{font-style:normal;color:var(--mut);font-size:13px}
+/* exception tree */
+.etree{display:grid;gap:8px;justify-items:center}
+.etree .kids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.enode{border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--pan);font:600 13px "JetBrains Mono",monospace;text-align:center;overflow-wrap:anywhere;transition:background .3s,border-color .3s}
+.enode small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.enode.hit{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card));color:var(--bad)}
+.enode.catch{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+@media(max-width:480px){.etree .kids{grid-template-columns:minmax(0,1fr)}}
+/* time bars */
+.track{position:relative;height:34px;border-radius:8px;background:var(--pan);border:1px solid var(--line2);overflow:hidden}
+.track>i{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--acc) 50%,var(--card))}
+.track.bad>i{background:color-mix(in srgb,var(--bad) 35%,var(--card))}
+.track>em{position:absolute;top:0;bottom:0;border-left:2px dashed var(--bad)}
+.track>u{position:absolute;top:0;bottom:0;border-left:2px solid var(--g3)}
+.track>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font:600 13px "JetBrains Mono",monospace}
+.scale.g{padding:0 10px 0 40px}
+.scale{display:flex;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--mut)}
+.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.keyrow i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+/* POST boxes */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fbox{border:1px solid var(--line2);border-radius:12px;background:var(--pan);padding:8px 10px;display:grid;gap:4px;align-content:start;transition:border-color .3s,background .3s}
+.fbox>header{font:600 12px "Inter",sans-serif;color:var(--mut)}
+.fbox pre{background:var(--card);font-size:12px;line-height:1.5;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+.fbox.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+/* session lanes */
+.lane2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--pan)}
+.bars{display:flex;flex-wrap:nowrap;gap:2px;min-height:26px;align-items:stretch}
+.bars>i{display:block;height:26px;border-radius:5px;animation:pop .3s ease-out}
+.bars>i.h{background:color-mix(in srgb,var(--g2) 55%,var(--card))}
+.bars>i.q{background:var(--acc)}
+/* plug */
+.plug{display:grid;gap:6px;justify-items:stretch}
+.pbox{border:1px solid var(--line2);border-radius:12px;padding:8px 12px;background:var(--pan);font:13px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.pbox small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.pbox.core{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.parrow{text-align:center;font:600 13px "JetBrains Mono",monospace;color:var(--mut)}
+/* offset vs cursor */
+.olist{display:flex;flex-wrap:wrap;gap:4px}
+.olist span{padding:3px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font:13px "JetBrains Mono",monospace;transition:background .3s,border-color .3s,opacity .3s}
+.olist span.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.olist span.past{opacity:.5}
+.olist span.new{border-style:dashed;border-color:var(--g2);animation:pop .4s ease-out}
+.olist span.cut{box-shadow:inset -3px 0 0 var(--g2)}
+.mini span.dup{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.mini:empty::before{content:"(nothing yet)";color:var(--mut);font-size:13px}
+/* retry bins */
+.tray{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;border:1px dashed var(--line2);border-radius:10px;padding:6px}
+.tray:empty::before{content:"(all sorted)";color:var(--mut);font-size:13px;align-self:center}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bin{border:1px solid var(--acc);border-radius:12px;padding:8px;min-height:90px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.bin.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 5%,var(--card))}
+.bin>p{flex-basis:100%;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.fc{min-height:44px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;animation:pop .35s ease-out;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.fc[aria-pressed=true]{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+@media(max-width:480px){.bins{grid-template-columns:minmax(0,1fr)}}
+/* rate-limit timeline */
+.rtl{position:relative;height:84px;border:1px solid var(--line2);border-radius:10px;background:var(--card);overflow:hidden}
+.rtl .win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--line2) 45%,transparent)}
+.rtl .tk{position:absolute;width:4px;margin-left:-2px;border-radius:2px;animation:pop .25s ease-out}
+.rtl .tk.ok{top:10px;height:26px;background:var(--acc)}
+.rtl .tk.no{top:48px;height:26px;background:var(--bad)}
+.rtl .wt{position:absolute;top:60px;height:0;border-top:2px dashed var(--mut)}
+.rtl .tin{position:absolute;left:40px;right:10px;top:0;bottom:0}
+.rtl .rl{position:absolute;left:6px;font:600 11px "Inter",sans-serif;color:var(--mut)}
+/* watermark */
+.wm{display:grid;gap:3px}
+.wr{display:grid;grid-template-columns:minmax(0,13em) 3.2em minmax(0,1fr);gap:8px;align-items:center;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);font:13px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.wr>span:first-child{color:var(--mut)}
+.wr>em{font:600 12px "Inter",sans-serif;font-style:normal;justify-self:start;padding:0 8px;border-radius:99px}
+.wr.r1>em{background:color-mix(in srgb,var(--g3) 22%,var(--card))}
+.wr.r2>em{background:color-mix(in srgb,var(--g2) 22%,var(--card))}
+.wr.r3>em{background:color-mix(in srgb,var(--g4) 22%,var(--card))}
+.wr.lost{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.wr.lost>span:nth-child(2){text-decoration:line-through;color:var(--bad)}
+.wr.lost>em{color:var(--bad)}
+.wr.fresh{border-color:var(--acc-ink)}
+.wrun{font:600 12px "Inter",sans-serif;color:var(--mut);padding:2px 8px;border-left:3px solid var(--line2)}
+.wrun.done{color:var(--ink);border-left-color:var(--acc-ink)}
+.wline{border-top:2px dashed var(--acc-ink);font:600 12px "JetBrains Mono",monospace;color:var(--acc-ink);padding-top:2px;overflow-wrap:anywhere}
+@media(max-width:420px){.wr{grid-template-columns:minmax(0,1fr) 3.2em;}.wr>em{grid-column:1/-1}}
+/* lake tree */
+.tree{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px/1.7 "JetBrains Mono",monospace;overflow-x:auto}
+.tree div{white-space:pre}
+.tree button{font:13px "JetBrains Mono",monospace;background:none;border:0;border-bottom:1px dashed var(--mut);color:var(--ink);cursor:pointer;padding:6px 0;min-height:32px}
+.tree button[aria-pressed=true]{color:var(--acc-ink);font-weight:600;border-bottom-color:var(--acc-ink)}
+.tree .n{color:var(--mut)}
+/* mock */
+.mock{display:grid;gap:6px}
+.mbox{border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--pan);font:13px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere;transition:opacity .3s,border-color .3s,background .3s}
+.mbox small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.mbox.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.mbox.off{opacity:.35;border-style:dashed}
+.mrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.marr{text-align:center;color:var(--mut);font-size:13px}
+@media(max-width:480px){.mrow{grid-template-columns:minmax(0,1fr)}}
+/* async bars */
+.abars{display:grid;gap:5px}
+.arow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;font:13px "JetBrains Mono",monospace}
+.arow>div{position:relative;height:22px;border-radius:6px;background:var(--pan);border:1px solid var(--line)}
+.arow>div>i{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--acc);width:0}
+.arow>div>b{position:absolute;top:0;bottom:0;border-left:2px solid var(--acc-ink)}
+/* pages in the stepper */
+.pages3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.pg3{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--pan);font:12px/1.4 "JetBrains Mono",monospace;display:grid;gap:2px;transition:background .3s,border-color .3s}
+.pg3 b{font-size:13px}
+.pg3 small{color:var(--mut);overflow-wrap:anywhere}
+.pg3.got{border-color:var(--acc)}
+.pg3.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Getting data from APIs with requests</h1>
+      <p>Lesson 13 of the Python chapter. After this page you can pull FoodRun's orders from a web API page by page, cope with errors, slow servers and rate limits, load only what is new each night, and keep the raw data safe in the lake.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>What an API call is: a request (method, address, headers, body) and a response (status code, headers, body)</li>
+        <li>Use <code>requests</code> to GET and POST, with query parameters, a timeout and <code>raise_for_status()</code></li>
+        <li>Send API keys and tokens safely, and reuse settings with a <code>Session</code></li>
+        <li>Collect every page of a paginated API: page numbers, <code>next</code> links, offsets and cursors</li>
+        <li>Retry the right failures, and slow down when the API says 429 Too Many Requests</li>
+        <li>Load only new data with a watermark, land the raw responses first, and test without the network</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01–12, especially functions passed as values and closures (05), JSON and files (07), <code>try</code>/<code>except</code>, logging and the retry loop with backoff (08), generators, <code>yield from</code> and <code>with</code> (10), environment variables (11), and UTC datetimes (12). <b>New words here:</b> API, HTTP, request, response, endpoint, method, status code, header, query parameter, body, timeout, token, session, pagination, cursor, rate limit, <code>Retry-After</code>, watermark, Bronze, mock. Each is explained when it first appears.</div>
+  </div>
+  <div class="in" style="margin-top:20px">
+    <div class="callout tip"><h4>About the practice API on this page</h4>
+      <p>This page has no internet. Here, <code>import requests</code> gives you an offline practice stand-in that behaves like the real <code>requests</code> library and answers one made-up address, <code>https://api.foodrun.test/v1</code>, from FoodRun's data. Every other address raises a connection error. The same code works against real APIs: on your computer, install the real library once and point the code at a real address.</p>
+<pre class="term"><span class="p">$ </span>pip install requests
+Successfully installed requests-2.32.3 (plus a few helper packages)</pre>
+    </div>
+    <details class="deeper"><summary>The practice API's addresses</summary><div>
+      <p>Each address starts with <code>https://api.foodrun.test/v1</code>. The steps below use all of them.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Call</th><th>What comes back</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /orders?page=&amp;per_page=&amp;status=</code></td><td>A page of orders: <code>{"page", "per_page", "total_pages", "total", "data", "next"}</code>. 5 per page unless you say otherwise; <code>next</code> is <code>None</code> on the last page.</td></tr>
+          <tr><td><code>GET /orders/105</code></td><td>One order, or 404 if there is no such order.</td></tr>
+          <tr><td><code>GET /restaurants</code></td><td>All six restaurants.</td></tr>
+          <tr><td><code>GET /secure/orders</code></td><td>401 unless you send <code>Authorization: Bearer foodrun-demo-token</code>.</td></tr>
+          <tr><td><code>GET /flaky/orders</code></td><td>503 twice, then 200. Starts over each time you press Run code.</td></tr>
+          <tr><td><code>GET /limited/orders</code></td><td>The first call gets 429 with <code>Retry-After: 1</code>.</td></tr>
+          <tr><td><code>GET /slow/orders</code></td><td>Acts as if it takes 3 seconds: a timeout under 3 raises <code>Timeout</code>.</td></tr>
+          <tr><td><code>POST /orders</code></td><td>201 Created, with the new order's <code>order_id</code> (113).</td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 17</span>
+    <h2>What happens when your code calls an API?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's partner apps can't open FoodRun's database. Instead FoodRun offers web addresses, like <code>.../restaurants</code>, that answer with data. Your script sends a <b>request</b>, like posting a letter, and the server sends back a <b>response</b>, like a reply. That door into another program is called an <b>API</b>.</p>
+    <div class="split">
+      <div>
+        <p><b>API</b> stands for Application Programming Interface: a way for one program to ask another for data or to do something. Web APIs talk <b>HTTP</b>, the same rules your browser uses to load pages. Each address that answers is called an <b>endpoint</b>.</p>
+        <p>Every HTTP request has a <b>method</b> (what you want to do), a <b>URL</b> (the address), <b>headers</b> (labels such as "I want JSON") and sometimes a <b>body</b> (data you send). Every response has a <b>status code</b> (how it went), headers, and a body.</p>
+<pre class="py">import requests
+
+r = requests.get("https://api.foodrun.test/v1/restaurants")
+print(r.status_code)
+print(r.json()["data"][0]["restaurant_name"])</pre>
+<pre class="out">200
+Biryani Junction</pre>
+        <p style="margin-top:12px"><code>requests.get(url)</code> sends a GET request and waits for the reply. It gives back a <b>Response</b> object, here called <code>r</code>. <code>200</code> means "OK", and <code>r.json()</code> turns the JSON body into Python dicts and lists, just like <code>json.loads</code> in <a data-l="07">lesson 07</a>.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Method</th><th>Meaning</th><th>FoodRun example</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td>Read data. Most data jobs only ever GET.</td><td>List orders</td></tr>
+            <tr><td><code>POST</code></td><td>Create or submit something. Some search APIs also use it for big filters.</td><td>Place an order</td></tr>
+            <tr><td><code>PUT</code> / <code>PATCH</code></td><td>Replace / partly update</td><td>Change an address</td></tr>
+            <tr><td><code>DELETE</code></td><td>Delete</td><td>Remove a saved card</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="Which call"></div>
+        <div class="envs">
+          <div class="env" id="f1req"></div>
+          <div class="arrows" aria-hidden="true"><span id="f1a1">→</span><span id="f1a2">←</span></div>
+          <div class="env" id="f1res"></div>
+        </div>
+        <div class="row"><button type="button" class="btn pri" id="f1send">Send request</button></div>
+        <p class="cap">Pick a call and press Send request. The left card is what your code sends; the other is the server's reply. Each has a first line, headers and a body. The <code>User-Agent</code> and <code>Accept</code> headers are added by the real <code>requests</code> for you.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: requests isn't built in</h4><p>On your own computer, <code>requests</code> is a separate package. Without installing it, the first line fails:</p>
+<pre class="err">ModuleNotFoundError: No module named 'requests'</pre>
+      <p style="margin-top:10px">Install it into your project's virtual environment with <code>pip install requests</code> (see <a data-l="01">lesson 01</a>), and list it in your project's requirements (<a data-l="11">lesson 11</a>).</p></div>
+    <details class="deeper"><summary>Go deeper: parts of a URL, curl, and In PySpark</summary><div>
+      <p><b>The parts of the address.</b> In <code>https://api.foodrun.test/v1/orders/105</code>: <code>https</code> is the scheme (HTTP with encryption), <code>api.foodrun.test</code> is the host (the server), <code>/v1</code> is the API version (so FoodRun can ship a <code>/v2</code> without breaking your code), and <code>/orders/105</code> is the path to one resource.</p>
+      <p><b>The same call from a terminal.</b> <code>curl</code> is a command-line tool for sending HTTP requests. It's handy to test an API before writing Python:</p>
+<pre class="term"><span class="p">$ </span>curl -s https://api.example.com/v1/restaurants -H "Accept: application/json"</pre>
+      <p style="margin-top:10px"><b>Other methods in requests:</b> <code>requests.put</code>, <code>requests.patch</code> and <code>requests.delete</code> work like <code>get</code> and <code>post</code>. The practice API only answers GET and POST.</p>
+      <p><b>In PySpark / Databricks:</b> API calls run on the <b>driver</b> in normal Python code, not inside Spark. That is fine for most APIs, which are rate-limited anyway. The usual design is: a Python ingestion job lands JSON files, Auto Loader reads them into a Bronze Delta table, and Spark turns them into Silver and Gold tables.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 17</span>
+    <h2>What's inside a response?</h2>
+    <p class="plain"><b>In plain words:</b> the reply has three parts. A number that says how it went (the <b>status code</b>), labels about the reply (the <b>headers</b>), and the content itself (the <b>body</b>). Read the number before you trust the content.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/105")
+print(r.status_code, r.reason, r.ok)
+print(r.headers["Content-Type"])
+print(type(r.text).__name__, r.text[:40])
+order = r.json()
+print(type(order).__name__, order["status"], order["total_amount"])</pre>
+<pre class="out">200 OK True
+application/json
+str {"order_id": 105, "customer_id": 4, "res
+dict CANCELLED 90</pre>
+        <ul style="margin-top:12px">
+          <li><code>r.status_code</code> is the number, <code>r.reason</code> its short name, and <code>r.ok</code> is <code>True</code> for any code below 400.</li>
+          <li><code>r.headers</code> is a dict of the response's headers. <code>Content-Type: application/json</code> says the body is JSON.</li>
+          <li><code>r.text</code> is the body as one long string, exactly as it arrived.</li>
+          <li><code>r.json()</code> parses that string into Python values. Here it is a dict for order 105.</li>
+        </ul>
+        <p>Status codes come in families. The first digit tells you who is at fault and what to do:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Status</th><th>Meaning</th><th>What your code should do</th></tr></thead>
+          <tbody>
+            <tr><td><b>200</b> OK, 201 Created, 204 No Content</td><td>Success</td><td>Process the body</td></tr>
+            <tr><td>301 / 302</td><td>Moved somewhere else</td><td>Nothing: requests follows it for you</td></tr>
+            <tr><td><b>400</b> Bad Request</td><td>Your request is wrong</td><td>Fix the code; <b>don't retry</b></td></tr>
+            <tr><td><b>401</b> Unauthorized / <b>403</b> Forbidden</td><td>Bad or expired credentials, or no permission</td><td>Refresh the token once, else fail</td></tr>
+            <tr><td><b>404</b> Not Found</td><td>Wrong URL, or no such record</td><td>Fail (or skip, if expected)</td></tr>
+            <tr><td><b>429</b> Too Many Requests</td><td>You are calling too fast</td><td><b>Wait (honour <code>Retry-After</code>) and retry</b></td></tr>
+            <tr><td><b>500 / 502 / 503 / 504</b></td><td>The server's problem, often temporary</td><td><b>Retry with backoff</b></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a status code</p>
+        <div class="codes" id="f2codes" role="group" aria-label="Status code"></div>
+        <div id="f2card" aria-live="polite"></div>
+        <div class="keyrow"><span><i style="background:var(--g3)"></i>2xx success</span><span><i style="background:var(--g2)"></i>3xx redirect</span><span><i style="background:var(--g1)"></i>4xx your request</span><span><i style="background:var(--bad)"></i>5xx the server</span></div>
+        <p class="cap">Each code with its family, what it means for a FoodRun call, the value of <code>r.ok</code>, and what your code should do about it.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: treating an error reply as data</h4><p>An API that fails still sends a body, usually a small JSON error message. If you call <code>r.json()</code> without looking at the status, you get that message instead of an order, and the crash comes later and far away:</p>
+<pre>r = requests.get("https://api.foodrun.test/v1/orders/999")
+order = r.json()           <span class="c"># {'error': 'order 999 not found'}</span>
+print(order["status"])</pre>
+<pre class="err">KeyError: 'status'</pre>
+      <p style="margin-top:10px">Worse, if your code doesn't read a missing key, the error message is quietly saved as a row. Step 4 shows the fix: <code>raise_for_status()</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: 204, redirects, header names, and big bodies</summary><div>
+      <p><b>204 No Content</b> means success with an empty body: <code>r.text</code> is <code>""</code> and <code>r.json()</code> raises an error. Check the status before parsing.</p>
+      <p><b>Redirects.</b> For 301/302 the real <code>requests</code> follows the new address by itself; <code>r.history</code> lists the hops and <code>r.url</code> is the final address.</p>
+      <p><b>Header names ignore case</b> in HTTP. The real <code>r.headers</code> is a special case-insensitive dict, so <code>r.headers["content-type"]</code> works too. The stand-in on this page uses a plain dict, so write header names exactly as shown here.</p>
+      <p><b>Other useful parts.</b> <code>r.content</code> is the body as raw bytes (for images or gzip files), <code>r.elapsed</code> is how long the call took, and <code>r.encoding</code> is the text encoding. For very large downloads, <code>requests.get(url, stream=True)</code> with <code>r.iter_content()</code> reads the body in pieces. These are real-library features the stand-in doesn't have.</p>
+      <p><b>Many APIs send extra headers</b> such as <code>X-RateLimit-Remaining: 99</code> (calls left before you are slowed down) or <code>X-Request-Id</code> (quote it when you report a problem to the API's owners).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 17</span>
+    <h2>How do you ask for only some of the data? Query parameters</h2>
+    <p class="plain"><b>In plain words:</b> after the <code>?</code> in an address come filters, like <code>?status=DELIVERED&amp;page=2</code>. These are <b>query parameters</b>. Instead of gluing that text together yourself, give <code>requests</code> a dict, and it builds the address correctly, even when values contain spaces or <code>&amp;</code>.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+BASE = "https://api.foodrun.test/v1"
+r = requests.get(f"{BASE}/orders", params={"status": "DELIVERED", "page": 2})
+print(r.url)
+body = r.json()
+print(body["page"], body["total"], [o["order_id"] for o in body["data"]])</pre>
+<pre class="out">https://api.foodrun.test/v1/orders?status=DELIVERED&amp;page=2
+2 9 [107, 108, 109, 110]</pre>
+        <p style="margin-top:12px">Keeping the address start in one name, <code>BASE</code>, means you change it in one place. <code>params=</code> takes a dict; each key becomes <code>key=value</code>, joined with <code>&amp;</code>. <code>r.url</code> shows the address that was really called. Nine orders are DELIVERED, five per page, so page 2 holds the last four.</p>
+        <p>Special characters are <b>encoded</b> for you: a space becomes <code>+</code> and <code>&amp;</code> becomes <code>%26</code>, so a value can never break the address. A value of <code>None</code> is left out.</p>
+<pre class="py">import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders",
+                 params={"q": "Dal &amp; Naan",
+                         "status": "DELIVERED",
+                         "page": None})
+print(r.url)</pre>
+<pre class="out">https://api.foodrun.test/v1/orders?q=Dal+%26+Naan&amp;status=DELIVERED</pre>
+      </div>
+      <div class="figure">
+        <div class="sel">
+          <label>status<select id="f3s"><option value="">(not sent)</option><option>DELIVERED</option><option>CANCELLED</option><option>PREPARING</option><option>OUT_FOR_DELIVERY</option></select></label>
+          <label>page<select id="f3p"><option value="">(not sent)</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label>per_page<select id="f3n"><option value="">(not sent)</option><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
+        </div>
+        <p class="lbl">Your code</p>
+        <div class="urlbox" id="f3code"></div>
+        <p class="lbl">The address requests builds</p>
+        <div class="urlbox" id="f3url"></div>
+        <p class="lbl">What comes back</p>
+        <div class="log" id="f3res" aria-live="polite"></div>
+        <p class="cap">Pick parameters. The address is base, path, <code>?</code>, then the query. The answer is worked out the same way the practice API does it: no page means page 1, no per_page means 5.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: gluing the address together by hand</h4><p><code>f"{BASE}/orders?q={search}"</code> works until a value contains a space, <code>&amp;</code>, <code>#</code> or <code>?</code>. With <code>search = "Dal &amp; Naan"</code> the server sees <code>q=Dal </code> and a strange extra parameter called <code> Naan</code>. Use <code>params=</code> and let <code>requests</code> encode it.</p></div>
+    <details class="deeper"><summary>Go deeper: path vs query, lists, and the encoder</summary><div>
+      <p><b>Path or query?</b> The path names <i>which thing</i> (<code>/orders/105</code>: order 105). The query says <i>how to filter, sort or page</i> a list (<code>/orders?status=CANCELLED</code>). Each API's documentation says which parameters it accepts; unknown ones are usually ignored silently, so check <code>r.url</code> and the totals when results look too big.</p>
+      <p><b>Lists.</b> With the real library, <code>params={"status": ["DELIVERED", "CANCELLED"]}</code> sends the key twice: <code>?status=DELIVERED&amp;status=CANCELLED</code>. Some APIs want that; others want one comma-separated value, <code>"DELIVERED,CANCELLED"</code>. The stand-in doesn't support lists.</p>
+      <p><b>The encoder is in the standard library:</b> <code>urllib.parse.urlencode({"q": "Dal &amp; Naan"})</code> returns <code>'q=Dal+%26+Naan'</code>. That is what <code>params=</code> does for you.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 17</span>
+    <h2>What if the call fails? raise_for_status and the requests errors</h2>
+    <p class="plain"><b>In plain words:</b> a 404 or a 503 is not a Python error. <code>requests</code> hands you the response and your code carries on, so a job that doesn't check saves an error message as if it were an order. <code>r.raise_for_status()</code> turns any bad status into an exception you can't miss.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+BASE = "https://api.foodrun.test/v1"
+for oid in [105, 999]:
+    r = requests.get(f"{BASE}/orders/{oid}")
+    try:
+        r.raise_for_status()
+    except requests.HTTPError as e:
+        print("failed:", e)
+        continue
+    print("got order", r.json()["order_id"])</pre>
+<pre class="out">got order 105
+failed: 404 Not Found for url: https://api.foodrun.test/v1/orders/999</pre>
+        <p style="margin-top:12px"><code>raise_for_status()</code> does nothing for codes below 400 and raises <code>requests.HTTPError</code> for 400 and above. The <code>try</code>/<code>except</code> and <code>continue</code> are from <a data-l="08">lesson 08</a> and <a data-l="03">lesson 03</a>. The real library words the message a little differently: <code>404 Client Error: Not Found for url: ...</code>.</p>
+        <p>Not every failure has a status code. If the server can't be reached at all, there is no response, and <code>requests</code> raises straight away. Its errors form a family (an exception hierarchy, as in lesson 08):</p>
+        <ul>
+          <li><code>requests.ConnectionError</code>: no connection (wrong host, network down).</li>
+          <li><code>requests.Timeout</code>: the server took too long (step 5).</li>
+          <li><code>requests.HTTPError</code>: a bad status, raised by <code>raise_for_status()</code>.</li>
+          <li><code>requests.RequestException</code>: the parent of all three. <code>except requests.RequestException</code> catches any of them.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Scenario"></div>
+        <div class="etree" id="f4tree">
+          <div class="enode" data-e="RequestException">RequestException<small>the parent of all</small></div>
+          <div class="kids">
+            <div class="enode" data-e="ConnectionError">ConnectionError<small>no connection</small></div>
+            <div class="enode" data-e="Timeout">Timeout<small>too slow</small></div>
+            <div class="enode" data-e="HTTPError">HTTPError<small>bad status</small></div>
+          </div>
+        </div>
+        <pre class="log" id="f4log" aria-live="polite"></pre>
+        <div class="verdict" id="f4v"></div>
+        <p class="cap">Pick what happens. A red box is the error raised; a ringed box is an <code>except</code> clause that would catch it. With no check, a 404 raises nothing at all.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: no raise_for_status()</h4><p>Without it, a 404 or 503 reply flows on as if it were data. Call <code>r.raise_for_status()</code> right after every request, before <code>r.json()</code>. Catch the error only where you can do something sensible: skip the record, retry (step 12), or stop the job with a clear message.</p></div>
+    <details class="deeper"><summary>Go deeper: reading the error, and JSON that isn't JSON</summary><div>
+      <p><b>The response rides on the error.</b> <code>e.response</code> is the failed Response, so <code>e.response.status_code</code> and <code>e.response.json()</code> tell you what the API said. Log them (without any tokens) so the failure can be debugged.</p>
+      <p><b>A body that isn't JSON.</b> Some failing servers reply with an HTML error page. Then <code>r.json()</code> raises <code>requests.exceptions.JSONDecodeError</code> (requests 2.27 and later), which is also a kind of <code>ValueError</code>. Calling <code>raise_for_status()</code> first usually stops you from ever parsing such a page.</p>
+      <p><b>Finer timeouts.</b> In the real library, <code>Timeout</code> has two children: <code>ConnectTimeout</code> (couldn't even connect) and <code>ReadTimeout</code> (connected, but the answer was too slow).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 17</span>
+    <h2>Why must every call have a timeout?</h2>
+    <p class="plain"><b>In plain words:</b> if FoodRun's server hangs, a call without a timeout waits forever. Your nightly job never finishes and never fails, so nobody is told. <code>timeout=10</code> means "give up after 10 seconds and raise an error", and an error is something your job can log, retry or alert on.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+BASE = "https://api.foodrun.test/v1"
+try:
+    r = requests.get(f"{BASE}/slow/orders", timeout=2)
+except requests.Timeout as e:
+    print("gave up:", e)
+
+r = requests.get(f"{BASE}/slow/orders", timeout=10)
+print(r.status_code)</pre>
+<pre class="out">gave up: The server did not answer within 2 seconds (https://api.foodrun.test/v1/slow/orders)
+200</pre>
+        <p style="margin-top:12px">The practice API's <code>/slow</code> address acts as if it needs 3 seconds. A 2-second timeout gives up; a 10-second one waits long enough. The real library's message reads differently, but it is the same <code>Timeout</code> error.</p>
+        <p>The timeout can also be a pair, <b>(connect, read)</b>: <code>timeout=(5, 30)</code> allows 5 seconds to connect to the server and 30 seconds of waiting for its answer. From here on, every call on this page has a timeout, and so should every call you write.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5srv" role="group" aria-label="Server"></div>
+        <div class="pick" id="f5to" role="group" aria-label="Timeout"></div>
+        <div class="track" id="f5bar"><i></i><u></u><em></em><span></span></div>
+        <div class="scale"><span>0 s</span><span>4 s</span><span>8 s</span><span>12 s</span></div>
+        <div class="keyrow"><span><i style="background:var(--g3)"></i>server answers</span><span><i style="background:var(--bad)"></i>your timeout</span></div>
+        <div class="verdict" id="f5v" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f5go">Make the call</button></div>
+        <p class="cap">Pick how the server behaves and which timeout you set, then make the call. Time runs about three times faster than real life here.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: no timeout</h4><p>The real library's default is <b>no timeout at all</b>. It is the most common <code>requests</code> bug in production: one hung connection and the pipeline sits there until someone notices the data is a day old. Always pass <code>timeout=</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: what the read timeout really measures</summary><div>
+      <p>The read timeout is the longest gap of silence <i>between</i> pieces of the answer, not the total download time. A server that sends one byte every 20 seconds never trips a 30-second read timeout. For a hard limit on the whole job, use your scheduler: Airflow tasks take <code>execution_timeout=timedelta(minutes=30)</code>, and Databricks jobs have a timeout setting.</p>
+      <p><b>Picking values.</b> Connect timeouts can be short (3–10 s): a healthy server accepts a connection quickly. Read timeouts depend on the endpoint: 30 s is common, longer for slow report exports. A slightly odd connect value such as <code>3.05</code> is a habit from the requests documentation: just above the 3-second TCP retry interval.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 17</span>
+    <h2>How do you send data? POST with a JSON body</h2>
+    <p class="plain"><b>In plain words:</b> GET reads. <b>POST</b> sends something new to the server, like placing an order. You hand <code>requests</code> a dict with <code>json=</code>; it turns the dict into JSON text in the request body, and the server answers <code>201 Created</code>.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+BASE = "https://api.foodrun.test/v1"
+new_order = {"customer_id": 5, "restaurant_id": 6,
+             "total_amount": 329, "contactless": True}
+r = requests.post(f"{BASE}/orders", json=new_order, timeout=10)
+print(r.status_code, r.reason)
+print(r.json())</pre>
+<pre class="out">201 Created
+{'customer_id': 5, 'restaurant_id': 6, 'total_amount': 329, 'contactless': True, 'order_id': 113}</pre>
+        <p style="margin-top:12px">Farhan (customer 5) finally orders a ₹329 Quinoa Salad from Green Bowl (restaurant 6). <code>json=new_order</code> does two things: it runs <code>json.dumps</code> on the dict (so <code>True</code> travels as <code>true</code>), and it adds the header <code>Content-Type: application/json</code> so the server knows how to read the body. The reply echoes the order back with the id the server gave it.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="What to order"></div>
+        <div class="flow">
+          <div class="fbox" id="f6a"><header>1. Your Python dict</header><pre></pre></div>
+          <div class="fbox" id="f6b"><header>2. The request body (JSON text)</header><pre></pre></div>
+          <div class="fbox" id="f6c"><header>3. The response</header><pre></pre></div>
+        </div>
+        <div class="row"><button type="button" class="btn pri" id="f6go">Send POST</button></div>
+        <p class="cap">Pick a dish, then send. Watch the dict become JSON text (double quotes, <code>true</code>) and come back as a dict with an <code>order_id</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: data= instead of json=, and retrying a POST</h4><p><code>requests.post(url, data=new_order)</code> sends the dict as form fields (<code>customer_id=5&amp;restaurant_id=6...</code>), not JSON. Many JSON APIs answer <code>400 Bad Request</code>. Use <code>json=</code> for JSON APIs; <code>data=</code> is for form logins such as the OAuth token call in step 7.</p>
+      <p>Also be careful when retrying a POST. If the first attempt reached the server but the reply was lost, a retry places a second order. Repeating a GET is harmless; repeating a POST may not be (lesson 08 called the harmless kind <b>idempotent</b>).</p></div>
+    <details class="deeper"><summary>Go deeper: PUT, PATCH, DELETE and idempotency keys</summary><div>
+      <p><code>requests.put(url, json=...)</code> replaces a whole record, <code>requests.patch(url, json={"status": "CANCELLED"})</code> changes only the fields you send, and <code>requests.delete(url)</code> removes one. GET, PUT and DELETE are idempotent by design; POST and PATCH usually are not.</p>
+      <p>Payment and ordering APIs often accept an <b>idempotency key</b>: a header such as <code>Idempotency-Key: 7f3c...</code> with a unique id you make once per order (for example with <code>uuid.uuid4()</code>). If the same key arrives twice, the server returns the first result instead of creating a duplicate, so POST becomes safe to retry.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 17</span>
+    <h2>How do you prove who you are? Headers and tokens</h2>
+    <p class="plain"><b>In plain words:</b> most APIs only answer callers they know. You prove who you are with a secret, usually sent in a header: <code>Authorization: Bearer &lt;token&gt;</code>. A <b>token</b> is a long random password made for programs. Keep it out of your code: read it from an environment variable, as in <a data-l="11">lesson 11</a>.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import os
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+# on your computer, set this outside the code:
+os.environ["FOODRUN_TOKEN"] = "foodrun-demo-token"
+
+r = requests.get(f"{BASE}/secure/orders", timeout=10)
+print("no token:", r.status_code, r.json())
+
+token = os.environ["FOODRUN_TOKEN"]
+headers = {"Authorization": f"Bearer {token}"}
+r = requests.get(f"{BASE}/secure/orders", headers=headers, timeout=10)
+print("with token:", r.status_code, r.json()["total"], "orders")</pre>
+<pre class="out">no token: 401 {'error': 'missing or wrong token'}
+with token: 200 12 orders</pre>
+        <p style="margin-top:12px"><code>headers=</code> takes a dict of extra request headers. The word <b>Bearer</b> means "whoever holds this token may come in". The line that sets <code>os.environ</code> is only there because this page has no real environment variables; in a real job the variable is set by your shell, a <code>.env</code> file, or the scheduler.</p>
+        <p>APIs use four main ways to check who you are:</p>
+<pre class="norun">import os, requests
+
+<span class="c"># 1) API key in a header (common). From the environment,</span>
+<span class="c">#    never hard-coded</span>
+headers = {"X-API-Key": os.environ["SHOP_API_KEY"]}
+
+<span class="c"># 2) Bearer token</span>
+headers = {"Authorization": f"Bearer {os.environ['SHOP_TOKEN']}"}
+
+<span class="c"># 3) Basic auth: a user name and password</span>
+requests.get(url, timeout=30,
+             auth=(os.environ["API_USER"], os.environ["API_PASSWORD"]))
+
+<span class="c"># 4) OAuth2 client credentials: swap an id and a secret</span>
+<span class="c">#    for a short-lived token</span>
+def get_token() -&gt; str:
+    r = requests.post(
+        "https://auth.example.com/oauth/token",
+        data={"grant_type": "client_credentials",
+              "client_id": os.environ["CLIENT_ID"],
+              "client_secret": os.environ["CLIENT_SECRET"]},
+        timeout=30,
+    )
+    r.raise_for_status()
+    <span class="c"># usually expires in about an hour: get a new one on 401</span>
+    return r.json()["access_token"]</pre>
+        <p style="margin-top:12px">The practice API only checks bearer tokens, and has no token server, so this block is for reading. Option 4 is common for business tools such as Salesforce or HubSpot: your job first asks an auth server for a token, then uses it as a bearer token.</p>
+      </div>
+      <div class="figure">
+        <div class="tog">
+          <label><input type="checkbox" id="f7h" checked> send the Authorization header</label>
+          <label><input type="checkbox" id="f7w"> use an old, expired token</label>
+        </div>
+        <div class="envs">
+          <div class="env" id="f7req"></div>
+          <div class="arrows" aria-hidden="true"><span class="on">→</span><span class="on">←</span></div>
+          <div class="env" id="f7res"></div>
+        </div>
+        <p class="lbl">What a careless <code>print(headers)</code> puts in the job's log</p>
+        <pre class="log" id="f7log"></pre>
+        <p class="cap">Turn the header off, or send an expired token, and the API answers 401. The log line shows why you never print or log request headers: anyone who reads the log can use the token.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: hard-coded keys and leaked tokens</h4><p>A token typed into the code ends up in git, in screenshots and in chat messages, and anyone who sees it can call the API as you. Read it from the environment or a secret manager. Never <code>print</code> or log a token or the request headers; log the status code and URL instead. <b>401</b> means "I don't know who you are" (missing or expired token); <b>403</b> means "I know you, but you may not do this".</p></div>
+    <details class="deeper"><summary>Go deeper: secret stores, refreshing tokens, In Databricks</summary><div>
+      <p><b>Where secrets live.</b> On a laptop, a <code>.env</code> file that is listed in <code>.gitignore</code> (lesson 11). In production, a secret manager: AWS Secrets Manager, Azure Key Vault, GCP Secret Manager or HashiCorp Vault. Airflow keeps them in Connections. In Databricks: <code>dbutils.secrets.get("api-scope", "shop-token")</code>, and notebooks show the value as <code>[REDACTED]</code> if you print it.</p>
+      <p><b>Refreshing.</b> OAuth tokens expire. A common pattern: keep the token in a variable; on a 401, get a new token once and repeat the call; if it fails again, stop. Retrying a 401 over and over only gets the account locked.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 17</span>
+    <h2>How do you reuse settings across many calls? Sessions</h2>
+    <p class="plain"><b>In plain words:</b> a job that makes 500 calls to one API repeats the same headers 500 times and opens 500 new connections. A <b>Session</b> remembers your headers and keeps the connection open between calls: like staying on the phone instead of redialling for every question.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import requests
+
+BASE = "https://api.foodrun.test/v1"
+with requests.Session() as s:
+    s.headers.update({"Authorization": "Bearer foodrun-demo-token",
+                      "User-Agent": "foodrun-etl/1.0"})
+    for oid in [101, 105, 112]:
+        r = s.get(f"{BASE}/secure/orders/{oid}", timeout=10)
+        r.raise_for_status()
+        o = r.json()
+        print(o["order_id"], o["status"], o["total_amount"])</pre>
+<pre class="out">101 DELIVERED 260
+105 CANCELLED 90
+112 OUT_FOR_DELIVERY 348</pre>
+        <ul style="margin-top:12px">
+          <li><code>requests.Session()</code> makes the session. Used with <code>with</code> (lesson 10), it is closed at the end of the block, which closes its connections.</li>
+          <li><code>s.headers</code> is a dict sent with every call. <code>.update()</code> adds keys to it, as with any dict.</li>
+          <li><code>s.get</code> and <code>s.post</code> take the same arguments as <code>requests.get</code> and <code>requests.post</code>. Headers you pass to one call are added to the session's for that call only.</li>
+          <li>A <code>User-Agent</code> that names your job lets the API's owners see who is calling, and contact you before blocking you.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="lane2"><p class="lbl">Three calls without a session</p><div class="bars" id="f8a"></div></div>
+        <div class="lane2"><p class="lbl">Three calls in one session</p><div class="bars" id="f8b"></div></div>
+        <div class="keyrow"><span><i style="background:var(--g2)"></i>open a connection (secure handshake)</span><span><i style="background:var(--acc)"></i>request and answer</span></div>
+        <div class="verdict" id="f8v" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f8go">Make 3 calls</button></div>
+        <p class="cap">Opening a secure connection takes a few round trips before any data moves. A session pays that once and reuses the connection. Times are typical, not measured.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>One session per job</h4><p>Make one session at the start of a job, set its headers once, pass it to the functions that call the API, and close it at the end. The next steps all take a session as an argument.</p></div>
+    <details class="deeper"><summary>Go deeper: what a session also keeps, and In PySpark</summary><div>
+      <p>A session also keeps cookies between calls, an <code>auth=</code> setting (<code>s.auth = ("user", "pw")</code>), and <b>adapters</b>: plug-ins that control how connections behave, such as automatic retries (step 12). The stand-in on this page only keeps headers; connection reuse is what the real library adds.</p>
+      <p><b>Sessions are not thread-safe</b> in every case; with threads (lesson 17), give each worker its own session.</p>
+      <p><b>In PySpark:</b> for a big fan-out, such as looking up a million ids, you can call an API inside <code>mapPartitions</code>, opening one session per partition rather than one per row. Keep the rate limit in mind: 200 partitions running at once means 200 callers.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 17</span>
+    <h2>How do you get every page? Follow next until it's None</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun has 12 orders, but <code>/orders</code> hands out 5 at a time, like a menu with several pages. Each page says where the next page is. Keep fetching until a page says there is no next one. Splitting results into pages is called <b>pagination</b>.</p>
+    <div class="split">
+      <div>
+<pre class="py">import requests
+
+url = "https://api.foodrun.test/v1/orders"
+all_orders = []
+while url:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+    body = r.json()
+    all_orders.extend(body["data"])
+    print(f"page {body['page']}: {len(body['data'])} orders")
+    url = body["next"]
+print(len(all_orders), "orders in total")</pre>
+<pre class="out">page 1: 5 orders
+page 2: 5 orders
+page 3: 2 orders
+12 orders in total</pre>
+        <p style="margin-top:12px"><code>while url:</code> keeps going while <code>url</code> is a non-empty string. On the last page, <code>body["next"]</code> is <code>None</code>, which counts as false (lesson 03), so the loop ends. <code>.extend()</code> adds all of a page's orders to the list in one go.</p>
+      </div>
+      <div>
+        <p>APIs split results in four common ways. You need to know which one your API uses, and how it tells you that you've reached the end:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Style</th><th>Request</th><th>How you know it's finished</th></tr></thead>
+          <tbody>
+            <tr><td>Page number</td><td><code>?page=3&amp;per_page=100</code></td><td><code>page &gt;= total_pages</code>, or an empty page</td></tr>
+            <tr><td>Offset / limit</td><td><code>?offset=200&amp;limit=100</code></td><td>Fewer than <code>limit</code> rows come back</td></tr>
+            <tr><td>Cursor / token</td><td><code>?cursor=eyJpZCI6...</code></td><td>No <code>next_cursor</code> in the reply</td></tr>
+            <tr><td>Next link</td><td>Follow <code>body["next"]</code> or the <code>Link</code> header</td><td><code>next</code> is null (<code>None</code>)</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">The practice API gives both page numbers and a <code>next</code> link. Following <code>next</code> is the easiest: the server builds each address, with your filters already in it.</p>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f9"></div>
+      <p class="cap">Press Next step. The shaded line runs now. The page cards show which pages have been fetched; <code>url</code> moves from page to page until it becomes <code>None</code>.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: a loop with no way out</h4><p>If an API has a bug and keeps sending the same <code>next</code> link, <code>while url:</code> never stops. Add a safety limit, and fail loudly when you hit it:</p>
+<pre>for page_no in range(1, 1001):        <span class="c"># at most 1,000 pages</span>
+    ...
+    if url is None:
+        break
+else:
+    raise RuntimeError("more than 1,000 pages: is the API looping?")</pre>
+      <p style="margin-top:10px">The <code>else</code> on a <code>for</code> loop runs only if the loop ended without <code>break</code> (lesson 03).</p></div>
+    <details class="deeper"><summary>Go deeper: filters on later pages, and the Link header</summary><div>
+      <p><b>Pass params only on the first call.</b> A <code>next</code> link already carries your filters. Send <code>params=</code> on the first request only, then follow the links as they are:</p>
+<pre class="py">import requests
+
+url = "https://api.foodrun.test/v1/orders"
+params = {"status": "DELIVERED", "per_page": 4}
+while url:
+    body = requests.get(url, params=params, timeout=10).json()
+    print(body["page"], [o["order_id"] for o in body["data"]], body["next"])
+    url, params = body["next"], None</pre>
+<pre class="out">1 [101, 102, 103, 104] https://api.foodrun.test/v1/orders?status=DELIVERED&amp;per_page=4&amp;page=2
+2 [106, 107, 108, 109] https://api.foodrun.test/v1/orders?status=DELIVERED&amp;per_page=4&amp;page=3
+3 [110] None</pre>
+      <p style="margin-top:10px"><b>The Link header.</b> Some APIs (GitHub, for example) put the next address in a response header: <code>Link: &lt;https://...?page=3&gt;; rel="next"</code>. The real library parses it for you into <code>r.links["next"]["url"]</code>.</p>
+      <p><b>Page size.</b> Ask for the biggest page the API allows (often 100 or 1,000). Fewer pages means fewer calls, so less time and less of your rate limit used.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 17</span>
+    <h2>How do you test paging without the network? Pass the fetch function in</h2>
+    <p class="plain"><b>In plain words:</b> split the job in two. One small function fetches one page; another loops over pages. Then you can plug in a different fetcher: the real API at night, saved files on your laptop, or a tiny fake in a test. The page loop neither knows nor cares.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import json
+
+def fetch_page_from_file(page):
+    """Stand-in for an HTTP call: the JSON body of one page."""
+    with open(f"data/api/orders_page_{page}.json", encoding="utf-8") as f:
+        return json.load(f)
+
+def paginate(fetch_page, start_page=1, max_pages=1000):
+    """Yield records from a page-numbered API until the last page."""
+    page = start_page
+    while page &lt;= max_pages:      # a safety limit
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page &gt;= body.get("total_pages", page):
+            break
+        page += 1
+
+orders = list(paginate(fetch_page_from_file))
+print(len(orders), orders[-1]["order_id"], orders[-1]["status"])</pre>
+<pre class="out">12 112 OUT_FOR_DELIVERY</pre>
+        <p style="margin-top:12px"><code>data/api/orders_page_1.json</code> to <code>_3.json</code> are saved copies of the API's three pages. <code>paginate</code> takes the fetcher as an argument: functions are values (lesson 05). It is a generator (lesson 10): <code>yield from records</code> hands out one page's orders one by one, and it stops on an empty page, on the last page, or at <code>max_pages</code>.</p>
+        <p>For the real API, a small factory builds the fetcher. The inner function remembers <code>session</code> and <code>base_url</code>: a closure, from lesson 05.</p>
+<pre class="py">import requests
+
+def make_fetcher(session, base_url, per_page=5):
+    def fetch_page(page):
+        params = {"page": page, "per_page": per_page}
+        r = session.get(f"{base_url}/orders", params=params, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    return fetch_page
+
+def paginate(fetch_page, start_page=1, max_pages=1000):
+    page = start_page
+    while page &lt;= max_pages:
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page &gt;= body.get("total_pages", page):
+            break
+        page += 1
+
+with requests.Session() as s:
+    fetch = make_fetcher(s, "https://api.foodrun.test/v1", per_page=4)
+    print([o["order_id"] for o in paginate(fetch)])</pre>
+<pre class="out">[101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Plug a fetcher into paginate()</p>
+        <div class="pick" id="f10pick" role="group" aria-label="Fetcher"></div>
+        <div class="plug">
+          <div class="pbox" id="f10src"></div>
+          <div class="parrow" aria-hidden="true">fetch_page(page) ↓</div>
+          <div class="pbox core"><b>paginate(fetch_page)</b><small>the same loop every time: ask for page 1, 2, 3… stop at the last</small></div>
+        </div>
+        <pre class="log" id="f10log" aria-live="polite"></pre>
+        <div class="row"><button type="button" class="btn pri" id="f10go">Run paginate</button></div>
+        <p class="cap">Swap the fetcher and run. The loop's code never changes: only where the pages come from does. That is what makes it testable without a network.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Why this design pays off</h4><p>Your paging logic is the tricky part: the stop rules, the safety limit, empty pages. With the fetcher passed in, a test can feed it three fake pages in a dict and check every rule in milliseconds, with no network, no token and no rate limit. Step 16 shows the other way to test: replacing <code>requests</code> itself.</p></div>
+    <details class="deeper"><summary>Go deeper: laziness, and other stop rules</summary><div>
+      <p><b>Lazy all the way.</b> Because <code>paginate</code> is a generator, <code>for order in paginate(fetch):</code> fetches page 2 only after you have used page 1's orders. Combined with the <code>chunked</code> generator from lesson 10, a job can stream millions of records from an API into a database in batches without holding them all.</p>
+      <p><b>Stop rules differ by API.</b> Some give <code>total_pages</code>, some only a <code>total</code> count, some neither: then an empty page, or a page shorter than <code>per_page</code>, is the end. Read the API's documentation, and test the rule with a fake fetcher.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 17</span>
+    <h2>Offset or cursor: which paging is safer?</h2>
+    <p class="plain"><b>In plain words:</b> some APIs page by counting: "skip 4 orders, give me the next 4" (<b>offset</b>). Others hand you a bookmark: "carry on after order 109" (<b>cursor</b>). If a new order arrives while you are paging, the counting shifts, and you see an order twice or miss one. A bookmark doesn't shift.</p>
+    <div class="split wide">
+      <div>
+        <p>An <b>offset/limit</b> paginator asks for <code>limit</code> rows starting at <code>offset</code>, and stops when a page comes back short:</p>
+<pre class="py">def paginate_offset(fetch, limit):
+    offset = 0
+    while True:
+        batch = fetch(offset, limit)
+        yield from batch
+        if len(batch) &lt; limit:       # a short page means it's the last one
+            break
+        offset += limit
+
+order_ids = list(range(101, 111))      # ten orders, 101 to 110
+fake_fetch = lambda off, lim: order_ids[off:off + lim]
+print(list(paginate_offset(fake_fetch, limit=4)))</pre>
+<pre class="out">[101, 102, 103, 104, 105, 106, 107, 108, 109, 110]</pre>
+        <p style="margin-top:12px">A <b>cursor</b> paginator sends back whatever bookmark the last page gave it, and stops when there is none:</p>
+<pre class="py">def paginate_cursor(fetch, max_calls=1000):
+    cursor, calls = None, 0
+    while calls &lt; max_calls:
+        body = fetch(cursor)
+        calls += 1
+        yield from body["items"]
+        cursor = body.get("next_cursor")
+        if not cursor:
+            break
+
+fake_pages = {None: {"items": [101, 102], "next_cursor": "c2"},
+              "c2": {"items": [103, 104], "next_cursor": "c3"},
+              "c3": {"items": [105], "next_cursor": None}}
+print(list(paginate_cursor(lambda c: fake_pages[c])))</pre>
+<pre class="out">[101, 102, 103, 104, 105]</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f11pick" role="group" aria-label="Paging style"></div>
+        <p class="lbl">Orders on the server, newest first</p>
+        <div class="olist" id="f11list"></div>
+        <p class="lbl">What your job has collected</p>
+        <div class="mini" id="f11got"></div>
+        <div class="say" id="f11say" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f11next">Next step</button><button type="button" class="btn" id="f11reset">Start again</button></div>
+        <p class="cap">Pages of 4, newest first. Between page 1 and page 2, a new order, 113, arrives. Watch what offset paging and cursor paging fetch next.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: offset paging on data that changes</h4><p>With offsets, rows added during the extraction push older rows down a page, so you get duplicates; rows deleted pull them up, so you skip some. Prefer a cursor when the API offers one. If it only offers offsets, sort by a column that never changes (such as <code>order_id</code> ascending) and remove duplicates by id afterwards.</p></div>
+    <details class="deeper"><summary>Go deeper: what's inside a cursor, and why offsets get slow</summary><div>
+      <p><b>Cursors are usually opaque.</b> They look like random text, but are often just base64-encoded JSON. Treat them as a sealed bookmark: pass them back unchanged and never build one yourself.</p>
+<pre class="py">import base64, json
+
+cursor = base64.urlsafe_b64encode(json.dumps({"after_id": 109}).encode()).decode()
+print(cursor)
+print(json.loads(base64.urlsafe_b64decode(cursor)))</pre>
+<pre class="out">eyJhZnRlcl9pZCI6IDEwOX0=
+{'after_id': 109}</pre>
+      <p style="margin-top:10px"><b>Speed.</b> For <code>offset=1000000</code> the database behind the API must walk past a million rows to find your page, so late pages get slower and slower. A cursor such as "after id 109" is a quick index lookup (<code>WHERE order_id &lt; 109 ORDER BY order_id DESC</code>), so every page is equally fast. This is called <b>keyset</b> pagination.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 17</span>
+    <h2>Which failures should you retry?</h2>
+    <p class="plain"><b>In plain words:</b> some failures fix themselves if you wait: the server is busy (503), you are going too fast (429), the network blinked. Others never will: a wrong address (404), a bad request (400), a wrong token (401). Retry the first kind with growing waits; fail fast on the second. You built the retry loop in <a data-l="08">lesson 08</a>; here it learns HTTP.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">def should_retry(status_code):
+    return status_code == 429 or 500 &lt;= status_code &lt;= 599
+
+print([should_retry(c) for c in (200, 400, 401, 404, 429, 500, 503)])</pre>
+<pre class="out">[False, False, False, False, True, True, True]</pre>
+        <p style="margin-top:12px">Now wire it into a request. The practice API's <code>/flaky</code> address answers 503 twice, then works:</p>
+<pre class="py">import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def should_retry(status_code):
+    return status_code == 429 or 500 &lt;= status_code &lt;= 599
+
+def get_with_retry(url, attempts=4, base_delay=0.1):
+    for attempt in range(1, attempts + 1):
+        try:
+            r = requests.get(url, timeout=10)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            problem = type(e).__name__
+        else:
+            if not should_retry(r.status_code):
+                r.raise_for_status()      # 4xx fails now; 2xx carries on
+                return r
+            problem = r.status_code
+        if attempt == attempts:
+            raise RuntimeError(f"gave up after {attempts} attempts: {problem}")
+        delay = base_delay * 2 ** (attempt - 1)
+        print(f"attempt {attempt}: {problem}, waiting {delay:.1f} s")
+        time.sleep(delay)
+
+r = get_with_retry(f"{BASE}/flaky/orders")
+print(r.status_code, len(r.json()["data"]), "orders")</pre>
+<pre class="out">attempt 1: 503, waiting 0.1 s
+attempt 2: 503, waiting 0.2 s
+200 5 orders</pre>
+        <ul style="margin-top:12px">
+          <li>Network errors and retryable statuses both set <code>problem</code> and fall through to the wait. <code>else</code> on a <code>try</code> runs only if no error was raised (lesson 08).</li>
+          <li>A non-retryable status goes to <code>raise_for_status()</code>: a 404 raises at once, a 200 returns.</li>
+          <li>The wait doubles each time: <b>exponential backoff</b>. Lesson 08's timeline shows how the waits grow, and why adding a little random <b>jitter</b> stops many clients retrying in step.</li>
+        </ul>
+      </div>
+      <div class="figure" id="f12">
+        <p class="lbl">Failures to sort</p>
+        <div class="tray" id="f12tray"></div>
+        <div class="bins">
+          <div class="bin" id="f12yes"><p>Retry with backoff</p></div>
+          <div class="bin no" id="f12no"><p>Fail now (fix something first)</p></div>
+        </div>
+        <div class="verdict" id="f12v" aria-live="polite">Press a failure to see where it goes and why.</div>
+        <div class="row"><button type="button" class="btn pri" id="f12all">Sort them all</button><button type="button" class="btn" id="f12reset">Mix again</button></div>
+        <p class="cap">Transient failures (may go away by themselves) go to the left bin; permanent ones (the same every time) go to the right.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px"><b>In real projects, let the library retry for you.</b> The real <code>requests</code> can retry automatically through <code>urllib3</code>'s <code>Retry</code>, plugged into a session with an <b>adapter</b>. The practice stand-in has no adapters, so this block is for reading only:</p>
+<pre class="norun">import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+def build_session() -&gt; requests.Session:
+    retry = Retry(
+        total=5,
+        backoff_factor=1,                          <span class="c"># sleeps of 1, 2, 4, 8… seconds between attempts</span>
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],                   <span class="c"># only retry idempotent requests</span>
+        respect_retry_after_header=True,           <span class="c"># honour the server's Retry-After on 429/503</span>
+    )
+    s = requests.Session()
+    s.mount("https://", HTTPAdapter(max_retries=retry))
+    return s</pre>
+    <div class="callout"><h4>Common mistakes with HTTP retries</h4><p>Retrying 400, 401 or 404 (they fail the same way every time, just slower). Retrying without backoff, which hammers a server that is already struggling. Retrying POST requests without an idempotency key, which can create duplicates (step 6).</p></div>
+    <details class="deeper"><summary>Go deeper: tenacity, retry budgets and 401</summary><div>
+      <p><b>tenacity</b> (from lesson 08) works for HTTP too: <code>@retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(1, 30), retry=retry_if_exception(is_transient))</code>.</p>
+      <p><b>A retry budget.</b> Also cap the total time spent retrying (for example 10 minutes), so a long outage fails the job in good time for someone to notice, instead of retrying all night.</p>
+      <p><b>401</b> is the one 4xx with a special case: if your token may have expired, fetch a new token and try <i>once</i> more (step 7).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 17</span>
+    <h2>What does 429 Too Many Requests mean? Rate limits and Retry-After</h2>
+    <p class="plain"><b>In plain words:</b> APIs limit how fast you may call them, for example 3 calls a second. Go faster and the server answers <b>429 Too Many Requests</b>, often with a <code>Retry-After</code> header that says how many seconds to wait. Wait exactly that long, then carry on. Better still, pace yourself so you rarely hit the limit.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def get_with_rate_limit(session, url, params=None, max_attempts=5):
+    for attempt in range(1, max_attempts + 1):
+        r = session.get(url, params=params, timeout=30)
+        if r.status_code == 429:
+            wait = int(r.headers.get("Retry-After", 2 ** attempt))
+            print(f"429 on attempt {attempt}: waiting {wait} s as asked")
+            time.sleep(wait)
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError(f"rate limited after {max_attempts} attempts: {url}")
+
+with requests.Session() as s:
+    body = get_with_rate_limit(s, f"{BASE}/limited/orders", params={"page": 1})
+print(len(body["data"]), "orders on page", body["page"])</pre>
+<pre class="out">429 on attempt 1: waiting 1 s as asked
+5 orders on page 1</pre>
+        <ul style="margin-top:12px">
+          <li>A <b>rate limit</b> is the most calls an API allows in a time window, per key or per address.</li>
+          <li><code>r.headers.get("Retry-After", 2 ** attempt)</code> uses the server's number if it sent one, and your own backoff if not. Headers are text, so <code>int()</code> turns <code>"1"</code> into <code>1</code>.</li>
+          <li>The practice API's <code>/limited</code> address answers 429 with <code>Retry-After: 1</code> on the first call only, so this run waits one real second.</li>
+        </ul>
+        <p><b>Be polite: throttle before you are told to.</b> If the API allows 10 calls a second, put <code>time.sleep(0.1)</code> between calls. Many APIs also send <code>X-RateLimit-Remaining</code>: slow down when it gets low.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f13pick" role="group" aria-label="Strategy"></div>
+        <div class="rtl" id="f13tl"></div>
+        <div class="scale g"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span></div>
+        <div class="keyrow"><span><i style="background:var(--acc)"></i>call answered 200</span><span><i style="background:var(--bad)"></i>429 Too Many Requests</span><span><i style="background:var(--line2)"></i>one-second window</span></div>
+        <div class="verdict" id="f13v" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f13go">Play</button></div>
+        <p class="cap">The job needs 9 answers; the server allows 3 calls in each one-second window. Each tick is one call. Hammering is no faster than waiting as asked; it just collects far more 429s.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: ignoring Retry-After</h4><p>Retrying a 429 straight away doesn't get your data sooner; the window still has to pass. It does make the server count you as abusive, and many APIs then block your key for an hour or answer <code>403</code>. Honour <code>Retry-After</code>, and remember that parallel workers (step 17) share one limit.</p></div>
+    <details class="deeper"><summary>Go deeper: Retry-After as a date, and token buckets</summary><div>
+      <p><b>Retry-After can be a date</b> instead of seconds, such as <code>Wed, 10 Mar 2026 02:00:30 GMT</code>. <code>email.utils.parsedate_to_datetime(value)</code> turns it into an aware datetime (lesson 12); subtract the current UTC time to get the wait.</p>
+      <p><b>A token bucket</b> is the usual way to pace calls: a bucket holds, say, 10 tokens and refills at 10 per second; each call takes a token, and waits when the bucket is empty. It allows short bursts but keeps the average under the limit. Libraries such as <code>ratelimit</code> or <code>aiolimiter</code> implement it.</p>
+      <p><b>Plan the budget.</b> 1,000,000 records at 100 per page is 10,000 calls. At 10 calls a second that is about 17 minutes. Bigger pages and incremental loads (step 14) cut it further.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 17</span>
+    <h2>How do you load only what's new? A watermark</h2>
+    <p class="plain"><b>In plain words:</b> downloading all of FoodRun's history every night wastes time and your rate limit. Instead, remember the newest time you've already loaded. That bookmark is the <b>watermark</b>. Next night, ask only for orders after it. And move the watermark only after the load has succeeded.</p>
+    <div class="split wide">
+      <div>
+        <p>Real APIs accept a filter such as <code>GET /orders?updated_since=2026-03-03T19:30:00Z</code>. The practice API has no such filter, so a small function, <code>fetch_since</code>, plays the server here. The watermark is kept in a small JSON file, like the notes and settings files in lessons 07 and 11:</p>
+<pre class="py">import json
+from pathlib import Path
+from foodrun import orders
+
+STATE = Path("data/state/orders_watermark.json")
+
+def read_watermark(default="1970-01-01 00:00:00"):
+    if STATE.exists():
+        return json.loads(STATE.read_text())["updated_since"]
+    return default
+
+def save_watermark(value):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"updated_since": value}))
+
+def fetch_since(since, now):
+    """Plays the server for GET /orders?updated_since=..."""
+    return [o for o in orders if since &lt; o["order_time"] &lt;= now]
+
+def run(now):
+    since = read_watermark()
+    new = fetch_since(since, now)
+    print(f"run at {now}: since {since} -&gt; {[o['order_id'] for o in new]}")
+    if new:
+        save_watermark(max(o["order_time"] for o in new))
+
+STATE.unlink(missing_ok=True)      # start fresh for this demo
+run("2026-03-04 02:00:00")
+run("2026-03-07 02:00:00")
+run("2026-03-10 02:00:00")
+print("watermark now:", read_watermark())</pre>
+<pre class="out">run at 2026-03-04 02:00:00: since 1970-01-01 00:00:00 -&gt; [101, 102, 103, 104, 105]
+run at 2026-03-07 02:00:00: since 2026-03-03 19:30:00 -&gt; [106, 107, 108]
+run at 2026-03-10 02:00:00: since 2026-03-06 12:30:00 -&gt; [109, 110, 111, 112]
+watermark now: 2026-03-09 20:30:00</pre>
+        <ul style="margin-top:12px">
+          <li>Times written as <code>YYYY-MM-DD HH:MM:SS</code> sort as text in the same order as in time, so <code>&lt;</code> and <code>max()</code> work on the strings. Use one fixed format, in UTC (lesson 12).</li>
+          <li>The new watermark is the <b>max</b> time seen, not the last row's: rows don't always arrive in time order (order 104 is older than 103).</li>
+          <li>The default, 1970, means "everything" on the very first run.</li>
+        </ul>
+        <p>The whole nightly routine, in order:</p>
+<pre>Run on 2026-03-07:
+ 1. Read the last watermark       -&gt; 2026-03-03 19:30:00
+ 2. GET /orders?updated_since=2026-03-03T19:30:00Z
+    (minus a small overlap)
+ 3. Land the raw pages in Bronze  (step 15)
+ 4. MERGE into Silver on order_id (overlaps are harmless)
+ 5. Save the new watermark = max(time seen)
+    &lt;- ONLY after a successful load</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f14pick" role="group" aria-label="When to save"></div>
+        <div class="tog"><label><input type="checkbox" id="f14crash"> run 2 crashes while loading</label></div>
+        <div class="wm" id="f14list"></div>
+        <div class="verdict" id="f14v" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f14next">Next run</button><button type="button" class="btn" id="f14reset">Start again</button></div>
+        <p class="cap">FoodRun's 12 orders in time order, with the three nightly runs between them. The dashed line is the watermark. Make run 2 crash, then compare saving the watermark after the load with saving it before.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: moving the watermark too early</h4><p>If you save the new watermark before the load finishes and the load then crashes, the next run starts after rows that never arrived. They are lost silently. Save it last, only after the data is safely written. If a run crashes, the next one simply fetches the same rows again.</p></div>
+    <details class="deeper"><summary>Go deeper: overlap windows, idempotent merges, and where state lives</summary><div>
+      <p><b>Overlap.</b> Ask for a little more than you need, for example <code>updated_since = watermark - 1 hour</code>, to catch rows written late or with slightly wrong clocks. You will get some rows twice, which is fine if the load is <b>idempotent</b>: running it twice gives the same result. A MERGE (upsert) on <code>order_id</code> does that (lesson 14).</p>
+      <p><b>Use updated_at, not created_at.</b> Orders change after they are created (PREPARING, then DELIVERED). A filter on creation time never sees the change; one on update time does. FoodRun's practice data only has <code>order_time</code>, so the demo uses that.</p>
+      <p><b>Where the watermark lives.</b> In production, in a control table (Delta or a database row per source), not a local file that disappears with the machine. Schedulers help too: Airflow hands each run its time window (<code>data_interval_start</code>, <code>data_interval_end</code>), and Databricks Workflows can pass a <code>run_date</code> parameter, which makes re-running one past day easy.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 17</span>
+    <h2>Why save the raw response first? Landing in Bronze</h2>
+    <p class="plain"><b>In plain words:</b> before you clean anything, write exactly what the API sent into the lake's raw area, called <b>Bronze</b>. If next week you find a bug in your cleaning code, you re-run it on the saved files. You don't have to call the API again, which may no longer have last week's data.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">import gzip, json
+from datetime import datetime, timezone
+from pathlib import Path
+import requests
+
+def land_raw(records, source, run_ts, root="data/lake/bronze"):
+    path = (Path(root) / source / f"ingest_date={run_ts:%Y-%m-%d}"
+            / f"{source}_{run_ts:%Y%m%dT%H%M%S}.jsonl.gz")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        for rec in records:
+            f.write(json.dumps({**rec, "_ingested_at": run_ts.isoformat(),
+                                "_source": source}) + "\n")
+    return path
+
+body = requests.get("https://api.foodrun.test/v1/orders", timeout=10).json()
+run_ts = datetime(2026, 3, 10, 2, 0, tzinfo=timezone.utc)
+path = land_raw(body["data"], "foodrun_orders", run_ts)
+print(path)
+with gzip.open(path, "rt", encoding="utf-8") as f:
+    print(f.readline(), end="")</pre>
+<pre class="out">data/lake/bronze/foodrun_orders/ingest_date=2026-03-10/foodrun_orders_20260310T020000.jsonl.gz
+{"order_id": 101, "customer_id": 1, "restaurant_id": 2, "partner_id": 1, "order_time": "2026-03-01 08:15:00", "status": "DELIVERED", "payment_method": "UPI", "total_amount": 260, "_ingested_at": "2026-03-10T02:00:00+00:00", "_source": "foodrun_orders"}</pre>
+        <ul style="margin-top:12px">
+          <li>The folder name <code>ingest_date=2026-03-10</code> uses the <code>key=value</code> style that Spark understands, so a reader can load just one day.</li>
+          <li><code>{run_ts:%Y-%m-%d}</code> formats the datetime inside the f-string (lesson 12). The file name holds the full time, so two runs on one day never overwrite each other.</li>
+          <li><code>{**rec, "_ingested_at": ...}</code> makes a new dict with all of <code>rec</code>'s keys plus two more (lesson 04). The record itself is unchanged.</li>
+          <li><code>gzip.open(path, "wt")</code> writes compressed text (lesson 07). JSON shrinks well, often to a fifth of its size or less.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <p class="lbl">Land a night's run</p>
+        <div class="pick" id="f15pick" role="group" aria-label="Night"></div>
+        <div class="tree" id="f15tree"></div>
+        <p class="lbl">First line of the selected file</p>
+        <pre class="log" id="f15rec"></pre>
+        <p class="cap">Each night adds one file in its own date folder. The record is the API's order exactly as it arrived, plus metadata fields (the ones starting with <code>_</code>) that say when and from where it came.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: transforming without keeping the raw response</h4><p>A job that cleans the data in memory and only saves the cleaned result can't be fixed after the fact. A bug that dropped a field, or parsed a date wrongly, means calling the API again for every past day, if it still has the data. Raw first, then transform from the raw files.</p></div>
+    <details class="deeper"><summary>Go deeper: metadata columns, and In Databricks</summary><div>
+      <p><b>Metadata columns</b> help lineage and debugging: <code>_ingested_at</code> (when), <code>_source</code> (which API), and a <code>_run_id</code> (which run, so one bad run can be found and removed). Some teams also save the request URL and page number.</p>
+      <p><b>A manifest.</b> A small <code>_manifest.json</code> next to the data file, with the record count and run time, lets the next step check that it read everything. Practice task 10 adds one.</p>
+      <p><b>In Databricks</b> you would write these files to a Volume or a cloud storage path, and let <b>Auto Loader</b> pick up new files into a Bronze Delta table. Spark then builds Silver (cleaned, deduplicated by <code>order_id</code>) and Gold (business tables) from Bronze.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 17</span>
+    <h2>How do you test API code without the network? Mocks</h2>
+    <p class="plain"><b>In plain words:</b> tests that call the real API are slow, break when the API is down, and may cost money. Instead, swap <code>requests.get</code> for a stand-in that returns a ready-made reply. Such a stand-in is called a <b>mock</b>. <code>unittest.mock</code>, in the standard library, makes one, and <code>patch</code> swaps it in for the length of a <code>with</code> block.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">from unittest.mock import Mock, patch
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def fetch_amount(order_id):
+    r = requests.get(f"{BASE}/orders/{order_id}", timeout=10)
+    r.raise_for_status()
+    return r.json()["total_amount"]
+
+fake = Mock(status_code=200)
+fake.json.return_value = {"order_id": 101, "total_amount": 260}
+
+with patch("requests.get", return_value=fake) as mock_get:
+    print(fetch_amount(101))
+    print(mock_get.call_args)
+    print(mock_get.call_count)</pre>
+<pre class="out">260
+call('https://api.foodrun.test/v1/orders/101', timeout=10)
+1</pre>
+        <ul style="margin-top:12px">
+          <li><code>Mock(status_code=200)</code> is an object (lesson 09) that accepts any attribute or method call. <code>fake.status_code</code> is 200; <code>fake.raise_for_status()</code> quietly does nothing.</li>
+          <li><code>fake.json.return_value = {...}</code> sets what <code>fake.json()</code> returns.</li>
+          <li><code>patch("requests.get", return_value=fake)</code> replaces <code>requests.get</code> with a mock that returns <code>fake</code>, and puts the real one back when the <code>with</code> block ends.</li>
+          <li>The mock records how it was called: <code>call_args</code> proves your code asked for the right address with a timeout.</li>
+        </ul>
+        <p>A mock can also fail on purpose, so you can test the unhappy path: <code>fake.raise_for_status.side_effect = requests.HTTPError("503 Service Unavailable")</code> makes that method raise.</p>
+      </div>
+      <div class="figure">
+        <div class="tog"><label><input type="checkbox" id="f16p" checked> inside <code>with patch("requests.get", ...)</code></label></div>
+        <div class="mock" id="f16path"></div>
+        <div class="verdict" id="f16v" aria-live="polite"></div>
+        <p class="cap">Your function is the same in both cases. With the patch, the call stops at the mock and never reaches the network; without it, it goes to the real server.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px">Three ways to test API code, from simplest to most realistic:</p>
+    <ol>
+      <li><b>Inject the fetch function</b> (step 10) and pass a fake one in tests. No mocking needed.</li>
+      <li><b>Mock</b> <code>requests</code> with <code>unittest.mock</code>, as above. Lesson 16 runs this with pytest:
+<pre class="norun">from unittest.mock import Mock, patch
+
+def test_fetch_page_parses_json():
+    fake = Mock(status_code=200)
+    fake.json.return_value = {"data": [{"order_id": 101}], "total_pages": 1}
+    with patch("requests.Session.get", return_value=fake):
+        session = requests.Session()
+        fetch = make_fetcher(session, "https://api.example.com/v1")
+        assert fetch(1)["data"][0]["order_id"] == 101</pre></li>
+      <li><b>Libraries</b> that fake HTTP itself: <code>responses</code> and <code>requests-mock</code> (register a fake reply for a URL), and <code>vcrpy</code> (record real replies once, then replay them in every test).</li>
+    </ol>
+    <div class="callout"><h4>Common mistake: patching the wrong name</h4><p><code>patch</code> replaces a name <i>where your code looks it up</i>. If your module does <code>from requests import get</code> and calls <code>get(...)</code>, patching <code>"requests.get"</code> is too late: your module already holds the real function. Patch <code>"your_module.get"</code> instead, or simply write <code>import requests</code> and call <code>requests.get</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: Mock vs MagicMock, and spec</summary><div>
+      <p><code>MagicMock</code> also fakes dunder methods, so it works with <code>with</code>, <code>len()</code> and iteration. <code>Mock(spec=requests.Response)</code> only allows attributes the real class has, so a typo such as <code>fake.jsn()</code> raises instead of passing silently. <code>patch</code> also works as a decorator on a test function.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- STEP 17 -->
+<section class="band alt" id="step-17">
+  <div class="in">
+    <span class="step-no">Step 17 of 17</span>
+    <h2>How do you make many calls at once? A preview of async</h2>
+    <p class="plain"><b>In plain words:</b> fetching 1,000 FoodRun orders one at a time, half a second each, takes over 8 minutes, and almost all of it is waiting for the network. If you send many requests and wait for them together, the waiting overlaps and the job takes seconds. <a data-l="17">Lesson 17</a> teaches this properly; here is a first look.</p>
+    <div class="split wide">
+      <div>
+        <p>This browser page can't make real parallel requests, but it can show the idea with <code>asyncio.sleep</code> standing in for "waiting on the network":</p>
+<pre class="py">import asyncio, time
+
+async def fetch_order(order_id):
+    await asyncio.sleep(0.5)    # stands in for the network
+    return {"order_id": order_id}
+
+ids = [101, 102, 103, 104, 105]
+start = time.perf_counter()
+for oid in ids:
+    await fetch_order(oid)
+print(f"one by one: {time.perf_counter() - start:.1f} s")
+
+start = time.perf_counter()
+results = await asyncio.gather(*(fetch_order(oid) for oid in ids))
+secs = time.perf_counter() - start
+print(f"all at once: {secs:.1f} s, {len(results)} orders")</pre>
+<pre class="out">one by one: 2.5 s
+all at once: 0.5 s, 5 orders</pre>
+        <ul style="margin-top:12px">
+          <li><code>async def</code> makes a function that can pause while it waits. <code>await</code> means "wait here, and let other work run meanwhile".</li>
+          <li><code>asyncio.gather(...)</code> starts all five and waits until every one is done.</li>
+          <li>Timings depend on your machine, so your run may show a tenth of a second more.</li>
+          <li>On this page you can write <code>await</code> at the top level. In a normal <code>.py</code> file, put the code in <code>async def main():</code> and start it with <code>asyncio.run(main())</code>.</li>
+        </ul>
+        <p>With a real network, <code>requests</code> can't be awaited; you use an async HTTP library instead. This needs a network, so it is for reading:</p>
+<pre class="norun">import asyncio
+import httpx        <span class="c"># pip install httpx (aiohttp is similar)</span>
+
+BASE = "https://api.example.com/v1"
+
+async def fetch_order(client, limit, order_id):
+    async with limit:       <span class="c"># at most 10 calls in flight</span>
+        r = await client.get(f"{BASE}/orders/{order_id}")
+        r.raise_for_status()
+        return r.json()
+
+async def main():
+    limit = asyncio.Semaphore(10)
+    async with httpx.AsyncClient(timeout=30) as client:
+        jobs = [fetch_order(client, limit, i) for i in range(1, 1001)]
+        return await asyncio.gather(*jobs)
+
+orders = asyncio.run(main())</pre>
+        <p style="margin-top:12px">The other common option keeps plain <code>requests</code> and uses threads. Threads can't run in this browser either:</p>
+<pre class="norun">from concurrent.futures import ThreadPoolExecutor
+
+with ThreadPoolExecutor(max_workers=10) as pool:
+    <span class="c"># fetch_order(order_id) is a normal function using requests</span>
+    orders = list(pool.map(fetch_order, range(1, 1001)))</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f17pick" role="group" aria-label="How to call"></div>
+        <div class="abars" id="f17bars"></div>
+        <div class="verdict" id="f17v" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f17go">Play</button></div>
+        <p class="cap">Five calls of half a second each. One by one, each waits for the last. All at once, the waits overlap. With a limit of 2, you are still much faster and stay polite to the API.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: parallel calls with no limit</h4><p>A thousand calls at once will almost certainly break the API's rate limit and get your key blocked. Always cap how many calls are in flight (a <code>Semaphore</code>, or <code>max_workers</code>), and keep handling 429 as in step 13. Parallelism makes it easy to get banned.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try17"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together: a nightly ingestion job</h2>
+    <p class="plain"><b>In plain words:</b> one small job that uses the whole page. It reads its token from the environment, opens a session, pages through <code>/secure/orders</code> while honouring a 429, keeps only orders newer than the watermark, lands them raw in Bronze, and moves the watermark last.</p>
+    <p>It writes into <code>data/lake</code> and <code>data/state</code>; press Reset files to remove them. Run it twice: the second run finds nothing new. Then try changing the watermark file, or making <code>land_raw</code> raise to see that the watermark stays put. You will build a full version in <a data-l="18">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Every task uses the practice API or the saved pages in <code>data/api/</code>, and each starter is complete on its own.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>GET with params and a timeout</b><code>r = requests.get(url, params={"page": 2},
+                 timeout=10)  # or (5, 30)
+r.raise_for_status()
+body = r.json()</code></div>
+      <div><b>Look at a response</b><code>r.status_code   r.reason   r.ok
+r.headers["Content-Type"]
+r.text      r.json()      r.url</code></div>
+      <div><b>POST JSON</b><code>r = requests.post(url, json=new_order,
+                  timeout=10)
+r.status_code      # 201 Created</code></div>
+      <div><b>Token from the environment</b><code>token = os.environ["FOODRUN_TOKEN"]
+headers = {"Authorization":
+           f"Bearer {token}"}</code></div>
+      <div><b>Session</b><code>with requests.Session() as s:
+    s.headers.update({"Authorization": ...})
+    r = s.get(url, timeout=10)</code></div>
+      <div><b>Errors</b><code>try:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+except requests.HTTPError:     # 4xx/5xx
+    ...
+except requests.RequestException:  # any
+    ...</code></div>
+      <div><b>Follow next links</b><code>while url:
+    body = s.get(url, timeout=10).json()
+    rows.extend(body["data"])
+    url = body["next"]</code></div>
+      <div><b>Retry rule</b><code>def should_retry(code):
+    return code == 429 or 500 &lt;= code &lt;= 599
+delay = base * 2 ** (attempt - 1)</code></div>
+      <div><b>429</b><code>if r.status_code == 429:
+    wait = r.headers.get("Retry-After",
+                         2 ** attempt)
+    time.sleep(int(wait))</code></div>
+      <div><b>Watermark</b><code>since = read_watermark()
+new = fetch_since(since)
+land_raw(new); merge(new)
+wm = max(o["updated_at"] for o in new)
+save_watermark(wm)     # last, after the load</code></div>
+      <div><b>Land raw</b><code>bronze/source/ingest_date=YYYY-MM-DD/
+    source_YYYYMMDDTHHMMSS.jsonl.gz
+{**rec, "_ingested_at": ts, "_source": src}</code></div>
+      <div><b>Mock</b><code>fake = Mock(status_code=200)
+fake.json.return_value = {...}
+with patch("requests.get",
+           return_value=fake):
+    ...</code></div>
+    </div>
+    <h3 style="margin-top:22px">Eight common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>No <code>timeout</code>.</b> One hung server and the job waits forever.</li>
+      <li><b>No <code>raise_for_status()</code>.</b> An error reply gets parsed and saved as data.</li>
+      <li><b>Hard-coded API keys</b>, or tokens printed into logs.</li>
+      <li><b>Retrying 400/401/404</b>, or retrying without backoff.</li>
+      <li><b>Pagination with no stop rule</b> or no page limit, so a bug loops forever.</li>
+      <li><b>Offset paging on data that changes</b> during the extraction: duplicates and gaps.</li>
+      <li><b>Moving the watermark before the load succeeds</b>, so a crash loses rows for good.</li>
+      <li><b>Transforming without keeping the raw response</b>, so bugs can't be fixed by re-running.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. How would you ingest data from a paginated REST API with rate limits?</b><br>One session with auth from a secret store and a timeout on every call. Page through with the API's style (prefer cursor or next links), with a page limit as a safety stop. Retry 429 and 5xx with exponential backoff and jitter, honouring <code>Retry-After</code>; fail fast on other 4xx. Pace calls under the limit and cap concurrency. Make it incremental with a watermark, land raw pages in Bronze with metadata, merge into Silver on the key, and save the watermark only after success.</p>
+      <p><b>Q. Which HTTP status codes should you retry?</b><br>429 (after <code>Retry-After</code>) and 5xx such as 500, 502, 503 and 504, plus connection errors and timeouts. Not 400, 403 or 404. A 401 gets one retry after refreshing the token. Only retry POSTs that are idempotent or carry an idempotency key.</p>
+      <p><b>Q. What is exponential backoff? Why add jitter?</b><br>Waiting longer after each failure, usually doubling (1, 2, 4, 8 s), so a struggling server gets time to recover. Jitter adds a small random amount to each wait so that many clients which failed together don't all retry at the same instant and knock the server over again.</p>
+      <p><b>Q. Cursor vs offset pagination?</b><br>Offset counts rows ("skip 200"); if rows are added or removed during the extraction, pages shift and you get duplicates or gaps, and deep offsets are slow. A cursor is a bookmark ("after id 109"); it is stable when data changes and every page is equally fast. Prefer cursors for big or changing data.</p>
+      <p><b>Q. How do you make API ingestion incremental and idempotent?</b><br>Keep a watermark (the max <code>updated_at</code> loaded) in a control table, ask only for records updated since it, minus a small overlap, and save the new watermark after a successful load. Merge on the primary key, so re-running a day or overlapping records changes nothing.</p>
+      <p><b>Q. How do you store API credentials safely?</b><br>Never in code or git. Use environment variables locally (a git-ignored <code>.env</code>) and a secret manager in production (Key Vault, Secrets Manager, Databricks secrets, Airflow Connections). Never print or log tokens or request headers, and rotate keys.</p>
+      <p><b>Q. How do you test code that calls an external API?</b><br>Inject the fetch function and pass a fake in tests; or mock <code>requests</code> with <code>unittest.mock.patch</code>; or use <code>responses</code>/<code>requests-mock</code> to fake HTTP, or <code>vcrpy</code> to replay recorded replies. Test the stop rules, error handling and retry logic, not the API itself.</p>
+      <p><b>Q. Why land the raw JSON before transforming it?</b><br>So you can reprocess history when you find a bug or change the logic, without calling the API again (which may not keep old data, and costs rate limit). It also gives an audit trail of exactly what the source sent, with metadata for lineage.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'13');
+const M=(el,o)=>PY.mount(el,Object.assign({},o,{rows:Math.min(28,o.code.split('\n').length+1)}));
+document.querySelectorAll('a[data-l]').forEach(a=>{const h=PY.lessonHref(PY.LESSONS.find(l=>l[0]===a.dataset.l));if(h)a.href=h;else a.removeAttribute('href')});
+
+/* ---------- small helpers ---------- */
+const BASE='https://api.foodrun.test/v1';
+const ORD=PY.rowsOf('orders');
+const REST=PY.rowsOf('restaurants').map(r=>Object.assign({},r,{is_pure_veg:!!r.is_pure_veg}));
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|("[^"]*"|'[^']*')|\b(def|return|yield|from|import|with|as|try|except|finally|raise|class|for|in|while|if|else|elif|not|and|or|is|break|continue|lambda|pass|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const rep=v=>v===null||v===undefined?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(rep).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>rep(k)+': '+rep(x)).join(', ')+'}':String(v);
+const pj=v=>v===null||v===undefined?'null':typeof v==='boolean'?String(v):typeof v==='string'?JSON.stringify(v):Array.isArray(v)?'['+v.map(pj).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>JSON.stringify(k)+': '+pj(x)).join(', ')+'}':String(v);
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+const later=(fn,ms)=>calm()?fn():setTimeout(fn,ms);
+const ordersPage=(q)=>{const rows=ORD.filter(o=>!q.status||o.status===q.status);const page=+(q.page||1),per=+(q.per_page||5);const pages=Math.max(1,Math.ceil(rows.length/per));const data=rows.slice((page-1)*per,page*per);
+  let next=null;if(page<pages){const q2=Object.assign({},q);q2.page=String(page+1);next=BASE+'/orders?'+Object.entries(q2).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}
+  return {page,per_page:per,total_pages:pages,total:rows.length,data,next}};
+
+/* ---------- player: Back / Next step / Play / Start again ---------- */
+const player=(row,{count,draw})=>{
+  row.innerHTML=`<button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span>`;
+  const B=a=>row.querySelector(`[data-a=${a}]`),sn=row.querySelector('.stepn');
+  let i=-1,timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const show=()=>{const n=count();draw(i);sn.textContent=`step ${i+1} of ${n}`;B('back').disabled=i<0;B('next').disabled=i>=n-1;B('reset').disabled=i<0;if(i>=n-1)stop()};
+  B('next').onclick=()=>{if(i<count()-1){i++;show()}};
+  B('back').onclick=()=>{stop();if(i>=0){i--;show()}};
+  B('reset').onclick=()=>{stop();i=-1;show()};
+  B('play').onclick=()=>{if(timer){stop();return}if(i>=count()-1)i=-1;B('play').textContent='Pause';i++;show();timer=setInterval(()=>{if(i<count()-1){i++;show()}else stop()},1300)};
+  return {reset:()=>{stop();i=-1;show()}};
+};
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v){vars[n]=v;if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t){out.push(t)},
+    at(l,c,x={}){steps.push(Object.assign({l,c,vars:Object.assign({},vars),order:order.slice(),chg,out:out.slice()},x));chg=[]}};
+  fn(S);return steps};
+const stepper=(el,P)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`<div class="stp"><div><div class="code c1">${codeHTML(P.code)}</div></div><div><div class="xtra"></div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const c1=el.querySelector('.c1'),vbox=el.querySelector('.vars'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),xtra=el.querySelector('.xtra');
+  const steps=trace(P.run);
+  const draw=i=>{const s=steps[i];
+    lines(c1).forEach((ln,j)=>ln.classList.toggle('on',!!s&&j===s.l));
+    xtra.innerHTML=P.extra(s);
+    vbox.innerHTML=s&&s.order.length?s.order.map(n=>`<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b><span>${esc(s.vars[n])}</span></div>`).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';
+    sout.textContent=s?s.out.join('\n'):'';
+    say.textContent=s?s.c:'Press Next step to run the first line.'};
+  player(el.querySelector('.ctr'),{count:()=>steps.length,draw}).reset();
+};
+
+/* ---------- Step 1: request and response envelopes ---------- */
+{
+  const o105=ORD.find(o=>o.order_id===105);
+  const newOrder={customer_id:5,restaurant_id:6,total_amount:329,contactless:true};
+  const restBody=`{"data": [\n  {"restaurant_id": 1, "restaurant_name": "Biryani Junction", ...},\n  {"restaurant_id": 2, "restaurant_name": "Udupi Upahar", ...},\n  ... 4 more restaurants\n]}`;
+  const SC=[
+    {label:'GET /restaurants',m:'GET',p:'/restaurants',st:200,rs:'OK',body:restBody},
+    {label:'GET /orders/105',m:'GET',p:'/orders/105',st:200,rs:'OK',body:pj(o105)},
+    {label:'GET /orders/999',m:'GET',p:'/orders/999',st:404,rs:'Not Found',body:pj({error:'order 999 not found'})},
+    {label:'POST /orders',m:'POST',p:'/orders',req:pj(newOrder),st:201,rs:'Created',body:pj(Object.assign({},newOrder,{order_id:113}))}
+  ];
+  let k=0;
+  const draw=sent=>{const s=SC[k];
+    $('#f1req').className='env'+(sent?' live fly':'');
+    $('#f1req').innerHTML=`<header>Request (your code sends)</header><div class="first"><span class="hl-ok">${s.m}</span> ${esc(BASE+s.p)}</div><div class="hd"><b>User-Agent:</b> python-requests/2.32.3<br><b>Accept:</b> */*${s.req?'<br><b>Content-Type:</b> application/json':''}</div><pre class="bd${s.req?'':' none'}">${s.req?esc(s.req):'(no body: a GET only asks)'}</pre>`;
+    $('#f1a1').classList.toggle('on',!!sent);$('#f1a2').classList.remove('on');
+    $('#f1res').className='env wait';
+    $('#f1res').innerHTML=`<header>Response (the server replies)</header><div class="first mut">(waiting for a reply)</div>`;
+    if(!sent)return;
+    later(()=>{const ok=s.st<400;
+      $('#f1req').classList.remove('fly');
+      $('#f1a2').classList.add('on');
+      $('#f1res').className='env live'+(ok?'':' badr');
+      $('#f1res').innerHTML=`<header>Response (the server replies)</header><div class="first">${s.st} ${esc(s.rs)}<span class="tag ${ok?'ok':'no'}">${ok?'r.ok is True':'r.ok is False'}</span></div><div class="hd"><b>Content-Type:</b> application/json</div><pre class="bd">${esc(s.body)}</pre>`},550)};
+  pickRow($('#f1pick'),SC.map(s=>s.label),i=>{k=i;draw(false)});press($('#f1pick'),0);
+  $('#f1send').onclick=()=>draw(true);
+  draw(false);
+}
+M($('#try1'),{id:'p13-try1',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/restaurants")
+print(r.status_code)
+for rest in r.json()["data"]:
+    print(rest["restaurant_name"], rest["city"])`,examples:[
+  {label:'One order',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/105")
+print(r.status_code)
+print(r.json())`},
+  {label:'The response object',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/restaurants")
+print(r.url)
+print(r.headers)
+r`},
+  {label:'A host this page can’t reach (error)',code:`import requests
+
+r = requests.get("https://api.example.com/v1/orders")`}
+]});
+
+/* ---------- Step 2: status code picker ---------- */
+{
+  const C=[
+    [200,'OK','Here is what you asked for: the orders are in the body.',true,'Process the body.'],
+    [201,'Created','Your new order was saved; the body echoes it with its order_id.',true,'Process the body.'],
+    [204,'No Content','Done, and there is nothing to send back (for example after a delete).',true,'Carry on, but don’t call r.json(): the body is empty.'],
+    [301,'Moved Permanently','The endpoint moved to a new address.',true,'Nothing: requests follows it. Update your URL when you can.'],
+    [400,'Bad Request','The server couldn’t understand your request, for example per_page=abc.',false,'Fix the code. Don’t retry: it fails the same way every time.'],
+    [401,'Unauthorized','No token, or an expired one.',false,'Get a fresh token once and try again; if it still fails, stop.'],
+    [403,'Forbidden','Your token is fine, but it may not read this data.',false,'Fail, and ask the API owner for access.'],
+    [404,'Not Found','No such endpoint, or no such record (order 999).',false,'Fail, or skip the record if missing ones are expected.'],
+    [429,'Too Many Requests','You are calling faster than the rate limit allows.',false,'Wait as long as Retry-After says, then retry (step 13).'],
+    [500,'Internal Server Error','The server crashed while answering.',false,'Retry with backoff a few times, then fail.'],
+    [503,'Service Unavailable','The server is overloaded or restarting.',false,'Retry with backoff (step 12).']
+  ];
+  const fam=c=>c<300?'2xx success':c<400?'3xx redirect':c<500?'4xx: a problem with your request':'5xx: a problem on the server';
+  $('#f2codes').innerHTML=C.map((c,i)=>`<button type="button" class="f${String(c[0])[0]}" data-i="${i}" aria-pressed="false">${c[0]}</button>`).join('');
+  const show=i=>{const c=C[i];press($('#f2codes'),i);
+    $('#f2card').innerHTML=`<div class="scard"><div><span>Status</span><span class="big">${c[0]} ${esc(c[1])}</span></div><div><span>Family</span><span>${esc(fam(c[0]))}</span></div><div><span>For FoodRun</span><span>${esc(c[2])}</span></div><div><span><code>r.ok</code></span><span><code>${c[3]?'True':'False'}</code></span></div><div><span>Your code</span><span><b>${esc(c[4])}</b></span></div></div>`};
+  $('#f2codes').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+  show(0);
+}
+M($('#try2'),{id:'p13-try2',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/105")
+print(r.status_code, r.reason, r.ok)
+print(r.headers["Content-Type"])
+print(type(r.text).__name__, r.text[:40])
+order = r.json()
+print(type(order).__name__, order["status"], order["total_amount"])`,examples:[
+  {label:'An order that doesn’t exist',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/999")
+print(r.status_code, r.reason, r.ok)
+print(r.json())`},
+  {label:'Error body read as data (error)',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/999")
+order = r.json()
+print(order["status"])`},
+  {label:'Check ok before parsing',code:`import requests
+
+for oid in [105, 999, 112]:
+    r = requests.get(f"https://api.foodrun.test/v1/orders/{oid}")
+    if r.ok:
+        print(oid, r.json()["status"])
+    else:
+        print(oid, "failed with", r.status_code)`}
+]});
+
+/* ---------- Step 3: URL builder ---------- */
+{
+  const draw=()=>{const q={};
+    const s=$('#f3s').value,p=$('#f3p').value,n=$('#f3n').value;
+    if(s)q.status=s;if(p)q.page=p;if(n)q.per_page=n;
+    const pyv=Object.entries(q).map(([k,v])=>`"${k}": ${k==='status'?`"${v}"`:v}`).join(', ');
+    $('#f3code').innerHTML=hl(`requests.get(f"{BASE}/orders"${pyv?`, params={${pyv}}`:''})`);
+    const qs=Object.entries(q).map(([k,v])=>`<span class="u3">${esc(k)}=${esc(v)}</span>`).join('<span class="u4">&amp;</span>');
+    $('#f3url').innerHTML=`<span class="u1">${esc(BASE)}</span><span class="u2">/orders</span>${qs?`<span class="u4">?</span>${qs}`:''}`;
+    const b=ordersPage(q);
+    $('#f3res').innerHTML=`page <span class="o">${b.page}</span> of ${b.total_pages}, total <span class="o">${b.total}</span> matching orders\ndata: ${b.data.length?esc('['+b.data.map(o=>o.order_id).join(', ')+']')+' <span class="m">(order ids)</span>':'[] <span class="m">(past the last page: empty)</span>'}\nnext: ${b.next?esc(b.next):'None <span class="m">(this is the last page)</span>'}`};
+  ['#f3s','#f3p','#f3n'].forEach(x=>$(x).addEventListener('change',draw));
+  $('#f3s').value='DELIVERED';$('#f3p').value='2';draw();
+}
+M($('#try3'),{id:'p13-try3',autorun:false,code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+r = requests.get(f"{BASE}/orders", params={"status": "DELIVERED", "page": 2})
+print(r.url)
+body = r.json()
+print(body["page"], body["total"], [o["order_id"] for o in body["data"]])`,examples:[
+  {label:'3 per page',code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+r = requests.get(f"{BASE}/orders", params={"per_page": 3, "page": 4})
+body = r.json()
+print(r.url)
+print(body["page"], "of", body["total_pages"], [o["order_id"] for o in body["data"]])`},
+  {label:'Spaces and & get encoded',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders",
+                 params={"q": "Dal & Naan", "status": "DELIVERED", "page": None})
+print(r.url)`},
+  {label:'Gluing it by hand (the wrong way)',code:`from urllib.parse import urlencode
+
+search = "Dal & Naan"
+print("by hand: ", f"/orders?q={search}&page=1")
+print("encoded: ", "/orders?" + urlencode({"q": search, "page": 1}))`}
+]});
+
+/* ---------- Step 4: exception family ---------- */
+{
+  const SC=[
+    {label:'GET /orders/105',log:'r = requests.get(BASE + "/orders/105")\nr.raise_for_status()      <span class="m"># 200: does nothing</span>\nr.json()["order_id"]  <span class="o">-&gt; 105</span>',hit:null,v:['yes','No error. The status is 200, so raise_for_status() does nothing and the body is the order.']},
+    {label:'/orders/999, no check',log:'r = requests.get(BASE + "/orders/999")\norder = r.json()\n<span class="e">order -&gt; {\'error\': \'order 999 not found\'}</span>',hit:null,v:['no','<b>Nothing is raised.</b> The job carries on with an error message in <code>order</code>, as if it were an order.']},
+    {label:'/orders/999 + raise_for_status()',log:'r = requests.get(BASE + "/orders/999")\nr.raise_for_status()\n<span class="e">HTTPError: 404 Not Found for url: https://api.foodrun.test/v1/orders/999</span>',hit:'HTTPError',v:['yes','HTTPError is raised. Caught by <code>except requests.HTTPError</code> or <code>except requests.RequestException</code>.']},
+    {label:'api.example.com',log:'requests.get("https://api.example.com/v1/orders")\n<span class="e">ConnectionError: Can\'t reach api.example.com: this page has no internet. ...</span>',hit:'ConnectionError',v:['yes','No response at all, so no status code: ConnectionError is raised by get() itself. Caught by <code>except requests.ConnectionError</code> or <code>except requests.RequestException</code>.']},
+    {label:'/slow/orders, timeout=2',log:'requests.get(BASE + "/slow/orders", timeout=2)\n<span class="e">Timeout: The server did not answer within 2 seconds (...)</span>',hit:'Timeout',v:['yes','Timeout is raised by get() itself (step 5). Caught by <code>except requests.Timeout</code> or <code>except requests.RequestException</code>.']}
+  ];
+  const show=i=>{const s=SC[i];
+    document.querySelectorAll('#f4tree .enode').forEach(n=>{const e=n.dataset.e;n.classList.toggle('hit',e===s.hit);n.classList.toggle('catch',!!s.hit&&(e===s.hit||e==='RequestException'))});
+    $('#f4log').innerHTML=s.log;$('#f4v').className='verdict '+s.v[0];$('#f4v').innerHTML=s.v[1]};
+  pickRow($('#f4pick'),SC.map(s=>s.label),show);press($('#f4pick'),2);show(2);
+}
+M($('#try4'),{id:'p13-try4',autorun:false,code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+for oid in [105, 999]:
+    r = requests.get(f"{BASE}/orders/{oid}")
+    try:
+        r.raise_for_status()
+    except requests.HTTPError as e:
+        print("failed:", e)
+        continue
+    print("got order", r.json()["order_id"])`,examples:[
+  {label:'Catch any requests error',code:`import requests
+
+urls = ["https://api.foodrun.test/v1/orders/105",
+        "https://api.foodrun.test/v1/orders/999",
+        "https://api.example.com/v1/orders"]
+for url in urls:
+    try:
+        r = requests.get(url)
+        r.raise_for_status()
+        print("ok:", r.json()["order_id"])
+    except requests.RequestException as e:
+        print(type(e).__name__, "->", e)`},
+  {label:'Read the error’s response',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/999")
+try:
+    r.raise_for_status()
+except requests.HTTPError as e:
+    print(e.response.status_code)
+    print(e.response.json())`},
+  {label:'Not caught (error)',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/orders/999")
+r.raise_for_status()
+print("this line never runs")`}
+]});
+
+/* ---------- Step 5: timeout race ---------- */
+{
+  let srv=0,to=1,raf=null;
+  const TOS=[null,2,5,10],MAX=12;
+  const outcome=()=>{const t=TOS[to];
+    if(srv===0){if(t!==null&&t<3)return {end:t,txt:`<b>Timeout after ${t} s.</b> requests raises <code>requests.Timeout</code>; your job can retry or fail loudly. (Here a longer timeout would have worked.)`,cls:'no',bad:true};
+      return {end:3,txt:t===null?'200 after 3 s. Fine this time, but only because the server answered.':`200 after 3 s. The ${t}-second timeout never fired.`,cls:'yes'}}
+    if(t===null)return {end:MAX,txt:'<b>Still waiting at 12 s… and at 12 hours.</b> The job never finishes and never fails, so nobody is told.',cls:'no',bad:true,hang:true};
+    return {end:t,txt:`Timeout after ${t} s: an error you can log, retry or alert on. Much better than waiting forever.`,cls:'yes',bad:true}};
+  const bar=$('#f5bar'),fill=bar.querySelector('i'),lab=bar.querySelector('span');
+  const marks=()=>{const t=TOS[to];bar.querySelector('u').style.display=srv===0?'':'none';bar.querySelector('u').style.left=(3/MAX*100)+'%';const em=bar.querySelector('em');em.style.display=t===null?'none':'';if(t!==null)em.style.left=(t/MAX*100)+'%'};
+  const finish=o=>{fill.style.width=(o.end/MAX*100)+'%';bar.classList.toggle('bad',!!o.bad);lab.textContent=o.hang?'still waiting…':`stopped at ${o.end} s`;$('#f5v').className='verdict '+o.cls;$('#f5v').innerHTML=o.txt};
+  const reset=()=>{cancelAnimationFrame(raf);marks();fill.style.width='0';bar.classList.remove('bad');lab.textContent='';$('#f5v').className='verdict';$('#f5v').textContent='Press Make the call.'};
+  pickRow($('#f5srv'),['server answers in 3 s','server hangs'],i=>{srv=i;reset()});press($('#f5srv'),0);
+  pickRow($('#f5to'),['no timeout','timeout=2','timeout=5','timeout=10'],i=>{to=i;reset()});press($('#f5to'),1);
+  $('#f5go').onclick=()=>{reset();const o=outcome();if(calm()){finish(o);return}
+    const t0=performance.now();const tick=now=>{const s=(now-t0)/333;if(s>=o.end){finish(o);return}fill.style.width=(s/MAX*100)+'%';lab.textContent=`waiting… ${s.toFixed(1)} s`;raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+  reset();
+}
+M($('#try5'),{id:'p13-try5',autorun:false,code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+try:
+    r = requests.get(f"{BASE}/slow/orders", timeout=2)
+except requests.Timeout as e:
+    print("gave up:", e)
+
+r = requests.get(f"{BASE}/slow/orders", timeout=10)
+print(r.status_code)`,examples:[
+  {label:'A (connect, read) pair',code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+for t in [(3.05, 2), (3.05, 30)]:
+    try:
+        r = requests.get(f"{BASE}/slow/orders", timeout=t)
+        print(t, "->", r.status_code)
+    except requests.Timeout:
+        print(t, "-> Timeout")`},
+  {label:'Retry once with a longer timeout',code:`import requests
+
+url = "https://api.foodrun.test/v1/slow/orders"
+for timeout in [2, 10]:
+    try:
+        r = requests.get(url, timeout=timeout)
+        print(f"timeout={timeout}: {r.status_code}")
+        break
+    except requests.Timeout:
+        print(f"timeout={timeout}: too slow, trying again")`}
+]});
+
+/* ---------- Step 6: POST flow ---------- */
+{
+  const D=[['Quinoa Salad',329],['Cold Pressed Juice',149],['Both',478]];let k=0,timers=[];
+  const dict=()=>({customer_id:5,restaurant_id:6,total_amount:D[k][1],contactless:true});
+  const draw=step=>{const d=dict();
+    $('#f6a pre').textContent='new_order = '+rep(d);
+    $('#f6b pre').textContent=step>=1?'POST /v1/orders\nContent-Type: application/json\n\n'+pj(d):'(not sent yet)';
+    $('#f6c pre').textContent=step>=2?'201 Created\n\nr.json() -> '+rep(Object.assign({},d,{order_id:113})):'(no reply yet)';
+    ['#f6a','#f6b','#f6c'].forEach((s,i)=>$(s).classList.toggle('on',i===step))};
+  pickRow($('#f6pick'),D.map(x=>`${x[0]} ₹${x[1]}`),i=>{k=i;timers.forEach(clearTimeout);draw(0)});press($('#f6pick'),0);
+  $('#f6go').onclick=()=>{timers.forEach(clearTimeout);timers=[];draw(0);if(calm()){draw(2);return}timers.push(setTimeout(()=>draw(1),500),setTimeout(()=>draw(2),1200))};
+  draw(0);
+}
+M($('#try6'),{id:'p13-try6',autorun:false,code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+new_order = {"customer_id": 5, "restaurant_id": 6,
+             "total_amount": 329, "contactless": True}
+r = requests.post(f"{BASE}/orders", json=new_order, timeout=10)
+print(r.status_code, r.reason)
+print(r.json())`,examples:[
+  {label:'The JSON text requests sends',code:`import json
+
+new_order = {"customer_id": 5, "restaurant_id": 6,
+             "total_amount": 329, "contactless": True, "note": None}
+print(new_order)
+print(json.dumps(new_order))`},
+  {label:'Two dishes, and check the reply',code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+items = [{"item_id": 15, "quantity": 1}, {"item_id": 16, "quantity": 1}]
+r = requests.post(f"{BASE}/orders", timeout=10,
+                  json={"customer_id": 5, "restaurant_id": 6, "items": items, "total_amount": 478})
+r.raise_for_status()
+created = r.json()
+print("created order", created["order_id"], "for", created["total_amount"])`}
+]});
+
+/* ---------- Step 7: auth header ---------- */
+{
+  const draw=()=>{const on=$('#f7h').checked,old=$('#f7w').checked,tok=old?'foodrun-old-token':'foodrun-demo-token',ok=on&&!old;
+    $('#f7w').disabled=!on;
+    $('#f7req').className='env live';
+    $('#f7req').innerHTML=`<header>Request</header><div class="first"><span class="hl-ok">GET</span> ${esc(BASE)}/secure/orders</div><div class="hd">${on?`<b>Authorization:</b> Bearer ${esc(tok)}`:'<span class="mut">(no Authorization header)</span>'}</div>`;
+    const b=ordersPage({});
+    $('#f7res').className='env live'+(ok?'':' badr');
+    $('#f7res').innerHTML=ok?`<header>Response</header><div class="first">200 OK<span class="tag ok">let in</span></div><pre class="bd">${esc(`{"page": 1, "per_page": 5, "total_pages": 3, "total": ${b.total},\n "data": [5 orders], "next": "...?page=2"}`)}</pre>`:`<header>Response</header><div class="first">401 Unauthorized<span class="tag no">turned away</span></div><pre class="bd">${esc('{"error": "missing or wrong token"}')}</pre>`;
+    $('#f7log').innerHTML=on?`<span class="e">${esc(rep({Authorization:'Bearer '+tok}))}</span>\n<span class="m"># anyone who can read this log can now call the API as you</span>`:`{}\n<span class="m"># nothing secret here, but no data either</span>`};
+  ['#f7h','#f7w'].forEach(s=>$(s).addEventListener('change',draw));draw();
+}
+M($('#try7'),{id:'p13-try7',autorun:false,code:`import os
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+# on your computer, set this outside the code:
+os.environ["FOODRUN_TOKEN"] = "foodrun-demo-token"
+
+r = requests.get(f"{BASE}/secure/orders", timeout=10)
+print("no token:", r.status_code, r.json())
+
+token = os.environ["FOODRUN_TOKEN"]
+headers = {"Authorization": f"Bearer {token}"}
+r = requests.get(f"{BASE}/secure/orders", headers=headers, timeout=10)
+print("with token:", r.status_code, r.json()["total"], "orders")`,examples:[
+  {label:'A wrong token fails loudly',code:`import requests
+
+headers = {"Authorization": "Bearer foodrun-old-token"}
+r = requests.get("https://api.foodrun.test/v1/secure/orders", headers=headers, timeout=10)
+try:
+    r.raise_for_status()
+except requests.HTTPError as e:
+    print("stop the job:", e)`},
+  {label:'A variable nobody set (error)',code:`import os
+
+key = os.environ["FOODRUN_API_KEY"]   # never set anywhere: KeyError`},
+  {label:'Log safely',code:`import logging, os
+import requests
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+os.environ["FOODRUN_TOKEN"] = "foodrun-demo-token"
+headers = {"Authorization": f"Bearer {os.environ['FOODRUN_TOKEN']}"}
+r = requests.get("https://api.foodrun.test/v1/secure/orders", headers=headers, timeout=10)
+logging.info("GET %s -> %s", r.url, r.status_code)   # the URL and status, never the headers`}
+]});
+
+/* ---------- Step 8: session lanes ---------- */
+{
+  const H=150,Q=50,TOT=3*(H+Q);let timers=[];
+  const seg=(c,ms)=>`<i class="${c}" style="width:${(ms/TOT*100).toFixed(2)}%"></i>`;
+  const A=[],B=[];for(let i=0;i<3;i++){A.push(['h',H],['q',Q]);if(i===0)B.push(['h',H]);B.push(['q',Q])}
+  const play=()=>{timers.forEach(clearTimeout);timers=[];$('#f8a').innerHTML='';$('#f8b').innerHTML='';$('#f8v').textContent='';
+    const fin=()=>{$('#f8v').className='verdict yes';$('#f8v').innerHTML=`Without a session: about <b>${TOT} ms</b>. With one: about <b>${H+3*Q} ms</b>. Over 500 calls that is roughly <b>100 s</b> against <b>25 s</b>.`};
+    if(calm()){$('#f8a').innerHTML=A.map(x=>seg(...x)).join('');$('#f8b').innerHTML=B.map(x=>seg(...x)).join('');fin();return}
+    let t=0;A.forEach((x,i)=>{t+=x[1]*1.6;timers.push(setTimeout(()=>{$('#f8a').insertAdjacentHTML('beforeend',seg(...x))},t))});
+    t=0;B.forEach((x,i)=>{t+=x[1]*1.6;timers.push(setTimeout(()=>{$('#f8b').insertAdjacentHTML('beforeend',seg(...x))},t))});
+    timers.push(setTimeout(fin,TOT*1.6+200))};
+  $('#f8go').onclick=play;
+  $('#f8a').innerHTML=A.map(x=>seg(...x)).join('');$('#f8b').innerHTML=B.map(x=>seg(...x)).join('');
+  $('#f8v').textContent='Press Make 3 calls to watch both.';
+}
+M($('#try8'),{id:'p13-try8',autorun:false,code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+with requests.Session() as s:
+    s.headers.update({"Authorization": "Bearer foodrun-demo-token",
+                      "User-Agent": "foodrun-etl/1.0"})
+    for oid in [101, 105, 112]:
+        r = s.get(f"{BASE}/secure/orders/{oid}", timeout=10)
+        r.raise_for_status()
+        o = r.json()
+        print(o["order_id"], o["status"], o["total_amount"])`,examples:[
+  {label:'Headers for one call only',code:`import requests
+
+s = requests.Session()
+s.headers.update({"Authorization": "Bearer foodrun-demo-token"})
+r = s.get("https://api.foodrun.test/v1/secure/orders/101", timeout=10,
+          headers={"Authorization": "Bearer foodrun-old-token"})
+print("this call's header wins:", r.status_code)
+r = s.get("https://api.foodrun.test/v1/secure/orders/101", timeout=10)
+print("the session's header again:", r.status_code)
+s.close()`},
+  {label:'Pass the session to a function',code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def order_total(session, order_id):
+    r = session.get(f"{BASE}/secure/orders/{order_id}", timeout=10)
+    r.raise_for_status()
+    return r.json()["total_amount"]
+
+with requests.Session() as s:
+    s.headers["Authorization"] = "Bearer foodrun-demo-token"
+    print(sum(order_total(s, oid) for oid in [101, 102, 103]))`}
+]});
+
+/* ---------- Step 9: pagination stepper ---------- */
+{
+  const P=[1,2,3].map(p=>ordersPage({page:String(p)}));
+  stepper($('#f9'),{code:`import requests
+
+url = "https://api.foodrun.test/v1/orders"
+all_orders = []
+while url:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+    body = r.json()
+    all_orders.extend(body["data"])
+    print(f"page {body['page']}: {len(body['data'])} orders")
+    url = body["next"]
+print(len(all_orders), "orders in total")`,
+  extra:s=>{const pg=s?s.pg||0:0,cur=s?s.cur||0:0;return `<p class="lbl">Pages on the server</p><div class="pages3">${P.map((b,i)=>`<div class="pg3${i+1===cur?' cur':i+1<=pg?' got':''}"><b>page ${i+1}</b><small>${b.data[0].order_id}–${b.data[b.data.length-1].order_id}</small><small>next: ${b.next?'page='+(i+2):'None'}</small></div>`).join('')}</div>`},
+  run:S=>{
+    S.at(0,'Import the library.');
+    S.set('url',"'…/v1/orders'");S.at(2,'Start at the first page: the plain /orders address.');
+    S.set('all_orders','[]');S.at(3,'An empty list to collect every order.');
+    let got=[];
+    P.forEach((b,i)=>{const p=i+1;
+      S.at(4,`url is ${p===1?'the first address':'page '+p+'’s address'}: a non-empty string counts as true, so the loop body runs.`,{pg:p-1});
+      S.set('r','<Response [200]>');S.at(5,`GET page ${p}. The server answers 200.`,{pg:p-1,cur:p});
+      S.at(6,'200 is fine, so raise_for_status() does nothing.',{pg:p-1,cur:p});
+      S.set('body',`{'page': ${p}, 'data': [${b.data.length} orders], 'next': ${b.next?`'…?page=${p+1}'`:'None'}, ...}`);S.at(7,'Parse the JSON body into a dict.',{pg:p-1,cur:p});
+      got=got.concat(b.data.map(o=>o.order_id));S.set('all_orders',`${got.length} orders: ${got[0]} … ${got[got.length-1]}`);S.at(8,`extend() adds this page’s ${b.data.length} orders to the list.`,{pg:p,cur:p});
+      S.out(`page ${p}: ${b.data.length} orders`);S.at(9,'Print a progress line.',{pg:p,cur:p});
+      S.set('url',b.next?`'…/v1/orders?page=${p+1}'`:'None');S.at(10,b.next?`The page says where the next one is: page ${p+1}.`:'The last page says next is None: there is no more.',{pg:p});
+    });
+    S.at(4,'url is None, which counts as false: the loop ends.',{pg:3});
+    S.out('12 orders in total');S.at(11,'All three pages fetched: 12 orders in one list.',{pg:3});
+  }});
+}
+M($('#try9'),{id:'p13-try9',autorun:false,code:`import requests
+
+url = "https://api.foodrun.test/v1/orders"
+all_orders = []
+while url:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+    body = r.json()
+    all_orders.extend(body["data"])
+    print(f"page {body['page']}: {len(body['data'])} orders")
+    url = body["next"]
+print(len(all_orders), "orders in total")`,examples:[
+  {label:'Only DELIVERED, 4 per page',code:`import requests
+
+url = "https://api.foodrun.test/v1/orders"
+params = {"status": "DELIVERED", "per_page": 4}
+while url:
+    body = requests.get(url, params=params, timeout=10).json()
+    print(body["page"], [o["order_id"] for o in body["data"]], body["next"])
+    url, params = body["next"], None`},
+  {label:'Page numbers instead of next',code:`import requests
+
+BASE = "https://api.foodrun.test/v1"
+page, ids = 1, []
+while True:
+    body = requests.get(f"{BASE}/orders", params={"page": page}, timeout=10).json()
+    ids += [o["order_id"] for o in body["data"]]
+    if page >= body["total_pages"]:
+        break
+    page += 1
+print(page, "pages:", ids)`},
+  {label:'With a safety limit',code:`import requests
+
+url = "https://api.foodrun.test/v1/orders"
+rows = []
+for page_no in range(1, 1001):
+    body = requests.get(url, timeout=10).json()
+    rows.extend(body["data"])
+    url = body["next"]
+    if url is None:
+        break
+else:
+    raise RuntimeError("more than 1,000 pages: is the API looping?")
+print(page_no, "pages,", len(rows), "orders")`}
+]});
+
+/* ---------- Step 10: plug in a fetcher ---------- */
+{
+  const P=[1,2,3].map(p=>ordersPage({page:String(p)}));
+  const SRC=[
+    {label:'the real API',box:'make_fetcher(session, BASE)<small>calls GET /orders?page=N&amp;per_page=5 over the network</small>',call:p=>`GET …/orders?page=${p}&per_page=5`,pages:P.map(b=>b.data.map(o=>o.order_id))},
+    {label:'saved files',box:'fetch_page_from_file<small>opens data/api/orders_page_N.json on disk</small>',call:p=>`open data/api/orders_page_${p}.json`,pages:P.map(b=>b.data.map(o=>o.order_id))},
+    {label:'a fake in a test',box:'lambda page: fake[page]<small>fake = {1: {"data": [101, 102], "total_pages": 2}, 2: {"data": [103], "total_pages": 2}}</small>',call:p=>`fake[${p}]`,pages:[[101,102],[103]]}
+  ];
+  let k=0,timers=[];
+  const show=()=>{$('#f10src').innerHTML=SRC[k].box;$('#f10log').innerHTML=''};
+  pickRow($('#f10pick'),SRC.map(s=>s.label),i=>{k=i;timers.forEach(clearTimeout);show()});press($('#f10pick'),0);
+  $('#f10go').onclick=()=>{timers.forEach(clearTimeout);timers=[];const s=SRC[k],L=[];
+    s.pages.forEach((ids,i)=>{L.push(`fetch_page(${i+1}) -&gt; ${ids.length} records\n  <span class="m">${esc(s.call(i+1))}</span>`)});
+    L.push(`<span class="m">page ${s.pages.length} &gt;= total_pages ${s.pages.length}: stop</span>`);
+    const all=s.pages.flat();L.push(`<span class="o">${all.length} records: ${esc('['+all.join(', ')+']')}</span>`);
+    const box=$('#f10log');box.innerHTML='';
+    L.forEach((l,i)=>later(()=>{box.innerHTML+=(i?'\n':'')+l},i*450))};
+  show();
+}
+M($('#try10'),{id:'p13-try10',autorun:false,code:`import json
+
+def fetch_page_from_file(page):
+    with open(f"data/api/orders_page_{page}.json", encoding="utf-8") as f:
+        return json.load(f)
+
+def paginate(fetch_page, start_page=1, max_pages=1000):
+    page = start_page
+    while page <= max_pages:
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page >= body.get("total_pages", page):
+            break
+        page += 1
+
+for o in paginate(fetch_page_from_file):
+    print(o["order_id"], o["status"])`,examples:[
+  {label:'A fake fetcher in two lines',code:`def paginate(fetch_page, start_page=1, max_pages=1000):
+    page = start_page
+    while page <= max_pages:
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page >= body.get("total_pages", page):
+            break
+        page += 1
+
+fake = {1: {"data": [101, 102], "total_pages": 2},
+        2: {"data": [103], "total_pages": 2}}
+print(list(paginate(lambda page: fake[page])))
+print(list(paginate(lambda page: {"data": []})))     # an empty API`},
+  {label:'Count calls with a fake',code:`def paginate(fetch_page, start_page=1, max_pages=1000):
+    page = start_page
+    while page <= max_pages:
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page >= body.get("total_pages", page):
+            break
+        page += 1
+
+calls = []
+def fake_fetch(page):
+    calls.append(page)
+    return {"data": [page * 10], "total_pages": 99}   # claims 99 pages
+
+print(len(list(paginate(fake_fetch, max_pages=5))), "records")
+print("pages asked for:", calls)        # the safety limit stopped it`},
+  {label:'The real API, lazily',code:`import requests
+
+def make_fetcher(session, base_url, per_page=5):
+    def fetch_page(page):
+        print("  fetching page", page)
+        r = session.get(f"{base_url}/orders",
+                        params={"page": page, "per_page": per_page}, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    return fetch_page
+
+def paginate(fetch_page, start_page=1, max_pages=1000):
+    page = start_page
+    while page <= max_pages:
+        body = fetch_page(page)
+        records = body.get("data", [])
+        if not records:
+            break
+        yield from records
+        if page >= body.get("total_pages", page):
+            break
+        page += 1
+
+with requests.Session() as s:
+    for o in paginate(make_fetcher(s, "https://api.foodrun.test/v1")):
+        print(o["order_id"])
+        if o["order_id"] == 106:
+            break          # page 3 is never fetched`}
+]});
+
+/* ---------- Step 11: offset vs cursor ---------- */
+{
+  let mode=0,st=0;
+  const base=ORD.map(o=>o.order_id).sort((a,b)=>b-a);
+  const SAY=[['Page 1 asks for the 4 newest orders: offset=0, limit=4.','Page 1 asks for the 4 newest orders: no cursor yet.'],
+    ['Got 112, 111, 110, 109. Next time: offset=4.','Got 112, 111, 110, 109. The reply’s cursor says: after 109.'],
+    ['A new order, 113, arrives at the top. Everything below moves down one place.','A new order, 113, arrives at the top. The cursor still points after 109.'],
+    ['Page 2: offset=4 now lands on 109 again. 109 is collected twice!','Page 2: after 109 gives 108, 107, 106, 105. No repeats.'],
+    ['Page 3: offset=8 gives 105, 104, 103, 102.','Page 3: after 105 gives 104, 103, 102, 101, and no next cursor: done.'],
+    ['Page 4: offset=12 gives just 101, a short page: done. 13 rows for 12 orders, with 109 twice. 113 was missed too; the next run picks it up.','Done: 12 rows, no repeats. 113 arrived after paging started, so the next run picks it up.']];
+  const pages=()=>{const list=st>=2?[113].concat(base):base.slice();
+    if(mode===0){const out=[];out.push(base.slice(0,4));const after=[113].concat(base);out.push(after.slice(4,8));out.push(after.slice(8,12));out.push(after.slice(12,16));return {list,out}}
+    return {list,out:[base.slice(0,4),base.slice(4,8),base.slice(8,12)]}};
+  const draw=()=>{const {list,out}=pages();
+    const fetchedPages=st===0?0:st===1||st===2?1:st-1;
+    const shown=out.slice(0,Math.min(fetchedPages,out.length));
+    const cur=st===0||st===2?[]:shown[shown.length-1]||[];
+    const seen=new Set(shown.slice(0,-1).flat().concat(st===2?shown.flat():[]));
+    $('#f11list').innerHTML=list.map(id=>`<span class="${id===113?'new ':''}${cur.includes(id)?'cur':seen.has(id)?'past':''}">${id}</span>`).join('');
+    const got=shown.flat(),cnt={};
+    $('#f11got').innerHTML=got.map(id=>{cnt[id]=(cnt[id]||0)+1;return `<span class="${cnt[id]>1?'dup':''}">${id}</span>`}).join('');
+    $('#f11say').textContent=SAY[st][mode];$('#f11next').disabled=st>=5};
+  pickRow($('#f11pick'),['offset / limit','cursor'],i=>{mode=i;st=0;draw()});press($('#f11pick'),0);
+  $('#f11next').onclick=()=>{if(st<5){st++;draw()}};$('#f11reset').onclick=()=>{st=0;draw()};
+  draw();
+}
+M($('#try11'),{id:'p13-try11',autorun:false,code:`def paginate_offset(fetch, limit):
+    offset = 0
+    while True:
+        batch = fetch(offset, limit)
+        yield from batch
+        if len(batch) < limit:       # a short page means it's the last one
+            break
+        offset += limit
+
+order_ids = list(range(101, 111))
+fake_fetch = lambda off, lim: order_ids[off:off + lim]
+print(list(paginate_offset(fake_fetch, limit=4)))
+print(list(paginate_offset(fake_fetch, limit=5)))   # 10 is a multiple of 5`,examples:[
+  {label:'Cursor pages',code:`def paginate_cursor(fetch, max_calls=1000):
+    cursor, calls = None, 0
+    while calls < max_calls:
+        body = fetch(cursor)
+        calls += 1
+        yield from body["items"]
+        cursor = body.get("next_cursor")
+        if not cursor:
+            break
+
+fake_pages = {None: {"items": [101, 102], "next_cursor": "c2"},
+              "c2": {"items": [103, 104], "next_cursor": "c3"},
+              "c3": {"items": [105], "next_cursor": None}}
+print(list(paginate_cursor(lambda c: fake_pages[c])))`},
+  {label:'Offset drift, simulated',code:`orders = list(range(112, 100, -1))     # newest first: 112 ... 101
+
+def fetch(offset, limit):
+    if offset == 4:
+        orders.insert(0, 113)          # a new order arrives mid-extraction
+    return orders[offset:offset + limit]
+
+seen = []
+offset = 0
+while True:
+    batch = fetch(offset, 4)
+    seen += batch
+    if len(batch) < 4:
+        break
+    offset += 4
+print(seen)
+print("duplicates:", sorted({x for x in seen if seen.count(x) > 1}))`},
+  {label:'Cursor with no drift',code:`orders = list(range(112, 100, -1))     # newest first
+
+def fetch(after, limit):
+    if after == 109:
+        orders.insert(0, 113)          # same new order arrives
+    rows = [o for o in orders if after is None or o < after][:limit]
+    return rows, (rows[-1] if len(rows) == limit else None)
+
+seen, cursor = [], None
+while True:
+    rows, cursor = fetch(cursor, 4)
+    seen += rows
+    if cursor is None:
+        break
+print(seen)`}
+]});
+
+/* ---------- Step 12: retry sorter ---------- */
+{
+  const F=[['503 Service Unavailable',1,'The server is overloaded or restarting. A moment later it often works: retry with backoff.'],
+    ['404 Not Found',0,'No such address or record. It will be missing on every try: fail, or skip the record.'],
+    ['Timeout',1,'The server was slow this time. Retry, perhaps with a longer timeout.'],
+    ['400 Bad Request',0,'Your request itself is wrong. Retrying sends the same wrong request: fix the code.'],
+    ['429 Too Many Requests',1,'You are going too fast. Wait as long as Retry-After says, then retry (step 13).'],
+    ['401 Unauthorized',0,'Missing or expired token. Refresh it once (step 7); if that fails, stop. Never loop on it.'],
+    ['500 Internal Server Error',1,'Often a passing server bug or overload. Retry a few times, then fail.'],
+    ['ConnectionError',1,'The network blinked or the server restarted. Retry with backoff.'],
+    ['403 Forbidden',0,'Your token works but lacks permission. Waiting won’t change that.'],
+    ['502 Bad Gateway',1,'A proxy in front of the API couldn’t reach it. Usually temporary: retry.'],
+    ['504 Gateway Timeout',1,'A proxy gave up waiting for the API. Usually temporary: retry.']];
+  let timers=[];
+  const chip=i=>`<button type="button" class="fc" data-i="${i}" aria-pressed="false">${esc(F[i][0])}</button>`;
+  const reset=()=>{timers.forEach(clearTimeout);timers=[];$('#f12tray').innerHTML=F.map((x,i)=>chip(i)).join('');$('#f12yes').innerHTML='<p>Retry with backoff</p>';$('#f12no').innerHTML='<p>Fail now (fix something first)</p>';$('#f12v').className='verdict';$('#f12v').textContent='Press a failure to see where it goes and why.'};
+  const move=i=>{const b=document.querySelector(`#f12tray [data-i="${i}"]`);if(b)b.remove();if(!document.querySelector(`.bin [data-i="${i}"]`))(F[i][1]?$('#f12yes'):$('#f12no')).insertAdjacentHTML('beforeend',chip(i))};
+  const say=i=>{document.querySelectorAll('.fc').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.i===i)));$('#f12v').className='verdict '+(F[i][1]?'yes':'no');$('#f12v').innerHTML=`<b>${esc(F[i][0])}: ${F[i][1]?'retry':'don’t retry'}.</b> ${esc(F[i][2])}`};
+  $('#f12').addEventListener('click',e=>{const b=e.target.closest('.fc');if(!b)return;const i=+b.dataset.i;move(i);say(i)});
+  $('#f12all').onclick=()=>{timers.forEach(clearTimeout);timers=[];[...document.querySelectorAll('#f12tray .fc')].forEach((b,j)=>{const i=+b.dataset.i;if(calm())move(i);else timers.push(setTimeout(()=>move(i),j*180))});$('#f12v').className='verdict';$('#f12v').textContent='Transient on the left, permanent on the right. Press any failure for the reason.'};
+  $('#f12reset').onclick=reset;reset();
+}
+const RETRY_PY=`import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def should_retry(status_code):
+    return status_code == 429 or 500 <= status_code <= 599
+
+def get_with_retry(url, attempts=4, base_delay=0.1):
+    for attempt in range(1, attempts + 1):
+        try:
+            r = requests.get(url, timeout=10)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            problem = type(e).__name__
+        else:
+            if not should_retry(r.status_code):
+                r.raise_for_status()      # 4xx fails now; 2xx carries on
+                return r
+            problem = r.status_code
+        if attempt == attempts:
+            raise RuntimeError(f"gave up after {attempts} attempts: {problem}")
+        delay = base_delay * 2 ** (attempt - 1)
+        print(f"attempt {attempt}: {problem}, waiting {delay:.1f} s")
+        time.sleep(delay)
+
+`;
+M($('#try12'),{id:'p13-try12',autorun:false,code:RETRY_PY+`r = get_with_retry(f"{BASE}/flaky/orders")
+print(r.status_code, len(r.json()["data"]), "orders")`,examples:[
+  {label:'404 is not retried (error)',code:RETRY_PY+`get_with_retry(f"{BASE}/orders/999")`},
+  {label:'Give up after 2 attempts (error)',code:RETRY_PY+`get_with_retry(f"{BASE}/flaky/orders", attempts=2)`},
+  {label:'A host that never answers (error)',code:RETRY_PY+`get_with_retry("https://api.example.com/v1/orders", attempts=3)`},
+  {label:'Add jitter',code:`import random
+
+base_delay = 1
+for attempt in range(1, 5):
+    delay = base_delay * 2 ** (attempt - 1) + random.uniform(0, base_delay)
+    print(f"attempt {attempt}: wait {delay:.2f} s")`}
+]});
+
+/* ---------- Step 13: rate-limit timeline ---------- */
+{
+  const T=3000,NEED=9;let mode=1,timers=[];
+  const sim=m=>{const ev=[],cnt={};let t=0,ok=0,no=0;
+    while(ok<NEED&&t<T){const w=Math.floor(t/1000);cnt[w]=(cnt[w]||0)+1;
+      if(m===2||cnt[w]<=3){ev.push({t,ok:1});ok++;t+=m===2?340:100}
+      else{no++;ev.push({t,ok:0});if(m===1){const ra=Math.ceil(((w+1)*1000-t)/1000);ev.push({t,wait:ra*1000});t+=ra*1000}else t+=100}}
+    return {ev,ok,no,end:ev.filter(e=>!e.wait).slice(-1)[0].t+100}};
+  const NAMES=['retry at once (hammer)','honour Retry-After','pace: 1 call every 0.34 s'];
+  const tick=e=>e.wait?`<i class="wt" style="left:${e.t/T*100}%;width:${e.wait/T*100}%"></i>`:`<i class="tk ${e.ok?'ok':'no'}" style="left:${(e.t/T*100).toFixed(2)}%"></i>`;
+  const frame=()=>`<span class="rl" style="top:16px">200</span><span class="rl" style="top:54px">429</span><div class="tin">${[0,1,2].map(w=>`<i class="win" style="left:${w*1000/T*100}%;width:${w%2?0:1000/T*100}%"></i>`).join('')}</div>`;
+  const verdict=r=>{$('#f13v').className='verdict '+(r.no>4?'no':'yes');$('#f13v').innerHTML=`<b>${r.no}</b> answers of 429, done after <b>${(r.end/1000).toFixed(1)} s</b>. `+(mode===0?'No faster than waiting, and the server now sees you as abusive.':mode===1?'Two polite waits, and about the same total time.':'Never hits the limit at all.')};
+  const play=()=>{timers.forEach(clearTimeout);timers=[];const r=sim(mode),box=$('#f13tl');box.innerHTML=frame();$('#f13v').className='verdict';$('#f13v').textContent='Running…';
+    const tin=box.querySelector('.tin');if(calm()){tin.innerHTML+=r.ev.map(tick).join('');verdict(r);return}
+    r.ev.forEach((e,j)=>timers.push(setTimeout(()=>tin.insertAdjacentHTML('beforeend',tick(e)),e.t*0.9)));timers.push(setTimeout(()=>verdict(r),r.end*0.9+100))};
+  const still=()=>{timers.forEach(clearTimeout);const r=sim(mode);$('#f13tl').innerHTML=frame();$('#f13tl .tin').insertAdjacentHTML('beforeend',r.ev.map(tick).join(''));verdict(r)};
+  pickRow($('#f13pick'),NAMES,i=>{mode=i;still()});press($('#f13pick'),1);
+  $('#f13go').onclick=play;still();
+}
+M($('#try13'),{id:'p13-try13',autorun:false,code:`import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def get_with_rate_limit(session, url, params=None, max_attempts=5):
+    for attempt in range(1, max_attempts + 1):
+        r = session.get(url, params=params, timeout=30)
+        if r.status_code == 429:
+            wait = int(r.headers.get("Retry-After", 2 ** attempt))
+            print(f"429 on attempt {attempt}: waiting {wait} s as asked")
+            time.sleep(wait)
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError(f"rate limited after {max_attempts} attempts: {url}")
+
+with requests.Session() as s:
+    body = get_with_rate_limit(s, f"{BASE}/limited/orders", params={"page": 1})
+print(len(body["data"]), "orders on page", body["page"])`,examples:[
+  {label:'Look at the 429 itself',code:`import requests
+
+r = requests.get("https://api.foodrun.test/v1/limited/orders", timeout=10)
+print(r.status_code, r.reason)
+print(r.headers)
+print(r.json())`},
+  {label:'Pace yourself between calls',code:`import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+start = time.perf_counter()
+for oid in [101, 102, 103, 104]:
+    r = requests.get(f"{BASE}/orders/{oid}", timeout=10)
+    print(oid, r.status_code, f"{time.perf_counter() - start:.1f} s")
+    time.sleep(0.25)        # at most 4 calls a second`}
+]});
+
+/* ---------- Step 14: watermark ---------- */
+{
+  const RUNS=['2026-03-04 02:00:00','2026-03-07 02:00:00','2026-03-10 02:00:00'];
+  const EPOCH='1970-01-01 00:00:00';
+  const byTime=ORD.slice().sort((a,b)=>a.order_time<b.order_time?-1:1);
+  let mode=0,k=0,wm=EPOCH,loaded={},lost=new Set(),last=[],msg='';
+  const reset=()=>{k=0;wm=EPOCH;loaded={};lost=new Set();last=[];msg='Press Next run for the first night.';draw()};
+  const step=()=>{if(k>=3)return;k++;const now=RUNS[k-1],since=wm;
+    const got=ORD.filter(o=>since<o.order_time&&o.order_time<=now);last=got.map(o=>o.order_id);
+    const mx=got.length?got.reduce((m,o)=>o.order_time>m?o.order_time:m,since):since;
+    const crash=$('#f14crash').checked&&k===2;
+    if(!crash){got.forEach(o=>{loaded[o.order_id]=k;lost.delete(o.order_id)});wm=mx;msg=`Run ${k}: since ${since}, fetched ${got.length} orders (${last.join(', ')||'none'}), loaded them, then saved the watermark ${wm}.`;
+      if(k===3&&$('#f14crash').checked&&mode===0)msg+=' Run 2’s orders came again and were loaded: nothing lost.';}
+    else if(mode===0){msg=`Run 2 fetched ${last.join(', ')} but crashed while loading. The watermark was not saved, so it stays at ${wm}. The next run fetches them again.`}
+    else{wm=mx;got.forEach(o=>lost.add(o.order_id));msg=`Run 2 saved the watermark ${wm} first, then crashed while loading. Orders ${last.join(', ')} are now behind the watermark and will never be fetched again.`}
+    draw()};
+  const draw=()=>{let h='',wmPlaced=wm===EPOCH;
+    if(wmPlaced)h+=`<div class="wline">watermark: ${EPOCH} (nothing loaded yet)</div>`;
+    const rows=[];byTime.forEach(o=>rows.push({t:o.order_time,o}));RUNS.forEach((t,i)=>rows.push({t,run:i+1}));
+    rows.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+    rows.forEach(r=>{
+      if(r.run)h+=`<div class="wrun${r.run<=k?' done':''}">night run ${r.run}: ${r.t}${r.run===k?' (just ran)':''}</div>`;
+      else{const o=r.o,ld=loaded[o.order_id],ls=lost.has(o.order_id);
+        h+=`<div class="wr${ld?' r'+ld:''}${ls?' lost':''}${last.includes(o.order_id)&&r.t<=RUNS[k-1]?' fresh':''}"><span>${o.order_time}</span><span>${o.order_id}</span><em>${ls?'lost':ld?'loaded by run '+ld:''}</em></div>`;
+        if(!wmPlaced&&o.order_time===wm){h+=`<div class="wline">watermark: ${wm}</div>`;wmPlaced=true}}});
+    $('#f14list').innerHTML=h;
+    $('#f14v').className='verdict'+(lost.size?' no':k?' yes':'');$('#f14v').textContent=msg;$('#f14next').disabled=k>=3};
+  pickRow($('#f14pick'),['save after the load (right)','save before the load (wrong)'],i=>{mode=i;reset()});press($('#f14pick'),0);
+  $('#f14crash').addEventListener('change',reset);
+  $('#f14next').onclick=step;$('#f14reset').onclick=reset;reset();
+}
+const WM_PY=`import json
+from pathlib import Path
+from foodrun import orders
+
+STATE = Path("data/state/orders_watermark.json")
+
+def read_watermark(default="1970-01-01 00:00:00"):
+    if STATE.exists():
+        return json.loads(STATE.read_text())["updated_since"]
+    return default
+
+def save_watermark(value):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"updated_since": value}))
+
+def fetch_since(since, now):
+    """Plays the server for GET /orders?updated_since=..."""
+    return [o for o in orders if since < o["order_time"] <= now]
+
+`;
+M($('#try14'),{id:'p13-try14',autorun:false,files:true,code:WM_PY+`def run(now):
+    since = read_watermark()
+    new = fetch_since(since, now)
+    print(f"run at {now}: since {since} -> {[o['order_id'] for o in new]}")
+    if new:
+        save_watermark(max(o["order_time"] for o in new))
+
+STATE.unlink(missing_ok=True)      # start fresh for this demo
+run("2026-03-04 02:00:00")
+run("2026-03-07 02:00:00")
+run("2026-03-10 02:00:00")
+print("watermark now:", read_watermark())`,examples:[
+  {label:'Same night twice: nothing new',code:WM_PY+`def run(now):
+    since = read_watermark()
+    new = fetch_since(since, now)
+    print(f"run at {now}: {len(new)} new orders")
+    if new:
+        save_watermark(max(o["order_time"] for o in new))
+
+STATE.unlink(missing_ok=True)
+run("2026-03-10 02:00:00")
+run("2026-03-10 02:00:00")      # re-run: the watermark makes it a no-op`},
+  {label:'Crash after saving too early',code:WM_PY+`def load(rows):
+    raise ConnectionError("warehouse went away")
+
+def run(now):
+    since = read_watermark()
+    new = fetch_since(since, now)
+    save_watermark(max(o["order_time"] for o in new))   # WRONG: too early
+    load(new)
+
+STATE.unlink(missing_ok=True)
+try:
+    run("2026-03-07 02:00:00")
+except ConnectionError as e:
+    print("run failed:", e)
+print("watermark is now", read_watermark())
+print("next run fetches:", [o["order_id"] for o in fetch_since(read_watermark(), "2026-03-07 02:00:00")])
+print("orders 101-108 were never loaded, and will never be fetched again")`},
+  {label:'An overlap window',code:WM_PY+`from datetime import datetime, timedelta
+
+FMT = "%Y-%m-%d %H:%M:%S"
+STATE.unlink(missing_ok=True)
+save_watermark("2026-03-06 12:30:00")
+since = datetime.strptime(read_watermark(), FMT) - timedelta(hours=24)
+rows = fetch_since(since.strftime(FMT), "2026-03-10 02:00:00")
+print("asked from", since.strftime(FMT))
+print([o["order_id"] for o in rows], "(107 and 108 again: harmless with a merge on order_id)")`}
+]});
+
+/* ---------- Step 15: lake tree ---------- */
+{
+  const NIGHTS=[['2026-03-04','20260304T020000',['1970-01-01 00:00:00','2026-03-04 02:00:00']],['2026-03-07','20260307T020000',['2026-03-03 19:30:00','2026-03-07 02:00:00']],['2026-03-10','20260310T020000',['2026-03-06 12:30:00','2026-03-10 02:00:00']]];
+  const landed=new Set();let sel=-1;
+  const recs=i=>ORD.filter(o=>NIGHTS[i][2][0]<o.order_time&&o.order_time<=NIGHTS[i][2][1]);
+  const draw=()=>{const L=[...landed].sort();
+    let h='<div>data/lake/bronze/</div><div>└── foodrun_orders/'+(L.length?'':' <span class="n">(empty)</span>')+'</div>';
+    L.forEach((i,j)=>{const lastF=j===L.length-1,n=NIGHTS[i];
+      h+=`<div>    ${lastF?'└──':'├──'} ingest_date=${n[0]}/ <span class="n">(${recs(i).length} records)</span></div><div>    ${lastF?'    ':'│   '}└── <button type="button" data-f="${i}" aria-pressed="${i===sel}">foodrun_orders_${n[1]}.jsonl.gz</button></div>`});
+    $('#f15tree').innerHTML=h;
+    if(sel<0){$('#f15rec').innerHTML='';return}
+    const r=recs(sel)[0],n=NIGHTS[sel],ts=n[0]+'T02:00:00+00:00';
+    $('#f15rec').innerHTML=esc(pj(r).slice(0,-1))+`, <span class="o">"_ingested_at": "${ts}", "_source": "foodrun_orders"</span>}`};
+  pickRow($('#f15pick'),NIGHTS.map(n=>'Land '+n[0]+' 02:00 UTC'),i=>{landed.add(i);sel=i;draw()});
+  $('#f15tree').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){sel=+b.dataset.f;draw()}});
+  draw();
+}
+const LAND_PY=`import gzip, json
+from datetime import datetime, timezone
+from pathlib import Path
+import requests
+
+def land_raw(records, source, run_ts, root="data/lake/bronze"):
+    path = (Path(root) / source / f"ingest_date={run_ts:%Y-%m-%d}"
+            / f"{source}_{run_ts:%Y%m%dT%H%M%S}.jsonl.gz")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        for rec in records:
+            f.write(json.dumps({**rec, "_ingested_at": run_ts.isoformat(),
+                                "_source": source}) + "\\n")
+    return path
+
+`;
+M($('#try15'),{id:'p13-try15',autorun:false,files:true,code:LAND_PY+`body = requests.get("https://api.foodrun.test/v1/orders", timeout=10).json()
+run_ts = datetime(2026, 3, 10, 2, 0, tzinfo=timezone.utc)
+path = land_raw(body["data"], "foodrun_orders", run_ts)
+print(path)
+with gzip.open(path, "rt", encoding="utf-8") as f:
+    print(f.readline(), end="")`,examples:[
+  {label:'Land three nights, then list the lake',code:LAND_PY+`import os
+url = "https://api.foodrun.test/v1/orders"
+for day in [4, 7, 10]:
+    body = requests.get(url, params={"page": 1}, timeout=10).json()
+    land_raw(body["data"], "foodrun_orders", datetime(2026, 3, day, 2, 0, tzinfo=timezone.utc))
+for folder, dirs, files in os.walk("data/lake"):
+    for name in files:
+        print(os.path.join(folder, name), os.path.getsize(os.path.join(folder, name)), "bytes")`},
+  {label:'Reprocess from Bronze, no API call',code:LAND_PY+`body = requests.get("https://api.foodrun.test/v1/orders", params={"per_page": 12}, timeout=10).json()
+path = land_raw(body["data"], "foodrun_orders", datetime(2026, 3, 10, 2, 0, tzinfo=timezone.utc))
+
+# later: a new cleaning rule, run on the saved file only
+with gzip.open(path, "rt", encoding="utf-8") as f:
+    rows = [json.loads(line) for line in f]
+delivered = [r for r in rows if r["status"] == "DELIVERED"]
+print(len(rows), "raw rows,", len(delivered), "delivered, total", sum(r["total_amount"] for r in delivered))`},
+  {label:'How much does gzip save?',code:`import gzip, json
+import requests
+
+body = requests.get("https://api.foodrun.test/v1/orders", params={"per_page": 12}, timeout=10).json()
+text = "".join(json.dumps(o) + "\\n" for o in body["data"])
+print(len(text.encode()), "bytes as JSON lines")
+print(len(gzip.compress(text.encode())), "bytes gzipped")`}
+]});
+
+/* ---------- Step 16: mock path ---------- */
+{
+  const draw=()=>{const p=$('#f16p').checked;
+    $('#f16path').innerHTML=`<div class="mbox on">fetch_amount(101)<small>your function, unchanged</small></div><div class="marr">↓</div><div class="mbox on">requests.get(url, timeout=10)<small>${p?'now points at the mock':'the real function'}</small></div><div class="marr">↓</div><div class="mrow"><div class="mbox ${p?'on':'off'}">Mock<small>returns fake: status_code 200, json() → {'order_id': 101, 'total_amount': 260}</small></div><div class="mbox ${p?'off':'on'}">network → api.foodrun.test<small>a real HTTP request and reply</small></div></div>`;
+    $('#f16v').className='verdict '+(p?'yes':'');
+    $('#f16v').innerHTML=p?'No network call. Returns <b>260</b> from the canned reply in microseconds, and <code>mock_get.call_args</code> records <code>call(\'https://api.foodrun.test/v1/orders/101\', timeout=10)</code>.':'A real call: slower, and it needs the server up and a network. In a test, that makes the result depend on things your code doesn’t control.'};
+  $('#f16p').addEventListener('change',draw);draw();
+}
+const MOCK_PY=`from unittest.mock import Mock, patch
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def fetch_amount(order_id):
+    r = requests.get(f"{BASE}/orders/{order_id}", timeout=10)
+    r.raise_for_status()
+    return r.json()["total_amount"]
+
+`;
+M($('#try16'),{id:'p13-try16',autorun:false,code:MOCK_PY+`fake = Mock(status_code=200)
+fake.json.return_value = {"order_id": 101, "total_amount": 260}
+
+with patch("requests.get", return_value=fake) as mock_get:
+    print(fetch_amount(101))
+    print(mock_get.call_args)
+    print(mock_get.call_count)`,examples:[
+  {label:'Test the unhappy path',code:MOCK_PY+`fake = Mock(status_code=503)
+fake.raise_for_status.side_effect = requests.HTTPError("503 Service Unavailable")
+
+with patch("requests.get", return_value=fake):
+    try:
+        fetch_amount(101)
+        print("FAIL: no error raised")
+    except requests.HTTPError as e:
+        print("PASS: raised", e)`},
+  {label:'Write it as a test function',code:MOCK_PY+`def test_fetch_amount_reads_total():
+    fake = Mock(status_code=200)
+    fake.json.return_value = {"total_amount": 898}
+    with patch("requests.get", return_value=fake) as mock_get:
+        assert fetch_amount(107) == 898
+        assert mock_get.call_args.kwargs["timeout"] == 10
+
+test_fetch_amount_reads_total()
+print("test passed")`},
+  {label:'Patch a Session and a fetcher',code:`from unittest.mock import Mock, patch
+import requests
+
+def make_fetcher(session, base_url, per_page=100):
+    def fetch_page(page):
+        r = session.get(f"{base_url}/orders", params={"page": page, "per_page": per_page}, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    return fetch_page
+
+fake = Mock(status_code=200)
+fake.json.return_value = {"data": [{"order_id": 101}], "total_pages": 1}
+with patch("requests.Session.get", return_value=fake):
+    fetch = make_fetcher(requests.Session(), "https://api.example.com/v1")
+    assert fetch(1)["data"][0]["order_id"] == 101
+print("passed, with no network call to api.example.com")`}
+]});
+
+/* ---------- Step 17: async bars ---------- */
+{
+  const IDS=[101,102,103,104,105],D=500;let mode=0,raf=null;
+  const STARTS=[IDS.map((_,i)=>i*D),IDS.map(()=>0),[0,0,D,D,2*D]];
+  const MAX=2500;
+  const build=()=>{$('#f17bars').innerHTML=IDS.map((id,i)=>`<div class="arow"><span>order ${id}</span><div><i></i></div></div>`).join('')+`<div class="arow"><span></span><span class="scale"><span>0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span><span>2.5 s</span></span></div>`};
+  const paint=t=>{const st=STARTS[mode];[...$('#f17bars').querySelectorAll('.arow i')].forEach((b,i)=>{const s=st[i],e=Math.min(t,s+D);b.style.left=(s/MAX*100)+'%';b.style.width=(Math.max(0,e-s)/MAX*100)+'%'})};
+  const verdict=()=>{const end=Math.max(...STARTS[mode])+D;$('#f17v').className='verdict yes';$('#f17v').innerHTML=`All five done after <b>${(end/1000).toFixed(1)} s</b>. `+['Each call waits for the one before it.','The five waits overlap completely.','At most two in flight: still 40% faster than one by one, and gentle on the API.'][mode]};
+  pickRow($('#f17pick'),['one by one','all at once (gather)','at most 2 at a time'],i=>{mode=i;cancelAnimationFrame(raf);paint(MAX);verdict()});press($('#f17pick'),0);
+  $('#f17go').onclick=()=>{cancelAnimationFrame(raf);if(calm()){paint(MAX);verdict();return}const t0=performance.now(),end=Math.max(...STARTS[mode])+D;$('#f17v').className='verdict';$('#f17v').textContent='Running…';
+    const f=now=>{const t=(now-t0)*0.8;paint(t);if(t<end)raf=requestAnimationFrame(f);else verdict()};raf=requestAnimationFrame(f)};
+  build();paint(MAX);verdict();
+}
+M($('#try17'),{id:'p13-try17',autorun:false,code:`import asyncio, time
+
+async def fetch_order(order_id):
+    await asyncio.sleep(0.5)    # stands in for the network
+    return {"order_id": order_id}
+
+ids = [101, 102, 103, 104, 105]
+start = time.perf_counter()
+for oid in ids:
+    await fetch_order(oid)
+print(f"one by one: {time.perf_counter() - start:.1f} s")
+
+start = time.perf_counter()
+results = await asyncio.gather(*(fetch_order(oid) for oid in ids))
+secs = time.perf_counter() - start
+print(f"all at once: {secs:.1f} s, {len(results)} orders")`,examples:[
+  {label:'At most 2 at a time',code:`import asyncio, time
+
+limit = asyncio.Semaphore(2)
+
+async def fetch_order(order_id):
+    async with limit:                  # wait for a free slot
+        await asyncio.sleep(0.5)
+        return order_id
+
+start = time.perf_counter()
+done = await asyncio.gather(*(fetch_order(oid) for oid in [101, 102, 103, 104, 105]))
+print(done, f"{time.perf_counter() - start:.1f} s")`},
+  {label:'asyncio.run on this page (error)',code:`import asyncio
+
+async def main():
+    await asyncio.sleep(0.1)
+    return "done"
+
+print(asyncio.run(main()))`}
+]});
+
+/* ---------- Put it together ---------- */
+M($('#together-box'),{id:'p13-together',autorun:false,files:true,code:`import gzip, json, logging, os, time
+from datetime import datetime, timezone
+from pathlib import Path
+import requests
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("ingest_orders")
+
+BASE = "https://api.foodrun.test/v1"
+STATE = Path("data/state/orders_watermark.json")
+os.environ.setdefault("FOODRUN_TOKEN", "foodrun-demo-token")   # set outside the code in real life
+
+
+def read_watermark(default="1970-01-01 00:00:00"):
+    if STATE.exists():
+        return json.loads(STATE.read_text())["updated_since"]
+    return default
+
+
+def save_watermark(value):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"updated_since": value}))
+
+
+def get_json(session, url, params=None, attempts=5):
+    for attempt in range(1, attempts + 1):
+        r = session.get(url, params=params, timeout=(5, 30))
+        if r.status_code == 429 or r.status_code >= 500:
+            wait = int(r.headers.get("Retry-After", 2 ** attempt))
+            log.warning("%s on attempt %d, waiting %d s", r.status_code, attempt, wait)
+            time.sleep(wait)
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError(f"gave up on {url} after {attempts} attempts")
+
+
+def fetch_all(session, path, max_pages=100):
+    for page in range(1, max_pages + 1):
+        body = get_json(session, f"{BASE}{path}", {"page": page, "per_page": 5})
+        log.info("page %d: %d orders", page, len(body["data"]))
+        yield from body["data"]
+        if body["next"] is None:
+            return
+    raise RuntimeError(f"more than {max_pages} pages")
+
+
+def land_raw(records, source, run_ts, root="data/lake/bronze"):
+    path = (Path(root) / source / f"ingest_date={run_ts:%Y-%m-%d}"
+            / f"{source}_{run_ts:%Y%m%dT%H%M%S}.jsonl.gz")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        for rec in records:
+            f.write(json.dumps({**rec, "_ingested_at": run_ts.isoformat(), "_source": source}) + "\\n")
+    return path
+
+
+def run():
+    run_ts = datetime.now(timezone.utc)
+    since = read_watermark()
+    log.info("watermark: %s", since)
+    with requests.Session() as s:
+        s.headers["Authorization"] = f"Bearer {os.environ['FOODRUN_TOKEN']}"
+        # the practice API has no updated_since filter, so filter here
+        new = [o for o in fetch_all(s, "/limited/secure/orders") if o["order_time"] > since]
+    if not new:
+        log.info("nothing new since %s", since)
+        return
+    path = land_raw(new, "foodrun_orders", run_ts)
+    log.info("landed %d orders in %s", len(new), path)
+    save_watermark(max(o["order_time"] for o in new))     # last: only after the data is safe
+    log.info("new watermark: %s", read_watermark())
+
+
+run()`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:`import requests
+r = requests.get("https://api.foodrun.test/v1/orders",
+                 params={"status": "CANCELLED", "page": 1}, timeout=10)
+print(r.url)`,opts:['https://api.foodrun.test/v1/orders','https://api.foodrun.test/v1/orders?status=CANCELLED&page=1','https://api.foodrun.test/v1/orders/CANCELLED/1'],a:1,why:'params= adds each key=value after a ?, joined with &, in the order of the dict.'},
+  {q:'requests.get(...) gets a 404 reply, and your code never calls raise_for_status(). What happens at the get() line?',opts:['It raises requests.HTTPError','Nothing: you get a Response whose status_code is 404','It returns None'],a:1,why:'A bad status is not a Python error. Only raise_for_status() (or your own check of r.ok) turns it into one.'},
+  {q:'Which of these should your job retry with backoff?',opts:['400 Bad Request','401 Unauthorized','404 Not Found','503 Service Unavailable'],a:3,why:'503 is temporary: the server may recover in a moment. 400 and 404 fail the same way every time; 401 gets one try with a fresh token, not a retry loop.'},
+  {q:'What does this print?',code:`import requests
+url = "https://api.foodrun.test/v1/orders?per_page=4"
+pages = 0
+while url:
+    body = requests.get(url, timeout=10).json()
+    pages += 1
+    url = body["next"]
+print(pages)`,opts:['1','3','4','12'],a:1,why:'12 orders at 4 per page is 3 pages. On page 3, next is None, so the loop stops.'},
+  {q:'A 429 reply carries the header Retry-After: 30. What should your code do?',opts:['Retry straight away','Wait 30 seconds, then retry','Give up: 4xx errors are never retried'],a:1,why:'429 is the one 4xx you retry, after waiting exactly as long as the server asks.'},
+  {q:'When should an incremental job save its new watermark?',opts:['Before fetching, so the next run starts from now','Right after fetching, before loading','Only after the data has been loaded successfully'],a:2,why:'Saved any earlier, a crash in the load leaves rows behind the watermark, and no later run will fetch them again.'}
+]});
+
+/* ---------- Practice ---------- */
+const PB='import requests\n\nBASE = "https://api.foodrun.test/v1"\n';
+PY.practice($('#practice-box'),{id:'p13',files:true,tasks:[
+  {q:'Fetch order 107 from the practice API (with a timeout, and raise_for_status). Print its status and total_amount on one line, separated by a space.',starter:PB+'# GET /orders/107, check it, then print status and total_amount\n',sol:PB+`r = requests.get(f"{BASE}/orders/107", timeout=10)
+r.raise_for_status()
+order = r.json()
+print(order["status"], order["total_amount"])`,h:'requests.get(f"{BASE}/orders/107", timeout=10), then r.raise_for_status(), then r.json(). print(a, b) puts a space between.'},
+  {q:'Use params= to ask /orders for CANCELLED orders. Print r.url on the first line, then the total from the body on the second line.',starter:PB+'# pass params={"status": ...}\n',sol:PB+`r = requests.get(f"{BASE}/orders", params={"status": "CANCELLED"}, timeout=10)
+r.raise_for_status()
+print(r.url)
+print(r.json()["total"])`,h:'params={"status": "CANCELLED"}. The body is a dict with a "total" key.'},
+  {q:'Write should_retry(status_code) that returns True for 429 and for every 5xx code (500 to 599), and False for everything else.',starter:'def should_retry(status_code):\n    # True for 429 and 500-599\n    pass\n',sol:`def should_retry(status_code):
+    return status_code == 429 or 500 <= status_code <= 599`,test:`for c in (429, 500, 502, 503, 504, 599):
+    assert should_retry(c) is True, f"should_retry({c}) should be True"
+for c in (200, 201, 301, 400, 401, 403, 404, 428, 600):
+    assert should_retry(c) is False, f"should_retry({c}) should be False"`,h:'A chained comparison reads naturally: 500 <= status_code <= 599. Combine with == 429 using or.'},
+  {q:'Write get_order(order_id) that returns the order dict from /orders/<id>, returns None when the API answers 404, and raises requests.HTTPError for any other bad status.',starter:PB+'\ndef get_order(order_id):\n    # GET the order; None on 404; raise_for_status for other errors\n    pass\n',sol:PB+`
+def get_order(order_id):
+    r = requests.get(f"{BASE}/orders/{order_id}", timeout=10)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()`,test:`import requests
+from unittest.mock import Mock, patch
+o = get_order(105)
+assert isinstance(o, dict) and o["status"] == "CANCELLED", 'get_order(105) should return the order dict with status CANCELLED'
+assert get_order(999) is None, 'get_order(999) should return None (the API answers 404)'
+fake = Mock(status_code=503)
+fake.raise_for_status.side_effect = requests.HTTPError("503 Service Unavailable")
+with patch("requests.get", return_value=fake):
+    try:
+        get_order(101)
+        raised = False
+    except requests.HTTPError:
+        raised = True
+assert raised, 'for a 503, get_order should raise requests.HTTPError (call r.raise_for_status())'`,h:'Check r.status_code == 404 first and return None. Otherwise call r.raise_for_status() and return r.json().'},
+  {q:'Follow the next links from /orders to collect every order, and build a dict totals that maps each status to the sum of total_amount for that status.',starter:PB+'\ntotals = {}\nurl = f"{BASE}/orders"\n# loop while url, add each order\'s total_amount to totals[status]\n',sol:PB+`
+totals = {}
+url = f"{BASE}/orders"
+while url:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+    body = r.json()
+    for o in body["data"]:
+        totals[o["status"]] = totals.get(o["status"], 0) + o["total_amount"]
+    url = body["next"]`,test:`assert totals == {"DELIVERED": 5085, "CANCELLED": 90, "PREPARING": 200, "OUT_FOR_DELIVERY": 348}, f"totals is {totals}: did you follow next through all 3 pages?"`,h:'Inside while url: fetch, loop over body["data"] with totals.get(status, 0) + amount, then url = body["next"].'},
+  {q:'Write a generator paginate_offset(fetch, limit) for an offset/limit API. fetch(offset, limit) returns a list; stop when a page is shorter than limit.',starter:'def paginate_offset(fetch, limit):\n    offset = 0\n    # loop: get a batch, yield its items, stop on a short batch\n    pass\n',sol:`def paginate_offset(fetch, limit):
+    offset = 0
+    while True:
+        batch = fetch(offset, limit)
+        yield from batch
+        if len(batch) < limit:
+            break
+        offset += limit`,test:`ids = list(range(101, 111))
+f = lambda off, lim: ids[off:off + lim]
+assert list(paginate_offset(f, 4)) == ids, 'limit 4 should give all ten ids in order'
+assert list(paginate_offset(f, 5)) == ids, 'limit 5 (an exact multiple) should give all ten, once each'
+assert list(paginate_offset(f, 20)) == ids, 'limit 20 should give all ten from one page'
+assert list(paginate_offset(lambda o, l: [], 4)) == [], 'an empty API should give an empty list'`,h:'while True: batch = fetch(offset, limit); yield from batch; break if len(batch) < limit; else offset += limit.'},
+  {q:'Make a Session whose headers carry Authorization: Bearer plus the token in os.environ["FOODRUN_TOKEN"]. Use it to GET /secure/orders/112 and print that order\'s status.',starter:'import os\nimport requests\n\nBASE = "https://api.foodrun.test/v1"\nos.environ["FOODRUN_TOKEN"] = "foodrun-demo-token"   # set outside the code in real life\n\n# make a session, set its Authorization header from the environment, GET /secure/orders/112\n',sol:`import os
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+os.environ["FOODRUN_TOKEN"] = "foodrun-demo-token"
+
+with requests.Session() as s:
+    s.headers.update({"Authorization": f"Bearer {os.environ['FOODRUN_TOKEN']}"})
+    r = s.get(f"{BASE}/secure/orders/112", timeout=10)
+    r.raise_for_status()
+    print(r.json()["status"])`,h:'s.headers.update({"Authorization": f"Bearer {token}"}), then s.get(...). Without the header the API answers 401.'},
+  {q:'Write get_json(url) that GETs url and returns the parsed body. On a 429, wait the number of seconds in the Retry-After header with time.sleep, then try again (up to 5 attempts). For other bad statuses, raise.',starter:'import time\nimport requests\n\nBASE = "https://api.foodrun.test/v1"\n\ndef get_json(url):\n    # up to 5 attempts; on 429 sleep int(r.headers["Retry-After"]) and retry\n    pass\n',sol:`import time
+import requests
+
+BASE = "https://api.foodrun.test/v1"
+
+def get_json(url):
+    for attempt in range(1, 6):
+        r = requests.get(url, timeout=10)
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", 2 ** attempt)))
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError("still rate limited after 5 attempts")`,test:`import time
+from unittest.mock import patch
+with patch("time.sleep") as sl:
+    body = get_json(BASE + "/limited/orders")
+assert isinstance(body, dict) and body.get("page") == 1, 'get_json should return the parsed page (a dict with page 1)'
+assert sl.call_count == 1 and sl.call_args[0][0] == 1, 'on the 429, call time.sleep once with the Retry-After value (1 second)'`,h:'Loop for attempt in range(1, 6). If r.status_code == 429: time.sleep(int(r.headers["Retry-After"])) and continue. Otherwise raise_for_status() and return r.json().'},
+  {q:'Write two functions for a watermark. new_rows(rows, since) returns the rows whose order_time is after since. next_watermark(rows, old) returns the largest order_time in rows, or old if rows is empty.',starter:'from foodrun import orders\n\ndef new_rows(rows, since):\n    pass\n\ndef next_watermark(rows, old):\n    pass\n',sol:`from foodrun import orders
+
+def new_rows(rows, since):
+    return [r for r in rows if r["order_time"] > since]
+
+def next_watermark(rows, old):
+    if not rows:
+        return old
+    return max(r["order_time"] for r in rows)`,test:`got = new_rows(orders, "2026-03-06 12:30:00")
+assert [o["order_id"] for o in got] == [109, 110, 111, 112], 'new_rows(orders, "2026-03-06 12:30:00") should give orders 109-112'
+assert next_watermark(got, "2026-03-06 12:30:00") == "2026-03-09 20:30:00", 'the new watermark is the largest order_time'
+assert next_watermark([], "2026-03-09 20:30:00") == "2026-03-09 20:30:00", 'with no new rows the watermark must not move'
+early = [o for o in orders if o["order_id"] in (103, 104)]
+assert next_watermark(early, "x") == "2026-03-02 13:05:00", 'use max(), not the last row: 104 is older than 103'`,h:'A list comprehension with r["order_time"] > since. For the watermark, return old when rows is empty, else max(r["order_time"] for r in rows).'},
+  {q:'Extend land_raw so that it also writes _manifest.json next to the data file, holding {"file": the file name, "records": how many records, "run_ts": run_ts.isoformat()}.',starter:LAND_PY.replace('import requests\n','')+'# after writing the gz file, write _manifest.json in path.parent\n',sol:LAND_PY.replace('import requests\n','').replace('    return path\n',`    manifest = {"file": path.name, "records": len(records), "run_ts": run_ts.isoformat()}
+    (path.parent / "_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return path
+`),test:`import shutil, json
+from datetime import datetime, timezone
+shutil.rmtree("data/lake/check", ignore_errors=True)
+p = land_raw([{"order_id": 101}, {"order_id": 102}], "foodrun_orders",
+             datetime(2026, 3, 10, 2, 0, tzinfo=timezone.utc), root="data/lake/check")
+mf = p.parent / "_manifest.json"
+assert mf.exists(), '_manifest.json should be written in the same folder as the data file'
+m = json.loads(mf.read_text())
+assert m == {"file": "foodrun_orders_20260310T020000.jsonl.gz", "records": 2, "run_ts": "2026-03-10T02:00:00+00:00"}, f"manifest is {m}"`,h:'path.name is the file name. Build a dict, json.dumps it, and write it to path.parent / "_manifest.json" before return path.'}
+]});
+}
+</script>
+</body>
+</html>

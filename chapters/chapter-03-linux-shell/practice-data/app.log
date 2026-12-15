@@ -1,0 +1,16 @@
+2026-03-01 09:00:01 INFO  [orders_etl] run started run_id=a1
+2026-03-01 09:00:02 INFO  [orders_etl] extracted rows=12 file=orders_2026-03-01.csv
+2026-03-01 09:00:02 WARNING [orders_etl] bad amount order_id=11 value=12a
+2026-03-01 09:00:02 WARNING [orders_etl] bad date order_id=10 value=25/03/2026
+2026-03-01 09:00:03 ERROR [orders_etl] db connection failed attempt=1
+2026-03-01 09:00:05 INFO  [orders_etl] loaded rows=8 table=orders
+2026-03-01 09:00:05 INFO  [orders_etl] run finished run_id=a1 seconds=4.2
+2026-03-01 09:30:00 INFO  [customers_etl] run started run_id=b1
+2026-03-01 09:30:04 INFO  [customers_etl] loaded rows=5 table=customers
+2026-03-01 09:30:04 INFO  [customers_etl] run finished run_id=b1 seconds=4.0
+2026-03-02 09:00:01 INFO  [orders_etl] run started run_id=a2
+2026-03-02 09:00:02 INFO  [orders_etl] extracted rows=0 file=orders_2026-03-02.csv
+2026-03-02 09:00:02 ERROR [orders_etl] empty input file=orders_2026-03-02.csv
+2026-03-02 09:00:02 ERROR [orders_etl] run failed run_id=a2 seconds=1.1
+2026-03-02 09:30:00 INFO  [customers_etl] run started run_id=b2
+2026-03-02 09:30:03 INFO  [customers_etl] run finished run_id=b2 seconds=3.0

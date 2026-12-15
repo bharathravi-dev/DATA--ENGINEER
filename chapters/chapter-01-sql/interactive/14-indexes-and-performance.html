@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes and performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+[hidden]{display:none!important}
+.pick button,.ix,.plan,.node,.wb,.tile,.rc,.meter b,.bar output,select.sel{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+select.sel{font:14px "JetBrains Mono",monospace;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);max-width:100%}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.figure h4{margin:4px 0 0;font-size:15px}
+.full{margin-top:16px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.sm button{min-width:52px;padding:0 10px}
+.mut{color:var(--mut)}
+table.tbl td code{overflow-wrap:normal}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.rc{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 8px;font-size:12px;display:grid;transition:background .25s,border-color .25s,opacity .25s,box-shadow .25s}
+.rc b{font:600 15px "JetBrains Mono",monospace}
+.rc small{color:var(--mut);font-size:12px}
+.rc.look{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+.rc.read{opacity:.5}
+.rc.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 30%,var(--card));opacity:1}
+.tree{display:grid;gap:12px}
+.lvl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.lvl>small{flex-basis:100%;text-align:center;color:var(--mut);font-size:12px;margin-bottom:-4px}
+.node{display:inline-flex;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;transition:border-color .25s,box-shadow .25s,opacity .25s}
+.node span{padding:4px 8px;font:600 13px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.node span+span{border-left:1px solid var(--line)}
+.node.on{border-color:var(--acc-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 40%,transparent)}
+.node span.hit{background:color-mix(in srgb,var(--acc) 45%,var(--card))}
+.meter{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;align-items:baseline}
+.meter b{font:700 22px "JetBrains Mono",monospace;color:var(--acc-ink);font-variant-numeric:tabular-nums}
+.scale{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.scale input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+.plan{font:14px/1.5 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:8px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.plan.scan{border-left-color:var(--bad)}
+.plan.seek{border-left-color:var(--acc)}
+.gl{margin:0;padding-left:20px;font-size:15px}
+.gl li{margin-bottom:4px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:22px;border-radius:6px;background:var(--pan);border:1px solid var(--line);overflow:hidden}
+.bar .fl{height:100%;width:0;background:var(--acc);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.bar .fl.bad{background:color-mix(in srgb,var(--bad) 55%,var(--card))}
+.bar output{text-align:right;font:600 14px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.yes{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ixs{display:flex;flex-wrap:wrap;gap:4px}
+.ix{font:12px/1.4 "JetBrains Mono",monospace;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,opacity .25s}
+.ix.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 34%,var(--card))}
+.ix.dim{opacity:.45}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cols2>div{display:grid;gap:6px;align-content:start}
+.cols2 h4{margin:0;font-size:14px;color:var(--mut)}
+.grps{display:flex;flex-wrap:wrap;gap:8px}
+.grp{border:1px dashed var(--line2);border-radius:10px;padding:6px;display:grid;gap:4px;transition:border-color .25s,background .25s}
+.grp>small{font:600 12px "JetBrains Mono",monospace;color:var(--mut)}
+.grp.read{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.pbox{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--card);font-weight:600;transition:opacity .3s,border-color .3s,background .3s}
+.pbox small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.pbox.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.pbox.off{opacity:.4;border-style:dashed}
+.path i{font-style:normal;color:var(--mut)}
+.wgrid{display:flex;flex-wrap:wrap;gap:8px}
+.wb{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--card);font:600 13px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.wb.flash{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 34%,var(--card))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.tile{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:5px 8px;font-size:12px;display:grid;transition:opacity .3s,background .3s,border-color .3s}
+.tile b{font:600 13px "JetBrains Mono",monospace}
+.tile span{color:var(--mut);font-variant-numeric:tabular-nums}
+.tile.read{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.tile.skip{opacity:.4;border-style:dashed}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.side{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;align-content:start;background:var(--card)}
+.side h4{margin:0;font-size:15px}
+.side pre{font-size:13px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.side .res{font-size:14px;color:var(--mut)}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+.ctl{display:grid;gap:8px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+.chk{margin:0;padding-left:20px;display:grid;gap:4px}
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.chk-grid>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px}
+.chk-grid h4{margin:0 0 6px;font-size:15px}
+.chk-grid ul{margin:0;padding-left:18px;font-size:15px}
+@media(max-width:560px){.cols2{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 6em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Indexes and performance</h1>
+      <p>Lesson 14 of the SQL chapter. After this page you can explain how an index finds rows fast, read a query plan, pick the right index, write filters that can use it, and know what big-data engines do instead.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Why a lookup can read 3 pages instead of every row, using a B-tree</li>
+        <li>Create an index and read the plan: SCAN or SEARCH</li>
+        <li>Measure a real speed-up on a 100,000-row table in your browser</li>
+        <li>Clustered, non-clustered, composite and covering indexes, and the leftmost-prefix rule</li>
+        <li>When an index hurts, and how to write filters that can use one</li>
+        <li>A checklist of query rules, partitioning, and what Spark, Delta, Snowflake and BigQuery use instead of indexes</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 13 (queries, joins, subqueries, window functions, set operations, CREATE and INSERT, views and transactions). Speed is new here. <b>New words here:</b> index, full table scan, B-tree, query plan, EXPLAIN, clustered index, composite index, covering index, selectivity, sargable, partition, pruning, statistics, optimizer. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 11</span>
+    <h2>How does a database find one order without reading them all?</h2>
+    <p class="plain"><b>In plain words:</b> to find "MERGE" in a 500-page textbook, you don't read every page. You open the index at the back, which is sorted A to Z, and it says "page 342". A database <b>index</b> is the same thing: a sorted list of values with a pointer to where each row lives.</p>
+    <div class="split">
+      <div>
+        <p>Ask FoodRun for order 108:</p>
+        <pre>SELECT *
+FROM orders
+WHERE order_id = 108;</pre>
+        <p style="margin-top:12px">With no index, the database must do a <b>full table scan</b>: read every row and check it. It can't stop at 108 either, because nothing tells it there isn't a second 108 further down.</p>
+        <p>With an index, it <b>seeks</b>: it jumps through a sorted structure called a <b>B-tree</b> (B for "balanced"). Each box in the tree is a page of sorted keys. At the top (the <b>root</b>) it compares 108 with 107 and goes right; one level down it picks a branch; at the bottom (a <b>leaf</b>) it finds 108 and a pointer to the row.</p>
+        <ul>
+          <li>Keys are <b>sorted</b>, so each step throws away most of the table. That's about log(n) steps.</li>
+          <li>It helps with <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>ORDER BY</code> and a prefix match like <code>LIKE 'abc%'</code>.</li>
+          <li>It can't help with <code>LIKE '%abc'</code> (a leading wildcard) or a function wrapped around the column. Step 8 shows why.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick sm" id="f1pick" role="group" aria-label="Order to find"></div>
+        <div class="row"><button type="button" class="btn pri" id="f1scan">Full scan</button><button type="button" class="btn pri" id="f1seek">Index lookup</button></div>
+        <div class="meter" aria-live="polite"><span>Rows checked <b id="f1n">0</b></span><span>Index pages read <b id="f1p">0</b></span></div>
+        <div class="tree" id="f1tree" aria-label="B-tree index on order_id"></div>
+        <div class="rcs" id="f1rows"></div>
+        <p class="cap" id="f1cap">Pick an order, then compare a full scan with an index lookup. Cards are the 12 orders as stored.</p>
+        <div class="scale">
+          <label for="f1s" style="font-size:15px">If the table had <b id="f1sz">12</b> rows:</label>
+          <input type="range" id="f1s" min="0" max="5" step="1" value="0" aria-label="Table size">
+          <div class="meter"><span>Full scan reads <b id="f1sc">12</b> rows</span><span>B-tree reads <b id="f1lv">1</b> <span id="f1lvu">page</span></span></div>
+          <p class="cap" style="margin:0">Real index pages hold hundreds of keys, not 2 or 3. With about 200 keys per page, a billion rows need only 4 page reads.</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout tip"><h4>You already have indexes</h4><p>Every <code>PRIMARY KEY</code> and <code>UNIQUE</code> column gets an index automatically, because the database must check for duplicates on every insert. FoodRun's six tables each have one. The Try it box lists them.</p></div>
+    <details class="deeper"><summary>Go deeper: other kinds of index</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Type</th><th>Good for</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>B-tree</td><td>Equality, ranges, sorting. The default almost everywhere.</td><td>All databases</td></tr>
+          <tr><td>Hash</td><td>Equality only (<code>=</code>), no ranges or sorting</td><td>PostgreSQL, MySQL MEMORY tables</td></tr>
+          <tr><td>Bitmap</td><td>Low-cardinality columns (few different values) in warehouses</td><td>Oracle</td></tr>
+          <tr><td>GIN / GiST</td><td>JSON, arrays, full-text search, geometry</td><td>PostgreSQL</td></tr>
+          <tr><td>Full-text</td><td>Searching words inside long text</td><td>MySQL, SQL Server (SQLite: FTS5)</td></tr>
+          <tr><td>Columnstore</td><td>Analytics over many rows, a few columns</td><td>SQL Server</td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 11</span>
+    <h2>How do you add an index, and how do you know it's used?</h2>
+    <p class="plain"><b>In plain words:</b> you build an index with one line, <code>CREATE INDEX</code>. Then you ask the database "how will you run this?" with <code>EXPLAIN</code>. Its answer, the <b>query plan</b>, says <b>SCAN</b> (read every row) or <b>SEARCH</b> (jump with an index).</p>
+    <div class="split">
+      <div>
+        <p>Customer 1 (Anil) has three orders. Finding them by customer_id has no index yet:</p>
+        <pre>EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+-- SCAN orders
+
+CREATE INDEX idx_orders_customer
+  ON orders (customer_id);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 1;
+-- SEARCH orders USING INDEX
+--   idx_orders_customer (customer_id=?)</pre>
+        <p style="margin-top:12px">The index gets a name (by habit <code>idx_table_column</code>) so you can drop it later: <code>DROP INDEX idx_orders_customer;</code>. You never mention the index in your SELECT. The database decides on its own whether to use it. That part of the database is the <b>optimizer</b>.</p>
+        <p><code>EXPLAIN QUERY PLAN</code> is SQLite's spelling. It shows the plan without running the query. Each database has its own EXPLAIN (see Go deeper).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Index or not"></div>
+        <pre id="f2sql"></pre>
+        <p class="plan" id="f2plan"></p>
+        <div id="f2ix" hidden><h4>idx_orders_customer: customer_id → order, sorted</h4><div class="ixs" id="f2ixs"></div></div>
+        <h4>The orders table (order_id, customer)</h4>
+        <div class="rcs" id="f2rows"></div>
+        <ul class="gl" id="f2gl"></ul>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Indexes you create stay</h4><p>An index made in any Try it box stays in the playground until you drop it or press <b>Reset data</b>, and it can change the plans in other boxes. If a plan doesn't match the text, press Reset data and run the chips again.</p></div>
+    <div class="callout"><h4>Common mistake: expecting the index to be used on a tiny table</h4><p>On 12 rows, a scan is already instant, and some databases (PostgreSQL, for one) will choose a scan even when an index exists, because reading 12 rows is cheaper than walking a tree. That's correct behaviour, not a broken index. Indexes pay off on big tables. Step 3 builds one.</p></div>
+    <details class="deeper"><summary>Go deeper: EXPLAIN in PostgreSQL and how to read a plan</summary><div>
+      <p><code>EXPLAIN</code> shows the plan. <code>EXPLAIN ANALYZE</code> actually runs the query and adds real timings and row counts.</p>
+      <pre>EXPLAIN ANALYZE
+SELECT * FROM orders WHERE customer_id = 1;
+
+Seq Scan on orders  (cost=0.00..1.15 rows=3 width=...) (actual time=0.01..0.02 rows=3 loops=1)
+  Filter: (customer_id = 1)
+  Rows Removed by Filter: 9</pre>
+      <p style="margin-top:12px">On FoodRun's 12 rows PostgreSQL picks a <b>Seq Scan</b> (its word for a full scan) even with the index. On millions of rows you'd see <code>Index Scan using idx_orders_customer</code>.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Plan node</th><th>Meaning</th><th>Red flag when…</th></tr></thead>
+        <tbody>
+          <tr><td><code>Seq Scan</code> / <code>Table Scan</code> / <code>TABLE ACCESS FULL</code> / SQLite <code>SCAN</code></td><td>Reads the whole table</td><td>On a big table with a selective filter</td></tr>
+          <tr><td><code>Index Scan</code> / <code>Index Seek</code> / SQLite <code>SEARCH … USING INDEX</code></td><td>Uses an index</td><td>Rarely</td></tr>
+          <tr><td><code>Index Only Scan</code> / SQLite <code>USING COVERING INDEX</code></td><td>Answered from the index alone (step 6)</td><td>Rarely</td></tr>
+          <tr><td><code>Nested Loop</code></td><td>For each outer row, look up the inner side</td><td>Both inputs are large</td></tr>
+          <tr><td><code>Hash Join</code></td><td>Build a hash table on one side, probe it with the other</td><td>The hash table spills to disk</td></tr>
+          <tr><td><code>Merge Join</code></td><td>Both inputs sorted, walked together</td><td>Expensive sorts were added just for it</td></tr>
+          <tr><td><code>Sort</code> / SQLite <code>USE TEMP B-TREE FOR ORDER BY</code></td><td>Sorting</td><td>Large sorts spilling to disk ("external merge")</td></tr>
+          <tr><td>Estimated vs actual rows</td><td>The optimizer's guess vs reality</td><td>A 10× mismatch: stale statistics, run <code>ANALYZE</code> (step 11)</td></tr>
+        </tbody>
+      </table></div>
+      <h4 style="margin:14px 0 6px">EXPLAIN in other databases</h4>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Command</th><th>Look for</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL</td><td><code>EXPLAIN SELECT …</code>, <code>EXPLAIN ANALYZE SELECT …</code> (8.0.18+)</td><td><code>type</code>: <code>ALL</code> = full scan (bad), <code>ref</code> / <code>range</code> / <code>const</code> = index; <code>key</code> = index used; <code>rows</code></td></tr>
+          <tr><td>SQL Server</td><td>SSMS "Include Actual Execution Plan" (Ctrl+M), <code>SET STATISTICS IO, TIME ON</code></td><td>Index Seek vs Scan, Key Lookups, warnings (yellow triangles)</td></tr>
+          <tr><td>Oracle</td><td><code>EXPLAIN PLAN FOR …;</code> then <code>SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);</code></td><td><code>TABLE ACCESS FULL</code>, <code>INDEX RANGE SCAN</code>, cost</td></tr>
+          <tr><td>Spark / Databricks</td><td><code>EXPLAIN FORMATTED SELECT …</code>, <code>df.explain("formatted")</code>, Spark UI SQL tab</td><td><code>BroadcastHashJoin</code> vs <code>SortMergeJoin</code>, <code>Exchange</code> (= shuffle), <code>PushedFilters</code>, <code>PartitionFilters</code></td></tr>
+          <tr><td>Snowflake</td><td><code>EXPLAIN …</code> and the Query Profile</td><td>Partitions scanned vs total (pruning), spilling, exploding joins</td></tr>
+          <tr><td>BigQuery</td><td>Execution details tab</td><td>Bytes processed (= cost), slot time, stages</td></tr>
+          <tr><td>SQLite (here)</td><td><code>EXPLAIN QUERY PLAN SELECT …</code></td><td><code>SCAN</code> vs <code>SEARCH … USING INDEX</code>, <code>USE TEMP B-TREE</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 11</span>
+    <h2>Can you see the speed-up for real?</h2>
+    <p class="plain"><b>In plain words:</b> 12 orders are too few to time anything. So imagine FoodRun after a busy year: 100,000 orders from 10,000 customers. Build that table in your browser, time a lookup, add an index, and time it again.</p>
+    <div class="split">
+      <div>
+        <p>A recursive CTE (lesson 09) counts from 1 to 100,000, and each number becomes an order:</p>
+        <pre id="bigsql"></pre>
+        <p style="margin-top:12px">Every customer ends up with 10 orders, spread across the year. Then the lookup:</p>
+        <pre>SELECT *
+FROM big_orders
+WHERE customer_id = 4242;   -- 10 rows</pre>
+        <p style="margin-top:12px">Without an index the database checks all 100,000 rows to return 10. With one, it reads a few pages. The editor shows the time of each run under the result.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f3a">1. Build 100,000 orders</button><button type="button" class="btn" id="f3b" disabled>2. Time the lookup</button><button type="button" class="btn" id="f3c" disabled>3. CREATE INDEX</button><button type="button" class="btn" id="f3d" disabled>4. Time it again</button></div>
+        <pre id="f3sql">-- press 1 to start</pre>
+        <div class="bars">
+          <div class="bar"><span>No index</span><div class="tr"><div class="fl bad" id="f3b1"></div></div><output id="f3o1">–</output></div>
+          <div class="bar"><span>With index</span><div class="tr"><div class="fl" id="f3b2"></div></div><output id="f3o2">–</output></div>
+        </div>
+        <p class="cap" id="f3cap" aria-live="polite">The times are measured in your browser right now (middle of 3 runs).</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: tuning without measuring</h4><p>Don't guess. Check the plan and the time <b>before</b> and <b>after</b> a change, on realistic data. A change that looks smart can do nothing, or make things slower (step 7).</p></div>
+    <details class="deeper"><summary>Go deeper: why times jump around</summary><div>
+      <p>The first run of anything is often slower: data has to be read into memory (the <b>cache</b>). Real databases also share the machine with other queries. That's why tools like <code>EXPLAIN ANALYZE</code> and <code>SET STATISTICS IO</code> report pages read as well as milliseconds: page counts don't change from run to run. This browser playground keeps everything in memory, so the gap you see is pure "rows checked".</p>
+      <p>"Reset data" removes <code>big_orders</code>. Build it again with the first chip when a later step needs it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 11</span>
+    <h2>Clustered or non-clustered: where do the rows live?</h2>
+    <p class="plain"><b>In plain words:</b> a phone book is sorted by name, and the entries <i>are</i> the data: find the name and the number is right there. That's a <b>clustered index</b>. A textbook's back index is a separate list that points to pages: you look it up, then turn to the page. That's a <b>non-clustered</b> (secondary) index.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>Clustered</th><th>Non-clustered</th></tr></thead>
+          <tbody>
+            <tr><td>What it is</td><td>The table rows themselves, stored in key order</td><td>A separate structure: keys plus pointers to rows</td></tr>
+            <tr><td>How many</td><td><b>One</b> per table (rows can be stored in only one order)</td><td>Many</td></tr>
+            <tr><td>Analogy</td><td>Phone book</td><td>Back-of-book index</td></tr>
+            <tr><td>Cost of a match</td><td>The row is right there</td><td>One extra hop to the table per row</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Unique index:</b> <code>CREATE UNIQUE INDEX idx_customers_email ON customers (email);</code> refuses a second row with the same email. This is how <code>UNIQUE</code> constraints work inside. Gita and Harish both have a NULL email, and that's allowed: NULL is "unknown", not a duplicate (except in SQL Server, see below).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Index kind"></div>
+        <div class="pick sm" id="f4cust" role="group" aria-label="Customer to find"></div>
+        <div class="cols2">
+          <div id="f4ixw"><h4>Index on customer_id</h4><div class="ixs" id="f4ix" style="flex-direction:column;align-items:flex-start"></div></div>
+          <div><h4 id="f4th">Table rows, stored by order_id</h4><div class="ixs" id="f4tb" style="flex-direction:column;align-items:flex-start"></div></div>
+        </div>
+        <div class="verdict" id="f4say" aria-live="polite"></div>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: clustering in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Clustered</th><th>Non-clustered</th></tr></thead>
+        <tbody>
+          <tr><td>SQL Server</td><td><code>CREATE CLUSTERED INDEX …</code>; the primary key is clustered by default</td><td><code>CREATE NONCLUSTERED INDEX …</code></td></tr>
+          <tr><td>MySQL InnoDB</td><td>The PRIMARY KEY is always the clustered index</td><td>Secondary indexes store the PK as the pointer</td></tr>
+          <tr><td>PostgreSQL</td><td>No lasting clustered index; <code>CLUSTER orders USING idx</code> sorts the table once</td><td>All indexes are secondary</td></tr>
+          <tr><td>Oracle</td><td>Index-organized tables (IOT)</td><td>Normal B-tree indexes</td></tr>
+          <tr><td>SQLite</td><td>Every table is a B-tree on its hidden <code>rowid</code>; a column declared <code>INTEGER PRIMARY KEY</code> becomes that key; <code>WITHOUT ROWID</code> tables are clustered on their primary key</td><td>Every <code>CREATE INDEX</code>. FoodRun's keys are declared <code>INT PRIMARY KEY</code>, so they get a separate <code>sqlite_autoindex_…</code></td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>NULLs in a unique index:</b> PostgreSQL, MySQL, Oracle and SQLite allow many NULLs. SQL Server allows only one, unless you use a filtered index (<code>WHERE email IS NOT NULL</code>).</p>
+      <p>Clustering helps range reads: orders 101 to 104 sit next to each other on disk, so one page read brings them all. The same idea, applied to files instead of pages, is what Delta's Z-ORDER and Snowflake's clustering keys do (step 10).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 11</span>
+    <h2>An index on two columns: which filters can use it?</h2>
+    <p class="plain"><b>In plain words:</b> a phone book is sorted by last name, then by first name. Finding "Sharma, Ravi" is quick. Finding every "Sharma" is quick. But finding everyone named "Ravi" means reading the whole book, because Ravis are scattered under every last name. This is the <b>leftmost-prefix rule</b>.</p>
+    <div class="split">
+      <div>
+        <p>An index on more than one column is a <b>composite index</b>:</p>
+        <pre>CREATE INDEX idx_orders_cust_time
+  ON orders (customer_id, order_time);</pre>
+        <p style="margin-top:12px">It is sorted by <code>customer_id</code> first, then by <code>order_time</code> inside each customer.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>WHERE</th><th>Uses the index?</th></tr></thead>
+          <tbody>
+            <tr><td><code>customer_id = 1</code></td><td>Yes</td></tr>
+            <tr><td><code>customer_id = 1 AND order_time &gt;= '2026-03-05'</code></td><td>Yes, the best case</td></tr>
+            <tr><td><code>order_time &gt;= '2026-03-05'</code></td><td>No: the "find every Ravi" case</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Column order rule:</b> put columns you filter with <code>=</code> first, and the column you filter with a range (<code>&gt;</code>, <code>&lt;</code>, BETWEEN) last. The order of conditions inside WHERE doesn't matter; the order of columns in the index does.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5pick" role="group" aria-label="WHERE clause" style="flex-direction:column;align-items:stretch"></div>
+        <div class="grps" id="f5g"></div>
+        <p class="plan" id="f5plan"></p>
+        <div class="verdict" id="f5say" aria-live="polite"></div>
+        <p class="cap">The index entries, grouped by customer_id and sorted by time inside each group. Highlighted entries match the WHERE.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the wrong column order</h4><p>An index on <code>(order_time, customer_id)</code> can't serve <code>WHERE customer_id = 1</code> well, and it handles <code>customer_id = 1 AND order_time &gt;= …</code> worse than <code>(customer_id, order_time)</code>: the range on the first column stops the second from narrowing the search. Order the columns for the queries you actually run.</p></div>
+    <details class="deeper"><summary>Go deeper: skip scans</summary><div>
+      <p>Oracle, MySQL 8 and SQLite (after <code>ANALYZE</code>) have a <b>skip scan</b>: if the first column has very few different values, the database runs one small search per value of that first column. It rescues some queries that break the rule, but don't design for it. Build the index the queries need.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 11</span>
+    <h2>Can a query skip the table completely?</h2>
+    <p class="plain"><b>In plain words:</b> if all you need is "which page is MERGE on?", the back index alone answers it; you never open the page. When an index holds <b>every column a query needs</b>, the database reads only the index. That's a <b>covering index</b>.</p>
+    <div class="split">
+      <div>
+        <p>With <code>idx_orders_cust_time</code> on <code>(customer_id, order_time)</code>:</p>
+        <pre>-- Covered: both columns are in the index
+SELECT order_time FROM orders
+WHERE customer_id = 1;
+-- SEARCH orders USING COVERING INDEX ...
+
+-- Not covered: total_amount lives only in the table
+SELECT order_time, total_amount FROM orders
+WHERE customer_id = 1;
+-- SEARCH orders USING INDEX ...</pre>
+        <p style="margin-top:12px">PostgreSQL calls a covered read an "Index Only Scan". It saves one table hop per row, which adds up on a query that returns thousands of rows.</p>
+        <p>To cover extra columns without making them part of the sort key, PostgreSQL 11+ and SQL Server use <code>INCLUDE</code>:</p>
+        <pre>-- PostgreSQL / SQL Server (not SQLite)
+CREATE INDEX idx_orders_cover
+  ON orders (customer_id) INCLUDE (total_amount, status);
+SELECT total_amount, status FROM orders
+WHERE customer_id = 1;   -- answered from the index alone</pre>
+        <p style="margin-top:12px">SQLite has no INCLUDE. Add the columns to the key instead: <code>(customer_id, total_amount, status)</code>. The Try it box does that.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="SELECT list" style="flex-direction:column;align-items:stretch"></div>
+        <pre id="f6sql"></pre>
+        <div class="path"><span class="pbox on" id="f6a">Index<small>customer_id, order_time</small></span><i>→</i><span class="pbox" id="f6b">Table<small>all 8 columns</small></span><i>→</i><span class="pbox on">Result</span></div>
+        <p class="plan" id="f6plan"></p>
+        <div class="meter"><span>Table visits <b id="f6n">0</b></span></div>
+        <p class="cap" id="f6cap"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Don't cover everything</h4><p>A covering index is a copy of some columns. Every extra column makes it bigger and every write slower (next step). Cover the few hot queries that run thousands of times a minute, not every report.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 11</span>
+    <h2>When does an index hurt?</h2>
+    <p class="plain"><b>In plain words:</b> every index is a sorted copy that must be kept up to date. Add a new order and the table <i>and</i> every index on it must be updated. And an index on a column like <code>status</code>, where 90% of rows say DELIVERED, can't narrow anything down.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>An index helps</th><th>An index hurts or is useless</th></tr></thead>
+          <tbody>
+            <tr><td>Selective filters (a small share of rows comes back)</td><td>Low-cardinality columns (<code>status</code> with 4 values) unless the value you search for is rare</td></tr>
+            <tr><td>JOIN keys, especially foreign keys</td><td>Small tables: a scan is faster</td></tr>
+            <tr><td>ORDER BY and GROUP BY columns</td><td>Write-heavy tables: every INSERT, UPDATE and DELETE updates every index</td></tr>
+            <tr><td>Unique lookups (<code>WHERE order_id = ?</code>)</td><td>Queries that return most of the table</td></tr>
+            <tr><td></td><td>Columns wrapped in functions in WHERE (step 8)</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Selectivity</b> is the share of rows a filter keeps. <code>customer_id = 4242</code> keeps 10 of 100,000 rows (0.01%): very selective, the index shines. <code>status = 'DELIVERED'</code> keeps 90,000 (90%): reading through an index would mean 90,000 separate hops, so a scan is better.</p>
+        <p><b>The trade-off:</b> indexes speed up reads, slow down writes and take storage. A common trick for big bulk loads: drop the indexes, load, then rebuild them once.</p>
+      </div>
+      <div class="figure">
+        <h4>A. Every index is written on every insert</h4>
+        <div class="pick sm" id="f7pick" role="group" aria-label="Number of indexes"></div>
+        <div class="wgrid" id="f7w"></div>
+        <div class="row"><button type="button" class="btn pri" id="f7go">INSERT one order</button></div>
+        <p class="cap" id="f7cap" aria-live="polite"></p>
+        <h4>B. Selective or not? (big_orders, 100,000 rows)</h4>
+        <div class="bars" id="f7s"></div>
+        <p class="cap">Bar length is the share of rows the filter keeps.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: an index on every column</h4><p>"Indexes make things fast, so index everything" slows every write and wastes storage. In the Try it box, loading 100,000 rows into a copy with three indexes takes several times longer than into a copy with none. Index the columns your real queries filter, join and sort on.</p></div>
+    <details class="deeper"><summary>Go deeper: partial and bitmap indexes for low-cardinality columns</summary><div>
+      <p>If you only ever look for the rare statuses, index only those rows. A <b>partial index</b> (PostgreSQL and SQLite; SQL Server calls it a filtered index) does that:</p>
+      <pre>CREATE INDEX idx_orders_open ON orders (status)
+WHERE status &lt;&gt; 'DELIVERED';</pre>
+      <p style="margin-top:12px">It stays tiny (3 entries on FoodRun: orders 105, 111 and 112) and serves "show me the open orders". SQLite uses it when the query repeats the index's condition: <code>WHERE status &lt;&gt; 'DELIVERED'</code> gives <code>SCAN orders USING INDEX idx_orders_open</code>, a scan of just those 3 entries (the last Try it chip). Oracle warehouses use <b>bitmap</b> indexes for low-cardinality columns instead.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 11</span>
+    <h2>Why does wrapping a column in a function turn off the index?</h2>
+    <p class="plain"><b>In plain words:</b> the index is sorted by <code>order_time</code>, not by <code>date(order_time)</code>. Ask for "rows where date(order_time) is 9 March" and the database has to compute date() for every row to find out. Ask for "order_time from 9 March 00:00 up to 10 March 00:00" and it can jump straight there. A filter that can use an index is called <b>sargable</b> (Search ARGument ABLE).</p>
+    <div class="split">
+      <div>
+        <p><b>The rule:</b> leave the filtered column bare. Do the maths on the other side of the comparison.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Not sargable (full scan)</th><th>Sargable</th></tr></thead>
+          <tbody>
+            <tr><td><code>strftime('%Y', order_time) = '2026'</code></td><td><code>order_time &gt;= '2026-01-01' AND order_time &lt; '2027-01-01'</code></td></tr>
+            <tr><td><code>date(order_time) = '2026-03-09'</code></td><td><code>order_time &gt;= '2026-03-09' AND order_time &lt; '2026-03-10'</code></td></tr>
+            <tr><td><code>total_amount * 2 &gt; 1000</code></td><td><code>total_amount &gt; 500</code></td></tr>
+            <tr><td><code>UPPER(email) = 'ANIL@MAIL.COM'</code></td><td>Store emails lowercased, or use a functional index</td></tr>
+            <tr><td><code>email LIKE '%@mail.com'</code></td><td>Store the domain in its own column, or use full-text search</td></tr>
+            <tr><td><code>substr(email, 1, 4) = 'anil'</code></td><td><code>email LIKE 'anil%'</code></td></tr>
+            <tr><td><code>customer_id = '1'</code> (text vs number)</td><td><code>customer_id = 1</code> (matching types, no hidden conversion)</td></tr>
+            <tr><td><code>COALESCE(partner_id, 0) = 0</code></td><td><code>partner_id IS NULL OR partner_id = 0</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><b>Hidden conversions:</b> in MySQL or SQL Server, comparing a text column with a number converts <i>every row's value</i>, which is a function on the column in disguise. SQLite converts the literal instead, so <code>customer_id = '1'</code> still uses the index here; the figure shows the disguised function written out as <code>CAST(customer_id AS TEXT)</code>.</p>
+      </div>
+      <div class="figure">
+        <label class="row" style="font-size:15px">Filter: <select class="sel" id="f8sel" aria-label="Filter pair"></select></label>
+        <p class="cap" id="f8ix" style="margin:0"></p>
+        <div class="sides">
+          <div class="side"><h4>Not sargable</h4><pre id="f8b"></pre><p class="plan scan" id="f8bp"></p><p class="res" id="f8br"></p></div>
+          <div class="side"><h4>Sargable</h4><pre id="f8g"></pre><p class="plan seek" id="f8gp"></p><p class="res" id="f8gr"></p></div>
+        </div>
+        <p class="cap" id="f8cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>The same rule in Spark and Delta</h4><p><code>WHERE YEAR(event_date) = 2026</code> on a table partitioned by <code>event_date</code> can stop <b>partition pruning</b> (step 10), so Spark reads every partition. Write a range on the partition column. Delta generated columns can help.</p></div>
+    <details class="deeper"><summary>Go deeper: functional indexes, and LIKE prefixes in SQLite</summary><div>
+      <p>If you really must filter on a function, index the function itself: PostgreSQL <code>CREATE INDEX ON customers (LOWER(email));</code>, Oracle function-based indexes, SQL Server indexed computed columns, MySQL 8 functional indexes. SQLite has them too: <code>CREATE INDEX idx_orders_day ON orders (date(order_time));</code> makes <code>WHERE date(order_time) = '2026-03-09'</code> a SEARCH. The query must use exactly the same expression.</p>
+      <p><b>LIKE 'abc%' in SQLite:</b> SQLite's LIKE ignores upper and lower case, but a normal index is case-sensitive, so the index is used only after <code>PRAGMA case_sensitive_like = ON;</code> (or with <code>GLOB 'abc*'</code>). PostgreSQL needs a <code>text_pattern_ops</code> index or the C collation; MySQL uses the index for <code>LIKE 'abc%'</code> directly.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 11</span>
+    <h2>What habits make any query faster?</h2>
+    <p class="plain"><b>In plain words:</b> most slow queries do work they then throw away: reading columns nobody shows, joining rows that get filtered out, sorting to remove duplicates that can't exist. Each habit below cuts some wasted work. Pick one to see the work it saves on FoodRun's data.</p>
+    <div class="figure full">
+      <div class="pick" id="f9pick" role="group" aria-label="Optimization rule"></div>
+      <div class="sides">
+        <div class="side"><h4>Wasteful</h4><pre id="f9b"></pre></div>
+        <div class="side"><h4>Better</h4><pre id="f9g"></pre></div>
+      </div>
+      <div class="bars" id="f9m"></div>
+      <p class="cap" id="f9cap" aria-live="polite"></p>
+    </div>
+    <div class="chk-grid full">
+      <div><h4>Read less data</h4><ul><li>Select only the columns you need; never <code>SELECT *</code> on wide tables</li><li>Filter early, on partition or cluster columns, with sargable conditions</li><li>Filter <b>before</b> joining (in a CTE or subquery)</li></ul></div>
+      <div><h4>Join smart</h4><ul><li>Join on keys of the same data type</li><li>Check the grain to avoid fan-out; aggregate before joining</li><li>Index foreign keys (OLTP); broadcast small tables (Spark)</li><li>Use <code>EXISTS</code> (a semi-join) instead of <code>JOIN + DISTINCT</code></li></ul></div>
+      <div><h4>Aggregate smart</h4><ul><li><code>UNION ALL</code> instead of <code>UNION</code> when duplicates are impossible or wanted</li><li><code>APPROX_COUNT_DISTINCT</code> where an exact answer isn't needed</li><li>Don't use <code>DISTINCT</code> as a band-aid for a bad join</li><li>Window functions instead of correlated subqueries or self joins</li></ul></div>
+      <div><h4>Avoid</h4><ul><li>Functions on filtered columns; leading-wildcard <code>LIKE '%x'</code></li><li><code>ORDER BY</code> inside subqueries or CTEs: sort only at the end</li><li>Implicit type conversions</li><li>OFFSET paging on large tables: use keyset paging</li><li>Row-by-row loops and cursors: think in sets</li></ul></div>
+      <div><h4>Maintain</h4><ul><li>Keep statistics fresh (<code>ANALYZE</code>, <code>UPDATE STATISTICS</code>, Delta <code>ANALYZE TABLE … COMPUTE STATISTICS</code>)</li><li>Compact small files (<code>OPTIMIZE</code> in Delta)</li><li>Check the plan before and after every change</li></ul></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: doesn't the optimizer do this for me?</summary><div>
+      <p>Partly. Good optimizers push simple filters below joins on their own and turn many <code>IN</code> subqueries into semi-joins. They can't fix a wrong grain (fan-out changes the answer, not just the speed), they won't drop a <code>UNION</code>'s de-duplication you asked for, and they can't make <code>date(order_time)</code> sargable. In long Spark pipelines with many steps, filtering early by hand still matters, because each stage may shuffle data across the network.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 11</span>
+    <h2>How do huge tables skip data without indexes?</h2>
+    <p class="plain"><b>In plain words:</b> keep a year of orders in 12 folders, one per month. A question about March opens one folder and skips eleven. Splitting a table into pieces by a column is <b>partitioning</b>; skipping the pieces that can't match is <b>partition pruning</b>.</p>
+    <div class="split">
+      <div>
+        <pre>-- WHERE order_time &gt;= '2025-03-01'
+--   AND order_time &lt;  '2025-04-01'
+big_orders (partitioned by month)
+ ├── 2025-01/   skipped
+ ├── 2025-02/   skipped
+ ├── 2025-03/   ← only this one is read
+ └── ...        every other month skipped</pre>
+        <p style="margin-top:12px">Warehouses and lakehouses (Spark, Delta, Snowflake, BigQuery) store billions of rows in files and usually <b>don't use B-tree indexes</b>. They skip work in other ways:</p>
+        <ul>
+          <li><b>Columnar storage:</b> read only the columns the query names.</li>
+          <li><b>Partition pruning:</b> skip whole folders.</li>
+          <li><b>Data skipping:</b> each file stores the min and max of every column; skip files whose range can't match.</li>
+          <li><b>Clustering / Z-ORDER:</b> rewrite files so similar values sit together, which makes each file's min-max range narrow, so more files get skipped. Switch the figure to "Files" to see it.</li>
+        </ul>
+        <p><b>Partitioning rules:</b> partition by a column that's <b>commonly filtered</b> and has <b>low-to-medium cardinality</b> (a date, a region). Never by a high-cardinality column like customer_id: you get millions of tiny files, the <b>small-file problem</b>. Aim for files of hundreds of MB up to about 1 GB, not KB. Chapters 5 to 7 cover this in depth.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10mode" role="group" aria-label="Layout"></div>
+        <div class="pick" id="f10f" role="group" aria-label="Filter" style="flex-direction:column;align-items:stretch"></div>
+        <div class="pick" id="f10sort" role="group" aria-label="File layout"></div>
+        <div class="tiles" id="f10t"></div>
+        <div class="meter" aria-live="polite"><span>Pieces read <b id="f10n">0</b></span><span>Rows read <b id="f10r">0</b></span></div>
+        <p class="cap" id="f10cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: partitioning by a high-cardinality column</h4><p>Partitioning big_orders by customer_id would make 10,000 folders of 10 rows each. Every query pays to open and list thousands of tiny files. Partition by month or day and <b>cluster</b> by customer_id instead.</p></div>
+    <details class="deeper"><summary>Go deeper: partitioning syntax in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>CREATE TABLE orders (…) PARTITION BY RANGE (order_time);</code> + <code>CREATE TABLE orders_2026_03 PARTITION OF orders FOR VALUES FROM ('2026-03-01') TO ('2026-04-01');</code></td></tr>
+          <tr><td>MySQL</td><td><code>PARTITION BY RANGE (YEAR(order_time)) (PARTITION p2025 VALUES LESS THAN (2026), …)</code></td></tr>
+          <tr><td>SQL Server</td><td>A partition function plus a partition scheme</td></tr>
+          <tr><td>Oracle</td><td><code>PARTITION BY RANGE (order_time) INTERVAL (NUMTOYMINTERVAL(1,'MONTH'))</code></td></tr>
+          <tr><td>Hive / Spark</td><td><code>PARTITIONED BY (order_date)</code> → folders like <code>order_date=2026-03-01/</code></td></tr>
+          <tr><td>Databricks (Delta)</td><td><code>PARTITIONED BY (col)</code>, or (recommended now) <b>liquid clustering</b>: <code>CLUSTER BY (col)</code></td></tr>
+          <tr><td>Snowflake</td><td>Automatic <b>micro-partitions</b>; optional <code>CLUSTER BY (col)</code> for huge tables</td></tr>
+          <tr><td>BigQuery</td><td><code>PARTITION BY DATE(order_ts)</code> + <code>CLUSTER BY customer_id</code>; <code>require_partition_filter = TRUE</code> blocks expensive full scans</td></tr>
+          <tr><td>SQLite (here)</td><td>No partitioning. The Try it box imitates files with groups of 10,000 rows.</td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: what replaces indexes in big-data systems</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Technique</th><th>How it works</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Columnar storage</td><td>Read only the needed columns</td><td>Parquet, Delta, Snowflake, BigQuery, Redshift</td></tr>
+          <tr><td>Partition pruning</td><td>Skip whole partitions or folders</td><td>Hive, Spark, Delta, BigQuery</td></tr>
+          <tr><td>Data skipping (min/max stats)</td><td>Each file stores min/max per column; skip files that can't match</td><td>Delta, Iceberg, Parquet, Snowflake micro-partitions</td></tr>
+          <tr><td>Z-ORDER / liquid clustering / clustering keys</td><td>Put similar values together so min/max skip more files</td><td>Delta (<code>OPTIMIZE … ZORDER BY</code>, <code>CLUSTER BY</code>), Snowflake, BigQuery</td></tr>
+          <tr><td>Bloom filters</td><td>A quick "definitely not in this file" check</td><td>Delta, Parquet, ORC</td></tr>
+          <tr><td>Sort keys / dist keys</td><td>Physical sort order and placement across nodes</td><td>Redshift</td></tr>
+          <tr><td>Caching</td><td>Keep hot data in memory or on local SSD</td><td>Spark <code>CACHE</code>, Databricks disk cache, Snowflake result cache</td></tr>
+          <tr><td>Broadcast joins</td><td>Send the small table to every node instead of shuffling the big one</td><td>Spark</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Z-ORDER vs a plain sort:</b> sorting by customer_id makes customer ranges narrow but time ranges wide (the figure shows it). Z-ORDER interleaves two or more columns so each file's range stays fairly narrow on all of them.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 11</span>
+    <h2>How does the database choose a plan?</h2>
+    <p class="plain"><b>In plain words:</b> before running a query, the <b>optimizer</b> guesses how many rows each step will return and picks the cheapest plan for that guess. Its guesses come from <b>statistics</b>: stored facts like "100,000 rows, 10,000 different customers". If the facts are old, the guess is wrong, and so is the plan.</p>
+    <div class="split">
+      <div>
+        <p>Statistics are collected by a command, not live. In SQLite:</p>
+        <pre>ANALYZE;
+SELECT * FROM sqlite_stat1
+WHERE tbl = 'big_orders';
+-- idx_big_customer | 100000 10
+-- idx_big_status   | 100000 33334</pre>
+        <p style="margin-top:12px">Read <code>100000 10</code> as "100,000 rows; each customer_id matches about 10". For status it says "about 33,334 per value", an even split across 3 values, though really DELIVERED has 90,000 and CANCELLED 5,000. PostgreSQL, SQL Server and Oracle also keep <b>histograms</b> (counts per value range), so they know DELIVERED is common and pick a scan for it.</p>
+        <p>SQLite's planner is simpler: it keeps using <code>idx_big_status</code> even after ANALYZE, and the query is no faster than a scan (try it below). Each database has its own optimizer; the plan, not your intuition, tells you what it chose.</p>
+        <p><b>Stale statistics</b> are a classic cause of "it was fast yesterday". The stats say a filter matches 50 rows, so the optimizer picks the index; the table has since grown and the filter matches 90,000. Look for estimated rows far from actual rows in <code>EXPLAIN ANALYZE</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f11r">The optimizer thinks <code>status = 'DELIVERED'</code> matches <output id="f11o">50</output> rows</label>
+          <input type="range" id="f11r" min="0" max="100" step="1" value="21" aria-label="Estimated matching rows">
+        </div>
+        <div class="row"><button type="button" class="btn" id="f11s">Stale stats: 50</button><button type="button" class="btn" id="f11f">Fresh stats: 90,000</button></div>
+        <div class="bars" id="f11b"></div>
+        <div class="verdict" id="f11say" aria-live="polite"></div>
+        <p class="cap">A simplified cost model: a scan reads 1,000 pages (100 rows per page); an index plan reads about 1 page per matching row plus 3 for the tree. The real count is 90,000.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: refreshing statistics in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Command</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>ANALYZE orders;</code> (autovacuum also does it)</td></tr>
+          <tr><td>SQL Server</td><td><code>UPDATE STATISTICS orders;</code></td></tr>
+          <tr><td>Oracle</td><td><code>EXEC DBMS_STATS.GATHER_TABLE_STATS('APP', 'ORDERS');</code></td></tr>
+          <tr><td>MySQL</td><td><code>ANALYZE TABLE orders;</code></td></tr>
+          <tr><td>Spark / Delta</td><td><code>ANALYZE TABLE orders COMPUTE STATISTICS FOR ALL COLUMNS;</code></td></tr>
+          <tr><td>SQLite</td><td><code>ANALYZE;</code> (results in <code>sqlite_stat1</code>)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Parameter sniffing</b> (SQL Server and others): a stored plan is built for the first parameter value it sees. If that was a rare value (an index plan) and later calls use a common one, the cached plan is wrong for them.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox. The chips walk through tuning one query: look at the plan, add the right index, check the plan again.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">A query suddenly became slow: what do you check?</h3>
+    <ol class="mistakes">
+      <li><b>The plan.</b> Run EXPLAIN (or EXPLAIN ANALYZE) and compare it with a plan from when it was fast. A SCAN where there used to be a SEARCH is the usual clue.</li>
+      <li><b>Statistics.</b> Are estimated rows far from actual rows? Refresh them.</li>
+      <li><b>Data volume.</b> Did the table grow 10×? A plan that was fine at 10,000 rows may not be at 10 million.</li>
+      <li><b>A dropped or changed index,</b> or a new function or type change in the WHERE that made it non-sargable.</li>
+      <li><b>Parameter sniffing:</b> a cached plan built for an unusual value.</li>
+      <li><b>Locks and blocking</b> (lesson 13): the query may be waiting, not working.</li>
+      <li><b>Big-data extras:</b> data skew (one key with most of the rows), and a small-file explosion.</li>
+    </ol>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>Adding indexes on everything.</b> Every write gets slower. Index what queries filter, join and sort on.</li>
+      <li><b>A composite index in the wrong column order.</b> Equality columns first, range column last.</li>
+      <li><b>Functions on indexed or partition columns in WHERE.</b> Rewrite as a range on the bare column.</li>
+      <li><b>Partitioning by a high-cardinality column.</b> Millions of tiny files. Partition by date, cluster by id.</li>
+      <li><b>Trusting estimated plans with stale statistics.</b> Refresh stats; compare estimated with actual rows.</li>
+      <li><b>Tuning without measuring.</b> Compare plans and timings before and after every change.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the values do. The checker compares results only, so also follow the rule each task names (a range, EXISTS, no OFFSET).</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Create and drop</b><code>CREATE INDEX idx_orders_customer
+  ON orders (customer_id);
+DROP INDEX idx_orders_customer;</code></div>
+      <div><b>Read the plan (SQLite)</b><code>EXPLAIN QUERY PLAN SELECT ...;
+SCAN   = every row
+SEARCH = jumps with an index</code></div>
+      <div><b>Unique</b><code>CREATE UNIQUE INDEX idx_c_email
+  ON customers (email);</code></div>
+      <div><b>Composite: leftmost prefix</b><code>INDEX (customer_id,
+       order_time)
+customer_id = ?: yes
++ order_time &gt;= ?: best
+order_time &gt;= ? alone: no</code></div>
+      <div><b>Covering</b><code>All needed columns in the index
+→ no table visit
+PG/SQL Server: INCLUDE (cols)</code></div>
+      <div><b>Clustered vs non-clustered</b><code>Clustered: rows stored in key
+  order, one per table
+Non-clustered: keys + pointers,
+  many per table</code></div>
+      <div><b>Sargable</b><code>-- no: date(order_time) = '2026-03-09'
+order_time &gt;= '2026-03-09'
+AND order_time &lt; '2026-03-10'</code></div>
+      <div><b>Index hurts when</b><code>low selectivity, tiny table,
+heavy writes, most rows returned,
+function on the column</code></div>
+      <div><b>Faster habits</b><code>needed columns only
+filter early, EXISTS,
+UNION ALL, keyset paging,
+aggregate before joining</code></div>
+      <div><b>Keyset paging</b><code>WHERE order_id &gt; :last_seen
+ORDER BY order_id
+LIMIT 4</code></div>
+      <div><b>Big data</b><code>partition by date (low card.)
+cluster / Z-ORDER by id
+min/max file skipping
+columnar: read fewer columns</code></div>
+      <div><b>Statistics</b><code>ANALYZE;  UPDATE STATISTICS;
+ANALYZE TABLE t COMPUTE
+  STATISTICS;  (Spark/Delta)</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What is an index? How does a B-tree index work?</b><br>A sorted structure of key values with pointers to the rows, like a book's back index. A B-tree keeps keys sorted in pages: the root and branch pages route you by comparing keys, the leaf pages hold the keys and row pointers. A lookup reads one page per level, about log(n): 3 or 4 pages even for millions of rows.</p>
+      <p><b>Q. Clustered vs non-clustered index?</b><br>Clustered: the table rows themselves are stored in key order, so there's only one per table (SQL Server's PK by default, InnoDB's PRIMARY KEY). Non-clustered: a separate structure of keys and pointers; many per table; each match costs an extra hop to the row.</p>
+      <p><b>Q. What is a composite index? Explain the leftmost-prefix rule.</b><br>An index on several columns, sorted by the first, then the second within it. It can be searched only from the left: (customer_id, order_time) serves <code>customer_id = ?</code> and <code>customer_id = ? AND order_time &gt;= ?</code>, but not <code>order_time &gt;= ?</code> alone. Put equality columns first, the range column last.</p>
+      <p><b>Q. When should you NOT create an index?</b><br>Small tables; low-selectivity columns (status) unless you look for rare values; write-heavy tables where every index slows inserts; queries that return most of the table; columns only ever filtered through a function.</p>
+      <p><b>Q. What is a covering index?</b><br>An index that holds every column a query needs, so the database answers from the index alone (Index Only Scan; SQLite "USING COVERING INDEX"). PostgreSQL and SQL Server add non-key columns with INCLUDE.</p>
+      <p><b>Q. What does sargable mean? Give examples.</b><br>A filter that can use an index or partition pruning: the column is left bare. <code>order_time &gt;= '2026-03-09' AND order_time &lt; '2026-03-10'</code> is sargable; <code>date(order_time) = '2026-03-09'</code>, <code>total_amount * 2 &gt; 1000</code>, <code>LIKE '%x'</code> and hidden type conversions are not.</p>
+      <p><b>Q. How do you read an execution plan? What's a red flag?</b><br>Read the access method for each table (scan or seek), the join algorithm, sorts, and estimated vs actual rows. Red flags: a full scan of a big table with a selective filter, sorts or hashes spilling to disk, nested loops over two large inputs, a 10× gap between estimated and actual rows, and in Spark unexpected shuffles (Exchange) or missing PartitionFilters.</p>
+      <p><b>Q. Partitioning vs indexing?</b><br>An index is a separate sorted structure for finding rows. Partitioning splits the table itself into pieces by a column so queries skip whole pieces. Indexes suit selective OLTP lookups; partitions suit big tables filtered by date, and also make dropping old data cheap.</p>
+      <p><b>Q. How do Snowflake and Delta speed up queries without indexes?</b><br>Columnar files (read only needed columns), partition pruning, min/max statistics per file or micro-partition (data skipping), clustering keys / Z-ORDER / liquid clustering to make those ranges narrow, Bloom filters, caching, and in Spark broadcast joins.</p>
+      <p><b>Q. A query suddenly became slow. How do you troubleshoot it?</b><br>Compare the plan with a good one; check statistics, data growth, dropped indexes, new non-sargable changes, parameter sniffing, locks and blocking, data skew and small-file explosions. Measure before and after each fix.</p>
+      <p><b>Q. Which index best serves <code>SELECT order_id, total_amount FROM orders WHERE customer_id = ? AND status = 'DELIVERED' ORDER BY order_time DESC</code>?</b><br><code>(customer_id, status, order_time)</code>: two equality columns first, then the sort column, so rows come out already in time order with no sort step. Add <code>INCLUDE (total_amount)</code> (or put it at the end of the key in SQLite) to make it covering.</p>
+      <p><b>Q. Run a join between orders and customers through EXPLAIN. Which join algorithm is chosen?</b><br>In PostgreSQL, <code>EXPLAIN ANALYZE</code> on FoodRun's tiny tables usually shows a Hash Join or Nested Loop. In SQLite (the Try it box in step 9) the plan reads one table and runs <code>SEARCH … USING INDEX sqlite_autoindex_…</code> on the other's primary key for each row: a nested loop with an index lookup.</p>
+      <p><b>Q. Why might the optimizer ignore an index on orders.status?</b><br>Low selectivity: with 90% DELIVERED, fetching 90% of the rows one hop at a time costs more than one scan. On a small table a scan is cheaper anyway. Stale statistics can also make it misjudge.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const O=FR.rowsOf('orders'),C=FR.rowsOf('customers');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const hm=t=>t.slice(5,16);
+const ms=x=>x<1?x.toFixed(1)+' ms':Math.round(x)+' ms';
+const barsHTML=rows=>rows.map(([label,val,max,txt,bad])=>`<div class="bar"><span>${esc(label)}</span><div class="tr"><div class="fl${bad?' bad':''}" style="width:${max?Math.max(val>0?1.5:0,100*val/max):0}%"></div></div><output>${esc(txt)}</output></div>`).join('');
+
+FR.nav($('#nav'),'14');
+
+/* the 100,000-row table used by steps 3, 7, 8, 10, 11 */
+const BIG="DROP TABLE IF EXISTS big_orders;\nCREATE TABLE big_orders AS\nWITH RECURSIVE n(i) AS (\n  SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100000\n)\nSELECT i AS order_id,\n       (i * 7) % 10000 + 1 AS customer_id,\n       i % 6 + 1 AS restaurant_id,\n       datetime('2025-01-01', '+' || (i * 5) || ' minutes') AS order_time,\n       CASE i % 20 WHEN 0 THEN 'CANCELLED' WHEN 1 THEN 'PREPARING'\n                   ELSE 'DELIVERED' END AS status,\n       90 + (i * 37) % 1000 AS total_amount\nFROM n;";
+const BUILD=BIG+"\nSELECT COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers,\n       MIN(order_time) AS first_order, MAX(order_time) AS last_order\nFROM big_orders;";
+$('#bigsql').textContent=BIG.replace('DROP TABLE IF EXISTS big_orders;\n','');
+
+/* ---------- Step 1: full scan vs B-tree descent ---------- */
+{
+  const ids=O.map(o=>o.order_id),srt=[...ids].sort((a,b)=>a-b);
+  const leaves=[];for(let i=0;i<srt.length;i+=2)leaves.push(srt.slice(i,i+2));
+  const mids=[leaves.slice(0,3),leaves.slice(3)].map(ls=>({ls,keys:ls.slice(1).map(l=>l[0])}));
+  const rootKey=mids[1].ls[0][0];
+  const tree=$('#f1tree'),rows=$('#f1rows'),cap=$('#f1cap'),nEl=$('#f1n'),pEl=$('#f1p');
+  tree.innerHTML=`<div class="lvl"><small>root page</small><span class="node" data-n="r"><span>${rootKey}</span></span></div>
+    <div class="lvl"><small>branch pages</small>${mids.map((m,i)=>`<span class="node" data-n="m${i}">${m.keys.map(k=>`<span>${k}</span>`).join('')}</span>`).join('')}</div>
+    <div class="lvl"><small>leaf pages: keys and row pointers</small>${leaves.map((l,i)=>`<span class="node" data-n="l${i}">${l.map(k=>`<span data-k="${k}">${k}</span>`).join('')}</span>`).join('')}</div>`;
+  rows.innerHTML=O.map(o=>`<div class="rc"><b>${o.order_id}</b><small>customer ${o.customer_id}</small></div>`).join('');
+  const rc=[...rows.children];
+  let target=108,timers=[];
+  const clear=()=>{timers.forEach(clearTimeout);timers=[];rc.forEach(r=>r.className='rc');tree.querySelectorAll('.on,.hit').forEach(e=>e.classList.remove('on','hit'));nEl.textContent='0';pEl.textContent='0'};
+  const later=(f,t)=>{if(calm())f();else timers.push(setTimeout(f,t))};
+  $('#f1scan').onclick=()=>{
+    clear();cap.textContent=`Full scan: checking every row for order_id = ${target}…`;
+    O.forEach((o,i)=>{
+      later(()=>{rc[i].classList.add('look');nEl.textContent=String(i+1)},i*170);
+      later(()=>{rc[i].classList.remove('look');rc[i].classList.add(o.order_id===target?'hit':'read');if(i===O.length-1)cap.textContent=`Checked all ${O.length} rows to find order ${target}. With no index, the database can't know where ${target} is, or that there isn't a second one.`},i*170+150);
+    });
+  };
+  $('#f1seek').onclick=()=>{
+    clear();
+    const right=target>=rootKey,mi=right?1:0,m=mids[mi];
+    const bi=m.keys.filter(k=>target>=k).length,leaf=m.ls[bi],li=mi*3+bi;
+    const on=n=>tree.querySelector(`[data-n="${n}"]`).classList.add('on');
+    const steps=[
+      ()=>{on('r');pEl.textContent='1';cap.textContent=`Root page: ${target} ${right?'≥':'<'} ${rootKey}, so go ${right?'right':'left'}.`},
+      ()=>{on('m'+mi);pEl.textContent='2';cap.textContent=`Branch page [${m.keys.join(' | ')}]: ${target} belongs in branch ${bi+1} of 3.`},
+      ()=>{on('l'+li);tree.querySelector(`[data-k="${target}"]`).classList.add('hit');pEl.textContent='3';cap.textContent=`Leaf page holds ${leaf.join(' and ')}. Found ${target}, with a pointer to its row.`},
+      ()=>{const i=ids.indexOf(target);rc[i].classList.add('hit');nEl.textContent='1';cap.textContent=`Followed the pointer to order ${target} (customer ${O[ids.indexOf(target)].customer_id}). 3 index pages and 1 row, instead of ${O.length} rows.`}
+    ];
+    steps.forEach((s,k)=>later(s,k*800));
+  };
+  pickRow($('#f1pick'),ids.map(String),i=>{target=ids[i];clear();cap.textContent=`Target: order ${target}. Run a full scan or an index lookup.`});
+  press($('#f1pick'),ids.indexOf(108));
+  const SZ=[[12,'12'],[1000,'1,000'],[100000,'100,000'],[1e6,'1 million'],[1e8,'100 million'],[1e9,'1 billion']];
+  const sz=()=>{const [n,l]=SZ[+$('#f1s').value];$('#f1sz').textContent=l;$('#f1sc').textContent=l;const lv=n<=200?1:Math.ceil(Math.log(n)/Math.log(200));$('#f1lv').textContent=String(lv);$('#f1lvu').textContent=lv===1?'page':'pages'};
+  $('#f1s').oninput=sz;sz();
+}
+FR.mount($('#try1'),{id:'l14-try1',rows:5,sql:"-- Every primary key already has an index\nSELECT name, tbl_name\nFROM sqlite_master\nWHERE type = 'index';",examples:[
+  {label:'Indexes that exist',sql:"SELECT name, tbl_name\nFROM sqlite_master\nWHERE type = 'index';"},
+  {label:'Find order 108',sql:"SELECT *\nFROM orders\nWHERE order_id = 108;"},
+  {label:'Customer 1 (no index on customer_id)',sql:"SELECT order_id, order_time, total_amount\nFROM orders\nWHERE customer_id = 1;"}
+]});
+
+/* ---------- Step 2: CREATE INDEX and the plan ---------- */
+const S2=[
+  {setup:'DROP INDEX IF EXISTS idx_orders_customer;',sql:'SELECT * FROM orders WHERE customer_id = 1',plan:['SCAN orders']},
+  {setup:'CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders (customer_id);',sql:'SELECT * FROM orders WHERE customer_id = 1',plan:['SEARCH orders USING INDEX idx_orders_customer (customer_id=?)']}
+];
+{
+  const rows=$('#f2rows'),ixs=$('#f2ixs');
+  rows.innerHTML=O.map(o=>`<div class="rc"><b>${o.order_id}</b><small>customer ${o.customer_id}</small></div>`).join('');
+  const byC=[...O].sort((a,b)=>a.customer_id-b.customer_id||a.order_id-b.order_id);
+  ixs.innerHTML=byC.map(o=>`<span class="ix" data-c="${o.customer_id}">${o.customer_id} → ${o.order_id}</span>`).join('');
+  const rc=[...rows.children];
+  const GL=[
+    ['<b>SCAN orders</b>: read every row of orders, start to end.','All 12 rows are read; 9 are thrown away because customer_id isn\'t 1.','Fine for 12 rows. On 10 million rows, this is the line to worry about.'],
+    ['<b>SEARCH</b>: jump to matching rows instead of reading all.','<b>USING INDEX idx_orders_customer</b>: the index it used.','<b>(customer_id=?)</b>: the condition the index answered. The 3 matching entries sit together, then 3 rows are fetched.']];
+  const draw=i=>{
+    const withIx=i===1;
+    $('#f2sql').textContent=(withIx?'CREATE INDEX idx_orders_customer\n  ON orders (customer_id);\n\n':'')+'EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1;';
+    const p=$('#f2plan');p.textContent=S2[i].plan.join('\n');p.className='plan '+(withIx?'seek':'scan');
+    $('#f2ix').hidden=!withIx;
+    [...ixs.children].forEach(x=>x.classList.toggle('hit',x.dataset.c==='1'));
+    rc.forEach((r,j)=>{const hit=O[j].customer_id===1;r.className='rc'+(hit?' hit':withIx?'':' read')});
+    $('#f2gl').innerHTML=GL[i].map(t=>`<li>${t}</li>`).join('');
+  };
+  pickRow($('#f2pick'),['No index','After CREATE INDEX'],draw);press($('#f2pick'),0);draw(0);
+}
+FR.mount($('#try2'),{id:'l14-try2',rows:6,sql:"DROP INDEX IF EXISTS idx_orders_customer;\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 1;",examples:[
+  {label:'1. Plan with no index',sql:"DROP INDEX IF EXISTS idx_orders_customer;\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 1;"},
+  {label:'2. CREATE INDEX, then the plan',sql:"CREATE INDEX IF NOT EXISTS idx_orders_customer\n  ON orders (customer_id);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 1;"},
+  {label:'Primary key lookup',sql:"EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_id = 108;"},
+  {label:'The query itself',sql:"SELECT order_id, order_time, total_amount\nFROM orders\nWHERE customer_id = 1;"},
+  {label:'DROP INDEX',sql:"DROP INDEX IF EXISTS idx_orders_customer;\n\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders';"}
+]});
+
+/* ---------- Step 3: timing race on big_orders ---------- */
+{
+  const A=$('#f3a'),B=$('#f3b'),Cb=$('#f3c'),D=$('#f3d'),cap=$('#f3cap'),pre=$('#f3sql');
+  const LOOK='SELECT * FROM big_orders WHERE customer_id = 4242;';
+  let t1=0,t2=0;
+  const timeQ=async q=>{const ts=[];for(let k=0;k<3;k++){const t=performance.now();await FR.query(q);ts.push(performance.now()-t)}ts.sort((a,b)=>a-b);return ts[1]};
+  const drawBars=()=>{const mx=Math.max(t1,t2,0.001);$('#f3b1').style.width=t1?100*t1/mx+'%':'0';$('#f3b2').style.width=t2?Math.max(1.5,100*t2/mx)+'%':'0';$('#f3o1').textContent=t1?ms(t1):'–';$('#f3o2').textContent=t2?ms(t2):'–'};
+  const busy=(msg,f)=>{[A,B,Cb,D].forEach(b=>b.disabled=true);cap.textContent=msg;setTimeout(()=>f().catch(e=>{cap.textContent='Something went wrong: '+e.message+'. If you pressed Reset data, big_orders is gone: press 1 again.';A.disabled=false}),40)};
+  A.onclick=()=>busy('Building 100,000 orders…',async()=>{
+    const t=performance.now();await FR.query(BIG);const bt=performance.now()-t;
+    t1=t2=0;drawBars();pre.textContent='-- big_orders is ready: 100,000 rows\n'+LOOK;
+    cap.textContent=`Built 100,000 rows in ${ms(bt)}. Now press 2 to time the lookup with no index.`;A.disabled=false;B.disabled=false;
+  });
+  B.onclick=()=>busy('Timing the lookup with no index…',async()=>{
+    await FR.query('DROP INDEX IF EXISTS idx_big_customer;');
+    t1=await timeQ(LOOK);t2=0;drawBars();
+    pre.textContent='EXPLAIN QUERY PLAN '+LOOK+'\n-- SCAN big_orders';
+    cap.textContent=`No index: about ${ms(t1)} to check all 100,000 rows and return 10. Press 3 to add an index.`;A.disabled=false;B.disabled=false;Cb.disabled=false;
+  });
+  Cb.onclick=()=>busy('Building the index…',async()=>{
+    const t=performance.now();await FR.query('CREATE INDEX IF NOT EXISTS idx_big_customer ON big_orders (customer_id);');const it=performance.now()-t;
+    pre.textContent='CREATE INDEX idx_big_customer\n  ON big_orders (customer_id);';
+    cap.textContent=`Index built in ${ms(it)}: it had to sort 100,000 keys once. Press 4 to time the same lookup.`;A.disabled=false;D.disabled=false;
+  });
+  D.onclick=()=>busy('Timing the lookup with the index…',async()=>{
+    t2=await timeQ(LOOK);drawBars();
+    pre.textContent='EXPLAIN QUERY PLAN '+LOOK+'\n-- SEARCH big_orders USING INDEX\n--   idx_big_customer (customer_id=?)';
+    cap.textContent=`With the index: about ${ms(t2)}. ${t2>0&&t1/t2>=2?`Roughly ${fmt(Math.round(t1/t2))} times faster. `:''}Same 10 rows, a few pages read instead of 100,000 rows.`;A.disabled=false;B.disabled=false;D.disabled=false;
+  });
+}
+FR.mount($('#try3'),{id:'l14-try3',rows:10,autorun:false,sql:"-- Press the chips in order. Chip 1 builds the 100,000-row table (about a second).\n-- The time of each run shows under its result.",examples:[
+  {label:'1. Build big_orders',sql:BUILD},
+  {label:'2. Look up customer 4242 (no index)',sql:"DROP INDEX IF EXISTS idx_big_customer;\nSELECT * FROM big_orders WHERE customer_id = 4242;"},
+  {label:'3. CREATE INDEX',sql:"CREATE INDEX IF NOT EXISTS idx_big_customer\n  ON big_orders (customer_id);"},
+  {label:'4. Look up again',sql:"SELECT * FROM big_orders WHERE customer_id = 4242;"},
+  {label:'Plan',sql:"EXPLAIN QUERY PLAN\nSELECT * FROM big_orders WHERE customer_id = 4242;"}
+]});
+
+/* ---------- Step 4: clustered vs non-clustered ---------- */
+{
+  const custs=[...new Set(O.map(o=>o.customer_id))].sort((a,b)=>a-b);
+  let mode=1,cust=1;
+  const byC=[...O].sort((a,b)=>a.customer_id-b.customer_id||a.order_id-b.order_id);
+  const draw=()=>{
+    const ncl=mode===1;
+    $('#f4ixw').hidden=!ncl;$('#f4cust').hidden=!ncl;
+    $('#f4th').textContent=ncl?'Table rows, stored by order_id':'Clustered: the rows ARE the index, sorted by order_id';
+    $('#f4ix').innerHTML=byC.map(o=>`<span class="ix${o.customer_id===cust?' hit':' dim'}">${o.customer_id} → row of ${o.order_id}</span>`).join('');
+    const pos=[];
+    $('#f4tb').innerHTML=O.map((o,i)=>{const hit=ncl?o.customer_id===cust:o.order_id===108;if(hit)pos.push(i+1);return `<span class="ix${hit?' hit':''}">#${i+1} · ${o.order_id} · customer ${o.customer_id} · ₹${o.total_amount}</span>`}).join('');
+    const v=$('#f4say');
+    if(ncl){v.className='verdict';v.textContent=`Customer ${cust}: ${pos.length} entr${pos.length===1?'y sits':'ies sit'} together in the index, but the rows are at table position${pos.length>1?'s':''} ${pos.join(', ')}. That's ${pos.length} separate hop${pos.length>1?'s':''} from index to table.`}
+    else{v.className='verdict yes';v.textContent='Find order 108 by walking the tree, and you land on the full row: no second hop. Rows can be stored in only one order, so a table has only one clustered index.'}
+  };
+  pickRow($('#f4pick'),['Clustered (by order_id)','Non-clustered (customer_id)'],i=>{mode=i;draw()});press($('#f4pick'),1);
+  pickRow($('#f4cust'),custs.map(c=>'customer '+c),i=>{cust=custs[i];draw()});press($('#f4cust'),0);
+  draw();
+}
+FR.mount($('#try4'),{id:'l14-try4',autorun:false,rows:6,sql:"CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_email\n  ON customers (email);\n\n-- A second anil@mail.com is refused:\nINSERT INTO customers (customer_id, customer_name, email, city, signup_date)\nVALUES (8, 'Anil Two', 'anil@mail.com', 'Pune', '2026-03-10');",examples:[
+  {label:'Unique index blocks a duplicate',sql:"CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_email\n  ON customers (email);\n\nINSERT INTO customers (customer_id, customer_name, email, city, signup_date)\nVALUES (8, 'Anil Two', 'anil@mail.com', 'Pune', '2026-03-10');"},
+  {label:'Two NULL emails are fine',sql:"CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_email\n  ON customers (email);\n\nSELECT customer_name, email\nFROM customers\nWHERE email IS NULL;"},
+  {label:'Indexes on customers',sql:"SELECT name, sql\nFROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'customers';"},
+  {label:'Drop it',sql:"DROP INDEX IF EXISTS idx_customers_email;\n\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'customers';"}
+]});
+
+/* ---------- Step 5: composite index, leftmost prefix ---------- */
+const CT="CREATE INDEX IF NOT EXISTS idx_orders_cust_time ON orders (customer_id, order_time);";
+const S5=[
+  {label:"customer_id = 1",setup:CT,sql:"SELECT * FROM orders WHERE customer_id = 1",m:o=>o.customer_id===1,plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=?)'],ok:true,say:'Yes. All of customer 1 sits in one block at the front of the index. One jump, read 3 entries, stop.'},
+  {label:"customer_id = 1 AND order_time >= '2026-03-05'",setup:CT,sql:"SELECT * FROM orders WHERE customer_id = 1 AND order_time >= '2026-03-05'",m:o=>o.customer_id===1&&o.order_time>='2026-03-05',plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=? AND order_time>?)'],ok:true,say:'Best case. Jump to customer 1, then inside that block jump to 5 March, because times are sorted there. Both columns narrow the search: 1 entry.'},
+  {label:"order_time >= '2026-03-05' AND customer_id = 1",setup:CT,sql:"SELECT * FROM orders WHERE order_time >= '2026-03-05' AND customer_id = 1",m:o=>o.customer_id===1&&o.order_time>='2026-03-05',plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=? AND order_time>?)'],ok:true,say:'Same plan as the one above. The order of conditions in WHERE doesn\'t matter; the optimizer matches them to the index columns.'},
+  {label:"order_time >= '2026-03-05'",setup:CT,sql:"SELECT * FROM orders WHERE order_time >= '2026-03-05'",m:o=>o.order_time>='2026-03-05',plan:['SCAN orders'],ok:false,say:'No. The 6 matching entries are scattered across 5 customer blocks, like every "Ravi" in a phone book sorted by last name. There is no single place to jump to, so the database scans.'},
+  {label:"customer_id = 7 ORDER BY order_time",setup:CT,sql:"SELECT * FROM orders WHERE customer_id = 7 ORDER BY order_time",m:o=>o.customer_id===7,plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=?)'],ok:true,say:'Yes, and no sort step: inside customer 7\'s block the entries are already in time order. The plan has no "USE TEMP B-TREE FOR ORDER BY".'}
+];
+{
+  const byC=[...O].sort((a,b)=>a.customer_id-b.customer_id||(a.order_time<b.order_time?-1:1));
+  const custs=[...new Set(byC.map(o=>o.customer_id))];
+  const g=$('#f5g');
+  g.innerHTML=custs.map(c=>`<div class="grp" data-c="${c}"><small>customer ${c}</small>${byC.filter(o=>o.customer_id===c).map(o=>`<span class="ix" data-id="${o.order_id}">${hm(o.order_time)} → ${o.order_id}</span>`).join('')}</div>`).join('');
+  const draw=i=>{
+    const s=S5[i];
+    g.querySelectorAll('.ix').forEach(x=>{const o=O.find(r=>r.order_id===+x.dataset.id);x.className='ix'+(s.m(o)?' hit':'')});
+    g.querySelectorAll('.grp').forEach(x=>x.classList.toggle('read',s.ok&&O.some(o=>o.customer_id===+x.dataset.c&&s.m(o))));
+    const p=$('#f5plan');p.textContent=s.plan.join('\n');p.className='plan '+(s.ok?'seek':'scan');
+    const v=$('#f5say');v.className='verdict '+(s.ok?'yes':'no');v.textContent=s.say;
+  };
+  pickRow($('#f5pick'),S5.map(s=>'WHERE '+s.label),draw);press($('#f5pick'),0);draw(0);
+}
+FR.mount($('#try5'),{id:'l14-try5',autorun:false,rows:9,sql:"CREATE INDEX IF NOT EXISTS idx_orders_cust_time\n  ON orders (customer_id, order_time);\n\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1;\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_time >= '2026-03-05';\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_time >= '2026-03-05';",examples:[
+  {label:'All three plans',sql:"CREATE INDEX IF NOT EXISTS idx_orders_cust_time\n  ON orders (customer_id, order_time);\n\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1;\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_time >= '2026-03-05';\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_time >= '2026-03-05';"},
+  {label:'The rows themselves',sql:"SELECT order_id, customer_id, order_time\nFROM orders\nWHERE customer_id = 1 AND order_time >= '2026-03-05';"},
+  {label:'Wrong order: (order_time, customer_id)',sql:"DROP INDEX IF EXISTS idx_orders_cust_time;\nCREATE INDEX IF NOT EXISTS idx_orders_time_cust\n  ON orders (order_time, customer_id);\n\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1;\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1 AND order_time >= '2026-03-05';"},
+  {label:'Clean up',sql:"DROP INDEX IF EXISTS idx_orders_cust_time;\nDROP INDEX IF EXISTS idx_orders_time_cust;\nSELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'orders';"}
+]});
+
+/* ---------- Step 6: covering index ---------- */
+const S6=[
+  {label:'SELECT order_time',setup:CT,sql:'SELECT order_time FROM orders WHERE customer_id = 1',plan:['SEARCH orders USING COVERING INDEX idx_orders_cust_time (customer_id=?)'],cover:true},
+  {label:'SELECT customer_id, order_time',setup:CT,sql:'SELECT customer_id, order_time FROM orders WHERE customer_id = 1',plan:['SEARCH orders USING COVERING INDEX idx_orders_cust_time (customer_id=?)'],cover:true},
+  {label:'SELECT order_time, total_amount',setup:CT,sql:'SELECT order_time, total_amount FROM orders WHERE customer_id = 1',plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=?)'],cover:false},
+  {label:'SELECT *',setup:CT,sql:'SELECT * FROM orders WHERE customer_id = 1',plan:['SEARCH orders USING INDEX idx_orders_cust_time (customer_id=?)'],cover:false}
+];
+{
+  const n=O.filter(o=>o.customer_id===1).length;
+  const draw=i=>{
+    const s=S6[i];
+    $('#f6sql').textContent=s.sql.replace(' WHERE','\nWHERE')+';';
+    $('#f6b').className='pbox '+(s.cover?'off':'on');
+    const p=$('#f6plan');p.textContent=s.plan.join('\n');p.className='plan seek';
+    $('#f6n').textContent=s.cover?'0':String(n);
+    $('#f6cap').textContent=s.cover?'Every column asked for is in the index, so the table is never opened.':`At least one column is only in the table, so each of the ${n} matches costs a hop from the index to its row.`;
+  };
+  pickRow($('#f6pick'),S6.map(s=>s.label),draw);press($('#f6pick'),0);draw(0);
+}
+FR.mount($('#try6'),{id:'l14-try6',autorun:false,rows:8,sql:"CREATE INDEX IF NOT EXISTS idx_orders_cust_time\n  ON orders (customer_id, order_time);\n\nEXPLAIN QUERY PLAN SELECT order_time FROM orders WHERE customer_id = 1;\nEXPLAIN QUERY PLAN SELECT order_time, total_amount FROM orders WHERE customer_id = 1;",examples:[
+  {label:'Covered vs not',sql:"CREATE INDEX IF NOT EXISTS idx_orders_cust_time\n  ON orders (customer_id, order_time);\n\nEXPLAIN QUERY PLAN SELECT order_time FROM orders WHERE customer_id = 1;\nEXPLAIN QUERY PLAN SELECT order_time, total_amount FROM orders WHERE customer_id = 1;"},
+  {label:'SQLite\'s INCLUDE: widen the key',sql:"CREATE INDEX IF NOT EXISTS idx_orders_cover\n  ON orders (customer_id, total_amount, status);\n\nEXPLAIN QUERY PLAN\nSELECT total_amount, status FROM orders WHERE customer_id = 1;"},
+  {label:'Clean up',sql:"DROP INDEX IF EXISTS idx_orders_cust_time;\nDROP INDEX IF EXISTS idx_orders_cover;\nSELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'orders';"}
+]});
+
+/* ---------- Step 7: write cost and selectivity ---------- */
+{
+  const IX=['customer_id','order_time','status','total_amount'];
+  let k=2,timers=[];
+  const draw=()=>{
+    timers.forEach(clearTimeout);timers=[];
+    $('#f7w').innerHTML=`<span class="wb">orders table</span>`+IX.slice(0,k).map(c=>`<span class="wb">index on ${c}</span>`).join('');
+    $('#f7cap').textContent=`${k} index${k===1?'':'es'}: each new order means ${1+k} structure${k?'s':''} to update. Loading 100,000 orders means ${fmt(100000*(1+k))} sorted inserts.`;
+  };
+  pickRow($('#f7pick'),['0','1','2','3','4'],i=>{k=i;draw()});press($('#f7pick'),2);draw();
+  $('#f7go').onclick=()=>{
+    draw();const bs=[...$('#f7w').children];
+    bs.forEach((b,i)=>{if(calm())b.classList.add('flash');else timers.push(setTimeout(()=>b.classList.add('flash'),i*350))});
+  };
+  const S=[['customer_id = 4242',10],["status = 'CANCELLED'",5000],["status = 'DELIVERED'",90000]];
+  $('#f7s').innerHTML=barsHTML(S.map(([l,n])=>[l,n,100000,(n/1000).toFixed(n<1000?2:0)+'%',n>50000]))+`<p class="cap" style="margin:0">${S.map(([l,n])=>`${l}: ${fmt(n)} rows`).join(' · ')}. The first is a perfect index job; the last is not.</p>`;
+}
+FR.mount($('#try7'),{id:'l14-try7',rows:10,autorun:false,sql:"-- Needs big_orders. Build it with the first chip if you haven't (or after Reset data).",examples:[
+  {label:'Build big_orders',sql:BUILD},
+  {label:'Load a copy: no indexes',sql:"DROP TABLE IF EXISTS copy0;\nCREATE TABLE copy0 AS SELECT * FROM big_orders WHERE 0;\nINSERT INTO copy0 SELECT * FROM big_orders;\nSELECT COUNT(*) AS loaded FROM copy0;"},
+  {label:'Load a copy: 3 indexes',sql:"DROP TABLE IF EXISTS copy3;\nCREATE TABLE copy3 AS SELECT * FROM big_orders WHERE 0;\nCREATE INDEX c3_customer ON copy3 (customer_id);\nCREATE INDEX c3_time ON copy3 (order_time);\nCREATE INDEX c3_status ON copy3 (status);\nINSERT INTO copy3 SELECT * FROM big_orders;\nSELECT COUNT(*) AS loaded FROM copy3;"},
+  {label:'Add a status index',sql:"CREATE INDEX IF NOT EXISTS idx_big_status ON big_orders (status);\nEXPLAIN QUERY PLAN\nSELECT SUM(total_amount) FROM big_orders WHERE status = 'DELIVERED';"},
+  {label:'DELIVERED (90%) via the index',sql:"SELECT COUNT(*), SUM(total_amount)\nFROM big_orders\nWHERE status = 'DELIVERED';"},
+  {label:'DELIVERED, forced scan',sql:"-- NOT INDEXED is SQLite's way to forbid indexes for one table\nSELECT COUNT(*), SUM(total_amount)\nFROM big_orders NOT INDEXED\nWHERE status = 'DELIVERED';"},
+  {label:'CANCELLED (5%) via the index',sql:"SELECT COUNT(*), SUM(total_amount)\nFROM big_orders\nWHERE status = 'CANCELLED';"},
+  {label:'Partial index',sql:"CREATE INDEX IF NOT EXISTS idx_orders_open ON orders (status)\nWHERE status <> 'DELIVERED';\n\n-- The query repeats the index's condition, so only the 3 open orders are read\nEXPLAIN QUERY PLAN\nSELECT order_id, status FROM orders WHERE status <> 'DELIVERED';"}
+]});
+
+/* ---------- Step 8: sargable pairs ---------- */
+const P8=[
+  {label:'date() on order_time',ix:'CREATE INDEX IF NOT EXISTS idx_orders_time ON orders (order_time);',sel:'SELECT order_id, total_amount FROM orders',bad:"date(order_time) = '2026-03-09'",good:"order_time >= '2026-03-09' AND order_time < '2026-03-10'",bp:['SCAN orders'],gp:['SEARCH orders USING INDEX idx_orders_time (order_time>? AND order_time<?)'],say:'date() has to be computed for every row before it can be compared. The range compares the bare column, so the database jumps to 9 March.'},
+  {label:'strftime() for a month',ix:'CREATE INDEX IF NOT EXISTS idx_orders_time ON orders (order_time);',sel:'SELECT order_id, total_amount FROM orders',bad:"strftime('%Y-%m', order_time) = '2026-03'",good:"order_time >= '2026-03-01' AND order_time < '2026-04-01'",bp:['SCAN orders'],gp:['SEARCH orders USING INDEX idx_orders_time (order_time>? AND order_time<?)'],say:'A month or a year is a range of times. Use >= the first day and < the first day of the next period, so no time on the last day is missed.'},
+  {label:'Maths on total_amount',ix:'CREATE INDEX IF NOT EXISTS idx_orders_amount ON orders (total_amount);',sel:'SELECT order_id, total_amount FROM orders',bad:'total_amount * 2 > 1000',good:'total_amount > 500',bp:['SCAN orders'],gp:['SEARCH orders USING INDEX idx_orders_amount (total_amount>?)'],say:'Move the maths to the other side: divide 1000 by 2 once, instead of multiplying every row by 2.'},
+  {label:'substr() vs LIKE prefix',ix:'CREATE INDEX IF NOT EXISTS idx_customers_email ON customers (email);',pragma:true,sel:'SELECT customer_name FROM customers',bad:"substr(email, 1, 4) = 'anil'",good:"email LIKE 'anil%'",bp:['SCAN customers'],gp:['SEARCH customers USING INDEX idx_customers_email (email>? AND email<?)'],say:"A prefix is a range in sorted order: every email from 'anil' up to 'anim'. SQLite uses the index for LIKE only with case-sensitive LIKE switched on (Go deeper)."},
+  {label:'LIKE with a leading %',ix:'CREATE INDEX IF NOT EXISTS idx_customers_email ON customers (email);',sel:'SELECT customer_name FROM customers',bad:"email LIKE '%@mail.com'",good:null,bp:['SCAN customers'],gp:null,say:'A sorted list helps only if you know how a value starts. There is no rewrite: store the domain in its own indexed column, or use full-text search.'},
+  {label:'Hidden type conversion',ix:'CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders (customer_id);',sel:'SELECT order_id, total_amount FROM orders',bad:"CAST(customer_id AS TEXT) = '1'",good:'customer_id = 1',bp:['SCAN orders'],gp:['SEARCH orders USING INDEX idx_orders_customer (customer_id=?)'],say:"This is what MySQL or SQL Server silently do when a text column meets a number: convert every row. Compare with a value of the column's own type."},
+  {label:'COALESCE on partner_id',ix:'CREATE INDEX IF NOT EXISTS idx_orders_partner ON orders (partner_id);',sel:'SELECT order_id, total_amount FROM orders',bad:'COALESCE(partner_id, 0) = 0',good:'partner_id IS NULL OR partner_id = 0',bp:['SCAN orders'],gp:['MULTI-INDEX OR','INDEX 1','SEARCH orders USING INDEX idx_orders_partner (partner_id=?)','INDEX 2','SEARCH orders USING INDEX idx_orders_partner (partner_id=?)'],say:'Spell out what COALESCE meant. SQLite then runs two index searches (one for NULL, one for 0) and combines them.'},
+  {label:'UPPER() on email',ix:'CREATE INDEX IF NOT EXISTS idx_customers_email ON customers (email);',sel:'SELECT customer_name FROM customers',bad:"UPPER(email) = 'ANIL@MAIL.COM'",good:"email = 'anil@mail.com'",bp:['SCAN customers'],gp:['SEARCH customers USING INDEX idx_customers_email (email=?)'],say:'Store emails lowercased when they are saved, then compare the bare column. Or build a functional index on LOWER(email).'}
+];
+{
+  const sel=$('#f8sel');
+  sel.innerHTML=P8.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');
+  const show=v=>{const vs=v.values.map(r=>r[0]);return vs.length?(vs.length<=6?`Returns ${vs.length}: ${vs.join(', ')}`:`Returns ${vs.length} rows`):'Returns no rows'};
+  const draw=()=>{
+    const p=P8[+sel.value];
+    $('#f8ix').textContent='With an index: '+p.ix.replace('CREATE INDEX IF NOT EXISTS ','').replace(';','');
+    $('#f8b').textContent=`${p.sel}\nWHERE ${p.bad};`;$('#f8bp').textContent=p.bp.join('\n');
+    $('#f8g').textContent=p.good?`${p.sel}\nWHERE ${p.good};`:'-- no sargable form; store the\n-- domain in its own column:\n... WHERE email_domain = \'mail.com\';';
+    const gp=$('#f8gp');gp.hidden=!p.gp;if(p.gp)gp.textContent=p.gp.join('\n');
+    $('#f8cap').textContent=p.say;$('#f8br').textContent='';$('#f8gr').textContent='';
+    FR.query(`${p.sel} WHERE ${p.bad}`).then(r=>{$('#f8br').textContent=show(r)}).catch(()=>{});
+    if(p.good)FR.query(`${p.sel} WHERE ${p.good}`).then(r=>{$('#f8gr').textContent=show(r)+(p.pragma?' (LIKE ignores case, same answer here)':'')}).catch(()=>{});
+  };
+  sel.onchange=draw;draw();
+}
+FR.mount($('#try8'),{id:'l14-try8',autorun:false,rows:8,sql:"CREATE INDEX IF NOT EXISTS idx_orders_time ON orders (order_time);\n\nEXPLAIN QUERY PLAN SELECT order_id FROM orders\nWHERE date(order_time) = '2026-03-09';\nEXPLAIN QUERY PLAN SELECT order_id FROM orders\nWHERE order_time >= '2026-03-09' AND order_time < '2026-03-10';",examples:[
+  {label:'date() vs range: plans',sql:"CREATE INDEX IF NOT EXISTS idx_orders_time ON orders (order_time);\n\nEXPLAIN QUERY PLAN SELECT order_id FROM orders\nWHERE date(order_time) = '2026-03-09';\nEXPLAIN QUERY PLAN SELECT order_id FROM orders\nWHERE order_time >= '2026-03-09' AND order_time < '2026-03-10';"},
+  {label:'LIKE prefix vs leading %',sql:"CREATE INDEX IF NOT EXISTS idx_customers_email ON customers (email);\nPRAGMA case_sensitive_like = ON;\nEXPLAIN QUERY PLAN SELECT customer_name FROM customers WHERE email LIKE 'anil%';\nEXPLAIN QUERY PLAN SELECT customer_name FROM customers WHERE email LIKE '%@mail.com';\nPRAGMA case_sensitive_like = OFF;"},
+  {label:'Functional index',sql:"CREATE INDEX IF NOT EXISTS idx_orders_day ON orders (date(order_time));\n\nEXPLAIN QUERY PLAN SELECT order_id FROM orders\nWHERE date(order_time) = '2026-03-09';"},
+  {label:'Big table: time date()',sql:"-- needs big_orders (step 3, chip 1)\nCREATE INDEX IF NOT EXISTS idx_big_time ON big_orders (order_time);\nSELECT COUNT(*), SUM(total_amount) FROM big_orders\nWHERE date(order_time) = '2025-06-15';"},
+  {label:'Big table: time the range',sql:"SELECT COUNT(*), SUM(total_amount) FROM big_orders\nWHERE order_time >= '2025-06-15' AND order_time < '2025-06-16';"},
+  {label:'Clean up',sql:"DROP INDEX IF EXISTS idx_orders_time;\nDROP INDEX IF EXISTS idx_orders_day;\nDROP INDEX IF EXISTS idx_customers_email;\nSELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL;"}
+]});
+
+/* ---------- Step 9: optimization habits ---------- */
+{
+  const R=[
+    {l:'Only needed columns',b:'SELECT *\nFROM orders;',g:'SELECT order_id, total_amount\nFROM orders;',m:[['Values read',96],['Values read',24]],u:'',cap:'12 rows × 8 columns = 96 values, against 12 × 2 = 24. On a columnar warehouse that is the bytes scanned, and BigQuery bills you by bytes.'},
+    {l:'Filter before joining',b:'SELECT o.order_id, oi.item_id\nFROM orders o\nJOIN order_items oi\n  ON oi.order_id = o.order_id\nWHERE o.customer_id = 1;',g:'WITH mine AS (\n  SELECT order_id FROM orders\n  WHERE customer_id = 1)\nSELECT m.order_id, oi.item_id\nFROM mine m\nJOIN order_items oi\n  ON oi.order_id = m.order_id;',m:[['Rows joined',25],['Rows joined',8]],u:'',cap:'Joining first builds all 25 order-item rows, then keeps 8. Filtering first sends only customer 1\'s 3 orders into the join, which makes just 8 rows. Good optimizers often do this for you; in long Spark pipelines, do it yourself.'},
+    {l:'Aggregate before joining',b:'SELECT SUM(o.total_amount)\nFROM orders o\nJOIN order_items oi\n  ON oi.order_id = o.order_id;',g:'SELECT SUM(total_amount)\nFROM orders;',m:[['Answer (₹)',12482],['Answer (₹)',5723]],u:'₹',cap:'The join repeats each order once per item line (fan-out), so the total is counted 2 or 3 times: ₹12,482 instead of ₹5,723. Check the grain; aggregate each table to the grain you need before joining.'},
+    {l:'EXISTS, not JOIN + DISTINCT',b:'SELECT DISTINCT c.customer_name\nFROM customers c\nJOIN orders o\n  ON o.customer_id = c.customer_id;',g:'SELECT c.customer_name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.customer_id);',m:[['Rows built',12],['Rows built',6]],u:'',cap:'The join builds one row per order (12), then DISTINCT sorts them to remove repeats, leaving 6. EXISTS stops at a customer\'s first order and never makes the repeats.'},
+    {l:'UNION ALL, not UNION',b:"SELECT 'customer', city FROM customers\nUNION\nSELECT 'restaurant', city FROM restaurants;",g:"SELECT 'customer', city FROM customers\nUNION ALL\nSELECT 'restaurant', city FROM restaurants;",m:[['Rows sorted',13],['Rows sorted',0]],u:'',cap:'UNION sorts all 13 rows to look for duplicates. With the label column, a duplicate between the two halves is impossible, so that work is wasted. UNION ALL just stacks them. (Rows repeated inside one half would also be collapsed by UNION.)'},
+    {l:'Keyset paging, not OFFSET',b:'SELECT order_id, total_amount\nFROM orders\nORDER BY order_id\nLIMIT 4 OFFSET 8;',g:'SELECT order_id, total_amount\nFROM orders\nWHERE order_id > 108  -- last id seen\nORDER BY order_id\nLIMIT 4;',m:[['Rows read',12],['Rows read',4]],u:'',cap:'Page 3 with OFFSET reads 12 rows and throws away 8. Page 10,000 would read 40,000. Keyset paging remembers the last id shown and seeks straight past it with the primary-key index: always 4.'},
+    {l:'Window, not correlated subquery',b:'SELECT o.customer_id, o.order_id\nFROM orders o\nWHERE o.order_time = (\n  SELECT MAX(o2.order_time)\n  FROM orders o2\n  WHERE o2.customer_id = o.customer_id);',g:'SELECT customer_id, order_id\nFROM (SELECT customer_id, order_id,\n  ROW_NUMBER() OVER (\n    PARTITION BY customer_id\n    ORDER BY order_time DESC) AS rn\n  FROM orders) t\nWHERE rn = 1;',m:[['Rows read',144],['Rows read',12]],u:'',cap:'Latest order per customer (6 rows). The correlated subquery can run once per outer row: 12 runs × 12 rows = 144 reads without an index. The window function reads the 12 rows once and sorts them.'}
+  ];
+  const draw=i=>{
+    const r=R[i];$('#f9b').textContent=r.b;$('#f9g').textContent=r.g;
+    const mx=Math.max(r.m[0][1],r.m[1][1]);
+    $('#f9m').innerHTML=barsHTML([['Wasteful: '+r.m[0][0],r.m[0][1],mx,r.u+fmt(r.m[0][1]),true],['Better: '+r.m[1][0],r.m[1][1],mx,r.u+fmt(r.m[1][1]),false]]);
+    $('#f9cap').textContent=r.cap;
+  };
+  pickRow($('#f9pick'),R.map(r=>r.l),draw);press($('#f9pick'),0);draw(0);
+}
+FR.mount($('#try9'),{id:'l14-try9',rows:8,sql:"-- Fan-out: the join repeats each order once per item line\nSELECT SUM(o.total_amount) AS inflated\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;",examples:[
+  {label:'Fan-out (wrong total)',sql:"SELECT SUM(o.total_amount) AS inflated\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;"},
+  {label:'Aggregate first, then join',sql:"SELECT o.order_id, o.total_amount, li.lines\nFROM orders o\nJOIN (SELECT order_id, COUNT(*) AS lines\n      FROM order_items GROUP BY order_id) li\n  ON li.order_id = o.order_id\nORDER BY o.order_id;"},
+  {label:'EXISTS vs JOIN + DISTINCT: plans',sql:"EXPLAIN QUERY PLAN\nSELECT DISTINCT c.customer_name\nFROM customers c JOIN orders o ON o.customer_id = c.customer_id;\n\nEXPLAIN QUERY PLAN\nSELECT c.customer_name FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);"},
+  {label:'UNION vs UNION ALL: plans',sql:"EXPLAIN QUERY PLAN\nSELECT city FROM customers UNION SELECT city FROM restaurants;\n\nEXPLAIN QUERY PLAN\nSELECT city FROM customers UNION ALL SELECT city FROM restaurants;"},
+  {label:'Keyset page',sql:"SELECT order_id, total_amount\nFROM orders\nWHERE order_id > 108\nORDER BY order_id\nLIMIT 4;"},
+  {label:'Join plan: orders + customers',sql:"EXPLAIN QUERY PLAN\nSELECT c.customer_name, o.order_id\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id;"}
+]});
+
+/* ---------- Step 10: partitions and file skipping (rows follow big_orders' formula) ---------- */
+{
+  const N=100000,T0=Date.UTC(2025,0,1),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const rowsArr=[];for(let i=1;i<=N;i++)rowsArr.push({i,c:(i*7)%10000+1,t:new Date(T0+i*300000).toISOString().slice(0,19).replace('T',' ')});
+  const months=MON.map((m,k)=>({name:'2025-'+String(k+1).padStart(2,'0'),label:m,n:0}));
+  rowsArr.forEach(r=>months[+r.t.slice(5,7)-1].n++);
+  const files=srt=>{const a=srt?[...rowsArr].sort((x,y)=>x.c-y.c||x.i-y.i):rowsArr;const f=[];for(let k=0;k<10;k++){const s=a.slice(k*10000,(k+1)*10000);f.push({n:s.length,cmin:Math.min(...s.map(r=>r.c)),cmax:Math.max(...s.map(r=>r.c)),tmin:s.reduce((m,r)=>r.t<m?r.t:m,s[0].t),tmax:s.reduce((m,r)=>r.t>m?r.t:m,s[0].t)})}return f};
+  const F=[files(false),files(true)];
+  const PF=[
+    {l:"order_time in March (a range)",read:p=>p.name==='2025-03',say:'The range names the partition column directly, so only the March folder is opened.'},
+    {l:"strftime('%m', order_time) = '03'",read:()=>true,say:'Same rows, but wrapped in a function. Many engines can no longer prove which folders match and read all 12. The sargable rule again.'},
+    {l:'customer_id = 4242',read:()=>true,say:'Months say nothing about customers: customer 4242 has orders in many months. Every folder is read. Partitioning helps only queries that filter the partition column.'},
+    {l:'No filter',read:()=>true,say:'Nothing to prune: all 100,000 rows.'}];
+  const FF=[
+    {l:'customer_id = 4242',read:f=>f.cmin<=4242&&f.cmax>=4242},
+    {l:"order_time on 2025-06-15 (a range)",read:f=>f.tmin<'2025-06-16'&&f.tmax>='2025-06-15'}];
+  let mode=0,fi=0,srt=0;
+  const fp=$('#f10f');
+  fp.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;fi=+b.dataset.i;press(fp,fi);paint()});
+  const draw=()=>{
+    const list=mode===0?PF:FF;
+    fp.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(x.l==='No filter'?'No WHERE at all':'WHERE '+x.l)}</button>`).join('');
+    if(fi>=list.length)fi=0;press(fp,fi);
+    $('#f10sort').hidden=mode===0;
+    paint();
+  };
+  const paint=()=>{
+    const t=$('#f10t');let nR=0,rows=0,html='';
+    if(mode===0){
+      const f=PF[fi];
+      html=months.map(p=>{const r=f.read(p);if(r){nR++;rows+=p.n}return `<div class="tile ${r?'read':'skip'}"><b>${p.name}</b><span>${fmt(p.n)} rows</span></div>`}).join('');
+      $('#f10cap').textContent=f.say;
+      $('#f10n').textContent=`${nR} of 12`;
+    }else{
+      const f=FF[fi],fs=F[srt];
+      html=fs.map((x,k)=>{const r=f.read(x);if(r){nR++;rows+=x.n}return `<div class="tile ${r?'read':'skip'}"><b>file ${k+1}</b><span>cust ${x.cmin}–${x.cmax}</span><span>${x.tmin.slice(5,10)} to ${x.tmax.slice(5,10)}</span></div>`}).join('');
+      $('#f10n').textContent=`${nR} of 10`;
+      $('#f10cap').textContent=srt===0
+        ?(fi===0?'Rows arrive in time order, so every file holds customers 1 to 10,000. Min/max can\'t rule any file out: all 10 are read.':'Files are in arrival order, so their time ranges are narrow and don\'t overlap. Only the file covering 15 June is read.')
+        :(fi===0?'After clustering by customer_id, each file covers 1,000 customers. Only the file with 4001–5000 can hold 4242: 9 of 10 skipped.':'But now every file spans almost the whole year, so a date filter reads all 10. Z-ORDER interleaves both columns to keep both ranges fairly narrow.');
+    }
+    t.innerHTML=html;$('#f10r').textContent=fmt(rows);
+  };
+  pickRow($('#f10mode'),['Partitions by month','Files with min/max'],i=>{mode=i;fi=0;draw()});press($('#f10mode'),0);
+  pickRow($('#f10sort'),['Arrival order','Clustered by customer_id'],i=>{srt=i;paint()});press($('#f10sort'),0);
+  draw();
+}
+FR.mount($('#try10'),{id:'l14-try10',rows:8,autorun:false,sql:"-- Needs big_orders (step 3, chip 1). Rows per month = partition sizes:\nSELECT strftime('%Y-%m', order_time) AS month, COUNT(*) AS rows\nFROM big_orders\nGROUP BY month;",examples:[
+  {label:'Build big_orders',sql:BUILD},
+  {label:'Partition sizes by month',sql:"SELECT strftime('%Y-%m', order_time) AS month, COUNT(*) AS rows\nFROM big_orders\nGROUP BY month;"},
+  {label:'Min/max per "file" (arrival order)',sql:"-- Pretend every 10,000 rows is one file\nSELECT (order_id - 1) / 10000 + 1 AS file,\n       MIN(customer_id) AS min_cust, MAX(customer_id) AS max_cust,\n       MIN(order_time) AS min_time, MAX(order_time) AS max_time\nFROM big_orders\nGROUP BY file;"},
+  {label:'Cluster by customer_id, then min/max',sql:"DROP TABLE IF EXISTS big_sorted;\nCREATE TABLE big_sorted AS\nSELECT * FROM big_orders ORDER BY customer_id, order_id;\n\nSELECT (rowid - 1) / 10000 + 1 AS file,\n       MIN(customer_id) AS min_cust, MAX(customer_id) AS max_cust,\n       MIN(order_time) AS min_time, MAX(order_time) AS max_time\nFROM big_sorted\nGROUP BY file;"},
+  {label:'Which files could hold customer 4242?',sql:"SELECT file FROM (\n  SELECT (order_id - 1) / 10000 + 1 AS file,\n         MIN(customer_id) AS lo, MAX(customer_id) AS hi\n  FROM big_orders GROUP BY file)\nWHERE 4242 BETWEEN lo AND hi;"}
+]});
+
+/* ---------- Step 11: the optimizer's guess ---------- */
+{
+  const r=$('#f11r'),PAGES=1000,ACT=90000;
+  let fixed=null;
+  const est=()=>fixed||Math.round(Math.pow(10,1+4*(+r.value)/100));
+  const draw=()=>{
+    const e=est();$('#f11o').textContent=fmt(e);
+    const ix=e+3,pick=ix<PAGES?'index':'scan',real=pick==='index'?ACT+3:PAGES;
+    const mx=Math.max(PAGES,ix);
+    $('#f11b').innerHTML=barsHTML([['Scan (estimate)',PAGES,mx,fmt(PAGES),pick!=='scan'],['Index (estimate)',ix,mx,fmt(ix),pick!=='index']]);
+    const v=$('#f11say');
+    if(pick==='index'){v.className='verdict no';v.textContent=`It picks the index (${fmt(ix)} pages estimated). Reality: 90,000 rows match, so the index plan reads about ${fmt(real)} pages, ${Math.round(real/PAGES)} times worse than the scan it rejected.`}
+    else{v.className='verdict yes';v.textContent=`It picks the scan: ${fmt(PAGES)} pages. With 90,000 real matches that's the right call; the index plan would cost about ${fmt(ACT+3)}.`}
+  };
+  const setTo=n=>{fixed=n;r.value=String(Math.round((Math.log10(n)-1)*25));draw()};
+  r.oninput=()=>{fixed=null;draw()};$('#f11s').onclick=()=>setTo(50);$('#f11f').onclick=()=>setTo(90000);setTo(50);
+}
+FR.mount($('#try11'),{id:'l14-try11',rows:8,autorun:false,sql:"-- Needs big_orders. Add two indexes, collect statistics, read them:\nCREATE INDEX IF NOT EXISTS idx_big_customer ON big_orders (customer_id);\nCREATE INDEX IF NOT EXISTS idx_big_status ON big_orders (status);\nANALYZE;\nSELECT * FROM sqlite_stat1 WHERE tbl = 'big_orders';",examples:[
+  {label:'Build big_orders',sql:BUILD},
+  {label:'ANALYZE and read the stats',sql:"CREATE INDEX IF NOT EXISTS idx_big_customer ON big_orders (customer_id);\nCREATE INDEX IF NOT EXISTS idx_big_status ON big_orders (status);\nANALYZE;\nSELECT * FROM sqlite_stat1 WHERE tbl = 'big_orders';"},
+  {label:'Plan for DELIVERED after ANALYZE',sql:"EXPLAIN QUERY PLAN\nSELECT SUM(total_amount) FROM big_orders WHERE status = 'DELIVERED';"},
+  {label:'Time it: index vs forced scan',sql:"SELECT SUM(total_amount) AS via_index\nFROM big_orders WHERE status = 'DELIVERED';\n-- Run this one alone to compare the time:\n-- SELECT SUM(total_amount) FROM big_orders NOT INDEXED WHERE status = 'DELIVERED';"},
+  {label:'Real counts per status',sql:"SELECT status, COUNT(*) AS rows\nFROM big_orders\nGROUP BY status;"}
+]});
+
+/* ---------- Put it together ---------- */
+FR.mount($('#sandbox'),{id:'l14-sandbox',autorun:false,rows:9,sql:"-- Tune this query: delivered orders of one customer, newest first\nEXPLAIN QUERY PLAN\nSELECT order_id, total_amount\nFROM orders\nWHERE customer_id = 7 AND status = 'DELIVERED'\nORDER BY order_time DESC;",examples:[
+  {label:'1. Plan before',sql:"DROP INDEX IF EXISTS idx_orders_c_s_t;\nEXPLAIN QUERY PLAN\nSELECT order_id, total_amount\nFROM orders\nWHERE customer_id = 7 AND status = 'DELIVERED'\nORDER BY order_time DESC;"},
+  {label:'2. Equality, equality, sort column',sql:"CREATE INDEX IF NOT EXISTS idx_orders_c_s_t\n  ON orders (customer_id, status, order_time);\nEXPLAIN QUERY PLAN\nSELECT order_id, total_amount\nFROM orders\nWHERE customer_id = 7 AND status = 'DELIVERED'\nORDER BY order_time DESC;"},
+  {label:'3. The answer',sql:"SELECT order_id, total_amount, order_time\nFROM orders\nWHERE customer_id = 7 AND status = 'DELIVERED'\nORDER BY order_time DESC;"},
+  {label:'All indexes I created',sql:"SELECT name, tbl_name, sql\nFROM sqlite_master\nWHERE type = 'index' AND sql IS NOT NULL;"},
+  {label:'Clean up',sql:"DROP INDEX IF EXISTS idx_orders_c_s_t;\nSELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'orders';"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'There is an index on (customer_id, order_time). Which filter can NOT use it to jump to the rows?',opts:["WHERE customer_id = 1","WHERE customer_id = 1 AND order_time >= '2026-03-05'","WHERE order_time >= '2026-03-05'","WHERE order_time >= '2026-03-05' AND customer_id = 1"],a:2,why:'Leftmost-prefix rule: the index is sorted by customer_id first, so order_time alone is scattered across every customer. The order of conditions in WHERE does not matter.'},
+  {q:'Which filter on orders is sargable (can use an index on order_time)?',opts:["date(order_time) = '2026-03-09'","strftime('%d', order_time) = '09'","order_time >= '2026-03-09' AND order_time < '2026-03-10'","order_time LIKE '%03-09%'"],a:2,why:'Only the range leaves order_time bare. The others wrap it in a function or use a leading wildcard, so every row must be checked.'},
+  {q:'EXPLAIN QUERY PLAN shows "SCAN orders". What does that mean?',opts:['The query used an index','Every row of orders is read','The query failed','The table is sorted'],a:1,why:'SCAN is a full table scan. SEARCH … USING INDEX means it jumped with an index.'},
+  {q:'90% of big_orders rows are DELIVERED. Why might an optimizer ignore an index on status for WHERE status = \'DELIVERED\'?',opts:['Indexes only work on numbers','The filter is not selective: one hop per row for 90% of the table costs more than one scan','status is not the primary key','The index is clustered'],a:1,why:'Low selectivity. An index wins when it returns a small share of rows, like status = \'CANCELLED\' (5%) or customer_id = 4242 (0.01%).'},
+  {q:'Which index best serves this query?',code:"SELECT order_id, total_amount FROM orders\nWHERE customer_id = ? AND status = 'DELIVERED'\nORDER BY order_time DESC;",opts:['(order_time)','(status)','(customer_id, status, order_time)','(order_time, status, customer_id)'],a:2,why:'Equality columns first, then the sort column, so matching rows come out already in time order. Adding total_amount (INCLUDE, or at the end of the key) would make it covering.'},
+  {q:'You store a billion events in Delta and most queries filter by date. How should you lay out the table?',opts:['Partition by user_id','Partition by event date, cluster or Z-ORDER by user_id','One partition per event','Add a B-tree index on every column'],a:1,why:'A date is commonly filtered and has low-to-medium cardinality. Partitioning by user_id causes the small-file problem; clustering by it keeps file min/max ranges narrow instead.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l14',tasks:[
+  {q:'Show the query plan for finding order 108: EXPLAIN QUERY PLAN of SELECT * FROM orders WHERE order_id = 108.',sol:"EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_id = 108;",h:'Put EXPLAIN QUERY PLAN in front of the SELECT.'},
+  {q:'Orders placed on 2026-03-09, written sargably (a range on the bare order_time, no date() or strftime). Return order_id and total_amount.',sol:"SELECT order_id, total_amount FROM orders WHERE order_time >= '2026-03-09' AND order_time < '2026-03-10';",h:"order_time >= '2026-03-09' AND order_time < '2026-03-10'."},
+  {q:'Rewrite sargably: SELECT order_id FROM orders WHERE strftime(\'%m\', order_time) = \'03\' AND strftime(\'%Y\', order_time) = \'2026\'. Return order_id.',sol:"SELECT order_id FROM orders WHERE order_time >= '2026-03-01' AND order_time < '2026-04-01';",h:"A month is a range: >= the 1st of March, < the 1st of April."},
+  {q:'Rewrite sargably: orders where total_amount * 2 > 1000. Return order_id and total_amount.',sol:"SELECT order_id, total_amount FROM orders WHERE total_amount > 500;",h:'Move the maths to the right side: 1000 / 2.'},
+  {q:'Orders with no rider, without COALESCE (keep partner_id bare). Return order_id and status.',sol:"SELECT order_id, status FROM orders WHERE partner_id IS NULL;",h:'partner_id IS NULL.'},
+  {q:'Customers whose email starts with "b", using a LIKE prefix (not substr). Return customer_name and email.',sol:"SELECT customer_name, email FROM customers WHERE email LIKE 'b%';",h:"email LIKE 'b%'."},
+  {q:'Names of customers who placed at least one order, using EXISTS instead of JOIN + DISTINCT. Return customer_name.',sol:"SELECT c.customer_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);",h:'WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id).'},
+  {q:"Every city from customers and restaurants with a label column ('customer' or 'restaurant'), keeping all rows, using UNION ALL. Return the label and city.",sol:"SELECT 'customer', city FROM customers UNION ALL SELECT 'restaurant', city FROM restaurants;",h:"SELECT 'customer', city FROM customers UNION ALL SELECT 'restaurant', city FROM restaurants."},
+  {q:'Avoid fan-out: for each order, return order_id, total_amount and its number of item lines, by counting order_items per order in a subquery first and then joining.',sol:"SELECT o.order_id, o.total_amount, li.lines FROM orders o JOIN (SELECT order_id, COUNT(*) AS lines FROM order_items GROUP BY order_id) li ON li.order_id = o.order_id;",h:'JOIN (SELECT order_id, COUNT(*) AS lines FROM order_items GROUP BY order_id) li ON li.order_id = o.order_id.'},
+  {q:'Keyset paging: the 4 orders that come after order 104, by order_id, without OFFSET. Return order_id and total_amount.',sol:"SELECT order_id, total_amount FROM orders WHERE order_id > 104 ORDER BY order_id LIMIT 4;",ordered:true,h:'WHERE order_id > 104 ORDER BY order_id LIMIT 4.'}
+]});
+}
+</script>
+</body>
+</html>

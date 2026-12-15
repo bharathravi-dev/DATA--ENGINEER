@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Chapter: All Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- page-specific styles below ---- */
+.part{margin-top:34px}
+.part:first-child{margin-top:0}
+.part>p{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:100%}
+a.card:hover{border-color:var(--acc)}
+a.card:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
+.card .no{grid-row:span 3;width:44px;height:44px;font-size:14px!important;border-radius:50%;display:grid;place-items:center;background:var(--pan);border:1px solid var(--line2);font:600 15px "JetBrains Mono",monospace;font-variant-ligatures:none}
+.card.done .no{background:color-mix(in srgb,var(--acc) 35%,var(--card));border-color:var(--acc)}
+.card b{font-size:17px;line-height:1.35}
+.card span{color:var(--mut);font-size:15px;line-height:1.5}
+.card small{color:var(--mut);font-size:13px}
+.card.off{opacity:.55}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.start a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.start a.pri{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.steps{margin:6px 0 0;padding-left:20px}
+.steps li{margin-bottom:6px;max-width:70ch}
+.note{color:var(--mut);font-size:15px}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>SQL and databases, one step at a time</h1>
+      <p>Chapter 1 of the data engineering notes, as interactive lessons. Every example uses FoodRun, a made-up food-delivery app like Swiggy or Zomato, and every query runs right here in your browser.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>How to use these lessons</h2>
+      <ol class="steps">
+        <li>Go in order. Each lesson uses only what the earlier ones taught.</li>
+        <li>In each step, read the plain-words box, press the buttons in the figure, then run the Try it query and change it.</li>
+        <li>Finish a lesson with its quick check and practice tasks. The practice checks your answer against the expected result.</li>
+        <li>When you want to explore freely, open the SQL playground.</li>
+      </ol>
+      <div class="start" id="start"></div>
+    </div>
+    <div class="before"><b>What you need:</b> nothing to install. The database is SQLite running inside the page, with six FoodRun tables: restaurants, customers, delivery_partners, menu_items, orders and order_items. <b>Changed data by mistake?</b> Press Reset data under any query box.</div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="in" id="parts"></div>
+</section>
+
+<footer class="band lesson-foot"><div class="in"><p class="note" id="foot"></p></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PARTS=[
+  {t:'Part 1: Foundations',d:'What a database is, the FoodRun data, and how a query runs.',n:['01','02','03'],
+   x:{'01':['What a database is, the main types, and why SQL','2 hrs'],'02':['Meet the FoodRun tables and the in-browser database','1–2 hrs'],'03':['The order a database really runs your query in','1 hr']}},
+  {t:'Part 2: Core SQL',d:'Read, filter, total and combine data.',n:['04','05','06','07','08','09'],
+   x:{'04':['SELECT, WHERE, ORDER BY, LIMIT, DISTINCT and CASE','3 hrs'],'05':['What NULL means and the traps it sets','2 hrs'],'06':['COUNT, SUM, AVG, GROUP BY and HAVING','3 hrs'],'07':['Text, number and date functions','3 hrs'],'08':['Every join type, self joins and the fan-out trap','4 hrs'],'09':['Subqueries, EXISTS, CTEs and recursive CTEs','3 hrs']}},
+  {t:'Part 3: Advanced SQL',d:'Window functions, reshaping, changing data, and speed.',n:['10','11','12','13','14'],
+   x:{'10':['Ranking, LAG and LEAD, running totals and frames','5 hrs'],'11':['UNION, INTERSECT, EXCEPT, pivot and unpivot','2 hrs'],'12':['CREATE, INSERT, UPDATE, DELETE, MERGE and constraints','3 hrs'],'13':['Views, transactions, ACID and isolation levels','2 hrs'],'14':['Indexes, query plans and writing fast queries','3 hrs']}},
+  {t:'Part 4: Interview and practice',d:'Turn what you learned into interview answers.',n:['15','16','18','19'],
+   x:{'15':['The patterns behind most SQL interview questions','5 hrs'],'16':['36 mixed exercises with checked answers and solutions',''],'18':['79 interview questions as flashcards',''],'19':['A 6-week plan and the chapter checklist','']}}
+];
+const L=Object.fromEntries(FR.LESSONS.map(l=>[l[0],l]));
+const solved=n=>{try{return JSON.parse(localStorage.getItem('frx-l'+n)||'[]').length}catch(e){return 0}};
+const card=n=>{
+  const l=L[n],h=FR.lessonHref(l),[desc,time]=PARTS.find(p=>p.n.includes(n)).x[n],s=solved(n);
+  const meta=[time,s?`${s} practice task${s===1?'':'s'} solved`:''].filter(Boolean).join(' · ');
+  const inner=`<div class=no>${n}</div><b>${FR.esc(l[1])}</b><span>${FR.esc(desc)}</span>${meta?`<small>${FR.esc(meta)}</small>`:''}`;
+  return h?`<a class="card${s?' done':''}" href="${FR.esc(h)}">${inner}</a>`:`<div class="card off">${inner.replace('</span>',' (coming)</span>')}</div>`;
+};
+$('#parts').innerHTML=PARTS.map(p=>`<div class=part><h2>${FR.esc(p.t)}</h2><p>${FR.esc(p.d)}</p><div class=grid>${p.n.map(card).join('')}</div></div>`).join('');
+const ref=FR.href(FR.DBREF[0],FR.DBREF[1]);
+const py=FR.href('https://claude.ai/artifact/JUnpdQy4G7rDvXB5jMXzEu','../../chapter-02-python/interactive/index.html');
+$('#parts').insertAdjacentHTML('beforeend',`<div class=part><h2>Reference and next chapter</h2><p>Look things up whenever you need them, then carry on to Python.</p><div class=grid>${ref?`<a class=card href="${FR.esc(ref)}"><div class=no>DB</div><b>Database commands explorer</b><span>Commands for 23 databases: PostgreSQL, MySQL, SQL Server, Oracle, Spark, Snowflake, BigQuery, MongoDB and more, searchable and side by side</span></a>`:''}${py?`<a class=card href="${FR.esc(py)}"><div class=no>Py</div><b>Chapter 2: Python for data engineering</b><span>The same FoodRun app in Python: files, messy data, APIs, pandas and a tested ETL pipeline, all runnable in the page</span></a>`:''}</div></div>`);
+const first=FR.lessonHref(L['01']),pg=FR.href(FR.PLAYGROUND[0],FR.PLAYGROUND[1]);
+$('#start').innerHTML=`<a class=pri href="${FR.esc(first)}">Start with lesson 01</a><a href="${FR.esc(pg)}">Open the SQL playground</a>`;
+$('#foot').textContent='FoodRun and its data are made up for practice.';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 11: Modules, Packages, Config and CLI</title>
+<meta name="claude:search" content="An interactive Python lesson on modules, imports, packages, project layout, configuration with environment variables, .env and config files, config layering, secrets and argparse command-line tools, for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,pre,pre *{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.figure.full{margin-top:18px}
+.mut{color:var(--mut)}
+a[data-l]{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a[data-l]:not([href]){color:inherit;text-decoration:none}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,ol+pre,.tbl-wrap+p,pre+.tbl-wrap,p+.tbl-wrap{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+pre.term{background:var(--pan)}
+pre.term .p{color:var(--mut);user-select:none}
+pre.term .o{color:color-mix(in srgb,var(--ink) 80%,var(--mut))}
+pre.file::before{content:attr(data-name);display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.txt button{font-family:"Inter",system-ui,sans-serif;font-size:14px}
+#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#recap .cheat code{white-space:pre;overflow-x:auto;font-size:13px}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.log{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",monospace;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.log:empty::before{content:"(nothing yet)";color:var(--mut)}
+.log .e{color:var(--bad)}
+.log .m{color:var(--mut)}
+/* code shown line by line */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.skip{opacity:.4;text-decoration:line-through;text-decoration-color:var(--mut)}
+.code .ln.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.codes{display:grid;gap:8px}
+/* stepper (house style from lesson 03) */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.vgrp{border:1px dashed var(--line2);border-radius:10px;padding:8px;margin-bottom:10px}
+.vgrp.g{border-color:color-mix(in srgb,var(--g2) 55%,transparent);background:color-mix(in srgb,var(--g2) 5%,transparent)}
+.vgrp .vars{margin:0}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.stp{grid-template-columns:minmax(0,1fr)}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+/* module cards and names */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.mod{border:1px solid var(--line2);border-radius:12px;padding:8px 10px;background:var(--pan);display:grid;gap:6px;align-content:start;transition:border-color .3s,background .3s}
+.mod>header{font:600 13px "JetBrains Mono",monospace;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.mod>header small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.mod.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip2{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font:13px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.chip2.hit{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.chip2.mut{color:var(--mut);border-style:dashed}
+.names{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;align-items:center;border:1px dashed var(--line2);border-radius:10px;padding:6px 8px}
+.nm{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font:13px "JetBrains Mono",monospace;animation:pop .35s ease-out}
+.nm small{font:500 11px "Inter",sans-serif;color:var(--mut)}
+.nm.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.nm.bad{border-color:var(--bad);color:var(--bad)}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere;margin:0}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.no b{color:var(--bad)}
+.verdict.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+/* sys.path search */
+.folders{display:grid;gap:6px}
+.fold{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);transition:background .3s,border-color .3s,opacity .3s}
+.fold>i{font:600 13px "JetBrains Mono",monospace;font-style:normal;color:var(--mut);padding-top:2px}
+.fold>div>b{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.fold>div>small{display:block;font-size:12px;color:var(--mut)}
+.fold .chips{margin-top:4px}
+.fold>span{font:600 12px "Inter",sans-serif;color:var(--mut);white-space:nowrap}
+.fold.look{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 7%,var(--card))}
+.fold.miss{opacity:.55}
+.fold.found{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.fold.found>span{color:var(--acc-ink)}
+.fold.skip{opacity:.35}
+.ctl label{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink);flex:none}
+/* file tree */
+.tree{font:14px/1.5 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:6px;display:grid;gap:2px}
+.tree button{display:flex;gap:8px;align-items:center;min-height:36px;width:100%;padding:2px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .25s,border-color .25s}
+.tree button:hover{border-color:var(--line2)}
+.tree button small{font:500 12px "Inter",sans-serif;color:var(--mut);margin-left:auto;text-align:right}
+.tree button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.tree button.from{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 10%,var(--card))}
+.tree button.to{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.tree .dir{font-weight:600}
+.tree .ind1{padding-left:26px}.tree .ind2{padding-left:46px}.tree .ind3{padding-left:66px}
+.fview{display:grid;gap:8px}
+.fview pre{font-size:13px;max-height:360px;overflow:auto}
+.kv{display:grid;gap:6px}
+.kv>div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font-size:14px}
+.kv>div>span:first-child{color:var(--mut);font-size:13px}
+.kv>div code{font-size:13px}
+.kv>div.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.kv>div.no>span:last-child{color:var(--bad)}
+.kv>div.yes{border-color:var(--acc)}
+@media(max-width:480px){.kv>div{grid-template-columns:minmax(0,1fr)}}
+/* two columns of small boxes */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;font:600 12px "Inter",sans-serif;padding:2px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card)}
+.badge.acc{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.badge.bad{border-color:var(--bad);color:var(--bad)}
+/* config layers */
+.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.layer{border:2px solid var(--line2);border-radius:12px;padding:8px 10px;background:var(--card);display:grid;gap:6px;align-content:start;transition:opacity .3s,border-color .3s}
+.layer>label{display:flex;gap:8px;align-items:center;min-height:44px;font:600 14px "Inter",sans-serif;cursor:pointer}
+.layer>label input{width:22px;height:22px;accent-color:var(--acc-ink);flex:none}
+.layer>label small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.layer.off{opacity:.45;border-style:dashed}
+.layer .kvl{font:13px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.layer .kvl div{border-left:4px solid var(--lc);padding-left:6px}
+.layer.off .kvl div{text-decoration:line-through}
+.L0{--lc:var(--g3)}.L1{--lc:var(--g2)}.L2{--lc:var(--g4)}.L3{--lc:var(--g1)}
+.L0.layer{border-color:color-mix(in srgb,var(--g3) 55%,transparent)}.L1.layer{border-color:color-mix(in srgb,var(--g2) 55%,transparent)}.L2.layer{border-color:color-mix(in srgb,var(--g4) 55%,transparent)}.L3.layer{border-color:color-mix(in srgb,var(--g1) 55%,transparent)}
+.result{display:grid;gap:6px}
+.result>div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;animation:pop .3s ease-out}
+.result>div small{margin-left:auto;font:600 12px "Inter",sans-serif;color:var(--mut)}
+/* argparse */
+.cmd{font:14px/1.5 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.cmd .p{color:var(--mut)}
+.argrow{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:8px;align-items:center}
+.argrow>span{font:600 13px "JetBrains Mono",monospace;color:var(--mut)}
+@media(max-width:480px){.argrow{grid-template-columns:minmax(0,1fr)}}
+.args{display:grid;gap:6px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.cal{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.day{border:1px solid var(--line2);border-radius:10px;padding:6px 4px;background:var(--card);text-align:center;font:12px/1.35 "Inter",sans-serif;transition:background .3s,border-color .3s,opacity .3s}
+.day b{display:block;font:600 14px "JetBrains Mono",monospace}
+.day.out{opacity:.4}
+.day.run{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 12%,var(--card))}
+.day.done{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.files{display:grid;gap:4px;font:13px "JetBrains Mono",monospace}
+.files>div{display:flex;flex-wrap:wrap;gap:4px 10px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card);animation:pop .3s ease-out}
+.files>div.dup{border-color:var(--bad);color:var(--bad)}
+.files:empty::before{content:"(no output files yet)";color:var(--mut)}
+/* fingerprints */
+.fp{display:grid;gap:6px}
+.fp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font:13px "JetBrains Mono",monospace}
+.fp>div.chg{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.fp>div>small{grid-column:1/-1;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.fp>div button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 12px "Inter",sans-serif;cursor:pointer}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Modules, packages, config and command-line tools</h1>
+      <p>Lesson 11 of the Python chapter. After this page you can split FoodRun's pipeline into modules and a package, keep its settings and secrets out of the code, and run it from the command line for any day, the way a scheduler does.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Import modules three ways, and write your own module as a <code>.py</code> file</li>
+        <li>See where Python looks for a module, and why a file called <code>statistics.py</code> breaks things</li>
+        <li>Use <code>if __name__ == "__main__":</code> so one file is both a module and a program</li>
+        <li>Group modules into a package with <code>__init__.py</code>, use absolute and relative imports, and lay out a real project</li>
+        <li>Keep settings out of the code: environment variables, <code>.env</code> files, JSON/TOML/INI files, and layering them</li>
+        <li>Keep secrets safe, and build a command-line tool with <code>argparse</code> that can rerun any past day</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01–10, especially functions (05), reading files and JSON (07), exceptions (08), dataclasses (09) and generators (10). <b>New words here:</b> module, import, <code>sys.path</code>, package, <code>__init__.py</code>, absolute and relative import, project root, configuration, environment variable, secret, config layering, command-line interface (CLI), argument, flag, exit code, backfill. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 17</span>
+    <h2>What is a module? Borrowing code with import</h2>
+    <p class="plain"><b>In plain words:</b> a <b>module</b> is a file of ready-made Python code. FoodRun's app doesn't write its own square-root or average function. It borrows them: <code>import math</code> means "fetch the math toolbox and keep it on the table, under the name <code>math</code>".</p>
+    <div class="split">
+      <div>
+        <p>Python comes with hundreds of modules, called the <b>standard library</b>. <code>import</code> loads one and gives you <b>one new name</b> that points to it. Everything inside is reached with a dot: <code>math.sqrt</code> means "the <code>sqrt</code> that lives in <code>math</code>".</p>
+<pre class="py">import math
+import statistics
+
+amounts = [260, 778, 448, 200]
+print(math.sqrt(16))
+print(math.ceil(448 / 100))
+print(statistics.mean(amounts))
+print(statistics.median(amounts))
+print(type(math).__name__)</pre>
+<pre class="out">4.0
+5
+421.5
+354.0
+module</pre>
+        <p style="margin-top:12px"><code>math.ceil</code> rounds up, so 4.48 becomes 5. The median of four amounts is the average of the middle two, (260 + 448) / 2. The last line shows that a module is a value like any other: its type is <code>module</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="mods" id="f1mods"></div>
+        <p class="lbl">Your names</p>
+        <div class="names" id="f1names"></div>
+        <p class="lbl">Run a line</p>
+        <div class="pick" id="f1pick" role="group" aria-label="Line to run"></div>
+        <pre class="log" id="f1log" aria-live="polite"></pre>
+        <div class="row"><button type="button" class="btn" id="f1reset">Start again</button></div>
+        <p class="cap">Press the lines in any order. <code>import</code> adds one name to your names. A dotted name like <code>math.sqrt</code> works only after the import, and a bare <code>sqrt</code> never does: it lives inside the module.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: using the inside name without the module</h4><p>After <code>import math</code>, writing <code>sqrt(16)</code> gives <code>NameError: name 'sqrt' is not defined</code>. Your code has the name <code>math</code>, not <code>sqrt</code>. Write <code>math.sqrt(16)</code>, or import the name itself (step 2).</p></div>
+    <details class="deeper"><summary>Go deeper: modules are objects, and dir()</summary><div>
+      <p>A module is an object with attributes, like the objects in lesson 09. <code>dir(math)</code> lists its names (61 public ones), and <code>help(math.ceil)</code> prints the documentation of one of them. Printing a module tells you where it came from: <code>&lt;module 'math' (built-in)&gt;</code> is compiled into Python itself, while <code>&lt;module 'statistics' from '/lib/python312.zip/statistics.py'&gt;</code> is an ordinary <code>.py</code> file you could open and read. The standard library is written mostly in Python.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 17</span>
+    <h2>Three ways to write an import</h2>
+    <p class="plain"><b>In plain words:</b> it's like ordering from a FoodRun restaurant. You can take the whole menu (<code>import statistics</code>), just the two dishes you want (<code>from statistics import mean, median</code>), or give a long name a short nickname (<code>import datetime as dt</code>).</p>
+    <div class="split">
+      <div>
+<pre class="py">import statistics
+from statistics import mean, median
+import datetime as dt
+
+amounts = [260, 778, 448]
+print(statistics.mean(amounts))
+print(mean(amounts), median(amounts))
+print(dt.date(2026, 3, 1).isoformat())</pre>
+<pre class="out">495.3333333333333
+495.3333333333333 448
+2026-03-01</pre>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>You write</th><th>New names</th><th>You call</th></tr></thead>
+          <tbody>
+            <tr><td><code>import statistics</code></td><td><code>statistics</code></td><td><code>statistics.mean(x)</code></td></tr>
+            <tr><td><code>from statistics import mean</code></td><td><code>mean</code></td><td><code>mean(x)</code></td></tr>
+            <tr><td><code>import statistics as st</code></td><td><code>st</code></td><td><code>st.mean(x)</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Some nicknames are used by everyone, so other people's code reads the same as yours: <code>import pandas as pd</code>, <code>import numpy as np</code>, <code>import datetime as dt</code>.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick an import</p>
+        <div class="pick" id="f2pick" role="group" aria-label="Import style"></div>
+        <div class="mod" id="f2mod"></div>
+        <p class="lbl">Your names after this line</p>
+        <div class="names" id="f2names"></div>
+        <p class="verdict" id="f2say" aria-live="polite"></p>
+        <p class="cap">The card is the <code>statistics</code> module with all 20 of its public names. Highlighted names are the ones copied into your code. <code>import *</code> copies all of them at once.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: from module import *</h4><p><code>from statistics import *</code> pours every public name into your file. You can no longer tell where a name came from, and it silently replaces names you already had:</p>
+<pre class="py">def mean(values):
+    return "my own mean"
+
+from statistics import *
+print(mean([1, 2]))</pre>
+<pre class="out">1.5</pre>
+      <p style="margin-top:10px">Your own <code>mean</code> is gone, with no warning. Import the names you need, or the whole module.</p></div>
+    <p><b>Where imports go.</b> Put all imports at the top of the file, in three groups with a blank line between them: the standard library, then installed (third-party) packages, then your own modules.</p>
+<pre><span class="k">import</span> json
+<span class="k">import</span> os
+<span class="k">from</span> datetime <span class="k">import</span> date
+
+<span class="k">import</span> pandas <span class="k">as</span> pd
+
+<span class="k">from</span> foodrun_etl.transform <span class="k">import</span> clean_status</pre>
+    <details class="deeper"><summary>Go deeper: what from-imports really do, __all__, and sorting imports</summary><div>
+      <p><b>The whole module still runs.</b> <code>from statistics import mean</code> loads all of <code>statistics</code>, then copies one name into your file. It saves typing, not memory or time.</p>
+      <p><b><code>__all__</code></b> is a list a module can define to say which names <code>import *</code> copies. <code>statistics.__all__</code> holds the 20 names in the figure.</p>
+      <p><b>Importing by a string.</b> <code>importlib.import_module("statistics")</code> imports a module whose name you only know while the program runs, for example a plugin named in a config file.</p>
+      <p><b>Tools.</b> Nobody sorts imports by hand: <code>ruff check --select I --fix</code> (or the older <code>isort</code>) puts them in the three groups for you. Lesson 16 covers ruff.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 17</span>
+    <h2>Your own module: any .py file, run once</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's cleaning code is needed by three scripts. Instead of copying it three times, you put it in one file, <code>cleaning.py</code>, and each script says <code>import cleaning</code>. Fix a bug once, and all three get the fix.</p>
+    <div class="split">
+      <div>
+        <p>Any <code>.py</code> file is a module, and its name is the file name without <code>.py</code>. On your computer you would make <code>cleaning.py</code> in your editor, next to your script. On this page there is no editor for files, so the code writes the file with <code>open(...).write()</code> from lesson 07, then imports it.</p>
+<pre class="py">code = '''print("cleaning.py is running")
+
+def clean_status(text):
+    return text.strip().upper()
+'''
+with open("cleaning.py", "w") as f:
+    f.write(code)
+
+import cleaning
+import cleaning
+print(cleaning.clean_status("  delivered "))</pre>
+<pre class="out">cleaning.py is running
+DELIVERED</pre>
+        <p style="margin-top:12px">Look at the output: the module was imported twice, but its <code>print</code> ran <b>once</b>. The first <code>import</code> runs the file from top to bottom and keeps the result in <code>sys.modules</code>, Python's list of modules already loaded. Every later <code>import cleaning</code> finds it there and runs nothing.</p>
+      </div>
+      <div>
+        <p>That is why a module's top level should only <b>define</b> things: functions, classes, constants. Work such as reading files or loading a database belongs inside functions, so it happens only when someone calls them.</p>
+        <p>On this page, each press of <b>Run code</b> forgets your own modules and loads them again, like restarting a notebook. In a long-running program or a notebook, editing <code>cleaning.py</code> and importing again gives you the <b>old</b> version.</p>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f3"></div>
+      <p class="cap">Press Next step. The first <code>import</code> jumps into <code>cleaning.py</code> and runs it. The second one finds <code>cleaning</code> in <code>sys.modules</code> and skips the file.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: "I changed my module, but nothing changed"</h4><p>In a notebook or a running program, a second <code>import</code> doesn't reread the file. Restart the kernel or program, or call <code>importlib.reload(cleaning)</code>, shown below.</p></div>
+    <details class="deeper"><summary>Go deeper: importlib.reload, __pycache__ and invalidate_caches</summary><div>
+<pre class="py">import importlib
+
+with open("fees.py", "w") as f:
+    f.write("DELIVERY_FEE = 30\n")
+import fees
+print(fees.DELIVERY_FEE)
+
+with open("fees.py", "w") as f:
+    f.write("DELIVERY_FEE = 45  # new price\n")
+import fees                  # already loaded: nothing happens
+print(fees.DELIVERY_FEE)
+importlib.reload(fees)       # run the file again
+print(fees.DELIVERY_FEE)</pre>
+<pre class="out">30
+30
+45</pre>
+      <p style="margin-top:10px"><code>reload</code> runs the file again into the same module object. Names other files copied with <code>from fees import DELIVERY_FEE</code> keep the old value, so restarting is safer. In Jupyter, <code>%load_ext autoreload</code> then <code>%autoreload 2</code> reloads changed modules for you.</p>
+      <p><b><code>__pycache__</code>.</b> The first import compiles the file to bytecode and saves it as <code>__pycache__/cleaning.cpython-312.pyc</code>, so later program starts are faster. Python rebuilds it when the source changes. Never edit it, and keep it out of Git.</p>
+      <p><b>Writing a module and importing it in the same program.</b> Python caches the list of files in each folder. If a program creates a new <code>.py</code> file and imports it straight away, call <code>importlib.invalidate_caches()</code> first, or the import may not see the file.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 17</span>
+    <h2>Where does Python look for a module? sys.path</h2>
+    <p class="plain"><b>In plain words:</b> <code>import cleaning</code> doesn't search your whole disk. Python checks a short list of folders, in order, and takes the <b>first</b> match. The list is called <code>sys.path</code>.</p>
+    <div class="split">
+      <div>
+        <p>After checking <code>sys.modules</code> and the few modules built into Python itself (like <code>math</code>), Python walks <code>sys.path</code>:</p>
+        <ol>
+          <li><b>the folder of the script you ran</b> (or the current folder for <code>python -m</code> and notebooks);</li>
+          <li>folders in the <code>PYTHONPATH</code> environment variable, if you set one;</li>
+          <li><b>the standard library</b>;</li>
+          <li><b><code>site-packages</code></b>: where <code>pip install</code> puts packages, inside the active virtual environment.</li>
+        </ol>
+<pre class="py">import sys
+for folder in sys.path:
+    print(folder)</pre>
+<pre class="out">/home/pyodide
+/lib/python312.zip
+/lib/python3.12
+/lib/python3.12/lib-dynload
+/lib/python3.12/site-packages</pre>
+        <p style="margin-top:12px">That is the browser's list; <code>/home/pyodide</code> is this page's working folder. On a laptop with a virtual environment it looks more like this:</p>
+<pre class="term"><span class="p">$ </span>python -c "import sys; print('\n'.join(sys.path))"
+<span class="o">/Users/you/foodrun-pipeline
+/usr/local/lib/python312.zip
+/usr/local/lib/python3.12
+/usr/local/lib/python3.12/lib-dynload
+/Users/you/foodrun-pipeline/.venv/lib/
+    python3.12/site-packages</span></pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Search for</p>
+        <div class="pick" id="f4pick" role="group" aria-label="Module to import"></div>
+        <div class="ctl"><label><input type="checkbox" id="f4shadow"> There is a file called <code>statistics.py</code> in your folder</label></div>
+        <div class="folders" id="f4folders"></div>
+        <p class="verdict" id="f4say" aria-live="polite"></p>
+        <p class="cap">Python checks the folders top to bottom and stops at the first match. Tick the box: your own <code>statistics.py</code> is found first, so the real one is never reached.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px">Two errors come straight from this search.</p>
+    <div class="two">
+      <div>
+        <p><b><code>ModuleNotFoundError: No module named 'requests'</code></b>. No folder on the list has it. Nearly always the package isn't installed <b>in the environment that is running your code</b>: you installed it in one virtual environment and ran another Python. Check with:</p>
+<pre class="term"><span class="p">$ </span>which python       <span class="p"># Windows: where python</span>
+<span class="o">/Users/you/foodrun-pipeline/.venv/bin/python</span>
+<span class="p">$ </span>python -m pip install requests</pre>
+      </div>
+      <div>
+        <p><b>Shadowing.</b> Your own file named like a real module hides it, because your folder is searched first. Name a file <code>json.py</code>, <code>csv.py</code>, <code>requests.py</code>, <code>pandas.py</code> or <code>statistics.py</code>, and imports break in confusing ways:</p>
+<pre class="py">import os, sys
+
+# forget the real one, loaded earlier on this page
+sys.modules.pop("statistics", None)
+with open("statistics.py", "w") as f:
+    f.write("# my FoodRun notes\n")
+try:
+    from statistics import median
+except ImportError as e:
+    print("ImportError:", e)
+finally:
+    os.remove("statistics.py")   # tidy up</pre>
+<pre class="out" style="white-space:pre-wrap;overflow-wrap:anywhere">ImportError: cannot import name 'median' from 'statistics' (/home/pyodide/statistics.py)</pre>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: naming your file after a library</h4><p>The clue is in the error: the path in brackets is <b>your</b> folder, not the standard library. Rename your file (for example <code>foodrun_stats.py</code>), and delete any <code>__pycache__</code> folder next to it. On your computer you don't need the <code>sys.modules.pop</code> line: a fresh <code>python</code> starts with nothing loaded. This page keeps one Python running, so the line makes it forget the real module first.</p></div>
+    <details class="deeper"><summary>Go deeper: PYTHONPATH, sys.path hacks, and checking for a module</summary><div>
+      <p><b>Don't patch <code>sys.path</code>.</b> Lines like <code>sys.path.append("../src")</code> at the top of scripts work on one machine and break on the next. The proper fix is to install your project in editable mode, <code>pip install -e .</code> (step 8), so its package is on the path everywhere. <code>PYTHONPATH=src python ...</code> is an acceptable quick fix in a terminal.</p>
+      <p><b>Is it installed?</b> <code>importlib.util.find_spec("pandas")</code> returns <code>None</code> if Python can't find a module, without importing it. <code>module.__file__</code> shows the file a module came from, which is the fastest way to catch shadowing.</p>
+      <p><b>In Databricks</b>, the folder of the notebook (in a Git folder, formerly Repos, or a workspace folder) is on <code>sys.path</code>, so a notebook can <code>import transform</code> from a <code>transform.py</code> next to it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 17</span>
+    <h2>One file, two jobs: if __name__ == "__main__"</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's <code>cleaning.py</code> should work two ways. The pipeline <b>imports</b> it to get <code>clean_status</code>. And you want to <b>run</b> it on its own to try a quick example. Python tells the file which way it is being used through a variable called <code>__name__</code>.</p>
+    <div class="split">
+      <div>
+        <p>Every module has a <code>__name__</code>. It is <code>"__main__"</code> when the file is <b>run as the program</b> (<code>python cleaning.py</code>), and the module's name, <code>"cleaning"</code>, when it is <b>imported</b>. So an <code>if</code> on it runs code only when the file is the program:</p>
+<pre class="file" data-name="cleaning.py"><span class="k">def</span> clean_status(text):
+    <span class="k">return</span> text.strip().upper()
+
+print(<span class="s">"__name__ is"</span>, __name__)
+
+<span class="c"># only when run as: python cleaning.py</span>
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    print(clean_status(<span class="s">"  delivered "</span>))</pre>
+<pre class="term"><span class="p">$ </span>python cleaning.py
+<span class="o">__name__ is __main__
+DELIVERED</span>
+<span class="p">$ </span>python -c "import cleaning"
+<span class="o">__name__ is cleaning</span></pre>
+        <p style="margin-top:12px">This page has no terminal, but the standard library's <code>runpy</code> module does exactly what <code>python cleaning.py</code> does: it runs a file with <code>__name__</code> set to <code>"__main__"</code>.</p>
+<pre class="py">import runpy
+
+with open("cleaning.py", "w") as f:
+    f.write('''def clean_status(text):
+    return text.strip().upper()
+
+print("__name__ is", __name__)
+
+if __name__ == "__main__":
+    print(clean_status("  delivered "))
+''')
+
+# like: python cleaning.py
+runpy.run_path("cleaning.py", run_name="__main__")
+# like: import cleaning
+import cleaning</pre>
+<pre class="out">__name__ is __main__
+DELIVERED
+__name__ is cleaning</pre>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f5pick" role="group" aria-label="How the file is used"></div>
+        <div id="f5code"></div>
+        <div class="row"><span class="lbl" style="margin:0">__name__ is</span> <span class="badge acc" id="f5name"></span></div>
+        <p class="lbl">Printed</p>
+        <pre class="sout" id="f5out"></pre>
+        <p class="cap">Shaded lines run; struck-out lines are skipped. The <code>def</code> and the first <code>print</code> run both ways. Only the guarded block depends on how the file was started.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: no guard, so importing runs the job</h4><p>A file that ends with a bare <code>run_pipeline()</code> runs the whole pipeline the moment anything imports it: a test, a notebook, another module. Put the call under <code>if __name__ == "__main__":</code>, and importing becomes safe.</p></div>
+    <details class="deeper"><summary>Go deeper: main(), __main__.py, and notebooks</summary><div>
+      <p><b>The usual shape</b> is a <code>main()</code> function and a two-line guard, <code>if __name__ == "__main__": sys.exit(main())</code>. Step 15 builds it.</p>
+      <p><b><code>__main__.py</code>.</b> A package with a <code>__main__.py</code> file can be run by its own name: <code>python -m foodrun_etl</code> runs <code>foodrun_etl/__main__.py</code>. That is how <code>python -m pip</code> and <code>python -m venv</code> work.</p>
+      <p><b>Notebooks.</b> In Jupyter and Databricks notebooks, <code>__name__</code> is also <code>"__main__"</code>, so guarded code in a cell does run.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 17</span>
+    <h2>Packages: a folder of modules</h2>
+    <p class="plain"><b>In plain words:</b> when FoodRun's pipeline grows to five modules, you put them in one folder, <code>foodrun_etl/</code>, with a file called <code>__init__.py</code> inside. The folder is now a <b>package</b>, and its modules get two-part names such as <code>foodrun_etl.transform</code>, like "the transform module in the foodrun_etl box".</p>
+    <div class="split">
+      <div>
+        <p>This page's working folder already holds a small package, so you can import it straight away. Explore it in the figure.</p>
+<pre>foodrun_etl/              <span class="c">← a package: a folder of modules</span>
+├── __init__.py           <span class="c">← runs on "import foodrun_etl"</span>
+├── config.py
+├── extract.py
+├── transform.py
+├── pipeline.py
+└── checks/               <span class="c">← a package inside the package</span>
+    ├── __init__.py
+    └── quality.py</pre>
+<pre class="py">import foodrun_etl
+from foodrun_etl.transform import clean_status
+from foodrun_etl import extract
+
+print(foodrun_etl.__version__)
+print(clean_status("  delivered "))
+rows = list(extract.read_orders("data/orders.csv"))
+print(len(rows), "rows")</pre>
+<pre class="out">1.0.0
+DELIVERED
+14 rows</pre>
+        <p style="margin-top:12px"><code>__init__.py</code> does three things:</p>
+        <ul>
+          <li>it <b>marks the folder as a package</b>. It can be completely empty;</li>
+          <li>it <b>runs once</b>, the first time anything in the package is imported;</li>
+          <li>it is the place for package-wide things: a <code>__version__</code>, and short imports that let users write <code>from foodrun_etl import clean_status</code>.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f6tree" role="group" aria-label="Package files"></div>
+        <div class="fview" id="f6view"></div>
+        <p class="cap">Press a file to see its code and the name you import it by. Folders become dotted names: the file <code>checks/quality.py</code> is the module <code>foodrun_etl.checks.quality</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: importing the package doesn't import every module</h4><p><code>import foodrun_etl</code> runs only <code>__init__.py</code>. Then <code>foodrun_etl.extract.read_orders(...)</code> fails with <code>AttributeError: module 'foodrun_etl' has no attribute 'extract'</code>, because nothing imported <code>extract</code> yet. Import the module you need: <code>from foodrun_etl import extract</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: namespace packages, and keeping __init__.py light</summary><div>
+      <p><b>No <code>__init__.py</code>?</b> Since Python 3.3 a plain folder can still be imported, as a "namespace package". Some tools, though, such as setuptools' package finder and older pytest settings, skip folders without one. Always add the file to your own packages.</p>
+      <p><b>Keep it light.</b> Everything in <code>__init__.py</code> runs on every import of anything in the package. Heavy imports there (pandas, a database connection) slow every user down and make circular imports (step 7) more likely.</p>
+      <p><b>Wheels.</b> A package is what you ship. <code>python -m build</code> turns a project into a <b>wheel</b> (<code>dist/foodrun_etl-1.0.0-py3-none-any.whl</code>), a zip file pip can install. In Databricks you install a wheel on a cluster or job, then <code>import foodrun_etl</code> in notebooks: mature teams keep logic in packages and notebooks thin.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 17</span>
+    <h2>Absolute and relative imports, and python -m</h2>
+    <p class="plain"><b>In plain words:</b> inside the package, <code>pipeline.py</code> needs <code>transform.py</code>. It can name it by its full address from the top, <code>foodrun_etl.transform</code>: an <b>absolute import</b>. Or it can say where it sits compared to itself, <code>.transform</code>, "the transform next to me": a <b>relative import</b>.</p>
+    <pre><span class="c"># inside foodrun_etl/pipeline.py</span>
+<span class="k">from</span> foodrun_etl.transform <span class="k">import</span> clean_status   <span class="c"># absolute: full name from the top</span>
+<span class="k">from</span> .transform <span class="k">import</span> clean_status              <span class="c"># relative: "." is this package</span>
+<span class="k">from</span> .checks.quality <span class="k">import</span> bad_statuses        <span class="c"># a module in a sub-package</span>
+
+<span class="c"># inside foodrun_etl/checks/quality.py</span>
+<span class="k">from</span> ..transform <span class="k">import</span> VALID_STATUSES            <span class="c"># ".." is the package above</span></pre>
+    <div class="split" style="margin-top:14px">
+      <div>
+
+        <p>One dot means "the package this file is in"; each extra dot goes one package up. Relative imports work <b>only inside a package</b>.</p>
+        <p><b>Which to use?</b> Python's style guide (PEP 8) prefers absolute imports because you can read them without knowing where the file is. Relative imports are fine inside a package, and they keep working if the package is renamed. Pick one style per project.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">The import is written in</p>
+        <div class="pick" id="f7from" role="group" aria-label="File that imports"></div>
+        <p class="lbl">Import line</p>
+        <div class="pick" id="f7line" role="group" aria-label="Import line"></div>
+        <div class="tree" id="f7tree"></div>
+        <div class="kv" id="f7res" aria-live="polite"></div>
+        <p class="cap">The blue file does the importing; the shaded file is what the import finds. Dots count packages, starting from the importing file's own package. Going above <code>foodrun_etl</code> is an error.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Running a module inside a package: python -m</h3>
+    <p>Relative imports need to know which package the file belongs to. Run a file by its path, and Python doesn't know, so they fail. Run it by its <b>module name</b> with <code>-m</code>, from the <b>project root</b> (the folder that contains <code>foodrun_etl/</code>), and they work:</p>
+<pre class="term"><span class="p">$ </span>python foodrun_etl/checks/quality.py
+<span class="o">Traceback (most recent call last):
+  File "/Users/you/foodrun-pipeline/foodrun_etl/checks/quality.py", line 2, in &lt;module&gt;
+    from ..transform import VALID_STATUSES, clean_status
+ImportError: attempted relative import with no known parent package</span>
+<span class="p">$ </span>python -m foodrun_etl.checks.quality
+<span class="o">bad statuses: ['999']</span></pre>
+    <p style="margin-top:12px"><code>-m</code> also puts the <b>current folder</b> on <code>sys.path</code>, so absolute imports of your package work too. <code>python -m</code> uses <code>runpy</code> inside, so you can see both results on this page:</p>
+<pre class="py">import runpy
+
+# like: python -m foodrun_etl.checks.quality
+runpy.run_module("foodrun_etl.checks.quality", run_name="__main__")
+
+# like: python foodrun_etl/checks/quality.py
+try:
+    runpy.run_path("foodrun_etl/checks/quality.py", run_name="__main__")
+except ImportError as e:
+    print("ImportError:", e)</pre>
+<pre class="out">bad statuses: ['999']
+ImportError: attempted relative import with no known parent package</pre>
+    <div class="callout"><h4>Common mistake: circular imports</h4><p>Module A imports B, and B imports A. Python starts running A, stops at its first line to run B, and B asks for a name A hasn't defined yet:</p>
+<pre><span class="c"># a_orders.py</span>
+<span class="k">from</span> b_rules <span class="k">import</span> check
+NAME = <span class="s">"orders"</span>
+
+<span class="c"># b_rules.py</span>
+<span class="k">from</span> a_orders <span class="k">import</span> NAME
+<span class="k">def</span> check(): <span class="k">return</span> NAME</pre>
+<pre class="err">ImportError: cannot import name 'NAME' from partially initialized module 'a_orders' (most likely due to a circular import) (/home/pyodide/a_orders.py)</pre>
+      <p style="margin-top:10px">Fix it by moving the shared piece into a third module that both import (here, put <code>NAME</code> in <code>names.py</code>), or by restructuring so only one depends on the other. Try it in the box below.</p></div>
+    <details class="deeper"><summary>Go deeper: -m everywhere, and __package__</summary><div>
+      <p>You have already used <code>-m</code> with tools: <code>python -m pip</code>, <code>python -m venv</code>, <code>python -m pytest</code>. Each means "find this module on <code>sys.path</code> and run it as the program". <code>python -m pip</code> is safer than plain <code>pip</code> because it installs into the exact Python you name.</p>
+      <p>A module's <code>__package__</code> holds its package's name (<code>'foodrun_etl.checks'</code> for <code>quality.py</code>). Relative imports start from it. When a file is run by path, <code>__package__</code> is empty, which is where "no known parent package" comes from.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 17</span>
+    <h2>A project layout for a data pipeline</h2>
+    <p class="plain"><b>In plain words:</b> a real FoodRun pipeline is more than a folder of code. It has settings, tests, a README, and a file that tells pip what the project is called and what it needs. Teams lay these out the same way, so anyone who opens the project knows where everything is.</p>
+    <div class="split">
+      <div>
+<pre>foodrun-pipeline/  <span class="c">← project root</span>
+├── pyproject.toml  <span class="c">← name, version, dependencies</span>
+├── README.md
+├── .gitignore  <span class="c">← files Git ignores</span>
+├── .env.example  <span class="c">← names, fake values</span>
+├── config/
+│   ├── dev.json
+│   └── prod.json
+├── src/
+│   └── foodrun_etl/  <span class="c">← the package</span>
+│       ├── __init__.py
+│       ├── config.py
+│       ├── extract.py
+│       ├── transform.py
+│       ├── load.py
+│       └── pipeline.py  <span class="c">← main()</span>
+└── tests/
+    ├── test_transform.py
+    └── test_pipeline.py</pre>
+        <p style="margin-top:12px"><b>Why <code>src/</code>?</b> With the package one folder down, <code>import foodrun_etl</code> only works after you install the project. That sounds like extra work, but it means your tests run against the package as users will get it, not against a loose folder that happens to be next to them.</p>
+        <p>This page's working folder uses the simpler <b>flat layout</b>: <code>foodrun_etl/</code> sits right in the root, next to <code>config/</code> and <code>data/</code>. The chapter's mini project (lesson 18) is flat too. Both are common.</p>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f8tree" role="group" aria-label="Project files"></div>
+        <div class="kv" id="f8info" aria-live="polite"></div>
+        <p class="cap">Press any file or folder to see what it is for, who reads it, and whether it goes into Git.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px"><b><code>pyproject.toml</code></b> describes the project. It is a TOML file (step 12). This page's working folder has one:</p>
+<pre class="file" data-name="pyproject.toml" id="f8toml"></pre>
+    <p style="margin-top:12px">Setting up the project on a new laptop takes four commands. A <b>virtual environment</b> (lesson 01) is a private folder of installed packages for this one project:</p>
+<pre class="term"><span class="p">$ </span>cd foodrun-pipeline
+<span class="p">$ </span>python -m venv .venv
+<span class="p">$ </span>source .venv/bin/activate              <span class="p"># Windows: .venv\Scripts\activate</span>
+<span class="p">(.venv) $ </span>pip install -e ".[dev]"
+<span class="o">Obtaining file:///Users/you/foodrun-pipeline
+  ...
+Successfully installed foodrun-etl-1.0.0 iniconfig-2.0.0 packaging-24.2 pluggy-1.5.0 pytest-8.3.4 ruff-0.8.4</span>
+<span class="p">(.venv) $ </span>python -m foodrun_etl.pipeline --run-date 2026-03-01
+<span class="p">(.venv) $ </span>foodrun-etl --run-date 2026-03-01        <span class="p"># same thing, from [project.scripts]</span></pre>
+    <p style="margin-top:12px"><code>pip install -e .</code> is an <b>editable install</b>: pip puts a link to your package into the environment's <code>site-packages</code>, so <code>import foodrun_etl</code> works from any folder, and your edits take effect without reinstalling. <code>".[dev]"</code> also installs the <code>dev</code> extras (pytest, ruff).</p>
+    <details class="deeper"><summary>Go deeper: uv, requirements.txt, lock files and wheels</summary><div>
+      <p><b>uv</b> is a fast, newer tool that does the venv and pip steps in one: <code>uv init</code>, <code>uv add requests</code>, <code>uv run python -m foodrun_etl.pipeline</code>. It keeps exact versions in a <code>uv.lock</code> file.</p>
+      <p><b><code>requirements.txt</code></b> is the older way to list dependencies, one per line (<code>pip install -r requirements.txt</code>). Many projects still use it for pinned versions next to <code>pyproject.toml</code>.</p>
+      <p><b>Pin versions for jobs.</b> <code>dependencies</code> in <code>pyproject.toml</code> usually says what works (<code>"requests&gt;=2.31"</code>); a lock file says exactly what was tested. Scheduled jobs should install from the lock file, so a new release can't break them overnight.</p>
+      <p><b>In Databricks</b>, you build a wheel with <code>python -m build</code> and attach it to the job's cluster, or keep the code in a Git folder and import it. Asset Bundles (Chapter 6) build and deploy the wheel for you.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 17</span>
+    <h2>Why configuration? The code stays, the settings change</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun runs the same pipeline on your laptop (<b>dev</b>), on a test server (<b>test</b>) and on the real servers (<b>prod</b>). It must be the same code in all three. Only the <b>settings</b> differ: which file to read, which database to write to, how many rows per batch. Settings kept outside the code are called <b>configuration</b>.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Hard-coded (don't)</th><th>Configured (do)</th></tr></thead>
+          <tbody>
+            <tr><td><code>path = "/Users/anil/data/orders.csv"</code></td><td><code>path = settings.input_path</code></td></tr>
+            <tr><td><code>db = "prod-db.foodrun.internal"</code></td><td>a <code>DB_HOST</code> environment variable</td></tr>
+            <tr><td><code>password = "P@ss123"</code></td><td>a secret manager, or an environment variable set when the job starts</td></tr>
+          </tbody>
+        </table></div>
+
+        <p style="margin-top:12px">The next four steps are about where those settings come from: environment variables, <code>.env</code> files, config files, and all of them stacked in layers.</p>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f9pick" role="group" aria-label="Environment"></div>
+        <p class="lbl">The code <span class="badge" id="f9same">same in every environment</span></p>
+        <div class="code" id="f9code"></div>
+        <p class="lbl">The settings</p>
+        <div class="kv" id="f9set"></div>
+        <p class="cap">Switch environments. Every setting can change; not one character of the code does. That is what lets you test exactly the code that will run in prod.</p>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+        <p>The pattern is simple: the code receives its settings instead of containing them. Here they are just a dict passed to a function:</p>
+<pre class="py">def load_orders(settings):
+    print(f"[{settings['env']}] reading {settings['input_path']} in batches of {settings['batch_size']}")
+
+dev = {"env": "dev", "input_path": "data/orders.csv", "batch_size": 2}
+prod = {"env": "prod", "input_path": "s3://foodrun-lake/orders/2026-03-01.csv", "batch_size": 5000}
+load_orders(dev)
+load_orders(prod)</pre>
+<pre class="out">[dev] reading data/orders.csv in batches of 2
+[prod] reading s3://foodrun-lake/orders/2026-03-01.csv in batches of 5000</pre>
+    </div>
+    <div class="callout"><h4>Common mistake: "it works on my laptop"</h4><p>A path like <code>/Users/anil/Desktop/orders.csv</code> works for Anil and nobody else. On the server it fails with <code>FileNotFoundError</code>, often at 2 a.m. Any value that differs between machines or environments is a setting, not code.</p></div>
+    <details class="deeper"><summary>Go deeper: the twelve-factor rule</summary><div>
+      <p>"Twelve-factor app" is a well-known set of rules for software that runs in the cloud. Factor III says: store configuration in the environment, strictly separated from code. A quick test: could you make the repository public right now without leaking a single credential? If not, settings are still in the code.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 17</span>
+    <h2>Environment variables: settings from outside the program</h2>
+    <p class="plain"><b>In plain words:</b> an <b>environment variable</b> is a named text setting that lives around a program, not in it: in the terminal, the scheduler or the cloud job that starts it. Every program started from there can read it. FoodRun's servers set <code>PIPELINE_ENV=prod</code>; your laptop doesn't.</p>
+    <div class="split">
+      <div>
+        <p>You set them in the shell, before Python starts:</p>
+<pre class="term"><span class="p"># macOS/Linux: for everything run from this terminal
+$ </span>export PIPELINE_ENV=prod
+<span class="p"># just for one command
+$ </span>PIPELINE_ENV=prod python -m foodrun_etl.pipeline
+<span class="p"># Windows PowerShell
+PS&gt; </span>$env:PIPELINE_ENV = "prod"</pre>
+        <p style="margin-top:12px">Python reads them through <code>os.environ</code>, which works like a dict. This page has no terminal, so the box sets the variable in code. Normally it is set outside Python.</p>
+<pre class="py">import os
+
+# normally set outside Python:
+os.environ["PIPELINE_ENV"] = "dev"
+# make sure this one is not set:
+os.environ.pop("BATCH_SIZE", None)
+
+print(os.environ.get("PIPELINE_ENV", "local"))
+print(os.environ.get("BATCH_SIZE", "1000"))
+print(int(os.environ.get("BATCH_SIZE", "1000")) * 2)</pre>
+<pre class="out">dev
+1000
+2000</pre>
+        <p style="margin-top:12px">Three rules cover almost everything:</p>
+        <ol>
+          <li><b>Optional setting:</b> <code>os.environ.get("NAME", "default")</code>.</li>
+          <li><b>Required setting:</b> <code>os.environ["NAME"]</code>. If it's missing you get a <code>KeyError</code> at once, which is what you want: the job stops at the start with a clear message instead of failing halfway through.</li>
+          <li><b>Always text.</b> Every value is a string, even <code>"1000"</code>. Convert it with <code>int()</code> or <code>float()</code>, and convert true/false values with care (the figure).</li>
+        </ol>
+<pre>os.environ[<span class="s">"DB_PASSWORD"</span>]</pre>
+<pre class="err">KeyError: 'DB_PASSWORD'</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">The scheduler sets <code>DRY_RUN</code> to</p>
+        <div class="pick" id="f10pick" role="group" aria-label="Value of DRY_RUN"></div>
+        <div class="kv" id="f10res" aria-live="polite"></div>
+        <p class="cap"><code>bool()</code> of any non-empty string is <code>True</code>, so <code>"False"</code>, <code>"0"</code> and <code>"no"</code> all switch a dry run <b>on</b>. A small <code>env_bool</code> function reads the words people actually write.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px">Here is that <code>env_bool</code>, the safe way to turn text into <code>True</code> or <code>False</code>:</p>
+<pre class="py">def env_bool(value):
+    v = value.strip().lower()
+    if v in {"1", "true", "yes", "y", "on"}:
+        return True
+    if v in {"0", "false", "no", "n", "off", ""}:
+        return False
+    raise ValueError(f"not a true/false value: {value!r}")
+
+print(bool("False"), env_bool("False"), env_bool(" YES "))</pre>
+<pre class="out">True False True</pre>
+    <div class="callout"><h4>Common mistake: "False" is true</h4><p><code>if os.environ.get("DRY_RUN"):</code> is true for <code>"False"</code>, so a run you meant to be real silently writes nothing, or the other way round. Never use the raw string as a condition; convert it with a function like <code>env_bool</code> that rejects values it doesn't understand.</p></div>
+    <details class="deeper"><summary>Go deeper: os.getenv, who sees a change, and this page</summary><div>
+      <p><code>os.getenv("NAME", "default")</code> is the same as <code>os.environ.get</code>.</p>
+      <p><b>Changes flow down, never up.</b> A program gets a copy of its parent's variables. Setting <code>os.environ["X"]</code> inside Python affects that program and the programs it starts, never the terminal that started it. When the program ends, the change is gone.</p>
+      <p><b>On this page</b> the browser's Python keeps running between boxes, so a variable you set stays set until you reload the page. The variables it starts with are few: <code>HOME</code>, <code>LANG</code>, <code>PATH</code>, <code>PWD</code>, <code>USER</code> and a handful more.</p>
+      <p><b>A prefix</b> such as <code>ETL_</code> for all of a pipeline's variables (<code>ETL_BATCH_SIZE</code>, <code>ETL_LOG_LEVEL</code>) makes them easy to find and to collect in a loop (step 13). Airflow, cron and Databricks jobs all let you set environment variables per job.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 17</span>
+    <h2>Secrets, and .env files on your laptop</h2>
+    <p class="plain"><b>In plain words:</b> a <b>secret</b> is a setting that would hurt FoodRun if a stranger saw it: a database password, an API token, a cloud key. Secrets never go in code, notebooks, Git or logs. On your laptop they live in a <code>.env</code> file that Git ignores. In the cloud they live in a <b>secret manager</b>.</p>
+    <div class="split">
+      <div>
+        <p>A <code>.env</code> file is a list of <code>NAME=value</code> lines, one environment variable each:</p>
+<pre class="file" data-name=".env  (never commit this file)" id="f11env"></pre>
+<pre class="file" data-name=".gitignore">.env
+.venv/
+__pycache__/
+data/out/</pre>
+        <p style="margin-top:12px">Commit a <code>.env.example</code> instead, with the same names and fake values, so teammates know what to set:</p>
+<pre class="file" data-name=".env.example">PIPELINE_ENV=dev
+DB_URL=postgresql://localhost:5432/foodrun
+API_TOKEN=put-your-token-here</pre>
+        <p style="margin-top:12px">The usual tool is the <b>python-dotenv</b> package. It isn't installed on this page, so this is for your computer:</p>
+<pre><span class="k">import</span> os
+<span class="c"># pip install python-dotenv</span>
+<span class="k">from</span> dotenv <span class="k">import</span> load_dotenv
+
+<span class="c"># read .env into os.environ; variables already set win</span>
+load_dotenv()
+token = os.environ[<span class="s">"API_TOKEN"</span>]</pre>
+        <p style="margin-top:12px"><code>load_dotenv</code> does very little. Here is the same idea in ten lines, which you can run:</p>
+<pre class="py">import os
+
+def load_env_file(path=".env"):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            name, value = line.split("=", 1)
+            # a variable that is already set wins:
+            os.environ.setdefault(name, value)
+
+# pretend the server already set this one:
+os.environ["PIPELINE_ENV"] = "prod"
+load_env_file()
+print(os.environ["PIPELINE_ENV"])
+print(os.environ["DB_URL"])
+print("API_TOKEN is set:", "API_TOKEN" in os.environ)</pre>
+<pre class="out">prod
+postgresql://localhost:5432/foodrun
+API_TOKEN is set: True</pre>
+        <p style="margin-top:12px"><code>setdefault</code> (lesson 04) only sets a name that isn't there yet. That is why a real variable from the server beats the file: <code>PIPELINE_ENV</code> stays <code>prod</code>. Notice the last line prints <b>whether</b> the token is set, never the token itself.</p>
+      </div>
+      <div class="figure">
+        <div id="f11"></div>
+        <p class="cap">Press Next step to read <code>.env</code> one line at a time. Comments and blank lines are skipped. A name the environment already has keeps its value; new names are added. The token is shown masked, as it should be in any log.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Rules for secrets</h3>
+    <ol class="mistakes">
+      <li><b>Never</b> put passwords, tokens or keys in code, notebooks, Git, or logs. Don't print them, and don't log a whole settings object that contains one.</li>
+      <li><b>Locally</b>, use a <code>.env</code> file listed in <code>.gitignore</code>. <b>In the cloud</b>, use a secret manager: Databricks secret scopes (<code>dbutils.secrets.get(scope="kv", key="db-password")</code>; the value shows as <code>[REDACTED]</code> in notebook output), AWS Secrets Manager, Azure Key Vault or GCP Secret Manager.</li>
+      <li><b>Prefer identity over keys.</b> Let the job prove who it is (IAM roles, managed identities, service principals) instead of carrying a long-lived password.</li>
+      <li><b>If a secret is ever committed, rotate it</b>: make a new one and cancel the old one. Deleting the commit isn't enough; copies live on in clones, forks and history.</li>
+    </ol>
+    <div class="callout"><h4>Common mistake: committing .env</h4><p>One <code>git add .</code> before <code>.env</code> is in <code>.gitignore</code>, and the token is in the history for good. Add <code>.env</code> to <code>.gitignore</code> on day one, before the file exists. Tools such as <code>gitleaks</code> or GitHub secret scanning catch the rest.</p></div>
+    <details class="deeper"><summary>Go deeper: hiding a secret from print() with a dataclass</summary><div>
+      <p>Settings objects get printed and logged. In a dataclass (lesson 09), <code>field(repr=False)</code> leaves a field out of the printed form:</p>
+<pre class="py">from dataclasses import dataclass, field
+
+@dataclass
+class DbSettings:
+    host: str
+    password: str = field(repr=False)
+
+print(DbSettings("db.foodrun.internal", "s3cr3t"))</pre>
+<pre class="out">DbSettings(host='db.foodrun.internal')</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 17</span>
+    <h2>Config files: JSON, TOML, INI and YAML</h2>
+    <p class="plain"><b>In plain words:</b> when a job has twenty settings, twenty environment variables get messy. FoodRun keeps the non-secret settings in one file per environment, such as <code>config/prod.json</code>, and commits it to Git. Python can read several file formats; they differ in comments and in the types you get back.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Format</th><th>Read with</th><th>Good to know</th></tr></thead>
+          <tbody>
+            <tr><td>JSON</td><td><code>json</code> (standard library)</td><td>No comments allowed. Numbers and <code>true</code>/<code>false</code> come back typed.</td></tr>
+            <tr><td>TOML</td><td><code>tomllib</code> (standard library, Python 3.11+)</td><td>Comments, typed values. <code>pyproject.toml</code> is TOML. Open the file in binary mode, <code>"rb"</code>. Read-only.</td></tr>
+            <tr><td>INI</td><td><code>configparser</code> (standard library)</td><td>Sections in <code>[brackets]</code>. Every value comes back as a <b>string</b>; use <code>getint</code>, <code>getboolean</code>.</td></tr>
+            <tr><td>YAML</td><td><code>pyyaml</code> (pip install)</td><td>Comments, popular for Airflow, Kubernetes and Databricks bundles. Always <code>yaml.safe_load</code>.</td></tr>
+          </tbody>
+        </table></div>
+
+        <p style="margin-top:12px">YAML needs the <code>pyyaml</code> package, which this page doesn't have. On your computer:</p>
+<pre><span class="k">import</span> yaml      <span class="c"># pip install pyyaml</span>
+
+<span class="k">with</span> open(<span class="s">"config/prod.yaml"</span>) <span class="k">as</span> f:
+    <span class="c"># never yaml.load: it can build any object</span>
+    cfg = yaml.safe_load(f)</pre>
+      </div>
+      <div class="figure">
+        <div class="pick txt" id="f12pick" role="group" aria-label="File format"></div>
+        <pre class="file" id="f12file"></pre>
+        <p class="lbl">What Python gets</p>
+        <div class="kv" id="f12dict"></div>
+        <p class="cap">The same four settings in each format. INI gives back only strings, so <code>"500"</code> and <code>"no"</code> still need converting. The others give a real <code>int</code> and <code>bool</code>.</p>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+        <p>The working folder has the same prod settings in three formats. Read them all and compare the type of <code>batch_size</code>:</p>
+<pre class="py">import configparser
+import json
+import tomllib
+
+with open("config/prod.json", encoding="utf-8") as f:
+    from_json = json.load(f)
+with open("config/prod.toml", "rb") as f:       # tomllib needs binary mode
+    from_toml = tomllib.load(f)
+ini = configparser.ConfigParser()
+ini.read("config/prod.ini")
+from_ini = ini["pipeline"]
+
+print(from_json["batch_size"], type(from_json["batch_size"]).__name__)
+print(from_toml["batch_size"], type(from_toml["batch_size"]).__name__)
+print(from_ini["batch_size"], type(from_ini["batch_size"]).__name__)
+print(from_ini.getint("batch_size"), from_ini.getboolean("dry_run"))</pre>
+<pre class="out">500 int
+500 int
+500 str
+500 False</pre>
+    </div>
+    <div class="callout"><h4>Common mistake: opening a TOML file in text mode</h4><p><code>tomllib.load(open("config/prod.toml"))</code> fails with <code>TypeError: File must be opened in binary mode, e.g. use `open('foo.toml', 'rb')`</code>. Pass <code>"rb"</code>, or read the text yourself and use <code>tomllib.loads(text)</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: YAML surprises, writing TOML, and relative paths</summary><div>
+      <p><b>YAML guesses types.</b> In older YAML rules, <code>no</code>, <code>off</code> and even the country code <code>NO</code> become <code>False</code>, and <code>08</code> can become a number. Quote strings that look like something else: <code>country: "NO"</code>.</p>
+      <p><b>Why safe_load?</b> <code>yaml.load</code> with the full loader can create arbitrary Python objects from tags in the file, so a hostile config file could run code. <code>safe_load</code> only builds dicts, lists, strings, numbers, booleans and <code>None</code>.</p>
+      <p><b>Writing.</b> <code>tomllib</code> only reads. Use <code>json.dump</code>, <code>configparser.write</code>, or the <code>tomli-w</code> package to write TOML.</p>
+      <p><b>Relative paths.</b> A path like <code>"data/orders.csv"</code> in a config file is relative to the folder you ran Python from, not to the config file. The mini project (lesson 18) resolves such paths against the config file's own folder with <code>Path(config_path).parent / value</code>, so the job works from any folder.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 17</span>
+    <h2>Config layering: who wins when settings disagree?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's settings come from four places, stacked like sheets of paper. Defaults in the code at the bottom, then the environment's file (<code>prod.json</code>), then environment variables, then command-line flags on top. Where a sheet has a value, it covers the ones below. The top-most value wins.</p>
+    <div>
+        <p>With dicts this is one line. <code>{**a, **b}</code> builds a new dict from everything in <code>a</code>, then everything in <code>b</code> on top, so <code>b</code> wins where both have a key. (<code>a | b</code> does the same since Python 3.9.)</p>
+<pre class="py">defaults = {"batch_size": 1000, "log_level": "INFO", "env": "dev"}
+prod_file = {"env": "prod", "batch_size": 5000}
+env_vars = {"log_level": "DEBUG"}     # e.g. collected from os.environ
+cli_args = {"batch_size": 200}        # e.g. from argparse, None values removed
+settings = {**defaults, **prod_file, **env_vars, **cli_args}
+print(settings)</pre>
+<pre class="out">{'batch_size': 200, 'log_level': 'DEBUG', 'env': 'prod'}</pre>
+        <p style="margin-top:12px">Each layer has its job: <b>defaults</b> make the code runnable with no setup; the <b>file</b> holds what differs per environment; <b>environment variables</b> are set by the scheduler or the platform (and carry secrets); <b>flags</b> are for one particular run, such as a rerun with a smaller batch.</p>
+        <p><b>Then make it typed.</b> A dict accepts any key, including typos. Load the result into a frozen dataclass (lesson 09), and a wrong or missing key stops the job at startup, not two hours into a run:</p>
+<pre class="py">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Settings:
+    env: str
+    batch_size: int
+    log_level: str
+
+settings = Settings(**{"env": "prod", "batch_size": 200, "log_level": "DEBUG"})
+print(settings)
+print(settings.batch_size + 1)</pre>
+<pre class="out">Settings(env='prod', batch_size=200, log_level='DEBUG')
+201</pre>
+<pre>Settings(**{<span class="s">"env"</span>: <span class="s">"prod"</span>, <span class="s">"batch_sise"</span>: 200, <span class="s">"log_level"</span>: <span class="s">"DEBUG"</span>})</pre>
+<pre class="err">TypeError: Settings.__init__() got an unexpected keyword argument 'batch_sise'</pre>
+      </div>
+          <div class="figure full">
+        <div class="layers" id="f13layers"></div>
+        <p class="lbl">Final settings</p>
+        <div class="result" id="f13res" aria-live="polite"></div>
+        <p class="cap">Untick a layer to take it away. Each final value is coloured by the layer it came from: the highest ticked layer that has the key.</p>
+      </div>
+        <div class="callout"><h4>Common mistake: None from argparse covers real values</h4><p>An option the user didn't give is <code>None</code> in argparse's result. Put <code>{"batch_size": None}</code> on top, and it wipes out the 5000 from the file. Drop the <code>None</code>s first: <code>{k: v for k, v in cli.items() if v is not None}</code>.</p></div>
+    <p>The package's <code>foodrun_etl/config.py</code> does all four layers. Environment variables that start with <code>ETL_</code> become settings (<code>ETL_LOG_LEVEL</code> becomes <code>log_level</code>), and it takes <code>environ</code> as an argument, so a test can pass a plain dict instead of touching the real environment:</p>
+<pre class="file" data-name="foodrun_etl/config.py" id="f13src"></pre>
+    <details class="deeper"><summary>Go deeper: validation, pydantic-settings, and layering in Databricks</summary><div>
+      <p><b>Validate at startup.</b> Check ranges and choices right after loading, as the mini project does (<code>reject_threshold must be between 0 and 1</code>). Raise one clear error, before any data moves.</p>
+      <p><b>pydantic-settings</b> (pip install) reads environment variables and <code>.env</code> files into a typed class and converts types for you, including <code>"false"</code> to <code>False</code>. Hydra and Dynaconf are other options for big configs.</p>
+      <p><b>In Databricks</b>, Asset Bundles (Chapter 6) describe jobs and their parameters in YAML with one section per target (dev, prod): config layering in practice. Airflow has Variables and Connections for the same purpose.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 17</span>
+    <h2>Command-line options with argparse</h2>
+    <p class="plain"><b>In plain words:</b> schedulers (cron, Airflow, Databricks Jobs) start FoodRun's pipeline with a command such as <code>python -m foodrun_etl.pipeline --run-date 2026-03-01 --env prod --dry-run</code>. The words after the program are its <b>arguments</b>. The standard library's <code>argparse</code> turns them into a tidy object, checks them, and writes the help text and error messages for you. A program used this way has a <b>command-line interface</b> (CLI).</p>
+    <div class="split">
+      <div>
+        <p>Python keeps the raw words in <code>sys.argv</code>, a list: <code>["pipeline.py", "--run-date", "2026-03-01", "--env", "prod", "--dry-run"]</code>. Words starting with <code>--</code> are <b>options</b>; an option with no value, like <code>--dry-run</code>, is a <b>flag</b>. You describe each option once; the code is under the figure.</p>
+        <p>Given no list, <code>parse_args()</code> reads <code>sys.argv</code>. Passing a list, as in that code, lets you try a command line without a terminal, which is also how you test a CLI. The option <code>--run-date</code> becomes the attribute <code>args.run_date</code>: dashes turn into underscores.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th><code>add_argument</code> setting</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>type=int</code>, <code>type=date.fromisoformat</code></td><td>converts the text; bad text is an error</td></tr>
+            <tr><td><code>default=1000</code></td><td>the value when the option is left out (otherwise <code>None</code>)</td></tr>
+            <tr><td><code>required=True</code></td><td>the option must be given</td></tr>
+            <tr><td><code>choices=[...]</code></td><td>only these values are allowed</td></tr>
+            <tr><td><code>action="store_true"</code></td><td>a flag: <code>True</code> if present, else <code>False</code></td></tr>
+            <tr><td><code>help="..."</code></td><td>the line shown by <code>--help</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <p class="lbl">Build a command</p>
+        <div class="args" id="f14args"></div>
+        <div class="cmd" id="f14cmd"></div>
+        <pre class="log" id="f14out" aria-live="polite"></pre>
+        <p class="cap">Every result here is what the parser on the left really prints. When an option is wrong or missing, argparse prints the usage line and an error, and exits with code 2 before your code runs. <code>--help</code> prints help and exits with code 0.</p>
+      </div>
+    </div>
+    <div style="margin-top:14px"><pre class="py">import argparse
+from datetime import date
+
+parser = argparse.ArgumentParser(prog="pipeline.py", description="Summarise FoodRun orders")
+parser.add_argument("--run-date", type=date.fromisoformat, required=True, help="day to process (YYYY-MM-DD)")
+parser.add_argument("--env", choices=["dev", "test", "prod"], default="dev")
+parser.add_argument("--dry-run", action="store_true", help="check only, write nothing")
+parser.add_argument("--batch-size", type=int, default=1000)
+
+args = parser.parse_args(["--run-date", "2026-03-01", "--env", "prod", "--dry-run"])
+print(args)
+print(args.run_date, args.env, args.dry_run, args.batch_size)</pre>
+<pre class="out">Namespace(run_date=datetime.date(2026, 3, 1), env='prod', dry_run=True, batch_size=1000)
+2026-03-01 prod True 1000</pre></div>
+    <p style="margin-top:14px">In a terminal, <code>--help</code> comes for free:</p>
+<pre class="term"><span class="p">$ </span>python pipeline.py --help
+<span class="o">usage: pipeline.py [-h] --run-date RUN_DATE [--env {dev,test,prod}]
+                   [--dry-run] [--batch-size BATCH_SIZE]
+
+Summarise FoodRun orders
+
+options:
+  -h, --help            show this help message and exit
+  --run-date RUN_DATE   day to process (YYYY-MM-DD)
+  --env {dev,test,prod}
+  --dry-run             check only, write nothing
+  --batch-size BATCH_SIZE</span></pre>
+    <p style="margin-top:12px">argparse stops a program on bad input by raising <code>SystemExit</code>. On this page that shows as an error in the box; catch it with <code>except SystemExit</code> to look at the exit code (the box below does).</p>
+    <div class="callout"><h4>Common mistake: type=bool</h4><p><code>add_argument("--dry-run", type=bool)</code> looks right, but <code>--dry-run False</code> gives <code>True</code>, because <code>bool("False")</code> is <code>True</code> (step 10). Use <code>action="store_true"</code>, and leave the flag out for "no".</p></div>
+    <details class="deeper"><summary>Go deeper: positional arguments, short flags, sub-commands, click and typer, and Databricks widgets</summary><div>
+      <p><b>Positional arguments</b> have no dashes and are matched by position: <code>add_argument("city")</code> makes <code>report.py Mumbai</code> work. <b>Short flags</b>: <code>add_argument("-v", "--verbose", action="store_true")</code>. <b>Lists</b>: <code>nargs="+"</code> takes one or more values, so <code>--status DELIVERED CANCELLED</code> gives <code>['DELIVERED', 'CANCELLED']</code>.</p>
+      <p><b>Sub-commands</b> like <code>foodrun-etl run</code> and <code>foodrun-etl backfill</code> use <code>parser.add_subparsers()</code>. <code>add_mutually_exclusive_group()</code> allows only one of several options.</p>
+      <p><b>click</b> and <b>typer</b> are popular third-party alternatives. typer builds the CLI from a function's type hints:</p>
+<pre><span class="k">import</span> typer                    <span class="c"># pip install typer</span>
+
+<span class="k">def</span> main(run_date: str, env: str = <span class="s">"dev"</span>, dry_run: bool = False):
+    print(run_date, env, dry_run)
+
+typer.run(main)                 <span class="c"># python app.py 2026-03-01 --env prod --dry-run</span></pre>
+      <p style="margin-top:10px"><b>In Databricks</b>, a notebook reads job parameters with <code>dbutils.widgets.get("run_date")</code>, the notebook version of argparse. A Python script task receives its parameters in <code>sys.argv</code>, so argparse works unchanged.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 17</span>
+    <h2>A testable program: main(argv=None) and exit codes</h2>
+    <p class="plain"><b>In plain words:</b> put all the wiring in one function, <code>main(argv=None)</code>. A terminal or scheduler calls it with no list, so argparse reads the real command line. A test calls it with a list, so you can check it without a terminal. It returns an <b>exit code</b>: <code>0</code> means "it worked", anything else means "it failed", and the scheduler reads that number to mark the job green or red.</p>
+    <div>
+        <p>Here is the end of <code>foodrun_etl/pipeline.py</code> (press <code>pipeline.py</code> in the step 6 figure to see all of it):</p>
+<pre class="file" data-name="foodrun_etl/pipeline.py (end)" id="f15src"></pre>
+        <p style="margin-top:12px"><code>sys.exit(main())</code> hands main's return value to the operating system as the exit code. In a terminal:</p>
+<pre class="term"><span class="p">$ </span>python -m foodrun_etl.pipeline --run-date 2026-03-01 --env prod --dry-run
+<span class="o">[prod] {'date': '2026-03-01', 'orders': 2, 'delivered': 2, 'revenue': 1038.0}
+dry run: nothing written</span>
+<span class="p"># the last exit code (Windows PowerShell: $LASTEXITCODE)
+$ </span>echo $?
+<span class="o">0</span></pre>
+        <p style="margin-top:12px">On this page, call <code>main</code> with a list, exactly as a test would:</p>
+<pre class="py">from foodrun_etl.pipeline import main
+
+code = main(["--run-date", "2026-03-01", "--env", "prod", "--dry-run"])
+print("exit code:", code)</pre>
+<pre class="out">[prod] {'date': '2026-03-01', 'orders': 2, 'delivered': 2, 'revenue': 1038.0}
+dry run: nothing written
+exit code: 0</pre>
+      </div>
+          <div class="figure full">
+        <div class="pick txt" id="f15pick" role="group" aria-label="Who starts the program"></div>
+        <div class="kv" id="f15kv" aria-live="polite"></div>
+        <p class="cap">The same <code>main</code> serves every caller. Only where <code>argv</code> comes from changes, and the exit code tells the caller what happened.</p>
+      </div>
+        <div class="callout"><h4>Common mistake: parsing arguments at import time</h4><p>If <code>args = parser.parse_args()</code> sits at the top level of a module, importing it (from a test, or from pytest itself) reads the <b>importer's</b> command line and crashes with an "unrecognized arguments" error. Keep parsing inside <code>main</code>, under the <code>__main__</code> guard.</p></div>
+    <details class="deeper"><summary>Go deeper: exit code conventions and schedulers</summary><div>
+      <p><b>0</b> is success. <b>1</b> is a general failure. <b>2</b> is a usage error, which argparse uses for bad options. The mini project (lesson 18) uses 0 for success, 1 for a data-quality failure or a crash, and 2 for a configuration error, so the on-call engineer knows where to look.</p>
+      <p>An uncaught exception also ends the program with code 1, after printing the traceback. Airflow's BashOperator, cron wrappers and Databricks jobs all mark a task failed on a non-zero exit code and can retry it. <code>raise SystemExit(main())</code> is the same as <code>sys.exit(main())</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 17</span>
+    <h2>Backfills: rerun any past day</h2>
+    <p class="plain"><b>In plain words:</b> one night the FoodRun job fails, or a bug in a cleaning rule is fixed, and last week's summaries must be rebuilt. Because the pipeline takes <code>--run-date</code>, you can run it for any past day, in a loop over dates. That is a <b>backfill</b>.</p>
+    <p>A start and end date, and a loop that adds one day at a time. <code>date</code> and <code>timedelta</code> come from the <code>datetime</code> module (lesson 12 covers them); here you only need <code>d + timedelta(days=1)</code>, "the next day".</p>
+<pre class="py">import argparse
+from datetime import date, timedelta
+
+p = argparse.ArgumentParser(prog="backfill.py")
+p.add_argument("--start-date", type=date.fromisoformat, required=True)
+p.add_argument("--end-date", type=date.fromisoformat, required=True)
+args = p.parse_args(["--start-date", "2026-03-01", "--end-date", "2026-03-03"])
+
+d = args.start_date
+while d &lt;= args.end_date:
+    print("processing", d)
+    d += timedelta(days=1)</pre>
+<pre class="out">processing 2026-03-01
+processing 2026-03-02
+processing 2026-03-03</pre>
+    <div class="split" style="margin-top:14px">
+      <div>
+
+        <p><b>Reruns must be safe.</b> A job you can run twice for the same day with the same result is <b>idempotent</b>. FoodRun's pipeline writes one file per day, <code>data/out/summary_2026-03-01.json</code>, and overwrites it on a rerun. That is the file version of the SQL chapter's partition overwrite and <code>MERGE</code>. A job that <b>appends</b> instead doubles the numbers every time it is rerun.</p>
+      </div>
+      <div class="figure">
+        <div class="argrow"><span>--start-date</span><div class="pick" id="f16s" role="group" aria-label="Start date"></div></div>
+        <div class="argrow"><span>--end-date</span><div class="pick" id="f16e" role="group" aria-label="End date"></div></div>
+        <div class="cal" id="f16cal"></div>
+        <div class="ctl"><label><input type="checkbox" id="f16app"> Append to one file instead of overwriting one file per day</label></div>
+        <div class="row"><button type="button" class="btn pri" id="f16run">Run backfill</button><button type="button" class="btn" id="f16clr">Clear output</button></div>
+        <div class="files" id="f16files" aria-live="polite"></div>
+        <p class="cap">Each day shows its orders from <code>data/orders.csv</code>. Run the same backfill twice. Overwriting gives the same files; appending doubles every row. March 5 has no orders: order 107's date is written <code>05/03/2026</code>, so it never matches.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: backfills in schedulers</summary><div>
+      <p>Airflow passes each run its logical date (<code>{{ ds }}</code>), and <code>airflow dags backfill -s 2026-03-01 -e 2026-03-07 orders</code> runs the job once per day in that range. Databricks jobs take the date as a job parameter. Either way the job itself must take a date and be idempotent: a date parameter plus overwrite-or-merge means safe reruns and backfills.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- STEP 17 -->
+<section class="band alt" id="step-17">
+  <div class="in">
+    <span class="step-no">Step 17 of 17</span>
+    <h2>Standard library modules worth knowing</h2>
+    <p class="plain"><b>In plain words:</b> Python comes with "batteries included": hundreds of modules for everyday jobs. Before you <code>pip install</code> something, check whether the standard library already does it. Fewer dependencies means fewer things to break.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Modules</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>os</code>, <code>pathlib</code>, <code>shutil</code>, <code>glob</code>, <code>tempfile</code></td><td>Files and folders (lesson 07)</td></tr>
+        <tr><td><code>csv</code>, <code>json</code>, <code>gzip</code>, <code>zipfile</code>, <code>tomllib</code>, <code>configparser</code></td><td>File formats</td></tr>
+        <tr><td><code>datetime</code>, <code>zoneinfo</code>, <code>time</code>, <code>calendar</code></td><td>Dates and times (lesson 12)</td></tr>
+        <tr><td><code>logging</code></td><td>Logs (lesson 08)</td></tr>
+        <tr><td><code>argparse</code></td><td>Command-line tools (this lesson)</td></tr>
+        <tr><td><code>collections</code>, <code>itertools</code>, <code>functools</code>, <code>operator</code></td><td>Data structures and functional tools (lessons 04, 05, 10)</td></tr>
+        <tr><td><code>re</code>, <code>string</code>, <code>textwrap</code></td><td>Text (lesson 06)</td></tr>
+        <tr><td><code>subprocess</code></td><td>Run other programs: <code>subprocess.run(["ls", "-l"], check=True)</code>. Not in the browser.</td></tr>
+        <tr><td><code>concurrent.futures</code>, <code>threading</code>, <code>multiprocessing</code>, <code>asyncio</code></td><td>Doing several things at once (lesson 17)</td></tr>
+        <tr><td><code>sqlite3</code></td><td>A small database in one file (lesson 14)</td></tr>
+        <tr><td><code>urllib</code>, <code>http</code></td><td>Basic HTTP; prefer <code>requests</code> (lesson 13)</td></tr>
+        <tr><td><code>hashlib</code>, <code>uuid</code>, <code>secrets</code></td><td>Row fingerprints, unique ids, secure random tokens</td></tr>
+        <tr><td><code>dataclasses</code>, <code>typing</code>, <code>enum</code>, <code>abc</code></td><td>Modelling data (lesson 09)</td></tr>
+        <tr><td><code>unittest</code>, <code>doctest</code></td><td>Testing; pytest is preferred (lesson 16)</td></tr>
+        <tr><td><code>statistics</code>, <code>decimal</code>, <code>math</code>, <code>random</code></td><td>Numbers</td></tr>
+      </tbody>
+    </table></div>
+    <div class="split" style="margin-top:18px">
+      <div>
+        <p>Two from the list come up all the time in pipelines. A <b>hash</b> turns any text into a short fingerprint: the same text always gives the same fingerprint, and any change gives a different one. Compare today's fingerprint of a row with yesterday's to spot changed rows without comparing every column. <code>uuid4()</code> makes a random id that is unique for all practical purposes, handy as a run id in logs.</p>
+<pre class="py">import hashlib
+import uuid
+
+row = "101|Anil|Bangalore"
+# a fingerprint of the row:
+print(hashlib.md5(row.encode()).hexdigest()[:12])
+# a unique run id is 36 characters long:
+print(len(str(uuid.uuid4())))</pre>
+<pre class="out">7d8cf73b27a5
+36</pre>
+        <p style="margin-top:12px"><code>.encode()</code> turns the text into bytes, which is what hash functions work on. MD5 is fine for spotting changes. For anything to do with security, use <code>hashlib.sha256</code>, and for passwords and tokens use the <code>secrets</code> module, never <code>random</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="fp" id="f17rows"></div>
+        <p class="verdict" id="f17say" aria-live="polite"></p>
+        <p class="cap">Yesterday's and today's fingerprints (SHA-256, first 12 characters) of three FoodRun orders. Change a value in today's data: only that row's fingerprint changes, so only that row needs reloading.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try17"></div></div>
+  </div>
+</section>
+
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together: run the FoodRun package like a scheduler</h2>
+    <p class="plain"><b>In plain words:</b> everything on this page in one place. The <code>foodrun_etl</code> package is imported from the working folder. Its <code>main</code> parses a command line, layers the settings (defaults, <code>config/prod.json</code>, <code>ETL_</code> variables, flags) into a frozen dataclass, and writes one summary file per day, so the backfill loop is safe to rerun.</p>
+    <p>The <code>ETL_LOG_LEVEL</code> variable makes the pipeline print its settings. Try a <code>--batch-size</code> flag, <code>--env dev</code>, a bad date, or an unknown <code>ETL_</code> variable (the dataclass rejects it). Press Reset files to remove <code>data/out/</code>. You will build a bigger version in <a data-l="18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own. Tasks 2 and 3 write a small module into the working folder, as the boxes above do.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Import</b><code>import statistics
+from statistics import mean, median
+import datetime as dt
+# never: from x import *</code></div>
+      <div><b>Your own module</b><code># cleaning.py next to your script
+import cleaning
+cleaning.clean_status(" upi ")
+importlib.reload(cleaning)  # rerun it</code></div>
+      <div><b>Where Python looks</b><code>import sys
+sys.path      # folders, in order
+sys.modules   # already loaded
+module.__file__  # which file?</code></div>
+      <div><b>Run or import?</b><code>def main(argv=None): ...
+
+if __name__ == "__main__":
+    sys.exit(main())</code></div>
+      <div><b>Package</b><code>foodrun_etl/__init__.py
+from foodrun_etl.transform import f
+from .transform import f    # inside
+from ..transform import f   # one up
+$ python -m foodrun_etl.pipeline</code></div>
+      <div><b>Environment variables</b><code>os.environ.get("ENV", "dev")
+os.environ["DB_URL"]    # required
+int(os.environ.get("N", "1000"))
+env_bool(value)   # not bool(value)</code></div>
+      <div><b>Config files</b><code>json.load(f)
+tomllib.load(open(p, "rb"))
+cp = configparser.ConfigParser()
+cp.read(p); cp["s"].getint("k")
+yaml.safe_load(f)   # pyyaml</code></div>
+      <div><b>Layering</b><code>cfg = {**defaults, **file_cfg,
+       **env_cfg, **cli_cfg}
+cli = {k: v for k, v in cli.items()
+       if v is not None}
+Settings(**cfg)   # frozen dataclass</code></div>
+      <div><b>argparse</b><code>p = argparse.ArgumentParser()
+p.add_argument("--run-date",
+    type=date.fromisoformat,
+    required=True)
+p.add_argument("--env",
+    choices=["dev", "prod"])
+p.add_argument("--dry-run",
+    action="store_true")
+args = p.parse_args(argv)</code></div>
+      <div><b>Backfill</b><code>d = start
+while d &lt;= end:
+    main(["--run-date", d.isoformat()])
+    d += timedelta(days=1)</code></div>
+      <div><b>Secrets</b><code># .env (in .gitignore) locally
+# secret manager in the cloud
+# never in code, Git or logs
+# committed? rotate it</code></div>
+      <div><b>Project setup</b><code>$ python -m venv .venv
+$ source .venv/bin/activate
+$ pip install -e ".[dev]"</code></div>
+    </div>
+    <h3 style="margin-top:22px">Seven common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Naming files after libraries</b> (<code>json.py</code>, <code>pandas.py</code>, <code>statistics.py</code>). Your file shadows the real one.</li>
+      <li><b>Circular imports</b>: A imports B, which imports A. Move the shared code into a third module.</li>
+      <li><b>Running package modules as scripts</b> (<code>python foodrun_etl/pipeline.py</code>) instead of <code>python -m foodrun_etl.pipeline</code>. Relative imports break.</li>
+      <li><b>Hard-coded paths and credentials.</b> Make them settings.</li>
+      <li><b>Committing <code>.env</code> or keys.</b> Gitignore it on day one; rotate anything that leaked.</li>
+      <li><b><code>yaml.load</code> instead of <code>yaml.safe_load</code>.</b></li>
+      <li><b>Forgetting environment variables are strings.</b> <code>"False"</code> is truthy.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Module vs package? What is <code>__init__.py</code> for?</b><br>A module is one <code>.py</code> file. A package is a folder of modules (and sub-packages) with an <code>__init__.py</code>, imported with dotted names like <code>foodrun_etl.transform</code>. <code>__init__.py</code> marks the folder as a package, runs once when the package is first imported, and can hold package-wide things such as <code>__version__</code> or convenient re-exports. It can be empty.</p>
+      <p><b>Q. What does <code>if __name__ == "__main__"</code> do?</b><br><code>__name__</code> is <code>"__main__"</code> when a file is run as the program and the module's name when it is imported. The guard runs code only in the first case, so one file can be both a reusable module and a runnable script, and importing it never starts a job by accident.</p>
+      <p><b>Q. How do you manage configuration across dev, test and prod?</b><br>Same code everywhere; settings outside it, in layers: defaults in code, a committed config file per environment, environment variables set by the platform (including secrets), and command-line flags for a single run. Merge them in that order, load the result into a typed, frozen object, and validate it at startup.</p>
+      <p><b>Q. How do you handle secrets in a pipeline?</b><br>Never in code, notebooks, Git or logs. Locally a gitignored <code>.env</code> file; in the cloud a secret manager (Databricks secret scopes, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager), injected at runtime. Prefer identity-based access (IAM roles, managed identities, service principals) over long-lived keys. If a secret leaks, rotate it.</p>
+      <p><b>Q. Absolute vs relative imports?</b><br>Absolute imports name the full path from the top package (<code>from foodrun_etl.transform import clean_status</code>) and read clearly anywhere; PEP 8 prefers them. Relative imports (<code>from .transform import ...</code>) are relative to the current package, work only inside a package, and need the module to be run with <code>python -m</code>.</p>
+      <p><b>Q. How would you make a job rerunnable for a past date?</b><br>Give it a <code>--run-date</code> parameter instead of using "today", and make it idempotent: each run overwrites that day's partition or merges on a key, so running twice gives the same result. Then a backfill is a loop over dates, or the scheduler's backfill command.</p>
+      <p><b>Q. What causes a circular import, and how do you fix it?</b><br>Two modules importing each other at the top level: Python starts running A, pauses to run B, and B asks for a name A hasn't defined yet, giving "cannot import name ... from partially initialized module". Fix it by moving the shared code into a third module, by restructuring so only one depends on the other, or, as a last resort, by importing inside the function that needs it.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'11');
+document.querySelectorAll('a[data-l]').forEach(a=>{const h=PY.lessonHref(PY.LESSONS.find(l=>l[0]===a.dataset.l));if(h)a.href=h;else a.removeAttribute('href')});
+
+/* ---------- the small FoodRun project in the working folder ---------- */
+const PKG={
+'foodrun_etl/__init__.py':String.raw`"""FoodRun ETL: the small package used in lesson 11."""
+from .transform import clean_status, parse_amount
+
+__version__ = "1.0.0"
+`,
+'foodrun_etl/transform.py':String.raw`"""Cleaning rules. Pure functions: no files, no settings."""
+
+VALID_STATUSES = {"DELIVERED", "CANCELLED", "PREPARING", "OUT_FOR_DELIVERY"}
+
+
+def clean_status(text):
+    """'  delivered ' -> 'DELIVERED'"""
+    return text.strip().upper()
+
+
+def parse_amount(text):
+    """'260' -> 260.0, and '' or '32O' -> None"""
+    try:
+        return float(text)
+    except ValueError:
+        return None
+`,
+'foodrun_etl/extract.py':String.raw`"""Read raw order rows from a CSV file, one at a time."""
+import csv
+
+
+def read_orders(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        yield from csv.DictReader(f)
+`,
+'foodrun_etl/config.py':String.raw`"""Settings in layers: defaults, then config/<env>.json, then ETL_* variables, then overrides."""
+import json
+import os
+from dataclasses import dataclass
+
+DEFAULTS = {"input_path": "data/orders.csv", "output_dir": "data/out",
+            "batch_size": 1000, "log_level": "INFO", "dry_run": False}
+
+
+@dataclass(frozen=True)
+class Settings:
+    env: str
+    input_path: str
+    output_dir: str
+    batch_size: int
+    log_level: str
+    dry_run: bool
+
+
+def load_settings(env_name="dev", environ=None, overrides=None):
+    environ = os.environ if environ is None else environ
+    cfg = dict(DEFAULTS)                                   # 1. defaults
+    with open(f"config/{env_name}.json", encoding="utf-8") as f:
+        cfg.update(json.load(f))                           # 2. the environment's file
+    for key, value in environ.items():                     # 3. ETL_* variables
+        if key.startswith("ETL_"):
+            name = key[4:].lower()
+            cfg[name] = int(value) if value.isdigit() else value
+    for key, value in (overrides or {}).items():           # 4. command-line flags
+        if value is not None:
+            cfg[key] = value
+    return Settings(env=env_name, **cfg)                   # a typo fails here
+`,
+'foodrun_etl/pipeline.py':String.raw`"""Entry point. Run it with:  python -m foodrun_etl.pipeline --run-date 2026-03-01"""
+import argparse
+import json
+import os
+import sys
+from datetime import date
+
+from .config import load_settings
+from .extract import read_orders
+from .transform import clean_status, parse_amount
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(prog="python -m foodrun_etl.pipeline",
+                                description="Summarise one day of FoodRun orders.")
+    p.add_argument("--run-date", type=date.fromisoformat, required=True,
+                   help="the day to process, YYYY-MM-DD")
+    p.add_argument("--env", choices=["dev", "prod"], default="dev")
+    p.add_argument("--batch-size", type=int, help="override the config file")
+    p.add_argument("--dry-run", action="store_true", default=None,
+                   help="check only, write nothing")
+    return p.parse_args(argv)
+
+
+def run(settings, run_date):
+    day = run_date.isoformat()
+    rows = [r for r in read_orders(settings.input_path) if r["order_date"] == day]
+    rows = list({r["order_id"]: r for r in rows}.values())     # drop repeated rows
+    delivered = [r for r in rows if clean_status(r["status"]) == "DELIVERED"]
+    revenue = sum(parse_amount(r["amount"]) or 0 for r in delivered)
+    return {"date": day, "orders": len(rows), "delivered": len(delivered), "revenue": revenue}
+
+
+def main(argv=None, environ=None):
+    args = parse_args(argv)
+    settings = load_settings(args.env, environ=environ,
+                             overrides={"batch_size": args.batch_size, "dry_run": args.dry_run})
+    if settings.log_level == "DEBUG":
+        print("settings:", settings)
+    summary = run(settings, args.run_date)
+    print(f"[{settings.env}] {summary}")
+    if settings.dry_run:
+        print("dry run: nothing written")
+        return 0
+    os.makedirs(settings.output_dir, exist_ok=True)
+    path = f"{settings.output_dir}/summary_{summary['date']}.json"
+    with open(path, "w", encoding="utf-8") as f:     # one file per day: safe to rerun
+        json.dump(summary, f)
+    print("wrote", path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+`,
+'foodrun_etl/checks/__init__.py':String.raw`"""Data-quality checks."""
+`,
+'foodrun_etl/checks/quality.py':String.raw`"""Data-quality checks on raw order rows."""
+from ..transform import VALID_STATUSES, clean_status
+
+
+def bad_statuses(rows):
+    """Order ids whose status is not a known one."""
+    return [r["order_id"] for r in rows if clean_status(r["status"]) not in VALID_STATUSES]
+
+
+if __name__ == "__main__":
+    sample = [{"order_id": "101", "status": "DELIVERED"}, {"order_id": "999", "status": "LOST"}]
+    print("bad statuses:", bad_statuses(sample))
+`,
+'config/dev.json':`{
+  "batch_size": 2,
+  "log_level": "DEBUG"
+}
+`,
+'config/prod.json':`{
+  "input_path": "data/orders.csv",
+  "batch_size": 500,
+  "log_level": "WARNING",
+  "dry_run": false
+}
+`,
+'config/prod.toml':`# FoodRun pipeline settings for prod
+input_path = "data/orders.csv"
+batch_size = 500
+log_level = "WARNING"
+dry_run = false
+`,
+'config/prod.ini':`; FoodRun pipeline settings for prod
+[pipeline]
+input_path = data/orders.csv
+batch_size = 500
+log_level = WARNING
+dry_run = no
+`,
+'pyproject.toml':`[project]
+name = "foodrun-etl"
+version = "1.0.0"
+description = "Summarise FoodRun orders, one day at a time"
+requires-python = ">=3.11"
+dependencies = []                     # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+foodrun-etl = "foodrun_etl.pipeline:main"   # makes a foodrun-etl command
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+`,
+'.env':`# This laptop only. Never commit this file.
+
+PIPELINE_ENV=dev
+DB_URL=postgresql://localhost:5432/foodrun
+API_TOKEN=replace-me-locally
+`
+};
+PY.addFiles(PKG);
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|("[^"]*"|'[^']*')|\b(def|return|yield|from|import|with|as|try|except|finally|raise|class|for|in|while|if|else|elif|not|and|or|is|lambda|pass|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const hlBlock=src=>src.replace(/\n$/,'').split('\n').map(hl).join('\n');
+const rep=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(rep).join(', ')+']':String(v);
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+const kv=rows=>rows.map(([k,v,c])=>`<div${c?` class="${c}"`:''}><span>${k}</span><span>${v}</span></div>`).join('');
+
+/* ---------- player: Back / Next step / Play / Start again ---------- */
+const player=(row,{count,draw})=>{
+  row.innerHTML=`<button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span>`;
+  const B=a=>row.querySelector(`[data-a=${a}]`),sn=row.querySelector('.stepn');
+  let i=-1,timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const show=()=>{const n=count();draw(i);sn.textContent=`step ${i+1} of ${n}`;B('back').disabled=i<0;B('next').disabled=i>=n-1;B('reset').disabled=i<0;if(i>=n-1)stop()};
+  B('next').onclick=()=>{if(i<count()-1){i++;show()}};
+  B('back').onclick=()=>{stop();if(i>=0){i--;show()}};
+  B('reset').onclick=()=>{stop();i=-1;show()};
+  B('play').onclick=()=>{if(timer){stop();return}if(i>=count()-1)i=-1;B('play').textContent='Pause';i++;show();timer=setInterval(()=>{if(i<count()-1){i++;show()}else stop()},1400)};
+  return {reset:()=>{stop();i=-1;show()}};
+};
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v,o={}){vars[n]={v,g:o.g||0,raw:!!o.raw};if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t){out.push(t)},
+    at(l,c,x={}){steps.push(Object.assign({l,c,vars:JSON.parse(JSON.stringify(vars)),order:order.slice(),chg,out:out.slice()},x));chg=[]}};
+  fn(S);return steps};
+const stepper=(el,P)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`<div class="stp"><div class="codes"></div><div><div class="vbox"></div>${P.noOut?'':'<p class="lbl">Printed</p><pre class="sout"></pre>'}</div></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const codes=el.querySelector('.codes'),vbox=el.querySelector('.vbox'),sout=el.querySelector('.sout'),say=el.querySelector('.say');
+  codes.innerHTML=`${P.t1?`<p class="lbl">${esc(P.t1)}</p>`:''}<div class="code c1">${codeHTML(P.code)}</div>${P.code2?`<p class="lbl">${esc(P.t2)}</p><div class="code c2">${codeHTML(P.code2)}</div>`:''}`;
+  const steps=trace(P.run);
+  const draw=i=>{
+    const s=steps[i];
+    lines(codes.querySelector('.c1')).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l);ln.classList.toggle('skip',!!s&&(s.skip||[]).includes(j))});
+    const c2=codes.querySelector('.c2');if(c2)lines(c2).forEach((ln,j)=>ln.classList.toggle('on',!!s&&j===s.l2));
+    const groups=P.groups||['Variables'];
+    vbox.innerHTML=groups.map((g,gi)=>{
+      const names=s?s.order.filter(n=>s.vars[n].g===gi):[];
+      const body=names.length?names.map(n=>{const x=s.vars[n];return `<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b><span>${esc(x.raw?String(x.v):rep(x.v))}</span></div>`}).join(''):`<div class="var"><b>…</b><span class="mut">nothing yet</span></div>`;
+      return `<div class="vgrp${gi===1?' g':''}"><p class="lbl">${esc(g)}</p><div class="vars">${body}</div></div>`;
+    }).join('');
+    if(sout)sout.textContent=s?s.out.join('\n'):'';
+    say.textContent=s?s.c:P.start||'Press Next step to run the first line.';
+  };
+  player(el.querySelector('.ctr'),{count:()=>steps.length,draw}).reset();
+};
+
+/* ---------- Step 1: module toolbox ---------- */
+{
+  const MODS={math:{d:'built into Python',n:['pi','sqrt','ceil','floor','log','fsum']},statistics:{d:'a .py file in the standard library',n:['mean','median','mode','stdev','quantiles']}};
+  let names,log,hit;
+  const L=[
+    ['import math',()=>{names.add('math');return {}}],
+    ['math.sqrt(16)',()=>names.has('math')?{o:'4.0',h:['math','sqrt']}:{e:"NameError: name 'math' is not defined"}],
+    ['sqrt(16)',()=>({e:"NameError: name 'sqrt' is not defined"})],
+    ['import statistics',()=>{names.add('statistics');return {}}],
+    ['statistics.median([260, 778, 448])',()=>names.has('statistics')?{o:'448',h:['statistics','median']}:{e:"NameError: name 'statistics' is not defined"}],
+    ['math.median([260, 778])',()=>names.has('math')?{e:"AttributeError: module 'math' has no attribute 'median'",h:['math']}:{e:"NameError: name 'math' is not defined"}]
+  ];
+  const draw=()=>{
+    $('#f1mods').innerHTML=Object.entries(MODS).map(([m,x])=>`<div class="mod${hit[0]===m?' on':''}"><header>${m}<small>${esc(x.d)}</small></header><div class="chips">${x.n.map(n=>`<span class="chip2${hit[0]===m&&hit[1]===n?' hit':''}">${n}</span>`).join('')}<span class="chip2 mut">…</span></div></div>`).join('');
+    $('#f1names').innerHTML=`<span class="nm">amounts</span>`+[...names].map(n=>`<span class="nm new">${n}<small>→ module</small></span>`).join('');
+    $('#f1log').innerHTML=log.join('\n');
+  };
+  const reset=()=>{names=new Set();log=[];hit=[];draw()};
+  pickRow($('#f1pick'),L.map(l=>l[0]),i=>{const r=L[i][1]();hit=r.h||[];log.push(`<span class="m">&gt;&gt;&gt;</span> ${esc(L[i][0])}`+(r.o?'\n'+esc(r.o):'')+(r.e?`\n<span class="e">${esc(r.e)}</span>`:''));if(log.length>8)log=log.slice(-8);draw()});
+  $('#f1reset').onclick=()=>{press($('#f1pick'),-1);reset()};
+  reset();
+}
+PY.mount($('#try1'),{id:'p11-try1',rows:7,code:`import math
+import statistics
+
+amounts = [260, 778, 448, 200, 90]
+print("average:", statistics.mean(amounts))
+print("middle:", statistics.median(amounts))
+print("biggest, rounded up to 100s:", math.ceil(max(amounts) / 100) * 100)`,examples:[
+  {label:'Forget the module name (error)',code:`import math
+print(sqrt(16))`},
+  {label:'What is inside math?',code:`import math
+names = [n for n in dir(math) if not n.startswith("_")]
+print(len(names))
+print(names[:12])`},
+  {label:'Where did they come from?',code:`import math
+import statistics
+print(math)
+print(statistics)`},
+  {label:'A name the module lacks (error)',code:`import math
+math.median([260, 778])`}
+]});
+
+/* ---------- Step 2: import styles ---------- */
+{
+  const ALL=['NormalDist','StatisticsError','correlation','covariance','fmean','geometric_mean','harmonic_mean','linear_regression','mean','median','median_grouped','median_high','median_low','mode','multimode','pstdev','pvariance','quantiles','stdev','variance'];
+  const F=[
+    {t:'import statistics',names:['statistics'],copy:[],on:true,say:'One new name, <code>statistics</code>, for the whole module. Call <code>statistics.median(amounts)</code>. You always see where a name comes from.',c:'yes'},
+    {t:'from statistics import mean, median',names:['mean','median'],copy:['mean','median'],say:'Two names copied straight into your code. Call <code>median(amounts)</code>. Short, and the import line still says where they came from.',c:'yes'},
+    {t:'import statistics as st',names:['st'],copy:[],on:true,say:'One new name, <code>st</code>, a nickname for the module. Call <code>st.median(amounts)</code>.',c:'yes'},
+    {t:'from statistics import *',names:ALL,copy:ALL,say:'<b>20 new names from one line.</b> Nothing in your code says where <code>mode</code> or <code>variance</code> came from, and any name of yours with the same spelling is silently replaced.',c:'no'}
+  ];
+  const show=i=>{const f=F[i];
+    $('#f2mod').className='mod'+(f.on?' on':'');
+    $('#f2mod').innerHTML=`<header>statistics<small>module: 20 public names</small></header><div class="chips">${ALL.map(n=>`<span class="chip2${f.copy.includes(n)?' hit':''}">${n}</span>`).join('')}</div>`;
+    $('#f2names').innerHTML=`<span class="nm">amounts</span>`+f.names.map(n=>`<span class="nm new">${n}${f.on?'<small>→ module</small>':''}</span>`).join('');
+    $('#f2say').className='verdict '+f.c;$('#f2say').innerHTML=f.say;};
+  pickRow($('#f2pick'),F.map(f=>f.t),show);press($('#f2pick'),0);show(0);
+}
+PY.mount($('#try2'),{id:'p11-try2',rows:7,code:`from statistics import mean, median
+import datetime as dt
+
+amounts = [260, 778, 448, 200, 90]
+print(mean(amounts), median(amounts))
+print(dt.date(2026, 3, 9).strftime("%d %b %Y"))`,examples:[
+  {label:'import * replaces your name',code:`def mean(values):
+    return "my own mean"
+
+from statistics import *
+print(mean([1, 2]))`},
+  {label:'The names * copies',code:`import statistics
+print(statistics.__all__)`},
+  {label:'Import by a string',code:`import importlib
+mod = importlib.import_module("statistics")
+print(mod.median([260, 778, 448]))`},
+  {label:'Nickname, then the long name (error)',code:`import statistics as st
+print(statistics.mean([260, 778]))`}
+]});
+
+/* ---------- Step 3: what import does ---------- */
+stepper($('#f3'),{t1:'your script',t2:'cleaning.py',groups:['Your names','sys.modules (already loaded)'],code:`import cleaning
+import cleaning
+print(cleaning.clean_status("  delivered "))`,code2:`print("cleaning.py is running")
+
+def clean_status(text):
+    return text.strip().upper()`,run:S=>{
+  S.at(0,'The first import cleaning. Python first looks in sys.modules, its list of modules already loaded. cleaning is not there.');
+  S.set('cleaning','<module cleaning: empty>',{g:1,raw:1});S.at(0,'So Python finds cleaning.py (step 4 shows where it looks), makes an empty module object and records it in sys.modules straight away.');
+  S.out('cleaning.py is running');S.at(0,'Now it runs cleaning.py from the top, like a script. Line 1 prints.',{l2:0});
+  S.set('cleaning','<module cleaning: clean_status>',{g:1,raw:1});S.at(0,'def clean_status adds a function to the module. That is the end of the file.',{l2:2});
+  S.set('cleaning','<module cleaning>',{raw:1});S.at(0,'Back in your script: the name cleaning now points to the finished module.');
+  S.at(1,'The second import cleaning. Python finds cleaning in sys.modules and stops. The file does not run again, so nothing is printed.');
+  S.out('DELIVERED');S.at(2,'cleaning.clean_status runs the function that lives inside the module, and print shows DELIVERED.',{l2:3});
+}});
+PY.mount($('#try3'),{id:'p11-try3',rows:22,autorun:false,files:true,code:`code = '''"""Cleaning rules for FoodRun orders."""
+print("loading cleaning.py")
+
+def clean_status(text):
+    return text.strip().upper()
+
+def parse_amount(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+'''
+with open("cleaning.py", "w") as f:
+    f.write(code)
+
+import cleaning
+import cleaning          # already loaded: the print doesn't run again
+
+for raw in [" delivered", "Delivered ", "CANCELLED"]:
+    print(repr(raw), "->", cleaning.clean_status(raw))
+print(cleaning.parse_amount("32O"))`,examples:[
+  {label:'Look in sys.modules',code:`import sys
+with open("tips.py", "w") as f:
+    f.write("TIP = 20\\n")
+print("tips" in sys.modules)
+import tips
+print("tips" in sys.modules)
+print(sys.modules["tips"])
+print(tips.TIP)`},
+  {label:'A name the module lacks (error)',code:`with open("tips.py", "w") as f:
+    f.write("TIP = 20\\n")
+import tips
+print(tips.TIPS)`},
+  {label:'importlib.reload',code:`import importlib
+
+with open("fees.py", "w") as f:
+    f.write("DELIVERY_FEE = 30\\n")
+import fees
+print(fees.DELIVERY_FEE)
+
+with open("fees.py", "w") as f:
+    f.write("DELIVERY_FEE = 45  # new price\\n")
+import fees
+print(fees.DELIVERY_FEE)
+importlib.reload(fees)
+print(fees.DELIVERY_FEE)`}
+]});
+
+/* ---------- Step 4: sys.path search ---------- */
+{
+  const DIRS=[
+    {p:'/home/pyodide',d:'your folder: where the script is',has:['cleaning.py','foodrun.py','foodrun_etl/','data/']},
+    {p:'/lib/python312.zip',d:'the standard library',has:['statistics.py','json/','csv.py','argparse.py','…']},
+    {p:'/lib/python3.12',d:'the standard library, more files',has:['…']},
+    {p:'/lib/python3.12/lib-dynload',d:'compiled parts of the standard library',has:['…']},
+    {p:'/lib/python3.12/site-packages',d:'installed packages (pip); this page downloads them on first import',has:['pandas/','numpy/','pytest/']}
+  ];
+  const T=['cleaning','statistics','pandas','foodrun_etl','orders_etl'];
+  let cur=0,timer=null;
+  const where=(t,sh)=>t==='cleaning'||t==='foodrun_etl'?0:t==='statistics'?(sh?0:1):t==='pandas'?4:-1;
+  const file=(t,k)=>t==='foodrun_etl'?'foodrun_etl/__init__.py':k===4?t+'/__init__.py':t+'.py';
+  const draw=(upto,done)=>{const sh=$('#f4shadow').checked,t=T[cur],w=where(t,sh);
+    $('#f4folders').innerHTML=DIRS.map((x,k)=>{const has=x.has.slice();if(k===0&&sh)has.splice(1,0,'statistics.py');
+      let c='',st='';if(k<upto){c=k===w?'found':'miss';st=k===w?'found':'not here'}else if(k===upto&&!done){c='look';st='looking…'}else if(done&&w>=0&&k>w){c='skip';st='never checked'}
+      return `<div class="fold ${c}"><i>${k+1}</i><div><b>${esc(x.p)}</b><small>${esc(x.d)}</small><div class="chips">${has.map(h=>`<span class="chip2${(c==='found'&&(h===t+'.py'||h===t+'/'))?' hit':''}">${esc(h)}</span>`).join('')}</div></div><span>${st}</span></div>`}).join('');
+    const say=$('#f4say');
+    if(!done){say.className='verdict';say.innerHTML=`<code>import ${t}</code>: checking folder ${Math.min(upto+1,5)} of 5…`;return}
+    if(w<0){say.className='verdict no';say.innerHTML=`<b>ModuleNotFoundError: No module named '${t}'</b>. No folder on sys.path has it.`}
+    else if(t==='statistics'&&sh){say.className='verdict no';say.innerHTML=`<b>Found your own <code>/home/pyodide/statistics.py</code> first.</b> The real one in folder 2 is never reached, so <code>from statistics import median</code> fails.`}
+    else{say.className='verdict yes';say.innerHTML=`Found <code>${esc(DIRS[w].p+'/'+file(t,w))}</code> in folder ${w+1}. Python stops looking.`}
+  };
+  const search=()=>{clearInterval(timer);const w=where(T[cur],$('#f4shadow').checked),last=w<0?DIRS.length:w+1;
+    if(calm()){draw(last,true);return}
+    let k=0;draw(0,false);timer=setInterval(()=>{k++;if(k>=last){clearInterval(timer);draw(last,true)}else draw(k,false)},500)};
+  pickRow($('#f4pick'),T.map(t=>'import '+t),i=>{cur=i;search()});
+  $('#f4shadow').onchange=search;press($('#f4pick'),0);draw(1,true);
+}
+PY.mount($('#try4'),{id:'p11-try4',rows:9,autorun:false,code:`import sys
+import importlib.util
+
+for folder in sys.path:
+    print(folder)
+
+for name in ["statistics", "json", "foodrun_etl", "orders_etl"]:
+    spec = importlib.util.find_spec(name)
+    print(name, "->", spec.origin if spec else "not found")`,examples:[
+  {label:'Not installed (error)',code:`import orders_etl`},
+  {label:'Shadow a library',code:`import os, sys
+
+sys.modules.pop("statistics", None)   # forget the copy loaded earlier on this page
+with open("statistics.py", "w") as f:
+    f.write("# my notes about FoodRun numbers\\n")
+try:
+    from statistics import median
+except ImportError as e:
+    print("ImportError:", e)
+finally:
+    os.remove("statistics.py")        # tidy up so other boxes still work`},
+  {label:'Which file is a module?',code:`import csv
+import json
+import foodrun
+print(csv.__file__)
+print(json.__file__)
+print(foodrun.__file__)`}
+]});
+
+/* ---------- Step 5: __name__ ---------- */
+{
+  const CODE=`def clean_status(text):
+    return text.strip().upper()
+
+print("__name__ is", __name__)
+
+if __name__ == "__main__":
+    print(clean_status("  delivered "))`;
+  const M=[
+    {t:'Run it: python cleaning.py',name:"'__main__'",on:[0,3,5,6],skip:[],out:'__name__ is __main__\nDELIVERED'},
+    {t:'Import it: import cleaning',name:"'cleaning'",on:[0,3,5],skip:[6],out:'__name__ is cleaning'}
+  ];
+  $('#f5code').innerHTML=`<div class="code">${codeHTML(CODE)}</div>`;
+  const show=i=>{const m=M[i];lines($('#f5code')).forEach((l,j)=>{l.classList.toggle('on',m.on.includes(j));l.classList.toggle('skip',m.skip.includes(j))});$('#f5name').textContent=m.name;$('#f5out').textContent=m.out};
+  pickRow($('#f5pick'),M.map(m=>m.t),show);press($('#f5pick'),0);show(0);
+}
+PY.mount($('#try5'),{id:'p11-try5',rows:15,autorun:false,files:true,code:`import runpy
+
+with open("daily.py", "w") as f:
+    f.write('''def total(amounts):
+    return sum(amounts)
+
+if __name__ == "__main__":
+    print("demo total:", total([260, 778, 448]))
+''')
+
+print("this box's __name__ is", __name__)
+runpy.run_path("daily.py", run_name="__main__")    # like: python daily.py
+import daily                                       # like: import daily (prints nothing)
+print(daily.total([90, 200]))`,examples:[
+  {label:'No guard: importing runs the job',code:`with open("noguard.py", "w") as f:
+    f.write('print("running the whole pipeline!")\\n')
+
+import noguard
+print("I only wanted to import it")`},
+  {label:'The main() shape',code:`import runpy
+
+with open("job.py", "w") as f:
+    f.write('''import sys
+
+def main():
+    print("job running")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
+''')
+try:
+    runpy.run_path("job.py", run_name="__main__")
+except SystemExit as e:
+    print("exit code:", e.code)`}
+]});
+
+/* ---------- Step 6: package explorer ---------- */
+const PKGFILES=['foodrun_etl/__init__.py','foodrun_etl/config.py','foodrun_etl/extract.py','foodrun_etl/transform.py','foodrun_etl/pipeline.py','foodrun_etl/checks/__init__.py','foodrun_etl/checks/quality.py'];
+const modName=p=>p.replace(/\.py$/,'').replace(/\/__init__$/,'').split('/').join('.');
+const treeItems=()=>[{dir:'foodrun_etl/',ind:0}].concat(PKGFILES.slice(0,5).map(p=>({p,ind:1})),[{dir:'checks/',ind:1}],PKGFILES.slice(5).map(p=>({p,ind:2})));
+{
+  const it=treeItems();
+  $('#f6tree').innerHTML=it.map((x,k)=>x.dir?`<button type="button" class="dir ind${x.ind}" data-k="${k}" aria-pressed="false">${x.dir}<small>package</small></button>`:`<button type="button" class="ind${x.ind}" data-k="${k}" aria-pressed="false">${esc(x.p.split('/').pop())}<small>${esc(modName(x.p))}</small></button>`).join('');
+  const show=k=>{const x=it[k];[...$('#f6tree').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
+    const p=x.dir?(x.ind?'foodrun_etl/checks/__init__.py':'foodrun_etl/__init__.py'):x.p;const mn=modName(p),parts=mn.split('.');
+    const imp=parts.length===1?`import ${mn}`:`from ${parts.slice(0,-1).join('.')} import ${parts[parts.length-1]}`;
+    $('#f6view').innerHTML=`<div class="kv">${kv([['Module name',`<code>${esc(mn)}</code>`],['Import it with',`<code>${esc(imp)}</code>`],['File',`<code>${esc(p)}</code>${/__init__/.test(p)?' <span class="mut">(runs when the package is imported)</span>':''}`]])}</div><pre>${hlBlock(PKG[p])}</pre>`};
+  $('#f6tree').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)show(+b.dataset.k)});
+  show(4);
+}
+PY.mount($('#try6'),{id:'p11-try6',rows:8,autorun:false,code:`import foodrun_etl
+from foodrun_etl import extract, transform
+
+print(foodrun_etl.__version__)
+rows = list(extract.read_orders("data/orders.csv"))
+statuses = sorted({transform.clean_status(r["status"]) for r in rows})
+print(statuses)
+print(foodrun_etl.clean_status(" upi "))     # re-exported by __init__.py`,examples:[
+  {label:'Read a file of the package',code:`print(open("foodrun_etl/__init__.py").read())`},
+  {label:'Package, but not the module (error)',code:`import foodrun_etl
+rows = foodrun_etl.extract.read_orders("data/orders.csv")`},
+  {label:'Names of a module deep inside',code:`import foodrun_etl.checks.quality as q
+print(q.__name__)
+print(q.__package__)
+print(q.__file__)`}
+]});
+
+/* ---------- Step 7: relative import resolver ---------- */
+{
+  const FROM=[{f:'foodrun_etl/pipeline.py',pkg:'foodrun_etl'},{f:'foodrun_etl/checks/quality.py',pkg:'foodrun_etl.checks'}];
+  const LINES=[{t:'from .transform import clean_status',d:1,m:'transform',n:'clean_status'},{t:'from .checks.quality import bad_statuses',d:1,m:'checks.quality',n:'bad_statuses'},{t:'from ..transform import VALID_STATUSES',d:2,m:'transform',n:'VALID_STATUSES'},{t:'from . import extract',d:1,m:'',n:'extract'}];
+  const MODS=new Set(PKGFILES.map(modName));
+  let fi=0,li=0;const it=treeItems();
+  const fileOf=mn=>PKGFILES.find(p=>modName(p)===mn);
+  $('#f7tree').innerHTML=it.map((x,k)=>`<button type="button" tabindex="-1" class="${x.dir?'dir ':''}ind${x.ind}" data-p="${x.dir?(x.ind?'foodrun_etl/checks/__init__.py':'foodrun_etl/__init__.py'):x.p}" data-d="${x.dir?1:0}">${esc(x.dir||x.p.split('/').pop())}</button>`).join('');
+  const show=()=>{const F=FROM[fi],L=LINES[li],parts=F.pkg.split('.'),up=L.d-1;let rows=[['Written in',`<code>${esc(F.f)}</code>, in package <code>${esc(F.pkg)}</code>`]],to=null;
+    if(up>=parts.length){rows.push([L.d+' dots',`one package above <code>${esc(F.pkg)}</code>: there is none`,'no'],['Result',"ImportError: attempted relative import beyond top-level package",'no'])}
+    else{const base=parts.slice(0,parts.length-up).join('.');rows.push([L.d===1?'"." means':'".." means',`<code>${esc(base)}</code>`]);
+      const full=L.m?base+'.'+L.m:base+'.'+L.n;const segs=full.split('.');let miss=null;for(let k=1;k<=segs.length;k++){if(!MODS.has(segs.slice(0,k).join('.'))){miss=segs.slice(0,k).join('.');break}}
+      if(miss&&L.m)rows.push(['Result',`ModuleNotFoundError: No module named '${esc(miss)}'`,'no']);
+      else if(miss)rows.push(['Result',`ImportError: cannot import name '${esc(L.n)}' from '${esc(base)}' (/home/pyodide/${esc(fileOf(base))})`,'no']);
+      else{to=fileOf(full);rows.push(['Finds',`<code>${esc(to)}</code>`,'yes'],['Absolute form',L.m?`<code>from ${esc(full)} import ${esc(L.n)}</code>`:`<code>from ${esc(base)} import ${esc(L.n)}</code>`])}}
+    $('#f7res').innerHTML=kv(rows);
+    [...$('#f7tree').children].forEach(b=>{b.classList.toggle('from',b.dataset.p===F.f&&b.dataset.d==='0');b.classList.toggle('to',!!to&&b.dataset.p===to&&(b.dataset.d==='0'))});};
+  pickRow($('#f7from'),FROM.map(f=>f.f.replace('foodrun_etl/','')),i=>{fi=i;show()});
+  pickRow($('#f7line'),LINES.map(l=>l.t),i=>{li=i;show()});
+  press($('#f7from'),0);press($('#f7line'),0);show();
+}
+PY.mount($('#try7'),{id:'p11-try7',rows:8,autorun:false,files:true,code:`import runpy
+
+runpy.run_module("foodrun_etl.checks.quality", run_name="__main__")   # like: python -m ...
+
+from foodrun_etl.checks.quality import bad_statuses
+from foodrun_etl.extract import read_orders
+print("in data/orders.csv:", bad_statuses(read_orders("data/orders.csv")))`,examples:[
+  {label:'Run the file by path (error)',code:`import runpy
+runpy.run_path("foodrun_etl/checks/quality.py", run_name="__main__")`},
+  {label:'A circular import (error)',code:`with open("a_orders.py", "w") as f:
+    f.write('from b_rules import check\\nNAME = "orders"\\n')
+with open("b_rules.py", "w") as f:
+    f.write('from a_orders import NAME\\ndef check():\\n    return NAME\\n')
+
+import a_orders`},
+  {label:'Fixed with a third module',code:`with open("names.py", "w") as f:
+    f.write('NAME = "orders"\\n')
+with open("a_orders.py", "w") as f:
+    f.write('from names import NAME\\nfrom b_rules import check\\n')
+with open("b_rules.py", "w") as f:
+    f.write('from names import NAME\\n\\ndef check():\\n    return "checking " + NAME\\n')
+
+import a_orders
+print(a_orders.check())`}
+]});
+
+/* ---------- Step 8: project layout ---------- */
+{
+  const T=[
+    ['foodrun-pipeline/',0,'The project root: one Git repository. You run every command from here.','you, Git, CI','yes'],
+    ['pyproject.toml',1,'Project name and version, the Python it needs, dependencies, the foodrun-etl command, and settings for pytest and ruff.','pip, uv, pytest, ruff','yes'],
+    ['README.md',1,'What the project does and how to set it up and run it. The first file anyone reads.','people','yes'],
+    ['.gitignore',1,'Files Git must never track: .env, .venv/, __pycache__/, output folders.','Git','yes'],
+    ['.env.example',1,'The names of the environment variables the job needs, with fake values (step 11).','teammates','yes'],
+    ['.env',1,'Your real local settings and secrets. It is not in the tree on the left on purpose: it exists only on your laptop.','python-dotenv','no, never'],
+    ['.venv/',1,'The virtual environment: this project\u2019s own Python and installed packages. Rebuilt from pyproject.toml, so never shared.','python, pip','no'],
+    ['config/',1,'One settings file per environment (step 12). No secrets in them.','foodrun_etl/config.py','yes'],
+    ['dev.json',2,'Settings for your laptop: tiny batches, DEBUG logging.','foodrun_etl/config.py','yes'],
+    ['prod.json',2,'Settings for the real servers.','foodrun_etl/config.py','yes'],
+    ['src/',1,'Holds the package one level down, so it can only be imported after pip install -e . (tests then run against the installed package).','pip','yes'],
+    ['foodrun_etl/',2,'The package: all the pipeline code (step 6).','python','yes'],
+    ['__init__.py',3,'Marks the folder as a package; holds __version__.','python','yes'],
+    ['config.py',3,'Loads and layers the settings into a Settings dataclass (step 13).','pipeline.py','yes'],
+    ['extract.py',3,'Reads raw rows from files, APIs or databases.','pipeline.py','yes'],
+    ['transform.py',3,'Pure cleaning rules: no files, no settings, so easy to test.','pipeline.py, tests','yes'],
+    ['load.py',3,'Writes the results to the database or the lake.','pipeline.py','yes'],
+    ['pipeline.py',3,'The entry point: parse_args and main(argv). Run it with python -m foodrun_etl.pipeline (step 15).','schedulers, you','yes'],
+    ['tests/',1,'Automatic tests, run with pytest (lesson 16). One test file per module.','pytest','yes'],
+    ['test_transform.py',2,'Tests clean_status, parse_amount and friends with small inputs.','pytest','yes'],
+    ['test_pipeline.py',2,'Runs main([...]) on a small file and checks the output.','pytest','yes']
+  ];
+  $('#f8tree').innerHTML=T.map((x,k)=>`<button type="button" class="${/\/$/.test(x[0])?'dir ':''}ind${x[1]}" data-k="${k}" aria-pressed="false">${esc(x[0])}</button>`).join('');
+  const show=k=>{const x=T[k];[...$('#f8tree').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
+    $('#f8info').innerHTML=kv([['What it is',esc(x[2])],['Read by',esc(x[3])],['In Git?',esc(x[4]),/^no/.test(x[4])?'no':'']])};
+  $('#f8tree').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)show(+b.dataset.k)});
+  show(1);
+  $('#f8toml').innerHTML=hlBlock(PKG['pyproject.toml']);
+}
+PY.mount($('#try8'),{id:'p11-try8',rows:12,autorun:false,code:`import os
+import tomllib
+
+with open("pyproject.toml", "rb") as f:
+    project = tomllib.load(f)["project"]
+print(project["name"], project["version"])
+print("needs Python", project["requires-python"])
+print("dev extras:", project["optional-dependencies"]["dev"])
+
+for folder, subfolders, files in os.walk("foodrun_etl"):
+    if "__pycache__" not in folder:
+        print(folder, sorted(f for f in files if f.endswith(".py")))`,examples:[
+  {label:'The command it creates',code:`import tomllib
+with open("pyproject.toml", "rb") as f:
+    print(tomllib.load(f)["project"]["scripts"])`},
+  {label:'Tool settings',code:`import tomllib
+with open("pyproject.toml", "rb") as f:
+    print(tomllib.load(f)["tool"])`},
+  {label:'Everything in the working folder',code:`import os
+print(sorted(os.listdir(".")))`}
+]});
+
+/* ---------- Step 9: same code, different settings ---------- */
+{
+  const E={dev:{input_path:'data/orders.csv',db_host:'localhost',batch_size:'2',log_level:'DEBUG',password:'from .env on your laptop'},
+    test:{input_path:'/mnt/test/orders.csv',db_host:'test-db.foodrun.internal',batch_size:'100',log_level:'INFO',password:'from the secret manager (test)'},
+    prod:{input_path:'s3://foodrun-lake/orders/',db_host:'prod-db.foodrun.internal',batch_size:'5000',log_level:'WARNING',password:'from the secret manager (prod)'}};
+  $('#f9code').innerHTML=codeHTML(`def run(settings):
+    rows = read(settings.input_path)
+    db = connect(settings.db_host, settings.password)
+    load(db, rows, settings.batch_size)`);
+  let prev=null;
+  const show=k=>{const n=Object.keys(E)[k],s=E[n];
+    $('#f9set').innerHTML=kv(Object.entries(s).map(([a,b])=>[a,`<code>${esc(b)}</code>`,prev&&prev[a]!==b?'yes':'']));prev=s;
+    $('#f9same').textContent=`same code in ${n}`};
+  pickRow($('#f9pick'),Object.keys(E),show);press($('#f9pick'),0);show(0);
+}
+PY.mount($('#try9'),{id:'p11-try9',rows:11,autorun:false,code:`def load_orders(settings):
+    print(f"[{settings['env']}] reading {settings['input_path']}, batches of {settings['batch_size']}")
+
+ENVIRONMENTS = {
+    "dev":  {"env": "dev",  "input_path": "data/orders.csv", "batch_size": 2},
+    "test": {"env": "test", "input_path": "/mnt/test/orders.csv", "batch_size": 100},
+    "prod": {"env": "prod", "input_path": "s3://foodrun-lake/orders/", "batch_size": 5000},
+}
+for name in ["dev", "test", "prod"]:
+    load_orders(ENVIRONMENTS[name])      # the same function every time`,examples:[
+  {label:'A hard-coded path (error)',code:`with open("/Users/anil/Desktop/orders.csv") as f:
+    print(f.readline())`}
+]});
+
+/* ---------- Step 10: env vars are strings ---------- */
+{
+  const V=['False','false','0','no','','true','1','yes','maybe'];
+  const envBool=v=>{const x=v.trim().toLowerCase();if(['1','true','yes','y','on'].includes(x))return true;if(['0','false','no','n','off',''].includes(x))return false;return null};
+  const show=i=>{const v=V[i],b=v!=='',e=envBool(v),n=/^\d+$/.test(v);
+    $('#f10res').innerHTML=kv([
+      ['the text',`<code>${esc(rep(v))}</code> <span class="mut">(always a str)</span>`],
+      ['bool(value)',`<code>${b?'True':'False'}</code>${e!==null&&b!==e?' <b>wrong: means the opposite</b>':''}`,e!==null&&b!==e?'no':''],
+      ['env_bool(value)',e===null?`ValueError: not a true/false value: ${esc(rep(v))}`:`<code>${e?'True':'False'}</code>`,e===null?'no':'yes'],
+      ['int(value)',n?`<code>${+v}</code>`:`ValueError: invalid literal for int() with base 10: ${esc(rep(v))}`,n?'':'no']])};
+  pickRow($('#f10pick'),V.map(v=>`"${v}"`),show);press($('#f10pick'),0);show(0);
+}
+PY.mount($('#try10'),{id:'p11-try10',rows:10,autorun:false,code:`import os
+
+os.environ["BATCH_SIZE"] = "500"       # pretend the scheduler set these
+os.environ["DRY_RUN"] = "False"
+
+batch_size = int(os.environ.get("BATCH_SIZE", "1000"))
+dry_run = os.environ.get("DRY_RUN", "false")
+print(batch_size * 2)
+print(repr(dry_run), bool(dry_run))     # bool() of any non-empty text is True!
+print(os.environ.get("LOG_LEVEL", "INFO"))`,examples:[
+  {label:'A required setting is missing (error)',code:`import os
+os.environ.pop("DB_PASSWORD", None)
+password = os.environ["DB_PASSWORD"]`},
+  {label:'Numbers arrive as text',code:`import os
+os.environ["BATCH_SIZE"] = "500"
+print(os.environ["BATCH_SIZE"] + "0")
+print(int(os.environ["BATCH_SIZE"]) + 0)`},
+  {label:'Setting a number (error)',code:`import os
+os.environ["BATCH_SIZE"] = 500`},
+  {label:'Every variable on this page',code:`import os
+for name in sorted(os.environ):
+    print(name)`}
+]});
+
+/* ---------- Step 11: .env loader ---------- */
+$('#f11env').innerHTML=hlBlock(PKG['.env']);
+{
+  const mask=s=>s.slice(0,3)+'*'.repeat(s.length-3);
+  stepper($('#f11'),{t1:'.env',groups:['os.environ'],noOut:true,start:'Before: the server already set PIPELINE_ENV=prod. Press Next step.',code:PKG['.env'].replace(/\n$/,''),run:S=>{
+    S.set('HOME','/home/pyodide',{raw:1});S.set('PIPELINE_ENV','prod',{raw:1});
+    S.at(-1,'Before reading the file: the environment already has HOME and PIPELINE_ENV=prod, set by the server.');
+    S.at(0,'Line 1 starts with #: a comment. Skipped.',{});
+    S.at(1,'Line 2 is blank. Skipped.');
+    S.at(2,'PIPELINE_ENV=dev. That name is already set, so setdefault keeps prod. The real environment wins over the file.');
+    S.set('DB_URL','postgresql://localhost:5432/foodrun',{raw:1});S.at(3,'DB_URL is new, so it is added.');
+    S.set('API_TOKEN',mask('replace-me-locally')+'  (masked)',{raw:1});S.at(4,'API_TOKEN is new, so it is added. Your code reads it with os.environ["API_TOKEN"], and never prints it.');
+  }});
+}
+PY.mount($('#try11'),{id:'p11-try11',rows:20,autorun:false,files:true,code:`import os
+
+def load_env_file(path=".env"):
+    loaded = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            name, value = line.split("=", 1)
+            if name not in os.environ:          # a variable that is already set wins
+                os.environ[name] = value
+                loaded.append(name)
+    return loaded
+
+for name in ["PIPELINE_ENV", "DB_URL", "API_TOKEN"]:
+    os.environ.pop(name, None)   # start clean: this page keeps them
+os.environ["PIPELINE_ENV"] = "prod"   # pretend the server set this one
+
+print("loaded:", load_env_file())
+print("PIPELINE_ENV =", os.environ["PIPELINE_ENV"])
+token = os.environ["API_TOKEN"]
+print("API_TOKEN =", token[:3] + "*" * (len(token) - 3))`,examples:[
+  {label:'Look at the .env file',code:`print(open(".env").read())`},
+  {label:'Hide a secret from print()',code:`from dataclasses import dataclass, field
+
+@dataclass
+class DbSettings:
+    host: str
+    password: str = field(repr=False)
+
+s = DbSettings("db.foodrun.internal", "s3cr3t")
+print(s)
+print(s.password == "s3cr3t")`},
+  {label:'python-dotenv is not on this page (error)',code:`from dotenv import load_dotenv`}
+]});
+
+/* ---------- Step 12: config formats ---------- */
+{
+  const YAML=`# FoodRun pipeline settings for prod
+input_path: data/orders.csv
+batch_size: 500
+log_level: WARNING
+dry_run: false
+`;
+  const typed=[['input_path',"'data/orders.csv'",'str'],['batch_size','500','int'],['log_level',"'WARNING'",'str'],['dry_run','False','bool']];
+  const F=[
+    {t:'JSON',n:'config/prod.json',src:PKG['config/prod.json'],how:'json.load(f)',d:typed},
+    {t:'TOML',n:'config/prod.toml',src:PKG['config/prod.toml'],how:'tomllib.load(f)  # f opened with "rb"',d:typed},
+    {t:'INI',n:'config/prod.ini',src:PKG['config/prod.ini'],how:'ConfigParser(); read(path); ["pipeline"]',d:[['input_path',"'data/orders.csv'",'str'],['batch_size',"'500'",'str'],['log_level',"'WARNING'",'str'],['dry_run',"'no'",'str']]},
+    {t:'YAML',n:'config/prod.yaml  (needs pyyaml)',src:YAML,how:'yaml.safe_load(f)',d:typed}
+  ];
+  const show=i=>{const f=F[i];$('#f12file').dataset.name=f.n;$('#f12file').innerHTML=hlBlock(f.src);
+    $('#f12dict').innerHTML=kv([['read with',`<code>${esc(f.how)}</code>`]].concat(f.d.map(([k,v,t])=>[k,`<code>${esc(v)}</code> <span class="mut">${t}</span>`,i===2&&k!=='input_path'&&k!=='log_level'?'no':''])))};
+  pickRow($('#f12pick'),F.map(f=>f.t),show);press($('#f12pick'),0);show(0);
+}
+PY.mount($('#try12'),{id:'p11-try12',rows:9,autorun:false,code:`import json
+import tomllib
+
+with open("config/prod.toml", "rb") as f:
+    cfg = tomllib.load(f)
+print(cfg)
+
+with open("config/prod.json", encoding="utf-8") as f:
+    print(json.load(f) == cfg)      # the same settings in two formats`,examples:[
+  {label:'INI values are strings',code:`import configparser
+ini = configparser.ConfigParser()
+ini.read("config/prod.ini")
+print(ini.sections())
+print(dict(ini["pipeline"]))
+print(ini["pipeline"].getint("batch_size"), ini["pipeline"].getboolean("dry_run"))`},
+  {label:'TOML in text mode (error)',code:`import tomllib
+with open("config/prod.toml") as f:
+    tomllib.load(f)`},
+  {label:'TOML with a table',code:`import tomllib
+text = '''
+env = "prod"   # comments are allowed
+[paths]
+orders = "data/orders.csv"
+menu = "data/menu.csv"
+'''
+print(tomllib.loads(text))`},
+  {label:'JSON has no comments (error)',code:`import json
+json.loads('{"batch_size": 500  // rows per batch}')`}
+]});
+
+/* ---------- Step 13: layering ---------- */
+{
+  const L=[
+    {n:'Defaults',s:'in the code',d:{batch_size:1000,log_level:'INFO',env:'dev',input_path:'data/orders.csv'}},
+    {n:'prod.json',s:'the environment\u2019s file',d:{env:'prod',batch_size:5000}},
+    {n:'Env variables',s:'ETL_LOG_LEVEL=DEBUG',d:{log_level:'DEBUG'}},
+    {n:'CLI flags',s:'--batch-size 200',d:{batch_size:200}}
+  ];
+  const on=[true,true,true,true];
+  $('#f13layers').innerHTML=L.map((l,k)=>`<div class="layer L${k}" id="f13l${k}"><label><input type="checkbox" checked data-k="${k}"><span>${k+1}. ${esc(l.n)}<small>${esc(l.s)}</small></span></label><div class="kvl">${Object.entries(l.d).map(([a,b])=>`<div>${a}: ${esc(rep(b))}</div>`).join('')}</div></div>`).join('');
+  const draw=()=>{L.forEach((l,k)=>$('#f13l'+k).classList.toggle('off',!on[k]));
+    const keys=['env','batch_size','log_level','input_path'];const rows=[];
+    keys.forEach(key=>{let w=-1;L.forEach((l,k)=>{if(on[k]&&key in l.d)w=k});if(w>=0)rows.push(`<div class="L${w}"><b>${key}</b> ${esc(rep(L[w].d[key]))}<small>from ${esc(L[w].n)}</small></div>`)});
+    $('#f13res').innerHTML=rows.join('')||'<p class="mut" style="margin:0">No layers ticked: no settings at all.</p>'};
+  $('#f13layers').addEventListener('change',e=>{const c=e.target.closest('[data-k]');if(c){on[+c.dataset.k]=c.checked;draw()}});
+  draw();
+  $('#f13src').innerHTML=hlBlock(PKG['foodrun_etl/config.py']);
+}
+PY.mount($('#try13'),{id:'p11-try13',rows:9,autorun:false,code:`from foodrun_etl.config import load_settings
+
+settings = load_settings(
+    "prod",
+    environ={"ETL_LOG_LEVEL": "DEBUG", "HOME": "/home/anil"},   # a pretend environment
+    overrides={"batch_size": 200, "dry_run": None},           # a pretend command line
+)
+print(settings)
+print(settings.batch_size, settings.log_level, settings.dry_run)`,examples:[
+  {label:'A typo in a variable (error)',code:`from foodrun_etl.config import load_settings
+load_settings("prod", environ={"ETL_BATCH_SIZ": "300"})`},
+  {label:'Plain dicts, four layers',code:`defaults = {"batch_size": 1000, "log_level": "INFO", "env": "dev"}
+prod_file = {"env": "prod", "batch_size": 5000}
+env_vars = {"log_level": "DEBUG"}
+cli_args = {"batch_size": None}                 # not given on the command line
+cli_args = {k: v for k, v in cli_args.items() if v is not None}
+print({**defaults, **prod_file, **env_vars, **cli_args})`},
+  {label:'Settings are frozen (error)',code:`from foodrun_etl.config import load_settings
+s = load_settings("dev", environ={})
+s.batch_size = 5`}
+]});
+
+/* ---------- Step 14: argparse builder ---------- */
+{
+  const USAGE=`usage: pipeline.py [-h] --run-date RUN_DATE [--env {dev,test,prod}]
+                   [--dry-run] [--batch-size BATCH_SIZE]`;
+  const HELP=USAGE+`
+
+Summarise FoodRun orders
+
+options:
+  -h, --help            show this help message and exit
+  --run-date RUN_DATE   day to process (YYYY-MM-DD)
+  --env {dev,test,prod}
+  --dry-run             check only, write nothing
+  --batch-size BATCH_SIZE`;
+  const A=[
+    {o:'--run-date',v:['left out','2026-03-01','2026-3-1']},
+    {o:'--env',v:['left out','prod','qa']},
+    {o:'--batch-size',v:['left out','500','lots']},
+    {o:'--dry-run',v:['off','on']},
+    {o:'--help',v:['off','on']}
+  ];
+  const sel=[1,1,0,1,0];
+  $('#f14args').innerHTML=A.map((a,k)=>`<div class="argrow"><span>${a.o}</span><div class="pick" id="f14a${k}" role="group" aria-label="${a.o}"></div></div>`).join('');
+  const draw=()=>{
+    const words=[];A.forEach((a,k)=>{const v=a.v[sel[k]];if(k<3&&sel[k]>0)words.push(a.o,v);if(k>=3&&sel[k]===1)words.push(a.o)});
+    $('#f14cmd').innerHTML=`<span class="p">$ </span>python pipeline.py ${esc(words.join(' '))}<br><span class="p">sys.argv[1:] = ${esc('['+words.map(w=>`'${w}'`).join(', ')+']')}</span>`;
+    let err=null,help=false;
+    if(sel[0]===2)err="argument --run-date: invalid fromisoformat value: '2026-3-1'";
+    else if(sel[1]===2)err="argument --env: invalid choice: 'qa' (choose from 'dev', 'test', 'prod')";
+    else if(sel[2]===2)err="argument --batch-size: invalid int value: 'lots'";
+    else if(sel[4]===1)help=true;
+    else if(sel[0]===0)err='the following arguments are required: --run-date';
+    const out=$('#f14out');
+    if(err)out.innerHTML=`<span class="e">${esc(USAGE)}\npipeline.py: error: ${esc(err)}</span>\n<span class="m">exit code 2: your code never runs</span>`;
+    else if(help)out.innerHTML=`${esc(HELP)}\n<span class="m">exit code 0</span>`;
+    else out.innerHTML=`${esc(`Namespace(run_date=datetime.date(2026, 3, 1), env='${sel[1]===1?'prod':'dev'}', dry_run=${sel[3]===1?'True':'False'}, batch_size=${sel[2]===1?500:1000})`)}\n<span class="m">args is ready: your code carries on</span>`;
+  };
+  A.forEach((a,k)=>{pickRow($('#f14a'+k),a.v,i=>{sel[k]=i;draw()});press($('#f14a'+k),sel[k])});
+  draw();
+}
+PY.mount($('#try14'),{id:'p11-try14',rows:10,autorun:false,code:`import argparse
+
+parser = argparse.ArgumentParser(prog="report.py", description="Top restaurants in a city")
+parser.add_argument("city")                          # positional: no dashes
+parser.add_argument("--top", type=int, default=3)
+parser.add_argument("--veg", action="store_true")
+
+args = parser.parse_args(["Mumbai", "--top", "2"])
+print(args)
+print(args.city, args.top, args.veg)`,examples:[
+  {label:'Show --help',code:`import argparse
+parser = argparse.ArgumentParser(prog="report.py", description="Top restaurants in a city")
+parser.add_argument("city")
+parser.add_argument("--top", type=int, default=3, help="how many to show")
+parser.add_argument("--veg", action="store_true", help="pure-veg places only")
+try:
+    parser.parse_args(["--help"])
+except SystemExit as e:
+    print("exit code", e.code)`},
+  {label:'A bad value: exit code 2',code:`import argparse
+parser = argparse.ArgumentParser(prog="report.py")
+parser.add_argument("city")
+parser.add_argument("--top", type=int, default=3)
+try:
+    parser.parse_args(["Mumbai", "--top", "two"])
+except SystemExit as e:
+    print("exit code", e.code)`},
+  {label:'The type=bool trap',code:`import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument("--dry-run", type=bool)
+print(parser.parse_args(["--dry-run", "False"]).dry_run)`},
+  {label:'Use it on FoodRun data',code:`import argparse
+from foodrun import restaurants
+
+parser = argparse.ArgumentParser(prog="report.py")
+parser.add_argument("city")
+parser.add_argument("--top", type=int, default=3)
+parser.add_argument("--veg", action="store_true")
+args = parser.parse_args(["Mumbai", "--veg"])
+
+rows = [r for r in restaurants if r["city"] == args.city and (r["is_pure_veg"] or not args.veg)]
+rows.sort(key=lambda r: r["rating"], reverse=True)
+for r in rows[:args.top]:
+    print(r["restaurant_name"], r["rating"])`},
+  {label:'A list with nargs',code:`import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument("--status", nargs="+", default=["DELIVERED"])
+print(parser.parse_args(["--status", "DELIVERED", "CANCELLED"]).status)
+print(parser.parse_args([]).status)`}
+]});
+
+/* ---------- Step 15: who calls main ---------- */
+{
+  const src=PKG['foodrun_etl/pipeline.py'];$('#f15src').innerHTML=hlBlock(src.slice(src.indexOf('def main')));
+  const C=[
+    {t:'A terminal',rows:[['Started by','<code>$ python -m foodrun_etl.pipeline --run-date 2026-03-01 --env prod --dry-run</code>'],['argv comes from','<code>sys.argv[1:]</code>, because <code>main()</code> gets no list'],['Prints',"<code>[prod] {'date': '2026-03-01', 'orders': 2, ...}</code> and <code>dry run: nothing written</code>"],['Exit code','<code>0</code>','yes'],['Then','The shell gets 0: success. <code>echo $?</code> shows it.']]},
+    {t:'A scheduler, with a typo',rows:[['Started by','Airflow runs <code>python -m foodrun_etl.pipeline --run-date 2026-03-01 --env qa</code>'],['argv comes from','<code>sys.argv[1:]</code>'],['Prints',"usage line, then <code>error: argument --env: invalid choice: 'qa'</code> on stderr",'no'],['Exit code','<code>2</code>, from argparse, before any data is read','no'],['Then','The task turns red and an alert goes out. A retry won\u2019t help: the command must be fixed.']]},
+    {t:'A test',rows:[['Started by','<code>assert main(["--run-date", "2026-03-02", "--env", "prod"]) == 0</code>'],['argv comes from','the list in the call: no terminal needed'],['Prints',"the summary and <code>wrote data/out/summary_2026-03-02.json</code>"],['Exit code','<code>0</code>, returned as a normal value','yes'],['Then','The test can also open the file and check the numbers.']]}
+  ];
+  const show=i=>{$('#f15kv').innerHTML=kv(C[i].rows)};
+  pickRow($('#f15pick'),C.map(c=>c.t),show);press($('#f15pick'),0);show(0);
+}
+PY.mount($('#try15'),{id:'p11-try15',rows:9,autorun:false,files:true,code:`from foodrun_etl.pipeline import main
+
+for argv in [
+    ["--run-date", "2026-03-02", "--dry-run"],
+    ["--run-date", "2026-03-02", "--env", "prod"],
+]:
+    code = main(argv)
+    print("exit code:", code)
+    print()`,examples:[
+  {label:'A bad option, as a scheduler sees it',code:`from foodrun_etl.pipeline import main
+try:
+    main(["--run-date", "2026-03-02", "--env", "qa"])
+except SystemExit as e:
+    print("exit code:", e.code)`},
+  {label:'Like python -m, with sys.argv',code:`import runpy
+import sys
+
+sys.argv = ["foodrun_etl.pipeline", "--run-date", "2026-03-01", "--env", "prod", "--dry-run"]
+try:
+    runpy.run_module("foodrun_etl.pipeline", run_name="__main__")
+except SystemExit as e:
+    print("exit code:", e.code)
+finally:
+    sys.argv = [""]          # put it back for the other boxes`},
+  {label:'The help text',code:`from foodrun_etl.pipeline import main
+try:
+    main(["--help"])
+except SystemExit as e:
+    print("exit code:", e.code)`}
+]});
+
+/* ---------- Step 16: backfill calendar ---------- */
+{
+  const lines=PY.FILES['data/orders.csv'].trim().split('\n').slice(1).map(l=>l.split(','));
+  const DAYS=[];for(let d=1;d<=9;d++){const day='2026-03-0'+d;const seen=new Map();lines.filter(r=>r[3]===day).forEach(r=>seen.set(r[0],r));const rows=[...seen.values()];
+    const del=rows.filter(r=>r[5].trim().toUpperCase()==='DELIVERED');const rev=del.reduce((s,r)=>s+(/^\d+(\.\d+)?$/.test(r[4])?+r[4]:0),0);DAYS.push({day,orders:rows.length,rev})}
+  const SO=[0,3,6],EO=[2,5,8];let s=0,e=0,files=new Map(),app=[],timer=null;
+  const cal=(k,cls)=>{$('#f16cal').innerHTML=DAYS.map((d,j)=>`<div class="day${j<SO[s]||j>EO[e]?' out':''}${cls[j]?' '+cls[j]:''}"><b>${d.day.slice(8)}</b>Mar<br>${d.orders} order${d.orders===1?'':'s'}</div>`).join('')};
+  const out=()=>{const ap=$('#f16app').checked;let h='',tot=0;
+    if(ap){const cnt={};h=app.map(d=>{cnt[d.day]=(cnt[d.day]||0)+1;tot+=d.rev;return `<div class="${cnt[d.day]>1?'dup':''}"><span>all_days.jsonl</span><span>${d.day}</span><span>revenue ₹${d.rev}</span>${cnt[d.day]>1?'<span>duplicate!</span>':''}</div>`}).join('')}
+    else{h=[...files.values()].sort((a,b)=>a.d.day<b.d.day?-1:1).map(f=>{tot+=f.d.rev;return `<div><span>summary_${f.d.day}.json</span><span>revenue ₹${f.d.rev}</span><span class="mut">written ${f.n}×</span></div>`}).join('')}
+    $('#f16files').innerHTML=h?h+`<div><b>total revenue in the output: ₹${tot}</b></div>`:''};
+  const run=()=>{clearInterval(timer);const todo=[];for(let j=SO[s];j<=EO[e];j++)todo.push(j);const cls={};
+    if(!todo.length){$('#f16files').innerHTML='<div class="dup">start date is after end date: nothing to do</div>';return}
+    const step=j=>{const d=DAYS[j];if($('#f16app').checked)app.push(d);else{const f=files.get(d.day);files.set(d.day,{d,n:f?f.n+1:1})}cls[j]='done';cal(0,cls);out()};
+    if(calm()){todo.forEach(step);return}
+    let k=0;cls[todo[0]]='run';cal(0,cls);timer=setInterval(()=>{step(todo[k]);k++;if(k<todo.length){cls[todo[k]]='run';cal(0,cls)}else clearInterval(timer)},450)};
+  pickRow($('#f16s'),SO.map(j=>DAYS[j].day),i=>{s=i;cal(0,{})});pickRow($('#f16e'),EO.map(j=>DAYS[j].day),i=>{e=i;cal(0,{})});
+  press($('#f16s'),0);press($('#f16e'),0);cal(0,{});
+  $('#f16run').onclick=run;$('#f16clr').onclick=()=>{clearInterval(timer);files=new Map();app=[];cal(0,{});out()};
+  $('#f16app').onchange=()=>{files=new Map();app=[];out()};
+}
+PY.mount($('#try16'),{id:'p11-try16',rows:11,autorun:false,files:true,code:`import os
+from datetime import date, timedelta
+from foodrun_etl.pipeline import main
+
+d = date(2026, 3, 1)
+while d <= date(2026, 3, 4):
+    main(["--run-date", d.isoformat(), "--env", "prod"])
+    d += timedelta(days=1)
+
+print(sorted(os.listdir("data/out")))`,examples:[
+  {label:'Rerun: same files, same numbers',code:`import json
+import os
+from foodrun_etl.pipeline import main
+
+for attempt in [1, 2]:
+    main(["--run-date", "2026-03-06", "--env", "prod"])
+print(sorted(f for f in os.listdir("data/out") if "03-06" in f))
+print(json.load(open("data/out/summary_2026-03-06.json")))`},
+  {label:'Append instead: rows pile up',code:`import json
+import os
+
+os.makedirs("data/out", exist_ok=True)
+for attempt in [1, 2]:                       # the same day, run twice
+    with open("data/out/all_days.jsonl", "a") as f:
+        f.write(json.dumps({"date": "2026-03-06", "revenue": 1046}) + "\\n")
+with open("data/out/all_days.jsonl") as f:
+    print(f.read())`}
+]});
+
+/* ---------- Step 17: fingerprints ---------- */
+{
+  const Y=[[101,'Anil',260,'DELIVERED'],[105,'Deepa',90,'CANCELLED'],[111,'Anil',200,'PREPARING']];
+  const T=Y.map(r=>r.slice());const ST=['DELIVERED','CANCELLED','PREPARING'];
+  const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)}catch(e){return '(not available)'}};
+  const draw=async()=>{const rows=[];let ch=[];
+    for(let k=0;k<Y.length;k++){const ys=Y[k].join('|'),ts=T[k].join('|'),yh=await sha(ys),th=await sha(ts);if(yh!==th)ch.push(T[k][0]);
+      rows.push(`<div class="${yh!==th?'chg':''}"><span>${esc(ts)}</span><span><button type="button" data-k="${k}" data-a="s">Status</button> <button type="button" data-k="${k}" data-a="m">Amount</button></span><small>yesterday ${yh} · today ${th}${yh!==th?' · changed':''}</small></div>`)}
+    $('#f17rows').innerHTML=rows.join('');
+    $('#f17say').className='verdict '+(ch.length?'yes':'');$('#f17say').innerHTML=ch.length?`${ch.length} of 3 rows changed: reload only order ${ch.join(', ')}.`:'No fingerprint changed: nothing to reload.'};
+  $('#f17rows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const r=T[+b.dataset.k];if(b.dataset.a==='s')r[3]=ST[(ST.indexOf(r[3])+1)%3];else r[2]=r[2]===Y[+b.dataset.k][2]?r[2]+10:Y[+b.dataset.k][2];draw()});
+  draw();
+}
+PY.mount($('#try17'),{id:'p11-try17',rows:10,autorun:false,code:`import hashlib
+import secrets
+import uuid
+
+rows = ["101|Anil|260|DELIVERED", "105|Deepa|90|CANCELLED", "111|Anil|200|PREPARING"]
+for row in rows:
+    print(hashlib.sha256(row.encode()).hexdigest()[:12], row)
+
+print("run id:", uuid.uuid4())
+print("token:", secrets.token_hex(8))`,examples:[
+  {label:'One character changes everything',code:`import hashlib
+for row in ["111|Anil|200|PREPARING", "111|Anil|200|DELIVERED"]:
+    print(hashlib.md5(row.encode()).hexdigest()[:12], row)`},
+  {label:'collections.Counter',code:`from collections import Counter
+from foodrun import orders
+print(Counter(o["payment_method"] for o in orders).most_common())`},
+  {label:'subprocess is not in the browser (error)',code:`import subprocess
+subprocess.run(["ls", "-l"], check=True)`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p11-together',rows:18,autorun:false,files:true,code:`import json
+import os
+from datetime import date, timedelta
+from foodrun_etl.pipeline import main
+
+environ = {"ETL_LOG_LEVEL": "DEBUG"}         # what the scheduler would set
+
+d = date(2026, 3, 1)
+while d <= date(2026, 3, 3):                 # a three-day backfill
+    code = main(["--run-date", d.isoformat(), "--env", "prod"], environ=environ)
+    print("exit code", code)
+    print()
+    d += timedelta(days=1)
+
+print(sorted(f for f in os.listdir("data/out") if f.startswith("summary_2026-03-0")))
+with open("data/out/summary_2026-03-02.json", encoding="utf-8") as f:
+    print(json.load(f))`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'with open("cleaning.py", "w") as f:\n    f.write(\'print("loading cleaning")\\n\')\n\nimport cleaning\nimport cleaning\nprint("done")',opts:['loading cleaning, loading cleaning, done','loading cleaning, done','done','ImportError'],a:1,why:'The first import runs the file, so its print runs once. The second import finds cleaning in sys.modules and runs nothing.'},
+  {q:'What does this print?',code:'with open("shop.py", "w") as f:\n    f.write("print(__name__)\\n")\n\nimport shop\nprint(__name__)',opts:['shop, then __main__','__main__, then __main__','shop.py, then main','__main__, then shop'],a:0,why:'Inside an imported module, __name__ is the module name, shop. The program you run is __main__.'},
+  {q:'What does this print?',code:'import os\nos.environ["DRY_RUN"] = "False"\nif os.environ["DRY_RUN"]:\n    print("dry run")\nelse:\n    print("real run")',opts:['dry run','real run','KeyError','TypeError'],a:0,why:'Environment variables are strings, and any non-empty string is truthy, "False" included. Convert it with a function like env_bool.'},
+  {q:'What does this print?',code:'defaults = {"env": "dev", "batch_size": 1000}\nfile_cfg = {"batch_size": 5000}\ncli = {"env": "prod", "batch_size": None}\nprint({**defaults, **file_cfg, **cli})',opts:["{'env': 'prod', 'batch_size': 5000}","{'env': 'prod', 'batch_size': None}","{'env': 'dev', 'batch_size': 1000}","{'env': 'prod', 'batch_size': 1000}"],a:1,why:'The last layer wins for every key it has, even when its value is None. Remove None values from the CLI layer before merging.'},
+  {q:'What does this print?',code:'import argparse\np = argparse.ArgumentParser()\np.add_argument("--run-date")\np.add_argument("--dry-run", action="store_true")\nargs = p.parse_args(["--run-date", "2026-03-01"])\nprint(type(args.run_date).__name__, args.dry_run)',opts:['date False','str False','str None','date None'],a:1,why:'Without type=, every value is a str. A store_true flag that is left out is False, not None.'},
+  {q:'foodrun_etl/pipeline.py starts with from .transform import clean_status. You are in the project root (the folder that holds foodrun_etl/). Which command runs it?',opts:['python foodrun_etl/pipeline.py','python -m foodrun_etl.pipeline','python -m foodrun_etl/pipeline.py','cd foodrun_etl, then python pipeline.py'],a:1,why:'Relative imports need the package context, which -m with the dotted module name gives. Running the file by path fails with "attempted relative import with no known parent package".'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p11',files:true,tasks:[
+  {q:'Use from statistics import median and import math. For amounts = [260, 778, 448, 200, 90], print the median, then on the next line the total rounded up to the next hundred: math.ceil(total / 100) * 100.',starter:'amounts = [260, 778, 448, 200, 90]\n# import median and math, then print the two lines\n',sol:'import math\nfrom statistics import median\n\namounts = [260, 778, 448, 200, 90]\nprint(median(amounts))\nprint(math.ceil(sum(amounts) / 100) * 100)',h:'from statistics import median gives you median(...); import math gives you math.ceil(...). sum(amounts) is the total.'},
+  {q:'Finish the module text so pricing.py has a function add_fee(amount) that returns amount + 30. Then import pricing and make total = pricing.add_fee(448).',starter:`code = '''
+# define add_fee(amount) here: it returns amount + 30
+'''
+with open("pricing.py", "w") as f:
+    f.write(code)
+
+# import pricing, then make total
+`,sol:`code = '''
+def add_fee(amount):
+    return amount + 30
+'''
+with open("pricing.py", "w") as f:
+    f.write(code)
+
+import pricing
+total = pricing.add_fee(448)`,test:"import pricing\nassert hasattr(pricing, 'add_fee'), 'pricing.py needs a function called add_fee'\nassert pricing.add_fee(100) == 130, 'add_fee(100) should be 130'\nassert total == 478, 'total should be 478'",h:'Inside the triple-quoted text write a normal def. After writing the file, import pricing and call pricing.add_fee(448).'},
+  {q:'Add a guard to report.py so it prints "report ready" only when the file is run directly, not when it is imported.',starter:`code = '''
+def total(amounts):
+    return sum(amounts)
+
+# add the guard here: print "report ready" only when run directly
+'''
+with open("report.py", "w") as f:
+    f.write(code)
+`,sol:`code = '''
+def total(amounts):
+    return sum(amounts)
+
+if __name__ == "__main__":
+    print("report ready")
+'''
+with open("report.py", "w") as f:
+    f.write(code)`,test:"import contextlib, io, runpy, sys\nsys.modules.pop('report', None)\nbuf = io.StringIO()\nwith contextlib.redirect_stdout(buf):\n    import report\nassert buf.getvalue() == '', 'importing report should print nothing'\nassert report.total([260, 778]) == 1038, 'total([260, 778]) should be 1038'\nbuf = io.StringIO()\nwith contextlib.redirect_stdout(buf):\n    runpy.run_path('report.py', run_name='__main__')\nassert 'report ready' in buf.getvalue(), 'running report.py directly should print report ready'",h:'if __name__ == "__main__": then an indented print("report ready"), inside the module text.'},
+  {q:'Write layered(*layers) that merges any number of dicts from left to right (later ones win) and skips values that are None. layered() gives {}.',starter:'def layered(*layers):\n    # start with {}, then copy each layer on top, skipping None values\n    pass\n',sol:'def layered(*layers):\n    result = {}\n    for layer in layers:\n        for key, value in layer.items():\n            if value is not None:\n                result[key] = value\n    return result',test:"assert layered({'a': 1}, {'a': 2}) == {'a': 2}, 'later layers should win'\nassert layered({'env': 'dev', 'batch_size': 1000}, {'batch_size': 5000}, {'env': 'prod', 'batch_size': None}) == {'env': 'prod', 'batch_size': 5000}, 'None values must not override'\nassert layered() == {}, 'no layers should give {}'",h:'*layers is a tuple of dicts (lesson 05). Loop over each one, then over its items(), and only store values that are not None.'},
+  {q:'Write env_bool(name, default=False, env=None). It reads env[name] (os.environ when env is None). Missing gives default. "1", "true", "yes", "y", "on" give True and "0", "false", "no", "n", "off", "" give False, ignoring case and spaces. Anything else raises ValueError.',starter:'import os\n\ndef env_bool(name, default=False, env=None):\n    env = os.environ if env is None else env\n    # 1. missing name -> default\n    # 2. strip and lower the text, then decide\n    pass\n',sol:'import os\n\ndef env_bool(name, default=False, env=None):\n    env = os.environ if env is None else env\n    value = env.get(name)\n    if value is None:\n        return default\n    v = value.strip().lower()\n    if v in {"1", "true", "yes", "y", "on"}:\n        return True\n    if v in {"0", "false", "no", "n", "off", ""}:\n        return False\n    raise ValueError(f"{name}={value!r} is not a true/false value")',test:"e = {'A': 'True', 'B': '0', 'C': ' no ', 'D': 'yes', 'E': 'maybe'}\nassert env_bool('A', env=e) is True, \"'True' should give True\"\nassert env_bool('B', env=e) is False, \"'0' should give False\"\nassert env_bool('C', env=e) is False, \"' no ' should give False: strip and lower first\"\nassert env_bool('D', env=e) is True, \"'yes' should give True\"\nassert env_bool('MISSING', env=e) is False, 'a missing name should give the default'\nassert env_bool('MISSING', default=True, env=e) is True, 'a missing name should give the default'\ntry:\n    env_bool('E', env=e)\n    raise AssertionError(\"'maybe' should raise ValueError\")\nexcept ValueError:\n    pass",h:'env.get(name) gives None when missing. Then compare value.strip().lower() with two sets of words, and raise ValueError at the end.'},
+  {q:'Finish parse_args(argv): --city is required, --top is an int with default 3, and --veg is a flag (True when given).',starter:'import argparse\n\ndef parse_args(argv=None):\n    p = argparse.ArgumentParser(prog="top.py")\n    # add --city, --top and --veg here\n    return p.parse_args(argv)\n',sol:'import argparse\n\ndef parse_args(argv=None):\n    p = argparse.ArgumentParser(prog="top.py")\n    p.add_argument("--city", required=True)\n    p.add_argument("--top", type=int, default=3)\n    p.add_argument("--veg", action="store_true")\n    return p.parse_args(argv)',test:"a = parse_args(['--city', 'Mumbai'])\nassert a.city == 'Mumbai' and a.top == 3 and a.veg is False, f'got {a}'\na = parse_args(['--city', 'Chennai', '--top', '5', '--veg'])\nassert a.top == 5, '--top should be converted to an int'\nassert a.veg is True, \"--veg is a flag: action='store_true'\"\ntry:\n    parse_args([])\n    raise AssertionError('--city should be required')\nexcept SystemExit:\n    pass",h:'required=True, type=int, default=3, and action="store_true". The usage text you may see in the output comes from the check that leaves out --city.'},
+  {q:'A backfill: parse argv with --start-date and --end-date (type=date.fromisoformat), then print "processing YYYY-MM-DD" for every day from start to end, both included.',starter:'import argparse\nfrom datetime import date, timedelta\n\np = argparse.ArgumentParser(prog="backfill.py")\n# add --start-date and --end-date here\nargv = ["--start-date", "2026-03-07", "--end-date", "2026-03-09"]\n# parse argv, then loop from start to end\n',sol:'import argparse\nfrom datetime import date, timedelta\n\np = argparse.ArgumentParser(prog="backfill.py")\np.add_argument("--start-date", type=date.fromisoformat, required=True)\np.add_argument("--end-date", type=date.fromisoformat, required=True)\nargv = ["--start-date", "2026-03-07", "--end-date", "2026-03-09"]\nargs = p.parse_args(argv)\n\nd = args.start_date\nwhile d <= args.end_date:\n    print("processing", d)\n    d += timedelta(days=1)',h:'args.start_date is a date. A while loop with d <= args.end_date and d += timedelta(days=1). print("processing", d) shows the date as YYYY-MM-DD.'},
+  {q:'Write load_config(path, env=None, prefix="ETL_"). Start from the defaults, update with the JSON file, then for every variable in env starting with prefix: drop the prefix, lower-case the rest, and store the value (as an int when value.isdigit()).',starter:'import json\nimport os\n\ndef load_config(path, env=None, prefix="ETL_"):\n    env = os.environ if env is None else env\n    cfg = {"batch_size": 1000, "log_level": "INFO"}     # defaults\n    # 1. update cfg with the JSON file\n    # 2. copy the prefixed variables on top\n    return cfg\n',sol:'import json\nimport os\n\ndef load_config(path, env=None, prefix="ETL_"):\n    env = os.environ if env is None else env\n    cfg = {"batch_size": 1000, "log_level": "INFO"}\n    with open(path, encoding="utf-8") as f:\n        cfg.update(json.load(f))\n    for key, value in env.items():\n        if key.startswith(prefix):\n            name = key[len(prefix):].lower()\n            cfg[name] = int(value) if value.isdigit() else value\n    return cfg',test:"import json\nwith open('data/cfg_test.json', 'w') as f:\n    json.dump({'batch_size': 2000, 'input': 'orders.csv'}, f)\ngot = load_config('data/cfg_test.json', env={'ETL_BATCH_SIZE': '500', 'ETL_LOG_LEVEL': 'DEBUG', 'HOME': '/x'})\nassert got == {'batch_size': 500, 'log_level': 'DEBUG', 'input': 'orders.csv'}, f'got {got}'\nassert load_config('data/cfg_test.json', env={})['batch_size'] == 2000, 'the file should override the default batch_size'",h:'cfg.update(json.load(f)) inside a with block. Then key[len(prefix):].lower() gives the setting name.'}
+]});
+}
+</script>
+</body>
+</html>

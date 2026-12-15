@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Views, transactions and ACID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--sa:light-dark(#3f6fd8,#86a6f0);--sb:light-dark(#2f9a7a,#6cc7a8)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure pre{font-size:13px}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+.nul{color:var(--mut);font-style:italic}
+.tbl th.n{text-align:right}
+table.tbl td code{overflow-wrap:normal}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc-ink);flex:none}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.bad{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.ok{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+.tbl tr.chg td{background:color-mix(in srgb,var(--acc) 22%,transparent);font-weight:600}
+.tbl tr.stale td{background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad)}
+.tbl tr.off td{opacity:.35}
+.tbl td.hid{color:var(--mut);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--mut) 12%,transparent) 6px 12px);font-style:italic}
+.tbl td.yes{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.tbl tr.pickd td{font-weight:600;box-shadow:inset 0 2px var(--acc),inset 0 -2px var(--acc)}
+/* step 1: the view expands into its query */
+.qx{font:13.5px/1.6 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qx .vn{background:color-mix(in srgb,var(--acc) 32%,transparent);border-radius:4px;padding:0 3px}
+.qx .sub{display:block;border-left:3px solid var(--acc);padding-left:10px;margin:2px 0;background:color-mix(in srgb,var(--acc) 10%,transparent);animation:grow .6s ease-out;transform-origin:top}
+@keyframes grow{from{opacity:0;transform:scaleY(.3)}}
+@keyframes pop{from{background:color-mix(in srgb,var(--acc) 45%,transparent)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);display:grid;gap:6px;align-content:start}
+.panel h4{margin:0;font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.panel h4 small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.panel .tbl{font-size:13px}
+.panel .tbl th,.panel .tbl td{padding:5px 7px}
+/* lifetimes */
+.lanes{display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.lane b{font:600 13px "JetBrains Mono",monospace}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;border:1px dashed var(--line2);color:var(--mut);font-size:13px;transition:background .4s,border-color .4s}
+.pill.alive{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink);font-weight:600}
+.pill.gone{text-decoration:line-through}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.dots i.on{background:var(--acc-ink)}
+/* statement steppers */
+.code-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:13px/1.5 "JetBrains Mono",monospace}
+.code-steps li{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere;transition:background .3s,opacity .3s}
+.code-steps li.done{opacity:.6}
+.code-steps li.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card));opacity:1}
+.code-steps li.todo{opacity:.45}
+.code-steps li.mark{border-style:dashed;border-color:var(--acc-ink);color:var(--acc-ink)}
+.mrows{display:grid;gap:4px}
+.mrow{font:12.5px/1.4 "JetBrains Mono",monospace;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere;transition:opacity .45s,transform .45s}
+.mrow.old{color:var(--mut)}
+.mrow.pend{border:1px dashed var(--acc-ink);background:color-mix(in srgb,var(--acc) 10%,var(--card));animation:grow .4s ease-out}
+.mrow.saved{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.mrow.undo{opacity:0;transform:translateX(30px)}
+.mrow small{display:block;color:var(--mut);font-family:"Inter",sans-serif}
+.spm{font:600 12px "Inter",sans-serif;color:var(--acc-ink);border-top:2px dashed var(--acc-ink);padding-top:2px;animation:grow .4s ease-out}
+/* ACID cards */
+.acid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:6px}
+.acid>.figure h3{margin:0;font-size:18px}
+.acid>.figure h3 span{color:var(--acc-ink)}
+.acid>.figure>p{margin:0;font-size:15px}
+.seq{list-style:none;margin:0;padding:0;display:grid;gap:5px;min-height:40px}
+.seq li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;animation:grow .35s ease-out}
+.seq li code{font-size:12.5px}
+.seq li em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.seq li.ok{border-color:var(--acc)}
+.seq li.ok em{color:var(--acc-ink);font-weight:600}
+.seq li.bad{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.seq li.bad em{color:var(--bad);font-weight:600}
+.seq li.undone{text-decoration:line-through;opacity:.55}
+.seq li.sa{border-left:4px solid var(--sa)}
+.seq li.sb{border-left:4px solid var(--sb)}
+.pids{display:flex;flex-wrap:wrap;gap:5px}
+.pid{font:600 13px "JetBrains Mono",monospace;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);transition:background .15s,border-color .15s}
+.pid.scan{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.pid.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 40%,var(--card))}
+.store{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.store>div{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:13px;min-height:96px;transition:background .4s}
+.store>div b{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.store>div.wiped{background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.store .new{color:var(--acc-ink);font-weight:600}
+/* two-session timeline */
+.tl{display:grid;gap:6px}
+.tl-h,.tl-r{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tl-h div{font-weight:700;font-size:14px;padding:4px 10px;border-radius:8px}
+.tl-h .a{background:color-mix(in srgb,var(--sa) 14%,var(--card));border-left:4px solid var(--sa)}
+.tl-h .b{background:color-mix(in srgb,var(--sb) 14%,var(--card));border-left:4px solid var(--sb)}
+.tl-r .t{font:600 12px "JetBrains Mono",monospace;color:var(--mut);padding-top:8px;text-align:right}
+.tl-c{border-left:2px dotted var(--line2);min-height:28px;margin-left:10px}
+.tl-c.on{border:1px solid var(--line);border-left:4px solid var(--sa);border-radius:8px;background:var(--card);padding:6px 9px;margin-left:0;animation:grow .35s ease-out}
+.tl-c.on.b{border-left-color:var(--sb)}
+.tl-c pre{padding:0;border:0;background:none;font-size:12.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl-c .o{margin-top:4px;font-size:13.5px}
+.tl-c .o.bad{color:var(--bad);font-weight:600}
+.tl-c .o.ok{color:var(--acc-ink);font-weight:600}
+.tl-c .o.wait{color:var(--mut);font-style:italic}
+/* locks */
+.locks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lk{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:14px;display:grid;gap:4px;transition:border-color .3s,background .3s}
+.lk b{font:600 13px "JetBrains Mono",monospace}
+.lk.A{border-color:var(--sa);background:color-mix(in srgb,var(--sa) 10%,var(--card))}
+.lk.B{border-color:var(--sb);background:color-mix(in srgb,var(--sb) 10%,var(--card))}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}
+.who>div{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:60px}
+.who>div:first-child{border-left:4px solid var(--sa)}
+.who>div:last-child{border-left:4px solid var(--sb)}
+.who .bad{color:var(--bad);font-weight:600}
+.vers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px "JetBrains Mono",monospace}
+.vers span{padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.vers span.pendv{border:1px dashed var(--sa)}
+.vers span.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+/* delta log */
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.fl{font:12.5px "JetBrains Mono",monospace;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);transition:background .3s,border-color .3s}
+.fl.live{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.fl.orphan{border-style:dashed;border-color:var(--bad);color:var(--bad)}
+.dlog{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:12.5px/1.5 "JetBrains Mono",monospace}
+.dlog li{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere;cursor:pointer;min-height:36px}
+.dlog li.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.dlog li span{color:var(--mut)}
+/* open-transaction warning */
+.txbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;width:min(640px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bad) 45%,var(--line));background:var(--card);box-shadow:0 4px 18px rgba(0,0,0,.14);font-size:15px}
+.txbar span{flex:1 1 260px}
+.txbar[hidden]{display:none}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Views, transactions and ACID</h1>
+      <p>Lesson 13 of the SQL chapter. After this page you can save a FoodRun query as a view, keep a fast snapshot of it, group several changes into one all-or-nothing transaction, and explain what keeps the data safe when many people use the app at once.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Save a query under a name (a view), and know when a stored snapshot (a materialized view) or a temporary table is the better choice</li>
+        <li>Group changes so they all happen or none do: BEGIN, COMMIT, ROLLBACK and SAVEPOINT</li>
+        <li>Explain the four ACID promises with FoodRun examples</li>
+        <li>See what goes wrong when two people change data at the same moment, and which isolation level stops each problem</li>
+        <li>Understand locks, deadlocks, and how Delta Lake gives a data lake transactions</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 12 (reading data, joins, CTEs, window functions, and INSERT, UPDATE, DELETE and MERGE). <b>New words here:</b> view, materialized view, temporary table, transaction, commit, rollback, savepoint, ACID, isolation level, dirty read, phantom, lock, deadlock, MVCC, transaction log. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 11</span>
+    <h2>Can you save a query under a name and use it like a table?</h2>
+    <p class="plain"><b>In plain words:</b> the FoodRun finance team asks for "delivered revenue per restaurant" every morning. Instead of pasting the same join each time, you save it once as <code>v_delivered_revenue</code>. A <b>view</b> is a saved query with a name. It stores no rows; it remembers only the SQL.</p>
+    <div class="split">
+      <div>
+        <pre>CREATE VIEW v_delivered_revenue AS
+SELECT r.restaurant_name,
+       COUNT(o.order_id)   AS delivered_orders,
+       SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.restaurant_name;
+
+SELECT * FROM v_delivered_revenue
+ORDER BY revenue DESC;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>restaurant_name</th><th class="n">delivered_orders</th><th class="n">revenue</th></tr></thead>
+          <tbody>
+            <tr><td>Slice Street</td><td class="n">3</td><td class="n">2392</td></tr>
+            <tr><td>Punjab Dhaba</td><td class="n">2</td><td class="n">1117</td></tr>
+            <tr><td>Biryani Junction</td><td class="n">1</td><td class="n">796</td></tr>
+            <tr><td>Chennai Tiffins</td><td class="n">2</td><td class="n">520</td></tr>
+            <tr><td>Udupi Upahar</td><td class="n">1</td><td class="n">260</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">From now on anyone can write <code>SELECT ... FROM v_delivered_revenue</code> and add WHERE, ORDER BY or joins, as if it were a table. Each time, the database swaps the view's name for its saved query and runs the query fresh. So when the base data changes, the view shows the change at once.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f1a">1. Expand the view</button><button type="button" class="btn" id="f1b" disabled>2. Run it</button><button type="button" class="btn" id="f1z">Start over</button></div>
+        <label class="tog"><input type="checkbox" id="f1d"> Base data changes: order 112 gets delivered</label>
+        <div class="qx" id="f1q" aria-live="polite"></div>
+        <div class="tbl-wrap" id="f1r" hidden><table class="tbl" id="f1t"></table></div>
+        <p class="cap" id="f1cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: expecting a view to be fast</h4><p>A view is not a copy of the data. Querying it runs the whole join and GROUP BY again, every time. If the saved query is slow, the view is exactly as slow. For speed you need a stored result (step 3).</p></div>
+    <details class="deeper"><summary>Go deeper: CREATE OR REPLACE, dropping views, and SQLite</summary><div>
+      <p>To change a view's query you replace it. <code>CREATE OR REPLACE VIEW</code> works in PostgreSQL, MySQL, Oracle, Spark and Snowflake; SQL Server writes <code>CREATE OR ALTER VIEW</code>. Remove one with <code>DROP VIEW IF EXISTS v_delivered_revenue;</code>.</p>
+      <p><b>SQLite (this playground) has no OR REPLACE for views.</b> Write <code>DROP VIEW IF EXISTS</code> and then <code>CREATE VIEW</code>, as the Try it box does, or <code>CREATE VIEW IF NOT EXISTS</code> to skip it when it already exists. This page has already created <code>v_delivered_revenue</code> for you, so every box below can use it.</p>
+      <p>The optimizer usually merges the view's query into yours, so a WHERE you add on the view can still use indexes on the base tables. The view itself is stored only as text: the "Where is it stored?" chip shows SQLite's catalog row for it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 11</span>
+    <h2>What are views good for, and can you change data through one?</h2>
+    <p class="plain"><b>In plain words:</b> the Mumbai support team needs customer names and cities, but should never see email addresses or customers from other cities. You give them a view that shows only those columns and rows, and nothing else.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Reason</th><th>FoodRun example</th></tr></thead>
+          <tbody>
+            <tr><td><b>Simplify</b> complex logic</td><td>Analysts query <code>v_delivered_revenue</code> instead of rewriting the join</td></tr>
+            <tr><td><b>Security</b></td><td>Show only some columns or rows: hide email, show only Mumbai</td></tr>
+            <tr><td><b>Stable interface</b></td><td>The tables underneath can be renamed or split; the view keeps the same columns, so reports don't break</td></tr>
+            <tr><td><b>Consistent definitions</b></td><td>One shared meaning of "active customer" (has a delivered order) used by everyone</td></tr>
+          </tbody>
+        </table></div>
+        <pre style="margin-top:12px">CREATE VIEW v_customer_contact AS
+SELECT customer_id, customer_name, city
+FROM customers
+WHERE city = 'Mumbai';</pre>
+        <p style="margin-top:12px">In a real database you then let the support team read the view but not the table: <code>GRANT SELECT ON v_customer_contact TO support_team;</code>. SQLite has no users or GRANT, so the playground can't run that line.</p>
+        <p><b>Updatable views.</b> In PostgreSQL, MySQL, SQL Server and Oracle, a simple view (one table, no GROUP BY, DISTINCT or aggregates) accepts UPDATE, INSERT and DELETE, which pass through to the base table. A view like <code>v_delivered_revenue</code> can't be updated anywhere: a revenue total has no single row to change. <b>SQLite views are always read-only</b>; the Try it box shows the error.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Who is looking"></div>
+        <div class="tbl-wrap"><table class="tbl" id="f2t"></table></div>
+        <div class="verdict" id="f2say" aria-live="polite"></div>
+        <p class="cap">The same 7 customers, seen two ways. Striped cells and faded rows are hidden by the view.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: WITH CHECK OPTION and INSTEAD OF triggers</summary><div>
+      <p>An updatable view with a WHERE has a loophole: the support team could run <code>UPDATE v_customer_contact SET city = 'Pune' WHERE customer_id = 2</code>, and Bhavna would vanish from their own view. Adding <code>WITH CHECK OPTION</code> at the end of the view (PostgreSQL, MySQL, SQL Server, Oracle) rejects any change that would move a row outside the view's WHERE.</p>
+      <pre>CREATE OR REPLACE VIEW v_customer_contact AS
+SELECT customer_id, customer_name, city
+FROM customers
+WHERE city = 'Mumbai'
+WITH CHECK OPTION;          -- not in SQLite</pre>
+      <p style="margin-top:12px">To make a complex view writable, PostgreSQL, SQL Server, Oracle and SQLite allow an <code>INSTEAD OF</code> trigger: code that runs in place of the UPDATE and changes the base table itself. Step 11 runs one in SQLite.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 11</span>
+    <h2>What if the view is too slow to run every time?</h2>
+    <p class="plain"><b>In plain words:</b> a view is a recipe you cook every time someone asks. A <b>materialized view</b> is a dish cooked once and kept in the fridge: serving it is instant, but it doesn't change when new orders arrive. It goes <b>stale</b> until you cook it again, which is called a <b>refresh</b>.</p>
+    <div class="split">
+      <div>
+        <pre>-- PostgreSQL
+CREATE MATERIALIZED VIEW mv_delivered_revenue AS
+SELECT r.restaurant_name,
+       COUNT(o.order_id)   AS delivered_orders,
+       SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.restaurant_name;
+
+-- recompute:
+REFRESH MATERIALIZED VIEW mv_delivered_revenue;</pre>
+        <p style="margin-top:12px"><b>SQLite has no MATERIALIZED VIEW.</b> The playground fakes one the way MySQL users do: a real table filled from the view, and "refresh" means empty it and fill it again.</p>
+        <pre>-- the snapshot
+CREATE TABLE mv_delivered_revenue AS
+SELECT * FROM v_delivered_revenue;
+
+-- the refresh
+DELETE FROM mv_delivered_revenue;
+INSERT INTO mv_delivered_revenue
+SELECT * FROM v_delivered_revenue;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th></th><th>View</th><th>Materialized view</th><th>Table</th></tr></thead>
+          <tbody>
+            <tr><td>Stores data</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Always up to date</td><td>Yes</td><td>No, until refreshed</td><td>n/a</td></tr>
+            <tr><td>Query speed</td><td>Same as its query</td><td>Fast</td><td>Fast</td></tr>
+            <tr><td>Use for</td><td>Logic reuse, security</td><td>Expensive totals read often</td><td>Everything</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn" id="f3a">Deliver order 112</button><button type="button" class="btn" id="f3b">Place order 113 (Green Bowl, ₹478)</button></div>
+        <div class="row"><button type="button" class="btn pri" id="f3r">REFRESH the snapshot</button><button type="button" class="btn" id="f3z">Start over</button></div>
+        <div class="two">
+          <div class="panel"><h4>v_delivered_revenue<small>view: runs the query now</small></h4><div class="tbl-wrap"><table class="tbl" id="f3v"></table></div></div>
+          <div class="panel"><h4>mv_delivered_revenue<small id="f3when">snapshot: stored when the page loaded</small></h4><div class="tbl-wrap"><table class="tbl" id="f3m"></table></div></div>
+        </div>
+        <p class="cap" id="f3cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: materialized views in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Materialized view support</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>CREATE MATERIALIZED VIEW</code> + manual <code>REFRESH</code> (add <code>CONCURRENTLY</code> so readers aren't blocked; needs a unique index)</td></tr>
+          <tr><td>Oracle</td><td>Yes: <code>REFRESH FAST</code> / <code>COMPLETE</code>, <code>ON COMMIT</code>, and query rewrite (queries on the base tables are answered from the snapshot)</td></tr>
+          <tr><td>SQL Server</td><td>"Indexed views" (<code>WITH SCHEMABINDING</code> + a unique clustered index), kept up to date automatically</td></tr>
+          <tr><td>MySQL</td><td>None: emulate with a table + a scheduled refresh, as the playground does</td></tr>
+          <tr><td>Databricks</td><td>Materialized views refreshed through Lakeflow / DLT pipelines, plus streaming tables</td></tr>
+          <tr><td>Snowflake</td><td>Materialized views (auto-maintained; one table, no joins), and <b>Dynamic Tables</b> for multi-table logic</td></tr>
+          <tr><td>BigQuery</td><td>Materialized views, refreshed automatically and incrementally</td></tr>
+          <tr><td>Redshift</td><td><code>CREATE MATERIALIZED VIEW … AUTO REFRESH YES</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p class="mut" style="font-size:15px">Run the chips in order: 1, 2, 3, then 4 to put order 112 back. <code>mv_delivered_revenue</code> is a real table the page filled when it loaded.</p><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 11</span>
+    <h2>Temporary table, CTE or view: how long does each one live?</h2>
+    <p class="plain"><b>In plain words:</b> a <b>temporary table</b> is scratch paper. It belongs to your <b>session</b> (your one connection to the database), only you can see it, and it is thrown away when you disconnect. Use it to keep a big in-between result you will query several times.</p>
+    <div class="split">
+      <div>
+        <pre>CREATE TEMP TABLE tmp_delivered AS
+SELECT order_id, customer_id, restaurant_id, total_amount
+FROM orders
+WHERE status = 'DELIVERED';
+
+SELECT COUNT(*), SUM(total_amount) FROM tmp_delivered;  -- 9, 5085
+SELECT restaurant_id, COUNT(*) FROM tmp_delivered GROUP BY restaurant_id;</pre>
+        <p style="margin-top:12px"><b>When to use one:</b> a large in-between result reused by several later queries, or to break a huge query into steps you can check one at a time.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>CTE (lesson 09)</th><th>Temp table</th><th>View</th></tr></thead>
+          <tbody>
+            <tr><td>Lives for</td><td>one statement</td><td>your session</td><td>until dropped</td></tr>
+            <tr><td>Who sees it</td><td>that statement</td><td>only you</td><td>everyone allowed</td></tr>
+            <tr><td>Stores rows</td><td>no (may be computed once or inlined)</td><td>yes</td><td>no</td></tr>
+            <tr><td>Reuse across queries</td><td>no, write it again</td><td>yes</td><td>yes</td></tr>
+            <tr><td>Best for</td><td>readable one-off queries</td><td>heavy steps reused in one job</td><td>shared logic and security</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f4n">Next</button><button type="button" class="btn" id="f4p">Back</button><button type="button" class="btn" id="f4z">Start over</button></div>
+        <div class="dots" id="f4dots" aria-hidden="true"></div>
+        <pre id="f4sql"></pre>
+        <div class="lanes" id="f4l"></div>
+        <p class="cap" id="f4cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: temp table syntax in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Syntax</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, MySQL, Snowflake, SQLite</td><td><code>CREATE TEMPORARY TABLE tmp AS SELECT …;</code> (<code>TEMP</code> works too)</td></tr>
+          <tr><td>SQL Server</td><td><code>CREATE TABLE #tmp (…)</code> or <code>SELECT … INTO #tmp FROM …</code> (<code>##tmp</code> is a global temp table)</td></tr>
+          <tr><td>Oracle</td><td><code>CREATE GLOBAL TEMPORARY TABLE tmp (…) ON COMMIT PRESERVE ROWS;</code> The structure is permanent; the rows are per session. 18c+ adds private temporary tables named <code>ORA$PTT_…</code></td></tr>
+          <tr><td>Spark / Databricks</td><td><code>CREATE OR REPLACE TEMP VIEW tmp AS SELECT …</code> (a view, not stored; <code>CACHE TABLE tmp</code> keeps it in memory), or <code>df.createOrReplaceTempView("tmp")</code></td></tr>
+          <tr><td>BigQuery</td><td><code>CREATE TEMP TABLE tmp AS …</code> inside a script (multi-statement query)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">In this playground your session lasts until you reload the page or press Reset data, so a temp table survives between Run presses.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 11</span>
+    <h2>How do you make three changes count as one?</h2>
+    <p class="plain"><b>In plain words:</b> when Gita orders from Green Bowl, FoodRun must write three things: the order, its two dishes, and her payment. If the app crashed after the dishes but before the payment, you'd have food with no payment. A <b>transaction</b> is a group of statements that succeed or fail as one unit. <code>COMMIT</code> saves them all; <code>ROLLBACK</code> throws them all away.</p>
+    <div class="split">
+      <div>
+        <pre>BEGIN;   -- start the transaction
+INSERT INTO orders VALUES
+  (113, 6, 6, NULL, '2026-03-10 13:00:00',
+   'PREPARING', 'UPI', 478);
+INSERT INTO order_items VALUES
+  (113, 15, 1), (113, 16, 1);
+INSERT INTO payments VALUES
+  (113, 478, 'CAPTURED');
+COMMIT;  -- make all three permanent</pre>
+        <p style="margin-top:12px">Between BEGIN and COMMIT the new rows exist only for you. Other sessions still see 12 orders. At COMMIT all three appear for everyone at the same instant. With ROLLBACK instead, it is as if nothing happened.</p>
+        <p><code>payments</code> is a small table this page adds (one row per order: order_id, amount, status). Its order_id must match a real order, like order_items.</p>
+        <p><b>Autocommit.</b> Without BEGIN, most databases treat every single statement as its own little transaction and commit it at once. Everything you ran in lesson 12 was committed that way.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f5n">Run next statement</button><button type="button" class="btn" id="f5c" disabled>COMMIT</button><button type="button" class="btn" id="f5r" disabled>ROLLBACK</button><button type="button" class="btn" id="f5z">Start over</button></div>
+        <ol class="code-steps" id="f5s"></ol>
+        <div class="two" id="f5t"></div>
+        <div class="verdict" id="f5say" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting the child rows, or the COMMIT</h4><p>You can't delete order 105 on its own: its order_items and payments rows still point at it, so the foreign key refuses. Delete the child rows first, then the order, all inside one transaction. And in Oracle, where there is no autocommit, changes you never COMMIT vanish when you disconnect.</p></div>
+    <details class="deeper"><summary>Go deeper: transaction syntax in each database, and DDL</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Start</th><th>Autocommit by default?</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>BEGIN;</code> / <code>START TRANSACTION;</code></td><td>Yes (each statement commits unless inside BEGIN)</td></tr>
+          <tr><td>MySQL (InnoDB)</td><td><code>START TRANSACTION;</code> / <code>BEGIN;</code></td><td>Yes (<code>SET autocommit = 0</code> to change)</td></tr>
+          <tr><td>SQL Server</td><td><code>BEGIN TRANSACTION;</code> / <code>BEGIN TRAN;</code></td><td>Yes</td></tr>
+          <tr><td>Oracle</td><td>Implicit: the first DML starts one</td><td><b>No.</b> You must COMMIT or the changes are lost when the session ends. DDL commits automatically.</td></tr>
+          <tr><td>Snowflake</td><td><code>BEGIN;</code></td><td>Yes</td></tr>
+          <tr><td>BigQuery</td><td><code>BEGIN TRANSACTION;</code> (multi-statement)</td><td>Yes</td></tr>
+          <tr><td>Databricks / Delta</td><td>Each statement is its own atomic transaction (multi-statement transactions are newer)</td><td>Yes</td></tr>
+          <tr><td>SQLite (here)</td><td><code>BEGIN;</code> (also <code>BEGIN IMMEDIATE</code>, step 9)</td><td>Yes</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>DDL inside transactions.</b> PostgreSQL, SQL Server and SQLite can roll back <code>CREATE</code>, <code>DROP</code> and <code>ALTER</code> (try the "DDL rolls back" chip). <b>Oracle and MySQL commit implicitly before and after DDL</b>, so work you did before a <code>CREATE TABLE</code> gets committed too, and a ROLLBACK afterwards can't undo it.</p>
+    </div></details>
+    <div class="callout tip"><h4>The playground is one session</h4><p>If a box stops with an error after BEGIN, the transaction stays open, and the next BEGIN fails with "cannot start a transaction within a transaction". A bar appears at the bottom of the page when that happens: press its ROLLBACK button, or Reset data.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 11</span>
+    <h2>Can you undo only part of a transaction?</h2>
+    <p class="plain"><b>In plain words:</b> Green Bowl is adding two new dishes. Halfway through, the owner says "keep the chaat, drop the smoothie". A <b>savepoint</b> is a bookmark inside a transaction. <code>ROLLBACK TO</code> a savepoint undoes only the work after the bookmark; the transaction stays open.</p>
+    <div class="split">
+      <div>
+        <pre>BEGIN;
+INSERT INTO menu_items VALUES
+  (17, 6, 'Sprout Chaat', 'Main', 129, 1);
+SAVEPOINT after_chaat;
+INSERT INTO menu_items VALUES
+  (18, 6, 'Mango Smoothie', 'Beverage', 159, 1);
+-- undo only the smoothie:
+ROLLBACK TO SAVEPOINT after_chaat;
+COMMIT;  -- the chaat is saved</pre>
+        <p style="margin-top:12px">Pipelines use savepoints to skip one bad batch without losing the good batches before it.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f6n">Run next statement</button><button type="button" class="btn" id="f6z">Start over</button></div>
+        <ol class="code-steps" id="f6s"></ol>
+        <div class="panel"><h4>menu_items for Green Bowl<small id="f6who">what your session sees</small></h4><div class="mrows" id="f6m"></div></div>
+        <p class="cap" id="f6cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: RELEASE, and savepoints in other databases</summary><div>
+      <p><code>RELEASE SAVEPOINT after_chaat;</code> forgets the bookmark but keeps the work. After <code>ROLLBACK TO</code> the savepoint still exists, so you can roll back to it again. SQL Server spells it differently: <code>SAVE TRANSACTION after_chaat;</code> and <code>ROLLBACK TRANSACTION after_chaat;</code>. Oracle, PostgreSQL, MySQL and SQLite use <code>SAVEPOINT name</code> and <code>ROLLBACK TO [SAVEPOINT] name</code>. A plain <code>ROLLBACK</code> still undoes everything since BEGIN.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 11</span>
+    <h2>What are the four promises a transaction makes?</h2>
+    <p class="plain"><b>In plain words:</b> databases promise four things about every transaction, remembered as <b>ACID</b>: it happens completely or not at all, it never leaves broken data, it isn't disturbed by other people's half-done work, and once saved it stays saved. Press each card's button.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Property</th><th>Meaning</th><th>FoodRun example</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b>tomicity</td><td>All or nothing</td><td>Order, dishes and payment are all written, or none are</td></tr>
+        <tr><td><b>C</b>onsistency</td><td>Each transaction moves the data from one valid state to another; constraints hold</td><td>A dish line can't point to an order that doesn't exist; <code>CHECK (portions_left &gt;= 0)</code> stops negative stock</td></tr>
+        <tr><td><b>I</b>solation</td><td>Transactions running at the same time don't see each other's unfinished work</td><td>Two customers buying the last Double Ka Meetha don't both get it</td></tr>
+        <tr><td><b>D</b>urability</td><td>Once committed, the data survives crashes</td><td>Written to the log on disk before COMMIT returns</td></tr>
+      </tbody>
+    </table></div>
+    <div class="acid">
+      <div class="figure" id="cA">
+        <h3><span>A</span>tomicity: all or nothing</h3>
+        <p>Gita's order needs three writes. Run them normally, or crash the server after the second one.</p>
+        <div class="row"><button type="button" class="btn pri" data-k="ok">Run all three</button><button type="button" class="btn" data-k="crash">Crash after step 2</button></div>
+        <ol class="seq"></ol><p class="cap">Nothing has run yet.</p>
+      </div>
+      <div class="figure" id="cC">
+        <h3><span>C</span>onsistency: rules always hold</h3>
+        <p>Add a dish line to an order. The foreign key checks that the order exists in <code>orders</code>.</p>
+        <div class="row"><button type="button" class="btn pri" data-k="112">Line for order 112</button><button type="button" class="btn" data-k="114">Line for order 114</button></div>
+        <div class="pids"></div><p class="cap">The 12 order ids a dish line may point to.</p>
+      </div>
+      <div class="figure" id="cI">
+        <h3><span>I</span>solation: no stepping on toes</h3>
+        <p>Anil and Bhavna both press Buy on the last Double Ka Meetha (portions_left = 1) at the same moment.</p>
+        <div class="pick" role="group" aria-label="Isolation"></div>
+        <div class="row"><button type="button" class="btn pri" data-k="go">Both press Buy</button></div>
+        <ol class="seq"></ol><p class="cap">Pick a mode, then press Buy.</p>
+      </div>
+      <div class="figure" id="cD">
+        <h3><span>D</span>urability: saved means saved</h3>
+        <p>Order 113 is committed, then the power fails before the data file is updated.</p>
+        <div class="row"><button type="button" class="btn pri" data-k="n">Next</button><button type="button" class="btn" data-k="z">Start over</button></div>
+        <div class="store"><div><b>Memory</b><span></span></div><div><b>Log on disk</b><span></span></div><div><b>Data file on disk</b><span></span></div></div>
+        <p class="cap"></p>
+      </div>
+    </div>
+    <p style="margin-top:16px"><b>How databases keep the promises:</b> a <b>write-ahead log</b> (WAL, or redo log: every change is written to a log file on disk before it counts) gives durability and lets a crashed transaction be undone; locks or MVCC (step 9) give isolation; constraints give consistency.</p>
+    <details class="deeper"><summary>Go deeper: atomic statements, and this playground's durability</summary><div>
+      <p>Even without BEGIN, each single statement is atomic. A multi-row <code>INSERT</code> whose second row breaks a foreign key inserts nothing at all: the "One statement is atomic" chip shows it. Consistency in ACID means "the database's own rules hold"; it can't stop a valid but wrong value, like a price typed as 4490 instead of 449.</p>
+      <p>The playground is <b>not</b> durable. <code>PRAGMA journal_mode</code> says <code>delete</code> (SQLite's rollback journal), but the database "file" lives in your browser's memory, so reloading the page loses everything. A real SQLite file on disk, like a server database, writes its journal or WAL to disk before COMMIT returns.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 11</span>
+    <h2>What goes wrong when two sessions work at the same time?</h2>
+    <p class="plain"><b>In plain words:</b> perfect isolation means waiting, and waiting is slow. So databases let you choose how much two transactions may see of each other. That choice is the <b>isolation level</b>. Weaker levels are faster but allow four known problems, called <b>anomalies</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Problem</th><th>What happens</th><th>FoodRun example</th></tr></thead>
+      <tbody>
+        <tr><td><b>Dirty read</b></td><td>You read data another transaction hasn't committed (and may roll back)</td><td>You see Pepperoni Pizza at ₹199, a change that is then rolled back to ₹449</td></tr>
+        <tr><td><b>Non-repeatable read</b></td><td>You read the same row twice and get different values</td><td>Price is 449, someone commits 499, your second read says 499</td></tr>
+        <tr><td><b>Phantom read</b></td><td>You run the same query twice and get <b>new rows</b></td><td>1 order PREPARING, someone inserts order 113, now 2</td></tr>
+        <tr><td><b>Lost update</b></td><td>Two transactions read, then write; one overwrites the other</td><td>Both read 5 Masala Dosas left, both write 4 (should be 3)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="figure full">
+      <div class="pick" id="f8sc" role="group" aria-label="Scenario"></div>
+      <div class="pick" id="f8lv" role="group" aria-label="Isolation level"></div>
+      <div class="row"><button type="button" class="btn pri" id="f8n">Next step</button><button type="button" class="btn" id="f8p">Back</button><button type="button" class="btn" id="f8z">Start over</button></div>
+      <div class="tl" id="f8tl"></div>
+      <div class="verdict" id="f8say" aria-live="polite"></div>
+      <p class="cap">A simulation: SQLite in your browser is a single session, so it can't race two sessions. Pick a problem and a level, then step through. Session A is the customer app; Session B is a restaurant admin or another customer.</p>
+    </div>
+    <h3 style="margin-top:22px">Which level prevents what (ANSI standard), weakest to strongest</h3>
+    <div class="tbl-wrap"><table class="tbl" id="f8iso">
+      <thead><tr><th>Level</th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom read</th></tr></thead>
+      <tbody>
+        <tr><td>READ UNCOMMITTED</td><td>possible</td><td>possible</td><td>possible</td></tr>
+        <tr><td>READ COMMITTED</td><td class="yes">prevented</td><td>possible</td><td>possible</td></tr>
+        <tr><td>REPEATABLE READ</td><td class="yes">prevented</td><td class="yes">prevented</td><td>possible*</td></tr>
+        <tr><td>SERIALIZABLE</td><td class="yes">prevented</td><td class="yes">prevented</td><td class="yes">prevented</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:10px;font-size:15px">* MySQL InnoDB's REPEATABLE READ also prevents most phantoms (with next-key locks), and PostgreSQL's REPEATABLE READ reads from a snapshot, which prevents them too. Lost updates aren't in the ANSI table: READ COMMITTED allows them, SERIALIZABLE stops them, and REPEATABLE READ depends on the database.</p>
+    <pre style="margin-top:10px">SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;  -- PostgreSQL / SQL Server / MySQL, before the transaction starts</pre>
+    <div class="callout"><h4>Common mistake: NOLOCK for "faster" reports</h4><p>In SQL Server, <code>SELECT … FROM orders WITH (NOLOCK)</code> means READ UNCOMMITTED: dirty reads, and it can even skip or double-count rows while pages move. You'll see it in old reporting queries. Avoid it in pipelines, where it silently produces wrong numbers.</p></div>
+    <details class="deeper"><summary>Go deeper: default isolation level in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Default level</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, Oracle, SQL Server, Redshift</td><td>READ COMMITTED</td></tr>
+          <tr><td>MySQL (InnoDB)</td><td>REPEATABLE READ</td></tr>
+          <tr><td>Snowflake</td><td>READ COMMITTED</td></tr>
+          <tr><td>Delta Lake</td><td>WriteSerializable for writes, snapshot isolation for reads</td></tr>
+          <tr><td>SQLite</td><td>SERIALIZABLE between connections (one writer at a time); <code>PRAGMA read_uncommitted</code> matters only in shared-cache mode</td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p class="mut" style="font-size:15px">One session can only replay these stories in order, but it shows the statements and the safe pattern.</p><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 11</span>
+    <h2>How does the database keep sessions apart: locks, versions and deadlocks</h2>
+    <p class="plain"><b>In plain words:</b> a <b>lock</b> is a "busy" sign on a row. A <b>shared lock</b> (S) is for reading; many readers can hold it at once. An <b>exclusive lock</b> (X) is for writing; it blocks everyone else. Modern databases lock single rows, not whole tables. Many also keep old <b>versions</b> of a row so readers don't have to wait at all.</p>
+    <div class="split">
+      <div>
+        <p><b>Locking vs MVCC.</b> With pure locking, a reader waits while a writer holds the row. With <b>MVCC</b> (multi-version concurrency control, used by PostgreSQL, Oracle, MySQL InnoDB, Snowflake), a writer creates a new version of the row and a reader simply gets the last committed version. Readers don't block writers and writers don't block readers; two writers on the same row still wait for each other.</p>
+        <p><b><code>SELECT … FOR UPDATE</code></b> takes the write lock while reading, so nobody can change the row between your read and your update. That is how you stop the lost update from step 8:</p>
+        <pre>BEGIN;
+SELECT portions_left FROM item_stock WHERE item_id = 4 FOR UPDATE;
+UPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;
+COMMIT;</pre>
+        <p style="margin-top:12px">SQLite has no FOR UPDATE: it locks the whole database for writing, one writer at a time. <code>BEGIN IMMEDIATE</code> takes that write lock at the start, which gives the same protection.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f9m" role="group" aria-label="Concurrency method"></div>
+        <div class="row"><button type="button" class="btn pri" id="f9n">Next</button><button type="button" class="btn" id="f9z">Start over</button></div>
+        <div class="vers" id="f9v"></div>
+        <div class="who" id="f9w"><div></div><div></div></div>
+        <p class="cap" id="f9cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Deadlock: two sessions waiting for each other</h3>
+    <div class="split">
+      <div>
+        <p>Session A locks the Masala Dosa stock row and then wants Idli Vada. Session B locked Idli Vada first and now wants Masala Dosa. Each waits for the other, forever. The database notices the cycle and kills one of them (the <b>deadlock victim</b>) with an error; its work is rolled back and the app must retry.</p>
+<pre>A: locks row 4 ───── wants row 5 (waits)
+B: locks row 5 ───── wants row 4 (waits)  → the database aborts A or B</pre>
+        <p style="margin-top:12px"><b>Prevention:</b> touch tables and rows in the same order everywhere (always item 4 before item 5), keep transactions short, and add proper indexes so fewer rows get locked.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f9dm" role="group" aria-label="Lock order"></div>
+        <div class="row"><button type="button" class="btn pri" id="f9dn">Next</button><button type="button" class="btn" id="f9dz">Start over</button></div>
+        <div class="locks" id="f9dl"></div>
+        <ol class="seq" id="f9ds"></ol>
+        <div class="verdict" id="f9dsay" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: long transactions</h4><p>A transaction that stays open while someone goes for tea holds its locks the whole time and blocks everyone who needs those rows. Do the slow work (API calls, file reads) before BEGIN, and keep BEGIN … COMMIT tight.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 11</span>
+    <h2>How do data pipelines and data lakes get transactions?</h2>
+    <p class="plain"><b>In plain words:</b> a nightly job that rebuilds a report table should never let a dashboard catch the table empty or half-filled. Wrapping the delete and the reload in one transaction does that. Big data lakes need the same promise, and Delta Lake gets it from a <b>transaction log</b>: a folder of small files that says which data files make up each version of the table.</p>
+    <div class="split">
+      <div>
+        <pre>-- Reload one day, safely and repeatably (idempotent)
+BEGIN;
+DELETE FROM daily_revenue WHERE day = '2026-03-01';
+INSERT INTO daily_revenue
+SELECT date(order_time), COUNT(*), SUM(total_amount)
+FROM orders
+WHERE status = 'DELIVERED' AND date(order_time) = '2026-03-01'
+GROUP BY date(order_time);
+COMMIT;</pre>
+        <p style="margin-top:12px">Run it twice and you still have one row for 2026-03-01 (2 orders, ₹1,038). If the INSERT fails, ROLLBACK brings back yesterday's row instead of leaving a gap.</p>
+        <p><b>Plain data lakes are not ACID.</b> Parquet or CSV files on S3 or ADLS have no transactions: a failed Spark job can leave half-written files, and readers can see partial data. Table formats fix this:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Technology</th><th>How it provides ACID</th></tr></thead>
+          <tbody>
+            <tr><td><b>Delta Lake</b></td><td>A transaction log (<code>_delta_log/*.json</code>) lists which files make up each table version. A write counts only when its log entry is added atomically, so readers always see a complete version. Optimistic concurrency control handles writers that collide.</td></tr>
+            <tr><td><b>Apache Iceberg</b></td><td>Metadata files + snapshots + an atomic swap of the catalog pointer</td></tr>
+            <tr><td><b>Snowflake</b></td><td>Immutable micro-partitions + a metadata service, so every DML is ACID; Time Travel keeps old versions</td></tr>
+            <tr><td><b>BigQuery</b></td><td>ACID per DML statement; multi-statement transactions</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="fDa">Append new orders</button><button type="button" class="btn" id="fDu">MERGE (rewrite a file)</button><button type="button" class="btn" id="fDc">Job crashes mid-write</button><button type="button" class="btn" id="fDz">Start over</button></div>
+        <div class="panel"><h4>_delta_log/<small>one JSON file per commit. Click a version to time travel.</small></h4><ol class="dlog" id="fDl"></ol></div>
+        <div class="panel"><h4>orders/ (data files in storage)<small id="fDv"></small></h4><div class="files" id="fDf"></div></div>
+        <p class="cap" id="fDcap" aria-live="polite"></p>
+      </div>
+    </div>
+    <pre style="margin-top:14px">-- Delta (Databricks / Spark SQL), not SQLite: the history and time travel
+DESCRIBE HISTORY foodrun.orders;
+SELECT * FROM foodrun.orders VERSION AS OF 3;
+SELECT * FROM foodrun.orders TIMESTAMP AS OF '2026-03-01';
+RESTORE TABLE foodrun.orders TO VERSION AS OF 3;</pre>
+    <details class="deeper"><summary>Think: two pipelines MERGE into the same Delta table at once</summary><div>
+      <p>Both jobs read version 5 and write new files. Delta uses <b>optimistic concurrency</b>: each tries to add log entry 6. Only one can create that file; the other finds 6 already there. It then checks whether the winner touched the same files or partitions it read. If not (say, different days), it retries as version 7 and succeeds. If they overlap, it fails with a concurrent-modification error (such as <code>ConcurrentAppendException</code>) instead of silently overwriting. Fixes: partition so the jobs touch different data, run them one after another, or retry.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 11</span>
+    <h2>What are stored procedures, functions and triggers?</h2>
+    <p class="plain"><b>In plain words:</b> some logic lives inside the database itself. A <b>trigger</b> is code that runs on its own when rows change: for example, every time an order's status changes, FoodRun writes a line to a log table. You need to recognise these; you'll mostly move such logic into Spark or dbt.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Object</th><th>What it is</th><th>Data engineering relevance</th></tr></thead>
+      <tbody>
+        <tr><td><b>Stored procedure</b></td><td>Saved SQL + logic (variables, loops, IF), called with <code>CALL proc()</code> / <code>EXEC proc</code></td><td>Legacy ETL lives in procedures; you'll migrate them to Spark or dbt</td></tr>
+        <tr><td><b>User-defined function (UDF)</b></td><td>Returns a value (scalar) or a table</td><td>Reusable logic; in Spark, Python UDFs are slow (Chapter 7)</td></tr>
+        <tr><td><b>Trigger</b></td><td>Code that runs automatically on INSERT / UPDATE / DELETE</td><td>Audit tables, old-style CDC; hidden logic makes debugging hard</td></tr>
+      </tbody>
+    </table></div>
+    <div class="split" style="margin-top:14px">
+      <div>
+        <p>SQLite has triggers, so the Try it box runs a real one (inside a transaction that is rolled back, so nothing stays). It has no stored procedures and no <code>CREATE FUNCTION</code>; this is what they look like elsewhere:</p>
+        <pre>-- PostgreSQL function (not SQLite): price with 5% GST
+CREATE OR REPLACE FUNCTION with_gst(amount NUMERIC)
+RETURNS NUMERIC AS $$
+  SELECT ROUND(amount * 1.05, 2);
+$$ LANGUAGE SQL;
+
+SELECT order_id, with_gst(total_amount) FROM orders;</pre>
+      </div>
+      <div>
+        <pre>-- SQLite trigger: log every status change
+CREATE TRIGGER trg_status_log
+AFTER UPDATE OF status ON orders
+BEGIN
+  INSERT INTO order_status_log
+  VALUES (OLD.order_id, OLD.status, NEW.status,
+          datetime('now'));
+END;</pre>
+        <p style="margin-top:12px">Procedural languages: PL/pgSQL (PostgreSQL), T-SQL (SQL Server), PL/SQL (Oracle), Snowflake Scripting / JavaScript / Python procedures, BigQuery scripting, and Databricks SQL scripting (newer).</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<section class="band" id="mistakes">
+  <div class="in">
+    <h2>Common mistakes, all in one place</h2>
+    <ol class="mistakes">
+      <li><b>Forgetting COMMIT in Oracle.</b> There is no autocommit; the changes vanish when you disconnect.</li>
+      <li><b>Long transactions</b> that hold locks and block everyone. Keep BEGIN … COMMIT short.</li>
+      <li><b>Using NOLOCK</b> and trusting the numbers. It reads uncommitted data and can skip or repeat rows.</li>
+      <li><b>Expecting a regular view to be fast.</b> It reruns its query every time; use a materialized view or a table for speed.</li>
+      <li><b>Assuming plain Parquet or CSV data lakes are transactional.</b> Only table formats like Delta or Iceberg add ACID.</li>
+      <li><b>Forgetting the materialized view is stale.</b> It shows the data as of the last refresh. Schedule the refresh and show its time on dashboards.</li>
+      <li><b>Leaving a transaction open after an error.</b> Your app must ROLLBACK in its error handler, or the next statements run inside a broken transaction.</li>
+      <li><b>Read-then-write without a lock.</b> Reading stock and writing back a fixed number loses updates. Use <code>SET x = x - 1</code> or <code>SELECT … FOR UPDATE</code>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks the last result your query returns against the expected one. Column names don't matter; the values do. Tasks that change data end with ROLLBACK so you can retry.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>View: a saved query</b><code>CREATE VIEW v AS SELECT …;
+SELECT * FROM v;
+DROP VIEW IF EXISTS v;</code></div>
+      <div><b>Replace a view</b><code>CREATE OR REPLACE VIEW
+SQL Server: CREATE OR ALTER
+SQLite: DROP, then CREATE</code></div>
+      <div><b>Materialized view</b><code>CREATE MATERIALIZED VIEW mv
+  AS SELECT …;
+REFRESH MATERIALIZED VIEW mv;
+-- stale until refreshed</code></div>
+      <div><b>Temp table</b><code>CREATE TEMP TABLE t AS
+  SELECT …;
+-- your session only
+SQL Server: #t</code></div>
+      <div><b>Transaction</b><code>BEGIN;
+  … several changes …
+COMMIT;    -- or ROLLBACK;</code></div>
+      <div><b>Partial undo</b><code>SAVEPOINT s;
+ROLLBACK TO SAVEPOINT s;
+RELEASE SAVEPOINT s;</code></div>
+      <div><b>ACID</b><code>A  all or nothing
+C  constraints hold
+I  no half-done work seen
+D  committed = survives</code></div>
+      <div><b>Isolation levels</b><code>READ UNCOMMITTED  dirty
+READ COMMITTED    non-repeatable
+REPEATABLE READ   phantom
+SERIALIZABLE      none</code></div>
+      <div><b>Stop lost updates</b><code>UPDATE t SET x = x - 1
+WHERE id = 4 AND x > 0;
+-- or SELECT … FOR UPDATE</code></div>
+      <div><b>Avoid deadlocks</b><code>Same lock order everywhere,
+short transactions,
+good indexes, retry victims</code></div>
+      <div><b>Delta time travel</b><code>DESCRIBE HISTORY t;
+SELECT * FROM t
+  VERSION AS OF 3;
+RESTORE TABLE t TO VERSION AS OF 3;</code></div>
+      <div><b>Safe reload</b><code>BEGIN;
+DELETE … WHERE day = d;
+INSERT … WHERE day = d;
+COMMIT;</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What is a view? View vs materialized view?</b><br>A view is a named, saved query that stores no data; each query on it reruns the SQL, so it is always current but as slow as its query. A materialized view stores the result like a table: fast to read, but stale until refreshed. Use views for reuse and security, materialized views for expensive totals that are read often.</p>
+      <p><b>Q. What is a transaction? Explain ACID with an example.</b><br>A group of statements that succeed or fail as one unit. Placing an order writes the order, its items and the payment: atomicity means all three or none; consistency means foreign keys and checks still hold; isolation means another customer never sees the half-written order; durability means once committed it survives a crash, because it is in the write-ahead log.</p>
+      <p><b>Q. What are the isolation levels? What is a dirty read / phantom read?</b><br>READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE, weakest to strongest. A dirty read sees another transaction's uncommitted change. A phantom read is when re-running the same query returns new rows that another transaction inserted and committed. READ COMMITTED stops dirty reads, REPEATABLE READ stops non-repeatable reads, SERIALIZABLE stops phantoms.</p>
+      <p><b>Q. What is a deadlock, and how do you prevent it?</b><br>Two transactions each hold a lock the other needs, so both wait forever; the database kills one (the victim) and rolls it back. Prevent it by locking rows and tables in the same order everywhere, keeping transactions short and indexing so fewer rows are locked, and retry the victim.</p>
+      <p><b>Q. How does Delta Lake achieve ACID on object storage?</b><br>Through the transaction log in <code>_delta_log</code>: each commit is a JSON file listing the data files added and removed. A write counts only once its log file is created atomically, so readers see whole versions only, and half-written files from failed jobs are ignored. Concurrent writers use optimistic concurrency: the loser checks for conflicts and retries or fails. The log also enables time travel.</p>
+      <p><b>Q. What happens to uncommitted changes if a session disconnects?</b><br>They are rolled back. In PostgreSQL, MySQL and SQL Server a statement outside BEGIN was already autocommitted, but anything inside an open transaction is lost. In Oracle, which has no autocommit, everything since the last COMMIT is lost.</p>
+      <p><b>Q. Temp table vs CTE vs view?</b><br>A CTE lives for one statement and is for readability. A temp table stores rows for your session only, so it is good for a heavy in-between result reused by several queries. A view is a permanent, shared, saved query that stores nothing, good for reuse and security.</p>
+      <p><b>Q. What does SELECT … FOR UPDATE do?</b><br>It reads rows and takes exclusive locks on them until the transaction ends, so no one else can change them between your read and your update. That prevents lost updates, at the cost of making other writers wait.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<div class="txbar" id="txbar" hidden role="status"><span>A transaction is still open in the playground. Finish it with COMMIT or ROLLBACK, or other boxes on this page will fail.</span><button type="button" class="btn" id="txrb">ROLLBACK it</button></div>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const O=FR.rowsOf('orders'),RS=FR.rowsOf('restaurants'),CU=FR.rowsOf('customers');
+const rname=id=>(RS.find(r=>r.restaurant_id===id)||{}).restaurant_name||'';
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,calm()?0:ms));
+const cell=v=>v===null?'<td class="nul">NULL</td>':typeof v==='number'?`<td class="n">${esc(v)}</td>`:`<td>${esc(v)}</td>`;
+const tableHTML=(cols,rows,rowCls)=>{const num=cols.map((c,i)=>rows.length>0&&rows.every(r=>r[i]===null||typeof r[i]==='number'));return `<thead><tr>${cols.map((c,i)=>`<th${num[i]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>{const k=rowCls&&rowCls(r,i);return `<tr${k?` class="${k}"`:''}>${r.map(cell).join('')}</tr>`}).join('')}</tbody>`};
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* a token so a newer animation cancels an older one */
+const runner=()=>{let t=0;return fn=>{const me=++t;return fn(()=>me===t)}};
+
+/* ---------- tables this page needs (they survive Reset data) ---------- */
+const VIEW_SQL=`SELECT r.restaurant_name,
+       COUNT(o.order_id)   AS delivered_orders,
+       SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.restaurant_name`;
+const CONTACT_SQL=`SELECT customer_id, customer_name, city
+FROM customers
+WHERE city = 'Mumbai'`;
+FR.addSetup(`CREATE VIEW v_delivered_revenue AS
+${VIEW_SQL};
+CREATE VIEW v_customer_contact AS
+${CONTACT_SQL};
+CREATE TABLE mv_delivered_revenue AS SELECT * FROM v_delivered_revenue;
+CREATE TABLE payments (order_id INT PRIMARY KEY REFERENCES orders(order_id), amount DECIMAL(10,2) NOT NULL CHECK (amount > 0), status VARCHAR(10) NOT NULL);
+INSERT INTO payments SELECT order_id, total_amount, CASE WHEN status = 'CANCELLED' THEN 'REFUNDED' ELSE 'CAPTURED' END FROM orders;
+CREATE TABLE item_stock (item_id INT PRIMARY KEY REFERENCES menu_items(item_id), portions_left INT NOT NULL CHECK (portions_left >= 0));
+INSERT INTO item_stock SELECT item_id, 5 FROM menu_items;
+UPDATE item_stock SET portions_left = 1 WHERE item_id = 3;`);
+
+FR.nav($('#nav'),'13');
+
+/* ---------- open-transaction watcher (the playground is one session) ---------- */
+{
+  const bar=$('#txbar');let t=0;
+  const probe=()=>FR.query('BEGIN').then(()=>FR.query('ROLLBACK').then(()=>{bar.hidden=true}),e=>{if(/within a transaction/i.test(String(e&&e.message||e)))bar.hidden=false});
+  const later=()=>{clearTimeout(t);t=setTimeout(probe,150)};
+  document.addEventListener('click',e=>{if(e.target.closest('.frp-b,.frp-ex button'))later()});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')later()});
+  $('#txrb').onclick=()=>FR.query('ROLLBACK').catch(()=>{}).then(probe);
+}
+
+/* delivered revenue per restaurant from a list of orders */
+const dRev=list=>{const m=new Map();list.forEach(o=>{if(o.status!=='DELIVERED')return;const n=rname(o.restaurant_id),g=m.get(n)||[n,0,0];g[1]++;g[2]+=o.total_amount;m.set(n,g)});return [...m.values()].sort((a,b)=>a[0]<b[0]?-1:1)};
+const with112=on=>O.map(o=>o.order_id===112&&on?{...o,status:'DELIVERED'}:o);
+
+/* ---------- Step 1: the view expands into its query ---------- */
+{
+  const q=$('#f1q'),wrap=$('#f1r'),t=$('#f1t'),cap=$('#f1cap'),a=$('#f1a'),b=$('#f1b'),d=$('#f1d');
+  let stage=0;
+  const head='SELECT restaurant_name, revenue\nFROM ',tail='\nWHERE revenue > 500\nORDER BY revenue DESC;';
+  const draw=()=>{
+    if(stage===0)q.innerHTML=esc(head)+'<span class="vn">v_delivered_revenue</span>'+esc(tail);
+    else q.innerHTML=esc(head)+'(\n<span class="sub">'+esc(VIEW_SQL.replace(/^/gm,'  '))+'</span>) AS <span class="vn">v_delivered_revenue</span>'+esc(tail);
+    wrap.hidden=stage<2;
+    if(stage===2){
+      const before=dRev(with112(false)),rows=dRev(with112(d.checked)).filter(r=>r[2]>500).sort((x,y)=>y[2]-x[2]);
+      t.innerHTML=tableHTML(['restaurant_name','revenue'],rows.map(r=>[r[0],r[2]]),r=>{const o=before.find(x=>x[0]===r[0]);return o&&o[2]!==r[1]?'chg':''});
+      cap.textContent=d.checked?'The base data changed, so the same view now gives Biryani Junction ₹1,144 (₹796 + order 112\'s ₹348). Nothing was refreshed: the query simply ran again.':'4 restaurants pass the filter. Udupi Upahar (₹260) does not. Now tick "order 112 gets delivered".';
+    }else cap.textContent=stage===0?'Your query uses the view as if it were a table. Press 1 to see what the database does with the name.':'The view\'s name is replaced by its saved query, as a subquery. Your WHERE and ORDER BY wrap around it. Press 2.';
+  };
+  a.onclick=()=>{stage=1;a.disabled=true;b.disabled=false;draw()};
+  b.onclick=()=>{stage=2;b.disabled=true;draw()};
+  $('#f1z').onclick=()=>{stage=0;a.disabled=false;b.disabled=true;d.checked=false;draw()};
+  d.onchange=()=>{if(stage<2){stage=2;a.disabled=true;b.disabled=true}draw()};
+  draw();
+}
+const MKVIEW=`DROP VIEW IF EXISTS v_delivered_revenue;\nCREATE VIEW v_delivered_revenue AS\n${VIEW_SQL};\n`;
+FR.mount($('#try1'),{id:'l13-try1',rows:12,sql:MKVIEW+'\nSELECT * FROM v_delivered_revenue\nORDER BY revenue DESC;',examples:[
+  {label:'Create and query',sql:MKVIEW+'\nSELECT * FROM v_delivered_revenue\nORDER BY revenue DESC;'},
+  {label:'Filter it like a table',sql:'SELECT restaurant_name, revenue\nFROM v_delivered_revenue\nWHERE revenue > 500\nORDER BY revenue DESC;'},
+  {label:'What the database really runs',sql:`SELECT restaurant_name, revenue\nFROM (\n${VIEW_SQL.replace(/^/gm,'  ')}\n) AS v_delivered_revenue\nWHERE revenue > 500\nORDER BY revenue DESC;`},
+  {label:'Base data changes, view follows',sql:"UPDATE orders SET status = 'DELIVERED' WHERE order_id = 112;\n\nSELECT * FROM v_delivered_revenue\nWHERE restaurant_name = 'Biryani Junction';   -- now 2 orders, 1144\n\n-- put it back so the rest of the page starts from the original data\nUPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = 112;"},
+  {label:'Where is it stored?',sql:"-- Only the SQL text is stored, not the rows\nSELECT type, name, sql\nFROM sqlite_master\nWHERE type = 'view';"}
+]});
+
+/* ---------- Step 2: who sees what ---------- */
+{
+  const t=$('#f2t'),say=$('#f2say');
+  const cols=['customer_id','customer_name','email','city','signup_date'],keep=['customer_id','customer_name','city'];
+  const draw=i=>{
+    const v=i===1;
+    t.innerHTML=`<thead><tr>${cols.map(c=>`<th${c==='customer_id'?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${CU.map(c=>`<tr${v&&c.city!=='Mumbai'?' class="off"':''}>${cols.map(k=>v&&!keep.includes(k)?'<td class="hid">hidden</td>':cell(c[k])).join('')}</tr>`).join('')}</tbody>`;
+    say.textContent=v?'Through v_customer_contact the support team gets 2 rows (Bhavna and Gita) and 3 columns. Emails and the other 5 customers are out of reach, even with SELECT *.':'The table itself: 7 customers, every column, including emails. Only trusted roles should read this directly.';
+  };
+  pickRow($('#f2pick'),['The customers table','Through v_customer_contact'],draw);press($('#f2pick'),1);draw(1);
+}
+const MKCONTACT=`DROP VIEW IF EXISTS v_customer_contact;\nCREATE VIEW v_customer_contact AS\n${CONTACT_SQL};\n`;
+FR.mount($('#try2'),{id:'l13-try2',rows:8,sql:MKCONTACT+'\nSELECT * FROM v_customer_contact;',examples:[
+  {label:'Security view',sql:MKCONTACT+'\nSELECT * FROM v_customer_contact;'},
+  {label:'Ask it for email (error)',sql:'SELECT customer_name, email\nFROM v_customer_contact;'},
+  {label:'Update through it (SQLite: error)',sql:"-- PostgreSQL or MySQL would pass this to customers. SQLite views are read-only.\nUPDATE v_customer_contact\nSET city = 'Pune'\nWHERE customer_id = 2;"},
+  {label:'One shared definition',sql:"-- Everyone uses the same meaning of 'active customer'\nDROP VIEW IF EXISTS v_active_customers;\nCREATE VIEW v_active_customers AS\nSELECT DISTINCT c.customer_id, c.customer_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status = 'DELIVERED';\n\nSELECT COUNT(*) AS active_customers FROM v_active_customers;"},
+  {label:'A totals view is not updatable',sql:'UPDATE v_delivered_revenue\nSET revenue = 0;'}
+]});
+
+/* ---------- Step 3: view vs stale snapshot ---------- */
+{
+  const vT=$('#f3v'),mT=$('#f3m'),cap=$('#f3cap'),when=$('#f3when');
+  const N113={order_id:113,restaurant_id:6,status:'DELIVERED',total_amount:478};
+  let d112=false,n113=false,snap=dRev(O),refreshes=0;
+  const live=()=>dRev([...with112(d112),...(n113?[N113]:[])]);
+  const tot=r=>r.reduce((s,x)=>s+x[2],0);
+  const draw=msg=>{
+    const v=live();
+    vT.innerHTML=tableHTML(['restaurant','orders','revenue'],v,r=>{const s=snap.find(x=>x[0]===r[0]);return !s||s[2]!==r[2]?'chg':''});
+    mT.innerHTML=tableHTML(['restaurant','orders','revenue'],snap,r=>{const x=v.find(y=>y[0]===r[0]);return !x||x[2]!==r[2]?'stale':''});
+    const stale=v.some(r=>{const s=snap.find(x=>x[0]===r[0]);return !s||s[2]!==r[2]});
+    cap.textContent=msg+` View total ${rs(tot(v))}; snapshot total ${rs(tot(snap))}.`+(stale?' The snapshot is stale.':' They match.');
+  };
+  $('#f3a').onclick=()=>{if(d112)return;d112=true;$('#f3a').disabled=true;draw('Order 112 is delivered. The view already counts it; the stored snapshot does not.')};
+  $('#f3b').onclick=()=>{if(n113)return;n113=true;$('#f3b').disabled=true;draw('Gita\'s order 113 from Green Bowl is delivered. Green Bowl appears in the view but is missing from the snapshot.')};
+  $('#f3r').onclick=()=>{snap=live();refreshes++;when.textContent=`snapshot: refreshed (${refreshes}×), stored again`;draw('REFRESH ran the query once and stored the answer. Fast again, and correct until the next change.')};
+  $('#f3z').onclick=()=>{d112=n113=false;snap=dRev(O);refreshes=0;$('#f3a').disabled=$('#f3b').disabled=false;when.textContent='snapshot: stored when the page loaded';draw('Both start the same.')};
+  draw('Both start the same. Change the data, then compare.');
+}
+const CMP=`SELECT v.restaurant_name,\n       v.revenue  AS view_now,\n       mv.revenue AS snapshot\nFROM v_delivered_revenue v\nLEFT JOIN mv_delivered_revenue mv\n       ON mv.restaurant_name = v.restaurant_name\nORDER BY v.restaurant_name;`;
+FR.mount($('#try3'),{id:'l13-try3',rows:9,sql:CMP,examples:[
+  {label:'1. Compare view and snapshot',sql:CMP},
+  {label:'2. Deliver order 112',sql:"UPDATE orders SET status = 'DELIVERED' WHERE order_id = 112;\n\n"+CMP},
+  {label:'3. Refresh the snapshot',sql:'DELETE FROM mv_delivered_revenue;\nINSERT INTO mv_delivered_revenue\nSELECT * FROM v_delivered_revenue;\n\n'+CMP},
+  {label:'4. Put order 112 back',sql:"UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = 112;\nDELETE FROM mv_delivered_revenue;\nINSERT INTO mv_delivered_revenue SELECT * FROM v_delivered_revenue;\n\n"+CMP},
+  {label:'How the snapshot was made',sql:'DROP TABLE IF EXISTS mv_delivered_revenue;\nCREATE TABLE mv_delivered_revenue AS\nSELECT * FROM v_delivered_revenue;\n\nSELECT * FROM mv_delivered_revenue;'},
+  {label:'Standard syntax (fails here)',sql:'-- Runs in PostgreSQL, not in SQLite\nCREATE MATERIALIZED VIEW mv_test AS\nSELECT * FROM v_delivered_revenue;'}
+]});
+
+/* ---------- Step 4: lifetimes ---------- */
+{
+  const S=[
+    ['-- Session 1 connects. The view was created earlier.',['none','none','alive'],'Before you start: only the view exists. It is saved in the database for everyone.'],
+    ['WITH delivered AS (\n  SELECT * FROM orders WHERE status = \'DELIVERED\'\n)\nSELECT COUNT(*) FROM delivered;',['alive','none','alive'],'The CTE exists only while this one statement runs.'],
+    ['SELECT COUNT(*) FROM delivered;\n-- error: no such table: delivered',['gone','none','alive'],'Next statement: the CTE is gone. To use it again you must write the WITH again.'],
+    ['CREATE TEMP TABLE tmp_delivered AS\nSELECT * FROM orders WHERE status = \'DELIVERED\';',['gone','alive','alive'],'The temp table stores its 9 rows. Only this session can see it.'],
+    ['SELECT COUNT(*) FROM tmp_delivered;\nSELECT SUM(total_amount) FROM tmp_delivered;',['gone','alive','alive'],'Reuse it as often as you like within the session, without recomputing.'],
+    ['-- Session 1 disconnects.',['gone','gone','alive'],'Disconnecting drops the temp table automatically. The view stays.'],
+    ['-- Session 2 (another analyst) connects.\nSELECT * FROM v_delivered_revenue;',['none','none','alive'],'A different session sees the view, and never saw your temp table at all.']];
+  const L=['CTE','Temp table','View'],W={none:'not created',alive:'exists',gone:'gone'};
+  let i=0;
+  const draw=()=>{
+    const [sql,st,txt]=S[i];
+    $('#f4sql').textContent=sql;
+    $('#f4l').innerHTML=L.map((n,k)=>`<div class="lane"><b>${n}</b><span><span class="pill ${st[k]}">${W[st[k]]}</span></span></div>`).join('');
+    $('#f4dots').innerHTML=S.map((x,k)=>`<i${k<=i?' class="on"':''}></i>`).join('');
+    $('#f4cap').textContent=`${i+1} of ${S.length}. ${txt}`;
+    $('#f4n').disabled=i===S.length-1;$('#f4p').disabled=i===0;
+  };
+  $('#f4n').onclick=()=>{if(i<S.length-1){i++;draw()}};
+  $('#f4p').onclick=()=>{if(i>0){i--;draw()}};
+  $('#f4z').onclick=()=>{i=0;draw()};
+  draw();
+}
+const MKTMP="DROP TABLE IF EXISTS tmp_delivered;\nCREATE TEMP TABLE tmp_delivered AS\nSELECT order_id, customer_id, restaurant_id, total_amount\nFROM orders\nWHERE status = 'DELIVERED';\n";
+FR.mount($('#try4'),{id:'l13-try4',rows:9,sql:MKTMP+'\n-- reuse it in later queries, as often as you like\nSELECT COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM tmp_delivered;',examples:[
+  {label:'Make and use a temp table',sql:MKTMP+'\nSELECT COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM tmp_delivered;'},
+  {label:'Reuse it again',sql:'SELECT restaurant_id, COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM tmp_delivered\nGROUP BY restaurant_id;'},
+  {label:'Same with a CTE (one statement only)',sql:"WITH delivered AS (\n  SELECT order_id, total_amount\n  FROM orders\n  WHERE status = 'DELIVERED'\n)\nSELECT COUNT(*) AS orders, SUM(total_amount) AS revenue\nFROM delivered;"},
+  {label:'Where temp tables live',sql:"-- Temp tables sit in a separate 'temp' schema of your session\nSELECT name FROM sqlite_temp_master WHERE type = 'table';"}
+]});
+
+/* ---------- Step 5: the payment transaction ---------- */
+{
+  const ST=[['BEGIN;',null],['INSERT INTO orders VALUES (113, 6, 6, NULL, …, \'PREPARING\', \'UPI\', 478);','orders'],['INSERT INTO order_items VALUES (113, 15, 1), (113, 16, 1);','order_items'],['INSERT INTO payments VALUES (113, 478, \'CAPTURED\');','payments']];
+  const NEW={orders:['113 · Gita · Green Bowl · ₹478'],order_items:['113 · Quinoa Salad × 1','113 · Cold Pressed Juice × 1'],payments:['113 · ₹478 · CAPTURED']};
+  const OLD={orders:['… 12 orders (101 to 112)'],order_items:['… 25 dish lines'],payments:['… 12 payments']};
+  const run=runner();let i=0,end='';
+  const draw=()=>{
+    $('#f5s').innerHTML=ST.map((s,k)=>`<li class="${k<i-1?'done':k===i-1&&!end?'cur':k<i?'done':'todo'}">${esc(s[0])}</li>`).join('')+(end?`<li class="cur">${end}</li>`:'');
+    $('#f5t').innerHTML=['orders','order_items','payments'].map(tb=>{const k=ST.findIndex(s=>s[1]===tb),on=k>-1&&k<i;return `<div class="panel"><h4>${tb}</h4><div class="mrows">${OLD[tb].map(r=>`<div class="mrow old">${esc(r)}</div>`).join('')}${on?NEW[tb].map(r=>`<div class="mrow ${end==='COMMIT;'?'saved':'pend'}">${esc(r)}<small>${end==='COMMIT;'?'saved for everyone':'only your session sees this'}</small></div>`).join(''):''}</div></div>`}).join('');
+    $('#f5n').disabled=i>=ST.length||!!end;$('#f5c').disabled=$('#f5r').disabled=i<ST.length||!!end;
+  };
+  const say=(t,k)=>{const v=$('#f5say');v.className='verdict'+(k?' '+k:'');v.textContent=t};
+  const msgs=['The transaction has started. Nothing is written yet.','The order row exists, but only inside your transaction. Other sessions still see 12 orders.','Two dish lines added. Still invisible to everyone else.','The payment is written. Now choose: COMMIT saves all three, ROLLBACK throws all three away.'];
+  $('#f5n').onclick=()=>{if(i<ST.length){i++;draw();say(msgs[i-1])}};
+  $('#f5c').onclick=()=>{end='COMMIT;';draw();say('Committed. All 4 new rows appear for every session at the same instant: 13 orders.','ok')};
+  $('#f5r').onclick=()=>run(async alive=>{end='ROLLBACK;';draw();$('#f5t').querySelectorAll('.mrow.pend').forEach(r=>r.classList.add('undo'));say('Rolled back. All 4 rows are gone, as if the order was never placed: 12 orders.','bad');await sleep(500);if(!alive())return;$('#f5t').querySelectorAll('.mrow.undo').forEach(r=>r.remove())});
+  $('#f5z').onclick=()=>{run(()=>{});i=0;end='';draw();say('Press "Run next statement" to step through Gita\'s order.')};
+  $('#f5z').onclick();
+}
+const INS113="INSERT INTO orders VALUES (113, 6, 6, NULL, '2026-03-10 13:00:00', 'PREPARING', 'UPI', 478);\nINSERT INTO order_items VALUES (113, 15, 1), (113, 16, 1);\nINSERT INTO payments VALUES (113, 478, 'CAPTURED');\n";
+const CHK113=m=>`SELECT '${m}' AS moment,\n       (SELECT COUNT(*) FROM orders      WHERE order_id = 113) AS order_rows,\n       (SELECT COUNT(*) FROM order_items WHERE order_id = 113) AS item_rows,\n       (SELECT COUNT(*) FROM payments    WHERE order_id = 113) AS payment_rows;\n`;
+const TX_RB='BEGIN;\n'+INS113+CHK113('inside the transaction')+'ROLLBACK;\n'+CHK113('after ROLLBACK');
+FR.mount($('#try5'),{id:'l13-try5',rows:12,sql:TX_RB,examples:[
+  {label:'ROLLBACK: the order disappears',sql:TX_RB},
+  {label:'COMMIT: the order stays',sql:'BEGIN;\n'+INS113+'COMMIT;\n'+CHK113('after COMMIT')},
+  {label:'Is order 113 there?',sql:CHK113('now')},
+  {label:'Remove order 113 (children first)',sql:'BEGIN;\nDELETE FROM payments    WHERE order_id = 113;\nDELETE FROM order_items WHERE order_id = 113;\nDELETE FROM orders      WHERE order_id = 113;\nCOMMIT;\n'+CHK113('after delete')},
+  {label:'Oops, no WHERE: undo it',sql:"BEGIN;\nUPDATE menu_items SET price = price * 2;     -- oops, no WHERE!\nSELECT item_name, price FROM menu_items LIMIT 3;   -- the damage (only you see it)\nROLLBACK;                                    -- undo everything since BEGIN\nSELECT item_name, price FROM menu_items LIMIT 3;"},
+  {label:'DDL rolls back in SQLite',sql:"BEGIN;\nCREATE TABLE coupons (code TEXT);\nROLLBACK;\n\nSELECT COUNT(*) AS coupons_tables\nFROM sqlite_master WHERE name = 'coupons';   -- 0: the CREATE was undone"},
+  {label:'Delete order 105 alone (fails)',sql:'-- order_items and payments still point at order 105, so the foreign key refuses.\n-- (Here the error means child rows still point at this order.)\nDELETE FROM orders WHERE order_id = 105;'}
+]});
+
+/* ---------- Step 6: savepoint ---------- */
+{
+  const ST=['BEGIN;',"INSERT INTO menu_items VALUES (17, 6, 'Sprout Chaat', 'Main', 129, 1);",'SAVEPOINT after_chaat;',"INSERT INTO menu_items VALUES (18, 6, 'Mango Smoothie', 'Beverage', 159, 1);",'ROLLBACK TO SAVEPOINT after_chaat;','COMMIT;'];
+  const TX=['The transaction starts.','Sprout Chaat is added (not committed yet).','A bookmark is placed after the chaat.','Mango Smoothie is added after the bookmark.','Only the work after the bookmark is undone: the smoothie goes, the chaat stays. The transaction is still open.','COMMIT saves what is left: Green Bowl now has 3 dishes.'];
+  const run=runner();let i=0;
+  const draw=async()=>run(async alive=>{
+    $('#f6s').innerHTML=ST.map((s,k)=>`<li class="${k<i-1?'done':k===i-1?'cur':'todo'}${k===2?' mark':''}">${esc(s)}</li>`).join('');
+    const base='<div class="mrow old">15 · Quinoa Salad · ₹329</div><div class="mrow old">16 · Cold Pressed Juice · ₹149</div>';
+    const done=i>=6,chaat=i>=2?`<div class="mrow ${done?'saved':'pend'}">17 · Sprout Chaat · ₹129</div>`:'',mark=i>=3&&!done?'<div class="spm">savepoint after_chaat</div>':'',smooth=i===4||i===5?'<div class="mrow pend">18 · Mango Smoothie · ₹159</div>':'';
+    const m=$('#f6m');m.innerHTML=base+chaat+mark+smooth;
+    $('#f6who').textContent=done?'committed: everyone sees this':'what your session sees';
+    $('#f6cap').textContent=i?`${i} of ${ST.length}. ${TX[i-1]}`:'Press "Run next statement".';
+    $('#f6n').disabled=i>=ST.length;
+    if(i===5){const s=m.querySelector('.mrow.pend:last-child');await sleep(60);if(!alive()||!s)return;s.classList.add('undo');await sleep(450);if(alive())s.remove()}
+  });
+  $('#f6n').onclick=()=>{if(i<ST.length){i++;draw()}};
+  $('#f6z').onclick=()=>{i=0;draw()};
+  draw();
+}
+const SP_DEMO="BEGIN;\nINSERT INTO menu_items VALUES (17, 6, 'Sprout Chaat', 'Main', 129, 1);\nSAVEPOINT after_chaat;\nINSERT INTO menu_items VALUES (18, 6, 'Mango Smoothie', 'Beverage', 159, 1);\nROLLBACK TO SAVEPOINT after_chaat;   -- undoes only the smoothie\n\nSELECT item_id, item_name, price\nFROM menu_items WHERE restaurant_id = 6;\n";
+FR.mount($('#try6'),{id:'l13-try6',rows:11,sql:SP_DEMO+'ROLLBACK;   -- ends the demo without saving, so you can run it again',examples:[
+  {label:'Savepoint, then undo all',sql:SP_DEMO+'ROLLBACK;   -- ends the demo without saving, so you can run it again'},
+  {label:'Keep the chaat with COMMIT',sql:SP_DEMO+'COMMIT;     -- the chaat is saved for good'},
+  {label:'Remove the chaat again',sql:'DELETE FROM menu_items WHERE item_id IN (17, 18);\nSELECT item_id, item_name FROM menu_items WHERE restaurant_id = 6;'},
+  {label:'RELEASE a savepoint',sql:"BEGIN;\nSAVEPOINT s1;\nUPDATE menu_items SET price = 139 WHERE item_id = 12;\nRELEASE SAVEPOINT s1;          -- forget the bookmark, keep the change\nSELECT item_name, price FROM menu_items WHERE item_id = 12;\nROLLBACK;                      -- a full ROLLBACK still undoes it"}
+]});
+
+/* ---------- Step 7: ACID cards ---------- */
+/* Atomicity */
+{
+  const root=$('#cA'),seq=root.querySelector('.seq'),cap=root.querySelector('.cap'),run=runner();
+  const L=['INSERT order 113','INSERT 2 dish lines','INSERT payment'];
+  const li=(t,em,k)=>{const e=document.createElement('li');e.className=k||'';e.innerHTML=`<code>${esc(t)}</code><em>${esc(em)}</em>`;seq.appendChild(e);return e};
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const crash=b.dataset.k==='crash';
+    run(async alive=>{
+      seq.innerHTML='';cap.textContent='BEGIN…';const done=[];
+      for(let k=0;k<3;k++){
+        if(crash&&k===2){await sleep(450);if(!alive())return;li('Server crashes','power lost','bad');cap.textContent='Crash! The order and dish lines were written, the payment never was.';
+          await sleep(900);if(!alive())return;done.forEach(d=>{d.classList.add('undone');d.querySelector('em').textContent='undone'});
+          li('Restart: undo unfinished work','rolled back','ok');cap.textContent='On restart the database finds no COMMIT for this transaction in its log and undoes both writes. No order without a payment.';return}
+        await sleep(450);if(!alive())return;done.push(li(L[k],'written, not committed'));
+      }
+      await sleep(450);if(!alive())return;li('COMMIT','saved','ok');done.forEach(d=>{d.classList.add('ok');d.querySelector('em').textContent='saved'});
+      cap.textContent='All three writes become permanent together.';
+    })});
+}
+/* Consistency */
+{
+  const root=$('#cC'),box=root.querySelector('.pids'),cap=root.querySelector('.cap'),run=runner();
+  const ids=O.map(o=>o.order_id);
+  box.innerHTML=ids.map(i=>`<span class="pid">${i}</span>`).join('');
+  const ch=[...box.children];
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const want=+b.dataset.k;
+    run(async alive=>{
+      ch.forEach(c=>c.className='pid');cap.textContent=`INSERT INTO order_items VALUES (${want}, 4, 1); Checking orders for order_id ${want}…`;
+      for(let k=0;k<ch.length;k++){if(!alive())return;ch.forEach(c=>c.classList.remove('scan'));ch[k].classList.add('scan');
+        if(ids[k]===want){ch[k].classList.add('hit');cap.textContent=`Order ${want} exists, so the line is accepted. The data stays valid.`;return}
+        await sleep(90)}
+      ch.forEach(c=>c.classList.remove('scan'));
+      cap.textContent=`No order ${want}. "FOREIGN KEY constraint failed": the line is rejected, and in a transaction the app rolls everything back. The database never holds a dish line for a missing order.`;
+    })});
+}
+/* Isolation */
+{
+  const root=$('#cI'),seq=root.querySelector('.seq'),cap=root.querySelector('.cap'),pk=root.querySelector('.pick'),run=runner();
+  let mode=0;
+  const P=[
+    [['sa','Anil reads: 1 left',''],['sb','Bhavna reads: 1 left',''],['sa','Anil buys, writes 0','sold'],['sb','Bhavna buys, writes 0','sold','bad']],
+    [['sa','Anil locks the row, reads 1',''],['sb','Bhavna wants the row','waits'],['sa','Anil buys, writes 0, COMMIT','sold','ok'],['sb','Bhavna reads: 0 left','sold out','ok']]];
+  const END=['Two desserts sold, one existed. Someone gets an apology call. This is a lost update (step 8).','One dessert, one sale. Bhavna saw "sold out" because she waited for Anil to finish.'];
+  pickRow(pk,['No isolation','With isolation (row lock)'],i=>{mode=i;seq.innerHTML='';cap.textContent='Press Buy.'});press(pk,0);
+  root.querySelector('[data-k=go]').onclick=()=>run(async alive=>{
+    seq.innerHTML='';cap.textContent='Both tap Buy…';
+    for(const [s,t,em,k] of P[mode]){await sleep(550);if(!alive())return;const e=document.createElement('li');e.className=s+(k?' '+k:'');e.innerHTML=`<span>${esc(t)}</span><em>${esc(em)}</em>`;seq.appendChild(e)}
+    cap.textContent=END[mode];
+  });
+}
+/* Durability */
+{
+  const root=$('#cD'),bx=[...root.querySelectorAll('.store>div')],cap=root.querySelector('.cap');
+  const S=[
+    [['12 orders'],['(empty)'],['12 orders'],'The database keeps working copies in memory and the real data on disk.',''],
+    [['12 orders','+ order 113'],['<span class="new">order 113 … COMMIT</span>'],['12 orders'],'COMMIT: the change is written to the log on disk first (the write-ahead log).',''],
+    [['12 orders','+ order 113'],['order 113 … COMMIT'],['12 orders'],'COMMIT returns "done" to the app. The data file is updated later, in the background, to save time.',''],
+    [['(wiped)'],['order 113 … COMMIT'],['12 orders'],'Power cut! Memory is wiped, and the data file never got order 113.','wiped'],
+    [['13 orders'],['order 113 … COMMIT'],['<span class="new">13 orders</span>'],'Restart: the database replays the log. Committed order 113 is back. A change with no COMMIT record would be thrown away.','']];
+  let i=0;
+  const draw=()=>{const s=S[i];bx.forEach((b,k)=>{b.querySelector('span').innerHTML=s[k].join('<br>');b.classList.toggle('wiped',k===0&&s[4]==='wiped')});cap.textContent=`${i+1} of ${S.length}. ${s[3]}`;root.querySelector('[data-k=n]').disabled=i===S.length-1};
+  root.querySelector('[data-k=n]').onclick=()=>{if(i<S.length-1){i++;draw()}};
+  root.querySelector('[data-k=z]').onclick=()=>{i=0;draw()};
+  draw();
+}
+FR.mount($('#try7'),{id:'l13-try7',rows:10,sql:"-- Consistency: the foreign key refuses a line for an order that doesn't exist\nINSERT INTO order_items VALUES (114, 4, 1);",examples:[
+  {label:'C: foreign key failure',sql:"-- There is no order 114\nINSERT INTO order_items VALUES (114, 4, 1);"},
+  {label:'C: CHECK stops negative stock',sql:"-- item_stock has CHECK (portions_left >= 0); only 1 Double Ka Meetha is left\nUPDATE item_stock SET portions_left = portions_left - 2 WHERE item_id = 3;"},
+  {label:'A: one statement is atomic',sql:"-- Row 1 is fine, row 2 points at a dish that doesn't exist (99).\n-- The whole INSERT fails, so row 1 is not kept either. Check with the next chip.\nINSERT INTO order_items VALUES (112, 4, 1), (112, 99, 1);"},
+  {label:'A: check order 112',sql:'SELECT * FROM order_items WHERE order_id = 112;   -- still the original 2 lines'},
+  {label:'I: safe sale of the last dessert',sql:"BEGIN;\nUPDATE item_stock SET portions_left = portions_left - 1\nWHERE item_id = 3 AND portions_left > 0;\nSELECT 'Anil' AS customer, changes() AS got_one;\n\nUPDATE item_stock SET portions_left = portions_left - 1\nWHERE item_id = 3 AND portions_left > 0;\nSELECT 'Bhavna' AS customer, changes() AS got_one;\n\nSELECT portions_left FROM item_stock WHERE item_id = 3;\nROLLBACK;"},
+  {label:'D: is this playground durable?',sql:"PRAGMA journal_mode;   -- 'delete' = rollback journal, but the file lives in browser memory: lost on reload"}
+]});
+
+/* ---------- Step 8: two-session timeline ---------- */
+{
+  const LV=['READ UNCOMMITTED','READ COMMITTED','REPEATABLE READ','SERIALIZABLE'];
+  const P11='SELECT price FROM menu_items\nWHERE item_id = 11;',S4='SELECT portions_left\nFROM item_stock WHERE item_id = 4';
+  const SC=[
+    {n:'Dirty read',col:1,steps:[
+      ['A','BEGIN;',()=>['','']],
+      ['B',"BEGIN;\nUPDATE menu_items SET price = 199\nWHERE item_id = 11;",()=>['Pepperoni Pizza is ₹199 in B\'s work. Not committed.','']],
+      ['A',P11,l=>l<1?['199: A read B\'s uncommitted change.','bad']:['449: A sees committed data only.','ok']],
+      ['B','ROLLBACK;',()=>['B changes its mind. The price was never really ₹199.','']],
+      ['A','COMMIT;',()=>['','']]],
+     end:l=>l<1?['bad','Dirty read. A may have shown or charged ₹199, a price that never existed. READ COMMITTED or higher prevents this.']:['ok',`Prevented at ${LV[l]}: A never sees work that isn't committed.`]},
+    {n:'Non-repeatable read',col:2,steps:[
+      ['A','BEGIN;\n'+P11,()=>['449','']],
+      ['B',"UPDATE menu_items SET price = 499\nWHERE item_id = 11;\nCOMMIT;",()=>['The new price is committed.','']],
+      ['A',P11,l=>l<2?['499: same row, different answer.','bad']:['449: A keeps reading the same version.','ok']],
+      ['A','COMMIT;',()=>['','']]],
+     end:l=>l<2?['bad',`Non-repeatable read at ${LV[l]}. If A computed a bill from the first read and checked it with the second, they disagree. REPEATABLE READ or higher prevents this.`]:['ok',`Prevented at ${LV[l]}: rows A has read don't change under it until it commits.`]},
+    {n:'Phantom read',col:3,steps:[
+      ['A',"BEGIN;\nSELECT COUNT(*) FROM orders\nWHERE status = 'PREPARING';",()=>['1','']],
+      ['B',"INSERT INTO orders VALUES (113, 6, 6,\n  NULL, '2026-03-10 13:00:00',\n  'PREPARING', 'UPI', 478);\nCOMMIT;",()=>['A new PREPARING order is committed.','']],
+      ['A',"SELECT COUNT(*) FROM orders\nWHERE status = 'PREPARING';",l=>l<2?['2: a new "phantom" row appeared.','bad']:l===2?['2 by the ANSI rules: existing rows are protected, new ones are not. PostgreSQL and MySQL InnoDB would still say 1.','bad']:['1: the set of rows stays the same.','ok']],
+      ['A','COMMIT;',()=>['','']]],
+     end:l=>l<3?['bad',`Phantom read possible at ${LV[l]}. A kitchen report that counts orders and then lists them could disagree. SERIALIZABLE prevents it.`]:['ok','Prevented at SERIALIZABLE: A behaves as if it ran entirely before or after B.']},
+    {n:'Lost update',col:-1,steps:[
+      ['A','BEGIN;\n'+S4+';',()=>['5. The app plans to write 5 − 1 = 4.','']],
+      ['B','BEGIN;\n'+S4+';',()=>['Also 5. It plans to write 4 too.','']],
+      ['A','UPDATE item_stock SET portions_left = 4\nWHERE item_id = 4;\nCOMMIT;',()=>['Stock is 4.','']],
+      ['B','UPDATE item_stock SET portions_left = 4\nWHERE item_id = 4;\nCOMMIT;',l=>l<2?['Stock is 4 again. A\'s sale vanished.','bad']:l===2?['Depends on the database: PostgreSQL stops B ("could not serialize access"); SQL Server deadlocks and kills one; MySQL lets B overwrite.','wait']:['B fails with a serialization error. It retries: reads 4, writes 3.','ok']]],
+     end:l=>l<2?['bad','Lost update: two Masala Dosas sold, stock went down by one. Fix it with SELECT … FOR UPDATE (next scenario), SERIALIZABLE, or one statement: SET portions_left = portions_left - 1.']:l===2?['','REPEATABLE READ handles this differently in each database. Don\'t rely on it: use FOR UPDATE or a relative update.']:['ok','Prevented at SERIALIZABLE, at the cost of a retry in the app.']},
+    {n:'Lost update, fixed with FOR UPDATE',col:-1,any:true,steps:[
+      ['A','BEGIN;\n'+S4+'\nFOR UPDATE;',()=>['5. A now holds the row lock.','ok']],
+      ['B','BEGIN;\n'+S4+'\nFOR UPDATE;',()=>['Waiting: A holds the lock…','wait']],
+      ['A','UPDATE item_stock SET portions_left = 4\nWHERE item_id = 4;\nCOMMIT;',()=>['Stock is 4. COMMIT releases the lock.','']],
+      ['B','-- B\'s SELECT finishes now',()=>['4: B sees A\'s committed sale.','ok']],
+      ['B','UPDATE item_stock SET portions_left = 3\nWHERE item_id = 4;\nCOMMIT;',()=>['Stock is 3. Both sales count.','ok']]],
+     end:()=>['ok','Correct at any isolation level: FOR UPDATE makes the second reader wait for the first writer. SQLite has no FOR UPDATE; it uses BEGIN IMMEDIATE (step 9).']}];
+  let sc=0,lv=1,i=0;
+  const tl=$('#f8tl'),say=$('#f8say'),iso=$('#f8iso');
+  const draw=()=>{
+    const S=SC[sc];
+    tl.innerHTML='<div class="tl-h"><span></span><div class="a">Session A</div><div class="b">Session B</div></div>'+S.steps.slice(0,i).map((st,k)=>{const [who,sql,f]=st,[o,kind]=f(lv);const c=`<div class="tl-c on${who==='B'?' b':''}"><pre>${esc(sql)}</pre>${o?`<div class="o ${kind}">${esc(o)}</div>`:''}</div>`;return `<div class="tl-r"><span class="t">t${k+1}</span>${who==='A'?c+'<div class="tl-c"></div>':'<div class="tl-c"></div>'+c}</div>`}).join('');
+    if(i===S.steps.length){const [k,t]=S.end(lv);say.className='verdict'+(k?' '+k:'');say.textContent=t}
+    else{say.className='verdict';say.textContent=i?`Step ${i} of ${S.steps.length}.`:(S.any?'This fix works at any level. Press Next step.':`Level: ${LV[lv]}. Press Next step.`)}
+    $('#f8n').disabled=i===S.steps.length;$('#f8p').disabled=i===0;
+    [...iso.tBodies[0].rows].forEach((r,k)=>r.classList.toggle('pickd',!S.any&&k===lv));
+    $('#f8lv').style.opacity=S.any?'.45':'';
+  };
+  pickRow($('#f8sc'),SC.map(s=>s.n),k=>{sc=k;i=0;draw()});press($('#f8sc'),0);
+  pickRow($('#f8lv'),LV,k=>{lv=k;draw()});press($('#f8lv'),1);
+  $('#f8n').onclick=()=>{if(i<SC[sc].steps.length){i++;draw()}};
+  $('#f8p').onclick=()=>{if(i>0){i--;draw()}};
+  $('#f8z').onclick=()=>{i=0;draw()};
+  draw();
+}
+FR.mount($('#try8'),{id:'l13-try8',rows:10,sql:"-- The lost-update story replayed in one session (pretend each line is a different customer)\nBEGIN;\nSELECT portions_left AS a_reads FROM item_stock WHERE item_id = 4;   -- A: 5\nSELECT portions_left AS b_reads FROM item_stock WHERE item_id = 4;   -- B: 5\nUPDATE item_stock SET portions_left = 4 WHERE item_id = 4;          -- A writes 5 - 1\nUPDATE item_stock SET portions_left = 4 WHERE item_id = 4;          -- B writes 5 - 1\nSELECT portions_left AS final FROM item_stock WHERE item_id = 4;     -- 4, should be 3\nROLLBACK;",examples:[
+  {label:'Replay: lost update',sql:"BEGIN;\nSELECT portions_left AS a_reads FROM item_stock WHERE item_id = 4;   -- A: 5\nSELECT portions_left AS b_reads FROM item_stock WHERE item_id = 4;   -- B: 5\nUPDATE item_stock SET portions_left = 4 WHERE item_id = 4;          -- A writes 5 - 1\nUPDATE item_stock SET portions_left = 4 WHERE item_id = 4;          -- B writes 5 - 1\nSELECT portions_left AS final FROM item_stock WHERE item_id = 4;     -- 4, should be 3\nROLLBACK;"},
+  {label:'Safe: relative update',sql:"BEGIN;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;   -- A\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;   -- B\nSELECT portions_left AS final FROM item_stock WHERE item_id = 4;             -- 3\nROLLBACK;"},
+  {label:'Replay: phantom rows',sql:"BEGIN;\nSELECT COUNT(*) AS preparing_first FROM orders WHERE status = 'PREPARING';\nINSERT INTO orders VALUES (113, 6, 6, NULL, '2026-03-10 13:00:00', 'PREPARING', 'UPI', 478);  -- 'Session B'\nSELECT COUNT(*) AS preparing_again FROM orders WHERE status = 'PREPARING';\nROLLBACK;"},
+  {label:'Set a level (fails here)',sql:"-- PostgreSQL / SQL Server / MySQL syntax. SQLite has no such statement.\nSET TRANSACTION ISOLATION LEVEL SERIALIZABLE;"}
+]});
+
+/* ---------- Step 9a: locking vs MVCC ---------- */
+{
+  const S={
+    0:[[['449 (committed)','cur']],'',  '','Pepperoni Pizza costs ₹449. Press Next.'],
+    1:[[['449 (committed)','cur'],['499 · X lock held by A','pendv']],'UPDATE price = 499 (not committed)','','A holds an exclusive lock on the row while its change is open.'],
+    2:[[['449 (committed)','cur'],['499 · X lock held by A','pendv']],'UPDATE price = 499 (not committed)','<span class="bad">SELECT price … waiting for A\'s lock</span>','With locking, B\'s read must wait until A finishes. Readers queue behind writers.'],
+    3:[[['499 (committed)','cur']],'COMMIT (lock released)','SELECT price → 499','A commits, the lock is released, and B finally gets 499.']};
+  const M={
+    0:[[['v1: 449 (committed)','cur']],'','','Pepperoni Pizza costs ₹449. Press Next.'],
+    1:[[['v1: 449 (committed)','cur'],['v2: 499 (A, not committed)','pendv']],'UPDATE price = 499 (not committed)','','A writes a new version, v2. The old version v1 stays.'],
+    2:[[['v1: 449 (committed)','cur'],['v2: 499 (A, not committed)','pendv']],'UPDATE price = 499 (not committed)','SELECT price → 449 (instantly, from v1)','With MVCC, B doesn\'t wait: it reads the last committed version. Readers and writers don\'t block each other.'],
+    3:[[['v1: 449 (old)',''],['v2: 499 (committed)','cur']],'COMMIT','next SELECT price → 499','After COMMIT, new reads see v2. The old v1 is cleaned up later (VACUUM in PostgreSQL, undo segments in Oracle and MySQL).']};
+  let m=0,i=0;
+  const draw=()=>{const [v,a,b,t]=(m?M:S)[i];$('#f9v').innerHTML='<b style="font-family:Inter,sans-serif">Row versions:</b> '+v.map(x=>`<span class="${x[1]}">${esc(x[0])}</span>`).join('');const w=$('#f9w').children;w[0].innerHTML='<b>Session A</b><br>'+(a||'<span class="mut">idle</span>');w[1].innerHTML='<b>Session B</b><br>'+(b||'<span class="mut">idle</span>');$('#f9cap').textContent=`${i} of 3. ${t}`;$('#f9n').disabled=i===3};
+  pickRow($('#f9m'),['Locking','MVCC'],k=>{m=k;i=0;draw()});press($('#f9m'),0);
+  $('#f9n').onclick=()=>{if(i<3){i++;draw()}};
+  $('#f9z').onclick=()=>{i=0;draw()};
+  draw();
+}
+/* ---------- Step 9b: deadlock ---------- */
+{
+  const U=n=>`UPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = ${n};`;
+  const D=[
+    [{who:'A',sql:U(4),h:[ 'A',null],t:'locks row 4'},{who:'B',sql:U(5),h:['A','B'],t:'locks row 5'},{who:'A',sql:U(5),h:['A','B'],t:'wants row 5, waits for B',k:'bad'},{who:'B',sql:U(4),h:['A','B'],t:'wants row 4, waits for A. A cycle!',k:'bad'},{who:'DB',sql:'deadlock detected',h:['A','A'],t:'kills B (the victim) and rolls it back. A gets row 5.',k:'ok'},{who:'A',sql:'COMMIT;',h:[null,null],t:'finishes. B\'s app must retry from BEGIN.',k:'ok'}],
+    [{who:'A',sql:U(4),h:['A',null],t:'locks row 4'},{who:'B',sql:U(4),h:['A',null],t:'wants row 4, waits for A (a queue, not a cycle)'},{who:'A',sql:U(5),h:['A','A'],t:'locks row 5'},{who:'A',sql:'COMMIT;',h:['B',null],t:'commits. B now gets row 4.',k:'ok'},{who:'B',sql:U(5),h:['B','B'],t:'locks row 5'},{who:'B',sql:'COMMIT;',h:[null,null],t:'commits. No deadlock, nobody retried.',k:'ok'}]];
+  const END=['Opposite lock order caused a deadlock. One transaction was thrown away and had to be redone.','Same lock order everywhere: B simply waited its turn. Short waits, no deadlock.'];
+  let m=0,i=0;
+  const draw=()=>{
+    const st=D[m],h=i?st[i-1].h:[null,null];
+    $('#f9dl').innerHTML=[['4','Masala Dosa'],['5','Idli Vada']].map((r,k)=>`<div class="lk${h[k]?' '+h[k]:''}"><b>item_stock row ${r[0]}</b><span>${r[1]}</span><span class="mut">${h[k]?'locked by '+h[k]:'free'}</span></div>`).join('');
+    $('#f9ds').innerHTML=st.slice(0,i).map(s=>`<li class="${s.who==='A'?'sa':s.who==='B'?'sb':''}${s.k?' '+s.k:''}"><span><b>${esc(s.who==='DB'?'Database':s.who)}:</b> ${esc(s.t)}<br><code>${esc(s.sql)}</code></span><em></em></li>`).join('');
+    const v=$('#f9dsay');v.className='verdict'+(i===st.length?(m?' ok':' bad'):'');v.textContent=i===st.length?END[m]:`${i} of ${st.length}. Press Next.`;
+    $('#f9dn').disabled=i===st.length;
+  };
+  pickRow($('#f9dm'),['Opposite order (deadlock)','Same order (no deadlock)'],k=>{m=k;i=0;draw()});press($('#f9dm'),0);
+  $('#f9dn').onclick=()=>{if(i<D[m].length){i++;draw()}};
+  $('#f9dz').onclick=()=>{i=0;draw()};
+  draw();
+}
+FR.mount($('#try9'),{id:'l13-try9',rows:9,sql:"-- SQLite locks the whole database for writing, one writer at a time.\n-- BEGIN IMMEDIATE takes that write lock at the start, like FOR UPDATE does for rows.\nBEGIN IMMEDIATE;\nSELECT portions_left AS before FROM item_stock WHERE item_id = 4;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;\nSELECT portions_left AS after FROM item_stock WHERE item_id = 4;\nROLLBACK;",examples:[
+  {label:'BEGIN IMMEDIATE (SQLite)',sql:"BEGIN IMMEDIATE;\nSELECT portions_left AS before FROM item_stock WHERE item_id = 4;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;\nSELECT portions_left AS after FROM item_stock WHERE item_id = 4;\nROLLBACK;"},
+  {label:'FOR UPDATE (fails here)',sql:"-- Runs in PostgreSQL, MySQL and Oracle. SQLite has no FOR UPDATE.\nSELECT portions_left FROM item_stock WHERE item_id = 4 FOR UPDATE;"},
+  {label:'Same lock order: 4, then 5',sql:"BEGIN;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 4;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 5;\nSELECT item_id, portions_left FROM item_stock WHERE item_id IN (4, 5);\nROLLBACK;"}
+]});
+
+/* ---------- Step 10: Delta transaction log ---------- */
+{
+  let files,log,sel,n,crashes;
+  const reset=()=>{files=[{f:'part-000.parquet',v:0},{f:'part-001.parquet',v:0}];log=[{op:'WRITE (first load)',add:['part-000','part-001'],rm:[]}];sel=0;n=2;crashes=0};
+  const liveAt=v=>{const s=new Set();log.slice(0,v+1).forEach(e=>{e.add.forEach(a=>s.add(a));e.rm.forEach(r=>s.delete(r))});return s};
+  const draw=msg=>{
+    const live=liveAt(sel);
+    $('#fDl').innerHTML=log.map((e,k)=>`<li tabindex="0" role="button" data-v="${k}" class="${k===sel?'sel':''}">${String(k).padStart(5,'0')}.json <span>v${k} · ${esc(e.op)}: ${e.add.map(a=>'+'+a).concat(e.rm.map(r=>'−'+r)).join(' ')}</span></li>`).join('');
+    $('#fDf').innerHTML=files.map(x=>{const nm=x.f.replace('.parquet','');return `<span class="fl${x.orphan?' orphan':live.has(nm)?' live':''}">${esc(x.f)}${x.orphan?' (no log entry)':''}</span>`}).join('');
+    $('#fDv').textContent=`Highlighted: the files that make up version ${sel}. Readers see exactly these.`;
+    $('#fDcap').textContent=msg;
+    $('#fDa').disabled=$('#fDu').disabled=log.length>=6;$('#fDc').disabled=crashes>=2;
+  };
+  const nf=()=>'part-'+String(n++).padStart(3,'0');
+  $('#fDa').onclick=()=>{const a=nf();files.push({f:a+'.parquet'});log.push({op:'WRITE (append)',add:[a],rm:[]});sel=log.length-1;draw(`The job wrote ${a}.parquet, then committed by adding log file ${String(sel).padStart(5,'0')}.json. Until that file existed, readers kept seeing version ${sel-1}.`)};
+  $('#fDu').onclick=()=>{const live=[...liveAt(log.length-1)],old=live[0],a=nf();files.push({f:a+'.parquet'});log.push({op:'MERGE',add:[a],rm:[old]});sel=log.length-1;draw(`Parquet files are never edited. MERGE wrote ${a} with the changed rows and the log marks ${old} as removed. The old file stays in storage, so time travel still works.`)};
+  $('#fDc').onclick=()=>{const a=nf();files.push({f:a+'.parquet',orphan:true});crashes++;sel=log.length-1;draw(`The job crashed after writing ${a}.parquet but before adding a log entry. No log entry, no commit: readers never see these half-written rows. VACUUM deletes such files later.`)};
+  $('#fDl').addEventListener('click',e=>{const li=e.target.closest('[data-v]');if(!li)return;sel=+li.dataset.v;draw(`VERSION AS OF ${sel}: the reader replays the log up to ${String(sel).padStart(5,'0')}.json and reads only those files.`)});
+  $('#fDl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('[data-v]');if(li){e.preventDefault();li.click()}}});
+  $('#fDz').onclick=()=>{reset();draw('Version 0: the first load wrote two files and one log entry.')};
+  $('#fDz').onclick();
+}
+const RELOAD="CREATE TABLE IF NOT EXISTS daily_revenue (day TEXT PRIMARY KEY, orders INT, revenue DECIMAL(10,2));\n\nBEGIN;\nDELETE FROM daily_revenue WHERE day = '2026-03-01';\nINSERT INTO daily_revenue\nSELECT date(order_time), COUNT(*), SUM(total_amount)\nFROM orders\nWHERE status = 'DELIVERED' AND date(order_time) = '2026-03-01'\nGROUP BY date(order_time);\nCOMMIT;\n\nSELECT * FROM daily_revenue;   -- run it twice: still one row";
+FR.mount($('#try10'),{id:'l13-try10',rows:12,sql:RELOAD,examples:[
+  {label:'Idempotent daily reload',sql:RELOAD},
+  {label:'Refresh the snapshot in one transaction',sql:"-- Dashboards never see mv_delivered_revenue empty or half-filled\nBEGIN;\nDELETE FROM mv_delivered_revenue;\nINSERT INTO mv_delivered_revenue SELECT * FROM v_delivered_revenue;\nCOMMIT;\n\nSELECT COUNT(*) AS restaurants, SUM(revenue) AS revenue\nFROM mv_delivered_revenue;"},
+  {label:'Delta time travel (fails here)',sql:"-- Databricks / Spark SQL only\nSELECT * FROM orders VERSION AS OF 3;"}
+]});
+
+/* ---------- Step 11: triggers ---------- */
+const TRIG="BEGIN;\nCREATE TABLE order_status_log (order_id INT, old_status TEXT, new_status TEXT, changed_at TEXT);\n\nCREATE TRIGGER trg_status_log\nAFTER UPDATE OF status ON orders\nBEGIN\n  INSERT INTO order_status_log\n  VALUES (OLD.order_id, OLD.status, NEW.status, datetime('now'));\nEND;\n\nUPDATE orders SET status = 'DELIVERED' WHERE order_id = 112;   -- the trigger fires by itself\nSELECT * FROM order_status_log;\nROLLBACK;   -- undo the table, the trigger and the update";
+FR.mount($('#try11'),{id:'l13-try11',rows:14,sql:TRIG,examples:[
+  {label:'Audit trigger',sql:TRIG},
+  {label:'INSTEAD OF: make a view writable',sql:"BEGIN;\nCREATE TRIGGER trg_contact_city\nINSTEAD OF UPDATE OF city ON v_customer_contact\nBEGIN\n  UPDATE customers SET city = NEW.city WHERE customer_id = OLD.customer_id;\nEND;\n\nUPDATE v_customer_contact SET city = 'Pune' WHERE customer_id = 2;\nSELECT customer_id, customer_name, city FROM customers WHERE customer_id = 2;\nROLLBACK;"},
+  {label:'CREATE FUNCTION (fails here)',sql:"-- PostgreSQL only. SQLite has no CREATE FUNCTION or stored procedures.\nCREATE FUNCTION with_gst(amount NUMERIC) RETURNS NUMERIC AS 'SELECT amount * 1.05' LANGUAGE SQL;"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'What does a regular view store?',opts:['A copy of the rows, refreshed nightly','Only its query; the query runs each time you use the view','An index on the base tables','Nothing until you call REFRESH'],a:1,why:'A view is a saved query. Every SELECT on it runs that query again, so it is always current and exactly as fast as the query.'},
+  {q:'mv_delivered_revenue was built this morning. Order 112 is delivered at noon. At 1 pm, what does the materialized view show for Biryani Junction?',opts:['₹1,144, it updates by itself','₹796, until someone refreshes it','An error','NULL'],a:1,why:'A materialized view is a stored snapshot. It stays at ₹796 (stale) until a refresh recomputes it to ₹1,144. A plain view would show ₹1,144 at once.'},
+  {q:'What does the last line return?',code:"BEGIN;\nINSERT INTO orders VALUES (113, 6, 6, NULL, '2026-03-10 13:00:00', 'PREPARING', 'UPI', 478);\nROLLBACK;\nSELECT COUNT(*) FROM orders;",opts:['13','12','0','An error'],a:1,why:'ROLLBACK undoes everything since BEGIN, so order 113 is gone and the 12 original orders remain.'},
+  {q:'After this script, which new dishes exist?',code:"BEGIN;\nINSERT INTO menu_items VALUES (17, 6, 'Sprout Chaat', 'Main', 129, 1);\nSAVEPOINT s;\nINSERT INTO menu_items VALUES (18, 6, 'Mango Smoothie', 'Beverage', 159, 1);\nROLLBACK TO SAVEPOINT s;\nCOMMIT;",opts:['Both 17 and 18','Only 17','Only 18','Neither'],a:1,why:'ROLLBACK TO SAVEPOINT undoes only the work after the savepoint (dish 18). COMMIT saves the rest (dish 17).'},
+  {q:'Session A reads Pepperoni Pizza at ₹449. Session B changes it to ₹499 and commits. A reads again and gets ₹499. What is this, and which is the weakest level that prevents it?',opts:['Dirty read; READ COMMITTED','Non-repeatable read; REPEATABLE READ','Phantom read; SERIALIZABLE','Lost update; READ UNCOMMITTED'],a:1,why:'The same row gave two different committed values inside one transaction: a non-repeatable read. REPEATABLE READ is the weakest level that stops it.'},
+  {q:'Two jobs keep deadlocking: one updates item 4 then item 5, the other item 5 then item 4. Best fix?',opts:['Use READ UNCOMMITTED','Make both lock rows in the same order','Remove the primary key','Add NOLOCK'],a:1,why:'A deadlock needs a cycle. If every transaction takes locks in the same order (4 before 5), the second one just waits in line.'},
+  {q:'How does Delta Lake stop readers from seeing a half-written Spark job?',opts:['It locks the S3 bucket','A write counts only when its JSON entry is added to _delta_log; files without a log entry are ignored','Spark writes all files at once','It doesn\'t; readers may see partial data'],a:1,why:'The transaction log decides which files make up each version. A crashed job never adds its log entry, so its files are invisible.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l13',rows:9,tasks:[
+  {q:'Query the view v_delivered_revenue: return restaurant_name and revenue for restaurants with revenue above 1000, highest first.',sol:"SELECT restaurant_name, revenue FROM v_delivered_revenue WHERE revenue > 1000 ORDER BY revenue DESC;",ordered:true,h:'Use the view like a table: WHERE revenue > 1000 ORDER BY revenue DESC.'},
+  {q:'Create a view v_customer_revenue with each customer\'s name, number of orders, and revenue from non-cancelled orders (0 for customers with no orders). Start with DROP VIEW IF EXISTS v_customer_revenue; end with SELECT * FROM v_customer_revenue.',sol:"DROP VIEW IF EXISTS v_customer_revenue;\nCREATE VIEW v_customer_revenue AS\nSELECT c.customer_name, COUNT(o.order_id) AS orders,\n       COALESCE(SUM(CASE WHEN o.status <> 'CANCELLED' THEN o.total_amount END), 0) AS revenue\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.customer_name;\nSELECT * FROM v_customer_revenue;",h:"LEFT JOIN orders so Farhan stays, COUNT(o.order_id), and COALESCE(SUM(CASE WHEN o.status <> 'CANCELLED' THEN o.total_amount END), 0)."},
+  {q:'Security view: create v_mumbai_customers showing only customer_name and city of customers in Mumbai (no email). Start with DROP VIEW IF EXISTS v_mumbai_customers; end with SELECT * FROM v_mumbai_customers.',sol:"DROP VIEW IF EXISTS v_mumbai_customers;\nCREATE VIEW v_mumbai_customers AS\nSELECT customer_name, city FROM customers WHERE city = 'Mumbai';\nSELECT * FROM v_mumbai_customers;",h:"CREATE VIEW ... AS SELECT customer_name, city FROM customers WHERE city = 'Mumbai';"},
+  {q:'Make a temp table tmp_big_orders holding order_id and total_amount of orders above ₹700 (start with DROP TABLE IF EXISTS tmp_big_orders), then return how many rows it has.',sol:"DROP TABLE IF EXISTS tmp_big_orders;\nCREATE TEMP TABLE tmp_big_orders AS\nSELECT order_id, total_amount FROM orders WHERE total_amount > 700;\nSELECT COUNT(*) FROM tmp_big_orders;",h:'CREATE TEMP TABLE tmp_big_orders AS SELECT ... WHERE total_amount > 700; then SELECT COUNT(*) FROM it.'},
+  {q:'Using a CTE (not a view or temp table), return restaurant_name and delivered revenue for restaurants with 2 or more DELIVERED orders.',sol:"WITH d AS (\n  SELECT r.restaurant_name, COUNT(*) AS n, SUM(o.total_amount) AS revenue\n  FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\n  WHERE o.status = 'DELIVERED'\n  GROUP BY r.restaurant_name\n)\nSELECT restaurant_name, revenue FROM d WHERE n >= 2;",h:'WITH d AS (... GROUP BY restaurant_name) SELECT ... FROM d WHERE the count >= 2. HAVING works too.'},
+  {q:'In a transaction, delete every CANCELLED order with its payments and order_items rows (child rows first), then ROLLBACK, then return the number of CANCELLED orders to show it is back.',sol:"BEGIN;\nDELETE FROM payments WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'CANCELLED');\nDELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'CANCELLED');\nDELETE FROM orders WHERE status = 'CANCELLED';\nROLLBACK;\nSELECT COUNT(*) FROM orders WHERE status = 'CANCELLED';",h:"Three DELETEs between BEGIN and ROLLBACK, using WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'CANCELLED'). Then SELECT COUNT(*)."},
+  {q:'Inside a transaction, add two Green Bowl dishes: (17, 6, \'Sprout Chaat\', \'Main\', 129, 1), then a savepoint, then (18, 6, \'Mango Smoothie\', \'Beverage\', 159, 1). Roll back to the savepoint, return item_id and item_name of restaurant 6\'s dishes, and end with ROLLBACK.',sol:"BEGIN;\nINSERT INTO menu_items VALUES (17, 6, 'Sprout Chaat', 'Main', 129, 1);\nSAVEPOINT after_chaat;\nINSERT INTO menu_items VALUES (18, 6, 'Mango Smoothie', 'Beverage', 159, 1);\nROLLBACK TO SAVEPOINT after_chaat;\nSELECT item_id, item_name FROM menu_items WHERE restaurant_id = 6;\nROLLBACK;",h:'BEGIN; INSERT 17; SAVEPOINT s; INSERT 18; ROLLBACK TO SAVEPOINT s; SELECT ...; ROLLBACK;'},
+  {q:'Two customers try to buy the last Double Ka Meetha (item 3). Inside a transaction, run the safe UPDATE twice (subtract 1 from portions_left only when it is above 0), return item_id and portions_left for item 3, then ROLLBACK.',sol:"BEGIN;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 3 AND portions_left > 0;\nUPDATE item_stock SET portions_left = portions_left - 1 WHERE item_id = 3 AND portions_left > 0;\nSELECT item_id, portions_left FROM item_stock WHERE item_id = 3;\nROLLBACK;",h:'WHERE item_id = 3 AND portions_left > 0 makes the second UPDATE change 0 rows, so stock stops at 0.'},
+  {q:'Refresh the snapshot mv_delivered_revenue inside one transaction (delete all its rows, insert from v_delivered_revenue, COMMIT), then return the snapshot\'s total revenue.',sol:"BEGIN;\nDELETE FROM mv_delivered_revenue;\nINSERT INTO mv_delivered_revenue SELECT * FROM v_delivered_revenue;\nCOMMIT;\nSELECT SUM(revenue) FROM mv_delivered_revenue;",h:'BEGIN; DELETE FROM mv...; INSERT INTO mv... SELECT * FROM v...; COMMIT; SELECT SUM(revenue) ...'}
+]});
+}
+</script>
+</body>
+</html>

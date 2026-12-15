@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELECT, filter and sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+code,pre,textarea,.chip.mono,.formula,body .frp-ed,body .frq-code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+:root{--sL:light-dark(#f4dcb8,#5b4527);--sM:light-dark(#d3e4f4,#2a4159);--sS:light-dark(#d8ecd9,#29473a)}
+.split>div>pre{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.chip.mono{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:13px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.live{font-size:14px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 10px}
+.ctl label{display:grid;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}
+.ctl label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);font-weight:500;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc-ink)}
+select,input[type=text]{font:16px "Inter",sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);max-width:100%}
+input[type=text]{font-family:"JetBrains Mono",monospace;width:14em}
+.figure .tbl-wrap{margin-bottom:4px}
+table.tbl.sm{font-size:14px}
+table.tbl.sm td,table.tbl.sm th{padding:6px 10px}
+.tbl th,.tbl td{transition:opacity .35s,background-color .35s}
+.tbl .fade{opacity:.2}
+.tbl tr.out td{opacity:.35;text-decoration:line-through;text-decoration-color:var(--mut)}
+.tbl tr.out td.v{opacity:1;text-decoration:none}
+.tbl tr.diff td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.nul{color:var(--mut);font-style:italic}
+.yes{font-weight:600;color:var(--acc-ink)}
+.no{color:var(--mut)}
+@keyframes pop{from{background-color:color-mix(in srgb,var(--acc) 50%,transparent)}to{background-color:transparent}}
+.tbl .newc{animation:pop 1.3s ease-out}
+.formula{font:600 15px/1.6 "JetBrains Mono",monospace;margin:0 0 10px;overflow-wrap:anywhere}
+.formula .br{background:color-mix(in srgb,var(--acc) 30%,transparent);border-radius:6px;padding:1px 4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.card{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.35;background:var(--card);transition:opacity .3s,background-color .3s,border-color .3s}
+.card b{display:block;font-variant-numeric:tabular-nums}
+.card small{color:var(--mut)}
+.card.off{opacity:.3}
+.card.on{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc)}
+.card.edge{border:2px dashed var(--acc-ink)}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tok{display:grid;justify-items:center;border:1px solid var(--line2);border-radius:8px;padding:2px 8px;background:var(--pan)}
+.tok code{font-weight:600}
+.tok small{font-size:12px;color:var(--mut)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;transition:opacity .3s,background-color .3s,border-color .3s}
+.pill.on{background:color-mix(in srgb,var(--acc) 26%,var(--card));border-color:var(--acc);font-weight:600}
+.pill.off{opacity:.35}
+.dl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:15px}
+.dl .hd{display:flex;gap:12px;padding:7px 12px;border-bottom:1px solid var(--line2);color:var(--mut);font-weight:600;font-size:14px}
+.dl .r{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s ease,opacity .45s ease}
+.dl .r>div{overflow:hidden}
+.dl .r>div>div{display:flex;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line)}
+.dl .c{flex:1 1 0}
+.dl .tag{font-size:12px;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:0 8px;white-space:nowrap}
+.dl.on .r.dup{grid-template-rows:0fr;opacity:0}
+.srt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:15px}
+.sr{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 56px 44px;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--card);position:relative;transition:transform .45s ease}
+.sr.hd{color:var(--mut);font-weight:600;font-size:14px;border-bottom-color:var(--line2)}
+.sr .n{text-align:right;font-variant-numeric:tabular-nums}
+.sr .tie{font-size:12px;font-weight:600;color:var(--acc-ink)}
+.sr.tied{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.pg{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:15px}
+.pg>div{display:grid;grid-template-columns:36px minmax(0,1fr) 56px;gap:8px;padding:5px 12px;border-bottom:1px solid var(--line);transition:opacity .3s,background-color .3s}
+.pg .k{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.pg .n{text-align:right;font-variant-numeric:tabular-nums}
+.pg>div.off{opacity:.3}
+.pg>div.on{background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.bk{display:inline-block;min-width:68px;text-align:center;border-radius:99px;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink);transition:background-color .35s}
+.bk.Large{background:var(--sL)}.bk.Medium{background:var(--sM)}.bk.Small{background:var(--sS)}
+.bk.null{background:none;border:1px dashed var(--line2);color:var(--mut);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);margin:8px 0 0}
+.mist{margin:0;padding-left:22px}
+.mist li{margin-bottom:6px}
+.qa p{margin-bottom:14px}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>SELECT, filter and sort</h1>
+      <p>Lesson 04 of the SQL chapter. After this page you can pick the columns you want, keep only the rows you want, label them and put them in order, using FoodRun's menu and orders.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Choose columns, do maths on them and rename them</li>
+        <li>Keep only the rows you want with WHERE, AND, OR, NOT, IN, BETWEEN and LIKE</li>
+        <li>Remove repeated rows with DISTINCT</li>
+        <li>Sort with ORDER BY, take the top rows and page through results</li>
+        <li>Label rows with CASE WHEN, the if-else of SQL</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lesson 03 (a query runs FROM, then WHERE, then SELECT, then ORDER BY, then LIMIT). <b>New words here:</b> expression, alias, condition, operator, precedence, wildcard, DISTINCT, sort key, tie, offset, pagination, CASE. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- Step 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 10</span>
+    <h2>Which columns do you want back?</h2>
+    <p class="plain"><b>In plain words:</b> a table can have many columns, but you usually need only a few. If you only want each restaurant's name and city, you ask for just those two.</p>
+    <div class="split">
+      <div>
+        <p><code>SELECT *</code> means "every column". Listing names after SELECT gives you only those columns, in the order you write them.</p>
+        <pre>SELECT *
+FROM restaurants;          -- all 6 columns
+
+SELECT restaurant_name, city
+FROM restaurants;          -- just 2 columns</pre>
+        <p>Columns are separated by commas. The rows are the same 6 restaurants either way: SELECT picks columns, it never removes rows.</p>
+        <p>You can even SELECT without a table, to try out a value: <code>SELECT 'Hello' AS greeting, 2 + 3 AS total;</code></p>
+      </div>
+      <div class="figure"><div id="f1"></div><p class="cap">Tap column names to add or remove them. Columns you leave out fade away; the SQL above the table changes to match.</p></div>
+    </div>
+    <div class="callout tip"><h4>Why real code avoids SELECT *</h4><ol class="mist"><li>It reads every column. Big data stores (Parquet files, Delta, Snowflake, BigQuery) keep each column separately, so extra columns mean much more data read. In BigQuery you pay by data read: more columns cost more money.</li><li>If someone adds a column to the table later, code that expects a fixed set of columns can break.</li><li>A reader cannot tell which columns you actually depend on.</li></ol><p style="margin-top:8px">Use <code>*</code> to explore; name the columns in anything you keep.</p></div>
+    <details class="deeper"><summary>Go deeper: SELECT without a table in other databases</summary><div>
+      <p>PostgreSQL, MySQL, SQL Server, SQLite, Spark, Snowflake and BigQuery all accept <code>SELECT 'Hello' AS greeting, 2 + 3 AS total;</code> with no FROM.</p>
+      <p>Oracle before 23ai needs a FROM, so it provides a one-row dummy table called <code>DUAL</code>:</p>
+      <pre>SELECT 'Hello' FROM dual;   -- Oracle (before 23ai)</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- Step 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 10</span>
+    <h2>Can SELECT calculate new columns?</h2>
+    <p class="plain"><b>In plain words:</b> yes. SELECT can do maths on each row, like "what do two plates of this dish cost?", and you can give the answer column a readable name.</p>
+    <div class="split">
+      <div>
+        <p>An <b>expression</b> is a small calculation built from columns and values, such as <code>price * 2</code>. It runs once per row and makes a new column in the result. The table itself does not change.</p>
+        <p>An <b>alias</b> is a new name for a column, written with <code>AS</code>. Without one, the column is named after the raw expression text.</p>
+        <pre>SELECT item_name, price,
+       price * 2    AS price_for_two,
+       price * 1.05 AS price_with_gst
+FROM menu_items;</pre>
+        <p>If the name has spaces, put it in double quotes: <code>AS "Price for two"</code>.</p>
+        <p>Tables can have aliases too. They make long queries shorter, and you will need them for joins later:</p>
+        <pre>SELECT m.item_name, m.price
+FROM menu_items m;          -- m is short for menu_items</pre>
+      </div>
+      <div class="figure"><div id="f2"></div><p class="cap">Pick a calculation and an alias style. The new column is worked out row by row from price; watch its header change.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: using the alias in WHERE</h4><p>From lesson 03: WHERE runs before SELECT, so an alias like <code>price_for_two</code> does not exist yet when WHERE runs. PostgreSQL, SQL Server and Oracle reject <code>WHERE price_for_two &gt; 500</code>; repeat the expression instead: <code>WHERE price * 2 &gt; 500</code>. (SQLite and MySQL happen to accept it, so don't rely on it.) ORDER BY runs after SELECT, so <code>ORDER BY price_for_two</code> works everywhere.</p></div>
+    <details class="deeper"><summary>Go deeper: table aliases, quoting names and case sensitivity</summary><div>
+      <p><b>Table aliases.</b> <code>FROM menu_items m</code> and <code>FROM menu_items AS m</code> mean the same in most databases. Oracle does <b>not</b> allow <code>AS</code> before a table alias; write <code>FROM menu_items m</code> there. Aliases are required when a table is joined to itself (lesson 08).</p>
+      <p><b>Quoting names.</b> If a column name is a reserved word (<code>order</code>, <code>user</code>, <code>date</code>) or contains spaces, you must quote it:</p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Quote style</th><th>Unquoted names are stored as</th></tr></thead><tbody>
+        <tr><td>PostgreSQL, Redshift</td><td><code>"order"</code></td><td>lowercase</td></tr>
+        <tr><td>Oracle, Snowflake</td><td><code>"order"</code></td><td>UPPERCASE</td></tr>
+        <tr><td>MySQL, Spark / Databricks, Hive, BigQuery</td><td><code>`order`</code> (backticks)</td><td>as written (MySQL table-name case depends on the operating system)</td></tr>
+        <tr><td>SQL Server</td><td><code>[order]</code> or <code>"order"</code></td><td>as written (case-insensitive by default)</td></tr>
+        <tr><td>SQLite (this playground)</td><td><code>"order"</code>, also accepts backticks and brackets</td><td>as written, case-insensitive</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px"><b>Snowflake and Oracle trap:</b> <code>CREATE TABLE t ("myCol" INT)</code> creates a case-sensitive column. After that, <code>SELECT mycol</code> fails and you must write <code>"myCol"</code> forever. Avoid quoted mixed-case names. This often bites when Spark writes DataFrames with camelCase columns into Snowflake.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- Step 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 10</span>
+    <h2>How do you keep only some rows?</h2>
+    <p class="plain"><b>In plain words:</b> WHERE is a test every row must pass. "Show me orders above ₹300" checks each order's amount and keeps the ones that pass.</p>
+    <div class="split">
+      <div>
+        <p>A <b>condition</b> is a test that is true or false for each row. WHERE keeps the rows where it is true. A condition uses an <b>operator</b>, a symbol that compares two values:</p>
+        <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Operator</th><th>Meaning</th><th>FoodRun example</th></tr></thead><tbody>
+          <tr><td><code>=</code></td><td>equal</td><td><code>status = 'DELIVERED'</code></td></tr>
+          <tr><td><code>&lt;&gt;</code> or <code>!=</code></td><td>not equal</td><td><code>status &lt;&gt; 'CANCELLED'</code></td></tr>
+          <tr><td><code>&gt;</code> <code>&lt;</code></td><td>greater, less</td><td><code>total_amount &gt; 300</code></td></tr>
+          <tr><td><code>&gt;=</code> <code>&lt;=</code></td><td>or equal</td><td><code>price &lt;= 99</code></td></tr>
+        </tbody></table></div>
+        <p style="margin-top:12px">Text values go in single quotes. Numbers do not.</p>
+        <pre>SELECT order_id, status, total_amount
+FROM orders
+WHERE total_amount &gt; 300;</pre>
+      </div>
+      <div class="figure"><div id="f3"></div><p class="cap">Choose a column, operator and value. Each row gets true or false for the condition; true rows are kept, false rows are struck out.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>= NULL</code></h4><p>Gita and Harish have no email: the value is <b>NULL</b>, meaning "unknown". <code>WHERE email = NULL</code> returns no rows at all, because nothing is ever equal to unknown. Write <code>WHERE email IS NULL</code> (or <code>IS NOT NULL</code>). Lesson 05 is all about NULL.</p></div>
+    <details class="deeper"><summary>Go deeper: &lt;&gt; vs != and upper or lower case</summary><div>
+      <p><code>&lt;&gt;</code> is the ANSI standard spelling of "not equal". <code>!=</code> works in nearly every database too; pick one and stay consistent.</p>
+      <p>Whether <code>'delivered'</code> equals <code>'DELIVERED'</code> depends on the database's <b>collation</b> (its rules for comparing text). PostgreSQL, Oracle, SQLite, Spark, Snowflake and BigQuery compare case-sensitively, so <code>status = 'delivered'</code> finds 0 FoodRun orders. MySQL and SQL Server ignore case by default and would find all 9 delivered orders. Try it below.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- Step 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 10</span>
+    <h2>How do you combine tests, and why do brackets matter?</h2>
+    <p class="plain"><b>In plain words:</b> AND means both tests must pass; OR means at least one must pass; NOT flips a test. When you mix AND with OR, SQL does the AND part first, just like × before + in maths.</p>
+    <div class="split">
+      <div>
+        <p>You want online payments (UPI or CARD) above ₹300. This looks right but is wrong:</p>
+        <pre>-- Wrong: SQL reads it as UPI OR (CARD AND &gt; 300)
+SELECT order_id, payment_method, total_amount
+FROM orders
+WHERE payment_method = 'UPI'
+   OR payment_method = 'CARD' AND total_amount &gt; 300;</pre>
+        <p>The order in which SQL applies operators is called <b>precedence</b>: NOT first, then AND, then OR. So the AND grabs only the CARD test, and every UPI order passes whatever its amount. It returns 9 rows, including order 101 (₹260) and order 105 (₹90).</p>
+        <pre>-- Right: brackets make the OR happen first
+WHERE (payment_method = 'UPI' OR payment_method = 'CARD')
+  AND total_amount &gt; 300;   -- 7 rows</pre>
+        <p><code>NOT</code> turns true into false and back: <code>WHERE NOT payment_method = 'CASH'</code> keeps the 10 orders not paid in cash.</p>
+      </div>
+      <div class="figure"><div id="f4"></div><p class="cap">Switch between how SQL reads the query without brackets and with them. Rows marked in red on the left edge get a different answer.</p></div>
+    </div>
+    <div class="callout"><h4>Rule</h4><p>Whenever you mix AND and OR in one WHERE, add brackets. They cost nothing and show what you meant.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- Step 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 10</span>
+    <h2>Shortcuts for lists and ranges: IN and BETWEEN</h2>
+    <p class="plain"><b>In plain words:</b> IN asks "is it one of these?", like "Beverage or Dessert". BETWEEN asks "is it inside this range?", like "dishes from ₹99 to ₹149".</p>
+    <div class="split">
+      <div>
+        <pre>-- IN: matches any value in the list
+SELECT item_name, category FROM menu_items
+WHERE category IN ('Beverage', 'Dessert');
+-- same as: category = 'Beverage' OR category = 'Dessert'
+
+-- BETWEEN: a range, and BOTH ends are included
+SELECT item_name, price FROM menu_items
+WHERE price BETWEEN 99 AND 149;
+-- same as: price &gt;= 99 AND price &lt;= 149</pre>
+        <p><code>BETWEEN 99 AND 149</code> returns 4 dishes: Double Ka Meetha (₹99), Ghee Roast Dosa (₹120), Garlic Bread and Cold Pressed Juice (both ₹149). The ₹99 and ₹149 dishes count because BETWEEN is <b>inclusive</b>. The smaller value must come first: <code>BETWEEN 149 AND 99</code> finds nothing.</p>
+        <p><code>NOT IN (...)</code> keeps values that match none of the list, and <code>NOT BETWEEN</code> keeps values outside the range.</p>
+      </div>
+      <div class="figure"><div id="f5"></div><p class="cap">All 16 dishes, cheapest first. Lit cards pass the test. In BETWEEN mode, dashed cards sit exactly on an edge and are still included.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: BETWEEN on a timestamp</h4><p><code>order_time</code> holds a date and a time. You want orders from 2 and 3 March, so you write <code>WHERE order_time BETWEEN '2026-03-02' AND '2026-03-03'</code>. It returns only orders 103 and 104. Order 105 was placed at <code>2026-03-03 19:30:00</code>, which is after midnight at the start of 3 March, so it falls outside. Use a <b>half-open range</b> (start included, next start excluded):</p>
+      <pre>WHERE order_time &gt;= '2026-03-02' AND order_time &lt; '2026-03-04'   -- 103, 104, 105</pre>
+      <p style="margin-top:10px">This is always right, whether the column holds dates or timestamps. Make it a habit.</p></div>
+    <details class="deeper"><summary>Go deeper: the NOT IN trap</summary><div>
+      <p>If the list inside <code>NOT IN (...)</code> contains a NULL, the whole test can never be true and you get zero rows. This bites most often with <code>NOT IN (subquery)</code>, for example orders whose <code>partner_id</code> is NULL. Lesson 05 shows why and how to avoid it (<code>NOT EXISTS</code>).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- Step 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 10</span>
+    <h2>How do you search inside text? LIKE patterns</h2>
+    <p class="plain"><b>In plain words:</b> LIKE is a fill-in-the-blanks search. "Every dish that ends in Dosa" or "every name that starts with B".</p>
+    <div class="split">
+      <div>
+        <p>A <b>wildcard</b> is a symbol that stands for unknown characters. LIKE has two:</p>
+        <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Pattern</th><th>Means</th><th>FoodRun matches</th></tr></thead><tbody>
+          <tr><td><code>'B%'</code></td><td>starts with B</td><td>Butter Chicken, Butter Naan</td></tr>
+          <tr><td><code>'%Dosa'</code></td><td>ends with Dosa</td><td>Masala Dosa, Ghee Roast Dosa</td></tr>
+          <tr><td><code>'%Biryani%'</code></td><td>contains Biryani</td><td>Chicken Dum Biryani, Veg Biryani</td></tr>
+          <tr><td><code>'_a%'</code></td><td>2nd letter is a</td><td>Masala Dosa, Dal Makhani, Margherita Pizza, Garlic Bread</td></tr>
+          <tr><td><code>'______'</code></td><td>exactly 6 characters</td><td>Pongal</td></tr>
+        </tbody></table></div>
+        <p style="margin-top:12px"><code>%</code> means "any number of characters, even none". <code>_</code> means "exactly one character". Without wildcards, LIKE works like <code>=</code>. The pattern must match the <b>whole</b> value, which is why <code>'%a'</code> means "ends with a".</p>
+        <pre>SELECT item_name FROM menu_items
+WHERE item_name LIKE '%Dosa';</pre>
+      </div>
+      <div class="figure"><div id="f6"></div><p class="cap">Type a pattern or tap one. Matching dish names light up as you type.</p></div>
+    </div>
+    <div class="callout tip"><h4>Upper and lower case</h4><p>In SQLite (this playground), MySQL and SQL Server, LIKE ignores case, so <code>'b%'</code> also finds Butter Chicken. In PostgreSQL, Oracle, Snowflake, Spark and BigQuery, LIKE is case-sensitive. Tick "Match case" in the tester to see the difference.</p></div>
+    <details class="deeper"><summary>Go deeper: case-insensitive matching and regular expressions</summary><div>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Case-insensitive LIKE</th></tr></thead><tbody>
+        <tr><td>PostgreSQL, Databricks, Snowflake</td><td><code>item_name ILIKE 'b%'</code></td></tr>
+        <tr><td>MySQL, SQL Server</td><td><code>LIKE</code> already ignores case (default collation)</td></tr>
+        <tr><td>Oracle, BigQuery</td><td><code>LOWER(item_name) LIKE 'b%'</code> (Oracle also has <code>REGEXP_LIKE(col, '^b', 'i')</code>)</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px">So <code>LIKE '%a%'</code> versus <code>ILIKE '%a%'</code>: in PostgreSQL the first finds only lowercase a, the second finds a or A. The playground has no ILIKE; <code>LOWER(item_name) LIKE '%a%'</code> works everywhere.</p>
+      <p><b>Regular expressions</b> (richer patterns, such as "starts with A, B or C"):</p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Syntax</th></tr></thead><tbody>
+        <tr><td>PostgreSQL</td><td><code>item_name ~ '^B'</code> (case-sensitive), <code>~*</code> (ignores case)</td></tr>
+        <tr><td>MySQL 8</td><td><code>item_name REGEXP '^B'</code></td></tr>
+        <tr><td>Oracle</td><td><code>REGEXP_LIKE(item_name, '^B')</code></td></tr>
+        <tr><td>Spark / Databricks</td><td><code>item_name RLIKE '^B'</code> or <code>REGEXP '^B'</code></td></tr>
+        <tr><td>Snowflake</td><td><code>RLIKE(item_name, '^B.*')</code> / <code>REGEXP_LIKE</code> (must match the whole string)</td></tr>
+        <tr><td>BigQuery</td><td><code>REGEXP_CONTAINS(item_name, r'^B')</code></td></tr>
+        <tr><td>SQL Server</td><td>No native regex before SQL Server 2025 (which adds <code>REGEXP_LIKE</code>); use ranges like <code>LIKE '[A-C]%'</code></td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px">The playground's SQLite has no regex function built in, so these lines are for reading only.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- Step 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 10</span>
+    <h2>How do you remove repeated rows? DISTINCT</h2>
+    <p class="plain"><b>In plain words:</b> seven customers live in only four cities. "Which cities do we have customers in?" should list each city once, not seven times.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT city FROM customers;            -- 7 rows, with repeats
+SELECT DISTINCT city FROM customers;   -- 4 rows</pre>
+        <p><code>DISTINCT</code> goes right after SELECT and removes rows that are exact copies of an earlier row in the result.</p>
+        <p>It works on the <b>whole row</b> of selected columns, not just the first column. <code>SELECT DISTINCT vehicle, city FROM delivery_partners</code> returns all 5 partners: three ride a Bike, but each in a different city, so every vehicle-and-city pair is unique.</p>
+        <p>NULL counts as one distinct value: <code>SELECT DISTINCT email FROM customers</code> returns 6 rows, five emails and one NULL for Gita and Harish together.</p>
+      </div>
+      <div class="figure"><div id="f7"></div><p class="cap">Pick a query, then switch DISTINCT on. Repeated rows fold away; the row count shows the change.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: DISTINCT as a quick fix</h4><p>If a query shows rows twice, don't add DISTINCT "just in case". Find out <b>why</b>; it is usually a join that matched more rows than you expected (lesson 08). DISTINCT hides the symptom and is expensive on big data.</p></div>
+    <details class="deeper"><summary>Go deeper: COUNT(DISTINCT), DISTINCT ON and cost</summary><div>
+      <p><code>SELECT COUNT(DISTINCT city) FROM customers;</code> returns 4. COUNT ignores NULL, so <code>COUNT(DISTINCT email)</code> returns 5, not 6. Counting is lesson 06.</p>
+      <p>DISTINCT needs a sort or a hash of every row, and in Spark a shuffle across machines. On large tables it is one of the more expensive things you can add.</p>
+      <p>PostgreSQL only: <code>DISTINCT ON</code> keeps the first row of each group, by the ORDER BY:</p>
+      <pre>-- PostgreSQL only: the most expensive dish per restaurant
+SELECT DISTINCT ON (restaurant_id) restaurant_id, item_name, price
+FROM menu_items
+ORDER BY restaurant_id, price DESC;</pre>
+      <p style="margin-top:10px">The playground cannot run <code>DISTINCT ON</code>. Other databases do the same job with <code>ROW_NUMBER()</code> (lesson 10).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- Step 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 10</span>
+    <h2>How do you put rows in order? ORDER BY</h2>
+    <p class="plain"><b>In plain words:</b> "Show the menu from cheapest to dearest." ORDER BY names the column to sort by; when two dishes cost the same, a second column decides who goes first.</p>
+    <div class="split">
+      <div>
+        <p>A <b>sort key</b> is a column you sort by. <code>ASC</code> (ascending, small to big, A to Z) is the default; <code>DESC</code> is descending.</p>
+        <pre>SELECT item_name, category, price
+FROM menu_items
+ORDER BY price DESC, item_name ASC;</pre>
+        <p>Rows are sorted by the first key. Only when two rows <b>tie</b> (have the same value) does the second key decide. FoodRun has three price ties: ₹299 (Chicken Dum Biryani, Margherita Pizza), ₹249 (Veg Biryani, Dal Makhani) and ₹149 (Garlic Bread, Cold Pressed Juice).</p>
+        <ul>
+          <li>You can sort by a column you did not SELECT (but not when you use DISTINCT).</li>
+          <li>You can sort by an alias: <code>ORDER BY price_for_two</code>.</li>
+          <li>You can sort by position, <code>ORDER BY 3</code> (the third column), but avoid it in real code: it silently changes meaning when someone edits the column list.</li>
+        </ul>
+      </div>
+      <div class="figure"><div id="f8"></div><p class="cap">Eight dishes, including the three tied pairs. Choose sort keys; rows slide to their new places. Tied rows are marked.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: expecting an order without ORDER BY</h4><p>A table has no built-in order. Without ORDER BY, the database returns rows in whatever order is quickest for it. Today that may look like insertion order; after an update or on a bigger table it may not. If the order matters, write ORDER BY, and add a second key so ties come out the same every time.</p></div>
+    <details class="deeper"><summary>Go deeper: where do NULLs go when you sort?</summary><div>
+      <p>NULL (lesson 05) has no value to compare, and databases disagree on where to put it:</p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>NULLs in ASC order</th><th>NULLs in DESC order</th></tr></thead><tbody>
+        <tr><td>PostgreSQL, Oracle, Snowflake</td><td>last</td><td>first</td></tr>
+        <tr><td>MySQL, SQL Server, Spark, BigQuery, SQLite</td><td>first</td><td>last</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px">So <code>ORDER BY email</code> puts Gita and Harish first in the playground. Be explicit when it matters. PostgreSQL, Oracle, Snowflake, Spark, BigQuery and SQLite 3.30+ accept:</p>
+      <pre>SELECT customer_name, email FROM customers ORDER BY email ASC NULLS LAST;</pre>
+      <p style="margin-top:10px">MySQL and SQL Server have no <code>NULLS LAST</code>; they need a CASE trick, shown in step 10.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- Step 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 10</span>
+    <h2>How do you take only the top few rows, or a page at a time?</h2>
+    <p class="plain"><b>In plain words:</b> an app shows the menu 4 dishes at a time. Page 1 is the first 4, page 2 skips those 4 and shows the next 4, and so on.</p>
+    <div class="split">
+      <div>
+        <p><code>LIMIT n</code> keeps the first n rows. <code>OFFSET k</code> skips k rows first. Splitting results into pages this way is called <b>pagination</b>.</p>
+        <pre>-- Top 3 most expensive dishes
+SELECT item_name, price FROM menu_items
+ORDER BY price DESC
+LIMIT 3;
+
+-- Page 2, 4 dishes per page: skip 4, take 4
+SELECT item_name, price FROM menu_items
+ORDER BY price DESC, item_id
+LIMIT 4 OFFSET 4;</pre>
+        <p>LIMIT runs last (lesson 03), so always pair it with ORDER BY. Without it, "the first 3 rows" means any 3 rows.</p>
+      </div>
+      <div class="figure"><div id="f9"></div><p class="cap">All 16 dishes in price order. Change the page size and step through pages; the highlighted rows are what LIMIT and OFFSET return.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: a tie at the cut-off</h4><p><code>ORDER BY price DESC LIMIT 4</code> returns Pepperoni Pizza, Butter Chicken, Quinoa Salad and then one ₹299 dish. Chicken Dum Biryani and Margherita Pizza both cost ₹299, and which one you get is <b>arbitrary</b>. Add a tie-breaker (<code>ORDER BY price DESC, item_id</code>), or include ties on purpose (see below). For paging, the tie-breaker must be unique, or a row can show up on two pages or on none.</p></div>
+    <details class="deeper"><summary>Go deeper: TOP, FETCH FIRST, ROWNUM and paging in other databases</summary><div>
+      <p>This is the biggest syntax difference between databases. "Top 3 most expensive dishes":</p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Syntax</th></tr></thead><tbody>
+        <tr><td>PostgreSQL, MySQL, SQLite, Spark / Databricks, Snowflake, BigQuery, Redshift, Hive</td><td><code>SELECT … ORDER BY price DESC LIMIT 3;</code></td></tr>
+        <tr><td>SQL Server, Azure SQL, Synapse</td><td><code>SELECT TOP 3 … ORDER BY price DESC;</code> (or <code>TOP (3)</code>)</td></tr>
+        <tr><td>ANSI standard: Oracle 12c+, PostgreSQL, SQL Server 2012+ (with OFFSET), Db2</td><td><code>SELECT … ORDER BY price DESC FETCH FIRST 3 ROWS ONLY;</code></td></tr>
+        <tr><td>Oracle 11g and older</td><td><code>SELECT * FROM (SELECT … ORDER BY price DESC) WHERE ROWNUM &lt;= 3;</code></td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px">Writing <code>LIMIT</code> in SQL Server or <code>TOP</code> in PostgreSQL is a classic error. <b>Including ties:</b> SQL Server <code>TOP 4 WITH TIES</code>; Oracle and PostgreSQL 13+ <code>FETCH FIRST 4 ROWS WITH TIES</code> would return both ₹299 dishes (5 rows). The playground can't run these; it can rank ties with <code>DENSE_RANK()</code> (lesson 10).</p>
+      <p><b>Paging, rows 4 to 6:</b></p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Syntax</th></tr></thead><tbody>
+        <tr><td>PostgreSQL, MySQL, SQLite, Snowflake, BigQuery, Redshift, Spark 3.4+</td><td><code>LIMIT 3 OFFSET 3</code></td></tr>
+        <tr><td>MySQL and SQLite (other form)</td><td><code>LIMIT 3, 3</code> (offset first!)</td></tr>
+        <tr><td>SQL Server, Oracle 12c+, PostgreSQL</td><td><code>OFFSET 3 ROWS FETCH NEXT 3 ROWS ONLY</code> (SQL Server requires ORDER BY)</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px"><b>Avoid OFFSET on big tables.</b> <code>OFFSET 1000000</code> still reads and throws away a million rows. Data pipelines use <b>keyset pagination</b> instead: remember the last key you saw and ask for the rows after it.</p>
+      <pre>SELECT item_id, item_name FROM menu_items
+WHERE item_id &gt; 8          -- the last item_id on the previous page
+ORDER BY item_id
+LIMIT 4;</pre>
+      <p style="margin-top:10px">With an index on the key, this jumps straight to the right place. The same idea is used when pulling data from APIs and JDBC sources.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- Step 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 10</span>
+    <h2>How do you label rows? CASE WHEN</h2>
+    <p class="plain"><b>In plain words:</b> "If the order is ₹700 or more, call it Large; if ₹300 or more, Medium; otherwise Small." CASE is SQL's if-else, and it gives each row a label.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT order_id, total_amount,
+       CASE
+         WHEN total_amount &gt;= 700 THEN 'Large'
+         WHEN total_amount &gt;= 300 THEN 'Medium'
+         ELSE 'Small'
+       END AS order_size
+FROM orders;</pre>
+        <p>The conditions are checked <b>top to bottom</b> and the first true one wins; the rest are skipped. FoodRun's 12 orders split evenly: 4 Large, 4 Medium, 4 Small.</p>
+        <p>Order matters. If <code>&gt;= 300</code> came first, a ₹1046 order would stop there and be called Medium. Without <code>ELSE</code>, rows that match nothing get NULL.</p>
+        <p><b>Simple CASE</b> compares one column to a list of values:</p>
+        <pre>SELECT order_id,
+       CASE status WHEN 'DELIVERED' THEN 'Done'
+                   WHEN 'CANCELLED' THEN 'Cancelled'
+                   ELSE 'On the way' END AS status_text
+FROM orders;</pre>
+      </div>
+      <div class="figure"><div id="f10"></div><p class="cap">Each order is coloured by its label. Try putting the broad test first, or removing ELSE, and watch the labels change.</p></div>
+    </div>
+    <h3 style="margin-top:20px">CASE in ORDER BY: your own sort order</h3>
+    <p>Sorting status alphabetically puts CANCELLED first. To show orders still on their way at the top, map each status to a number and sort by that:</p>
+    <pre>SELECT order_id, status FROM orders
+ORDER BY CASE status
+           WHEN 'OUT_FOR_DELIVERY' THEN 1
+           WHEN 'PREPARING'        THEN 2
+           WHEN 'DELIVERED'        THEN 3
+           WHEN 'CANCELLED'        THEN 4
+         END, order_id;</pre>
+    <p style="margin-top:12px">The same trick sorts NULLs last in MySQL and SQL Server: <code>ORDER BY CASE WHEN email IS NULL THEN 1 ELSE 0 END, email</code>.</p>
+    <div class="callout"><h4>Common mistake: a broad condition first</h4><p>Put the most specific test first. A broad test near the top (<code>&gt;= 300</code> before <code>&gt;= 700</code>) swallows the rows meant for the tests below it.</p></div>
+    <details class="deeper"><summary>Go deeper: where CASE can go, and shortcuts in other databases</summary><div>
+      <p>CASE works anywhere a value can go: in <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, inside aggregates like <code>SUM(CASE …)</code> (lesson 06), in <code>UPDATE … SET</code> and in JOIN conditions.</p>
+      <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>Database</th><th>Shortcut</th><th>Same as</th></tr></thead><tbody>
+        <tr><td>MySQL, Spark, BigQuery; Snowflake spells it <code>IFF</code></td><td><code>IF(cond, a, b)</code></td><td><code>CASE WHEN cond THEN a ELSE b END</code></td></tr>
+        <tr><td>SQL Server 2012+, SQLite 3.32+</td><td><code>IIF(cond, a, b)</code></td><td>same</td></tr>
+        <tr><td>Oracle, Snowflake</td><td><code>DECODE(status, 'DELIVERED', 'Done', 'Other')</code></td><td>simple CASE</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px">Use standard CASE in interviews and shared code; it works everywhere.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>Every clause from this page in one query, written in the order SQL expects: SELECT, FROM, WHERE, ORDER BY, LIMIT. Change one clause at a time and see what moves.</p>
+    <div id="tryall"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Pick columns</b><code>SELECT item_name, price
+FROM menu_items;</code></div>
+      <div><b>Calculate and rename</b><code>SELECT price * 2 AS price_for_two</code></div>
+      <div><b>Filter rows</b><code>WHERE total_amount &gt; 300
+WHERE status &lt;&gt; 'CANCELLED'</code></div>
+      <div><b>Combine tests</b><code>WHERE (a OR b) AND c
+-- NOT, then AND, then OR</code></div>
+      <div><b>Lists and ranges</b><code>WHERE category IN ('Main', 'Side')
+WHERE price BETWEEN 99 AND 149  -- inclusive</code></div>
+      <div><b>Date ranges</b><code>WHERE order_time &gt;= '2026-03-02'
+  AND order_time &lt;  '2026-03-04'</code></div>
+      <div><b>Patterns</b><code>LIKE 'B%'   starts with B
+LIKE '%a'   ends with a
+LIKE '_a%'  2nd letter a</code></div>
+      <div><b>Missing values</b><code>WHERE email IS NULL   -- never = NULL</code></div>
+      <div><b>Remove repeats</b><code>SELECT DISTINCT city FROM customers;</code></div>
+      <div><b>Sort</b><code>ORDER BY price DESC, item_name</code></div>
+      <div><b>Top n and pages</b><code>ORDER BY price DESC, item_id
+LIMIT 4 OFFSET 4
+-- SQL Server: TOP 4 / OFFSET … FETCH</code></div>
+      <div><b>If-else labels</b><code>CASE WHEN x &gt;= 700 THEN 'Large'
+     WHEN x &gt;= 300 THEN 'Medium'
+     ELSE 'Small' END</code></div>
+    </div>
+    <h3 style="margin-top:24px">Common mistakes</h3>
+    <ol class="mist">
+      <li><code>WHERE email = NULL</code> never matches. Use <code>IS NULL</code>.</li>
+      <li>Mixing AND and OR without brackets.</li>
+      <li><code>BETWEEN</code> on timestamps with an end date: it misses the last day's rows after midnight.</li>
+      <li>Expecting a fixed row order without ORDER BY.</li>
+      <li>Using <code>LIMIT</code> in SQL Server or <code>TOP</code> in PostgreSQL.</li>
+      <li>Adding DISTINCT to hide duplicates caused by a bad join.</li>
+      <li>Wrong CASE order: a broad condition first swallows the specific ones.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div class="qa">
+      <p><b>Q. How do you get the top 5 rows in SQL Server, Oracle and PostgreSQL?</b><br>SQL Server: <code>SELECT TOP 5 … ORDER BY …</code>. Oracle 12c+: <code>ORDER BY … FETCH FIRST 5 ROWS ONLY</code> (older Oracle: a subquery with <code>WHERE ROWNUM &lt;= 5</code>). PostgreSQL: <code>ORDER BY … LIMIT 5</code> (FETCH FIRST also works). Always with ORDER BY, and add <code>WITH TIES</code> if tied rows should all appear.</p>
+      <p><b>Q. Is BETWEEN inclusive?</b><br>Yes, both ends. <code>price BETWEEN 99 AND 149</code> includes ₹99 and ₹149. For timestamps, prefer a half-open range <code>&gt;= start AND &lt; next_start</code>.</p>
+      <p><b>Q. What's the difference between <code>LIKE '%a%'</code> and <code>ILIKE '%a%'</code>?</b><br>In PostgreSQL, Snowflake and Databricks, LIKE is case-sensitive and ILIKE ignores case. MySQL and SQL Server have no ILIKE because their LIKE already ignores case by default; Oracle and BigQuery use <code>LOWER(col) LIKE</code>.</p>
+      <p><b>Q. How do you sort NULLs last in MySQL?</b><br><code>ORDER BY CASE WHEN col IS NULL THEN 1 ELSE 0 END, col</code>. (MySQL also accepts <code>ORDER BY col IS NULL, col</code>.) PostgreSQL, Oracle and others have <code>NULLS LAST</code>.</p>
+      <p><b>Q. Why is OFFSET pagination slow on large tables, and what's the alternative?</b><br>The database must still find, sort and throw away every skipped row, so page 10,000 costs far more than page 1. Keyset pagination remembers the last key and asks for <code>WHERE id &gt; :last_id ORDER BY id LIMIT n</code>, which an index answers directly.</p>
+      <p><b>Q. What does <code>SELECT DISTINCT a, b</code> return?</b><br>Each unique combination of a and b once. DISTINCT applies to the whole selected row, not only to a.</p>
+      <p><b>Q. What does <code>a = 1 OR b = 2 AND c = 3</code> mean?</b><br><code>a = 1 OR (b = 2 AND c = 3)</code>, because AND binds tighter than OR. Add brackets to make the intent clear.</p>
+      <p><b>Q. In a CASE with several WHENs, which one is used?</b><br>The first one that is true, reading top to bottom. If none is true and there is no ELSE, the result is NULL.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),E=FR.esc;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+FR.nav($('#nav'),'04');
+
+/* ---------- shared helpers ---------- */
+const TRY={};
+const mt=(k,sql,examples,rows)=>{TRY[k]=FR.mount($('#'+k),{id:'l04-'+k,rows:rows||5,sql,examples})};
+const send=(k,sql)=>{TRY[k].set(sql,true);TRY[k].el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
+const td=(v,cls)=>{const c=(cls||'')+(typeof v==='number'?' n':'');return v===null?`<td class="nul ${cls||''}">NULL</td>`:`<td class="${c.trim()}">${E(v)}</td>`};
+const num=v=>Math.round(v*100)/100;
+const seg=(el,opts,cur,on)=>{
+  el.innerHTML=opts.map(([v,l,mono])=>`<button type=button class="chip${mono?' mono':''}" data-v="${E(v)}" aria-pressed="${v===cur}">${E(l)}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(b.dataset.v)});
+};
+const opt=(list,cur)=>list.map(v=>`<option value="${E(v)}"${String(v)===String(cur)?' selected':''}>${E(v)}</option>`).join('');
+const MENU=FR.rowsOf('menu_items'),ORD=FR.rowsOf('orders');
+
+/* ---------- Fig 1: choose columns ---------- */
+{
+  const t=FR.T.restaurants,cols=t.cols.map(c=>c[0]);
+  let pick=new Set(['restaurant_name','city']),star=false,sql='';
+  const box=$('#f1');
+  box.innerHTML=`<div class=chips id=f1c></div><pre class=live id=f1s></pre><div class=tbl-wrap><table class="tbl sm" id=f1t></table></div><p class=cap id=f1n></p><div class=row><button type=button class=btn id=f1go>Run this in Try it</button></div>`;
+  const draw=()=>{
+    const on=c=>star||pick.has(c),shown=cols.filter(on);
+    $('#f1c').innerHTML=`<button type=button class="chip mono" data-c="*" aria-pressed="${star}">* (all)</button>`+cols.map(c=>`<button type=button class="chip mono" data-c="${c}" aria-pressed="${on(c)}">${c}</button>`).join('');
+    sql=shown.length?`SELECT ${star?'*':shown.join(', ')}\nFROM restaurants;`:'';
+    $('#f1s').textContent=sql||'SELECT ...   -- pick at least one column\nFROM restaurants;';
+    $('#f1t').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${on(c)?'':'fade'}">${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((v,i)=>td(v,on(cols[i])?'':'fade')).join('')}</tr>`).join('')}</tbody>`;
+    $('#f1n').textContent=shown.length?`Result: ${t.rows.length} rows × ${shown.length} column${shown.length===1?'':'s'}. Same rows every time; only the columns change.`:'No columns chosen: SELECT needs at least one.';
+    $('#f1go').disabled=!shown.length;
+  };
+  $('#f1c').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+    if(c==='*'){star=!star;if(!star&&!pick.size)pick=new Set(['restaurant_name'])}
+    else{if(star){star=false;pick=new Set(cols)}pick.has(c)?pick.delete(c):pick.add(c)}
+    draw()});
+  $('#f1go').onclick=()=>sql&&send('try1',sql);
+  draw();
+}
+
+/* ---------- Fig 2: expressions and aliases ---------- */
+{
+  const X={two:{e:'price * 2',a:'price_for_two',s:'Price for two',f:p=>p*2},gst:{e:'price * 1.05',a:'price_with_gst',s:'Price with GST',f:p=>p*1.05},off:{e:'price - 20',a:'offer_price',s:'Offer price',f:p=>p-20}};
+  let x='two',al='as';
+  const rows=MENU.slice(0,6),box=$('#f2');
+  box.innerHTML=`<div class=chips id=f2x></div><div class=chips id=f2a></div><pre class=live id=f2s></pre><div class=tbl-wrap><table class="tbl sm" id=f2t></table></div>`;
+  const draw=()=>{
+    const d=X[x],name=al==='as'?d.a:al==='sp'?d.s:d.e;
+    const sel=al==='as'?`${d.e} AS ${d.a}`:al==='sp'?`${d.e} AS "${d.s}"`:d.e;
+    $('#f2s').textContent=`SELECT item_name, price,\n       ${sel}\nFROM menu_items;`;
+    $('#f2t').innerHTML=`<thead><tr><th>item_name</th><th>price</th><th class=newc>${E(name)}</th></tr></thead><tbody>${rows.map(r=>`<tr>${td(r.item_name)}${td(r.price)}<td class="n newc">${E(num(d.f(r.price)))}</td></tr>`).join('')}</tbody>`;
+  };
+  seg($('#f2x'),[['two','price * 2',1],['gst','price * 1.05',1],['off','price - 20',1]],x,v=>{x=v;draw()});
+  seg($('#f2a'),[['as','AS name'],['none','No alias'],['sp','"Name with spaces"']],al,v=>{al=v;draw()});
+  draw();
+}
+
+/* ---------- Fig 3: WHERE with one comparison ---------- */
+{
+  const vals={total_amount:[200,300,339,500,800],status:['DELIVERED','CANCELLED','PREPARING','OUT_FOR_DELIVERY']};
+  const ops=['=','<>','>','<','>=','<='];
+  const test=(a,op,b)=>({'=':a===b,'<>':a!==b,'>':a>b,'<':a<b,'>=':a>=b,'<=':a<=b})[op];
+  let col='total_amount',op='>',val=300,sql='';
+  const box=$('#f3');
+  box.innerHTML=`<div class=ctl><label>Column<select id=f3c>${opt(['total_amount','status'],col)}</select></label><label>Operator<select id=f3o>${opt(ops,op)}</select></label><label>Value<select id=f3v></select></label></div><pre class=live id=f3s></pre><div class=tbl-wrap><table class="tbl sm" id=f3t></table></div><p class=cap id=f3n></p><div class=row><button type=button class=btn id=f3go>Run this in Try it</button></div>`;
+  const fillVals=()=>{$('#f3v').innerHTML=opt(vals[col],val)};
+  const draw=()=>{
+    const lit=col==='status'?`'${val}'`:val;
+    sql=`SELECT order_id, status, total_amount\nFROM orders\nWHERE ${col} ${op} ${lit};`;
+    $('#f3s').textContent=sql;
+    let n=0;
+    $('#f3t').innerHTML=`<thead><tr><th>order_id</th><th>status</th><th>total_amount</th><th>WHERE says</th></tr></thead><tbody>${ORD.map(r=>{const ok=test(r[col],op,val);if(ok)n++;return `<tr class="${ok?'':'out'}">${td(r.order_id)}${td(r.status)}${td(r.total_amount)}<td class="v ${ok?'yes':'no'}">${ok?'true':'false'}</td></tr>`}).join('')}</tbody>`;
+    $('#f3n').textContent=`${n} of ${ORD.length} rows pass.`+(col==='status'&&op!=='='&&op!=='<>'?' With text, > and < compare in alphabetical order.':'');
+  };
+  $('#f3c').onchange=e=>{col=e.target.value;val=vals[col][0];fillVals();draw()};
+  $('#f3o').onchange=e=>{op=e.target.value;draw()};
+  $('#f3v').onchange=e=>{val=col==='status'?e.target.value:+e.target.value;draw()};
+  $('#f3go').onclick=()=>send('try3',sql);
+  fillVals();draw();
+}
+
+/* ---------- Fig 4: AND / OR precedence ---------- */
+{
+  let mode='none';
+  const box=$('#f4');
+  box.innerHTML=`<div class=chips id=f4m></div><p class=formula id=f4f></p><div class=tbl-wrap><table class="tbl sm" id=f4t></table></div><p class=cap id=f4n></p>`;
+  const yn=b=>`<td class="${b?'yes':'no'}">${b?'yes':'no'}</td>`;
+  const draw=()=>{
+    $('#f4f').innerHTML=mode==='none'?`UPI OR <span class=br>(CARD AND &gt; 300)</span>`:`<span class=br>(UPI OR CARD)</span> AND &gt; 300`;
+    let n=0;const extra=[];
+    $('#f4t').innerHTML=`<thead><tr><th>order_id</th><th>payment</th><th>amount</th><th>UPI?</th><th>CARD?</th><th>&gt; 300?</th><th>Kept?</th></tr></thead><tbody>${ORD.map(r=>{
+      const A=r.payment_method==='UPI',B=r.payment_method==='CARD',C=r.total_amount>300;
+      const w=A||(B&&C),ri=(A||B)&&C,k=mode==='none'?w:ri;if(k)n++;if(w!==ri)extra.push(r.order_id);
+      return `<tr class="${w!==ri?'diff':''}">${td(r.order_id)}${td(r.payment_method)}${td(r.total_amount)}${yn(A)}${yn(B)}${yn(C)}<td class="${k?'yes':'no'}">${k?'kept':'dropped'}</td></tr>`}).join('')}</tbody>`;
+    $('#f4n').textContent=mode==='none'?`${n} rows kept. Orders ${extra.join(' and ')} slip in: UPI is yes, so the OR lets them through whatever the amount.`:`${n} rows kept: only UPI or CARD orders above ₹300. Orders ${extra.join(' and ')} are now dropped.`;
+  };
+  seg($('#f4m'),[['none','Without brackets'],['br','With brackets']],mode,v=>{mode=v;draw()});
+  draw();
+}
+
+/* ---------- Fig 5: IN and BETWEEN ---------- */
+{
+  const items=MENU.slice().sort((a,b)=>a.price-b.price||a.item_id-b.item_id);
+  const prices=[...new Set(items.map(r=>r.price))];
+  const cats=[...new Set(MENU.map(r=>r.category))];
+  let mode='between',lo=99,hi=149,pick=new Set(['Beverage','Dessert']);
+  const box=$('#f5');
+  box.innerHTML=`<div class=chips id=f5m></div><div id=f5c></div><pre class=live id=f5s></pre><div class=cards id=f5g></div><p class=cap id=f5n></p>`;
+  const ctl=()=>{
+    $('#f5c').innerHTML=mode==='between'?`<div class=ctl><label>From<select id=f5lo>${opt(prices,lo)}</select></label><label>To<select id=f5hi>${opt(prices,hi)}</select></label></div>`:`<div class=chips id=f5k>${cats.map(c=>`<button type=button class=chip data-k="${E(c)}" aria-pressed="${pick.has(c)}">${E(c)}</button>`).join('')}</div>`;
+    if(mode==='between'){$('#f5lo').onchange=e=>{lo=+e.target.value;draw()};$('#f5hi').onchange=e=>{hi=+e.target.value;draw()}}
+    else $('#f5k').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;pick.has(k)?pick.delete(k):pick.add(k);b.setAttribute('aria-pressed',String(pick.has(k)));draw()};
+  };
+  const draw=()=>{
+    const list=cats.filter(c=>pick.has(c));
+    const pass=r=>mode==='between'?r.price>=lo&&r.price<=hi:pick.has(r.category);
+    $('#f5s').textContent=mode==='between'?`WHERE price BETWEEN ${lo} AND ${hi}`:list.length?`WHERE category IN (${list.map(c=>`'${c}'`).join(', ')})`:'WHERE category IN (...)   -- pick at least one';
+    let n=0;
+    $('#f5g').innerHTML=items.map(r=>{const p=pass(r);if(p)n++;const edge=mode==='between'&&p&&(r.price===lo||r.price===hi);return `<div class="card ${p?'on':'off'}${edge?' edge':''}">${E(r.item_name)}<b>₹${E(r.price)}</b><small>${E(r.category)}${edge?' · edge, included':''}</small></div>`}).join('');
+    $('#f5n').textContent=mode==='between'&&lo>hi?`BETWEEN ${lo} AND ${hi} finds nothing: the smaller value must come first.`:`${n} of ${items.length} dishes pass.`;
+  };
+  seg($('#f5m'),[['between','BETWEEN (range)'],['in','IN (list)']],mode,v=>{mode=v;ctl();draw()});
+  ctl();draw();
+}
+
+/* ---------- Fig 6: LIKE pattern tester ---------- */
+{
+  const presets=['B%','%Dosa','%Biryani%','_a%','%ee%','______','%a','b%'];
+  const box=$('#f6');
+  box.innerHTML=`<div class=chips id=f6p>${presets.map(p=>`<button type=button class="chip mono" data-p="${E(p)}">'${E(p)}'</button>`).join('')}</div><div class=ctl><label>Pattern<input type=text id=f6i value="B%" spellcheck=false autocomplete=off autocapitalize=off></label><label class=chk><input type=checkbox id=f6cs> Match case (like PostgreSQL)</label></div><div class=toks id=f6k aria-label="How the pattern reads"></div><pre class=live id=f6s></pre><div class=pills id=f6l></div><p class=cap id=f6n></p>`;
+  const rx=(p,cs)=>new RegExp('^'+[...p].map(ch=>ch==='%'?'[\\s\\S]*':ch==='_'?'[\\s\\S]':ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$',cs?'':'i');
+  const toks=p=>{const out=[];let lit='';for(const ch of p){if(ch==='%'||ch==='_'){if(lit)out.push([lit,'exactly this']);lit='';out.push([ch,ch==='%'?'any text, even none':'one character'])}else lit+=ch}if(lit)out.push([lit,'exactly this']);return out};
+  const draw=()=>{
+    const p=$('#f6i').value,cs=$('#f6cs').checked,r=rx(p,cs);
+    $('#f6k').innerHTML=toks(p).map(([t,l])=>`<span class=tok><code>${E(t.replace(/ /g,'·'))}</code><small>${E(l)}</small></span>`).join('');
+    $('#f6s').textContent=`SELECT item_name FROM menu_items\nWHERE item_name LIKE '${p.replace(/'/g,"''")}';`;
+    let n=0;
+    $('#f6l').innerHTML=MENU.map(m=>{const ok=r.test(m.item_name);if(ok)n++;return `<span class="pill ${ok?'on':'off'}">${E(m.item_name)}</span>`}).join('');
+    $('#f6n').textContent=`${n} of ${MENU.length} dishes match`+(cs?', matching case exactly.':', ignoring case as SQLite does.');
+  };
+  $('#f6p').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;$('#f6i').value=b.dataset.p;draw()};
+  $('#f6i').oninput=draw;$('#f6cs').onchange=draw;
+  draw();
+}
+
+/* ---------- Fig 7: DISTINCT ---------- */
+{
+  const S={city:['customers',['city']],vehicle:['delivery_partners',['vehicle']],vc:['delivery_partners',['vehicle','city']],email:['customers',['email']]};
+  let src='city',on=false;
+  const box=$('#f7');
+  box.innerHTML=`<div class=chips id=f7s></div><div class=row style="margin-bottom:10px"><button type=button class="btn pri" id=f7t aria-pressed=false>Add DISTINCT</button></div><pre class=live id=f7q></pre><div class=dl id=f7l></div><p class=cap id=f7n></p>`;
+  const meta=(t,c,n,u)=>{
+    $('#f7q').textContent=`SELECT ${on?'DISTINCT ':''}${c.join(', ')}\nFROM ${t};`;
+    $('#f7n').textContent=on?`${n} rows become ${u}: each repeat folds into the first copy.`:`${n} rows, ${n-u} of them repeat${n-u===1?'s':''} an earlier row.`;
+    $('#f7t').textContent=on?'Remove DISTINCT':'Add DISTINCT';$('#f7t').setAttribute('aria-pressed',String(on));
+    $('#f7l').classList.toggle('on',on);
+  };
+  let cur=null;
+  const draw=()=>{
+    const [t,c]=S[src],rows=FR.rowsOf(t).map(r=>c.map(k=>r[k]));
+    const seen=new Map();
+    const html=rows.map((r,i)=>{const k=JSON.stringify(r),first=seen.has(k)?seen.get(k):(seen.set(k,i+1),0);
+      return `<div class="r${first?' dup':''}"><div><div>${r.map(v=>`<span class="c${v===null?' nul':''}">${E(v===null?'NULL':v)}</span>`).join('')}${first?`<span class=tag>same as row ${first}</span>`:''}</div></div></div>`}).join('');
+    $('#f7l').innerHTML=`<div class=hd>${c.map(k=>`<span class=c>${k}</span>`).join('')}</div>`+html;
+    cur=[t,c,rows.length,seen.size];meta(...cur);
+  };
+  seg($('#f7s'),[['city','city'],['vehicle','vehicle'],['vc','vehicle, city'],['email','email']],src,v=>{src=v;on=false;draw()});
+  $('#f7t').onclick=()=>{on=!on;meta(...cur)};
+  draw();
+}
+
+/* ---------- Fig 8: ORDER BY with sliding rows ---------- */
+{
+  const ids=[1,2,4,7,8,10,12,16],R=MENU.filter(r=>ids.includes(r.item_id));
+  const keys=['none','price','item_name','category'];
+  let k1='price',d1='DESC',k2='none',d2='ASC';
+  const box=$('#f8');
+  box.innerHTML=`<div class=ctl><label>Sort by<select id=f8k1>${opt(keys,k1)}</select></label><label>Direction<select id=f8d1>${opt(['ASC','DESC'],d1)}</select></label><label>Then by<select id=f8k2>${opt(keys,k2)}</select></label><label>Direction<select id=f8d2>${opt(['ASC','DESC'],d2)}</select></label></div><pre class=live id=f8s></pre><div class=srt><div class="sr hd"><span>item_name</span><span>category</span><span class=n>price</span><span></span></div><div id=f8l></div></div><p class=cap id=f8n></p>`;
+  const list=$('#f8l'),el={};
+  R.forEach(r=>{const d=document.createElement('div');d.className='sr';d.innerHTML=`<span>${E(r.item_name)}</span><span>${E(r.category)}</span><span class=n>${E(r.price)}</span><span class=tie></span>`;el[r.item_id]=d;list.appendChild(d)});
+  const cmp=(a,b,k)=>typeof a[k]==='number'?a[k]-b[k]:a[k]<b[k]?-1:a[k]>b[k]?1:0;
+  const draw=()=>{
+    const active=[[k1,d1],[k2,d2]].filter(([k],i)=>k!=='none'&&(i===0||k1!=='none'));
+    $('#f8k2').disabled=$('#f8d2').disabled=k1==='none';$('#f8d1').disabled=k1==='none';
+    $('#f8s').textContent=`SELECT item_name, category, price\nFROM menu_items\nWHERE item_id IN (${ids.join(', ')})`+(active.length?`\nORDER BY ${active.map(([k,d])=>k+' '+d).join(', ')};`:';');
+    const sorted=active.length?R.slice().sort((a,b)=>{for(const [k,d] of active){const c=cmp(a,b,k);if(c)return d==='DESC'?-c:c}return 0}):R.slice();
+    const before=new Map(R.map(r=>[r.item_id,el[r.item_id].getBoundingClientRect().top]));
+    sorted.forEach(r=>list.appendChild(el[r.item_id]));
+    const key=r=>JSON.stringify(active.map(([k])=>r[k])),cnt={};
+    sorted.forEach(r=>{cnt[key(r)]=(cnt[key(r)]||0)+1});
+    let ties=0;
+    sorted.forEach(r=>{const t=active.length&&cnt[key(r)]>1;if(t)ties++;el[r.item_id].classList.toggle('tied',!!t);el[r.item_id].querySelector('.tie').textContent=t?'tie':''});
+    if(!reduce)sorted.forEach(r=>{const e=el[r.item_id],dy=before.get(r.item_id)-e.getBoundingClientRect().top;if(dy){e.style.transition='none';e.style.transform=`translateY(${dy}px)`}});
+    list.offsetHeight;
+    sorted.forEach(r=>{const e=el[r.item_id];e.style.transition='';e.style.transform=''});
+    $('#f8n').textContent=!active.length?'No ORDER BY: rows come back in whatever order the database finds them. Do not rely on it.':ties?`${ties} rows tie on every sort key. Their order is not guaranteed: add another sort column to break the tie.`:'No ties left: every row has a fixed place, so the result is the same every time.';
+  };
+  $('#f8k1').onchange=e=>{k1=e.target.value;draw()};$('#f8d1').onchange=e=>{d1=e.target.value;draw()};
+  $('#f8k2').onchange=e=>{k2=e.target.value;draw()};$('#f8d2').onchange=e=>{d2=e.target.value;draw()};
+  draw();
+}
+
+/* ---------- Fig 9: LIMIT and OFFSET paging ---------- */
+{
+  const P=MENU.slice().sort((a,b)=>b.price-a.price||a.item_id-b.item_id);
+  let size=4,page=0;
+  const box=$('#f9');
+  box.innerHTML=`<div class=ctl><label>Page size<select id=f9z>${opt([3,4,5],size)}</select></label><button type=button class=btn id=f9p>Previous page</button><button type=button class="btn pri" id=f9x>Next page</button></div><pre class=live id=f9s></pre><div class=pg id=f9l></div><p class=cap id=f9n></p>`;
+  const draw=()=>{
+    const pages=Math.ceil(P.length/size),off=page*size,end=Math.min(off+size,P.length);
+    $('#f9s').textContent=`SELECT item_name, price\nFROM menu_items\nORDER BY price DESC, item_id\nLIMIT ${size} OFFSET ${off};`;
+    $('#f9l').innerHTML=P.map((r,i)=>`<div class="${i>=off&&i<end?'on':'off'}"><span class=k>${i+1}</span><span>${E(r.item_name)}</span><span class=n>₹${E(r.price)}</span></div>`).join('');
+    $('#f9n').textContent=`Page ${page+1} of ${pages}: rows ${off+1} to ${end}. OFFSET ${off} skips ${off} row${off===1?'':'s'}, then LIMIT ${size} takes the next ${end-off}.`;
+    $('#f9p').disabled=page===0;$('#f9x').disabled=page>=pages-1;
+  };
+  $('#f9z').onchange=e=>{size=+e.target.value;page=0;draw()};
+  $('#f9p').onclick=()=>{page--;draw()};$('#f9x').onclick=()=>{page++;draw()};
+  draw();
+}
+
+/* ---------- Fig 10: CASE WHEN buckets ---------- */
+{
+  let mode='ok';
+  const SQL={ok:"CASE\n  WHEN total_amount >= 700 THEN 'Large'\n  WHEN total_amount >= 300 THEN 'Medium'\n  ELSE 'Small'\nEND AS order_size",
+    wrong:"CASE\n  WHEN total_amount >= 300 THEN 'Medium'  -- broad test first\n  WHEN total_amount >= 700 THEN 'Large'   -- never reached\n  ELSE 'Small'\nEND AS order_size",
+    noelse:"CASE\n  WHEN total_amount >= 700 THEN 'Large'\n  WHEN total_amount >= 300 THEN 'Medium'\nEND AS order_size   -- no ELSE"};
+  const lab=v=>mode==='wrong'?(v>=300?'Medium':v>=700?'Large':'Small'):v>=700?'Large':v>=300?'Medium':mode==='noelse'?null:'Small';
+  const box=$('#f10');
+  box.innerHTML=`<div class=chips id=f10m></div><pre class=live id=f10s></pre><div class=tbl-wrap><table class="tbl sm" id=f10t></table></div><div class=legend id=f10n></div>`;
+  const draw=()=>{
+    $('#f10s').textContent=SQL[mode];
+    const c={Large:0,Medium:0,Small:0,NULL:0};
+    $('#f10t').innerHTML=`<thead><tr><th>order_id</th><th>total_amount</th><th>order_size</th></tr></thead><tbody>${ORD.map(r=>{const l=lab(r.total_amount);c[l===null?'NULL':l]++;return `<tr>${td(r.order_id)}${td(r.total_amount)}<td><span class="bk ${l===null?'null':l}">${l===null?'NULL':l}</span></td></tr>`}).join('')}</tbody>`;
+    $('#f10n').innerHTML=Object.entries(c).filter(([,n])=>n).map(([k,n])=>`<span><span class="bk ${k==='NULL'?'null':k}">${k}</span> ${n}</span>`).join('');
+  };
+  seg($('#f10m'),[['ok','Correct order'],['wrong','Broad test first'],['noelse','No ELSE']],mode,v=>{mode=v;draw()});
+  draw();
+}
+
+/* ---------- Try-it boxes ---------- */
+mt('try1','SELECT restaurant_name, city\nFROM restaurants;',[
+  {label:'Every column',sql:'SELECT *\nFROM restaurants;'},
+  {label:'Columns in your own order',sql:'SELECT city, restaurant_name, rating\nFROM restaurants;'},
+  {label:'No table needed',sql:"SELECT 'Hello' AS greeting, 2 + 3 AS total;"}],3);
+mt('try2','SELECT item_name, price,\n       price * 2 AS price_for_two\nFROM menu_items;',[
+  {label:'With GST',sql:'SELECT item_name, price,\n       price * 1.05 AS price_with_gst\nFROM menu_items;'},
+  {label:'No alias',sql:'SELECT item_name, price * 2\nFROM menu_items;'},
+  {label:'Alias with spaces',sql:'SELECT item_name AS "Dish name",\n       price - 20 AS "Offer price"\nFROM menu_items;'},
+  {label:'Table alias',sql:'SELECT m.item_name, m.price\nFROM menu_items m;'},
+  {label:'Sort by an alias',sql:'SELECT item_name, price * 2 AS price_for_two\nFROM menu_items\nORDER BY price_for_two;'}],4);
+mt('try3',"SELECT order_id, status, total_amount\nFROM orders\nWHERE total_amount > 300;",[
+  {label:'Not equal <>',sql:"SELECT order_id, status\nFROM orders\nWHERE status <> 'DELIVERED';"},
+  {label:'Same with !=',sql:"SELECT order_id, status\nFROM orders\nWHERE status != 'DELIVERED';"},
+  {label:"Lowercase 'delivered'",sql:"SELECT order_id, status\nFROM orders\nWHERE status = 'delivered';   -- 0 rows: case matters here"},
+  {label:'= NULL (wrong)',sql:'SELECT customer_name, email\nFROM customers\nWHERE email = NULL;   -- never matches'},
+  {label:'IS NULL (right)',sql:'SELECT customer_name, email\nFROM customers\nWHERE email IS NULL;'},
+  {label:'IS NOT NULL',sql:'SELECT customer_name, email\nFROM customers\nWHERE email IS NOT NULL;'}],4);
+mt('try4',"SELECT order_id, payment_method, total_amount\nFROM orders\nWHERE payment_method = 'UPI'\n   OR payment_method = 'CARD' AND total_amount > 300;",[
+  {label:'Without brackets (9 rows)',sql:"SELECT order_id, payment_method, total_amount\nFROM orders\nWHERE payment_method = 'UPI'\n   OR payment_method = 'CARD' AND total_amount > 300;"},
+  {label:'With brackets (7 rows)',sql:"SELECT order_id, payment_method, total_amount\nFROM orders\nWHERE (payment_method = 'UPI' OR payment_method = 'CARD')\n  AND total_amount > 300;"},
+  {label:'NOT',sql:"SELECT order_id, payment_method\nFROM orders\nWHERE NOT payment_method = 'CASH';"},
+  {label:'AND only',sql:"SELECT order_id, status, total_amount\nFROM orders\nWHERE status = 'DELIVERED' AND total_amount >= 500;"}],5);
+mt('try5',"SELECT item_name, price\nFROM menu_items\nWHERE price BETWEEN 99 AND 149;",[
+  {label:'IN a list',sql:"SELECT item_name, category\nFROM menu_items\nWHERE category IN ('Beverage', 'Dessert');"},
+  {label:'Orders in progress',sql:"SELECT order_id, status\nFROM orders\nWHERE status IN ('PREPARING', 'OUT_FOR_DELIVERY');"},
+  {label:'NOT IN',sql:"SELECT order_id, status\nFROM orders\nWHERE status NOT IN ('DELIVERED', 'CANCELLED');"},
+  {label:'BETWEEN on time (misses 105)',sql:"SELECT order_id, order_time\nFROM orders\nWHERE order_time BETWEEN '2026-03-02' AND '2026-03-03';"},
+  {label:'Half-open range (right)',sql:"SELECT order_id, order_time\nFROM orders\nWHERE order_time >= '2026-03-02'\n  AND order_time <  '2026-03-04';"}],4);
+mt('try6',"SELECT item_name\nFROM menu_items\nWHERE item_name LIKE '%Dosa';",[
+  {label:"Starts with B",sql:"SELECT item_name FROM menu_items\nWHERE item_name LIKE 'B%';"},
+  {label:"2nd letter a",sql:"SELECT item_name FROM menu_items\nWHERE item_name LIKE '_a%';"},
+  {label:"NOT LIKE",sql:"SELECT item_name FROM menu_items\nWHERE item_name NOT LIKE '%Pizza%';"},
+  {label:"Emails at mail.com",sql:"SELECT customer_name, email FROM customers\nWHERE email LIKE '%@mail.com';"},
+  {label:"LOWER() LIKE",sql:"SELECT customer_name FROM customers\nWHERE LOWER(customer_name) LIKE '%a%';"}],3);
+mt('try7','SELECT DISTINCT city\nFROM customers;',[
+  {label:'Without DISTINCT',sql:'SELECT city\nFROM customers;'},
+  {label:'Two columns',sql:'SELECT DISTINCT vehicle, city\nFROM delivery_partners;'},
+  {label:'NULL counts once',sql:'SELECT DISTINCT email\nFROM customers;'},
+  {label:'Cuisines',sql:'SELECT DISTINCT cuisine\nFROM restaurants;'},
+  {label:'COUNT(DISTINCT) preview',sql:'SELECT COUNT(DISTINCT city) AS cities\nFROM customers;'}],3);
+mt('try8','SELECT item_name, category, price\nFROM menu_items\nORDER BY price DESC, item_name;',[
+  {label:'Price only (ties)',sql:'SELECT item_name, price\nFROM menu_items\nORDER BY price DESC;'},
+  {label:'Two keys',sql:'SELECT item_name, category, price\nFROM menu_items\nORDER BY category ASC, price DESC;'},
+  {label:'Column not selected',sql:'SELECT item_name\nFROM menu_items\nORDER BY price;'},
+  {label:'By position',sql:'SELECT item_name, price\nFROM menu_items\nORDER BY 2 DESC;'},
+  {label:'NULLs first',sql:'SELECT customer_name, email\nFROM customers\nORDER BY email;'},
+  {label:'NULLS LAST',sql:'SELECT customer_name, email\nFROM customers\nORDER BY email NULLS LAST;'}],4);
+mt('try9','SELECT item_name, price\nFROM menu_items\nORDER BY price DESC\nLIMIT 3;',[
+  {label:'LIMIT 4 (tie at the cut)',sql:'SELECT item_id, item_name, price\nFROM menu_items\nORDER BY price DESC\nLIMIT 4;'},
+  {label:'Page 2',sql:'SELECT item_name, price\nFROM menu_items\nORDER BY price DESC, item_id\nLIMIT 4 OFFSET 4;'},
+  {label:'LIMIT 3, 3 form',sql:'SELECT item_id, item_name\nFROM menu_items\nORDER BY item_id\nLIMIT 3, 3;   -- offset 3, take 3'},
+  {label:'Keyset page',sql:'SELECT item_id, item_name\nFROM menu_items\nWHERE item_id > 8\nORDER BY item_id\nLIMIT 4;'},
+  {label:'TOP (fails here)',sql:'SELECT TOP 3 item_name, price\nFROM menu_items\nORDER BY price DESC;   -- SQL Server only'}],4);
+mt('try10',"SELECT order_id, total_amount,\n       CASE\n         WHEN total_amount >= 700 THEN 'Large'\n         WHEN total_amount >= 300 THEN 'Medium'\n         ELSE 'Small'\n       END AS order_size\nFROM orders;",[
+  {label:'Simple CASE',sql:"SELECT order_id, status,\n       CASE status WHEN 'DELIVERED' THEN 'Done'\n                   WHEN 'CANCELLED' THEN 'Cancelled'\n                   ELSE 'On the way' END AS status_text\nFROM orders;"},
+  {label:'Custom sort order',sql:"SELECT order_id, status\nFROM orders\nORDER BY CASE status\n           WHEN 'OUT_FOR_DELIVERY' THEN 1\n           WHEN 'PREPARING'        THEN 2\n           WHEN 'DELIVERED'        THEN 3\n           WHEN 'CANCELLED'        THEN 4\n         END, order_id;"},
+  {label:'NULLs last, MySQL way',sql:'SELECT customer_name, email\nFROM customers\nORDER BY CASE WHEN email IS NULL THEN 1 ELSE 0 END, email;'},
+  {label:'IIF shortcut',sql:"SELECT item_name, price,\n       IIF(is_veg = 1, 'Veg', 'Non-veg') AS type\nFROM menu_items;"}],7);
+mt('tryall',"SELECT item_name, category, price,\n       price * 2 AS price_for_two,\n       CASE WHEN price >= 250 THEN 'Premium' ELSE 'Regular' END AS tier\nFROM menu_items\nWHERE is_veg = 1\n  AND (category = 'Main' OR category = 'Side')\n  AND item_name NOT LIKE '%Dosa'\nORDER BY price DESC, item_name\nLIMIT 5;",[
+  {label:'Non-veg instead',sql:"SELECT item_name, category, price\nFROM menu_items\nWHERE is_veg = 0\nORDER BY price DESC;"},
+  {label:'Latest orders page',sql:"SELECT order_id, order_time, status, total_amount\nFROM orders\nWHERE status <> 'CANCELLED'\nORDER BY order_time DESC\nLIMIT 5 OFFSET 0;"},
+  {label:'Cities with riders',sql:"SELECT DISTINCT city\nFROM delivery_partners\nORDER BY city;"}],10);
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'Which WHERE finds the orders that have no rider yet (partner_id is missing)?',opts:['WHERE partner_id = NULL','WHERE partner_id IS NULL',"WHERE partner_id = ''"],a:1,why:'Nothing equals NULL, not even NULL, so = NULL never matches. IS NULL returns orders 105 and 111.'},
+  {q:'How does SQL read this WHERE?',code:"WHERE payment_method = 'UPI'\n   OR payment_method = 'CARD' AND total_amount > 300",opts:['(UPI OR CARD) AND > 300','UPI OR (CARD AND > 300)','It is an error'],a:1,why:'AND is applied before OR, so the amount test only sticks to CARD. Every UPI order passes. Add brackets.'},
+  {q:'Does price BETWEEN 149 AND 249 include a ₹249 dish?',opts:['Yes, both ends are included','No, the end is excluded','Only in PostgreSQL'],a:0,why:'BETWEEN is inclusive in every database: it means price >= 149 AND price <= 249.'},
+  {q:'Which pattern finds dish names whose second letter is a?',opts:["LIKE '_a%'","LIKE '%a%'","LIKE 'a_%'","LIKE '%_a'"],a:0,why:"_ is exactly one character, then a, then % for anything. It finds Masala Dosa, Dal Makhani, Margherita Pizza and Garlic Bread."},
+  {q:'SELECT DISTINCT vehicle, city FROM delivery_partners returns how many rows? (3 Bikes, 1 Scooter, 1 Cycle; each Bike rider is in a different city.)',opts:['3','4','5'],a:2,why:'DISTINCT looks at the whole row. All 5 vehicle-and-city pairs are different, so all 5 stay.'},
+  {q:"A CASE checks WHEN total_amount >= 300 THEN 'Medium' before WHEN total_amount >= 700 THEN 'Large'. What does the ₹1046 order get?",opts:['Large','Medium','NULL'],a:1,why:'The first true condition wins. 1046 >= 300 is true, so CASE stops at Medium and never reaches the Large test.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l04',tasks:[
+  {q:'Show item_name, price, and price * 2 named price_for_two, for every dish in the Beverage category.',sol:"SELECT item_name, price, price * 2 AS price_for_two\nFROM menu_items\nWHERE category = 'Beverage';",h:"Add the expression to the SELECT list with AS, and filter WHERE category = 'Beverage'."},
+  {q:'List each cuisine in restaurants once. Return one column: cuisine.',sol:'SELECT DISTINCT cuisine\nFROM restaurants;',h:'SELECT DISTINCT puts each value in the result only once.'},
+  {q:'List customers whose name contains the letter h, in upper or lower case. Return customer_name.',sol:"SELECT customer_name\nFROM customers\nWHERE LOWER(customer_name) LIKE '%h%';",h:"Use LIKE '%h%'. Wrap the column in LOWER() so H at the start counts too (SQLite's LIKE already ignores case, but LOWER works everywhere)."},
+  {q:'List customers who have no email, or who signed up before 2026. Return customer_name.',sol:"SELECT customer_name\nFROM customers\nWHERE email IS NULL OR signup_date < '2026-01-01';",h:"Two tests joined with OR: email IS NULL, and signup_date < '2026-01-01'."},
+  {q:'Show Main or Dessert dishes that cost under ₹100. Return item_name, category, price.',sol:"SELECT item_name, category, price\nFROM menu_items\nWHERE (category = 'Main' OR category = 'Dessert')\n  AND price < 100;",h:'Mixing OR and AND: put brackets around the two category tests. Without them you get every Main dish. category IN (...) also works.'},
+  {q:'Show orders above ₹250 that are not CANCELLED, newest first. Return order_id, order_time, total_amount.',ordered:true,sol:"SELECT order_id, order_time, total_amount\nFROM orders\nWHERE total_amount > 250 AND status <> 'CANCELLED'\nORDER BY order_time DESC;",h:"WHERE total_amount > 250 AND status <> 'CANCELLED', then ORDER BY order_time DESC."},
+  {q:'Show veg Main dishes (is_veg = 1) priced from ₹100 to ₹300 inclusive, cheapest first; break price ties by item_name. Return item_name, price.',ordered:true,sol:"SELECT item_name, price\nFROM menu_items\nWHERE is_veg = 1 AND category = 'Main'\n  AND price BETWEEN 100 AND 300\nORDER BY price, item_name;",h:'BETWEEN 100 AND 300 includes both ends. ORDER BY price, item_name puts Dal Makhani before Veg Biryani.'},
+  {q:'Show the 2nd and 3rd most recently joined delivery partners. Return partner_name, joined_date.',ordered:true,sol:'SELECT partner_name, joined_date\nFROM delivery_partners\nORDER BY joined_date DESC\nLIMIT 2 OFFSET 1;',h:'Sort newest first, skip 1 row with OFFSET, then take 2 with LIMIT.'},
+  {q:'The menu app shows dishes in item_name order, 5 per page. Show page 2. Return item_name.',ordered:true,sol:'SELECT item_name\nFROM menu_items\nORDER BY item_name\nLIMIT 5 OFFSET 5;',h:'Page 2 skips the 5 rows of page 1: LIMIT 5 OFFSET 5.'},
+  {q:"Label each order 'Big' if total_amount is 800 or more, 'Medium' if 300 or more, otherwise 'Small'. Return order_id, total_amount, size.",sol:"SELECT order_id, total_amount,\n       CASE\n         WHEN total_amount >= 800 THEN 'Big'\n         WHEN total_amount >= 300 THEN 'Medium'\n         ELSE 'Small'\n       END AS size\nFROM orders;",h:'CASE WHEN … THEN … WHEN … THEN … ELSE … END AS size. Put the >= 800 test first.'}
+]});
+}
+</script>
+</body>
+</html>

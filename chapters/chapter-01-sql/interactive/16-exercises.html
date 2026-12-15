@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercises and solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--c-easy:light-dark(#2f9a7a,#6cc7a8);--c-medium:light-dark(#3f6fd8,#86a6f0);--c-hard:light-dark(#c4577a,#e597b0);--c-nosql:light-dark(#a35dc4,#c69be0);--c-bonus:light-dark(#d9822b,#e5a15a)}
+.mut{color:var(--mut)}
+.small{font-size:15px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:6px 0 18px}
+.how>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px}
+.how h3{font-size:17px;margin-bottom:4px}
+.how p{font-size:15px;margin:0;color:var(--mut)}
+.trylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 16px;margin:8px 0 0;padding:0;list-style:none}
+.trylist a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+/* workbook controls */
+.ctl{display:grid;gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-weight:600}
+.bar{flex:1 1 200px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
+.prog small{font-weight:500;color:var(--mut);font-size:14px}
+.fgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgrp>span{font-size:14px;color:var(--mut);min-width:5.5em}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.shown{font-size:14px;color:var(--mut);margin:0}
+.clear{margin-left:auto}
+/* group headings */
+.grp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.grp-h small{font-size:15px;font-weight:600;color:var(--mut)}
+.cards{display:grid;gap:14px;margin-top:14px}
+/* exercise card */
+.xc{--gc:var(--c-easy);border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:14px;background:var(--card);padding:14px 16px;display:grid;gap:8px}
+.xc[data-g=medium]{--gc:var(--c-medium)}
+.xc[data-g=hard]{--gc:var(--c-hard)}
+.xc[data-g=nosql]{--gc:var(--c-nosql)}
+.xc[data-g=bonus]{--gc:var(--c-bonus)}
+.xc[hidden]{display:none}
+.xc-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.xc-id{font:700 15px "JetBrains Mono",monospace;color:var(--mut)}
+.xc-top h3{margin:0;font-size:18px;flex:1 1 220px}
+.xc-st{font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.xc-st.ok{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.xc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);align-items:center}
+.xc-meta a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+.lvl{font-weight:700;color:var(--ink);border:1px solid color-mix(in srgb,var(--gc) 55%,var(--line));background:color-mix(in srgb,var(--gc) 12%,var(--card));border-radius:6px;padding:0 8px}
+.xc-q{margin:0}
+.xc-notes{margin:0;font-size:14px;color:var(--mut)}
+.xc-open{justify-self:start}
+.xc-body{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.xc-body[hidden]{display:none}
+.tm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tm-t{font:600 18px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.tm-t small{font:500 14px "Inter",sans-serif;color:var(--mut)}
+.tm-note{font-size:14px;color:var(--mut)}
+.lab{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.xc-hint{margin:0;padding:10px 14px;border-radius:10px;background:var(--pan);font-size:15px}
+.xc-lock{margin:0;font-size:14px;color:var(--mut)}
+.xc-sol{display:grid;gap:10px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));background:color-mix(in srgb,var(--acc) 6%,var(--card));border-radius:12px;padding:12px 14px}
+.xc-sol[hidden]{display:none}
+.xc-sol h4{margin:0;font-size:16px}
+.xc-sol p{margin:0}
+.xc-sol details.deeper{margin:0}
+.xc-sol pre{background:var(--card)}
+.res{font-weight:600}
+.cheat code{font-size:13.5px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Exercises and solutions</h1>
+      <p>Lesson 16 of the SQL chapter: a workbook. 30 SQL exercises that mix topics the way interviews do, 6 NoSQL translations and 4 rewrite challenges, all on FoodRun's data, checked in your browser.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll do here</h2>
+      <ul class="learn">
+        <li>Solve exercises from easy to hard, each one checked against a reference answer</li>
+        <li>Practise at interview pace with an optional timer</li>
+        <li>Read the solution, why it works, and how it changes in other databases</li>
+        <li>Translate SQL thinking to MongoDB, Cassandra, Redis and DynamoDB</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 04 to 14. Each exercise names the lessons it uses, with a link, so you can go back when you are stuck. <b>Nothing new is taught here:</b> this page is for practice.</div>
+  </div>
+</section>
+
+<section class="band alt" id="how">
+  <div class="in">
+    <h2>How this workbook works</h2>
+    <p class="plain"><b>In plain words:</b> read the question, write a query, press Run query. The page runs the reference answer too and tells you if your rows match. If you are stuck, take the hint. The solution opens only after you have tried.</p>
+    <div class="how">
+      <div><h3>Try first</h3><p>The notes say: try for at least 15 minutes before looking. Show solution unlocks after you run a query, or when you press "I tried for 15 minutes".</p></div>
+      <div><h3>Interview pace</h3><p>Targets from the notes: easy 5 minutes, medium 12, hard 20. The timer is optional; start it when you want to practise against the clock.</p></div>
+      <div><h3>How the check works</h3><p>Column names don't matter and row order is ignored, unless the question says "row order matters". Return exactly the columns the question asks for.</p></div>
+      <div><h3>Your progress stays</h3><p>Solved exercises, viewed solutions and your queries are saved in this browser only. Reset data puts the tables back if you change them.</p></div>
+    </div>
+    <h3>Looking for the "Try it yourself" solutions?</h3>
+    <p class="small">The first part of the solutions notes answers the small questions at the end of lessons 04 to 14. Those answers live in each lesson's own Practice section, rebuilt on FoodRun, with a hint and a Show answer button for every task:</p>
+    <ul class="trylist" id="trylist"></ul>
+  </div>
+</section>
+
+<section class="band" id="mapping">
+  <div class="in">
+    <h2>How the exercises became FoodRun exercises</h2>
+    <p class="plain"><b>In plain words:</b> the notes use a company dataset (employees, departments, products). FoodRun has no employees, so each exercise was moved to the FoodRun table with the same shape, keeping its idea and its difficulty.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>In the notes</th><th>On FoodRun</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td><code>employees.salary</code> (ties, ranks, medians)</td><td><code>menu_items.price</code>: it has tied prices (₹299, ₹249 and ₹149 twice each)</td><td>E7, M3, H3, H7</td></tr>
+        <tr><td><code>departments</code></td><td><code>restaurants</code> (each dish belongs to one, like an employee to a department), or a city</td><td>E4, M2, M3, M6, M9, H3, H7</td></tr>
+        <tr><td><code>hire_date</code></td><td><code>delivery_partners.joined_date</code>, <code>customers.signup_date</code></td><td>E2, M9</td></tr>
+        <tr><td><code>manager_id</code> (who manages whom)</td><td><code>customers.referred_by</code> (who invited whom)</td><td>E10, H4</td></tr>
+        <tr><td><code>products</code>, <code>order_items.product_id</code></td><td><code>menu_items</code>, <code>order_items.item_id</code></td><td>E8, M7, H8</td></tr>
+        <tr><td><code>orders.amount</code>, <code>order_date</code></td><td><code>orders.total_amount</code>, <code>order_time</code></td><td>most exercises</td></tr>
+        <tr><td><code>logins(user_id, login_date)</code></td><td><code>app_logins(customer_id, login_date)</code>: the same dates as the notes</td><td>M10, H1, H6</td></tr>
+        <tr><td><code>customer_updates</code></td><td><code>customer_updates</code>: same idea, with an exact duplicate</td><td>H2, H5</td></tr>
+        <tr><td>amounts in tens of thousands</td><td>FoodRun orders are a few hundred rupees, so thresholds shrink (₹50,000 becomes ₹1,000)</td><td>M11</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small mut" style="margin-top:12px">Every card also says what the notes asked, so you can follow along with the markdown. The extra tables <code>customer_updates</code>, <code>app_logins</code> and the <code>referred_by</code> column are switched on for this page, plus a small <code>menu_changes</code> table for H8.</p>
+    <details class="deeper"><summary>Go deeper: SQL in the notes that this SQLite can't run</summary><div>
+      <p>The notes are written in PostgreSQL. The playground is SQLite 3.45, so these were swapped for SQLite equivalents. The PostgreSQL form is kept in each solution's dialect notes.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Notes (PostgreSQL)</th><th>Here (SQLite)</th></tr></thead>
+        <tbody>
+          <tr><td><code>name ~* '^[aeiou]'</code> (regex)</td><td><code>UPPER(SUBSTR(name, 1, 1)) IN (...)</code>; this build has no REGEXP</td></tr>
+          <tr><td><code>EXTRACT(YEAR FROM d)</code>, <code>DATE_TRUNC('month', d)</code></td><td><code>strftime('%Y', d)</code>, <code>strftime('%Y-%m', d)</code></td></tr>
+          <tr><td><code>TO_CHAR(d, 'FMDay')</code>, <code>EXTRACT(ISODOW ...)</code></td><td><code>strftime('%w', d)</code> (0 = Sunday) plus CASE for the name</td></tr>
+          <tr><td><code>DATE '2026-11-29' - hire_date</code></td><td><code>julianday(a) - julianday(b)</code></td></tr>
+          <tr><td><code>PERCENTILE_CONT(0.5) WITHIN GROUP (...)</code></td><td>the row-number approach (H3)</td></tr>
+          <tr><td><code>GENERATE_SERIES(...)</code></td><td>a recursive CTE that counts days (H6)</td></tr>
+          <tr><td><code>IS DISTINCT FROM</code></td><td><code>IS NOT</code>, which is NULL-safe in SQLite (H5)</td></tr>
+          <tr><td><code>MERGE ... WHEN MATCHED THEN DELETE</code></td><td><code>INSERT ... ON CONFLICT DO UPDATE</code> plus <code>DELETE</code>, in one transaction (H8)</td></tr>
+          <tr><td><code>QUALIFY</code> (Snowflake, Databricks)</td><td>a CTE with <code>ROW_NUMBER()</code>, then <code>WHERE rn = 1</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+  </div>
+</section>
+
+<section class="band alt" id="workbook">
+  <div class="in">
+    <h2>Your workbook</h2>
+    <div class="ctl">
+      <div class="prog"><span id="progtext">0 of 38 solved</span><span class="bar"><i id="progbar"></i></span><small id="progsub"></small></div>
+      <div class="fgrp" id="f-lvl" role="group" aria-label="Filter by difficulty"><span>Difficulty</span></div>
+      <div class="fgrp" id="f-tag" role="group" aria-label="Filter by topic"><span>Topic</span></div>
+      <div class="fgrp" id="f-st" role="group" aria-label="Filter by status"><span>Status</span></div>
+      <div class="row"><p class="shown" id="shown" aria-live="polite"></p><button type="button" class="btn clear" id="clear">Clear my progress</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band grp" id="l16-easy">
+  <div class="in">
+    <div class="grp-h"><h2>Easy: E1 to E10</h2><small data-count="easy"></small></div>
+    <p>One or two ideas each. Target: 5 minutes.</p>
+    <div class="cards" data-cards="easy"></div>
+  </div>
+</section>
+
+<section class="band alt grp" id="l16-medium">
+  <div class="in">
+    <div class="grp-h"><h2>Medium: M1 to M12</h2><small data-count="medium"></small></div>
+    <p>Two or three ideas combined, often a window function or conditional aggregation. Target: 12 minutes.</p>
+    <div class="cards" data-cards="medium"></div>
+  </div>
+</section>
+
+<section class="band grp" id="l16-hard">
+  <div class="in">
+    <div class="grp-h"><h2>Hard: H1 to H8</h2><small data-count="hard"></small></div>
+    <p>Classic interview patterns: gaps and islands, SCD history, medians, recursion, change feeds. Target: 20 minutes.</p>
+    <div class="cards" data-cards="hard"></div>
+  </div>
+</section>
+
+<section class="band alt grp" id="l16-nosql">
+  <div class="in">
+    <div class="grp-h"><h2>NoSQL translation: N1 to N6</h2><small data-count="nosql"></small></div>
+    <p>The playground runs SQLite only, so write these on paper first. The solution shows the reference answer as read-only code with a plain explanation. Each card also has a runnable SQL version of the same question on FoodRun, which is what the check uses.</p>
+    <div class="cards" data-cards="nosql"></div>
+  </div>
+</section>
+
+<section class="band grp" id="l16-bonus">
+  <div class="in">
+    <div class="grp-h"><h2>Bonus: rewrite challenges</h2><small data-count="bonus"></small></div>
+    <p>The notes ask you to rewrite four solutions in another database's dialect. Write the dialect version on paper; the solution shows it. In the editor, rewrite the query in SQLite under one rule (for example "no window function"). The check confirms your rewrite returns the same rows as the original.</p>
+    <div class="cards" data-cards="bonus"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet: patterns from this workbook</h2>
+    <div class="cheat">
+      <div><b>Top or Nth per group</b><code>ROW_NUMBER() OVER (
+  PARTITION BY k ORDER BY t DESC)
+-- in a CTE, then WHERE rn = N</code></div>
+      <div><b>"Every row was X"</b><code>HAVING SUM(CASE WHEN NOT x
+  THEN 1 ELSE 0 END) = 0</code></div>
+      <div><b>Percent of rows</b><code>ROUND(100.0 * SUM(CASE ...)
+  / COUNT(*), 1)</code></div>
+      <div><b>Running total that reaches N</b><code>SUM(x) OVER (PARTITION BY k
+  ORDER BY t ROWS BETWEEN
+  UNBOUNDED PRECEDING AND
+  CURRENT ROW)</code></div>
+      <div><b>Gaps and islands</b><code>day - ROW_NUMBER() OVER (
+  PARTITION BY k ORDER BY day)
+-- same value = same streak</code></div>
+      <div><b>SCD Type 2</b><code>valid_to = LEAD(updated_at)
+  OVER (PARTITION BY k
+        ORDER BY updated_at)</code></div>
+      <div><b>Median without a function</b><code>rn IN ((n + 1) / 2,
+       (n + 2) / 2)
+-- then AVG</code></div>
+      <div><b>Every day, even empty ones</b><code>WITH RECURSIVE days AS (...)
+SELECT ... FROM days
+LEFT JOIN facts ...</code></div>
+      <div><b>Pairs bought together</b><code>JOIN order_items b
+  ON a.order_id = b.order_id
+ AND a.item_id &lt; b.item_id</code></div>
+      <div><b>Upsert plus delete</b><code>INSERT ... ON CONFLICT (id)
+  DO UPDATE SET ...;
+DELETE ... WHERE op = 'D';</code></div>
+    </div>
+    <details class="deeper"><summary>How to practise with this page (from the notes)</summary><div>
+      <p>1. Write your answer here first (the notes say PostgreSQL; the playground is SQLite, and each solution lists the PostgreSQL form).</p>
+      <p>2. Then rewrite it for one other database you are targeting (SQL Server, Databricks, Snowflake and so on), using the dialect notes under each solution.</p>
+      <p>3. Time yourself: easy 5 minutes, medium 12, hard 20. That is typical interview pace. If you go over, finish anyway; speed comes from repetition.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=FR.esc;
+FR.nav($('#nav'),'16');
+
+/* ---------- data setup: switch on the extra tables before any editor exists ---------- */
+const CHANGES=[[6,2,'Filter Coffee','Beverage',45,1,'U'],[16,null,null,null,null,null,'D'],[17,6,'Sprout Bowl','Main',279,1,'I']];
+const lit=v=>v===null?'NULL':typeof v==='number'?String(v):"'"+String(v).replace(/'/g,"''")+"'";
+FR.addSetup(FR.EXTRA.customer_updates);
+FR.addSetup(FR.EXTRA.referrals);
+FR.addSetup(FR.EXTRA.app_logins);
+FR.addSetup('CREATE TABLE menu_changes (item_id INT, restaurant_id INT, item_name VARCHAR(60), category VARCHAR(20), price DECIMAL(8,2), is_veg BOOLEAN, op CHAR(1));\nINSERT INTO menu_changes VALUES '+CHANGES.map(r=>'('+r.map(lit).join(', ')+')').join(', ')+';');
+/* The expected menu after the change feed, built from FoodRun's own rows. H8 and bonus 4 are checked against this, not against live data. */
+const finalMenu=(()=>{
+  const m=new Map(FR.T.menu_items.rows.map(r=>[r[0],[r[0],r[2],r[4]]]));
+  CHANGES.forEach(c=>{if(c[6]==='D')m.delete(c[0]);else m.set(c[0],[c[0],c[2],c[4]])});
+  return 'SELECT * FROM (VALUES '+[...m.values()].sort((a,b)=>a[0]-b[0]).map(r=>'('+r.map(lit).join(', ')+')').join(', ')+')';
+})();
+
+/* ---------- lessons and topics ---------- */
+const TAGS={'01':'NoSQL','04':'Filter and sort','05':'NULLs','06':'GROUP BY','07':'Strings and dates','08':'Joins','09':'Subqueries and CTEs','10':'Window functions','12':'Changing data','13':'Transactions','14':'Indexes'};
+const lessonOf=n=>FR.LESSONS.find(l=>l[0]===n);
+const lessonA=(n,text,hash)=>{const l=lessonOf(n),h=l?FR.lessonHref(l):'';return h?`<a href="${esc(h+(hash||''))}">${esc(text)}</a>`:esc(text)};
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+$('#trylist').innerHTML=['04','05','06','07','08','09','10','11','12','13','14'].map(n=>{const l=lessonOf(n);return `<li>${lessonA(n,`Lesson ${n} · ${l[1]}: Practice`,'#practice')}</li>`}).join('');
+
+const LV={easy:['Easy',5],medium:['Medium',12],hard:['Hard',20],nosql:['NoSQL',12],bonus:['Bonus',12]};
+
+/* ---------- the exercises ---------- */
+const EX=[
+/* ===== EASY ===== */
+{id:'E1',g:'easy',t:'Customers whose name starts with a vowel',tags:['04','07'],uses:'LIKE / regex',
+ q:"List the `customer_name` of every customer whose name starts with a vowel (A, E, I, O or U, any case).",
+ notes:'List employees whose name starts with a vowel.',
+ h:'Take the first letter with SUBSTR(customer_name, 1, 1), make it upper case, and test it with IN (...). Five LIKE patterns joined with OR work too.',
+ sol:`SELECT customer_name
+FROM customers
+WHERE UPPER(SUBSTR(customer_name, 1, 1)) IN ('A', 'E', 'I', 'O', 'U');`,
+ res:'1 row: Anil.',
+ why:`<code>SUBSTR(name, 1, 1)</code> takes the first character. <code>UPPER</code> makes the test case-insensitive, so "anil" would match too. The notes use a regular expression; this SQLite build has no REGEXP, and the IN list is portable to every database anyway.`,
+ dia:`<p><b>PostgreSQL:</b> <code>WHERE customer_name ~* '^[aeiou]'</code> (<code>~*</code> is a case-insensitive regex match). <b>MySQL:</b> <code>REGEXP '^[aeiou]'</code>, case-insensitive with the default collation. <b>SQL Server:</b> no regex, but LIKE has character sets: <code>LIKE '[AEIOU]%'</code>. <b>Oracle:</b> <code>REGEXP_LIKE(customer_name, '^[aeiou]', 'i')</code>. <b>Spark:</b> <code>customer_name RLIKE '(?i)^[aeiou]'</code>. The notes' portable form uses <code>LEFT(name, 1)</code>; SQLite has no LEFT, so use <code>SUBSTR</code>.</p>`},
+{id:'E2',g:'easy',t:'Riders who joined each year',tags:['07','06'],uses:'EXTRACT, GROUP BY',ordered:true,
+ q:"Show each year and how many delivery partners joined in it (from `joined_date`), oldest year first. Return the year and the count. Row order matters.",
+ notes:'Show the number of employees hired in each year, oldest year first.',
+ h:"strftime('%Y', joined_date) gives the year as text. GROUP BY it, COUNT(*), then ORDER BY the year.",
+ sol:`SELECT strftime('%Y', joined_date) AS join_year,
+       COUNT(*) AS riders
+FROM delivery_partners
+GROUP BY join_year
+ORDER BY join_year;`,
+ res:'2024: 1, 2025: 3, 2026: 1.',
+ why:`Pull the year out of the date, then group on it. SQLite returns the year as text ('2024'), which still sorts correctly because every year has four digits. SQLite also lets you GROUP BY the alias <code>join_year</code>; not every database does.`,
+ dia:`<p><b>PostgreSQL, MySQL, Oracle, Snowflake, BigQuery:</b> <code>EXTRACT(YEAR FROM joined_date)</code>. <b>SQL Server, MySQL, Spark:</b> <code>YEAR(joined_date)</code>. The notes write <code>GROUP BY 1 ORDER BY 1</code> (by position): PostgreSQL, MySQL, Snowflake, BigQuery, Spark and SQLite accept it; SQL Server and Oracle don't, so repeat the expression there.</p>`},
+{id:'E3',g:'easy',t:'Revenue per customer city',tags:['08','06'],uses:'JOIN, GROUP BY',ordered:true,
+ q:"Show the total `total_amount` of all orders that are not CANCELLED, per customer `city`, highest first. Return city and revenue. Row order matters.",
+ notes:'Show the total non-cancelled revenue per customer city, highest first.',
+ h:"The city is on customers, the money is on orders: JOIN them on customer_id. Filter status <> 'CANCELLED' in WHERE, then GROUP BY c.city.",
+ sol:`SELECT c.city, SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status <> 'CANCELLED'
+GROUP BY c.city
+ORDER BY revenue DESC;`,
+ res:'Mumbai ₹2,392 · Bangalore ₹1,577 · Hyderabad ₹1,144 · Chennai ₹520.',
+ why:`WHERE removes order 105 (cancelled) before grouping. "Not cancelled" keeps the orders still in progress (111 PREPARING, 112 OUT_FOR_DELIVERY); if the question said "delivered", you would filter <code>status = 'DELIVERED'</code> instead. Bangalore is ₹1,577 = Anil's 260 + 778 + 200 plus Deepa's 339.`,
+ dia:`<p>Standard SQL; runs unchanged everywhere. <code>&lt;&gt;</code> and <code>!=</code> both work in every major database. Watch out: if <code>status</code> could be NULL, <code>status &lt;&gt; 'CANCELLED'</code> drops those rows too (lesson 05).</p>`},
+{id:'E4',g:'easy',t:'Riders in a city with a pure-veg restaurant',tags:['09','08'],uses:'JOIN on non-key columns / EXISTS',
+ q:"Which delivery partners are based in a city that has at least one pure-veg restaurant (`is_pure_veg = 1`)? Return `partner_name` and `city`, each rider once.",
+ notes:'Which departments are located in a city where we also have customers? (On FoodRun every city has customers and restaurants, so the question compares riders with pure-veg restaurants instead.)',
+ h:'Match on city, which is not a key. WHERE EXISTS (SELECT 1 FROM restaurants r WHERE r.city = p.city AND r.is_pure_veg = 1).',
+ sol:`SELECT p.partner_name, p.city
+FROM delivery_partners p
+WHERE EXISTS (
+  SELECT 1
+  FROM restaurants r
+  WHERE r.city = p.city
+    AND r.is_pure_veg = 1
+);`,
+ res:'4 rows: Ramesh and Imran (Bangalore), Sana (Mumbai), Vijay (Chennai). Kiran is not there: Hyderabad has no pure-veg restaurant.',
+ why:`EXISTS answers "is there at least one match?" and returns each rider once, however many restaurants match. A JOIN on city would repeat a rider once per matching restaurant, so with a JOIN you would need DISTINCT. Here each city has only one pure-veg restaurant, so a JOIN happens to give the same rows, but EXISTS is the safe habit.`,
+ dia:`<p><code>WHERE p.city IN (SELECT city FROM restaurants WHERE is_pure_veg = 1)</code> also works everywhere. PostgreSQL would store <code>is_pure_veg</code> as a real BOOLEAN, so you would write <code>WHERE r.is_pure_veg</code> or <code>= TRUE</code>; SQL Server uses BIT (<code>= 1</code>).</p>`},
+{id:'E5',g:'easy',t:'Signed up in February 2026',tags:['04','07'],uses:'Date range',
+ q:"List `customer_name` and `signup_date` of customers who signed up in February 2026.",
+ notes:'List customers who signed up in February 2026.',
+ h:"Use a half-open range: signup_date >= '2026-02-01' AND signup_date < '2026-03-01'.",
+ sol:`SELECT customer_name, signup_date
+FROM customers
+WHERE signup_date >= '2026-02-01'
+  AND signup_date < '2026-03-01';`,
+ res:'2 rows: Farhan (2026-02-20) and Gita (2026-02-02).',
+ why:`"From the first of the month, up to but not including the first of the next month" is right for any month length and also works when the column holds a time of day. It keeps the column bare, so an index on it can be used (lesson 14).`,
+ dia:`<p>Works as written in PostgreSQL, MySQL, SQL Server and SQLite. Oracle wants date literals: <code>signup_date &gt;= DATE '2026-02-01'</code>. Avoid <code>BETWEEN '2026-02-01' AND '2026-02-28'</code> on timestamps (it misses times on the 28th) and avoid wrapping the column, like <code>strftime('%Y-%m', signup_date) = '2026-02'</code>, which can't use an index.</p>`},
+{id:'E6',g:'easy',t:"Each customer's biggest order",tags:['06'],uses:'GROUP BY / MAX',
+ q:"Show each `customer_id` that has orders, with their highest single `total_amount`.",
+ notes:"Show each customer's highest single order amount.",
+ h:'GROUP BY customer_id and take MAX(total_amount).',
+ sol:`SELECT customer_id, MAX(total_amount) AS max_order
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id;`,
+ res:'6 rows: 1 → 778, 2 → 898, 3 → 320, 4 → 339, 6 → 1046, 7 → 796. Farhan (5) has no orders, so he is not listed.',
+ why:`One output row per customer, with the largest amount in their group. To show Farhan with NULL or 0, start from customers and LEFT JOIN orders (lesson 08).`,
+ dia:`<p>Standard SQL everywhere. If you also need <em>which</em> order was the biggest, MAX alone can't tell you; use ROW_NUMBER per customer (see M1).</p>`},
+{id:'E7',g:'easy',t:'Dishes that share a price',tags:['10','06'],uses:'Window COUNT / self join',
+ q:"List `item_name` and `price` of every menu item whose price is the same as at least one other item's price.",
+ notes:'List employees who share their salary with at least one other employee.',
+ h:'COUNT(*) OVER (PARTITION BY price) tells each row how many items have its price. Keep rows where that count is more than 1 (in an outer query).',
+ sol:`SELECT item_name, price
+FROM (
+  SELECT item_name, price,
+         COUNT(*) OVER (PARTITION BY price) AS same_price
+  FROM menu_items
+) t
+WHERE same_price > 1
+ORDER BY price DESC, item_name;`,
+ res:'6 rows: ₹299 (Chicken Dum Biryani, Margherita Pizza), ₹249 (Dal Makhani, Veg Biryani), ₹149 (Cold Pressed Juice, Garlic Bread).',
+ why:`A window COUNT keeps every row and adds the size of its price group. You can't filter on a window function in WHERE, so the filter goes in the outer query. Without windows: <code>WHERE price IN (SELECT price FROM menu_items GROUP BY price HAVING COUNT(*) &gt; 1)</code>.`,
+ dia:`<p>Window functions work in PostgreSQL, SQL Server, Oracle, Snowflake, BigQuery, Spark and MySQL 8+. In Snowflake, Databricks and BigQuery you can skip the subquery: <code>QUALIFY COUNT(*) OVER (PARTITION BY price) &gt; 1</code>. A self join (<code>a.price = b.price AND a.item_id &lt;&gt; b.item_id</code>) also works but needs DISTINCT when three items share a price.</p>`},
+{id:'E8',g:'easy',t:'Dishes above the average price',tags:['09'],uses:'Scalar subquery',
+ q:"List `item_name` and `price` of menu items priced above the average menu item price.",
+ notes:'List products priced above the average product price.',
+ h:'WHERE price > (SELECT AVG(price) FROM menu_items).',
+ sol:`SELECT item_name, price
+FROM menu_items
+WHERE price > (SELECT AVG(price) FROM menu_items)
+ORDER BY price DESC;`,
+ res:'The average is ₹191.56, so 7 rows: Pepperoni Pizza 449, Butter Chicken 349, Quinoa Salad 329, Chicken Dum Biryani 299, Margherita Pizza 299, Veg Biryani 249, Dal Makhani 249.',
+ why:`The inner query returns one number (a scalar subquery), so it can sit where a value goes. <code>WHERE price &gt; AVG(price)</code> fails, because aggregates aren't allowed in WHERE.`,
+ dia:`<p>Standard SQL everywhere. The window version, <code>AVG(price) OVER ()</code> in a CTE, also works and reads the table once.</p>`},
+{id:'E9',g:'easy',t:'Orders per weekday',tags:['07','06'],uses:'Date formatting',
+ q:"Count the orders placed on each weekday. Return the weekday name (Monday, Tuesday…) and the count. Days with no orders can be left out. Monday first is nice but not checked.",
+ notes:'Count the orders placed on each weekday (Monday, Tuesday…).',
+ h:"strftime('%w', order_time) gives '0' for Sunday up to '6' for Saturday. Turn that into a name with CASE, and GROUP BY the number.",
+ sol:`SELECT CASE strftime('%w', order_time)
+         WHEN '0' THEN 'Sunday'    WHEN '1' THEN 'Monday'
+         WHEN '2' THEN 'Tuesday'   WHEN '3' THEN 'Wednesday'
+         WHEN '4' THEN 'Thursday'  WHEN '5' THEN 'Friday'
+         ELSE 'Saturday'
+       END AS weekday,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY strftime('%w', order_time)
+ORDER BY (CAST(strftime('%w', order_time) AS INTEGER) + 6) % 7;`,
+ res:'Monday 4, Tuesday 1, Wednesday 1, Thursday 1, Friday 1, Saturday 1, Sunday 3.',
+ why:`1 March 2026 was a Sunday, so 101 and 102 count for Sunday, and 9 March (111, 112) is a Monday. Grouping on the number, not the name, lets you sort Monday first: <code>(day + 6) % 7</code> turns Sunday's 0 into 6 and Monday's 1 into 0.`,
+ dia:`<p><b>PostgreSQL:</b> <code>TO_CHAR(order_time, 'FMDay')</code> and sort by <code>EXTRACT(ISODOW FROM order_time)</code> (1 = Monday). <b>MySQL:</b> <code>DAYNAME(order_time)</code>, sort by <code>WEEKDAY()</code> (0 = Monday). <b>SQL Server:</b> <code>DATENAME(weekday, order_time)</code>; <code>DATEPART(weekday, ...)</code> depends on the DATEFIRST setting. <b>Oracle:</b> <code>TO_CHAR(order_time, 'FMDay')</code> (without FM the name is padded with spaces). <b>Spark:</b> <code>date_format(order_time, 'EEEE')</code>, <code>dayofweek()</code> (1 = Sunday). <b>Snowflake:</b> <code>DAYNAME()</code> returns 'Mon'. <b>BigQuery:</b> <code>FORMAT_TIMESTAMP('%A', order_time)</code>. SQLite gives only the number, hence the CASE.</p>`},
+{id:'E10',g:'easy',t:'Customers who invited someone',tags:['09','08'],uses:'EXISTS / self join',
+ q:"FoodRun records who invited whom in `customers.referred_by`. List the `customer_name` of every customer who invited at least one other customer.",
+ notes:'List every employee who manages at least one person. (manager_id becomes referred_by.)',
+ h:'The same table plays two roles. WHERE EXISTS (SELECT 1 FROM customers c WHERE c.referred_by = r.customer_id).',
+ sol:`SELECT r.customer_name
+FROM customers r
+WHERE EXISTS (
+  SELECT 1
+  FROM customers c
+  WHERE c.referred_by = r.customer_id
+)
+ORDER BY r.customer_id;`,
+ res:'3 rows: Anil, Bhavna, Deepa.',
+ why:`Read <code>r</code> as "the referrer" and <code>c</code> as "a customer they invited". Anil invited two people but appears once, because EXISTS stops at the first match. A self join would need DISTINCT.`,
+ dia:`<p>Runs everywhere. Beware the opposite question, "who invited nobody?": <code>WHERE customer_id NOT IN (SELECT referred_by FROM customers)</code> returns <b>zero rows</b>, because <code>referred_by</code> contains NULLs (lesson 05, the NOT IN trap). Use <code>NOT EXISTS</code>, or add <code>WHERE referred_by IS NOT NULL</code> inside.</p>`},
+
+/* ===== MEDIUM ===== */
+{id:'M1',g:'medium',t:"Each customer's second most recent order",tags:['10','09'],uses:'ROW_NUMBER',
+ q:"For each customer with at least 2 orders, show their second most recent order: `customer_id`, `order_id`, `order_time`. Count every order, whatever its status.",
+ notes:'For each customer with at least 2 orders, show their second most recent order.',
+ h:'Number each customer\'s orders newest first with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC, order_id DESC). Keep rn = 2 in an outer query.',
+ sol:`WITH r AS (
+  SELECT customer_id, order_id, order_time,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                            ORDER BY order_time DESC, order_id DESC) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_time
+FROM r
+WHERE rn = 2
+ORDER BY customer_id;`,
+ res:'5 rows: 1 → 102, 2 → 103, 3 → 104, 4 → 105, 7 → 106. Gita has only one order, so she has no second one.',
+ why:`ROW_NUMBER restarts at 1 for each customer. A customer with one order never gets rn = 2, so "at least 2 orders" takes care of itself. The extra <code>order_id DESC</code> breaks ties when two orders share a time, so the answer is always the same.`,
+ dia:`<p><b>Snowflake, Databricks, BigQuery:</b> <code>QUALIFY ROW_NUMBER() OVER (...) = 2</code> instead of the CTE. <b>SQL Server:</b> the same CTE, or <code>CROSS APPLY</code> with <code>OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY</code> (see bonus 1). <b>MySQL:</b> 8.0+ for window functions.</p>`},
+{id:'M2',g:'medium',t:'The restaurant with the most delivered revenue',tags:['06','08'],uses:'GROUP BY + ORDER/LIMIT or RANK',
+ q:"Which restaurant has the highest total `total_amount` from DELIVERED orders? Return `restaurant_name` and the total, one row.",
+ notes:'Which department has the highest total payroll? Show the name and the total.',
+ h:'Join orders to restaurants, keep DELIVERED, GROUP BY restaurant_name, ORDER BY the sum DESC, LIMIT 1.',
+ sol:`SELECT r.restaurant_name, SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.restaurant_name
+ORDER BY revenue DESC
+LIMIT 1;`,
+ res:'Slice Street, ₹2,392 (then Punjab Dhaba ₹1,117, Biryani Junction ₹796, Chennai Tiffins ₹520, Udupi Upahar ₹260).',
+ why:`Total per restaurant, sort, keep the top. LIMIT 1 silently drops a tie for first place; to keep ties, rank the totals with <code>RANK() OVER (ORDER BY SUM(o.total_amount) DESC)</code> in a CTE and keep rank 1.`,
+ dia:`<p><b>SQL Server:</b> <code>SELECT TOP 1 ...</code>, or <code>TOP 1 WITH TIES</code> to keep ties. <b>Oracle, PostgreSQL:</b> <code>FETCH FIRST 1 ROW ONLY</code>; <code>FETCH FIRST 1 ROW WITH TIES</code> in Oracle and PostgreSQL 13+. MySQL, Snowflake, BigQuery, Spark: <code>LIMIT 1</code>.</p>`},
+{id:'M3',g:'medium',t:'Price ranks and the gap to the next dearer dish',tags:['10'],uses:'RANK, DENSE_RANK, LAG',ordered:true,
+ q:"For each menu item show `item_name`, `restaurant_id`, `price`, its price rank across all items (RANK, dearest = 1), its rank inside its restaurant (DENSE_RANK), and how much cheaper it is than the next dearer item overall (NULL for the dearest). Sort by price DESC, then item_id. Row order matters.",
+ notes:'For each employee, show their salary rank in the company, their rank in their department, and how much less they earn than the next-higher earner.',
+ h:'Three window functions in one SELECT. The gap is LAG(price) OVER (ORDER BY price DESC, item_id) - price.',
+ sol:`SELECT item_name, restaurant_id, price,
+       RANK()       OVER (ORDER BY price DESC)                            AS overall_rank,
+       DENSE_RANK() OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS restaurant_rank,
+       LAG(price)   OVER (ORDER BY price DESC, item_id) - price           AS gap_to_next_higher
+FROM menu_items
+ORDER BY price DESC, item_id;`,
+ res:'16 rows. The two ₹299 dishes are both rank 4 and the next is rank 6 (RANK leaves a gap). Margherita Pizza\'s gap is 0: the dish just above it costs the same.',
+ why:`Each window has its own OVER, so one query can rank overall and per restaurant at once. LAG looks one row back in the given order. Adding <code>item_id</code> to that order makes "the row before" well defined when prices tie.`,
+ dia:`<p>Same syntax in PostgreSQL, SQL Server, Oracle, MySQL 8+, Snowflake, BigQuery and Spark. <code>LAG(price, 1, price)</code> gives a default instead of NULL for the first row. Ask in an interview: "should ties leave gaps?" That decides RANK or DENSE_RANK.</p>`},
+{id:'M4',g:'medium',t:'Customers whose every order was delivered',tags:['06'],uses:'HAVING with conditional aggregation',
+ q:"Find customers whose every order has status DELIVERED. Return `customer_name`. Customers with no orders don't count.",
+ notes:'Find customers whose every order was delivered.',
+ h:"Join customers to orders, GROUP BY customer, and in HAVING count the orders that are NOT delivered: SUM(CASE WHEN status <> 'DELIVERED' THEN 1 ELSE 0 END) = 0.",
+ sol:`SELECT c.customer_name
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_name
+HAVING SUM(CASE WHEN o.status <> 'DELIVERED' THEN 1 ELSE 0 END) = 0;`,
+ res:'3 rows: Bhavna, Chetan, Gita. Anil has 111 PREPARING, Deepa has 105 CANCELLED, Harish has 112 OUT_FOR_DELIVERY.',
+ why:`"Every row is X" is the same as "no row is not X": count the bad rows and keep groups where that count is 0. The inner JOIN drops Farhan, who has no orders (with no orders, "every order was delivered" would be trivially true).`,
+ dia:`<p><b>PostgreSQL:</b> <code>HAVING BOOL_AND(o.status = 'DELIVERED')</code> or <code>COUNT(*) FILTER (WHERE o.status &lt;&gt; 'DELIVERED') = 0</code>. Portable alternative: <code>MIN(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) = 1</code>. Another way: EXISTS a delivered order AND NOT EXISTS any other order.</p>`},
+{id:'M5',g:'medium',t:'Signups and buyers per month',tags:['07','09','08'],uses:'Combining two aggregations',ordered:true,
+ q:"For each month in the data (from `signup_date` or `order_time`), show the month as 'YYYY-MM', the number of new signups and the number of distinct customers who placed a non-cancelled order. Use 0, not NULL, when there are none. Oldest month first. Row order matters.",
+ notes:'For each month in the data, show the number of new signups and the number of distinct customers who placed a non-cancelled order.',
+ h:"Build three CTEs: all months (a UNION of both), signups per month, buyers per month. Then LEFT JOIN the two counts onto the months and COALESCE to 0.",
+ sol:`WITH months AS (
+  SELECT strftime('%Y-%m', signup_date) AS m FROM customers
+  UNION
+  SELECT strftime('%Y-%m', order_time) FROM orders
+),
+signups AS (
+  SELECT strftime('%Y-%m', signup_date) AS m, COUNT(*) AS new_customers
+  FROM customers GROUP BY 1
+),
+buyers AS (
+  SELECT strftime('%Y-%m', order_time) AS m, COUNT(DISTINCT customer_id) AS ordering_customers
+  FROM orders WHERE status <> 'CANCELLED' GROUP BY 1
+)
+SELECT months.m AS month,
+       COALESCE(s.new_customers, 0)      AS new_customers,
+       COALESCE(b.ordering_customers, 0) AS ordering_customers
+FROM months
+LEFT JOIN signups s ON s.m = months.m
+LEFT JOIN buyers  b ON b.m = months.m
+ORDER BY month;`,
+ res:'5 rows: 2025-11 (1, 0), 2025-12 (1, 0), 2026-01 (2, 0), 2026-02 (2, 0), 2026-03 (1, 6).',
+ why:`Two different counts come from two different tables, so aggregate each one on its own first, then join the small results. Joining customers to orders first and counting would multiply rows (the fan-out trap, lesson 08). The months CTE makes sure a month with signups but no orders still appears.`,
+ dia:`<p>Month bucket: <b>PostgreSQL, Snowflake, Databricks:</b> <code>DATE_TRUNC('month', d)</code>. <b>MySQL:</b> <code>DATE_FORMAT(d, '%Y-%m-01')</code>. <b>SQL Server:</b> <code>DATETRUNC(month, d)</code> (2022+) or <code>DATEFROMPARTS(YEAR(d), MONTH(d), 1)</code>. <b>Oracle:</b> <code>TRUNC(d, 'MM')</code>. <b>BigQuery:</b> <code>DATE_TRUNC(d, MONTH)</code>. <code>GROUP BY 1</code> is not allowed in SQL Server or Oracle.</p>`},
+{id:'M6',g:'medium',t:"Each restaurant's top customer",tags:['10','06','09'],uses:'GROUP BY + RANK per partition',
+ q:"For each restaurant, show the customer who spent the most there on orders that are not CANCELLED. Return `restaurant_name`, `customer_name` and the amount spent. Keep ties.",
+ notes:'For each month, show the customer with the highest non-cancelled revenue. (FoodRun\'s orders are all in March 2026, so per month would give one row; the same pattern runs per restaurant.)',
+ h:'First GROUP BY restaurant_id, customer_id to get spend. Then RANK() OVER (PARTITION BY restaurant_id ORDER BY spent DESC) and keep rank 1. Join names at the end.',
+ sol:`WITH spend AS (
+  SELECT restaurant_id, customer_id, SUM(total_amount) AS spent
+  FROM orders
+  WHERE status <> 'CANCELLED'
+  GROUP BY restaurant_id, customer_id
+),
+ranked AS (
+  SELECT spend.*,
+         RANK() OVER (PARTITION BY restaurant_id ORDER BY spent DESC) AS rk
+  FROM spend
+)
+SELECT rs.restaurant_name, c.customer_name, ranked.spent
+FROM ranked
+JOIN restaurants rs ON rs.restaurant_id = ranked.restaurant_id
+JOIN customers c    ON c.customer_id    = ranked.customer_id
+WHERE ranked.rk = 1
+ORDER BY rs.restaurant_name;`,
+ res:'5 rows: Biryani Junction → Harish 1144, Chennai Tiffins → Chetan 520, Punjab Dhaba → Anil 778, Slice Street → Bhavna 1346, Udupi Upahar → Anil 460. Green Bowl has no orders.',
+ why:`Group first (one row per restaurant and customer), then rank inside each restaurant. A window function runs after GROUP BY, which is why it can rank the sums. RANK keeps both customers if two tie; ROW_NUMBER would pick one at random.`,
+ dia:`<p><b>Snowflake, Databricks, BigQuery:</b> <code>QUALIFY RANK() OVER (...) = 1</code> straight after GROUP BY, no second CTE. For the notes' per-month version, group by <code>DATE_TRUNC('month', order_time)</code> instead of <code>restaurant_id</code>.</p>`},
+{id:'M7',g:'medium',t:'Dishes ordered together',tags:['08','06'],uses:'Self join on order_items',
+ q:"For each pair of different menu items, count how many orders contain both. Return the two `item_name`s and the count, each pair once.",
+ notes:'"Products bought together": for each pair of products, count how many orders contain both.',
+ h:'Join order_items to itself on the same order_id with a.item_id < b.item_id, then join menu_items twice for the names and GROUP BY the pair.',
+ sol:`SELECT ma.item_name AS item_a, mb.item_name AS item_b,
+       COUNT(*) AS orders_together
+FROM order_items a
+JOIN order_items b ON a.order_id = b.order_id
+                  AND a.item_id < b.item_id   -- no self-pairs, no mirror pairs
+JOIN menu_items ma ON ma.item_id = a.item_id
+JOIN menu_items mb ON mb.item_id = b.item_id
+GROUP BY ma.item_name, mb.item_name
+ORDER BY orders_together DESC, item_a, item_b;`,
+ res:'12 pairs. Four appear in 2 orders: Dal Makhani + Butter Naan, Margherita Pizza + Garlic Bread, Masala Dosa + Filter Coffee, Pongal + Ghee Roast Dosa.',
+ why:`Joining the table to itself on order_id lists every combination of two lines in the same order. <code>&lt;&gt;</code> would give each pair twice (A,B and B,A); <code>&lt;</code> keeps one. Order 102 has 3 lines, so it makes 3 pairs.`,
+ dia:`<p>Standard SQL everywhere. On big data this is expensive: an order with n lines makes n×(n−1)/2 pairs. Real "bought together" jobs filter to recent orders or popular items first.</p>`},
+{id:'M8',g:'medium',t:'Cancelled share per customer',tags:['06'],uses:'Conditional aggregation, decimal division',
+ q:"For each `customer_id` with orders, show the percentage of their orders that were CANCELLED, rounded to 1 decimal.",
+ notes:'For each customer with orders, show the percentage of their orders that were cancelled.',
+ h:"ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) / COUNT(*), 1). The 100.0 matters.",
+ sol:`SELECT customer_id,
+       ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END)
+             / COUNT(*), 1) AS cancelled_pct
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id;`,
+ res:'6 rows: customer 4 (Deepa) 50.0, everyone else 0.0.',
+ why:`The CASE turns each cancelled order into 1, so SUM counts them. Writing <code>100 * x / COUNT(*)</code> with whole numbers does integer division in SQLite, PostgreSQL and SQL Server: 1 / 2 is 0. Starting with <code>100.0</code> makes the maths decimal.`,
+ dia:`<p>Integer division: PostgreSQL, SQL Server, SQLite and Spark's <code>DIV</code> truncate whole numbers; MySQL's <code>/</code> and Oracle always give decimals. <b>PostgreSQL:</b> <code>COUNT(*) FILTER (WHERE status = 'CANCELLED')</code> or <code>AVG((status = 'CANCELLED')::int) * 100</code>. Guard against dividing by zero with <code>NULLIF(COUNT(*), 0)</code> when the denominator can be 0.</p>`},
+{id:'M9',g:'medium',t:'Average days with FoodRun per city',tags:['07','06'],uses:'Date arithmetic, GROUP BY',
+ q:"For each customer `city`, show the average number of days customers have been with FoodRun as of '2026-03-31' (from `signup_date`), rounded to 1 decimal.",
+ notes:'Show the average tenure in days per department as of 2026-11-29.',
+ h:"julianday('2026-03-31') - julianday(signup_date) is the number of days. AVG it per city, ROUND to 1.",
+ sol:`SELECT city,
+       ROUND(AVG(julianday('2026-03-31') - julianday(signup_date)), 1) AS avg_days_with_us
+FROM customers
+GROUP BY city
+ORDER BY avg_days_with_us DESC;`,
+ res:'Bangalore 110.0, Chennai 83.0, Mumbai 81.5, Hyderabad 34.5.',
+ why:`<code>julianday</code> turns a date into a day number, so subtracting two gives days. Hyderabad is (39 + 30) / 2 = 34.5: Farhan joined 39 days before 31 March, Harish 30 days before.`,
+ dia:`<p><b>PostgreSQL:</b> <code>DATE '2026-03-31' - signup_date</code> gives whole days. <b>MySQL:</b> <code>DATEDIFF('2026-03-31', signup_date)</code>. <b>SQL Server:</b> <code>DATEDIFF(day, signup_date, '2026-03-31')</code> (note the order). <b>Oracle:</b> <code>DATE '2026-03-31' - signup_date</code>. <b>Snowflake:</b> <code>DATEDIFF('day', signup_date, '2026-03-31')</code>. <b>Spark:</b> <code>datediff('2026-03-31', signup_date)</code>. <b>BigQuery:</b> <code>DATE_DIFF('2026-03-31', signup_date, DAY)</code>. SQL Server's AVG of an INT returns an INT; cast to decimal first.</p>`},
+{id:'M10',g:'medium',t:'Gaps between app logins',tags:['10','07','09'],uses:'LAG, nested aggregation',ordered:true,
+ q:"Using `app_logins`, show each `customer_id`, `login_date`, the days since that customer's previous login (NULL for their first), and that customer's biggest gap. Sort by customer_id, login_date. Row order matters.",
+ notes:'For each user, show the gap in days between consecutive logins, and each user\'s maximum gap.',
+ h:'In a CTE, julianday(login_date) - julianday(LAG(login_date) OVER (PARTITION BY customer_id ORDER BY login_date)) is the gap. In the outer query, MAX(gap) OVER (PARTITION BY customer_id).',
+ sol:`WITH g AS (
+  SELECT customer_id, login_date,
+         julianday(login_date)
+           - julianday(LAG(login_date) OVER (PARTITION BY customer_id
+                                             ORDER BY login_date)) AS gap_days
+  FROM app_logins
+)
+SELECT customer_id, login_date, gap_days,
+       MAX(gap_days) OVER (PARTITION BY customer_id) AS max_gap
+FROM g
+ORDER BY customer_id, login_date;`,
+ res:'11 rows. Biggest gap: customer 1 → 2 days (3 to 5 March), customer 2 → 2, customer 3 → 1.',
+ why:`You can't nest window functions (<code>MAX(LAG(...))</code> is an error), so compute the gap in a CTE and take its MAX in the next step. MAX ignores the NULL on each first login.`,
+ dia:`<p>Date difference: <b>PostgreSQL</b> <code>login_date - LAG(login_date) OVER (...)</code>; <b>SQL Server</b> <code>DATEDIFF(day, LAG(login_date) OVER (...), login_date)</code>; <b>MySQL</b> <code>DATEDIFF(login_date, LAG(...))</code>; <b>Spark</b> <code>datediff(login_date, lag(login_date) OVER (...))</code>.</p>`},
+{id:'M11',g:'medium',t:'The order that pushed spend past ₹1,000',tags:['10','09'],uses:'Running SUM + first match',
+ q:"For each customer, find the order at which their running total of non-cancelled `total_amount` (in time order) first reached ₹1,000. Return `customer_id`, `order_id`, `order_time` and the running total at that order.",
+ notes:'For each customer, find the order at which their cumulative non-cancelled spend first reached 50,000. (FoodRun\'s orders are hundreds of rupees, so the threshold is ₹1,000.)',
+ h:'CTE 1: SUM(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). CTE 2: keep running >= 1000 and number those rows per customer. Keep number 1.',
+ sol:`WITH r AS (
+  SELECT customer_id, order_id, order_time,
+         SUM(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time
+                                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running
+  FROM orders
+  WHERE status <> 'CANCELLED'
+),
+hit AS (
+  SELECT r.*,
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time) AS rn
+  FROM r
+  WHERE running >= 1000
+)
+SELECT customer_id, order_id, order_time, running
+FROM hit
+WHERE rn = 1
+ORDER BY customer_id;`,
+ res:'4 rows: Anil at 102 (₹1,038), Bhavna at 107 (₹1,346), Gita at 108 (₹1,046), Harish at 112 (₹1,144). Chetan (₹520) and Deepa (₹339) never get there.',
+ why:`A running total only grows, so the first row at or above the line is the answer. You can't filter on a window in WHERE of the same query, so it takes two steps. Writing the ROWS frame out avoids the default RANGE frame, which would add together orders with the same time.`,
+ dia:`<p>Frames work the same in PostgreSQL, SQL Server, Oracle, MySQL 8+, Snowflake, BigQuery and Spark. <b>Snowflake, Databricks, BigQuery:</b> the second step can be <code>QUALIFY ROW_NUMBER() OVER (...) = 1</code>. An alternative: <code>MIN(order_time)</code> per customer where running &gt;= 1000, then join back.</p>`},
+{id:'M12',g:'medium',t:'Order amounts that only went up',tags:['10','06','09'],uses:'LAG + HAVING',
+ q:"Find customers with 2 or more orders whose `total_amount` strictly increased from each order to the next, in time order. Count every order, whatever its status. Return `customer_id`.",
+ notes:'Find customers (with 2+ orders) whose order amounts strictly increased over time.',
+ h:'In a CTE, LAG(total_amount) per customer by order_time. Then GROUP BY customer_id HAVING COUNT(*) >= 2 AND no row where amount <= previous amount.',
+ sol:`WITH x AS (
+  SELECT customer_id, total_amount,
+         LAG(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time) AS prev_amount
+  FROM orders
+)
+SELECT customer_id
+FROM x
+GROUP BY customer_id
+HAVING COUNT(*) >= 2
+   AND SUM(CASE WHEN prev_amount IS NOT NULL
+                 AND total_amount <= prev_amount THEN 1 ELSE 0 END) = 0
+ORDER BY customer_id;`,
+ res:'3 rows: 2 (448 → 898), 3 (200 → 320), 4 (90 → 339). Anil goes 260 → 778 → 200, Harish 796 → 348.',
+ why:`LAG puts each order next to the one before it. "Strictly increasing" means no step went down or stayed level. Deepa (4) counts because her cancelled ₹90 order is included; if the question excluded cancelled orders she would have only one order and drop out.`,
+ dia:`<p>Same in every database with window functions. Shorter HAVING: <code>MIN(total_amount - prev_amount) &gt; 0</code> (MIN skips the NULL first row). PostgreSQL: <code>BOOL_AND(total_amount &gt; prev_amount)</code>.</p>`},
+
+/* ===== HARD ===== */
+{id:'H1',g:'hard',t:'Longest login streak',tags:['10','09','07'],uses:'Gaps and islands',
+ q:"Using `app_logins`, find each customer's longest run of consecutive login days. Return `customer_id` and the streak length.",
+ notes:'Find the longest consecutive login streak for each user.',
+ h:'Within one streak, (day number) minus ROW_NUMBER() stays the same. Compute julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) as grp, COUNT per (customer, grp), then MAX per customer.',
+ sol:`WITH d AS (
+  SELECT DISTINCT customer_id, login_date FROM app_logins
+),
+g AS (
+  SELECT customer_id, login_date,
+         julianday(login_date)
+           - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS grp
+  FROM d
+),
+streaks AS (
+  SELECT customer_id, grp, COUNT(*) AS streak_days
+  FROM g
+  GROUP BY customer_id, grp
+)
+SELECT customer_id, MAX(streak_days) AS longest_streak
+FROM streaks
+GROUP BY customer_id
+ORDER BY customer_id;`,
+ res:'Customer 1 → 3 (1 to 3 March), 2 → 1, 3 → 4 (2 to 5 March).',
+ why:`Dates go up by 1 inside a streak, and so does the row number, so their difference is constant. When a day is skipped the date jumps by 2 but the row number by 1, so the difference changes: a new "island". DISTINCT first, because a duplicate day would break the pattern.`,
+ dia:`<p><b>PostgreSQL:</b> <code>login_date - CAST(ROW_NUMBER() OVER (...) AS INT)</code> gives a date. <b>SQL Server:</b> <code>DATEADD(day, -ROW_NUMBER() OVER (...), login_date)</code>. <b>MySQL:</b> <code>DATE_SUB(login_date, INTERVAL ROW_NUMBER() OVER (...) DAY)</code>. <b>Spark:</b> <code>date_sub(login_date, row_number() OVER (...))</code>. In SQLite the group key is just a number, which is fine.</p>`},
+{id:'H2',g:'hard',t:'SCD Type 2 history from the change log',tags:['10','09'],uses:'Dedup + LEAD',ordered:true,
+ q:"From `customer_updates`, build a history table: `customer_id`, `city`, `valid_from`, `valid_to` (the next change's time, NULL for the current row), `is_current` (1 or 0). Remove exact duplicate rows first. Sort by customer_id, valid_from. Row order matters.",
+ notes:'Build an SCD Type 2 history from customer_updates: customer_id, city, valid_from, valid_to, is_current (remove the exact duplicates first).',
+ h:'CTE 1: SELECT DISTINCT the three columns. CTE 2: valid_to = LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at). is_current = (valid_to IS NULL).',
+ sol:`WITH d AS (
+  SELECT DISTINCT customer_id, city, updated_at
+  FROM customer_updates                 -- removes the exact duplicate
+),
+v AS (
+  SELECT customer_id, city,
+         updated_at AS valid_from,
+         LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at) AS valid_to
+  FROM d
+)
+SELECT customer_id, city, valid_from, valid_to,
+       (valid_to IS NULL) AS is_current
+FROM v
+ORDER BY customer_id, valid_from;`,
+ res:'6 rows. Customer 3: Chennai (closed 1 Feb), Madurai (closed 1 Mar), Coimbatore (current). Customer 2 has one row, not two.',
+ why:`SCD Type 2 keeps every version of a row with the time range it was true. Each version is valid until the next one starts, which is exactly what LEAD returns. Without the DISTINCT, customer 2's duplicate would make a zero-length version.`,
+ dia:`<p><b>PostgreSQL:</b> <code>(valid_to IS NULL)</code> is a real boolean. <b>SQL Server:</b> a comparison can't be a column; write <code>CASE WHEN valid_to IS NULL THEN 1 ELSE 0 END</code>. Warehouses often store <code>COALESCE(valid_to, '9999-12-31')</code> so range filters need no NULL check. <b>Snowflake:</b> dedupe with QUALIFY (see bonus 3).</p>`},
+{id:'H3',g:'hard',t:'Median dish price per restaurant',tags:['10','09'],uses:'PERCENTILE_CONT / row-number approach',
+ q:"Show the median menu item `price` for each `restaurant_id`. With an even number of items, the median is the average of the two middle prices.",
+ notes:'Show the median salary of each department.',
+ h:'Number the prices per restaurant (ROW_NUMBER) and count them (COUNT(*) OVER). The middle row numbers are (n + 1) / 2 and (n + 2) / 2 with whole-number division. AVG those.',
+ sol:`WITH r AS (
+  SELECT restaurant_id, price,
+         ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price) AS rn,
+         COUNT(*)     OVER (PARTITION BY restaurant_id)                AS n
+  FROM menu_items
+)
+SELECT restaurant_id, AVG(price) AS median_price
+FROM r
+WHERE rn IN ((n + 1) / 2, (n + 2) / 2)
+GROUP BY restaurant_id
+ORDER BY restaurant_id;`,
+ res:'1 → 249, 2 → 70, 3 → 249, 4 → 299, 5 → 100 (80 and 120), 6 → 239 (149 and 329).',
+ why:`With 3 items, (3 + 1) / 2 and (3 + 2) / 2 are both 2: the middle row. With 2 items they are 1 and 2: both rows, averaged. The trick needs whole-number division, which SQLite does on integers.`,
+ dia:`<p><b>PostgreSQL, Oracle, Snowflake:</b> <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price)</code> with GROUP BY. <b>Oracle, Snowflake, Databricks:</b> also <code>MEDIAN(price)</code>. <b>SQL Server:</b> only as a window: <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price) OVER (PARTITION BY restaurant_id)</code> plus DISTINCT. <b>BigQuery:</b> <code>PERCENTILE_CONT(price, 0.5) OVER (PARTITION BY ...)</code>. <b>Spark:</b> <code>percentile(price, 0.5)</code>, or <code>percentile_approx</code> on big data. <b>MySQL</b> and SQLite: the row-number approach above.</p>`},
+{id:'H4',g:'hard',t:"Each customer's referral network",tags:['09'],uses:'Recursive CTE',
+ q:"For each customer, count everyone they brought to FoodRun directly or indirectly (people they invited, people those people invited, and so on). Return `customer_name` and the count, including 0.",
+ notes:'For each employee, show their total team size (direct + indirect reports).',
+ h:'A recursive CTE of (referrer_id, member_id) pairs. Start with every customer paired with themselves; each step adds customers whose referred_by is a member already found. Count per referrer, minus 1 for themselves.',
+ sol:`WITH RECURSIVE chain AS (
+  SELECT customer_id AS referrer_id, customer_id AS member_id
+  FROM customers                         -- everyone starts with themselves
+  UNION ALL
+  SELECT ch.referrer_id, c.customer_id
+  FROM chain ch
+  JOIN customers c ON c.referred_by = ch.member_id
+)
+SELECT r.customer_name, COUNT(*) - 1 AS network_size   -- minus themselves
+FROM chain ch
+JOIN customers r ON r.customer_id = ch.referrer_id
+GROUP BY r.customer_name
+ORDER BY network_size DESC, r.customer_name;`,
+ res:'Anil 4 (Bhavna, Deepa, then Farhan and Gita), Bhavna 1, Deepa 1, the other four 0.',
+ why:`The first part (anchor) seeds one row per customer. The recursive part keeps walking one level down the invite tree until no new rows come back. Starting everyone with themselves means people with no invites still get a row, and their count becomes 0.`,
+ dia:`<p><b>PostgreSQL, MySQL 8+, SQLite:</b> <code>WITH RECURSIVE</code>. <b>SQL Server, Oracle:</b> plain <code>WITH</code>, no RECURSIVE keyword; Oracle also has <code>CONNECT BY</code>. SQL Server stops at 100 levels unless you add <code>OPTION (MAXRECURSION n)</code>. PostgreSQL 14+ has a <code>CYCLE</code> clause to stop loops. Older Spark versions have no recursive CTEs; loop in code instead.</p>`},
+{id:'H5',g:'hard',t:'Changed, unchanged or no update',tags:['10','08','05'],uses:'Dedup + FULL OUTER JOIN + IS DISTINCT FROM',
+ q:"Compare each customer's `city` with their latest city in `customer_updates`. Return `customer_id`, current city, latest city, and a status: 'changed', 'unchanged' or 'no update' (no rows in the log). Include every customer.",
+ notes:'Compare customers with the latest record per customer in customer_updates; label each customer changed, unchanged or no update.',
+ h:'CTE: latest row per customer with ROW_NUMBER() ... ORDER BY updated_at DESC, keep rn = 1. Then FULL OUTER JOIN customers to it, and a CASE. Compare cities NULL-safely with IS NOT.',
+ sol:`WITH latest AS (
+  SELECT customer_id, city
+  FROM (
+    SELECT customer_id, city,
+           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+    FROM customer_updates
+  ) x
+  WHERE rn = 1
+)
+SELECT COALESCE(c.customer_id, l.customer_id) AS customer_id,
+       c.city AS current_city,
+       l.city AS latest_city,
+       CASE WHEN l.customer_id IS NULL THEN 'no update'
+            WHEN c.customer_id IS NULL THEN 'missing in customers'
+            WHEN c.city IS NOT l.city  THEN 'changed'
+            ELSE 'unchanged'
+       END AS status
+FROM customers c
+FULL OUTER JOIN latest l ON l.customer_id = c.customer_id
+ORDER BY 1;`,
+ res:'7 rows: 1 changed (Bangalore → Mysore), 2 unchanged (Mumbai), 3 changed (Chennai → Coimbatore), 4 to 7 no update.',
+ why:`This is the compare step of an incremental load. FULL OUTER JOIN keeps rows from both sides, so a log entry for a customer missing from <code>customers</code> would show up too (there is none here). <code>=</code> would treat two NULL cities as "not equal"; <code>IS NOT</code> compares NULLs safely.`,
+ dia:`<p>NULL-safe "different": <b>PostgreSQL, Snowflake, Databricks, BigQuery, SQL Server 2022+:</b> <code>IS DISTINCT FROM</code>. <b>MySQL:</b> <code>NOT (a &lt;=&gt; b)</code>. <b>SQLite:</b> <code>IS NOT</code>. <b>MySQL has no FULL OUTER JOIN:</b> LEFT JOIN, then UNION ALL the right-side rows with no match. SQLite supports FULL JOIN since 3.39.</p>`},
+{id:'H6',g:'hard',t:'Daily active customers with a 3-day average',tags:['09','10','08'],uses:'Date series, LEFT JOIN, window frame',ordered:true,
+ q:"For each day from 2026-03-01 to 2026-03-07, show the day, the number of distinct customers in `app_logins` that day (0 if none), and the 3-day moving average of that number (this day and the 2 before), rounded to 2 decimals. Row order matters.",
+ notes:'For 1–7 March 2026, show the distinct active users per day (including zero days) and a 3-day moving average.',
+ h:"Make the 7 days with a recursive CTE: start at '2026-03-01', add date(day, '+1 day') while day < '2026-03-07'. LEFT JOIN app_logins, COUNT(DISTINCT customer_id). Then AVG(...) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
+ sol:`WITH RECURSIVE days(day) AS (
+  SELECT '2026-03-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM days WHERE day < '2026-03-07'
+),
+dau AS (
+  SELECT days.day, COUNT(DISTINCT l.customer_id) AS active_users
+  FROM days
+  LEFT JOIN app_logins l ON l.login_date = days.day
+  GROUP BY days.day
+)
+SELECT day, active_users,
+       ROUND(AVG(active_users) OVER (ORDER BY day
+                                     ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg_3d
+FROM dau
+ORDER BY day;`,
+ res:'Active: 2, 2, 3, 1, 2, 1, 0. Moving average: 2.0, 2.0, 2.33, 2.0, 2.0, 1.33, 1.0.',
+ why:`The day list makes 7 March appear with 0, even though nobody logged in. Count <code>l.customer_id</code>, not <code>*</code>: on an empty day the LEFT JOIN gives one row of NULLs, which COUNT(*) would count as 1. The first two days average over fewer than 3 days, because there are no earlier rows.`,
+ dia:`<p>Day lists: <b>PostgreSQL:</b> <code>GENERATE_SERIES(DATE '2026-03-01', DATE '2026-03-07', INTERVAL '1 day')</code>. <b>SQL Server 2022+:</b> <code>GENERATE_SERIES(0, 6)</code> plus DATEADD. <b>BigQuery:</b> <code>UNNEST(GENERATE_DATE_ARRAY(...))</code>. <b>Spark:</b> <code>explode(sequence(...))</code>. <b>Snowflake:</b> <code>TABLE(GENERATOR(ROWCOUNT =&gt; 7))</code>. <b>MySQL</b> and SQLite: a recursive CTE. In a warehouse, a calendar table is the usual answer.</p>`},
+{id:'H7',g:'hard',t:'Dearer than the restaurant and the menu average',tags:['10','09'],uses:'Window functions in a CTE',
+ q:"Find menu items priced above their own restaurant's average price AND above the average price of all items. Return `item_name`, `restaurant_id` and `price`.",
+ notes:"Find employees who earn more than their department's average and more than the company average.",
+ h:'In a CTE add AVG(price) OVER (PARTITION BY restaurant_id) and AVG(price) OVER (). Filter both in the outer query.',
+ sol:`WITH s AS (
+  SELECT item_name, restaurant_id, price,
+         AVG(price) OVER (PARTITION BY restaurant_id) AS restaurant_avg,
+         AVG(price) OVER ()                          AS overall_avg
+  FROM menu_items
+)
+SELECT item_name, restaurant_id, price
+FROM s
+WHERE price > restaurant_avg
+  AND price > overall_avg
+ORDER BY price DESC;`,
+ res:'6 rows: Pepperoni Pizza 449, Butter Chicken 349, Quinoa Salad 329, Chicken Dum Biryani 299, Veg Biryani 249, Dal Makhani 249. The overall average is ₹191.56.',
+ why:`<code>OVER ()</code> with nothing inside is one window over the whole table; <code>PARTITION BY</code> gives one per restaurant. Both averages sit on every row, so the outer WHERE can compare them. Margherita Pizza (₹299) is above ₹191.56 but equal to Slice Street's average of ₹299, so it is out.`,
+ dia:`<p>Same in all databases with window functions. Without windows: two correlated subqueries, <code>price &gt; (SELECT AVG(price) FROM menu_items m2 WHERE m2.restaurant_id = m.restaurant_id)</code>, which reads the table again for every row. <b>Snowflake, Databricks:</b> QUALIFY can hold both conditions.</p>`},
+{id:'H8',g:'hard',t:'Apply a change feed to the menu',tags:['12','13'],uses:'MERGE with DELETE',check:finalMenu,
+ q:"The table `menu_changes` holds a change feed with an `op` column: U = update item 6 (Filter Coffee to ₹45), D = delete item 16, I = insert item 17 (Sprout Bowl, ₹279, Green Bowl). Apply it to `menu_items` so that running your SQL twice gives the same table. End with `SELECT item_id, item_name, price FROM menu_items;`. Press Reset data to start again.",
+ notes:"Apply this change feed to products in one idempotent statement: (2,'Mouse','Electronics',900,'U'), (4,NULL,NULL,NULL,'D'), (5,'Monitor','Electronics',15000,'I').",
+ h:'SQLite has no MERGE. INSERT ... SELECT ... FROM menu_changes WHERE op IN (\'I\',\'U\') ON CONFLICT (item_id) DO UPDATE SET ... handles I and U. A separate DELETE ... WHERE item_id IN (SELECT item_id FROM menu_changes WHERE op = \'D\') handles D. Wrap both in BEGIN ... COMMIT.',
+ sol:`BEGIN;
+INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)
+SELECT item_id, restaurant_id, item_name, category, price, is_veg
+FROM menu_changes
+WHERE op IN ('I', 'U')
+ON CONFLICT (item_id) DO UPDATE SET
+  restaurant_id = excluded.restaurant_id,
+  item_name     = excluded.item_name,
+  category      = excluded.category,
+  price         = excluded.price,
+  is_veg        = excluded.is_veg;
+DELETE FROM menu_items
+WHERE item_id IN (SELECT item_id FROM menu_changes WHERE op = 'D');
+COMMIT;
+SELECT item_id, item_name, price FROM menu_items;`,
+ res:'16 rows: Filter Coffee is ₹45, Cold Pressed Juice (16) is gone, Sprout Bowl (17) is new. Run it again: still 16 rows, nothing doubled.',
+ why:`<b>Idempotent</b> means "running it twice has the same effect as once", so a retried pipeline can't corrupt data. The upsert inserts or overwrites by key, and deleting an already-deleted row does nothing. The transaction makes the two statements succeed or fail together, like one MERGE. <code>excluded</code> is the row you tried to insert. Item 16 can be deleted because no order_items row points to it.`,
+ dia:`<p>The notes' answer is one MERGE, which this playground can't run:</p><pre>MERGE INTO menu_items AS t
+USING menu_changes AS s
+ON t.item_id = s.item_id
+WHEN MATCHED AND s.op = 'D' THEN DELETE
+WHEN MATCHED THEN UPDATE SET item_name = s.item_name,
+     category = s.category, price = s.price, is_veg = s.is_veg
+WHEN NOT MATCHED AND s.op &lt;&gt; 'D' THEN
+  INSERT (item_id, restaurant_id, item_name, category, price, is_veg)
+  VALUES (s.item_id, s.restaurant_id, s.item_name, s.category, s.price, s.is_veg);</pre><p><b>MERGE</b> runs in SQL Server (end it with <code>;</code>), Oracle (DELETE goes inside the UPDATE branch: <code>UPDATE SET ... DELETE WHERE s.op = 'D'</code>), PostgreSQL 15+, Snowflake, Databricks (Delta) and BigQuery. <b>MySQL:</b> no MERGE; see bonus 4. <b>PostgreSQL before 15:</b> <code>INSERT ... ON CONFLICT</code> plus DELETE, like SQLite.</p>`},
+
+/* ===== NoSQL ===== */
+{id:'N1',g:'nosql',t:'M2 as a MongoDB aggregation pipeline',tags:['01','06'],uses:'MongoDB',
+ q:"Write M2 (the restaurant with the most delivered revenue) as a MongoDB aggregation pipeline over an `orders` collection, with restaurant names in a `restaurants` collection. Then, in the editor, write the SQL version on FoodRun: `restaurant_name` and total, one row.",
+ notes:'Write M2 (department with the highest payroll) as a MongoDB aggregation pipeline.',
+ h:'Pipeline stages map to SQL clauses: $match = WHERE, $group = GROUP BY, $sort = ORDER BY, $limit = LIMIT, $lookup = JOIN, $project = SELECT list.',
+ roLab:'Reference answer (MongoDB, read-only: the playground runs SQLite)',
+ ro:`db.orders.aggregate([
+  { $match:   { status: "DELIVERED" } },
+  { $group:   { _id: "$restaurant_id", revenue: { $sum: "$total_amount" } } },
+  { $sort:    { revenue: -1 } },
+  { $limit:   1 },
+  { $lookup:  { from: "restaurants", localField: "_id",
+                foreignField: "_id", as: "r" } },
+  { $project: { _id: 0, restaurant_name: { $first: "$r.restaurant_name" }, revenue: 1 } }
+]);
+// → { revenue: 2392, restaurant_name: "Slice Street" }`,
+ roWhy:`A pipeline is a list of steps, each feeding the next, much like SQL's run order (lesson 03). Grouping and sorting before the <code>$lookup</code> means only one restaurant is looked up, not every order. <code>$lookup</code> returns an array, so <code>$first</code> takes its one element (MongoDB 4.4+; older versions use <code>$arrayElemAt</code>).`,
+ sol:`SELECT r.restaurant_name, SUM(o.total_amount) AS revenue
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.restaurant_name
+ORDER BY revenue DESC
+LIMIT 1;`,
+ res:'Slice Street, ₹2,392.',
+ why:`The SQL is M2. Read the two side by side: same steps, different order of writing. In SQL you join first and let the optimizer decide; in a pipeline you choose the order yourself.`,
+ dia:`<p>Document databases often store the restaurant name inside each order (denormalised), so no <code>$lookup</code> is needed at all. That trades storage and update effort for faster reads.</p>`},
+{id:'N2',g:'nosql',t:'Cassandra: the 10 most recent logins',tags:['01','14'],uses:'Cassandra',ordered:true,
+ q:"Design a Cassandra table that answers \"the 10 most recent logins of a customer\", then write the insert and the query. Then, in the editor, answer the same question in SQL for customer 1 from `app_logins`: `login_date`, newest first, at most 10. Row order matters.",
+ notes:'Design a Cassandra table to answer "the 10 most recent logins of a user", then write the insert and the query.',
+ h:'In Cassandra you design the table around the query: the partition key is what you filter on (the customer), the clustering key is what you sort by (the login time, descending).',
+ roLab:'Reference answer (Cassandra CQL, read-only)',
+ ro:`CREATE TABLE logins_recent_by_customer (
+  customer_id int,
+  login_ts    timestamp,
+  device      text,
+  PRIMARY KEY ((customer_id), login_ts)
+) WITH CLUSTERING ORDER BY (login_ts DESC)
+  AND default_time_to_live = 7776000;   -- keep 90 days, then expire
+
+INSERT INTO logins_recent_by_customer (customer_id, login_ts, device)
+VALUES (1, '2026-03-06 09:15:00', 'android');
+
+SELECT login_ts, device
+FROM logins_recent_by_customer
+WHERE customer_id = 1
+LIMIT 10;`,
+ roWhy:`All of one customer's logins live in one partition, already stored newest first, so the query reads one place and stops after 10 rows: no sorting at query time. The TTL (7,776,000 seconds = 90 days) deletes old rows by itself. For very active customers, add a time bucket to the partition key, like <code>((customer_id, login_month), login_ts)</code>, so no partition grows without limit.`,
+ sol:`SELECT login_date
+FROM app_logins
+WHERE customer_id = 1
+ORDER BY login_date DESC
+LIMIT 10;`,
+ res:'5 rows: 2026-03-06, 03-05, 03-03, 03-02, 03-01.',
+ why:`In SQL you write the query you want and an index makes it fast. <code>CREATE INDEX idx_logins ON app_logins (customer_id, login_date DESC);</code> plays the role of Cassandra's partition and clustering keys (lesson 14).`,
+ dia:`<p>Cassandra can only filter on the partition key and sort by the clustering key the table was built with. A different question ("logins per device") usually means a second table holding the same data, written at the same time.</p>`},
+{id:'N3',g:'nosql',t:'Redis: a live revenue leaderboard',tags:['01','06'],uses:'Redis',ordered:true,
+ q:"With Redis, keep a live leaderboard of customer revenue: add the revenue of orders 101 to 108 as they arrive (skip cancelled ones), then fetch the top 3. Then, in the editor, write the SQL that gives the same top 3: `customer_id` and revenue, highest first. Row order matters.",
+ notes:'Using Redis, keep a live leaderboard of customer revenue: add the revenue for orders 1–8 as they arrive, then fetch the top 3.',
+ h:'A Redis sorted set keeps members ordered by score. ZINCRBY adds to a member\'s score; ZRANGE ... REV WITHSCORES reads from the top.',
+ roLab:'Reference answer (Redis commands, read-only)',
+ ro:`ZINCRBY leaderboard:revenue 260  customer:1   # order 101
+ZINCRBY leaderboard:revenue 778  customer:1   # order 102
+ZINCRBY leaderboard:revenue 448  customer:2   # order 103
+ZINCRBY leaderboard:revenue 200  customer:3   # order 104
+#       order 105 is CANCELLED: skip it (or ZINCRBY -90 if it was added earlier)
+ZINCRBY leaderboard:revenue 796  customer:7   # order 106
+ZINCRBY leaderboard:revenue 898  customer:2   # order 107
+ZINCRBY leaderboard:revenue 1046 customer:6   # order 108
+ZRANGE leaderboard:revenue 0 2 REV WITHSCORES
+# → customer:2 1346, customer:6 1046, customer:1 1038`,
+ roWhy:`A sorted set keeps itself in order on every write, so reading the top 3 is instant however many customers there are. That is why leaderboards live in Redis. <code>ZRANGE ... REV</code> needs Redis 6.2+; older versions use <code>ZREVRANGE leaderboard:revenue 0 2 WITHSCORES</code>.`,
+ sol:`SELECT customer_id, SUM(total_amount) AS revenue
+FROM orders
+WHERE order_id BETWEEN 101 AND 108
+  AND status <> 'CANCELLED'
+GROUP BY customer_id
+ORDER BY revenue DESC
+LIMIT 3;`,
+ res:'Customer 2 ₹1,346, customer 6 ₹1,046, customer 1 ₹1,038.',
+ why:`SQL recomputes the totals from all rows each time you ask; Redis keeps the running totals ready. Pipelines often do both: SQL is the source of truth, Redis serves the live screen.`,
+ dia:`<p>Redis keeps data in memory, so it is a fast cache next to a database, not a replacement for it. If the cache is lost, rebuild it from the SQL query above.</p>`},
+{id:'N4',g:'nosql',t:'DynamoDB: keys for two access patterns',tags:['01','14'],uses:'DynamoDB',ordered:true,
+ q:"Design DynamoDB keys to support (a) all orders of a customer by date and (b) all orders with a given status by date. Then, in the editor, write access pattern (a) in SQL: `order_id` and `order_time` of customer 1's orders in March 2026, oldest first. Row order matters.",
+ notes:'Design DynamoDB keys to support (a) all orders of a customer by date and (b) all orders with a given status by date.',
+ h:'A DynamoDB query needs the partition key exactly and can range over the sort key. So: partition key = what you filter by, sort key = date (plus the order_id to keep keys unique). A second pattern needs a global secondary index (GSI).',
+ roLab:'Reference answer (DynamoDB key design, read-only)',
+ ro:`Table  orders
+  PK = customer_id                 SK = order_time#order_id
+  (a) Query  PK = 1  AND  begins_with(SK, '2026-03')
+      → 101, 102, 111 in date order
+
+GSI  orders_by_status
+  PK = status                      SK = order_time#order_id
+  (b) Query  status = 'DELIVERED'
+      → 101, 102, 104, 103, 106, 107, 108, 109, 110`,
+ roWhy:`Sort keys are compared as text, so putting the timestamp first makes "by date" and "this month" (<code>begins_with</code>) work. Adding <code>#order_id</code> keeps two orders at the same second apart. A status index has very few key values, so one popular status becomes a hot partition; at high volume, shard it (<code>DELIVERED#0</code> to <code>DELIVERED#9</code>, then query all ten and merge) or add the month (<code>DELIVERED#2026-03</code>).`,
+ sol:`SELECT order_id, order_time
+FROM orders
+WHERE customer_id = 1
+  AND order_time >= '2026-03-01'
+  AND order_time <  '2026-04-01'
+ORDER BY order_time;`,
+ res:'3 rows: 101, 102, 111.',
+ why:`The SQL equivalents of the two key designs are two indexes: <code>(customer_id, order_time)</code> for (a) and <code>(status, order_time)</code> for (b). Pattern (b) in SQL is <code>WHERE status = 'DELIVERED' ORDER BY order_time</code>: 9 rows.`,
+ dia:`<p>In SQL you can add an index later for a new question. In DynamoDB you list the access patterns first and design keys for them, because a query without a key is a full table scan.</p>`},
+
+{id:'N5',g:'nosql',t:'Neo4j: customers who share a restaurant',tags:['01','08'],uses:'Neo4j (graph)',
+ q:"Find the other customers who ordered from a restaurant that customer 1 ordered from. Return `customer_id` and `restaurant_name`, one row per pair, no duplicates.",
+ notes:'On FoodRun, find the other customers who ordered from a restaurant that customer 1 ordered from. Write it in Cypher, then in SQL.',
+ h:'In a graph this is two hops: customer 1 to a restaurant, then back to other customers. In SQL each hop is a join, so join orders to itself on restaurant_id and keep rows where the customer is different.',
+ roLab:'Reference answer (Neo4j Cypher, read-only)',
+ ro:`// Graph model: (:Customer)-[:ORDERED_FROM]->(:Restaurant)
+MATCH (me:Customer {customer_id: 1})-[:ORDERED_FROM]->(r:Restaurant)
+      <-[:ORDERED_FROM]-(other:Customer)
+WHERE other <> me
+RETURN DISTINCT other.customer_id, r.restaurant_name
+ORDER BY r.restaurant_name;`,
+ roWhy:`The arrows are the query: start at customer 1, walk out to each restaurant, walk back in to everyone else who ordered there. Neo4j stores each link directly, so it follows them without searching a join index.`,
+ sol:`SELECT DISTINCT o2.customer_id, r.restaurant_name
+FROM orders o1
+JOIN orders o2
+  ON  o2.restaurant_id = o1.restaurant_id
+  AND o2.customer_id  <> o1.customer_id
+JOIN restaurants r ON r.restaurant_id = o1.restaurant_id
+WHERE o1.customer_id = 1
+ORDER BY r.restaurant_name;`,
+ res:'2 rows: customer 4 via Punjab Dhaba, customer 4 via Udupi Upahar.',
+ why:`<code>o1</code> is customer 1's orders, <code>o2</code> is everyone else's orders at the same restaurant. A third hop ("restaurants customer 4 tried that customer 1 has not") would be two more joins here but one more arrow in Cypher. On FoodRun's small data that third hop returns nothing, which is why the exercise stops at two.`,
+ dia:`<p>Each hop in a graph is one more join in SQL. For "any number of hops" (friends of friends of friends...) SQL needs a recursive CTE, from lesson 09. That is the point where a graph database starts to pay off.</p>`},
+{id:'N6',g:'nosql',t:'Qdrant / pgvector: closest cheap breakfast dishes',tags:['01','04'],uses:'Qdrant, pgvector (vector)',ordered:true,
+ q:"Real embeddings have hundreds of numbers; here each dish gets 3 hand-made ones: spicy/rich, South Indian breakfast, sweet. The search \"crispy South Indian breakfast\" becomes the query vector [0.1, 0.95, 0.05]. Using the embeddings in the hint, return the 3 dishes priced at most ₹100 with the highest dot-product score: `item_name`, `price`, `score` (rounded to 3 places), highest first.",
+ notes:'On FoodRun, find the 3 dishes priced at most ₹100 closest to the search "crispy South Indian breakfast". Write it for Qdrant and for pgvector, then in plain SQL with small hand-made embeddings.',
+ h:'Put the embeddings in a CTE: WITH emb(item_id, spicy_rich, south_breakfast, sweet) AS (VALUES (4,0.1,0.9,0.0), (14,0.2,0.9,0.1), (3,0.0,0.1,0.9), (8,0.8,0.0,0.1), (7,0.9,0.0,0.1), (13,0.1,0.8,0.1), (5,0.0,0.85,0.0)). The score is spicy_rich*0.1 + south_breakfast*0.95 + sweet*0.05. Join to menu_items for the name and price.',
+ roLab:'Reference answer (Qdrant REST and pgvector, read-only)',
+ ro:`-- Qdrant: collection "dishes", price kept in each point's payload
+POST /collections/dishes/points/query
+{
+  "query":  [0.1, 0.95, 0.05],
+  "filter": { "must": [ { "key": "price", "range": { "lte": 100 } } ] },
+  "limit":  3,
+  "with_payload": true
+}
+
+-- pgvector: column embedding vector(3) on menu_items
+SELECT item_name, price
+FROM menu_items
+WHERE price <= 100
+ORDER BY embedding <=> '[0.1,0.95,0.05]'   -- cosine distance, smallest first
+LIMIT 3;`,
+ roWhy:`Both return Masala Dosa, Pongal, Idli Vada. They use cosine, which ignores a vector's length, so Pongal (0.997) edges past Idli Vada (0.993). The <code>price</code> condition is a payload filter in Qdrant and a plain <code>WHERE</code> in pgvector.`,
+ sol:`WITH emb(item_id, spicy_rich, south_breakfast, sweet) AS (
+  VALUES (4,0.1,0.9,0.0), (14,0.2,0.9,0.1), (3,0.0,0.1,0.9), (8,0.8,0.0,0.1),
+         (7,0.9,0.0,0.1), (13,0.1,0.8,0.1), (5,0.0,0.85,0.0)
+)
+SELECT m.item_name, m.price,
+       ROUND(e.spicy_rich*0.1 + e.south_breakfast*0.95 + e.sweet*0.05, 3) AS score
+FROM emb e
+JOIN menu_items m ON m.item_id = e.item_id
+WHERE m.price <= 100
+ORDER BY score DESC
+LIMIT 3;`,
+ res:'Masala Dosa ₹90 (0.865), Idli Vada ₹70 (0.807), Pongal ₹80 (0.775).',
+ why:`Ghee Roast Dosa scores highest of all (0.880) but costs ₹120, so the filter drops it. The SQL reads and scores every row. Qdrant, or pgvector with an HNSW index, jumps straight to the nearest neighbours, which is what keeps search over millions of vectors fast.`,
+ dia:`<p>A vector database answers "what is most like this?" instead of "what equals this?". The numbers come from an embedding model; the database stores them, indexes them, and finds the closest ones. Lesson 01 has a small picture of this.</p>`},
+
+/* ===== BONUS ===== */
+{id:'B1',g:'bonus',t:'M1 without a window function',tags:['09','10'],uses:'SQL Server TOP / OFFSET, Databricks QUALIFY',checkFrom:'M1',
+ q:"Rewrite M1 (second most recent order per customer) in SQLite without ROW_NUMBER, RANK or OVER. Return the same rows: `customer_id`, `order_id`, `order_time`. On paper, also write it for SQL Server and Databricks.",
+ notes:'Rewrite M1 in SQL Server (TOP / ROW_NUMBER) and Databricks (QUALIFY).',
+ given:`WITH r AS (
+  SELECT customer_id, order_id, order_time,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                            ORDER BY order_time DESC, order_id DESC) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_time FROM r WHERE rn = 2;`,
+ ban:/\b(over|row_number|rank|dense_rank)\b/i,banMsg:'Same rows, but this still uses a window function (OVER, ROW_NUMBER or RANK). Try a correlated subquery with LIMIT and OFFSET.',
+ h:'For each order o, find the order_id of that customer\'s second newest order with a subquery: ORDER BY order_time DESC, order_id DESC LIMIT 1 OFFSET 1. Keep o when its order_id equals that.',
+ sol:`SELECT o.customer_id, o.order_id, o.order_time
+FROM orders o
+WHERE o.order_id = (
+  SELECT n.order_id
+  FROM orders n
+  WHERE n.customer_id = o.customer_id
+  ORDER BY n.order_time DESC, n.order_id DESC
+  LIMIT 1 OFFSET 1
+)
+ORDER BY o.customer_id;`,
+ res:'The same 5 rows as M1: 102, 103, 104, 105, 106.',
+ roLab:'The dialect versions (read-only)',
+ ro:`-- SQL Server: TOP / OFFSET per customer with CROSS APPLY
+SELECT c.customer_id, x.order_id, x.order_time
+FROM customers c
+CROSS APPLY (
+  SELECT o.order_id, o.order_time
+  FROM orders o
+  WHERE o.customer_id = c.customer_id
+  ORDER BY o.order_time DESC, o.order_id DESC
+  OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY
+) x;
+-- (the ROW_NUMBER CTE from M1 also runs unchanged in SQL Server)
+
+-- Databricks (also Snowflake, BigQuery): QUALIFY filters on the window directly
+SELECT customer_id, order_id, order_time
+FROM orders
+QUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id
+                           ORDER BY order_time DESC, order_id DESC) = 2;`,
+ why:`The subquery runs once per order and asks "which order is this customer's second newest?". It is what SQL Server's CROSS APPLY with OFFSET does, written with SQLite's LIMIT ... OFFSET. Customers with one order get NULL from the subquery, so they drop out, just like rn = 2 never matching.`,
+ dia:`<p>The window version reads the table once; the correlated version looks up each customer again, which is fine with an index on <code>(customer_id, order_time)</code> and slow without. In interviews, show the window version first and mention the other.</p>`},
+{id:'B2',g:'bonus',t:'E9 without CASE',tags:['07','09'],uses:'MySQL DAYNAME, Spark date_format',
+ q:"Rewrite E9 (orders per weekday name) in SQLite without CASE. Return the same rows: weekday name and count. On paper, also write it for MySQL and Spark.",
+ notes:"Rewrite E9 in MySQL (DAYNAME) and Spark (date_format(…, 'EEEE')).",
+ given:`SELECT CASE strftime('%w', order_time)
+         WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' ... ELSE 'Saturday'
+       END AS weekday,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY strftime('%w', order_time);`,
+ checkFrom:'E9',
+ ban:/\bcase\b/i,banMsg:'Same rows, but this still uses CASE. Try a small lookup table of day numbers and names, joined on strftime(\'%w\', order_time).',
+ h:"Put the seven names in a CTE: WITH names(dow, weekday) AS (VALUES ('0','Sunday'), ('1','Monday'), ...). JOIN it on n.dow = strftime('%w', o.order_time).",
+ sol:`WITH names(dow, weekday) AS (
+  VALUES ('1','Monday'), ('2','Tuesday'), ('3','Wednesday'), ('4','Thursday'),
+         ('5','Friday'), ('6','Saturday'), ('0','Sunday')
+)
+SELECT n.weekday, COUNT(*) AS orders
+FROM orders o
+JOIN names n ON n.dow = strftime('%w', o.order_time)
+GROUP BY n.weekday;`,
+ res:'The same 7 rows as E9: Monday 4, Sunday 3, the other days 1.',
+ roLab:'The dialect versions (read-only)',
+ ro:`-- MySQL: DAYNAME gives the name, WEEKDAY sorts Monday = 0
+SELECT DAYNAME(order_time) AS weekday, COUNT(*) AS orders
+FROM orders
+GROUP BY DAYNAME(order_time), WEEKDAY(order_time)
+ORDER BY WEEKDAY(order_time);
+
+-- Spark / Databricks: 'EEEE' is the full day name
+SELECT date_format(order_time, 'EEEE') AS weekday, COUNT(*) AS orders
+FROM orders
+GROUP BY date_format(order_time, 'EEEE'), dayofweek(order_time)
+ORDER BY (dayofweek(order_time) + 5) % 7;   -- dayofweek: 1 = Sunday`,
+ why:`A lookup table turns a long CASE into data: the same idea as a calendar or dimension table in a warehouse. The JOIN matches each order's day number to its name.`,
+ dia:`<p>Grouping by the number as well as the name (as in the MySQL and Spark versions) lets you sort Monday first. Day names depend on the session language in some databases (MySQL <code>lc_time_names</code>, Oracle <code>NLS_DATE_LANGUAGE</code>).</p>`},
+{id:'B3',g:'bonus',t:'H2 without LEAD or DISTINCT',tags:['09','10'],uses:'Snowflake QUALIFY + LEAD',ordered:true,
+ q:"Rewrite H2 (SCD Type 2 history) in SQLite without LEAD, LAG or DISTINCT. Return the same rows in the same order: `customer_id`, `city`, `valid_from`, `valid_to`, `is_current`. Row order matters. On paper, also write it for Snowflake with QUALIFY.",
+ notes:'Rewrite H2 in Snowflake (QUALIFY + LEAD).',
+ given:`WITH d AS (SELECT DISTINCT customer_id, city, updated_at FROM customer_updates),
+v AS (
+  SELECT customer_id, city, updated_at AS valid_from,
+         LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at) AS valid_to
+  FROM d
+)
+SELECT customer_id, city, valid_from, valid_to, (valid_to IS NULL) AS is_current
+FROM v ORDER BY customer_id, valid_from;`,
+ checkFrom:'H2',
+ ban:/\b(lead|lag|distinct)\b/i,banMsg:'Same rows, but this still uses LEAD, LAG or DISTINCT. Dedupe with GROUP BY, and find valid_to with a correlated MIN subquery.',
+ h:'Dedupe with GROUP BY customer_id, city, updated_at. valid_to is the smallest updated_at of the same customer that is later than this row: (SELECT MIN(n.updated_at) FROM d n WHERE n.customer_id = d.customer_id AND n.updated_at > d.updated_at).',
+ sol:`WITH d AS (
+  SELECT customer_id, city, updated_at
+  FROM customer_updates
+  GROUP BY customer_id, city, updated_at     -- dedupe without DISTINCT
+)
+SELECT d.customer_id, d.city, d.updated_at AS valid_from,
+       (SELECT MIN(n.updated_at) FROM d n
+        WHERE n.customer_id = d.customer_id
+          AND n.updated_at > d.updated_at) AS valid_to,
+       NOT EXISTS (SELECT 1 FROM d n
+                   WHERE n.customer_id = d.customer_id
+                     AND n.updated_at > d.updated_at) AS is_current
+FROM d
+ORDER BY d.customer_id, valid_from;`,
+ res:'The same 6 rows as H2.',
+ roLab:'The dialect version (Snowflake, read-only)',
+ ro:`-- Snowflake: dedupe with QUALIFY, then LEAD for valid_to
+WITH d AS (
+  SELECT customer_id, city, updated_at
+  FROM customer_updates
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id, city, updated_at
+                             ORDER BY updated_at) = 1
+)
+SELECT customer_id, city,
+       updated_at AS valid_from,
+       LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at) AS valid_to,
+       LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at) IS NULL AS is_current
+FROM d
+ORDER BY customer_id, valid_from;`,
+ why:`"The next change" is the earliest later change, which a correlated MIN finds. GROUP BY on every column removes exact duplicates just like DISTINCT. In the Snowflake version, keep the dedupe in its own step: QUALIFY runs after the window functions of the same SELECT, so LEAD there would still see the duplicate.`,
+ dia:`<p>The LEAD version reads the data once; the correlated version looks up each customer's rows again. Fine for a small change log, slow for millions of rows without an index on <code>(customer_id, updated_at)</code>.</p>`},
+{id:'B4',g:'bonus',t:'H8 without ON CONFLICT',tags:['12','13'],uses:'MySQL INSERT … ON DUPLICATE KEY UPDATE + DELETE',check:finalMenu,
+ q:"Rewrite H8 (apply `menu_changes` to `menu_items`) in SQLite without ON CONFLICT or REPLACE, still safe to run twice. End with `SELECT item_id, item_name, price FROM menu_items;`. Press Reset data to start again. On paper, also write it for MySQL.",
+ notes:'Rewrite H8 in MySQL (no MERGE: use INSERT … ON DUPLICATE KEY UPDATE plus a separate DELETE).',
+ given:`INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)
+SELECT item_id, restaurant_id, item_name, category, price, is_veg
+FROM menu_changes WHERE op IN ('I', 'U')
+ON CONFLICT (item_id) DO UPDATE SET item_name = excluded.item_name, ...;
+DELETE FROM menu_items WHERE item_id IN (SELECT item_id FROM menu_changes WHERE op = 'D');`,
+ ban:/\bon\s+conflict\b|\breplace\b/i,banMsg:'Same final table, but this still uses ON CONFLICT or REPLACE. Try three statements: UPDATE ... FROM, INSERT ... WHERE NOT EXISTS, DELETE.',
+ h:'Three steps. UPDATE menu_items SET ... FROM menu_changes c WHERE c.item_id = menu_items.item_id AND c.op IN (\'I\',\'U\'). Then INSERT the I/U rows WHERE NOT EXISTS a menu item with that id. Then the DELETE.',
+ sol:`UPDATE menu_items
+SET restaurant_id = c.restaurant_id, item_name = c.item_name,
+    category = c.category, price = c.price, is_veg = c.is_veg
+FROM menu_changes c
+WHERE c.item_id = menu_items.item_id
+  AND c.op IN ('I', 'U');
+
+INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)
+SELECT item_id, restaurant_id, item_name, category, price, is_veg
+FROM menu_changes c
+WHERE c.op IN ('I', 'U')
+  AND NOT EXISTS (SELECT 1 FROM menu_items m WHERE m.item_id = c.item_id);
+
+DELETE FROM menu_items
+WHERE item_id IN (SELECT item_id FROM menu_changes WHERE op = 'D');
+
+SELECT item_id, item_name, price FROM menu_items;`,
+ res:'The same 16 rows as H8.',
+ roLab:'The dialect version (MySQL, read-only)',
+ ro:`-- MySQL 8.0.19+: the row alias "new" replaces the older VALUES(col)
+INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)
+SELECT * FROM (
+  SELECT item_id, restaurant_id, item_name, category, price, is_veg
+  FROM menu_changes WHERE op IN ('I', 'U')
+) AS new
+ON DUPLICATE KEY UPDATE
+  restaurant_id = new.restaurant_id, item_name = new.item_name,
+  category = new.category, price = new.price, is_veg = new.is_veg;
+
+DELETE m
+FROM menu_items m
+JOIN menu_changes c ON c.item_id = m.item_id
+WHERE c.op = 'D';`,
+ why:`Update what exists, insert what doesn't, delete what is marked D. Each step is safe to repeat: the update writes the same values, NOT EXISTS stops a second insert, and the delete finds nothing the second time. This is how upserts were written before MERGE and ON CONFLICT existed. Wrap the three in a transaction in real use.`,
+ dia:`<p>Avoid <code>REPLACE INTO</code> for this in MySQL or SQLite: it deletes the old row and inserts a new one, which fires delete triggers and can break or cascade foreign keys (order_items points at Filter Coffee). <code>UPDATE ... FROM</code> needs SQLite 3.33+ or PostgreSQL; SQL Server writes <code>UPDATE m SET ... FROM menu_items m JOIN ...</code>; MySQL writes <code>UPDATE menu_items m JOIN menu_changes c ON ... SET ...</code>.</p>`}
+];
+const byId=Object.fromEntries(EX.map(x=>[x.id,x]));
+EX.forEach(x=>{if(x.checkFrom){x.check=byId[x.checkFrom].sol}});
+const checkSql=x=>x.check||x.sol;
+
+/* ---------- saved progress ---------- */
+const KEY='fr-ex16';
+let S={s:[],r:[],t:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.s))S={s:v.s,r:v.r||[],t:v.t||[]}}catch(e){}
+const has=(k,id)=>S[k].includes(id);
+const add=(k,id)=>{if(!has(k,id)){S[k].push(id);save()}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- render cards ---------- */
+const mins=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const card=x=>{
+  const [lname,tgt]=LV[x.g];
+  const target=(x.g==='nosql'||x.g==='bonus')?`Suggested ≤ ${tgt} min`:`Target ≤ ${tgt} min`;
+  return `<article class="xc" id="l16-${x.id}" data-g="${x.g}">
+  <div class="xc-top"><span class="xc-id">${x.id}</span><h3>${esc(x.t)}</h3><span class="xc-st" data-st></span></div>
+  <div class="xc-meta"><span class="lvl">${lname}</span><span>${target}</span><span>${esc(x.uses)}</span><span>Lessons: ${x.tags.map(n=>lessonA(n,n==='01'?'01 Databases and NoSQL':`${n} ${TAGS[n]}`)).join(', ')}</span></div>
+  <p class="xc-q">${fmt(x.q)}${x.ordered?'':' <span class="mut small">Row order is not checked.</span>'}</p>
+  ${x.given?`<div><p class="lab">The query to rewrite</p><pre>${esc(x.given)}</pre></div>`:''}
+  <p class="xc-notes">In the notes: ${esc(x.notes)}</p>
+  <button type="button" class="btn xc-open" aria-expanded="false" aria-controls="l16-${x.id}-body">Start this exercise</button>
+  <div class="xc-body" id="l16-${x.id}-body" hidden>
+    <div class="tm"><button type="button" class="btn tm-go">Start timer</button><button type="button" class="btn tm-rs">Reset timer</button><span class="tm-t">0:00 <small>of ${tgt}:00</small></span><span class="tm-note"></span></div>
+    <div class="xc-ed"></div>
+    <div class="row"><button type="button" class="btn xc-h">Hint</button><button type="button" class="btn xc-tried">I tried for 15 minutes</button><button type="button" class="btn pri xc-show" disabled>Show solution</button></div>
+    <p class="xc-hint" hidden>${esc(x.h)}</p>
+    <p class="xc-lock">The solution unlocks after you run a query here, or press "I tried for 15 minutes".</p>
+    <div class="xc-sol" hidden></div>
+  </div>
+</article>`;
+};
+['easy','medium','hard','nosql','bonus'].forEach(g=>{document.querySelector(`[data-cards="${g}"]`).innerHTML=EX.filter(x=>x.g===g).map(card).join('')});
+
+const solHtml=x=>`<h4>Solution</h4>
+${x.ro?`<div><p class="lab">${esc(x.roLab)}</p><pre>${esc(x.ro)}</pre></div>${x.roWhy?`<p>${x.roWhy}</p>`:''}<h4>${x.g==='bonus'?'The SQLite rewrite':'The SQL version on FoodRun'}</h4>`:''}
+<pre>${esc(x.sol)}</pre>
+<div class="row"><button type="button" class="btn xc-load">Load into the editor and run</button></div>
+<p class="res">Expected: ${esc(x.res)}</p>
+<p>${x.why}</p>
+<details class="deeper"><summary>Dialect notes: other databases</summary><div>${x.dia}</div></details>`;
+
+/* ---------- card behaviour ---------- */
+const C={};
+EX.forEach(x=>{
+  const el=$('#l16-'+x.id),body=el.querySelector('.xc-body'),openB=el.querySelector('.xc-open'),show=el.querySelector('.xc-show'),solBox=el.querySelector('.xc-sol'),lock=el.querySelector('.xc-lock');
+  const c=C[x.id]={x,el,api:null,sec:0,iv:null,skip:false};
+  const tmT=el.querySelector('.tm-t'),tmN=el.querySelector('.tm-note'),tmGo=el.querySelector('.tm-go');
+  const tgt=LV[x.g][1];
+  const tick=()=>{tmT.innerHTML=`${mins(c.sec)} <small>of ${tgt}:00</small>`;if(c.iv&&c.sec>tgt*60)tmN.textContent='Past the target. That is fine while you learn; finish it, or take the hint.';};
+  const stop=()=>{clearInterval(c.iv);c.iv=null;tmGo.textContent=c.sec?'Continue timer':'Start timer'};
+  c.stop=stop;c.tick=tick;
+  tmGo.onclick=()=>{if(c.iv){stop();return}tmN.textContent='';c.iv=setInterval(()=>{c.sec++;tick();if(c.sec===900)unlock()},1000);tmGo.textContent='Stop timer'};
+  el.querySelector('.tm-rs').onclick=()=>{stop();c.sec=0;tmN.textContent='';tmGo.textContent='Start timer';tick()};
+  const unlock=()=>{add('t',x.id);show.disabled=false;lock.hidden=true;drawState()};
+  c.unlock=unlock;
+  if(has('t',x.id)){show.disabled=false;lock.hidden=true}
+  const reveal=()=>{if(!solBox.innerHTML)solBox.innerHTML=solHtml(x);solBox.hidden=false;show.textContent='Hide solution';add('r',x.id);drawState()};
+  show.onclick=()=>{if(!solBox.hidden){solBox.hidden=true;show.textContent='Show solution';return}reveal()};
+  el.querySelector('.xc-tried').onclick=unlock;
+  el.querySelector('.xc-h').onclick=e=>{const h=el.querySelector('.xc-hint');h.hidden=!h.hidden;e.target.textContent=h.hidden?'Hint':'Hide hint'};
+  solBox.addEventListener('click',e=>{if(e.target.closest('.xc-load')&&c.api){c.skip=true;c.api.set('-- One correct answer (others exist)\n'+x.sol,true);c.skip=false}});
+  const mountEd=()=>{
+    if(c.api)return;
+    c.api=FR.mount(el.querySelector('.xc-ed'),{id:'l16-'+x.id,rows:7,autorun:false,sql:`-- ${x.id}: write your query below, then press Run query\n`,
+      challenge:{sol:checkSql(x),ordered:!!x.ordered},
+      onSolve:()=>{
+        if(c.skip)return;
+        if(x.ban){const code=c.api.ed.value.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/--[^\n]*/g,' ');
+          if(x.ban.test(code)){setTimeout(()=>{const ck=el.querySelector('.frp-ck');if(ck){ck.className='frp-ck no';ck.textContent=x.banMsg}},0);return}}
+        const first=!has('s',x.id);add('s',x.id);
+        if(c.iv||c.sec){stop();tmN.textContent=`Solved at ${mins(c.sec)}${c.sec<=tgt*60?', inside the target':''}.`}
+        if(first)drawState();
+      }});
+    const edBox=el.querySelector('.xc-ed');
+    edBox.addEventListener('click',e=>{if(e.target.closest('.frp-b.run'))setTimeout(unlock,0)});
+    edBox.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')setTimeout(unlock,0)});
+  };
+  openB.onclick=()=>{const open=body.hidden;body.hidden=!open;openB.setAttribute('aria-expanded',String(open));openB.textContent=open?'Close':(has('s',x.id)?'Open again':'Start this exercise');if(open)mountEd()};
+});
+
+/* ---------- progress, status chips and filters ---------- */
+const F={lvl:'all',tag:'all',st:'all'};
+const drawState=()=>{
+  const n=EX.length,s=EX.filter(x=>has('s',x.id)).length,r=EX.filter(x=>has('r',x.id)).length;
+  $('#progtext').textContent=`${s} of ${n} solved`;
+  $('#progbar').style.width=(100*s/n)+'%';
+  $('#progsub').textContent=r?`${r} solution${r===1?'':'s'} viewed`:'No solutions viewed yet';
+  EX.forEach(x=>{const st=C[x.id].el.querySelector('[data-st]'),sv=has('s',x.id),rv=has('r',x.id);
+    st.textContent=sv?(rv?'Solved · solution viewed':'Solved'):(rv?'Solution viewed':'To do');st.classList.toggle('ok',sv)});
+  ['easy','medium','hard','nosql','bonus'].forEach(g=>{const a=EX.filter(x=>x.g===g);document.querySelector(`[data-count="${g}"]`).textContent=`${a.filter(x=>has('s',x.id)).length} of ${a.length} solved`});
+  applyFilter();
+};
+const applyFilter=()=>{
+  let shown=0;
+  EX.forEach(x=>{const ok=(F.lvl==='all'||x.g===F.lvl)&&(F.tag==='all'||x.tags.includes(F.tag))&&(F.st==='all'||(F.st==='done')===has('s',x.id));C[x.id].el.hidden=!ok;if(ok)shown++});
+  document.querySelectorAll('.grp').forEach(sec=>{sec.hidden=!sec.querySelector('.xc:not([hidden])')});
+  $('#shown').textContent=shown===EX.length?`Showing all ${shown} exercises.`:shown?`Showing ${shown} of ${EX.length} exercises.`:'No exercise matches these filters.';
+};
+const chips=(sel,key,opts)=>{
+  const box=$(sel);
+  box.insertAdjacentHTML('beforeend',opts.map(([v,t])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${v===F[key]}">${esc(t)}</button>`).join(''));
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;F[key]=b.dataset.v;box.querySelectorAll('[data-v]').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));applyFilter()});
+};
+chips('#f-lvl','lvl',[['all','All'],['easy','Easy'],['medium','Medium'],['hard','Hard'],['nosql','NoSQL'],['bonus','Bonus']]);
+const usedTags=['04','05','06','07','08','09','10','12','13','14','01'].filter(n=>EX.some(x=>x.tags.includes(n)));
+chips('#f-tag','tag',[['all','All topics'],...usedTags.map(n=>[n,TAGS[n]])]);
+chips('#f-st','st',[['all','All'],['todo','To do'],['done','Solved']]);
+
+/* clear progress: press twice, no confirm dialog */
+let armed=null;
+$('#clear').onclick=()=>{
+  const b=$('#clear');
+  if(!armed){b.textContent='Press again to clear';armed=setTimeout(()=>{armed=null;b.textContent='Clear my progress'},4000);return}
+  clearTimeout(armed);armed=null;S={s:[],r:[],t:[]};save();
+  EX.forEach(x=>{const c=C[x.id],el=c.el;el.querySelector('.xc-show').disabled=true;el.querySelector('.xc-show').textContent='Show solution';el.querySelector('.xc-lock').hidden=false;el.querySelector('.xc-sol').hidden=true});
+  b.textContent='Progress cleared';setTimeout(()=>{b.textContent='Clear my progress'},2500);drawState();
+};
+drawState();
+if(location.hash&&/^#l16-[A-Z]\d+$/.test(location.hash)){const c=C[location.hash.slice(5)];if(c)c.el.querySelector('.xc-open').click()}
+}
+</script>
+</body>
+</html>

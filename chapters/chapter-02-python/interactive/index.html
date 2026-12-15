@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Chapter: All Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- page-specific styles below ---- */
+.part{margin-top:34px}
+.part:first-child{margin-top:0}
+.part>p{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:100%}
+a.card:hover{border-color:var(--acc)}
+a.card:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
+.card .no{grid-row:span 3;width:44px;height:44px;font-size:14px!important;border-radius:50%;display:grid;place-items:center;background:var(--pan);border:1px solid var(--line2);font:600 15px "JetBrains Mono",monospace;font-variant-ligatures:none}
+.card.done .no{background:color-mix(in srgb,var(--acc) 35%,var(--card));border-color:var(--acc)}
+.card b{font-size:17px;line-height:1.35}
+.card span{color:var(--mut);font-size:15px;line-height:1.5}
+.card small{color:var(--mut);font-size:13px}
+.card.off{opacity:.55}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.start a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.start a.pri{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.steps{margin:6px 0 0;padding-left:20px}
+.steps li{margin-bottom:6px;max-width:70ch}
+.note{color:var(--mut);font-size:15px}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Python for data engineering, one step at a time</h1>
+      <p>Chapter 2 of the data engineering notes, as interactive lessons. The same made-up FoodRun food-delivery app from the SQL chapter, now in Python, and every program runs right here in your browser.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>How to use these lessons</h2>
+      <ol class="steps">
+        <li>Go in order. Each lesson uses only what the earlier ones taught.</li>
+        <li>In each step, read the plain-words box, press the buttons in the figure, then run the Try it code and change it. Break it on purpose and read the error.</li>
+        <li>Finish a lesson with its quick check and practice tasks. The practice checks your code for you.</li>
+        <li>When you want to explore freely, open the Python playground.</li>
+      </ol>
+      <div class="start" id="start"></div>
+    </div>
+    <div class="before"><b>What you need:</b> nothing to install. Real Python 3.12 runs inside the page. Import the FoodRun tables with <code>from foodrun import orders</code>, clean the messy practice files in <code>data/</code>, and call a pretend web API with <code>requests</code>. The first run takes a few seconds while Python loads. <b>Changed a file by mistake?</b> Press Reset files under any code box that has it.</div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="in" id="parts"></div>
+</section>
+
+<footer class="band lesson-foot"><div class="in"><p class="note" id="foot"></p></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PARTS=[
+  {t:'Part 1: Python foundations',d:'From your first line of Python to functions.',n:['01','02','03','04','05'],
+   x:{'01':['Install Python, virtual environments, pip and uv, VS Code, Jupyter, running scripts','2 hrs'],'02':['Variables, numbers, strings, booleans, None, casting, operators, f-strings','3 hrs'],'03':['if and elif, for and while, range, enumerate, zip, comprehensions','3 hrs'],'04':['list, tuple, set, dict, nesting, sorting and collections','4 hrs'],'05':['def, arguments, *args and **kwargs, lambda, scope, type hints','4 hrs']}},
+  {t:'Part 2: Intermediate Python',d:'The tools you use every day on real data.',n:['06','07','08','09','10','11','12'],
+   x:{'06':['String methods, parsing, cleaning and regular expressions','3 hrs'],'07':['Files, pathlib, CSV, JSON, JSON Lines, gzip, large files, Parquet','4 hrs'],'08':['Exceptions, custom errors, retries and the logging module','3 hrs'],'09':['Classes, inheritance, dunder methods, dataclasses, abstract classes','4 hrs'],'10':['Iterators, generators, yield, decorators and with','4 hrs'],'11':['Imports, packages, project layout, env vars, config files, argparse','3 hrs'],'12':['datetime, timedelta, parsing, formatting, UTC and zoneinfo','2 hrs']}},
+  {t:'Part 3: Python for data engineering',d:'APIs, databases, pandas, tests, speed and a real pipeline.',n:['13','14','15','16','17','18'],
+   x:{'13':['REST APIs, auth, pagination, retries, rate limits','3 hrs'],'14':['sqlite3, drivers, SQLAlchemy, parameterized queries, bulk loads, graph and vector clients','3 hrs'],'15':['DataFrames, cleaning, groupby, merge, pivot, and pandas to PySpark','5 hrs'],'16':['pytest, fixtures, parametrize, mocking, ruff, type checking','3 hrs'],'17':['Big-O, memory, profiling, threads vs processes vs asyncio, the GIL','3 hrs'],'18':['Build a tested, production-style ETL pipeline','6 hrs']}},
+  {t:'Part 4: Practice and interview',d:'Turn what you learned into interview answers.',n:['19','21','22'],
+   x:{'19':['30 exercises with checked answers and solutions',''],'21':['61 interview questions as flashcards',''],'22':['A 5-week plan and the chapter checklist','']}}
+];
+const L=Object.fromEntries(PY.LESSONS.map(l=>[l[0],l]));
+const solved=n=>{try{return JSON.parse(localStorage.getItem('pyx-p'+n)||'[]').length}catch(e){return 0}};
+const card=n=>{
+  const l=L[n],h=PY.lessonHref(l),[desc,time]=PARTS.find(p=>p.n.includes(n)).x[n],s=solved(n);
+  const meta=[time,s?`${s} practice task${s===1?'':'s'} solved`:''].filter(Boolean).join(' · ');
+  const inner=`<div class=no>${n}</div><b>${PY.esc(l[1])}</b><span>${PY.esc(desc)}</span>${meta?`<small>${PY.esc(meta)}</small>`:''}`;
+  return h?`<a class="card${s?' done':''}" href="${PY.esc(h)}">${inner}</a>`:`<div class="card off">${inner.replace('</span>',' (coming)</span>')}</div>`;
+};
+$('#parts').innerHTML=PARTS.map(p=>`<div class=part><h2>${PY.esc(p.t)}</h2><p>${PY.esc(p.d)}</p><div class=grid>${p.n.map(card).join('')}</div></div>`).join('');
+const pg=PY.href(PY.PLAYGROUND[0],PY.PLAYGROUND[1]),sql=PY.href(PY.SQL_HOME[0],PY.SQL_HOME[1]);
+$('#parts').insertAdjacentHTML('beforeend',`<div class=part><h2>More</h2><p>Practise freely, or go back to SQL.</p><div class=grid>${pg?`<a class=card href="${PY.esc(pg)}"><div class=no>Py</div><b>Python playground</b><span>Free practice on FoodRun data, files and the practice API, with 15 checked challenges</span></a>`:''}${sql?`<a class=card href="${PY.esc(sql)}"><div class=no>SQL</div><b>Chapter 1: SQL and databases</b><span>The SQL lessons on the same FoodRun data</span></a>`:''}</div></div>`);
+const first=PY.lessonHref(L['01']);
+$('#start').innerHTML=(first?`<a class=pri href="${PY.esc(first)}">Start with lesson 01</a>`:'')+(pg?`<a href="${PY.esc(pg)}">Open the Python playground</a>`:'');
+$('#foot').textContent='FoodRun, its data, files and API are made up for practice.';
+}
+</script>
+</body>
+</html>

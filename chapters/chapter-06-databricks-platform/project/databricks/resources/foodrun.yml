@@ -1,0 +1,38 @@
+# The job and the pipeline, as code. Paths are relative to THIS file.
+# ⚠️ NOT RUN YET (see databricks.yml).
+resources:
+  pipelines:
+    foodrun_pipeline:
+      name: foodrun-pipeline
+      catalog: ${var.catalog}
+      schema: lakehouse
+      serverless: true
+      libraries:
+        - file:
+            path: ../03_lakeflow_pipeline.py
+      configuration:
+        landing_path: /Volumes/${var.catalog}/raw/landing/orders/
+        restaurants_path: /Volumes/${var.catalog}/raw/reference/restaurants.csv
+
+  jobs:
+    foodrun_daily:
+      name: foodrun-daily
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # 06:00 every day
+        timezone_id: Asia/Kolkata
+      email_notifications:
+        on_failure: []                          # add your email here
+      tasks:
+        - task_key: bronze_autoloader
+          notebook_task:
+            notebook_path: ../01_autoloader_bronze.py
+            base_parameters:
+              catalog: ${var.catalog}
+          max_retries: 2
+          min_retry_interval_millis: 60000      # wait 1 minute between tries
+
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: bronze_autoloader
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.foodrun_pipeline.id}

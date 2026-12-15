@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating and changing data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.split pre{font-size:13px}
+.figure table.tbl{font-size:14px}
+.figure table.tbl th,.figure table.tbl td{padding:7px 9px}
+:root{--ins:light-dark(#2f9a7a,#6cc7a8)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.nul{color:var(--mut);font-style:italic}
+table.tbl th.n{text-align:right}
+table.tbl td code{overflow-wrap:normal}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+mark{background:color-mix(in srgb,var(--acc) 32%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.fam{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);transition:border-color .3s,background .3s}
+.fam b{display:block;font-family:"JetBrains Mono",monospace}
+.fam small{color:var(--mut);font-size:13px;display:block}
+.fam.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.skel{display:flex;flex-wrap:wrap;gap:6px;min-height:60px;padding:8px;border:1px dashed var(--line2);border-radius:10px;align-content:flex-start}
+.skel:empty::before{content:"No columns yet";color:var(--mut);font-size:14px;align-self:center}
+.col{border:1px solid var(--line2);border-radius:8px;padding:4px 9px;background:var(--pan);font:600 13px "JetBrains Mono",monospace;display:grid}
+.col small{font-weight:400;color:var(--acc-ink)}
+.col.new{border-color:var(--acc)}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+tr.slide td{animation:slide .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(-28px)}}
+tr.flash td,th.flash,td.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,35%{background:color-mix(in srgb,var(--acc) 45%,transparent)}}
+tr.peek td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+tr.gone td{opacity:.4;text-decoration:line-through}
+tr.blk td{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.verdict code{display:block;font-size:13px;margin-bottom:4px}
+.verdict.no code{color:var(--bad)}
+.tag{display:inline-block;font:600 12px "JetBrains Mono",monospace;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap}
+.tag.up{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.tag.ins{border-color:var(--ins);background:color-mix(in srgb,var(--ins) 16%,var(--card))}
+.tag.skip,.tag.drop{color:var(--mut)}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.oc{display:inline-flex;gap:6px;align-items:center;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-variant-numeric:tabular-nums;transition:background .3s,border-color .3s,opacity .3s}
+.oc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.oc.off{opacity:.45}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.card3{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--pan);display:grid;gap:8px;align-content:start}
+.card3>b{font-family:"JetBrains Mono",monospace}
+.card3 .tbl-wrap{transition:opacity .5s}
+.card3.dropped .tbl-wrap{opacity:.2;border-style:dashed}
+.card3 .st{font-size:14px;color:var(--mut);min-height:22px}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mg h4{margin:0 0 6px;font-size:15px}
+.steps-line{display:flex;flex-wrap:wrap;gap:6px;font:600 13px "Inter",sans-serif}
+.steps-line span{padding:4px 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);color:var(--mut)}
+.steps-line span.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card));color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.lane{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--pan);display:grid;gap:6px;align-content:start}
+.lane .big{font:700 26px "Inter",sans-serif;font-variant-numeric:tabular-nums}
+.lane.bad .big{color:var(--bad)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+.dots i{width:18px;height:18px;border-radius:5px;background:color-mix(in srgb,var(--acc) 45%,var(--card));border:1px solid var(--acc)}
+.dots i.dup{background:color-mix(in srgb,var(--bad) 18%,var(--card));border-color:var(--bad)}
+.stmts{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.stmts li{font:13px/1.5 "JetBrains Mono",monospace;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow-wrap:anywhere;transition:opacity .3s}
+.stmts li.todo{opacity:.45}
+.stmts li.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.gm td.y{font-weight:700;color:var(--acc-ink);text-align:center}
+.gm td.x{color:var(--mut);text-align:center}
+.gm th{text-align:center}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+@media(max-width:760px){.mg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Creating and changing data</h1>
+      <p>Lesson 12 of the SQL chapter. After this page you can build a new FoodRun table with rules that protect its data, add, change and remove rows safely, and load a batch of changes with an upsert that gives the same result however many times it runs.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Tell apart the three kinds of SQL commands: DDL, DML and DCL</li>
+        <li>Create a table with data types and constraints, copy one, and change its shape</li>
+        <li>Insert, update and delete rows, and never forget the WHERE</li>
+        <li>Choose between DELETE, TRUNCATE and DROP</li>
+        <li>Load a batch of changes with MERGE or upsert, and make the load safe to run twice</li>
+        <li>Read GRANT and REVOKE, and know what a role is</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 11. Until now you only <i>read</i> data: SELECT, WHERE, GROUP BY, joins, subqueries and CTEs, and window functions such as ROW_NUMBER. <b>New words here:</b> DDL, DML, DCL, data type, constraint, primary key, foreign key, CTAS, upsert, MERGE, idempotent, role. Each is explained when it first appears.</div>
+  </div>
+  <div class="in">
+    <div class="callout tip"><h4>Break things freely</h4><p>From here on your queries change data. Every Try it box has a <b>Reset data</b> button. It puts every table back exactly as it was, including the three extra tables this page adds: <code>coupons</code> (step 2), <code>customer_updates</code> and <code>customer_city</code> (step 12). If a query says a table or row is missing, or a later example looks wrong, press Reset data.</p></div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 15</span>
+    <h2>Which commands change tables, which change rows, and which control who can do what?</h2>
+    <p class="plain"><b>In plain words:</b> think of a FoodRun notebook. Drawing the columns on a new page is one job. Writing lines on the page, fixing them and crossing them out is another. Deciding who may open the notebook is a third. SQL has one family of commands for each job.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Family</th><th>Commands</th><th>Changes</th></tr></thead>
+          <tbody>
+            <tr><td><b>DDL</b>, Data Definition Language</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code></td><td>the structure: tables and columns</td></tr>
+            <tr><td><b>DML</b>, Data Manipulation Language</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code></td><td>the rows inside the tables</td></tr>
+            <tr><td><b>DCL</b>, Data Control Language</td><td><code>GRANT</code>, <code>REVOKE</code></td><td>who is allowed to do what</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Two more names you will meet: <code>SELECT</code> is sometimes called <b>DQL</b> (query language), and <code>COMMIT</code> / <code>ROLLBACK</code> are <b>TCL</b> (transaction control, lesson 13).</p>
+        <p>This page follows that order: DDL first (make a table), then DML (fill and change it), then MERGE, the DML command data engineers use most, then DCL.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="SQL command"></div>
+        <div class="fams" id="f1fams">
+          <div class="fam" data-f="DDL"><b>DDL</b><small>shape of tables</small></div>
+          <div class="fam" data-f="DML"><b>DML</b><small>rows inside</small></div>
+          <div class="fam" data-f="DCL"><b>DCL</b><small>permissions</small></div>
+        </div>
+        <pre id="f1sql">-- pick a command</pre>
+        <p class="cap" id="f1cap">Pick a command to see its family and a FoodRun example.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><p class="small mut">A database remembers every CREATE TABLE it ran. SQLite keeps them in a table called <code>sqlite_master</code>, so you can read the DDL back with a SELECT.</p><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 15</span>
+    <h2>How do you make a new table?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun wants discount coupons, but no table holds them yet. <code>CREATE TABLE</code> names the new table and lists its columns. Each column gets a <b>data type</b>: the kind of value it may hold, such as a whole number, text or a date.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Data type</th><th>Holds</th><th>Coupon example</th></tr></thead>
+          <tbody>
+            <tr><td><code>INT</code></td><td>whole numbers</td><td>coupon_id 1, discount_pct 20</td></tr>
+            <tr><td><code>DECIMAL(8,2)</code></td><td>exact money: 8 digits, 2 after the point</td><td>min_order 199.00</td></tr>
+            <tr><td><code>VARCHAR(20)</code></td><td>text up to 20 characters</td><td>code 'WELCOME20'</td></tr>
+            <tr><td><code>DATE</code> / <code>TIMESTAMP</code></td><td>a day / a day and time</td><td>'2026-03-01 09:00:00'</td></tr>
+            <tr><td><code>BOOLEAN</code></td><td>true or false</td><td>restaurants.is_pure_veg</td></tr>
+          </tbody>
+        </table></div>
+        <pre style="margin-top:12px">CREATE TABLE coupons (
+  coupon_id     INT,
+  code          VARCHAR(20),
+  restaurant_id INT,
+  discount_pct  INT,
+  min_order     DECIMAL(8,2),
+  status        VARCHAR(10),
+  created_at    TIMESTAMP
+);</pre>
+        <p style="margin-top:12px">A new table has columns but <b>no rows</b>. Rows come later with INSERT (step 7).</p>
+        <p>This page has already created a <code>coupons</code> table for you with 3 rows, plus the rules you'll add in steps 3 and 4, so the next steps can use it.</p>
+      </div>
+      <div class="figure">
+        <pre id="f2sql"></pre>
+        <div class="skel" id="f2skel" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f2add">Add next column</button><button type="button" class="btn" id="f2zero">Start over</button></div>
+        <p class="cap" id="f2cap">Press the button to add the columns one at a time.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: running CREATE TABLE twice</h4><p>The second run fails with <code>table coupons already exists</code>. Write <code>CREATE TABLE IF NOT EXISTS coupons (...)</code> to skip quietly, or <code>DROP TABLE IF EXISTS coupons;</code> first when you really want a fresh empty table.</p></div>
+    <details class="deeper"><summary>Go deeper: SQLite is relaxed about types, other databases are not</summary><div>
+      <p>SQLite stores whatever you give it. A <code>VARCHAR(20)</code> column happily keeps a 34-character code, and an <code>INT</code> column accepts the text <code>'abc'</code>. PostgreSQL, SQL Server and Oracle reject both with an error. Try the "SQLite ignores the length" chip below. (SQLite has <code>STRICT</code> tables if you want real type checks.)</p>
+      <p>Type names also differ: Oracle uses <code>NUMBER</code> and <code>VARCHAR2</code>, SQL Server uses <code>BIT</code> for true/false and <code>DATETIME2</code>, Spark and BigQuery use <code>STRING</code> for text. Lesson 02's script download shows FoodRun in each spelling.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p class="small mut"><code>pragma_table_info</code> is SQLite's way to list a table's columns. Here you build a draft copy called <code>coupons_draft</code>, so the real <code>coupons</code> stays as it is.</p><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 15</span>
+    <h2>How does a table refuse a bad row? PRIMARY KEY, NOT NULL and UNIQUE</h2>
+    <p class="plain"><b>In plain words:</b> a <b>constraint</b> is a rule the table checks every time a row is added or changed. If the row breaks the rule, the database refuses it and nothing changes. It's like a coupon counter that won't print two coupons with the same number.</p>
+    <div class="split">
+      <div>
+        <p>Here are the three rules on <code>coupons</code> that are about identity and required values:</p>
+        <pre>CREATE TABLE coupons (
+  coupon_id INT         <mark>PRIMARY KEY</mark>,
+  code      VARCHAR(20) <mark>NOT NULL UNIQUE</mark>,
+  ...
+);</pre>
+        <ul style="margin-top:12px">
+          <li><b>PRIMARY KEY</b>: the column that names each row. It must be unique and can't be empty. One per table.</li>
+          <li><b>NOT NULL</b>: the value is required.</li>
+          <li><b>UNIQUE</b>: no two rows may share the value. Unlike a primary key, a table can have many UNIQUE columns, and NULL is allowed (lesson 05).</li>
+        </ul>
+        <p>SQLite reports a broken primary key and a broken UNIQUE the same way: <code>UNIQUE constraint failed</code>, followed by the column name. Read the column name to see which rule fired.</p>
+      </div>
+      <div class="figure" id="f3"></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: a SQLite quirk with NULL keys</summary><div>
+      <p>Because of an old bug kept for compatibility, SQLite lets a NULL into a primary key column unless the column is <code>INTEGER PRIMARY KEY</code> or also marked <code>NOT NULL</code>. Every other database refuses it. Try the "SQLite quirk" chip: the row goes in with no coupon_id. Treat it as a SQLite oddity, not a feature.</p>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: let the database number the rows (identity and auto-increment)</summary><div>
+      <p>An <b>identity</b> column fills itself with the next number on every insert, so you never pick ids by hand.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Syntax</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL 10+</td><td><code>id INT GENERATED ALWAYS AS IDENTITY</code> (older: <code>id SERIAL</code>)</td></tr>
+          <tr><td>MySQL</td><td><code>id INT AUTO_INCREMENT PRIMARY KEY</code></td></tr>
+          <tr><td>SQL Server</td><td><code>id INT IDENTITY(1,1) PRIMARY KEY</code></td></tr>
+          <tr><td>Oracle 12c+</td><td><code>id NUMBER GENERATED ALWAYS AS IDENTITY</code> (older: <code>CREATE SEQUENCE</code> + trigger)</td></tr>
+          <tr><td>Databricks (Delta)</td><td><code>id BIGINT GENERATED ALWAYS AS IDENTITY</code>: unique and increasing, but not consecutive</td></tr>
+          <tr><td>Snowflake</td><td><code>id INT AUTOINCREMENT</code> or <code>IDENTITY(1,1)</code> (may have gaps)</td></tr>
+          <tr><td>BigQuery</td><td>none; use <code>GENERATE_UUID()</code> or <code>ROW_NUMBER()</code></td></tr>
+          <tr><td>Redshift</td><td><code>id BIGINT IDENTITY(1,1)</code></td></tr>
+          <tr><td>SQLite (here)</td><td><code>id INTEGER PRIMARY KEY</code> numbers itself; add <code>AUTOINCREMENT</code> to never reuse a number</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">In distributed systems (Spark, Snowflake) identity values have <b>gaps</b> and don't follow insert order. Never rely on them being consecutive. For <b>surrogate keys</b> in warehouses, teams often hash the business key instead, for example <code>MD5(CONCAT_WS('|', source, customer_id))</code>. Chapter 4 covers this. Try the "Identity column" chip below.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p class="small mut">Each chip tries one insert. The rejected ones change nothing. The valid one adds a row; Reset data removes it.</p><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 15</span>
+    <h2>Can a table check values, links to other tables, and fill in blanks? CHECK, FOREIGN KEY and DEFAULT</h2>
+    <p class="plain"><b>In plain words:</b> <b>CHECK</b> is your own yes-or-no test ("a discount is between 5% and 50%"). A <b>FOREIGN KEY</b> says "this value must exist in another table": a coupon's restaurant_id must be a real restaurant. <b>DEFAULT</b> is the value used when you leave a column out.</p>
+    <div class="split">
+      <div>
+        <pre>CREATE TABLE coupons (
+  ...
+  restaurant_id INT <mark>REFERENCES restaurants(restaurant_id)</mark>,
+  discount_pct  INT <mark>CHECK (discount_pct BETWEEN 5 AND 50)</mark>,
+  min_order     DECIMAL(8,2) <mark>DEFAULT 0</mark>,
+  status        VARCHAR(10)  <mark>DEFAULT 'ACTIVE'</mark>,
+  created_at    TIMESTAMP    <mark>DEFAULT CURRENT_TIMESTAMP</mark>
+);</pre>
+        <p style="margin-top:12px">All six constraints together:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Constraint</th><th>Meaning</th><th>On coupons</th></tr></thead>
+          <tbody>
+            <tr><td><code>PRIMARY KEY</code></td><td>unique + not null; one per table</td><td><code>coupon_id</code></td></tr>
+            <tr><td><code>FOREIGN KEY</code></td><td>value must exist in the referenced table</td><td><code>REFERENCES restaurants(restaurant_id)</code></td></tr>
+            <tr><td><code>UNIQUE</code></td><td>no duplicates (NULLs allowed)</td><td><code>code</code></td></tr>
+            <tr><td><code>NOT NULL</code></td><td>value required</td><td><code>code</code></td></tr>
+            <tr><td><code>CHECK</code></td><td>a custom rule</td><td><code>discount_pct BETWEEN 5 AND 50</code></td></tr>
+            <tr><td><code>DEFAULT</code></td><td>value used when none is given</td><td><code>'ACTIVE'</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure" id="f4"></div>
+    </div>
+    <h3 style="margin-top:20px">What happens to the children when a parent row goes?</h3>
+    <p>FoodRun's own tables are linked the same way: every order points at a restaurant. So <code>DELETE FROM restaurants WHERE restaurant_id = 1</code> fails, because orders and menu items still point at Biryani Junction. Even Green Bowl, which has no orders, can't be deleted: its two menu items point at it. A foreign key can say what should happen instead:</p>
+    <pre>restaurant_id INT REFERENCES restaurants(restaurant_id) ON DELETE SET NULL
+-- or ON DELETE CASCADE   (delete the children too)
+--    ON DELETE RESTRICT / NO ACTION   (refuse, the default)</pre>
+    <h3 style="margin-top:20px">Rules that cover several columns</h3>
+    <p>FoodRun's <code>order_items</code> is keyed by two columns together: one order can't list the same dish twice. A key on several columns is written after the columns, as a <b>table-level constraint</b>, and can be given a name:</p>
+    <pre>CREATE TABLE order_items_demo (
+  order_id INT,
+  item_id  INT,
+  quantity INT NOT NULL,
+  CONSTRAINT pk_order_items PRIMARY KEY (order_id, item_id),
+  CONSTRAINT fk_oi_order FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);</pre>
+    <div class="callout"><h4>Interview favourite: warehouses mostly don't enforce constraints</h4><p>In Snowflake, BigQuery, Redshift and Databricks (Unity Catalog), PRIMARY KEY, FOREIGN KEY and UNIQUE are <b>informational</b>: they help the optimizer and document the design, but duplicates still go in. Only NOT NULL (and CHECK in Delta) are enforced. Your pipeline's data quality checks must enforce uniqueness.</p></div>
+    <details class="deeper"><summary>Go deeper: NULL slips past CHECK and FOREIGN KEY</summary><div>
+      <p>A CHECK only refuses a row when its test is <b>false</b>. With a NULL discount, <code>NULL BETWEEN 5 AND 50</code> is unknown, not false, so the row goes in. A foreign key also accepts NULL: coupon 1 (WELCOME20) has no restaurant and means "every restaurant". Add NOT NULL when a value must be present.</p>
+      <p>SQLite only checks foreign keys after <code>PRAGMA foreign_keys = ON</code>. This playground turns it on for you; in your own SQLite files you must do it on every connection.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 15</span>
+    <h2>How do you copy a table, or only its shape?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes you want a new table made from a query: "all orders above ₹500, as their own table". <b>CTAS</b>, short for CREATE TABLE AS SELECT, creates the table and fills it with the query's result in one go. Data engineers use it all the time.</p>
+    <div class="split">
+      <div>
+        <pre>-- Structure + data from a query
+CREATE TABLE big_orders AS
+SELECT order_id, customer_id, total_amount
+FROM orders
+WHERE total_amount &gt; 500;
+
+-- Structure only: a WHERE that is never true copies no rows
+CREATE TABLE orders_empty AS
+SELECT * FROM orders WHERE 1 = 0;</pre>
+        <p style="margin-top:12px">The first one copies 4 orders: 102 (₹778), 106 (₹796), 107 (₹898) and 108 (₹1,046). The second copies the columns and no rows, because <code>1 = 0</code> is false for every row.</p>
+        <p><b>CTAS vs INSERT ... SELECT:</b> CTAS <i>creates</i> a new table from a query. <code>INSERT INTO t SELECT ...</code> (step 7) <i>adds</i> rows to a table that already exists.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5pick" role="group" aria-label="CTAS filter"></div>
+        <div class="chips" id="f5src" aria-label="orders"></div>
+        <div class="row"><button type="button" class="btn pri" id="f5go">Run CTAS</button></div>
+        <div class="tbl-wrap"><table class="tbl" id="f5tbl"></table></div>
+        <div class="verdict" id="f5say" aria-live="polite"></div>
+        <p class="cap">Top: the 12 orders. Bottom: the new table. Pick a WHERE, then run.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: expecting the keys to come along</h4><p>CTAS copies column names and rows, but <b>not</b> the primary key, NOT NULL, UNIQUE, CHECK or DEFAULT rules. In SQLite even the types get simplified (DECIMAL becomes NUM, VARCHAR becomes TEXT). Run the "What came along?" chip to see <code>pk = 0</code> everywhere. Add the keys yourself, or create the table first and use INSERT ... SELECT.</p></div>
+    <details class="deeper"><summary>Go deeper: copying and replacing tables in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Copy structure only</th><th>Replace if it exists</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>CREATE TABLE t2 (LIKE t1 INCLUDING ALL);</code></td><td><code>DROP TABLE IF EXISTS</code> + <code>CREATE</code></td></tr>
+          <tr><td>MySQL</td><td><code>CREATE TABLE t2 LIKE t1;</code></td><td><code>DROP TABLE IF EXISTS</code> + <code>CREATE</code></td></tr>
+          <tr><td>SQL Server</td><td><code>SELECT * INTO t2 FROM t1 WHERE 1 = 0;</code> (SELECT INTO is its CTAS)</td><td><code>DROP TABLE IF EXISTS</code> + <code>CREATE</code></td></tr>
+          <tr><td>Oracle</td><td><code>CREATE TABLE t2 AS SELECT * FROM t1 WHERE 1 = 0;</code></td><td>no <code>CREATE OR REPLACE</code> for tables (23ai adds <code>IF NOT EXISTS</code>)</td></tr>
+          <tr><td>Spark / Databricks</td><td><code>CREATE TABLE t2 LIKE t1;</code> · <code>CREATE TABLE t2 SHALLOW CLONE t1;</code> (or <code>DEEP CLONE</code>)</td><td><code>CREATE OR REPLACE TABLE t AS SELECT ...</code></td></tr>
+          <tr><td>Snowflake</td><td><code>CREATE TABLE t2 LIKE t1;</code> · <code>CREATE TABLE t2 CLONE t1;</code> (zero-copy)</td><td><code>CREATE OR REPLACE TABLE</code></td></tr>
+          <tr><td>BigQuery</td><td><code>CREATE TABLE t2 LIKE t1;</code> · <code>CREATE TABLE t2 COPY t1;</code></td><td><code>CREATE OR REPLACE TABLE</code></td></tr>
+          <tr><td>SQLite (here)</td><td><code>CREATE TABLE t2 AS SELECT * FROM t1 WHERE 1 = 0;</code></td><td><code>DROP TABLE IF EXISTS</code> + <code>CREATE</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 15</span>
+    <h2>How do you change a table that already has rows?</h2>
+    <p class="plain"><b>In plain words:</b> a month later FoodRun wants coupons to expire. You don't throw the table away; you add a column. <code>ALTER TABLE</code> changes a table's shape in place: add, rename or drop a column, or rename the table. The rows stay.</p>
+    <div class="split">
+      <div>
+        <pre>ALTER TABLE coupons ADD COLUMN valid_until DATE;
+ALTER TABLE coupons RENAME COLUMN min_order TO min_amount;
+ALTER TABLE coupons DROP COLUMN valid_until;
+ALTER TABLE coupons RENAME TO offers;</pre>
+        <p style="margin-top:12px">A new column is NULL in every existing row, unless you give it a DEFAULT. That's why SQLite refuses <code>ADD COLUMN max_uses INT NOT NULL</code> with no default: the 3 existing rows would break the rule straight away. <code>... NOT NULL DEFAULT 100</code> works.</p>
+        <p>SQLite can add, rename and drop columns and rename tables. It can't change a column's type or add a constraint to an existing table; there you build a new table and copy the rows over. It also refuses to drop a column that has a rule on it, such as <code>code</code> (UNIQUE).</p>
+      </div>
+      <div class="figure">
+        <div class="row" id="f6btns"></div>
+        <pre id="f6sql">-- press a button</pre>
+        <div class="tbl-wrap"><table class="tbl" id="f6tbl"></table></div>
+        <p class="cap" id="f6cap">The coupons table and its 3 rows. Each button runs one ALTER.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: running an ALTER twice</h4><p>The second <code>ADD COLUMN valid_until</code> fails with <code>duplicate column name</code>. DDL changes the table for good, so a script that "worked once" can fail on a rerun. Press Reset data and run it once.</p></div>
+    <details class="deeper"><summary>Go deeper: ALTER TABLE in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Task</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th><th>Oracle</th><th>Spark / Delta</th><th>Snowflake</th></tr></thead>
+        <tbody>
+          <tr><td>Add column</td><td><code>ADD COLUMN c INT</code></td><td><code>ADD COLUMN c INT</code></td><td><code>ADD c INT</code></td><td><code>ADD (c NUMBER)</code></td><td><code>ADD COLUMNS (c INT)</code></td><td><code>ADD COLUMN c INT</code></td></tr>
+          <tr><td>Drop column</td><td><code>DROP COLUMN c</code></td><td><code>DROP COLUMN c</code></td><td><code>DROP COLUMN c</code></td><td><code>DROP COLUMN c</code></td><td><code>DROP COLUMN c</code> (needs column mapping)</td><td><code>DROP COLUMN c</code></td></tr>
+          <tr><td>Rename column</td><td><code>RENAME COLUMN a TO b</code></td><td><code>RENAME COLUMN a TO b</code></td><td><code>EXEC sp_rename 't.a', 'b', 'COLUMN'</code></td><td><code>RENAME COLUMN a TO b</code></td><td><code>RENAME COLUMN a TO b</code> (column mapping)</td><td><code>RENAME COLUMN a TO b</code></td></tr>
+          <tr><td>Change type</td><td><code>ALTER COLUMN c TYPE BIGINT</code></td><td><code>MODIFY c BIGINT</code></td><td><code>ALTER COLUMN c BIGINT</code></td><td><code>MODIFY (c NUMBER(19))</code></td><td>widening only; otherwise rewrite the table</td><td><code>ALTER COLUMN c SET DATA TYPE ...</code> (limited)</td></tr>
+          <tr><td>Rename table</td><td><code>ALTER TABLE a RENAME TO b</code></td><td><code>RENAME TABLE a TO b</code></td><td><code>EXEC sp_rename 'a', 'b'</code></td><td><code>RENAME a TO b</code></td><td><code>ALTER TABLE a RENAME TO b</code></td><td><code>ALTER TABLE a RENAME TO b</code></td></tr>
+          <tr><td>Add constraint</td><td><code>ADD CONSTRAINT pk PRIMARY KEY (id)</code></td><td>same</td><td>same</td><td>same</td><td><code>ADD CONSTRAINT c CHECK (...)</code></td><td>same (not enforced)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Schema evolution</b>, when a source starts sending new or changed columns, is a big topic in data engineering. Delta Lake handles it with <code>mergeSchema</code> and <code>ALTER TABLE</code>. It's covered in the course and in Chapter 6.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 15</span>
+    <h2>How do you add rows?</h2>
+    <p class="plain"><b>In plain words:</b> <code>INSERT</code> adds new rows to a table. You can add one row, several rows in one statement, or every row a SELECT returns. The last one is how most batch data loads work.</p>
+    <div class="split">
+      <div>
+        <pre>-- One row. Always list the columns
+INSERT INTO coupons
+  (coupon_id, code, restaurant_id, discount_pct, min_order)
+VALUES (4, 'PIZZA25', 4, 25, 399);
+
+-- Several rows in one statement
+INSERT INTO coupons
+  (coupon_id, code, restaurant_id, discount_pct, min_order)
+VALUES (5, 'TIFFIN12', 5, 12, 149),
+       (6, 'SALAD20', 6, 20, 299);
+
+-- Every row a query returns (INSERT ... SELECT):
+-- the workhorse of batch ETL
+INSERT INTO coupons
+  (coupon_id, code, restaurant_id, discount_pct)
+SELECT 100 + restaurant_id, 'VEG' || restaurant_id,
+       restaurant_id, 10
+FROM restaurants
+WHERE is_pure_veg = 1;</pre>
+        <p style="margin-top:12px">The last one makes a coupon for each of the 3 pure-veg restaurants (2, 5 and 6). Columns you leave out get their DEFAULT: status <code>'ACTIVE'</code> and min_order 0.</p>
+      </div>
+      <div class="figure">
+        <div class="row" id="f7btns"></div>
+        <pre id="f7sql">-- press a button</pre>
+        <div class="tbl-wrap"><table class="tbl" id="f7tbl"></table></div>
+        <p class="cap" id="f7cap">coupons starts with 3 rows. Each button slides the new rows in.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: not listing the columns</h4><p><code>INSERT INTO coupons VALUES (4, 'PIZZA25', ...)</code> depends on the exact column order. The day someone adds a column, the insert breaks or, worse, puts values in the wrong columns. Always list the columns.</p></div>
+    <details class="deeper"><summary>Go deeper: Oracle multi-row inserts and overwrite patterns in big data</summary><div>
+      <p>Oracle before 23ai has no multi-row <code>VALUES</code>; use separate inserts or <code>INSERT ALL</code>:</p>
+      <pre>INSERT ALL
+  INTO coupons (coupon_id, code, discount_pct) VALUES (5, 'TIFFIN12', 12)
+  INTO coupons (coupon_id, code, discount_pct) VALUES (6, 'SALAD20', 20)
+SELECT 1 FROM dual;</pre>
+      <p style="margin-top:12px">Big-data engines often <b>replace</b> data instead of adding to it:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Replace all data</th><th>Replace one partition</th></tr></thead>
+        <tbody>
+          <tr><td>Spark / Hive</td><td><code>INSERT OVERWRITE TABLE t SELECT ...</code></td><td><code>INSERT OVERWRITE TABLE t PARTITION (dt='2026-03-01') SELECT ...</code></td></tr>
+          <tr><td>Databricks (Delta)</td><td><code>INSERT OVERWRITE t SELECT ...</code></td><td><code>INSERT INTO t REPLACE WHERE dt = '2026-03-01' SELECT ...</code></td></tr>
+          <tr><td>Snowflake</td><td><code>INSERT OVERWRITE INTO t SELECT ...</code></td><td>DELETE + INSERT in a transaction</td></tr>
+          <tr><td>BigQuery</td><td><code>CREATE OR REPLACE TABLE</code>, or a <code>WRITE_TRUNCATE</code> load job</td><td>write to a partition decorator <code>t$20260301</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 15</span>
+    <h2>How do you change rows that already exist, and what if you forget the WHERE?</h2>
+    <p class="plain"><b>In plain words:</b> <code>UPDATE</code> changes values in rows that are already there: "drinks now cost ₹10 more". <code>SET</code> says what to change; <code>WHERE</code> says which rows. Leave out the WHERE and <b>every row</b> changes.</p>
+    <div class="split">
+      <div>
+        <pre>UPDATE menu_items
+SET price = price + 10
+WHERE category = 'Beverage';</pre>
+        <p style="margin-top:12px">Two drinks match: Filter Coffee (₹40 to ₹50) and Cold Pressed Juice (₹149 to ₹159). SQLite reports <b>2 rows changed</b>. Without the WHERE it reports <b>16</b>: every dish on the app just got dearer.</p>
+        <p>One UPDATE can set several columns. Here Hyderabad customers with no email get one made from their name (lesson 05's COALESCE keeps emails that exist):</p>
+        <pre>UPDATE customers
+SET email = COALESCE(email,
+                     LOWER(customer_name) || '@mail.com')
+WHERE city = 'Hyderabad';</pre>
+        <p style="margin-top:12px">Harish gets <code>harish@mail.com</code>; Farhan keeps his. SQLite still reports 2 rows changed: every row the WHERE matched counts, even if its value stayed the same.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="WHERE clause"></div>
+        <pre id="f8sql"></pre>
+        <div class="row"><button type="button" class="btn" id="f8peek">1. Preview with SELECT</button><button type="button" class="btn pri" id="f8go">2. Run UPDATE</button><button type="button" class="btn" id="f8rs">Reset data</button></div>
+        <div class="verdict" id="f8say" aria-live="polite">The 16 menu items. Nothing has changed yet.</div>
+        <div class="tbl-wrap"><table class="tbl" id="f8tbl"></table></div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: UPDATE or DELETE without WHERE</h4><p>It changes every row, and there is no undo button in a real database. The habit that prevents it: write the <code>SELECT ... WHERE</code> first, check the rows it returns, then change <code>SELECT ...</code> into <code>UPDATE ... SET ...</code> and keep the same WHERE. For risky changes, wrap them in a transaction (<code>BEGIN</code> ... <code>ROLLBACK</code> or <code>COMMIT</code>), which lesson 13 teaches. Here, Reset data is your undo.</p></div>
+    <details class="deeper"><summary>Go deeper: see exactly which rows changed with RETURNING</summary><div>
+      <p>PostgreSQL and SQLite let an UPDATE, INSERT or DELETE hand back the changed rows: <code>UPDATE menu_items SET price = price + 10 WHERE category = 'Beverage' RETURNING item_name, price;</code> SQL Server spells it <code>OUTPUT inserted.*</code>. Try the RETURNING chip.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 15</span>
+    <h2>How do you update rows using values from another table?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun keeps a change log, <code>customer_updates</code>, with every city change customers made. "Set each customer's city to their latest city from the log" needs values from a second table. That's an UPDATE with a join.</p>
+    <div class="split">
+      <div>
+        <pre>UPDATE customers
+SET city = u.city
+FROM (SELECT customer_id, city
+      FROM (SELECT customer_id, city,
+              ROW_NUMBER() OVER (
+                PARTITION BY customer_id
+                ORDER BY updated_at DESC) AS rn
+            FROM customer_updates)
+      WHERE rn = 1) AS u
+WHERE customers.customer_id = u.customer_id;</pre>
+        <p style="margin-top:12px">The inner query is lesson 10's "latest row per key": ROW_NUMBER numbers each customer's changes newest first, and <code>rn = 1</code> keeps the newest. Anil moves to Mysore, Chetan to Coimbatore, Bhavna stays in Mumbai. 3 rows changed.</p>
+        <p>The same thing with a correlated subquery (lesson 09), which works almost everywhere:</p>
+        <pre>UPDATE customers
+SET city = (SELECT u.city FROM customer_updates u
+            WHERE u.customer_id = customers.customer_id
+            ORDER BY u.updated_at DESC LIMIT 1)
+WHERE EXISTS (SELECT 1 FROM customer_updates u
+              WHERE u.customer_id = customers.customer_id);</pre>
+        <p style="margin-top:12px">Don't drop the <code>WHERE EXISTS</code>: without it, customers with no log rows get their city set to NULL.</p>
+      </div>
+      <div class="figure">
+        <h4 style="margin:0">customer_updates: latest row per customer</h4>
+        <div class="tbl-wrap"><table class="tbl" id="f9src"></table></div>
+        <h4 style="margin:0">customers</h4>
+        <div class="tbl-wrap"><table class="tbl" id="f9tgt"></table></div>
+        <div class="row"><button type="button" class="btn pri" id="f9go">Run UPDATE ... FROM</button><button type="button" class="btn" id="f9rs">Start over</button></div>
+        <p class="cap" id="f9cap">The 3 latest changes on top, the 7 customers below.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: UPDATE with a join in each database</summary><div>
+      <p>The syntax differs a lot. Same task in each:</p>
+      <pre>-- PostgreSQL / Redshift / Snowflake: UPDATE ... FROM
+UPDATE customers c
+SET city = u.city
+FROM (SELECT DISTINCT ON (customer_id) customer_id, city
+      FROM customer_updates ORDER BY customer_id, updated_at DESC) u
+WHERE c.customer_id = u.customer_id;
+
+-- MySQL: UPDATE ... JOIN
+UPDATE customers c
+JOIN customer_updates u ON c.customer_id = u.customer_id
+SET c.city = u.city
+WHERE u.updated_at = (SELECT MAX(updated_at) FROM customer_updates x
+                      WHERE x.customer_id = u.customer_id);
+
+-- SQL Server: UPDATE alias ... FROM ... JOIN
+UPDATE c
+SET c.city = u.city
+FROM customers c
+JOIN (SELECT customer_id, city,
+             ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+      FROM customer_updates) u
+  ON c.customer_id = u.customer_id AND u.rn = 1;
+
+-- Oracle: correlated subquery (or MERGE)
+UPDATE customers c
+SET city = (SELECT u.city FROM customer_updates u
+            WHERE u.customer_id = c.customer_id
+            ORDER BY u.updated_at DESC FETCH FIRST 1 ROW ONLY)
+WHERE EXISTS (SELECT 1 FROM customer_updates u WHERE u.customer_id = c.customer_id);</pre>
+      <p style="margin-top:12px"><code>DISTINCT ON</code> is PostgreSQL only. In <b>Spark / Databricks and BigQuery</b>, use MERGE (step 12) to update from another table. SQLite supports <code>UPDATE ... FROM</code> since version 3.33.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 15</span>
+    <h2>How do you remove rows?</h2>
+    <p class="plain"><b>In plain words:</b> <code>DELETE</code> removes the rows that match its WHERE. The foreign keys from step 4 still guard the data: you can't delete an order while its order lines still point at it. Delete the children first, then the parent.</p>
+    <div class="split">
+      <div>
+        <pre>-- Fails: order 105 still has a line in order_items
+DELETE FROM orders WHERE status = 'CANCELLED';
+
+-- Works: children first, then the parent
+DELETE FROM order_items
+WHERE order_id IN (SELECT order_id FROM orders
+                   WHERE status = 'CANCELLED');
+DELETE FROM orders WHERE status = 'CANCELLED';</pre>
+        <p style="margin-top:12px">Each delete removes 1 row: orders goes from 12 to 11 rows, order_items from 25 to 24.</p>
+        <p>You can delete using another table, too. Customers who never ordered (only Farhan):</p>
+        <pre>DELETE FROM customers
+WHERE NOT EXISTS (SELECT 1 FROM orders o
+                  WHERE o.customer_id = customers.customer_id);</pre>
+        <p style="margin-top:12px">SQLite needs <code>AS</code> for a table alias here (<code>DELETE FROM customers AS c</code>); PostgreSQL accepts <code>DELETE FROM customers c</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="steps-line" id="f10line"><span>1. Delete the order</span><span>2. Delete its lines</span><span>3. Delete the order again</span></div>
+        <div class="row"><button type="button" class="btn pri" id="f10go">Run step 1</button><button type="button" class="btn" id="f10rs">Start over</button></div>
+        <pre id="f10sql"></pre>
+        <div class="verdict" id="f10say" aria-live="polite">orders: 12 rows. order_items: 25 rows.</div>
+        <div class="mg">
+          <div><h4>orders</h4><div class="tbl-wrap"><table class="tbl" id="f10o"></table></div></div>
+          <div><h4>order_items for order 105</h4><div class="tbl-wrap"><table class="tbl" id="f10i"></table></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: DELETE without WHERE</h4><p><code>DELETE FROM coupons;</code> removes every row. Same habit as UPDATE: run the SELECT with your WHERE first, count the rows, then turn it into a DELETE.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 15</span>
+    <h2>DELETE, TRUNCATE or DROP?</h2>
+    <p class="plain"><b>In plain words:</b> DELETE crosses out chosen lines on the page. TRUNCATE tears out every line but keeps the empty page with its columns. DROP throws the whole page away, columns and all.</p>
+    <div class="figure" id="f11">
+      <div class="cards3" id="f11cards"></div>
+      <div class="row"><button type="button" class="btn" id="f11rs">Start over</button></div>
+      <p class="cap">The same 3-row coupons table, three ways. Press each button.</p>
+    </div>
+    <div class="tbl-wrap full"><table class="tbl">
+      <thead><tr><th></th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr></thead>
+      <tbody>
+        <tr><td>What's removed</td><td>rows that match WHERE</td><td><b>all</b> rows</td><td>table + data + indexes + permissions</td></tr>
+        <tr><td>Family</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+        <tr><td>WHERE allowed</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>Speed on a big table</td><td>slow (row by row, each logged)</td><td>fast (frees whole data pages)</td><td>fast</td></tr>
+        <tr><td>Can roll back</td><td>yes</td><td>PostgreSQL and SQL Server: yes, inside a transaction. Oracle and MySQL: no (it commits on its own)</td><td>PostgreSQL and SQL Server: yes, in a transaction. Oracle: recycle bin (<code>FLASHBACK TABLE ... TO BEFORE DROP</code>)</td></tr>
+        <tr><td>Fires triggers</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>Resets identity counter</td><td>no</td><td>yes (most databases)</td><td>(table is gone)</td></tr>
+        <tr><td>Delta Lake</td><td>logical delete; time travel can restore it</td><td>supported</td><td>managed table: data deleted (<code>UNDROP TABLE</code> in Unity Catalog within the retention window)</td></tr>
+        <tr><td>Snowflake</td><td>Time Travel can restore it</td><td>Time Travel can restore it</td><td><code>UNDROP TABLE</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><h4>Common mistake: TRUNCATE in Oracle or MySQL, expecting to roll back</h4><p>There, TRUNCATE commits by itself. Once it runs, the rows are gone even if you then say ROLLBACK.</p></div>
+    <details class="deeper"><summary>Go deeper: SQLite has no TRUNCATE</summary><div>
+      <p>SQLite has no TRUNCATE command. <code>DELETE FROM coupons;</code> with no WHERE is its stand-in, and SQLite runs it with a fast "truncate optimisation" instead of row by row. In other databases you'd write:</p>
+      <pre>TRUNCATE TABLE coupons;             -- removes ALL rows, keeps the structure
+DROP TABLE IF EXISTS coupons;       -- removes the table (structure + data)</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 15</span>
+    <h2>How do you load a batch of changes? MERGE and upsert</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's warehouse keeps a copy of each customer's current city. Every night a batch of changes arrives. For each customer in the batch: if they're already in the copy, <b>update</b> their row; if they're new, <b>insert</b> one. Update + insert is called an <b>upsert</b>. <code>MERGE</code> does it in one statement.</p>
+    <div>
+      <div>
+        <p>In data engineering you rarely reload a whole table. You get the <b>changes</b> and apply them:</p>
+        <ul>
+          <li>the row exists → UPDATE it</li>
+          <li>the row is new → INSERT it</li>
+          <li>(optionally) the row was deleted at the source → DELETE it</li>
+        </ul>
+        <p>On this page:</p>
+        <ul>
+          <li><b>Target</b>: <code>customer_city</code>, the warehouse copy, last loaded on 31 Dec 2025. It holds the two customers who had signed up by then: Anil (Bangalore) and Bhavna (Mumbai).</li>
+          <li><b>Source</b>: <code>customer_updates</code>, a change log (like CDC, change data capture, which streams every change from the app's database). It has 7 rows: several versions for Anil and Chetan, and one exact duplicate for Bhavna.</li>
+        </ul>
+        <p>First <b>deduplicate</b> the source to one row per customer (the latest), then match on customer_id. Step through it below.</p>
+      </div>
+      <div class="figure full">
+        <div class="steps-line" id="f12line"><span>1. Raw batch</span><span>2. Latest per customer</span><span>3. Match</span><span>4. Apply</span></div>
+        <div class="row"><button type="button" class="btn pri" id="f12go">Next step</button><button type="button" class="btn" id="f12rs">Start over</button></div>
+        <div class="mg">
+          <div><h4 id="f12sh">Source: customer_updates</h4><div class="tbl-wrap"><table class="tbl" id="f12s"></table></div></div>
+          <div><h4>Target: customer_city</h4><div class="tbl-wrap"><table class="tbl" id="f12t"></table></div></div>
+        </div>
+        <p class="cap" id="f12cap">The raw batch: 7 rows for 3 customers.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Run it for real: SQLite's upsert</h3>
+    <div class="split">
+      <div>
+        <p>SQLite has no MERGE, but it has PostgreSQL's upsert: <code>INSERT ... ON CONFLICT ... DO UPDATE</code>. Insert every source row; when one clashes with an existing key, update that row instead. <code>excluded</code> means "the row you tried to insert". It needs a primary key or UNIQUE on the match column; customer_city has <code>customer_id INT PRIMARY KEY</code>.</p>
+        <pre>WITH src AS (
+  SELECT customer_id, city, updated_at
+  FROM (SELECT customer_id, city, updated_at,
+          ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY updated_at DESC) AS rn
+        FROM customer_updates)
+  WHERE rn = 1
+)
+INSERT INTO customer_city (customer_id, city, updated_at)
+SELECT customer_id, city, updated_at FROM src
+WHERE true
+ON CONFLICT (customer_id) DO UPDATE
+  SET city = excluded.city, updated_at = excluded.updated_at
+  WHERE customer_city.city IS DISTINCT FROM excluded.city;</pre>
+        <p style="margin-top:12px">SQLite reports <b>2 rows changed</b>: Anil updated, Chetan inserted. Bhavna is skipped by the last WHERE because her city didn't change. The odd-looking <code>WHERE true</code> is a SQLite parsing rule: after <code>INSERT ... SELECT ... FROM src</code> it would read <code>ON</code> as the start of a join.</p>
+      </div>
+      <div>
+        <p>The same load as ANSI <code>MERGE</code>, the form SQL Server, Oracle, Snowflake, BigQuery, Databricks, PostgreSQL 15+ and Redshift use. <b>This playground can't run MERGE</b>; it's here to read.</p>
+        <pre>MERGE INTO customer_city AS tgt
+USING (
+  -- Deduplicate the source first: one row per key!
+  SELECT customer_id, city, updated_at
+  FROM (
+    SELECT customer_id, city, updated_at,
+           ROW_NUMBER() OVER (PARTITION BY customer_id
+                              ORDER BY updated_at DESC) AS rn
+    FROM customer_updates
+  ) x
+  WHERE rn = 1
+) AS src
+ON tgt.customer_id = src.customer_id
+WHEN MATCHED AND tgt.city IS DISTINCT FROM src.city THEN
+  UPDATE SET city = src.city, updated_at = src.updated_at
+WHEN NOT MATCHED THEN
+  INSERT (customer_id, city, updated_at)
+  VALUES (src.customer_id, src.city, src.updated_at);</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Clause</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>WHEN MATCHED [AND cond] THEN UPDATE SET ...</code></td><td>key is in both</td></tr>
+            <tr><td><code>WHEN MATCHED [AND cond] THEN DELETE</code></td><td>e.g. the source says <code>op = 'D'</code> (a CDC delete)</td></tr>
+            <tr><td><code>WHEN NOT MATCHED [BY TARGET] THEN INSERT ...</code></td><td>new key</td></tr>
+            <tr><td><code>WHEN NOT MATCHED BY SOURCE THEN DELETE / UPDATE</code></td><td>key is in the target but missing from the source (SQL Server, Databricks, BigQuery). Used for full syncs and soft deletes.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: upsert syntax in every database</summary><div>
+      <p><b>PostgreSQL: INSERT ... ON CONFLICT</b> (needs a unique or primary key)</p>
+      <pre>INSERT INTO customer_city (customer_id, city, updated_at)
+VALUES (4, 'Pune', '2026-03-05 10:00:00')
+ON CONFLICT (customer_id)
+DO UPDATE SET city = EXCLUDED.city;     -- EXCLUDED = the row you tried to insert
+-- ON CONFLICT DO NOTHING → insert only if new (idempotent inserts)</pre>
+      <p style="margin-top:12px"><b>MySQL: INSERT ... ON DUPLICATE KEY UPDATE</b></p>
+      <pre>INSERT INTO customer_city (customer_id, city, updated_at)
+VALUES (4, 'Pune', '2026-03-05 10:00:00')
+ON DUPLICATE KEY UPDATE city = VALUES(city);
+-- 8.0.20+: use a row alias: ... AS new ON DUPLICATE KEY UPDATE city = new.city
+-- REPLACE INTO ...  deletes the old row and inserts the new one
+--                   (careful: fires delete triggers, resets columns you didn't give)
+-- INSERT IGNORE ... skips duplicates</pre>
+      <p style="margin-top:12px">SQLite has the same <code>REPLACE</code> trap as <code>INSERT OR REPLACE</code>: the "REPLACE resets columns" chip below replaces coupon 2 and its restaurant_id and min_order silently go back to NULL and 0.</p>
+      <p><b>SQL Server, Oracle, Snowflake, BigQuery, Redshift:</b> <code>MERGE</code> as above. Oracle takes no <code>AS</code> before aliases and needs brackets around the ON condition: <code>MERGE INTO customer_city tgt USING (...) src ON (tgt.customer_id = src.customer_id)</code>.</p>
+      <p><b>Databricks / Delta Lake</b> (the one you'll use most in the course):</p>
+      <pre>MERGE INTO customers AS tgt
+USING customer_changes AS src
+ON tgt.customer_id = src.customer_id
+WHEN MATCHED AND src.op = 'D' THEN DELETE
+WHEN MATCHED THEN UPDATE SET *                  -- all columns
+WHEN NOT MATCHED AND src.op &lt;&gt; 'D' THEN INSERT *
+WHEN NOT MATCHED BY SOURCE THEN UPDATE SET tgt.is_active = false;   -- soft delete</pre>
+      <p style="margin-top:12px">PySpark:</p>
+      <pre>from delta.tables import DeltaTable
+(DeltaTable.forName(spark, "customers").alias("t")
+   .merge(src_df.alias("s"), "t.customer_id = s.customer_id")
+   .whenMatchedUpdateAll()
+   .whenNotMatchedInsertAll()
+   .execute())</pre>
+      <p style="margin-top:12px"><b>Cassandra:</b> every <code>INSERT</code> is already an upsert. <b>MongoDB:</b> <code>updateOne(filter, {$set: ...}, {upsert: true})</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 15</span>
+    <h2>What are the two MERGE bugs that break real pipelines?</h2>
+    <p class="plain"><b>In plain words:</b> bug 1: the batch has two rows for the same customer, so the load doesn't know which one to keep. Bug 2: the "has it changed?" test uses <code>&lt;&gt;</code>, which can't see a change from or to NULL, so real changes are skipped.</p>
+    <div class="split">
+      <div>
+        <h3>Bug 1: duplicate keys in the source</h3>
+        <p>Skip the dedupe step and feed all 7 rows in. SQL Server stops with "The MERGE statement attempted to UPDATE or DELETE the same row more than once"; Databricks with "Cannot perform Merge as multiple source rows matched..."; PostgreSQL's ON CONFLICT with "command cannot affect row a second time".</p>
+        <p>SQLite says nothing and lets the <b>last row processed win</b>. Fed oldest first, the answer happens to be right; fed newest first, Anil ends in Bangalore and Chetan in Chennai: old data, no error. <b>Always dedupe the source with ROW_NUMBER.</b></p>
+        <h3 style="margin-top:18px">Bug 2: NULL-unsafe change detection</h3>
+        <p>Suppose the warehouse lost Bhavna's city (NULL), and the batch says Mumbai. <code>WHEN MATCHED AND tgt.city &lt;&gt; src.city</code> asks <code>NULL &lt;&gt; 'Mumbai'</code>, which is unknown, not true (lesson 05), so the fix is skipped. The same happens for value → NULL. Use <code>IS DISTINCT FROM</code> (or <code>NOT (tgt.city &lt;=&gt; src.city)</code> in Spark and MySQL; SQLite also accepts <code>IS NOT</code>).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f13pick" role="group" aria-label="Which bug"></div>
+        <div id="f13body"></div>
+        <p class="cap" id="f13cap"></p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 15</span>
+    <h2>What if the nightly load runs twice?</h2>
+    <p class="plain"><b>In plain words:</b> jobs fail halfway and get retried, so the same batch may be loaded twice. A load is <b>idempotent</b> when running it once or five times gives the same table. A plain INSERT is not: every rerun adds the rows again.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Approach</th><th>Idempotent?</th></tr></thead>
+          <tbody>
+            <tr><td><code>INSERT INTO target SELECT * FROM batch</code></td><td>No: a rerun duplicates rows</td></tr>
+            <tr><td><code>MERGE</code> on a business key</td><td>Yes</td></tr>
+            <tr><td><code>INSERT OVERWRITE ... PARTITION (dt = '2026-03-01')</code></td><td>Yes: reruns replace the partition</td></tr>
+            <tr><td><code>DELETE WHERE dt = X</code> then <code>INSERT</code> (in one transaction)</td><td>Yes</td></tr>
+            <tr><td><code>INSERT ... ON CONFLICT DO NOTHING</code></td><td>Yes</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">A <b>business key</b> is the real-world id of a thing, here customer_id. Run the upsert from step 12 a second time and SQLite reports <b>0 rows changed</b>: everything already matches.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="f14go">Run the nightly load</button><button type="button" class="btn" id="f14rs">Start over</button></div>
+        <div class="lanes">
+          <div class="lane" id="f14a"><b>Plain INSERT into a log table</b><span class="big">0</span><div class="dots"></div><span class="small mut"></span></div>
+          <div class="lane" id="f14b"><b>Upsert into customer_city</b><span class="big">2</span><div class="dots"></div><span class="small mut"></span></div>
+        </div>
+        <p class="cap" id="f14cap">Both lanes load the same 3 deduplicated rows. Press the button several times.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: plain INSERT ... SELECT in a job that can be retried</h4><p>The first retry doubles the data, and every dashboard on top of it is wrong. Use MERGE or upsert on the business key, overwrite the partition, or delete-then-insert inside one transaction.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 15</span>
+    <h2>Who is allowed to do what? GRANT and REVOKE</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's analysts should read orders but never change them. The nightly load job must insert and update. <code>GRANT</code> gives a permission (a <b>privilege</b>), <code>REVOKE</code> takes it back. A <b>role</b> is a named bundle of privileges; you give the role to people instead of granting each person one by one.</p>
+    <div class="split">
+      <div>
+        <pre>-- Users and roles (PostgreSQL syntax)
+CREATE ROLE analyst;
+CREATE ROLE etl_role;
+CREATE ROLE admin_role;
+CREATE USER ravi_user WITH PASSWORD '********';
+  -- set the real password via your secrets process
+GRANT analyst TO ravi_user;
+
+-- Grant and revoke privileges
+GRANT SELECT ON orders TO analyst;
+GRANT SELECT, INSERT, UPDATE ON orders TO etl_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
+  TO admin_role;
+REVOKE INSERT ON orders FROM etl_role;</pre>
+        <p style="margin-top:12px"><b>User vs role:</b> a user is someone (or some program) that logs in. A role is a set of privileges. Ravi gets the analyst role; when a new analyst joins, you grant the same role once. In PostgreSQL the two are the same kind of object: a user is a role that can log in.</p>
+        <p><b>SQLite has no users, so this playground can't run GRANT or REVOKE.</b> Whoever can open the file can do everything. Read the SQL here, and step through what it does on the right.</p>
+      </div>
+      <div class="figure">
+        <ol class="stmts" id="f15list"></ol>
+        <div class="row"><button type="button" class="btn pri" id="f15go">Run next statement</button><button type="button" class="btn" id="f15rs">Start over</button></div>
+        <div class="tbl-wrap"><table class="tbl gm" id="f15tbl"></table></div>
+        <p class="cap" id="f15cap">What each role may do on the orders table. Nothing is granted yet.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Principle of least privilege</h4><p>Give each user or service account only the permissions it needs. ETL service accounts shouldn't be admins; analysts usually need only SELECT.</p></div>
+    <details class="deeper"><summary>Go deeper: permissions in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Specifics</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td>roles = users + groups; <code>GRANT USAGE ON SCHEMA s TO r</code> is also needed</td></tr>
+          <tr><td>MySQL</td><td><code>CREATE USER 'u'@'%' IDENTIFIED BY '...'; GRANT SELECT ON db.* TO 'u'@'%';</code></td></tr>
+          <tr><td>SQL Server</td><td>logins (server level) + users (database level); <code>GRANT SELECT ON SCHEMA::dbo TO r</code></td></tr>
+          <tr><td>Oracle</td><td><code>GRANT CREATE SESSION TO u;</code> is needed before the user can log in</td></tr>
+          <tr><td>Databricks (Unity Catalog)</td><td><code>GRANT USE CATALOG ON CATALOG main TO `analysts`; GRANT USE SCHEMA ...; GRANT SELECT ON TABLE main.sales.orders TO `analysts`;</code></td></tr>
+          <tr><td>Snowflake</td><td>role-based: <code>GRANT USAGE ON WAREHOUSE wh TO ROLE analyst; GRANT SELECT ON ALL TABLES IN SCHEMA db.s TO ROLE analyst; GRANT ROLE analyst TO USER u;</code></td></tr>
+          <tr><td>BigQuery</td><td>IAM roles (<code>roles/bigquery.dataViewer</code>) on a project, dataset or table; also <code>GRANT `roles/bigquery.dataViewer` ON TABLE ... TO "user:..."</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+  </div>
+</section>
+
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with the whole page. The chips walk through a small nightly pipeline: build a staging table, load a batch, upsert it, check the result, and clean up. Press Reset data any time.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>UPDATE or DELETE without WHERE.</b> Every row changes. Run the SELECT with the same WHERE first.</li>
+      <li><b>MERGE with duplicate source keys.</b> Dedupe the batch to one row per key with ROW_NUMBER.</li>
+      <li><b>NULL-unsafe change detection</b> (<code>&lt;&gt;</code>) in MERGE. Use <code>IS DISTINCT FROM</code>.</li>
+      <li><b>Assuming PK and UNIQUE are enforced</b> in Snowflake, Databricks or BigQuery. They aren't; check uniqueness in the pipeline.</li>
+      <li><b>Plain <code>INSERT INTO ... SELECT</code> in a retryable job.</b> Reruns duplicate rows. Use MERGE, overwrite, or delete-then-insert.</li>
+      <li><b>TRUNCATE in Oracle or MySQL, expecting to roll back.</b> It commits by itself.</li>
+      <li><b>Not listing columns in INSERT.</b> It breaks, or puts values in the wrong place, when the table changes.</li>
+      <li><b>Expecting CTAS to copy keys and rules.</b> It copies columns and rows only.</li>
+      <li><b>Deleting a parent before its children.</b> The foreign key refuses. Delete the child rows first, or use ON DELETE CASCADE on purpose.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each change yourself and end with the SELECT the task asks for; Run query checks that last result. The checker then runs the reference answer on the same data. So after a wrong try, press <b>Reset data</b> before you try again, or the data may already look right. Press Reset data before you start, too.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Three families</b><code>DDL: CREATE, ALTER,
+     DROP, TRUNCATE
+DML: INSERT, UPDATE,
+     DELETE, MERGE
+DCL: GRANT, REVOKE</code></div>
+      <div><b>Create with rules</b><code>CREATE TABLE t (
+  id   INT PRIMARY KEY,
+  code VARCHAR(20)
+       NOT NULL UNIQUE,
+  r_id INT
+       REFERENCES r(r_id),
+  pct  INT CHECK
+       (pct BETWEEN 5 AND 50),
+  st   VARCHAR(10)
+       DEFAULT 'ACTIVE'
+);</code></div>
+      <div><b>Copy a table</b><code>CREATE TABLE t2 AS
+SELECT ... FROM t;
+-- shape only:
+CREATE TABLE t2 AS
+SELECT * FROM t
+WHERE 1 = 0;
+-- keys are NOT copied</code></div>
+      <div><b>Change the shape</b><code>ALTER TABLE t
+  ADD COLUMN c DATE;
+ALTER TABLE t
+  RENAME COLUMN a TO b;
+ALTER TABLE t
+  DROP COLUMN c;
+ALTER TABLE t
+  RENAME TO t2;</code></div>
+      <div><b>Insert</b><code>INSERT INTO t (a, b)
+VALUES (1, 'x');
+
+INSERT INTO t (a, b)
+VALUES (2, 'y'),
+       (3, 'z');
+
+INSERT INTO t (a, b)
+SELECT a, b FROM src;</code></div>
+      <div><b>Update and delete safely</b><code>-- 1. check first
+SELECT * FROM t
+WHERE cond;
+-- 2. same WHERE
+UPDATE t SET c = v
+WHERE cond;
+DELETE FROM t
+WHERE cond;
+-- children before parents</code></div>
+      <div><b>Update from another table</b><code>-- SQLite, PostgreSQL
+UPDATE t
+SET c = s.c
+FROM s
+WHERE t.id = s.id;</code></div>
+      <div><b>Remove</b><code>DELETE FROM t
+WHERE ...;      -- rows
+TRUNCATE TABLE t;
+                -- all rows
+DROP TABLE IF EXISTS t;
+                -- table</code></div>
+      <div><b>Dedupe the source</b><code>ROW_NUMBER() OVER (
+  PARTITION BY key
+  ORDER BY updated_at DESC
+) AS rn
+... WHERE rn = 1</code></div>
+      <div><b>Upsert (SQLite, PostgreSQL)</b><code>INSERT INTO t (id, c)
+SELECT id, c FROM src
+WHERE true
+ON CONFLICT (id)
+DO UPDATE
+  SET c = excluded.c
+  WHERE t.c IS DISTINCT
+    FROM excluded.c;</code></div>
+      <div><b>MERGE (ANSI)</b><code>MERGE INTO t
+USING src
+ON t.id = src.id
+WHEN MATCHED THEN
+  UPDATE SET ...
+WHEN NOT MATCHED THEN
+  INSERT ...;</code></div>
+      <div><b>Permissions</b><code>GRANT SELECT
+  ON orders TO analyst;
+GRANT analyst
+  TO ravi_user;
+REVOKE INSERT
+  ON orders
+  FROM etl_role;</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. DELETE vs TRUNCATE vs DROP?</b><br>DELETE is DML: removes the rows its WHERE picks, row by row, logged, can roll back, fires triggers. TRUNCATE is DDL: removes all rows fast, keeps the table, usually resets identity; in Oracle and MySQL it can't be rolled back. DROP removes the table itself with its data, indexes and permissions.</p>
+      <p><b>Q. What is MERGE? Write an upsert.</b><br>One atomic statement that compares a source with a target on a key: matched rows are updated (or deleted), unmatched rows inserted. See step 12: dedupe the source with ROW_NUMBER, <code>ON tgt.customer_id = src.customer_id</code>, <code>WHEN MATCHED AND tgt.city IS DISTINCT FROM src.city THEN UPDATE</code>, <code>WHEN NOT MATCHED THEN INSERT</code>.</p>
+      <p><b>Q. How do you upsert in PostgreSQL and MySQL without MERGE?</b><br>PostgreSQL: <code>INSERT ... ON CONFLICT (key) DO UPDATE SET c = EXCLUDED.c</code> (or <code>DO NOTHING</code>). MySQL: <code>INSERT ... ON DUPLICATE KEY UPDATE c = VALUES(c)</code>, or a row alias in 8.0.20+. Both need a primary key or unique index on the key.</p>
+      <p><b>Q. What does idempotent mean? How do you make a load idempotent?</b><br>Running it once or many times gives the same result. Use MERGE or upsert on a business key, <code>INSERT OVERWRITE</code> of a partition, delete-then-insert of the same slice inside one transaction, or <code>ON CONFLICT DO NOTHING</code> for insert-only data.</p>
+      <p><b>Q. Why can MERGE fail with "multiple source rows matched"?</b><br>The source has more than one row for the same key, so the target row would be changed twice and the result depends on order. Dedupe first, for example ROW_NUMBER() partitioned by the key, newest first, keep rn = 1.</p>
+      <p><b>Q. Are primary keys enforced in Snowflake / Databricks?</b><br>No. PK, FK and UNIQUE are informational in Snowflake, BigQuery, Redshift and Databricks; only NOT NULL (and CHECK in Delta) is enforced. Uniqueness must be checked in the pipeline.</p>
+      <p><b>Q. What's the difference between CREATE TABLE AS SELECT and INSERT INTO ... SELECT?</b><br>CTAS creates a new table from the query (columns and rows, but no keys or constraints). INSERT ... SELECT adds rows to a table that already exists and keeps its constraints.</p>
+      <p><b>Q. How do you copy only a table's structure?</b><br><code>CREATE TABLE t2 AS SELECT * FROM t1 WHERE 1 = 0</code> works almost everywhere. Also <code>CREATE TABLE t2 LIKE t1</code> (MySQL, Spark, Snowflake, BigQuery), <code>(LIKE t1 INCLUDING ALL)</code> in PostgreSQL, <code>SELECT * INTO t2 FROM t1 WHERE 1 = 0</code> in SQL Server.</p>
+      <p><b>Q. What are GRANT and REVOKE?</b><br>DCL commands. GRANT gives a privilege (SELECT, INSERT, UPDATE, DELETE, ALL...) on an object to a user or role; REVOKE takes it away. Follow least privilege.</p>
+      <p><b>Q. What's the difference between a role and a user?</b><br>A user is an identity that logs in (a person or a service account). A role is a named set of privileges granted to users, so access is managed per job instead of per person. In PostgreSQL a user is simply a role with LOGIN.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later=(fn,ms)=>calm()?fn():setTimeout(fn,ms);
+
+/* ---------- page tables: coupons (steps 2-11) and customer_city (steps 12-14). Must be added before any FR.mount ---------- */
+const CP=[[1,'WELCOME20',null,20,199],[2,'BIRYANI10',1,10,299],[3,'DOSA15',2,15,0]];
+const SETUP=`CREATE TABLE coupons (
+  coupon_id     INT          PRIMARY KEY,
+  code          VARCHAR(20)  NOT NULL UNIQUE,
+  restaurant_id INT          REFERENCES restaurants(restaurant_id),
+  discount_pct  INT          CHECK (discount_pct BETWEEN 5 AND 50),
+  min_order     DECIMAL(8,2) DEFAULT 0,
+  status        VARCHAR(10)  DEFAULT 'ACTIVE',
+  created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order, created_at) VALUES ${CP.map(r=>`(${r[0]}, '${r[1]}', ${r[2]===null?'NULL':r[2]}, ${r[3]}, ${r[4]}, '2026-03-01 09:00:00')`).join(', ')};
+CREATE TABLE customer_city (customer_id INT PRIMARY KEY, city VARCHAR(30), updated_at TIMESTAMP);
+INSERT INTO customer_city VALUES (1, 'Bangalore', '2025-11-01 00:00:00'), (2, 'Mumbai', '2025-12-15 00:00:00');`;
+FR.addSetup(FR.EXTRA.customer_updates);
+FR.addSetup(SETUP);
+
+FR.nav($('#nav'),'12');
+
+/* ---------- shared helpers ---------- */
+const CU=[...FR.EXTRA.customer_updates.matchAll(/\((\d+),'([^']+)','([^']+)'\)/g)].map(m=>({id:+m[1],city:m[2],at:m[3]}));
+const LATEST=(()=>{const m=new Map();[...CU].sort((a,b)=>a.at<b.at?1:-1).forEach(u=>{if(!m.has(u.id))m.set(u.id,u)});return [...m.values()].sort((a,b)=>a.id-b.id)})();
+const TGT0=[{id:1,city:'Bangalore',at:'2025-11-01 00:00:00'},{id:2,city:'Mumbai',at:'2025-12-15 00:00:00'}];
+const CUS=FR.rowsOf('customers'),MI=FR.rowsOf('menu_items'),ORD=FR.rowsOf('orders'),OI=FR.rowsOf('order_items');
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
+const cls=a=>{const s=a.filter(Boolean).join(' ');return s?` class="${s}"`:''};
+const cell=(v,k)=>`<td${cls([v===null?'nul':typeof v==='number'?'n':'',k])}>${v===null?'NULL':v&&v.html?v.html:esc(v)}</td>`;
+/* number columns right-aligned with their headers; hot = column name to flash */
+const tableHTML=(cols,rows,rowCls,hot)=>{
+  const num=cols.map((c,i)=>rows.length>0&&rows.every(r=>r[i]===null||typeof r[i]==='number')&&rows.some(r=>typeof r[i]==='number'));
+  return `<thead><tr>${cols.map((c,i)=>`<th${cls([num[i]&&'n',c===hot&&'flash'])}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${cls([rowCls&&rowCls(r,i)])}>${r.map((v,j)=>cell(v,cols[j]===hot&&'flash')).join('')}</tr>`).join('')||`<tr><td class="mut" colspan="${cols.length}">no rows</td></tr>`}</tbody>`;
+};
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const tag=(t,k)=>({html:`<span class="tag ${k}">${esc(t)}</span>`});
+/* run a statement on the live database, then undo it, so a figure never changes the data */
+let spN=0;
+const safe=async(sql,after)=>{
+  const n='fig'+(++spN);let res=null,err=null;
+  try{await FR.query(`SAVEPOINT ${n}`)}catch(e){return {res,err:String(e.message||e)}}
+  try{await FR.query(sql);if(after)res=await FR.query(after)}catch(e){err=String(e.message||e)}
+  try{await FR.query(`ROLLBACK TO ${n}; RELEASE ${n}`)}catch(e){}
+  return {res,err};
+};
+
+/* ---------- Step 1: three families ---------- */
+{
+  const C=[['CREATE','DDL',"CREATE TABLE coupons (coupon_id INT, code VARCHAR(20));",'CREATE makes a new table (or view, index...). DDL: it changes structure.'],
+    ['ALTER','DDL',"ALTER TABLE coupons ADD COLUMN valid_until DATE;",'ALTER changes an existing table: add, rename or drop a column. DDL.'],
+    ['DROP','DDL',"DROP TABLE coupons;",'DROP removes the whole table, structure and rows. DDL.'],
+    ['TRUNCATE','DDL',"TRUNCATE TABLE coupons;",'TRUNCATE empties a table but keeps its columns. It is DDL, even though it removes rows (step 11).'],
+    ['INSERT','DML',"INSERT INTO coupons (coupon_id, code) VALUES (4, 'PIZZA25');",'INSERT adds rows. DML: it changes data, not structure.'],
+    ['UPDATE','DML',"UPDATE menu_items SET price = price + 10 WHERE category = 'Beverage';",'UPDATE changes values in existing rows. DML.'],
+    ['DELETE','DML',"DELETE FROM orders WHERE status = 'CANCELLED';",'DELETE removes the rows its WHERE picks. DML.'],
+    ['MERGE','DML',"MERGE INTO customer_city USING ... ON ...\nWHEN MATCHED THEN UPDATE ...\nWHEN NOT MATCHED THEN INSERT ...;",'MERGE updates or inserts each row of a batch in one statement. DML (step 12).'],
+    ['GRANT','DCL',"GRANT SELECT ON orders TO analyst;",'GRANT gives a permission. DCL: it controls access.'],
+    ['REVOKE','DCL',"REVOKE INSERT ON orders FROM etl_role;",'REVOKE takes a permission back. DCL.']];
+  const fams=[...$('#f1fams').children];
+  pickRow($('#f1pick'),C.map(c=>c[0]),i=>{const c=C[i];fams.forEach(f=>f.classList.toggle('on',f.dataset.f===c[1]));$('#f1sql').textContent=c[2];$('#f1cap').textContent=c[3]});
+}
+FR.mount($('#try1'),{id:'l12-try1',rows:4,sql:"SELECT type, name\nFROM sqlite_master\nWHERE type = 'table';",examples:[
+  {label:'All tables',sql:"SELECT type, name\nFROM sqlite_master\nWHERE type = 'table';"},
+  {label:'The DDL behind coupons',sql:"SELECT sql\nFROM sqlite_master\nWHERE name = 'coupons';"},
+  {label:'The DDL behind orders',sql:"SELECT sql\nFROM sqlite_master\nWHERE name = 'orders';"}
+]});
+
+/* ---------- Step 2: build the table skeleton ---------- */
+{
+  const COLS=[['coupon_id','INT','a whole number that names each coupon'],['code','VARCHAR(20)','text up to 20 characters, like WELCOME20'],['restaurant_id','INT','which restaurant the coupon is for'],['discount_pct','INT','percent off, as a whole number'],['min_order','DECIMAL(8,2)','money: exact, with 2 digits after the point'],['status','VARCHAR(10)','short text such as ACTIVE or EXPIRED'],['created_at','TIMESTAMP','the date and time the coupon was made']];
+  let n=0;
+  const draw=()=>{
+    const w=Math.max(...COLS.map(c=>c[0].length));
+    $('#f2sql').textContent='CREATE TABLE coupons (\n'+COLS.slice(0,n).map((c,i)=>`  ${c[0].padEnd(w)} ${c[1]}${i<n-1?',':''}`).join('\n')+(n?'\n':'')+');';
+    $('#f2skel').innerHTML=COLS.slice(0,n).map((c,i)=>`<div class="col${i===n-1?' new pop':''}">${esc(c[0])}<small>${esc(c[1])}</small></div>`).join('');
+    $('#f2add').disabled=n>=COLS.length;
+    $('#f2cap').textContent=n===0?'Press the button to add the columns one at a time.':n<COLS.length?`${COLS[n-1][0]} ${COLS[n-1][1]}: ${COLS[n-1][2]}.`:`${COLS[n-1][0]} ${COLS[n-1][1]}: ${COLS[n-1][2]}. Done: 7 columns and 0 rows. The table is empty until you INSERT.`;
+  };
+  $('#f2add').onclick=()=>{if(n<COLS.length){n++;draw()}};
+  $('#f2zero').onclick=()=>{n=0;draw()};
+  draw();
+}
+const DRAFT="DROP TABLE IF EXISTS coupons_draft;\nCREATE TABLE coupons_draft (\n  coupon_id     INT,\n  code          VARCHAR(20),\n  restaurant_id INT,\n  discount_pct  INT,\n  min_order     DECIMAL(8,2),\n  status        VARCHAR(10),\n  created_at    TIMESTAMP\n);\nSELECT name, type FROM pragma_table_info('coupons_draft');";
+FR.mount($('#try2'),{id:'l12-try2',rows:11,sql:DRAFT,examples:[
+  {label:'Build coupons_draft',sql:DRAFT},
+  {label:'CREATE twice: error',sql:"CREATE TABLE coupons (coupon_id INT);"},
+  {label:'IF NOT EXISTS: no error',sql:"CREATE TABLE IF NOT EXISTS coupons (coupon_id INT);\n-- nothing happened: coupons already exists, so it was skipped\nSELECT name, type FROM pragma_table_info('coupons');"},
+  {label:'Columns of the real coupons',sql:"SELECT name, type, \"notnull\", dflt_value, pk\nFROM pragma_table_info('coupons');"},
+  {label:'SQLite ignores the length',sql:"DROP TABLE IF EXISTS type_test;\nCREATE TABLE type_test (code VARCHAR(20), n INT);\nINSERT INTO type_test VALUES ('THISCODEISWAYLONGERTHANTWENTYCHARS', 'abc');\nSELECT code, length(code) AS chars, n, typeof(n) AS stored_as FROM type_test;"}
+]});
+
+/* ---------- Steps 3 and 4: constraint figures, run on the live data and undone ---------- */
+const ruleFig=(el,rules)=>{
+  el.innerHTML=`<div class="pick" role="group" aria-label="Constraint"></div><pre class="def"></pre><p class="small mut" style="margin:0">The insert we try:</p><pre class="ins"></pre><div class="row"><button type="button" class="btn pri go">Try this insert</button></div><div class="verdict" aria-live="polite">Press the button to send the insert to the database.</div><p class="cap"></p>`;
+  const pk=el.querySelector('.pick'),def=el.querySelector('.def'),ins=el.querySelector('.ins'),v=el.querySelector('.verdict'),cap=el.querySelector('.cap');
+  let cur=0;
+  const show=i=>{cur=i;const r=rules[i];press(pk,i);def.innerHTML=esc(r.def).replace(/\[\[(.*?)\]\]/g,'<mark>$1</mark>');ins.textContent=r.ins;v.className='verdict';v.textContent='Press the button to send the insert to the database.';cap.textContent=r.cap};
+  pickRow(pk,rules.map(r=>r.name),show);
+  el.querySelector('.go').onclick=async()=>{
+    const r=rules[cur];v.className='verdict';v.textContent='Running…';
+    const {res,err}=await safe(r.ins,r.after);
+    if(err){v.className='verdict no';v.innerHTML=`<code>${esc(err)}</code><b>Rejected.</b> ${esc(r.no)} Nothing was saved.`}
+    else{v.className='verdict ok';const row=res&&res.values[0];v.innerHTML=`<b>Accepted.</b> ${esc(r.ok)}${row?`<div class="tbl-wrap" style="margin-top:8px"><table class="tbl">${tableHTML(res.columns,res.values)}</table></div>`:''}<span class="small mut">This figure undid the insert afterwards, so the data is unchanged.</span>`}
+  };
+  show(0);
+};
+ruleFig($('#f3'),[
+  {name:'PRIMARY KEY',def:'coupon_id INT [[PRIMARY KEY]]',ins:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (1, 'NEWUSER10', 10);",no:'Coupon 1 (WELCOME20) already exists, and a primary key can only name one row.',ok:'No coupon 1 exists in the data right now. (Did you change coupons in a Try it box? Reset data.)',after:"SELECT coupon_id, code, discount_pct FROM coupons WHERE coupon_id = 1",cap:'The primary key names each row, so two coupons can never share an id.'},
+  {name:'NOT NULL',def:'code VARCHAR(20) [[NOT NULL]] UNIQUE',ins:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, NULL, 10);",no:'Every coupon needs a code a customer can type.',ok:'The NOT NULL rule is missing in the current data. Reset data.',after:"SELECT coupon_id, code FROM coupons WHERE coupon_id = 4",cap:'A coupon with no code is useless, so code is required.'},
+  {name:'UNIQUE',def:'code VARCHAR(20) NOT NULL [[UNIQUE]]',ins:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'WELCOME20', 10);",no:'Coupon 1 already uses the code WELCOME20. Two coupons with one code would confuse the checkout.',ok:'No coupon uses WELCOME20 in the current data. Reset data.',after:"SELECT coupon_id, code FROM coupons WHERE code = 'WELCOME20'",cap:'The id is new (4), but the code is taken. UNIQUE protects a column that is not the primary key.'}
+]);
+ruleFig($('#f4'),[
+  {name:'CHECK',def:'discount_pct INT [[CHECK (discount_pct BETWEEN 5 AND 50)]]',ins:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'MEGA80', 80);",no:'80% fails the test "between 5 and 50". A typo like this would cost FoodRun real money.',ok:'The CHECK rule is missing in the current data. Reset data.',after:"SELECT coupon_id, code, discount_pct FROM coupons WHERE coupon_id = 4",cap:'CHECK runs your own yes-or-no test on every row.'},
+  {name:'FOREIGN KEY',def:'restaurant_id INT [[REFERENCES restaurants(restaurant_id)]]',ins:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nVALUES (4, 'GHOST10', 9, 10);",no:'There is no restaurant 9 (FoodRun has restaurants 1 to 6). A coupon for a restaurant that does not exist is refused.',ok:'Restaurant 9 exists in the current data. Reset data.',after:"SELECT coupon_id, code, restaurant_id FROM coupons WHERE coupon_id = 4",cap:'The foreign key checks the value against the restaurants table.'},
+  {name:'DEFAULT',def:"min_order DECIMAL(8,2) [[DEFAULT 0]],\nstatus    VARCHAR(10)  [[DEFAULT 'ACTIVE']],\ncreated_at TIMESTAMP   [[DEFAULT CURRENT_TIMESTAMP]]",ins:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nVALUES (4, 'PIZZA25', 4, 25);",no:'Something else in the row broke a rule. Reset data and try again.',ok:'The insert left out min_order, status and created_at, so their defaults filled them in: 0, ACTIVE and the current time.',after:"SELECT coupon_id, code, min_order, status, created_at FROM coupons WHERE coupon_id = 4",cap:'DEFAULT is not a refusal: it fills in what you left out.'}
+]);
+FR.mount($('#try3'),{id:'l12-try3',rows:4,sql:"SELECT coupon_id, code, restaurant_id, discount_pct, min_order, status\nFROM coupons;",examples:[
+  {label:'See coupons',sql:"SELECT coupon_id, code, restaurant_id, discount_pct, min_order, status\nFROM coupons;"},
+  {label:'Duplicate key',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (2, 'NEWUSER10', 10);"},
+  {label:'Missing code',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, NULL, 10);"},
+  {label:'Duplicate code',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'DOSA15', 10);"},
+  {label:'A valid coupon',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'NEWUSER10', 10);\nSELECT coupon_id, code, discount_pct, status FROM coupons;"},
+  {label:'SQLite quirk: NULL key',sql:"-- SQLite only: other databases refuse this\nINSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (NULL, 'NOID5', 5);\nSELECT coupon_id, code FROM coupons;"},
+  {label:'Identity column',sql:"DROP TABLE IF EXISTS feedback;\nCREATE TABLE feedback (\n  feedback_id INTEGER PRIMARY KEY,   -- SQLite numbers this itself\n  order_id    INT REFERENCES orders(order_id),\n  stars       INT CHECK (stars BETWEEN 1 AND 5)\n);\nINSERT INTO feedback (order_id, stars) VALUES (101, 5), (102, 4), (103, 5);\nSELECT * FROM feedback;"}
+]});
+FR.mount($('#try4'),{id:'l12-try4',rows:4,sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'MEGA80', 80);",autorun:false,examples:[
+  {label:'CHECK: 80% off',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (4, 'MEGA80', 80);"},
+  {label:'FK: restaurant 9',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nVALUES (4, 'GHOST10', 9, 10);"},
+  {label:'DEFAULT fills the gaps',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nVALUES (4, 'PIZZA25', 4, 25);\nSELECT coupon_id, code, min_order, status, created_at FROM coupons;"},
+  {label:'CHECK lets NULL through',sql:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (5, 'MYSTERY', NULL);\nSELECT coupon_id, code, discount_pct FROM coupons;"},
+  {label:'FK blocks deleting a parent',sql:"-- orders and menu items still point at restaurant 1\nDELETE FROM restaurants WHERE restaurant_id = 1;"},
+  {label:'Composite key',sql:"-- order_items: one order cannot list the same dish twice\nINSERT INTO order_items (order_id, item_id, quantity)\nVALUES (101, 4, 1);"}
+]});
+
+/* ---------- Step 5: CTAS ---------- */
+{
+  const src=$('#f5src'),tbl=$('#f5tbl'),say=$('#f5say');let mode=0;
+  src.innerHTML=ORD.map(o=>`<span class="oc">#${o.order_id} <b>${rs(o.total_amount)}</b></span>`).join('');
+  const chips=[...src.children];
+  const keep=o=>mode===0&&o.total_amount>500;
+  const reset=()=>{chips.forEach(c=>c.className='oc');tbl.innerHTML='';say.className='verdict';say.textContent=mode===0?'CREATE TABLE big_orders AS SELECT order_id, customer_id, total_amount FROM orders WHERE total_amount > 500;':'CREATE TABLE orders_empty AS SELECT order_id, customer_id, total_amount FROM orders WHERE 1 = 0;'};
+  pickRow($('#f5pick'),['WHERE total_amount > 500','WHERE 1 = 0'],i=>{mode=i;reset()});press($('#f5pick'),0);
+  $('#f5go').onclick=()=>{
+    ORD.forEach((o,i)=>chips[i].className='oc '+(keep(o)?'on':'off'));
+    const rows=ORD.filter(keep).map(o=>[o.order_id,o.customer_id,o.total_amount]);
+    tbl.innerHTML=tableHTML(['order_id','customer_id','total_amount'],rows,()=> 'slide');
+    say.className='verdict ok';
+    say.innerHTML=mode===0?`<b>${rows.length} rows copied</b> into the new table big_orders. Came along: column names, values. Did not come along: the primary key, NOT NULL, defaults.`:'<b>0 rows copied.</b> 1 = 0 is false for every order, so orders_empty has the 3 columns and no rows: a copy of the shape only.';
+  };
+  reset();
+}
+FR.mount($('#try5'),{id:'l12-try5',rows:7,sql:"DROP TABLE IF EXISTS big_orders;\nCREATE TABLE big_orders AS\nSELECT order_id, customer_id, total_amount\nFROM orders\nWHERE total_amount > 500;\nSELECT * FROM big_orders;",autorun:false,examples:[
+  {label:'CTAS: big orders',sql:"DROP TABLE IF EXISTS big_orders;\nCREATE TABLE big_orders AS\nSELECT order_id, customer_id, total_amount\nFROM orders\nWHERE total_amount > 500;\nSELECT * FROM big_orders;"},
+  {label:'Structure only',sql:"DROP TABLE IF EXISTS orders_empty;\nCREATE TABLE orders_empty AS\nSELECT * FROM orders WHERE 1 = 0;\nSELECT COUNT(*) AS rows_copied FROM orders_empty;"},
+  {label:'What came along?',sql:"DROP TABLE IF EXISTS coupons_copy;\nCREATE TABLE coupons_copy AS SELECT * FROM coupons;\n-- compare with the original: pk, notnull and defaults are gone\nSELECT name, type, \"notnull\", dflt_value, pk\nFROM pragma_table_info('coupons_copy');"},
+  {label:'CTAS from a GROUP BY',sql:"DROP TABLE IF EXISTS city_customers;\nCREATE TABLE city_customers AS\nSELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city;\nSELECT * FROM city_customers;"}
+]});
+
+/* ---------- Step 6: ALTER TABLE ---------- */
+{
+  const base=()=>({name:'coupons',cols:['coupon_id','code','restaurant_id','discount_pct','min_order','status'],rows:CP.map(r=>[...r,'ACTIVE'])});
+  let st=base(),hot=null;
+  const A=[
+    {l:'ADD COLUMN valid_until',ok:s=>!s.cols.includes('valid_until'),sql:s=>`ALTER TABLE ${s.name} ADD COLUMN valid_until DATE;`,go:s=>{s.cols.push('valid_until');s.rows.forEach(r=>r.push(null));hot='valid_until'},cap:'A new column at the end. Every existing row gets NULL in it, because there was no DEFAULT.'},
+    {l:'RENAME min_order',ok:s=>s.cols.includes('min_order'),sql:s=>`ALTER TABLE ${s.name} RENAME COLUMN min_order TO min_amount;`,go:s=>{s.cols[s.cols.indexOf('min_order')]='min_amount';hot='min_amount'},cap:'Same values, new column name. Queries that still say min_order will now fail.'},
+    {l:'DROP COLUMN valid_until',ok:s=>s.cols.includes('valid_until'),sql:s=>`ALTER TABLE ${s.name} DROP COLUMN valid_until;`,go:s=>{const i=s.cols.indexOf('valid_until');s.cols.splice(i,1);s.rows.forEach(r=>r.splice(i,1));hot=null},cap:'The column and every value in it are gone.'},
+    {l:'RENAME TO offers',ok:s=>s.name==='coupons',sql:s=>`ALTER TABLE ${s.name} RENAME TO offers;`,go:s=>{s.name='offers';hot='*'},cap:'Same rows and columns, new table name. (Run this one for real and the next steps will miss coupons: Reset data.)'}];
+  const btns=$('#f6btns');
+  btns.innerHTML=A.map((a,i)=>`<button type="button" class="btn" data-i="${i}">${esc(a.l)}</button>`).join('')+'<button type="button" class="btn" data-z="1">Start over</button>';
+  const draw=()=>{
+    $('#f6tbl').innerHTML=`<caption class="small mut" style="text-align:left;padding:6px 12px">table: <b class="${hot==='*'?'flash':''}">${esc(st.name)}</b></caption>`+tableHTML(st.cols,st.rows,null,hot);
+    [...btns.children].forEach((b,i)=>{if(i<A.length)b.disabled=!A[i].ok(st)});
+  };
+  btns.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.z){st=base();hot=null;$('#f6sql').textContent='-- press a button';$('#f6cap').textContent='The coupons table and its 3 rows. Each button runs one ALTER.';draw();return}
+    const a=A[+b.dataset.i];$('#f6sql').textContent=a.sql(st);a.go(st);$('#f6cap').textContent=a.cap;draw()});
+  draw();
+}
+FR.mount($('#try6'),{id:'l12-try6',rows:5,sql:"ALTER TABLE coupons ADD COLUMN valid_until DATE;\nSELECT coupon_id, code, valid_until FROM coupons;",autorun:false,examples:[
+  {label:'Add a column',sql:"ALTER TABLE coupons ADD COLUMN valid_until DATE;\nSELECT coupon_id, code, valid_until FROM coupons;"},
+  {label:'Fill the new column',sql:"-- run 'Add a column' first\nUPDATE coupons SET valid_until = '2026-06-30';\nSELECT coupon_id, code, valid_until FROM coupons;"},
+  {label:'NOT NULL needs a default',sql:"ALTER TABLE coupons ADD COLUMN max_uses INT NOT NULL;"},
+  {label:'...with a default',sql:"ALTER TABLE coupons ADD COLUMN max_uses INT NOT NULL DEFAULT 100;\nSELECT coupon_id, code, max_uses FROM coupons;"},
+  {label:'Rename a column',sql:"ALTER TABLE coupons RENAME COLUMN min_order TO min_amount;\nSELECT name FROM pragma_table_info('coupons');"},
+  {label:'Drop a UNIQUE column',sql:"ALTER TABLE coupons DROP COLUMN code;"},
+  {label:'Rename the table',sql:"ALTER TABLE coupons RENAME TO offers;\nSELECT name FROM sqlite_master WHERE type = 'table';\n-- now press Reset data to get coupons back"}
+]});
+
+/* ---------- Step 7: INSERT ---------- */
+{
+  const cols=['coupon_id','code','restaurant_id','discount_pct','min_order','status'];
+  const base=()=>CP.map(r=>[...r,'ACTIVE']);
+  let rows=base(),fresh=0;const used=new Set();
+  const A=[
+    {l:'One row',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (4, 'PIZZA25', 4, 25, 399);",add:[[4,'PIZZA25',4,25,399,'ACTIVE']],cap:'One new row: Slice Street (restaurant 4) gets 25% off orders of ₹399 or more.'},
+    {l:'Several rows',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (5, 'TIFFIN12', 5, 12, 149),\n       (6, 'SALAD20', 6, 20, 299);",add:[[5,'TIFFIN12',5,12,149,'ACTIVE'],[6,'SALAD20',6,20,299,'ACTIVE']],cap:'Two rows in one statement: one trip to the database instead of two.'},
+    {l:'INSERT ... SELECT',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nSELECT 100 + restaurant_id, 'VEG' || restaurant_id, restaurant_id, 10\nFROM restaurants\nWHERE is_pure_veg = 1;",add:FR.rowsOf('restaurants').filter(r=>r.is_pure_veg===1).map(r=>[100+r.restaurant_id,'VEG'+r.restaurant_id,r.restaurant_id,10,0,'ACTIVE']),cap:'The SELECT found 3 pure-veg restaurants (2, 5, 6), so 3 rows went in. min_order and status were left out, so their defaults (0, ACTIVE) filled them.'}];
+  const btns=$('#f7btns');
+  btns.innerHTML=A.map((a,i)=>`<button type="button" class="btn" data-i="${i}">${esc(a.l)}</button>`).join('')+'<button type="button" class="btn" data-z="1">Start over</button>';
+  const draw=()=>{$('#f7tbl').innerHTML=tableHTML(cols,rows,(r,i)=>i>=rows.length-fresh?'slide':'');[...btns.children].forEach((b,i)=>{if(i<A.length)b.disabled=used.has(i)})};
+  btns.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.z){rows=base();fresh=0;used.clear();$('#f7sql').textContent='-- press a button';$('#f7cap').textContent='coupons starts with 3 rows. Each button slides the new rows in.';draw();return}
+    const i=+b.dataset.i,a=A[i];used.add(i);rows=rows.concat(a.add.map(r=>[...r]));fresh=a.add.length;$('#f7sql').textContent=a.sql;$('#f7cap').textContent=a.cap+` coupons now has ${rows.length} rows.`;draw()});
+  draw();
+}
+FR.mount($('#try7'),{id:'l12-try7',rows:6,sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (4, 'PIZZA25', 4, 25, 399);\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order, status FROM coupons;",autorun:false,examples:[
+  {label:'One row',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (4, 'PIZZA25', 4, 25, 399);\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order, status FROM coupons;"},
+  {label:'Several rows',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (5, 'TIFFIN12', 5, 12, 149),\n       (6, 'SALAD20', 6, 20, 299);\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order, status FROM coupons;"},
+  {label:'INSERT ... SELECT',sql:"INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nSELECT 100 + restaurant_id, 'VEG' || restaurant_id, restaurant_id, 10\nFROM restaurants\nWHERE is_pure_veg = 1;\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order, status FROM coupons;"},
+  {label:'Run twice: key clash',sql:"-- run 'One row' first, then this\nINSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct, min_order)\nVALUES (4, 'PIZZA25', 4, 25, 399);"},
+  {label:'No column list (fragile)',sql:"-- works only while coupons has exactly these 7 columns in this order\nINSERT INTO coupons\nVALUES (7, 'CHAI5', 2, 5, 0, 'ACTIVE', '2026-03-10 10:00:00');\nSELECT * FROM coupons;"}
+]});
+
+/* ---------- Step 8: UPDATE and the forgotten WHERE ---------- */
+{
+  let mode=0,items=MI.map(m=>({...m})),peek=false,flash=new Set();
+  const match=m=>mode===1||m.category==='Beverage';
+  const sqlTxt=()=>{$('#f8sql').textContent=mode===0?"UPDATE menu_items\nSET price = price + 10\nWHERE category = 'Beverage';":"UPDATE menu_items\nSET price = price + 10;\n-- the WHERE was forgotten"};
+  const draw=()=>{$('#f8tbl').innerHTML=tableHTML(['item_id','item_name','category','price'],items.map(m=>[m.item_id,m.item_name,m.category,m.price]),(r,i)=>flash.has(i)?'flash':peek&&match(items[i])?'peek':'')};
+  const say=(h,k)=>{const v=$('#f8say');v.className='verdict'+(k?' '+k:'');v.innerHTML=h};
+  const reset=()=>{items=MI.map(m=>({...m}));peek=false;flash=new Set();draw();say('The 16 menu items. Nothing has changed yet.')};
+  pickRow($('#f8pick'),["WHERE category = 'Beverage'",'no WHERE (forgot it)'],i=>{mode=i;sqlTxt();reset()});press($('#f8pick'),0);
+  $('#f8peek').onclick=()=>{peek=true;flash=new Set();draw();const n=items.filter(match).length;say(`<b>SELECT * FROM menu_items${mode===0?" WHERE category = 'Beverage'":''}</b> returns ${n} row${n===1?'':'s'}. ${mode===0?'Those are the rows the UPDATE will touch. Looks right.':'All 16 rows. If you meant only drinks, stop here and add the WHERE.'}`)};
+  $('#f8go').onclick=()=>{
+    peek=false;flash=new Set();items.forEach((m,i)=>{if(match(m)){m.price+=10;flash.add(i)}});draw();
+    say(mode===0?`<b>2 rows changed.</b> Filter Coffee is now ${rs(items[5].price)} and Cold Pressed Juice ${rs(items[15].price)}. Every other dish is untouched.`:`<b>16 rows changed.</b> Every dish on FoodRun just got ₹10 dearer, biryani and pizza included. In a real database you'd now be restoring from a backup. Here, press Reset data.`,mode===0?'ok':'no');
+  };
+  $('#f8rs').onclick=reset;
+  sqlTxt();reset();
+}
+FR.mount($('#try8'),{id:'l12-try8',rows:5,sql:"SELECT item_id, item_name, price\nFROM menu_items\nWHERE category = 'Beverage';",examples:[
+  {label:'1. Preview',sql:"SELECT item_id, item_name, price\nFROM menu_items\nWHERE category = 'Beverage';"},
+  {label:'2. Update the drinks',sql:"UPDATE menu_items\nSET price = price + 10\nWHERE category = 'Beverage';\nSELECT item_id, item_name, price FROM menu_items WHERE category = 'Beverage';"},
+  {label:'Udupi +5%, before and after',sql:"SELECT item_name, price AS before FROM menu_items WHERE restaurant_id = 2;\nUPDATE menu_items SET price = ROUND(price * 1.05, 2) WHERE restaurant_id = 2;\nSELECT item_name, price AS after FROM menu_items WHERE restaurant_id = 2;"},
+  {label:'Two columns: fill emails',sql:"UPDATE customers\nSET email = COALESCE(email, LOWER(customer_name) || '@mail.com')\nWHERE city = 'Hyderabad';\nSELECT customer_id, customer_name, city, email FROM customers;"},
+  {label:'RETURNING',sql:"UPDATE menu_items\nSET price = price + 10\nWHERE category = 'Beverage'\nRETURNING item_name, price;"},
+  {label:'Forgot the WHERE',sql:"UPDATE menu_items\nSET price = price + 10;\nSELECT item_name, price FROM menu_items;\n-- every row changed. Press Reset data."}
+]});
+
+/* ---------- Step 9: UPDATE from another table ---------- */
+{
+  let done=false;
+  const draw=()=>{
+    $('#f9src').innerHTML=tableHTML(['customer_id','city','updated_at'],LATEST.map(u=>[u.id,u.city,u.at]),()=>done?'peek':'');
+    $('#f9tgt').innerHTML=tableHTML(['customer_id','customer_name','city'],CUS.map(c=>{const u=done&&LATEST.find(x=>x.id===c.customer_id);return [c.customer_id,c.customer_name,u?u.city:c.city]}),(r)=>done&&LATEST.some(u=>u.id===r[0])?'flash':'');
+  };
+  $('#f9go').onclick=()=>{done=true;draw();$('#f9go').disabled=true;$('#f9cap').textContent='3 rows changed. Anil (1) is now in Mysore and Chetan (3) in Coimbatore. Bhavna (2) was rewritten with the same city, Mumbai, and still counts as changed. Customers 4 to 7 had no log rows, so the WHERE skipped them.'};
+  $('#f9rs').onclick=()=>{done=false;draw();$('#f9go').disabled=false;$('#f9cap').textContent='The 3 latest changes on top, the 7 customers below.'};
+  draw();
+}
+const UPD_FROM="UPDATE customers\nSET city = u.city\nFROM (SELECT customer_id, city\n      FROM (SELECT customer_id, city,\n                   ROW_NUMBER() OVER (PARTITION BY customer_id\n                                      ORDER BY updated_at DESC) AS rn\n            FROM customer_updates)\n      WHERE rn = 1) AS u\nWHERE customers.customer_id = u.customer_id;\nSELECT customer_id, customer_name, city FROM customers;";
+FR.mount($('#try9'),{id:'l12-try9',rows:10,sql:UPD_FROM,autorun:false,examples:[
+  {label:'The change log',sql:"SELECT * FROM customer_updates\nORDER BY customer_id, updated_at;"},
+  {label:'UPDATE ... FROM',sql:UPD_FROM},
+  {label:'Correlated subquery',sql:"UPDATE customers\nSET city = (SELECT u.city FROM customer_updates u\n            WHERE u.customer_id = customers.customer_id\n            ORDER BY u.updated_at DESC LIMIT 1)\nWHERE EXISTS (SELECT 1 FROM customer_updates u\n              WHERE u.customer_id = customers.customer_id);\nSELECT customer_id, customer_name, city FROM customers;"},
+  {label:'Forgot WHERE EXISTS',sql:"UPDATE customers\nSET city = (SELECT u.city FROM customer_updates u\n            WHERE u.customer_id = customers.customer_id\n            ORDER BY u.updated_at DESC LIMIT 1);\nSELECT customer_id, customer_name, city FROM customers;\n-- customers 4 to 7 lost their city. Press Reset data."}
+]});
+
+/* ---------- Step 10: DELETE and foreign keys ---------- */
+{
+  let st=0;
+  const kids=OI.filter(x=>x.order_id===105);
+  const S=[
+    {sql:"DELETE FROM orders WHERE status = 'CANCELLED';",say:'<code>FOREIGN KEY constraint failed</code><b>Refused.</b> Order 105 still has a line in order_items that points at it. Nothing was deleted.',k:'no'},
+    {sql:"DELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders\n                   WHERE status = 'CANCELLED');",say:'<b>1 row deleted</b> from order_items (order 105, Masala Dosa ×1). order_items: 24 rows. Nothing points at order 105 any more.',k:'ok'},
+    {sql:"DELETE FROM orders WHERE status = 'CANCELLED';",say:'<b>1 row deleted.</b> Order 105 is gone. orders: 11 rows, order_items: 24 rows.',k:'ok'}];
+  const line=[...$('#f10line').children];
+  const draw=()=>{
+    line.forEach((s,i)=>s.classList.toggle('on',i===st-1));
+    $('#f10o').innerHTML=tableHTML(['order_id','status'],ORD.map(o=>[o.order_id,o.status]),r=>r[0]!==105?'':st===1?'blk':st>=3?'gone':'peek');
+    $('#f10i').innerHTML=tableHTML(['order_id','item_id','quantity'],kids.map(k=>[k.order_id,k.item_id,k.quantity]),()=>st===1?'blk':st>=2?'gone':'');
+    $('#f10go').disabled=st>=3;$('#f10go').textContent=st<3?`Run step ${st+1}`:'Done';
+  };
+  $('#f10go').onclick=()=>{if(st>=3)return;const s=S[st];st++;$('#f10sql').textContent=s.sql;const v=$('#f10say');v.className='verdict '+s.k;v.innerHTML=s.say;draw()};
+  $('#f10rs').onclick=()=>{st=0;$('#f10sql').textContent=S[0].sql;const v=$('#f10say');v.className='verdict';v.textContent='orders: 12 rows. order_items: 25 rows.';draw()};
+  $('#f10sql').textContent=S[0].sql;draw();
+}
+FR.mount($('#try10'),{id:'l12-try10',rows:6,sql:"SELECT order_id, status FROM orders WHERE status = 'CANCELLED';",examples:[
+  {label:'1. Preview',sql:"SELECT order_id, status FROM orders WHERE status = 'CANCELLED';"},
+  {label:'Delete the order: refused',sql:"DELETE FROM orders WHERE status = 'CANCELLED';"},
+  {label:'Children first, then parent',sql:"DELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders WHERE status = 'CANCELLED');\nDELETE FROM orders WHERE status = 'CANCELLED';\nSELECT (SELECT COUNT(*) FROM orders) AS orders,\n       (SELECT COUNT(*) FROM order_items) AS order_items;"},
+  {label:'Customers with no orders',sql:"DELETE FROM customers\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.customer_id = customers.customer_id);\nSELECT customer_id, customer_name FROM customers;"},
+  {label:'Green Bowl: refused',sql:"-- no orders, but its menu items point at it\nDELETE FROM restaurants WHERE restaurant_id = 6;"}
+]});
+
+/* ---------- Step 11: DELETE vs TRUNCATE vs DROP ---------- */
+{
+  const K=[{t:'DELETE',sql:"DELETE FROM coupons\nWHERE discount_pct < 15;",btn:'Run DELETE'},{t:'TRUNCATE',sql:"TRUNCATE TABLE coupons;\n-- SQLite: DELETE FROM coupons;",btn:'Run TRUNCATE'},{t:'DROP',sql:"DROP TABLE coupons;",btn:'Run DROP'}];
+  const box=$('#f11cards'),cols=['coupon_id','code','discount_pct'];
+  const draw=()=>{box.innerHTML=K.map((k,i)=>`<div class="card3" data-i="${i}"><b>${k.t}</b><pre>${esc(k.sql)}</pre><button type="button" class="btn pri">${k.btn}</button><div class="tbl-wrap"><table class="tbl">${tableHTML(cols,CP.map(r=>[r[0],r[1],r[3]]))}</table></div><p class="st">3 rows</p></div>`).join('')};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card3'),i=+c.dataset.i,trs=[...c.querySelectorAll('tbody tr')],st=c.querySelector('.st');b.disabled=true;
+    if(i===0){CP.forEach((r,j)=>{if(r[3]<15)trs[j].className='gone'});st.textContent='1 row removed (BIRYANI10, 10%). 2 rows left. Logged row by row, can be rolled back.'}
+    if(i===1){trs.forEach(t=>t.className='gone');later(()=>{c.querySelector('tbody').innerHTML='<tr><td class="mut" colspan="3">no rows</td></tr>'},500);st.textContent='0 rows, but the table and its columns are still there.'}
+    if(i===2){c.classList.add('dropped');st.textContent='The table no longer exists. SELECT * FROM coupons now says "no such table".'}});
+  $('#f11rs').onclick=draw;draw();
+}
+FR.mount($('#try11'),{id:'l12-try11',rows:4,sql:"DELETE FROM coupons WHERE discount_pct < 15;\nSELECT coupon_id, code, discount_pct FROM coupons;",autorun:false,examples:[
+  {label:'DELETE some rows',sql:"DELETE FROM coupons WHERE discount_pct < 15;\nSELECT coupon_id, code, discount_pct FROM coupons;"},
+  {label:"SQLite's TRUNCATE",sql:"DELETE FROM coupons;\nSELECT COUNT(*) AS rows_left FROM coupons;\nSELECT name FROM pragma_table_info('coupons');"},
+  {label:'TRUNCATE: not in SQLite',sql:"TRUNCATE TABLE coupons;"},
+  {label:'DROP the table',sql:"DROP TABLE coupons;\nSELECT name FROM sqlite_master WHERE type = 'table';"},
+  {label:'Is it gone?',sql:"SELECT * FROM coupons;\n-- after DROP: no such table. Press Reset data."}
+]});
+
+/* ---------- Step 12: MERGE, step by step ---------- */
+{
+  let st=0;
+  const order=[...CU].map((u,i)=>({...u,i}));
+  /* ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC); exact ties keep arrival order */
+  const rn=new Map(order.map(u=>[u.i,1+order.filter(o=>o.id===u.id&&(o.at>u.at||(o.at===u.at&&o.i<u.i))).length]));
+  const act=u=>{const t=TGT0.find(x=>x.id===u.id);return !t?'INSERT':t.city!==u.city?'UPDATE':'no change'};
+  const caps=['The raw batch: 7 rows for 3 customers. Anil has 2 versions, Chetan 3, and Bhavna\'s row arrived twice, exactly the same.',
+    'ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) numbers each customer\'s rows newest first. Only rn = 1 survives: 3 rows, one per customer.',
+    'Match each source row to the target on customer_id. Anil: matched, city differs → UPDATE. Bhavna: matched, same city → nothing to do. Chetan: no match → INSERT.',
+    'Applied: 1 row updated, 1 inserted, 1 unchanged. SQLite reports 2 rows changed. The warehouse copy now matches the latest data.'];
+  const draw=()=>{
+    [...$('#f12line').children].forEach((s,i)=>s.classList.toggle('on',i===st));
+    $('#f12cap').textContent=caps[st];
+    if(st===0){$('#f12sh').textContent='Source: customer_updates (raw)';$('#f12s').innerHTML=tableHTML(['customer_id','city','updated_at'],order.map(u=>[u.id,u.city,u.at]),(r,i)=>order[i].i===3?'peek':'')}
+    else if(st===1){$('#f12sh').textContent='Source: with rn';const so=order.slice().sort((a,b)=>a.id-b.id||rn.get(a.i)-rn.get(b.i));$('#f12s').innerHTML=tableHTML(['customer_id','city','updated_at','rn'],so.map(u=>[u.id,u.city,u.at,rn.get(u.i)]),(r)=>r[3]>1?'gone':'')}
+    else{$('#f12sh').textContent='Source: latest per customer';$('#f12s').innerHTML=tableHTML(['customer_id','city','action'],LATEST.map(u=>{const a=act(u);return [u.id,u.city,tag(a,a==='UPDATE'?'up':a==='INSERT'?'ins':'skip')]}))}
+    if(st<3)$('#f12t').innerHTML=tableHTML(['customer_id','city','updated_at'],TGT0.map(t=>[t.id,t.city,t.at]),(r)=>st===2&&r[0]===1?'peek':'');
+    else{const res=TGT0.map(t=>({...t}));LATEST.forEach(u=>{const t=res.find(x=>x.id===u.id);if(!t)res.push({...u,n:1});else if(t.city!==u.city){t.city=u.city;t.at=u.at;t.u=1}});$('#f12t').innerHTML=tableHTML(['customer_id','city','updated_at'],res.map(t=>[t.id,t.city,t.at]),(r,i)=>res[i].n?'slide':res[i].u?'flash':'')}
+    $('#f12go').disabled=st>=3;
+  };
+  $('#f12go').onclick=()=>{if(st<3){st++;draw()}};
+  $('#f12rs').onclick=()=>{st=0;draw()};
+  draw();
+}
+const SRC="WITH src AS (\n  SELECT customer_id, city, updated_at\n  FROM (SELECT customer_id, city, updated_at,\n               ROW_NUMBER() OVER (PARTITION BY customer_id\n                                  ORDER BY updated_at DESC) AS rn\n        FROM customer_updates)\n  WHERE rn = 1\n)\n";
+const UPSERT=SRC+"INSERT INTO customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM src\nWHERE true\nON CONFLICT (customer_id) DO UPDATE\n  SET city = excluded.city, updated_at = excluded.updated_at\n  WHERE customer_city.city IS DISTINCT FROM excluded.city;";
+FR.mount($('#try12'),{id:'l12-try12',rows:14,sql:UPSERT+"\nSELECT * FROM customer_city;",autorun:false,examples:[
+  {label:'Target before',sql:"SELECT * FROM customer_city;"},
+  {label:'Source, deduped',sql:SRC+"SELECT * FROM src;"},
+  {label:'Run the upsert',sql:UPSERT+"\nSELECT * FROM customer_city;"},
+  {label:'One row: ON CONFLICT',sql:"INSERT INTO customer_city (customer_id, city, updated_at)\nVALUES (4, 'Pune', '2026-03-05 10:00:00')\nON CONFLICT (customer_id)\nDO UPDATE SET city = excluded.city, updated_at = excluded.updated_at;\nSELECT * FROM customer_city;"},
+  {label:'ON CONFLICT DO NOTHING',sql:"INSERT INTO customer_city (customer_id, city, updated_at)\nVALUES (1, 'Delhi', '2026-03-09 10:00:00')\nON CONFLICT (customer_id) DO NOTHING;\nSELECT * FROM customer_city;\n-- customer 1 exists, so nothing changed"},
+  {label:'REPLACE resets columns',sql:"-- SQLite's INSERT OR REPLACE = MySQL's REPLACE INTO: delete, then insert\nINSERT OR REPLACE INTO coupons (coupon_id, code, discount_pct)\nVALUES (2, 'BIRYANI10', 12);\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order FROM coupons;\n-- restaurant_id and min_order of coupon 2 were lost"},
+  {label:'MERGE: not in SQLite',sql:"MERGE INTO customer_city AS tgt\nUSING customer_updates AS src\nON tgt.customer_id = src.customer_id\nWHEN MATCHED THEN UPDATE SET city = src.city;"}
+]});
+
+/* ---------- Step 13: the two MERGE bugs ---------- */
+{
+  const body=$('#f13body'),cap=$('#f13cap');
+  const bug1=desc=>{
+    const seq=CU.slice().sort((a,b)=>desc?(a.at<b.at?1:-1):(a.at<b.at?-1:1));
+    const res=new Map(TGT0.map(t=>[t.id,t.city]));seq.forEach(u=>res.set(u.id,u.city));
+    const right=new Map(LATEST.map(u=>[u.id,u.city]));
+    body.innerHTML=`<div class="pick" id="f13o" role="group" aria-label="Order the rows arrive in"><button type="button" data-i="0" aria-pressed="${!desc}">oldest first</button><button type="button" data-i="1" aria-pressed="${desc}">newest first</button></div>
+      <p class="small mut" style="margin:0">All 7 rows, processed in this order. Each one overwrites the last:</p>
+      <div class="chips">${seq.map(u=>`<span class="oc">${u.id}: ${esc(u.city)}</span>`).join('')}</div>
+      <div class="tbl-wrap"><table class="tbl">${tableHTML(['customer_id','city after load','latest really'],[...res.keys()].sort().map(k=>[k,res.get(k)===right.get(k)?res.get(k):tag(res.get(k),'bad'),right.get(k)]))}</table></div>`;
+    body.querySelector('#f13o').onclick=e=>{const b=e.target.closest('[data-i]');if(b)bug1(b.dataset.i==='1')};
+    cap.textContent=desc?'Newest first: the last row processed for Anil is his oldest (Bangalore), for Chetan too (Chennai). Wrong data, and SQLite raised no error.':'Oldest first: by luck the newest row comes last, so the answer is right. Change the order and it breaks. Never depend on luck: dedupe.';
+  };
+  const bug2=safeCmp=>{
+    body.innerHTML=`<div class="pick" id="f13c" role="group" aria-label="Change test"><button type="button" data-i="0" aria-pressed="${!safeCmp}">tgt.city &lt;&gt; src.city</button><button type="button" data-i="1" aria-pressed="${safeCmp}">tgt.city IS DISTINCT FROM src.city</button></div>
+      <div class="tbl-wrap"><table class="tbl">${tableHTML(['customer_id','target city','source city','test gives','action'],[[1,'Bangalore','Mysore','TRUE',tag('UPDATE','up')],[2,null,'Mumbai',safeCmp?'TRUE':'NULL (unknown)',safeCmp?tag('UPDATE','up'):tag('skipped','bad')]])}</table></div>`;
+    body.querySelector('#f13c').onclick=e=>{const b=e.target.closest('[data-i]');if(b)bug2(b.dataset.i==='1')};
+    cap.textContent=safeCmp?'IS DISTINCT FROM treats NULL as a value: NULL vs Mumbai is different, so Bhavna is fixed.':'NULL <> \'Mumbai\' is NULL, and WHEN ... AND only acts on TRUE. Bhavna stays NULL for ever, and nobody notices.';
+  };
+  pickRow($('#f13pick'),['Bug 1: duplicate keys','Bug 2: NULL comparison'],i=>i===0?bug1(true):bug2(false));
+  press($('#f13pick'),0);bug1(true);
+}
+const RAW_NEWEST="-- no dedupe, newest rows first: the oldest row is processed last and wins\nINSERT INTO customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM customer_updates\nWHERE true\nORDER BY updated_at DESC\nON CONFLICT (customer_id) DO UPDATE\n  SET city = excluded.city, updated_at = excluded.updated_at;\nSELECT * FROM customer_city;";
+const NULLBUG=t=>"UPDATE customer_city SET city = NULL WHERE customer_id = 2;  -- the warehouse lost it\n"+SRC+"INSERT INTO customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM src\nWHERE true\nON CONFLICT (customer_id) DO UPDATE\n  SET city = excluded.city, updated_at = excluded.updated_at\n  WHERE customer_city.city "+t+" excluded.city;\nSELECT * FROM customer_city;";
+FR.mount($('#try13'),{id:'l12-try13',rows:12,sql:RAW_NEWEST,autorun:false,examples:[
+  {label:'Bug 1: no dedupe',sql:RAW_NEWEST},
+  {label:'Find duplicate keys first',sql:"SELECT customer_id, COUNT(*) AS rows_in_batch\nFROM customer_updates\nGROUP BY customer_id\nHAVING COUNT(*) > 1;"},
+  {label:'Bug 2: <> skips the NULL',sql:NULLBUG('<>')},
+  {label:'Fix: IS DISTINCT FROM',sql:NULLBUG('IS DISTINCT FROM')},
+  {label:'Test the comparisons',sql:"SELECT NULL <> 'Mumbai'                AS not_equal,\n       NULL IS DISTINCT FROM 'Mumbai' AS is_distinct,\n       NULL IS NOT 'Mumbai'           AS sqlite_is_not;"}
+]});
+
+/* ---------- Step 14: idempotency ---------- */
+{
+  let runs=0;
+  const a=$('#f14a'),b=$('#f14b');
+  const draw=()=>{
+    a.querySelector('.big').textContent=runs*3+' rows';
+    a.querySelector('.dots').innerHTML=Array.from({length:runs*3},(x,i)=>`<i class="${i>=3?'dup':''}"></i>`).join('');
+    a.querySelector('.small').textContent=runs===0?'Not run yet.':runs===1?'3 rows. Looks fine.':`${runs*3-3} duplicate rows. Every rerun adds the batch again.`;
+    a.classList.toggle('bad',runs>1);
+    b.querySelector('.big').textContent=(runs?3:2)+' rows';
+    b.querySelector('.dots').innerHTML=Array.from({length:runs?3:2},()=>'<i></i>').join('');
+    b.querySelector('.small').textContent=runs===0?'2 rows before the first load.':runs===1?'2 rows changed: Anil updated, Chetan inserted.':'0 rows changed. Same table as after run 1.';
+    $('#f14cap').textContent=runs===0?'Both lanes load the same 3 deduplicated rows. Press the button several times.':`Run ${runs}. The plain INSERT has ${runs*3} rows; the upsert still has 3.`;
+  };
+  $('#f14go').onclick=()=>{runs++;draw()};
+  $('#f14rs').onclick=()=>{runs=0;draw()};
+  draw();
+}
+const LOGLOAD="CREATE TABLE IF NOT EXISTS city_log (customer_id INT, city VARCHAR(30), updated_at TIMESTAMP);\n"+SRC+"INSERT INTO city_log SELECT customer_id, city, updated_at FROM src;\nSELECT COUNT(*) AS rows_in_log FROM city_log;";
+FR.mount($('#try14'),{id:'l12-try14',rows:12,sql:UPSERT+"\nSELECT changes() AS rows_changed_by_upsert;",autorun:false,examples:[
+  {label:'Upsert (run me twice)',sql:UPSERT+"\nSELECT changes() AS rows_changed_by_upsert;"},
+  {label:'Plain INSERT (run me twice)',sql:LOGLOAD},
+  {label:'Plain INSERT into a keyed table',sql:"-- customers 1 and 2 are already in customer_city, so the primary key\n-- refuses the whole load: no duplicates, but the job fails\n"+SRC+"INSERT INTO customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM src;"},
+  {label:'Delete-then-insert (run me twice)',sql:"CREATE TABLE IF NOT EXISTS city_log (customer_id INT, city VARCHAR(30), updated_at TIMESTAMP);\n-- remove this batch's slice first, then insert it again\nDELETE FROM city_log WHERE customer_id IN (SELECT customer_id FROM customer_updates);\n"+SRC+"INSERT INTO city_log SELECT customer_id, city, updated_at FROM src;\nSELECT COUNT(*) AS rows_in_log FROM city_log;"}
+]});
+
+/* ---------- Step 15: GRANT and REVOKE ---------- */
+{
+  const R=['analyst','etl_role','admin_role'],P=['SELECT','INSERT','UPDATE','DELETE','DROP'];
+  const S=[['CREATE ROLE analyst; CREATE ROLE etl_role; CREATE ROLE admin_role;',g=>{},'Three empty roles. A role starts with no privileges.'],
+    ["CREATE USER ravi_user WITH PASSWORD '********';",g=>{},'A user who can log in, but can do nothing yet.'],
+    ['GRANT analyst TO ravi_user;',g=>{g.ravi=true},'Ravi now has whatever analyst has. Today that is still nothing.'],
+    ['GRANT SELECT ON orders TO analyst;',g=>{g.analyst.add('SELECT')},'Analysts, and so Ravi, can read orders.'],
+    ['GRANT SELECT, INSERT, UPDATE ON orders TO etl_role;',g=>{['SELECT','INSERT','UPDATE'].forEach(p=>g.etl_role.add(p))},'The load job can read, add and change orders, but not delete or drop.'],
+    ['GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO admin_role;',g=>{P.forEach(p=>g.admin_role.add(p))},'Admins can do everything, on every table in the schema.'],
+    ['REVOKE INSERT ON orders FROM etl_role;',g=>{g.etl_role.delete('INSERT')},'INSERT is taken back: etl_role can now only read and update.']];
+  let n=0;
+  const list=$('#f15list');
+  list.innerHTML=S.map(s=>`<li class="todo">${esc(s[0])}</li>`).join('');
+  const draw=()=>{
+    const g={analyst:new Set(),etl_role:new Set(),admin_role:new Set(),ravi:false};S.slice(0,n).forEach(s=>s[1](g));
+    [...list.children].forEach((li,i)=>li.className=i===n-1?'on':i<n?'':'todo');
+    $('#f15tbl').innerHTML=`<thead><tr><th style="text-align:left">role</th>${P.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><code>${r}</code>${r==='analyst'&&g.ravi?'<br><span class="small mut">+ ravi_user</span>':''}</td>${P.map(p=>g[r].has(p)?'<td class="y">✓</td>':'<td class="x">·</td>').join('')}</tr>`).join('')}</tbody>`;
+    $('#f15cap').textContent=n===0?'What each role may do on the orders table. Nothing is granted yet.':S[n-1][2];
+    $('#f15go').disabled=n>=S.length;
+  };
+  $('#f15go').onclick=()=>{if(n<S.length){n++;draw()}};
+  $('#f15rs').onclick=()=>{n=0;draw()};
+  draw();
+}
+
+/* ---------- Put it together ---------- */
+FR.mount($('#sandbox'),{id:'l12-sandbox',rows:14,sql:"-- A small nightly pipeline. Run the chips in order, then press Reset data.\n"+UPSERT+"\nSELECT * FROM customer_city ORDER BY customer_id;",autorun:false,examples:[
+  {label:'1. Staging table',sql:"DROP TABLE IF EXISTS stg_customer_city;\nCREATE TABLE stg_customer_city (\n  customer_id INT NOT NULL REFERENCES customers(customer_id),\n  city        VARCHAR(30),\n  updated_at  TIMESTAMP NOT NULL\n);\nSELECT name, type, \"notnull\" FROM pragma_table_info('stg_customer_city');"},
+  {label:'2. Load the batch',sql:"INSERT INTO stg_customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM customer_updates;\nINSERT INTO stg_customer_city (customer_id, city, updated_at)\nVALUES (4, 'Pune', '2026-03-08 09:00:00');\nSELECT * FROM stg_customer_city ORDER BY customer_id, updated_at;"},
+  {label:'3. Check for duplicate keys',sql:"SELECT customer_id, COUNT(*) AS versions\nFROM stg_customer_city\nGROUP BY customer_id\nORDER BY customer_id;"},
+  {label:'4. Upsert, deduped',sql:"WITH src AS (\n  SELECT customer_id, city, updated_at\n  FROM (SELECT customer_id, city, updated_at,\n               ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn\n        FROM stg_customer_city)\n  WHERE rn = 1\n)\nINSERT INTO customer_city (customer_id, city, updated_at)\nSELECT customer_id, city, updated_at FROM src\nWHERE true\nON CONFLICT (customer_id) DO UPDATE\n  SET city = excluded.city, updated_at = excluded.updated_at\n  WHERE customer_city.city IS DISTINCT FROM excluded.city;\nSELECT * FROM customer_city ORDER BY customer_id;"},
+  {label:'5. Reconcile with customers',sql:"SELECT c.customer_id, c.customer_name, c.city AS app_city, cc.city AS warehouse_city\nFROM customers c\nLEFT JOIN customer_city cc ON cc.customer_id = c.customer_id\nORDER BY c.customer_id;"},
+  {label:'6. Clean up',sql:"DROP TABLE IF EXISTS stg_customer_city;\nSELECT name FROM sqlite_master WHERE type = 'table';"},
+  {label:'Try-it 3 from the notes: upsert dishes',sql:"INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)\nVALUES (6, 2, 'Filter Coffee', 'Beverage', 45, 1),\n       (17, 6, 'Avocado Toast', 'Main', 199, 1)\nON CONFLICT (item_id) DO UPDATE SET price = excluded.price;\nSELECT item_id, item_name, price FROM menu_items WHERE item_id IN (6, 17);\n/* The same as MERGE (not runnable here):\nMERGE INTO menu_items AS t\nUSING (VALUES (6, 2, 'Filter Coffee', 'Beverage', 45, 1),\n              (17, 6, 'Avocado Toast', 'Main', 199, 1))\n      AS s (item_id, restaurant_id, item_name, category, price, is_veg)\nON t.item_id = s.item_id\nWHEN MATCHED THEN UPDATE SET price = s.price\nWHEN NOT MATCHED THEN INSERT VALUES\n  (s.item_id, s.restaurant_id, s.item_name, s.category, s.price, s.is_veg); */"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'TRUNCATE removes every row from a table. Which family is it in?',opts:['DML, like DELETE','DDL','DCL'],a:1,why:'TRUNCATE is DDL: it works on the table as a whole (frees its data pages) instead of row by row. That is also why it can\'t take a WHERE and, in Oracle and MySQL, commits on its own.'},
+  {q:'coupons has coupon_id INT PRIMARY KEY, and coupon 2 (BIRYANI10) exists. What happens?',code:"INSERT INTO coupons (coupon_id, code, discount_pct)\nVALUES (2, 'NEW10', 10);",opts:['A second coupon 2 is added','Rejected: the primary key must be unique','Coupon 2 is overwritten with NEW10','Rejected by the CHECK rule'],a:1,why:'A primary key can name only one row. SQLite says UNIQUE constraint failed: coupons.coupon_id and nothing changes. Overwriting needs an upsert (ON CONFLICT DO UPDATE).'},
+  {q:'You meant to raise drink prices, but ran this. How many menu_items rows changed?',code:'UPDATE menu_items\nSET price = price + 10;',opts:['2, only the drinks','0, an UPDATE needs a WHERE','16, every row','It asks you to confirm'],a:2,why:'With no WHERE, an UPDATE changes every row: all 16 dishes. No database asks first. Write the SELECT with your WHERE before you UPDATE.'},
+  {q:'The batch has three rows for customer 3. What does a SQL Server MERGE do?',opts:['Picks the newest row automatically','Fails: it tried to update the same row more than once','Inserts three new rows','Updates customer 3 three times without complaint'],a:1,why:'The target row would be changed more than once, so SQL Server (and Databricks, and PostgreSQL\'s ON CONFLICT) stop with an error. Dedupe first with ROW_NUMBER() ... WHERE rn = 1. SQLite silently lets the last row win, which is worse.'},
+  {q:'Target city is NULL, source city is Mumbai. With WHEN MATCHED AND tgt.city <> src.city THEN UPDATE, what happens?',opts:['The row is updated to Mumbai','The row is skipped: NULL <> \'Mumbai\' is unknown, not true','The MERGE fails','The row is deleted'],a:1,why:'Any comparison with NULL gives NULL (unknown), and WHEN ... AND acts only on TRUE. Use IS DISTINCT FROM, or NOT (a <=> b) in Spark and MySQL.'},
+  {q:'A nightly job may be retried. Which load gives the same result however many times it runs?',opts:['INSERT INTO target SELECT * FROM batch','An upsert (MERGE / ON CONFLICT DO UPDATE) on customer_id','INSERT without a column list','TRUNCATE in Oracle, then roll back on failure'],a:1,why:'An upsert on the business key is idempotent: the second run finds every row already matching and changes 0 rows. A plain INSERT adds the batch again on every run.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l12',rows:7,tasks:[
+  {q:"Insert coupon 10 with code 'PUNJAB30' for restaurant 3 at 30% off, leaving min_order and status to their defaults. Then return coupon_id, code, restaurant_id, discount_pct, min_order and status for coupon 10.",sol:"-- ON CONFLICT DO NOTHING makes it safe to rerun\nINSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct)\nVALUES (10, 'PUNJAB30', 3, 30)\nON CONFLICT (coupon_id) DO NOTHING;\nSELECT coupon_id, code, restaurant_id, discount_pct, min_order, status FROM coupons WHERE coupon_id = 10;",h:'INSERT INTO coupons (coupon_id, code, restaurant_id, discount_pct) VALUES (...); then SELECT ... WHERE coupon_id = 10.'},
+  {q:"Create a table delivered_orders with order_id, customer_id and total_amount of every DELIVERED order, using CTAS. Then return two numbers from it: the row count and the sum of total_amount.",sol:"DROP TABLE IF EXISTS delivered_orders;\nCREATE TABLE delivered_orders AS\nSELECT order_id, customer_id, total_amount FROM orders WHERE status = 'DELIVERED';\nSELECT COUNT(*), SUM(total_amount) FROM delivered_orders;",h:"CREATE TABLE delivered_orders AS SELECT ... FROM orders WHERE status = 'DELIVERED'; then COUNT(*) and SUM(total_amount)."},
+  {q:"Customers with no email should get one made of their lowercase name + '@mail.com'. Update only those rows, then return customer_id and email for all customers.",sol:"UPDATE customers\nSET email = LOWER(customer_name) || '@mail.com'\nWHERE email IS NULL;\nSELECT customer_id, email FROM customers;",h:"UPDATE customers SET email = LOWER(customer_name) || '@mail.com' WHERE email IS NULL;"},
+  {q:"Order 112 has just been delivered. Set its status to DELIVERED, then return order_id and status for orders 111 and 112.",sol:"UPDATE orders SET status = 'DELIVERED' WHERE order_id = 112;\nSELECT order_id, status FROM orders WHERE order_id IN (111, 112);",h:"UPDATE orders SET status = 'DELIVERED' WHERE order_id = 112; Order 111 must stay PREPARING."},
+  {q:"Set each customer's city in customers to their latest city in customer_updates (newest updated_at). Then return customer_id and city for customers 1, 2 and 3.",sol:"UPDATE customers\nSET city = u.city\nFROM (SELECT customer_id, city\n      FROM (SELECT customer_id, city,\n                   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn\n            FROM customer_updates)\n      WHERE rn = 1) AS u\nWHERE customers.customer_id = u.customer_id;\nSELECT customer_id, city FROM customers WHERE customer_id IN (1, 2, 3);",h:'UPDATE customers SET city = u.city FROM (latest row per customer with ROW_NUMBER) AS u WHERE customers.customer_id = u.customer_id;'},
+  {q:"Remove the cancelled order completely: its order_items lines, then the order. Then return two numbers: how many CANCELLED orders are left, and how many order_items rows order 105 still has.",sol:"DELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders WHERE status = 'CANCELLED');\nDELETE FROM orders WHERE status = 'CANCELLED';\nSELECT (SELECT COUNT(*) FROM orders WHERE status = 'CANCELLED'),\n       (SELECT COUNT(*) FROM order_items WHERE order_id = 105);",h:"Children first: DELETE FROM order_items WHERE order_id IN (SELECT ... 'CANCELLED'); then DELETE FROM orders WHERE status = 'CANCELLED';"},
+  {q:"customer_updates has one exact duplicate row. Delete the extra copy and keep one. Then return customer_id and the number of rows per customer.",sol:"DELETE FROM customer_updates\nWHERE rowid NOT IN (SELECT MIN(rowid) FROM customer_updates\n                    GROUP BY customer_id, city, updated_at);\nSELECT customer_id, COUNT(*) FROM customer_updates GROUP BY customer_id;",h:'SQLite gives every row a hidden rowid. Keep MIN(rowid) per (customer_id, city, updated_at) and delete the rest.'},
+  {q:"Upsert two dishes into menu_items: item 6 (restaurant 2, 'Filter Coffee', 'Beverage', price 45, veg 1) already exists, so only its price should change; item 17 (restaurant 6, 'Avocado Toast', 'Main', 199, veg 1) is new. Then return item_id, item_name and price for items 6 and 17.",sol:"INSERT INTO menu_items (item_id, restaurant_id, item_name, category, price, is_veg)\nVALUES (6, 2, 'Filter Coffee', 'Beverage', 45, 1),\n       (17, 6, 'Avocado Toast', 'Main', 199, 1)\nON CONFLICT (item_id) DO UPDATE SET price = excluded.price;\nSELECT item_id, item_name, price FROM menu_items WHERE item_id IN (6, 17);",h:'INSERT INTO menu_items (...) VALUES (...), (...) ON CONFLICT (item_id) DO UPDATE SET price = excluded.price;'},
+  {q:"Run the nightly load: upsert the latest row per customer from customer_updates into customer_city (update city and updated_at only when the city really changed, NULL-safe). Then return customer_id and city from customer_city, ordered by customer_id.",sol:UPSERT+"\nSELECT customer_id, city FROM customer_city ORDER BY customer_id;",ordered:true,h:'Dedupe with ROW_NUMBER in a CTE, then INSERT ... SELECT ... WHERE true ON CONFLICT (customer_id) DO UPDATE SET ... WHERE customer_city.city IS DISTINCT FROM excluded.city;'},
+  {q:"Create restaurant_summary (restaurant_id INT PRIMARY KEY, orders INT, revenue DECIMAL(10,2), refreshed_at TIMESTAMP) and fill it with INSERT ... SELECT: per restaurant, the number of orders and the sum of total_amount, with refreshed_at = CURRENT_TIMESTAMP. Then return restaurant_id, orders and revenue.",sol:"DROP TABLE IF EXISTS restaurant_summary;\nCREATE TABLE restaurant_summary (\n  restaurant_id INT PRIMARY KEY,\n  orders        INT,\n  revenue       DECIMAL(10,2),\n  refreshed_at  TIMESTAMP\n);\nINSERT INTO restaurant_summary (restaurant_id, orders, revenue, refreshed_at)\nSELECT restaurant_id, COUNT(*), SUM(total_amount), CURRENT_TIMESTAMP\nFROM orders\nGROUP BY restaurant_id;\nSELECT restaurant_id, orders, revenue FROM restaurant_summary;",h:'CREATE TABLE first, then INSERT INTO restaurant_summary (...) SELECT restaurant_id, COUNT(*), SUM(total_amount), CURRENT_TIMESTAMP FROM orders GROUP BY restaurant_id;'}
+]});
+}
+</script>
+</body>
+</html>

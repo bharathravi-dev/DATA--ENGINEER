@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g5:light-dark(#c4577a,#e597b0);--g6:light-dark(#7d8a2a,#b8c46a)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre,.duo pre{font-size:13px}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+.nul{color:var(--mut);font-style:italic}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+.ctl input[type=range]{width:min(240px,100%);height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700}
+select.sel{font:14px "JetBrains Mono",monospace;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);max-width:100%}
+/* the window table: one HTML row per data row */
+.wscroll{overflow-x:auto}
+.wt{position:relative;display:flex;flex-direction:column;padding:0 24px 0 18px;font-size:14px}
+.wt.noarw{padding-right:0}
+.wr{--gc:transparent;display:grid;grid-template-columns:var(--cols);gap:8px;align-items:center;min-height:36px;max-height:90px;margin-bottom:3px;padding:2px 10px;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--gc) 85%,var(--line2));border-radius:8px;background:color-mix(in srgb,var(--gc) 9%,var(--card));transition:background .25s,opacity .25s,box-shadow .25s,max-height .45s,margin .45s,padding .45s,border-width .45s}
+.wr>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr .n{text-align:right;font-variant-numeric:tabular-nums}
+.wr small{color:var(--mut);font-size:12px}
+.wr.h{min-height:26px;border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;padding-block:0}
+.wr.h .hot{color:var(--acc-ink)}
+.wr[role=button]{cursor:pointer;min-height:44px}
+.wr[role=button]:hover{border-color:var(--mut)}
+.wr.cur{box-shadow:0 0 0 2px var(--acc-ink)}
+.wr.inf{background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.wr.dim{opacity:.4}
+.wr.peer{outline:2px dashed var(--acc-ink);outline-offset:-5px}
+.wr.pstart{margin-top:10px}
+.wr .nv{font-weight:700;white-space:normal;line-height:1.25}
+.wr.cur .nv{color:var(--acc-ink)}
+.wr.gone{max-height:0;min-height:0;margin:0;padding-block:0;border-width:0;opacity:0;overflow:hidden}
+.wr .fill{opacity:0;transition:opacity .35s}
+.wr .fill.on{opacity:1}
+.brk{position:absolute;left:0;width:11px;border:2px solid var(--acc-ink);border-right:0;border-radius:8px 0 0 8px;transition:top .3s,height .3s;pointer-events:none}
+.arw{position:absolute;right:2px;width:16px;border:2px solid var(--acc-ink);border-left:0;border-radius:0 8px 8px 0;transition:top .3s,height .3s;pointer-events:none}
+.arw b{position:absolute;left:-9px;bottom:-8px;width:0;height:0;border:7px solid transparent;border-right:8px solid var(--acc-ink);border-left:0}
+.arw.up b{bottom:auto;top:-8px}
+.arw.nul{border-style:dashed;border-color:var(--bad)}
+.arw.nul b{display:none}
+.arw.nul::after{content:"NULL";position:absolute;right:-4px;bottom:-16px;font:600 10px "JetBrains Mono",monospace;color:var(--bad)}
+.arw.nul.up::after{bottom:auto;top:-16px}
+.vctl{margin-top:4px}
+.barc{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.barc i{display:block;height:10px;border-radius:5px;background:var(--acc);width:var(--w);animation:grow .6s cubic-bezier(.2,.7,.2,1);flex:none;max-width:60%}
+.barc b{min-width:4.2em;text-align:right}
+@keyframes grow{from{width:var(--from,0)}}
+.cap b{color:var(--ink)}
+/* step 1 */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}
+.duo h3{font-size:16px;margin:0 0 6px}
+.duo .wt{padding:0}
+.cnt{font-weight:600;margin:6px 0 0}
+.cnt b{color:var(--acc-ink)}
+/* ranking and buckets */
+.wr.tie{border-left-color:var(--acc-ink)}
+.wr.now{box-shadow:0 0 0 2px var(--acc-ink)}
+.wr .rk b{font-weight:700}
+.wr.tie .rk b{color:var(--acc-ink)}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;align-items:start}
+.bk{--gc:var(--line2);border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gc) 7%,var(--card));padding:8px;display:grid;gap:5px;align-content:start}
+.bk[hidden]{display:none}
+.bk>header{font:600 13px "JetBrains Mono",monospace}
+.bk>header small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.chip2{--gc:var(--line2);display:flex;gap:6px;align-items:center;min-height:30px;padding:0 8px;border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-left:4px solid var(--gc);border-radius:8px;background:var(--card);font-size:13px;transition:opacity .3s}
+.chip2 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip2 em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut)}
+.chip2 b{font:600 12px "JetBrains Mono",monospace;min-width:1.4em}
+.chip2.tied{outline:2px dashed var(--acc-ink);outline-offset:-3px}
+.chip2.out{opacity:.4;text-decoration:line-through}
+.chip2.keep{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px}
+.order-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px "JetBrains Mono",monospace;margin:8px 0 12px}
+.order-line span{padding:4px 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card)}
+.order-line span.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.order-line i{font-style:normal;color:var(--mut)}
+/* islands */
+.cal{display:grid;grid-template-columns:4.6em repeat(6,minmax(0,1fr));gap:4px;font-size:13px}
+.cal>.lab{display:flex;align-items:center;font-weight:600}
+.cal>.dh{text-align:center;color:var(--mut);font-weight:600}
+.day{--gc:transparent;min-height:54px;border:1px dashed var(--line2);border-radius:8px;display:grid;place-content:center;text-align:center;line-height:1.25;background:color-mix(in srgb,var(--gc) 16%,var(--card));transition:background .3s,border-color .3s}
+.day.on{border:1px solid var(--line2)}
+.day.on::before{content:"login";font-weight:600}
+.day small{color:var(--mut);font:11px "JetBrains Mono",monospace}
+.day.isl{border:2px solid var(--gc)}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.tbl td.y{color:var(--ink)}
+.tbl td.no{color:var(--mut)}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.wt{font-size:13px;padding-left:15px}.wr{gap:6px;padding:2px 7px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Window functions</h1>
+      <p>Lesson 10 of the SQL chapter. After this page you can add ranks, running totals, previous-row values and group totals to FoodRun's rows without losing a single row: the most asked SQL topic in data engineering interviews.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>How a window function differs from GROUP BY: every row stays</li>
+        <li>The <code>OVER()</code> clause: PARTITION BY, ORDER BY and the frame</li>
+        <li>Ranking: ROW_NUMBER, RANK, DENSE_RANK, NTILE, PERCENT_RANK, CUME_DIST</li>
+        <li>Looking at other rows: LAG, LEAD, FIRST_VALUE, LAST_VALUE, NTH_VALUE</li>
+        <li>Running totals, moving averages and percent of total</li>
+        <li>Frames: ROWS vs RANGE, and the default-frame trap</li>
+        <li>Filtering on a window result (top N per group), dedupe and streaks</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 09, especially GROUP BY (06), the order a query runs in (03), joins (08) and CTEs (09). <b>New words here:</b> window function, window, OVER, partition, frame, peer, QUALIFY. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 13</span>
+    <h2>Can you show each order next to its rider's average?</h2>
+    <p class="plain"><b>In plain words:</b> GROUP BY squeezes each rider's orders into one line, so the orders themselves disappear. A <b>window function</b> works out the same average but writes it on <b>every</b> order row. All 12 orders stay, each with one extra column.</p>
+    <div class="split">
+      <div>
+        <p>Think of a class photo. GROUP BY replaces each row of students with one sign: "Row 2: average height 160 cm". The students are gone. A window function lets every student hold a card: "my height 165, my row's average 160". Everyone stays.</p>
+        <p>The set of rows a window function looks at is called its <b>window</b>. You describe the window with <code>OVER (...)</code> written after the function. <code>PARTITION BY partner_id</code> inside it means "the window is all orders with the same rider": the same piles as GROUP BY, but the rows are not merged. Step 3 looks at PARTITION BY closely.</p>
+        <p>Rider 2 (Sana) carried orders 103, 107 and 108: ₹448 + ₹898 + ₹1,046 = ₹2,392, an average of ₹797.33. GROUP BY gives one line for Sana. The window version gives ₹797.33 on all three of her rows.</p>
+      </div>
+      <div class="figure">
+        <pre>-- GROUP BY: 5 rows (one per rider, NULL included)
+SELECT partner_id, COUNT(*) AS orders,
+       ROUND(AVG(total_amount), 2) AS rider_avg
+FROM orders
+GROUP BY partner_id;
+
+-- Window: 12 rows, each with its rider's average
+SELECT order_id, partner_id, total_amount,
+       ROUND(AVG(total_amount)
+             OVER (PARTITION BY partner_id), 2) AS rider_avg
+FROM orders;</pre>
+        <p class="cap">Same numbers, different shape. Press the buttons below the figure to watch both happen.</p>
+      </div>
+    </div>
+    <div class="figure full">
+      <div class="duo">
+        <div><h3>GROUP BY partner_id</h3><div class="wt" id="f1a"></div><p class="cnt" id="f1an">12 rows</p></div>
+        <div><h3>AVG(total_amount) OVER (PARTITION BY partner_id)</h3><div class="wt" id="f1b"></div><p class="cnt" id="f1bn">12 rows</p></div>
+      </div>
+      <div class="row"><button type="button" class="btn pri" id="f1s1">1. Sort into rider piles</button><button type="button" class="btn" id="f1s2" disabled>2. Run both queries</button><button type="button" class="btn" id="f1r">Reset</button></div>
+      <p class="cap" id="f1cap">Both start with the same 12 orders. Step 1 sorts them by rider. Step 2 runs each query.</p>
+    </div>
+    <div class="callout tip"><h4>Why this matters</h4><p>Once the group's number sits on every row, you can compare a row with its group in the same SELECT: <code>total_amount - AVG(total_amount) OVER (PARTITION BY partner_id)</code>. Without windows you'd need a join to a GROUP BY subquery.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 13</span>
+    <h2>What does an empty OVER () mean?</h2>
+    <p class="plain"><b>In plain words:</b> <code>OVER ()</code> with nothing inside means "the window is the whole result". Every order sees all 12 orders, so <code>SUM(total_amount) OVER ()</code> writes the grand total, ₹5,723, on every row.</p>
+    <div class="split">
+      <div>
+        <p>Any aggregate you know from lesson 06 (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>, <code>MIN</code>, <code>MAX</code>) becomes a window function when you add <code>OVER</code>. With an empty window:</p>
+        <pre>SELECT order_id, total_amount,
+       SUM(total_amount) OVER ()           AS all_orders,
+       ROUND(AVG(total_amount) OVER (), 2) AS avg_order
+FROM orders;</pre>
+        <p style="margin-top:12px">All 12 rows come back with 5723 and 476.92 on each. Now each order can be compared with the average: order 108 (₹1,046) is ₹569.08 above it, order 105 (₹90) is ₹386.92 below.</p>
+        <p>Click any row in the figure. Its window lights up: all 12 rows, every time. That's what "empty OVER" means.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Window function"></div>
+        <pre id="f2sql"></pre>
+        <div id="f2"></div>
+        <p class="cap" id="f2cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: mixing a window with GROUP BY columns</h4><p>Without GROUP BY, <code>SELECT order_id, SUM(total_amount) FROM orders</code> is wrong (lesson 06's golden rule; SQLite quietly returns one row). With <code>OVER ()</code> it is fine: the window function never collapses rows, so <code>order_id</code> can sit next to it.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 13</span>
+    <h2>How does PARTITION BY split the window?</h2>
+    <p class="plain"><b>In plain words:</b> <code>PARTITION BY restaurant_id</code> cuts the rows into separate piles, one per restaurant. Each row's window is only its own pile. The calculation starts again from zero in every pile.</p>
+    <div class="split">
+      <div>
+        <p>A <b>partition</b> is one of those piles: all rows that share the PARTITION BY value. The window function runs once per partition, and the answer is written on every row of that partition.</p>
+        <pre>SELECT order_id, restaurant_id, total_amount,
+       SUM(total_amount) OVER (PARTITION BY restaurant_id)
+         AS restaurant_total
+FROM orders;</pre>
+        <p style="margin-top:12px">Restaurant 4 (Slice Street) has orders 103, 107 and 108, so all three rows show ₹2,392. Restaurant 1 (Biryani Junction) has 106 and 112: ₹1,144 on both.</p>
+        <p>You can partition by several columns, <code>PARTITION BY customer_id, payment_method</code>, and use different partitions in one SELECT. Each OVER is independent.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Inside OVER</th><th>The window is</th></tr></thead>
+          <tbody>
+            <tr><td><code>()</code></td><td>all rows</td></tr>
+            <tr><td><code>(PARTITION BY x)</code></td><td>rows with the same x as this row</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="ctl"><span>PARTITION BY</span><div class="pick" id="f3part" role="group" aria-label="Partition column"></div></div>
+        <div class="pick" id="f3fn" role="group" aria-label="Function"></div>
+        <pre id="f3sql"></pre>
+        <div id="f3"></div>
+        <p class="cap" id="f3cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: NULL forms one partition</summary><div>
+      <p>Partition by <code>partner_id</code> in the figure: orders 105 and 111 (no rider yet) land in one NULL partition, just like the NULL group in GROUP BY. Their average is ₹145.</p>
+      <p><b>Spark:</b> PARTITION BY shuffles the data so each partition's rows sit on one executor. A window with no PARTITION BY sends every row to a single executor; see "Across databases" below.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 13</span>
+    <h2>Why put ORDER BY inside OVER?</h2>
+    <p class="plain"><b>In plain words:</b> some questions need an order: "Is this Anil's 1st, 2nd or 3rd order?" <code>ORDER BY</code> inside OVER lines up the rows of each partition. <code>ROW_NUMBER()</code> then counts 1, 2, 3 down the line, and starts again at 1 for the next customer.</p>
+    <div class="split">
+      <div>
+        <p>The full shape of OVER has three optional parts, always in this order:</p>
+        <pre>function(args) OVER (
+    PARTITION BY col1      -- split into independent piles
+    ORDER BY col2 DESC     -- order rows inside each pile
+    ROWS BETWEEN ... AND ... -- frame: steps 9, 11, 12
+)</pre>
+        <p style="margin-top:12px">Number each customer's orders by time:</p>
+        <pre>SELECT customer_id, order_id, order_time,
+       ROW_NUMBER() OVER (PARTITION BY customer_id
+                          ORDER BY order_time) AS order_no
+FROM orders;</pre>
+        <p style="margin-top:12px">Anil (customer 1) gets 1, 2, 3 for orders 101, 102 and 111. Bhavna's count restarts: 1 for 103, 2 for 107.</p>
+        <p>The ORDER BY inside OVER only decides the order <b>for the function</b>. It does not sort the output. Add a normal <code>ORDER BY</code> at the end when the output order matters.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Window definition"></div>
+        <pre id="f4sql"></pre>
+        <div id="f4"></div>
+        <p class="cap" id="f4cap"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Watch the third chip</h4><p>Add ORDER BY to <code>SUM() OVER</code> and it stops being a partition total: it becomes a running total, because each row now only sees the rows up to itself. That is the "frame", and steps 9 to 12 explain it. For now: ranking needs ORDER BY; a plain group total does not want it.</p></div>
+    <details class="deeper"><summary>Go deeper: ranking without ORDER BY</summary><div>
+      <p>SQL Server and Oracle reject <code>ROW_NUMBER() OVER ()</code>: ranking functions require ORDER BY. PostgreSQL and SQLite allow it, but the numbers follow whatever order the rows happen to arrive in, so they mean nothing. <code>RANK() OVER ()</code> in SQLite gives 1 to every row, because without an order every row ties.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 13</span>
+    <h2>ROW_NUMBER, RANK or DENSE_RANK: what happens with ties?</h2>
+    <p class="plain"><b>In plain words:</b> two runners tie for 4th place. <b>ROW_NUMBER</b> still gives them 4 and 5 (someone has to go first). <b>RANK</b> gives both 4 and the next runner 6, like Olympic medals. <b>DENSE_RANK</b> gives both 4 and the next runner 5, with no gap.</p>
+    <div class="split">
+      <div>
+        <p>FoodRun's menu has three tied prices: two dishes at ₹299, two at ₹249 and two at ₹149. Rank all 16 dishes by price:</p>
+        <pre>SELECT item_name, price,
+       ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num,
+       RANK()       OVER (ORDER BY price DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rnk
+FROM menu_items;</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Function</th><th>Ties</th><th>Gaps after a tie</th><th>Typical use</th></tr></thead>
+          <tbody>
+            <tr><td><code>ROW_NUMBER()</code></td><td>unique numbers</td><td>none</td><td>dedupe, exactly 1 row per group, paging</td></tr>
+            <tr><td><code>RANK()</code></td><td>same rank</td><td>yes</td><td>competition rankings</td></tr>
+            <tr><td><code>DENSE_RANK()</code></td><td>same rank</td><td>no</td><td>Nth highest value, top N with ties</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">After the ₹299 tie, Veg Biryani (₹249) is <code>rnk</code> 6 because five dishes cost more, but <code>dense_rnk</code> 5 because only four different prices are higher.</p>
+      </div>
+      <div class="figure">
+        <div id="f5"></div>
+        <div class="row"><button type="button" class="btn pri" id="f5n">Next row</button><button type="button" class="btn" id="f5p">Play</button><button type="button" class="btn" id="f5a">Show all</button><button type="button" class="btn" id="f5r">Reset</button></div>
+        <div class="verdict" id="f5say" aria-live="polite"></div>
+        <p class="cap">Rows with a tied price have a dark left edge. Step through and watch the three counters disagree only at ties.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a ROW_NUMBER that changes between runs</h4><p>Chicken Dum Biryani and Margherita Pizza both cost ₹299. <code>ROW_NUMBER() OVER (ORDER BY price DESC)</code> may call either of them 4 today and 5 tomorrow. In a pipeline (dedupe!) always add a unique tie-breaker: <code>ORDER BY price DESC, item_id</code>. The figure uses item_id as the tie-breaker.</p></div>
+    <div class="callout tip"><h4>Which one does the question want?</h4><p>Ask: "Should ties create gaps?" Competition ranking: RANK. "The 4th highest price": DENSE_RANK (₹299, both dishes). "Exactly one dish per restaurant": ROW_NUMBER.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 13</span>
+    <h2>How do you split dishes into price bands with NTILE?</h2>
+    <p class="plain"><b>In plain words:</b> <code>NTILE(4)</code> deals the ordered rows into 4 equal-sized buckets, like dealing cards: top quarter, second quarter, and so on. Bucket 1 holds the most expensive dishes.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT item_name, price,
+       NTILE(4) OVER (ORDER BY price DESC) AS price_band
+FROM menu_items;</pre>
+        <p style="margin-top:12px">16 dishes into 4 buckets is exactly 4 each. When it doesn't divide evenly, the first buckets get one extra row: <code>NTILE(3)</code> gives 6, 5, 5. Use it for quartiles (4) and deciles (10).</p>
+        <p>NTILE only counts rows, so it can split a tie: with 4 buckets the two ₹299 dishes land in buckets 1 and 2.</p>
+        <p>Two more ranking functions give a fraction instead of a bucket:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Function</th><th>Meaning</th><th>Margherita Pizza (₹299)</th></tr></thead>
+          <tbody>
+            <tr><td><code>PERCENT_RANK()</code></td><td>(rank − 1) / (rows − 1), from 0 to 1</td><td class="n">(4 − 1) / 15 = 0.2</td></tr>
+            <tr><td><code>CUME_DIST()</code></td><td>share of rows at or before this one (ties included)</td><td class="n">5 / 16 = 0.3125</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f6r">NTILE(<output id="f6o">4</output>)</label><input type="range" id="f6r" min="2" max="5" value="4" aria-label="Number of buckets"></div>
+        <div class="bks" id="f6"></div>
+        <p class="cap" id="f6cap"></p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 13</span>
+    <h2>How do you get the most expensive dish of each restaurant?</h2>
+    <p class="plain"><b>In plain words:</b> rank dishes inside each restaurant, then keep rank 1. You can't write the rank in WHERE, because WHERE runs before window functions exist. So rank first in a CTE, then filter the CTE.</p>
+    <div class="split">
+      <div>
+        <p>Window functions run late, after WHERE, GROUP BY and HAVING (lesson 03):</p>
+        <div class="order-line"><span>FROM</span><i>→</i><span>WHERE</span><i>→</i><span>GROUP BY</span><i>→</i><span>HAVING</span><i>→</i><span class="hot">SELECT + windows</span><i>→</i><span>ORDER BY</span><i>→</i><span>LIMIT</span></div>
+        <pre>-- Fails: "misuse of window function DENSE_RANK()"
+SELECT item_name FROM menu_items
+WHERE DENSE_RANK() OVER (ORDER BY price DESC) &lt;= 2;
+
+-- Works everywhere: rank in a CTE, filter outside
+WITH ranked AS (
+  SELECT restaurant_id, item_name, price,
+         ROW_NUMBER() OVER (PARTITION BY restaurant_id
+           ORDER BY price DESC, item_id) AS rn
+  FROM menu_items
+)
+SELECT restaurant_id, item_name, price
+FROM ranked
+WHERE rn = 1;</pre>
+        <p style="margin-top:12px">Six rows: Chicken Dum Biryani (₹299), Masala Dosa (₹90), Butter Chicken (₹349), Pepperoni Pizza (₹449), Ghee Roast Dosa (₹120) and Quinoa Salad (₹329). A subquery in FROM works the same way.</p>
+        <h3>QUALIFY: the shortcut some databases have</h3>
+        <p><code>QUALIFY</code> is to window functions what HAVING is to aggregates: a filter that runs after them. Databricks, Snowflake, BigQuery, Teradata and DuckDB have it. PostgreSQL, MySQL, SQL Server, Oracle and SQLite don't, so this playground <b>can't run it</b>; use the CTE.</p>
+        <pre>-- Snowflake / Databricks / BigQuery only
+SELECT restaurant_id, item_name, price
+FROM menu_items
+QUALIFY ROW_NUMBER() OVER (PARTITION BY restaurant_id
+                           ORDER BY price DESC, item_id) = 1;</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><span>PARTITION BY</span><div class="pick" id="f7g" role="group" aria-label="Group"></div></div>
+        <div class="pick" id="f7f" role="group" aria-label="Ranking function"></div>
+        <div class="ctl"><label for="f7n">keep rank &lt;= <output id="f7o">1</output></label><input type="range" id="f7n" min="1" max="5" value="1" aria-label="Keep rows ranked up to N"></div>
+        <pre id="f7sql"></pre>
+        <div class="bks" id="f7"></div>
+        <div class="verdict" id="f7say" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Try category Main, top 4</h4><p>Main has the ₹299 tie at 4th place. ROW_NUMBER keeps 4 dishes and drops one ₹299 dish arbitrarily. RANK and DENSE_RANK keep both: 5 dishes. Pick the function that matches the question.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 13</span>
+    <h2>How do you look at the previous or next row?</h2>
+    <p class="plain"><b>In plain words:</b> <code>LAG</code> reaches back to the row before this one; <code>LEAD</code> reaches forward to the row after. "When was this customer's previous order?" is a LAG. They never reach outside the partition: a customer's first order has no previous order, so LAG gives NULL.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT customer_id, order_id, order_time, total_amount,
+       LAG(order_time)   OVER w AS prev_order_time,
+       LEAD(total_amount) OVER w AS next_amount
+FROM orders
+WINDOW w AS (PARTITION BY customer_id ORDER BY order_time)
+ORDER BY customer_id, order_time;</pre>
+        <p style="margin-top:12px"><code>WINDOW w AS (...)</code> is a <b>named window</b>: define the OVER once, reuse it as <code>OVER w</code>. SQLite, PostgreSQL, MySQL, Spark and BigQuery support it.</p>
+        <p><b>Syntax:</b> <code>LAG(column, offset, default)</code>. Offset defaults to 1, default to NULL. <code>LAG(total_amount, 1, 0)</code> gives 0 instead of NULL on the first row; <code>LAG(x, 2)</code> looks two rows back.</p>
+        <p><b>Gap between orders:</b> subtract the dates (lesson 07). Anil ordered on Mar 1 and Mar 9, so his gap is 8 days:</p>
+        <pre>julianday(date(order_time))
+  - julianday(date(LAG(order_time) OVER w)) AS gap_days</pre>
+        <p style="margin-top:12px">Typical uses: day-over-day change, time between events (churn, sessions), spotting a change (<code>status &lt;&gt; LAG(status) OVER w</code>), and validity ranges for history tables: <code>valid_to = LEAD(valid_from) OVER w</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="Function"></div>
+        <pre id="f8sql"></pre>
+        <div id="f8"></div>
+        <p class="cap" id="f8cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: PostgreSQL date subtraction, IGNORE NULLS</summary><div>
+      <p>In PostgreSQL, <code>order_date - LAG(order_date) OVER w</code> on DATE columns gives whole days directly. On TIMESTAMP it gives an interval. SQL Server uses <code>DATEDIFF(day, LAG(d) OVER w, d)</code>; Spark uses <code>datediff(d, lag(d) OVER w)</code>.</p>
+      <p>LAG skips nothing: if the previous row's value is NULL, you get NULL. Oracle, Snowflake, Spark, BigQuery and SQL Server 2022+ accept <code>LAG(x) IGNORE NULLS</code> to reach back to the last non-NULL value. SQLite and PostgreSQL don't.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 13</span>
+    <h2>FIRST_VALUE, LAST_VALUE, NTH_VALUE, and the LAST_VALUE trap</h2>
+    <p class="plain"><b>In plain words:</b> <code>FIRST_VALUE(item_name)</code> copies the name from the first row of the window onto every row: "this restaurant's most expensive dish". You'd expect <code>LAST_VALUE</code> to give the cheapest dish. It doesn't, unless you widen the window to the whole partition.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT restaurant_id, item_name, price,
+       FIRST_VALUE(item_name) OVER (
+         PARTITION BY restaurant_id ORDER BY price DESC) AS top_dish,
+       LAST_VALUE(item_name) OVER (
+         PARTITION BY restaurant_id ORDER BY price DESC
+         ROWS BETWEEN UNBOUNDED PRECEDING
+                  AND UNBOUNDED FOLLOWING) AS cheapest_dish
+FROM menu_items;</pre>
+        <p style="margin-top:12px">Why the extra line on LAST_VALUE? When OVER has an ORDER BY, each row only sees the rows <b>from the start of the partition down to itself</b>. That slice is called the <b>frame</b>. The last row of that frame is the current row, so plain LAST_VALUE just returns the row's own name.</p>
+        <p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> stretches the frame to the whole partition. Then LAST_VALUE really is the last row: Double Ka Meetha for Biryani Junction. Steps 11 and 12 cover frames fully.</p>
+        <p><code>NTH_VALUE(item_name, 2)</code> takes the 2nd row of the frame. With the default frame, the first row of each restaurant gets NULL, because its frame has only one row.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f9fn" role="group" aria-label="Function"></div>
+        <div class="pick" id="f9fr" role="group" aria-label="Frame"></div>
+        <pre id="f9sql"></pre>
+        <div id="f9"></div>
+        <p class="cap" id="f9cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: LAST_VALUE without a full frame</h4><p>It returns the current row's value (or the last of its tied rows). Always write <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>, or flip the order and use FIRST_VALUE: <code>FIRST_VALUE(item_name) OVER (PARTITION BY restaurant_id ORDER BY price)</code> is the cheapest dish with no frame needed.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 13</span>
+    <h2>Running totals, percent of total, moving averages</h2>
+    <p class="plain"><b>In plain words:</b> a <b>running total</b> is a total that keeps growing as you go down the list: after the 1st order ₹260, after the 2nd ₹1,038, and so on until ₹5,723. A <b>moving average</b> averages only the last few rows. <b>Percent of total</b> divides each row by a window SUM.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT order_id, order_time, total_amount,
+       SUM(total_amount) OVER (ORDER BY order_time
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+         AS running_total,
+       ROUND(AVG(total_amount) OVER (ORDER BY order_time
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1)
+         AS moving_avg_3,
+       ROUND(100.0 * total_amount
+             / SUM(total_amount) OVER (), 1) AS pct_of_all,
+       ROUND(100.0 * total_amount
+             / SUM(total_amount) OVER (PARTITION BY restaurant_id), 1)
+         AS pct_of_restaurant
+FROM orders
+ORDER BY order_time;</pre>
+        <p style="margin-top:12px">Order 108 (₹1,046) is 18.3% of all FoodRun orders and 43.7% of Slice Street's ₹2,392. The 3-order moving average on 108 is (₹796 + ₹898 + ₹1,046) / 3 = ₹913.3.</p>
+        <p>Usually you total per day first, then run the window over the daily rows. A CTE does the grouping; the window runs on its result. Try the "Daily" chip below: by Mar 9 delivered and in-progress orders add up to ₹5,633.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Calculation"></div>
+        <pre id="f10sql"></pre>
+        <div id="f10"></div>
+        <p class="cap" id="f10cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: WHERE runs before the window</h4><p>Add <code>WHERE restaurant_id = 4</code> to the query above and <code>pct_of_all</code> for order 108 jumps from 18.3 to 43.7. <code>SUM() OVER ()</code> only sees the rows that survived WHERE, so "all" now means "Slice Street's 3 orders". To get the true share, compute the window in a CTE over all rows, then filter outside. Both versions are chips below. A classic trick question.</p></div>
+    <details class="deeper"><summary>Go deeper: counting ties, windows over GROUP BY</summary><div>
+      <p><b>Count within a group:</b> <code>COUNT(*) OVER (PARTITION BY price)</code> puts "how many dishes share my price" on each row: 2 for the six tied dishes, 1 for the rest. A quick way to find duplicates.</p>
+      <p><b>Window over grouped rows:</b> windows run after GROUP BY, so they can wrap an aggregate. <code>SUM(SUM(total_amount)) OVER ()</code> is "the total of all group totals": Anil's ₹1,238 is 21.6% of ₹5,723 in <code>ROUND(100.0 * SUM(total_amount) / SUM(SUM(total_amount)) OVER (), 1)</code> with <code>GROUP BY customer_id</code>.</p>
+      <p><b>Month level:</b> the notes total per month with <code>DATE_TRUNC('month', order_date)</code> (PostgreSQL, Snowflake, Spark). SQLite uses <code>strftime('%Y-%m', order_time)</code>. FoodRun only has March, so the chips work per day.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 13</span>
+    <h2>Frames: which rows around me does the function see?</h2>
+    <p class="plain"><b>In plain words:</b> the <b>frame</b> is a sliding window inside the partition, measured from the current row. "The 2 rows before me and me" is a frame. As the current row moves down, the frame slides with it.</p>
+    <div class="split">
+      <div>
+        <pre>ROWS BETWEEN &lt;start&gt; AND &lt;end&gt;
+
+-- start and end can be:
+UNBOUNDED PRECEDING   -- first row of the partition
+n PRECEDING           -- n rows before this one
+CURRENT ROW
+n FOLLOWING           -- n rows after this one
+UNBOUNDED FOLLOWING   -- last row of the partition</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Frame</th><th>Means</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>UNBOUNDED PRECEDING AND CURRENT ROW</code></td><td>start to here</td><td>running total</td></tr>
+            <tr><td><code>6 PRECEDING AND CURRENT ROW</code></td><td>7 rows ending here</td><td>7-day moving average</td></tr>
+            <tr><td><code>1 PRECEDING AND 1 FOLLOWING</code></td><td>3 rows centred here</td><td>smoothing</td></tr>
+            <tr><td><code>UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code></td><td>the whole partition</td><td>FIRST/LAST_VALUE, totals</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Near the edges the frame is simply cut short. On the first row, "2 PRECEDING" has nothing to reach, so the frame is just that row: the 3-row moving average of order 101 is ₹260.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label>from <select class="sel" id="f11s" aria-label="Frame start"></select></label>
+          <label>to <select class="sel" id="f11e" aria-label="Frame end"></select></label>
+        </div>
+        <div class="ctl"><div class="pick" id="f11fn" role="group" aria-label="Function"></div><label><input type="checkbox" id="f11p"> PARTITION BY customer_id</label></div>
+        <div class="pick" id="f11pre" role="group" aria-label="Preset frames"></div>
+        <pre id="f11sql"></pre>
+        <div id="f11"></div>
+        <p class="cap" id="f11cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: ROWS counts rows, not days</summary><div>
+      <p>A "3-day moving average" written as <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> over daily totals is only right if no day is missing. FoodRun's only Mar 3 order was cancelled, so with cancelled orders filtered out there is no Mar 3 row. On Mar 4 the "3 rows" reach back to Mar 1 and Mar 2: four calendar days.</p>
+      <p>The fix is a RANGE frame on a number of days. PostgreSQL and Oracle write <code>RANGE BETWEEN INTERVAL '2' DAY PRECEDING AND CURRENT ROW</code>. SQLite allows a numeric RANGE offset, so order by <code>julianday(day)</code> and write <code>RANGE BETWEEN 2 PRECEDING AND CURRENT ROW</code>: Mar 4 then averages only Mar 2 and Mar 4, ₹722 instead of ₹827. The "True 3-day average" chip in step 12 runs it. Another fix: build a calendar table so every day has a row.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 13</span>
+    <h2>ROWS vs RANGE, and the default-frame trap</h2>
+    <p class="plain"><b>In plain words:</b> <b>ROWS</b> counts physical rows: "up to this row". <b>RANGE</b> works on the ORDER BY value: "up to every row with my value". Rows that share the ORDER BY value are called <b>peers</b>. With RANGE, peers always travel together.</p>
+    <div class="split">
+      <div>
+        <p>Running revenue per order, ordered by <b>day</b>. Orders 101 and 102 are both on Mar 1, so they are peers:</p>
+        <pre>SELECT order_id, date(order_time) AS day, total_amount,
+  SUM(total_amount) OVER (ORDER BY date(order_time)
+    ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_total,
+  SUM(total_amount) OVER (ORDER BY date(order_time)
+    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_total
+FROM orders;</pre>
+        <p style="margin-top:12px">With RANGE, <b>both</b> Mar 1 rows show ₹1,038, both Mar 2 rows show ₹1,686, and both Mar 9 rows show ₹5,723. With ROWS, the first Mar 1 row shows only its own amount. Which of two peers ROWS counts first isn't guaranteed.</p>
+        <h3>The default-frame trap</h3>
+        <p>If you write ORDER BY in OVER and <b>no frame</b>, the database uses <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. Two surprises follow:</p>
+        <ol>
+          <li>Running totals jump at ties, as in the RANGE column. Write <code>ROWS</code>, or add a tie-breaker to the ORDER BY so there are no peers.</li>
+          <li><code>LAST_VALUE(x) OVER (ORDER BY y)</code> returns the current row's value (step 9), because the frame ends at the current row.</li>
+        </ol>
+        <p><b>Rule:</b> for running calculations, always write the frame yourself, with ROWS.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f12pick" role="group" aria-label="Frame type"></div>
+        <pre id="f12sql"></pre>
+        <div id="f12"></div>
+        <p class="cap" id="f12cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: GROUPS frames and EXCLUDE</summary><div>
+      <p>The SQL standard has a third frame unit, <code>GROUPS</code>, which counts groups of peers: <code>GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW</code> is "my day and the day before" regardless of how many orders each day had. SQLite and PostgreSQL 11+ support it, as well as <code>EXCLUDE CURRENT ROW</code>, <code>EXCLUDE TIES</code> and <code>EXCLUDE GROUP</code>. Most other databases don't.</p>
+      <p>A RANGE frame with a number (<code>RANGE BETWEEN 2 PRECEDING ...</code>) needs exactly one numeric or date ORDER BY column. SQL Server only allows RANGE with UNBOUNDED and CURRENT ROW.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 13</span>
+    <h2>Patterns you'll use every week: dedupe and streaks</h2>
+    <p class="plain"><b>In plain words:</b> a change log often has several rows per customer, and you want only the newest. Number each customer's rows newest first with ROW_NUMBER, keep number 1. A second classic: "longest login streak", solved by subtracting a row number from a date.</p>
+    <p>This page switched on two extra tables. <code>customer_updates</code> logs city changes: customer 1 moved from Bangalore to Mysore, customer 3 went Chennai → Madurai → Coimbatore, and customer 2's row appears twice (an exact duplicate). <code>app_logins</code> lists the March days each customer opened the app.</p>
+    <div class="split">
+      <div class="figure">
+        <h3>Keep the latest row per customer</h3>
+        <pre>WITH ranked AS (
+  SELECT customer_id, city, updated_at,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                            ORDER BY updated_at DESC) AS rn
+  FROM customer_updates
+)
+SELECT customer_id, city, updated_at
+FROM ranked
+WHERE rn = 1;</pre>
+        <div class="wt noarw" id="f13a"></div>
+        <div class="row"><button type="button" class="btn pri" id="f13k">Keep rn = 1</button></div>
+        <p class="cap" id="f13acap">Each customer's rows are numbered newest first. Press the button to drop everything but number 1.</p>
+      </div>
+      <div class="figure">
+        <h3>Login streaks (gaps and islands)</h3>
+        <pre>WITH t AS (
+  SELECT customer_id, login_date,
+         date(login_date, '-' || ROW_NUMBER() OVER (
+           PARTITION BY customer_id ORDER BY login_date)
+           || ' days') AS grp
+  FROM app_logins
+)
+SELECT customer_id, MIN(login_date) AS start_day,
+       MAX(login_date) AS end_day, COUNT(*) AS streak
+FROM t
+GROUP BY customer_id, grp;</pre>
+        <div class="cal" id="f13b"></div>
+        <div class="row"><button type="button" class="btn pri" id="f13n">1. Number the logins</button><button type="button" class="btn" id="f13r">Reset</button></div>
+        <p class="cap" id="f13bcap">Consecutive days minus 1, 2, 3 all land on the same date. That shared date names the streak.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: dedupe with RANK, or with no tie-breaker</h4><p>Customer 2's two rows have the same <code>updated_at</code>. RANK gives both 1 and keeps both. ROW_NUMBER keeps exactly one. And if two different rows could share a timestamp, add a tie-breaker (an id or load time) so the same row wins every run.</p></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Problem</th><th>Window technique</th></tr></thead>
+      <tbody>
+        <tr><td>Remove duplicates, keep the latest</td><td><code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC) = 1</code></td></tr>
+        <tr><td>Nth highest price</td><td><code>DENSE_RANK() OVER (ORDER BY price DESC) = N</code></td></tr>
+        <tr><td>Top N per group</td><td><code>ROW_NUMBER</code> / <code>DENSE_RANK ... PARTITION BY group</code> &lt;= N</td></tr>
+        <tr><td>Day- or month-over-month growth</td><td><code>LAG(revenue) OVER (ORDER BY day)</code></td></tr>
+        <tr><td>Running total / year to date</td><td><code>SUM() OVER (PARTITION BY year ORDER BY month ROWS UNBOUNDED PRECEDING)</code></td></tr>
+        <tr><td>Consecutive streaks</td><td><code>date − ROW_NUMBER()</code> (gaps and islands)</td></tr>
+        <tr><td>Sessions</td><td><code>LAG</code> → new-session flag → running <code>SUM</code> of the flags</td></tr>
+        <tr><td>First or last event per user</td><td><code>FIRST_VALUE</code> / <code>ROW_NUMBER</code></td></tr>
+        <tr><td>Compare to the group average</td><td><code>AVG() OVER (PARTITION BY ...)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">Lesson 15 (interview patterns) works through each one. The chips below run several on FoodRun.</p>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- ACROSS DATABASES -->
+<section class="band" id="dbs">
+  <div class="in">
+    <h2>Across databases, and the PySpark version</h2>
+    <p>Window functions are standard SQL and work almost the same everywhere. The differences are in the extras.</p>
+    <details class="deeper"><summary>Go deeper: support table</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Feature</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th><th>Oracle</th><th>Spark / Databricks</th><th>Snowflake</th><th>BigQuery</th><th>Hive</th><th>SQLite (here)</th></tr></thead>
+        <tbody>
+          <tr><td>Window functions</td><td>8.4+</td><td><b>8.0+ only</b></td><td>2012+ (full)</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>0.11+</td><td>3.25+</td></tr>
+          <tr><td><code>QUALIFY</code></td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td>yes</td><td>yes</td><td>yes</td><td class="no">no</td><td class="no">no</td></tr>
+          <tr><td>Named <code>WINDOW w AS (...)</code></td><td>yes</td><td>yes</td><td>2022+</td><td>21c+</td><td>yes</td><td class="no">no</td><td>yes</td><td>yes</td><td>yes</td></tr>
+          <tr><td><code>IGNORE NULLS</code> in LAG / FIRST_VALUE</td><td class="no">no</td><td class="no">no</td><td>2022+</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td><code>LAST_VALUE(x, true)</code></td><td class="no">no</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>MySQL 5.7 has no window functions.</b> If an interviewer says "MySQL 5.7", the expected answer uses user variables (<code>@rn := @rn + 1</code>) or a self join.</p>
+      <p><b>IGNORE NULLS</b> is the standard way to forward-fill missing values: carry the last known price down the rows. Not runnable here (SQLite has no IGNORE NULLS):</p>
+      <pre>-- Snowflake / Spark / Oracle / BigQuery
+SELECT d,
+       LAST_VALUE(price IGNORE NULLS) OVER (
+         ORDER BY d ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS price_filled
+FROM daily_prices;</pre>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: the same windows in PySpark</summary><div>
+      <p>You will write this in the Spark part of the course. A <code>Window</code> object holds the OVER clause; <code>.over(w)</code> applies it. Here it ranks FoodRun dishes per restaurant:</p>
+      <pre>from pyspark.sql import Window, functions as F
+
+w = Window.partitionBy("restaurant_id").orderBy(F.col("price").desc())
+df = (menu_items
+      .withColumn("rn",   F.row_number().over(w))
+      .withColumn("rnk",  F.dense_rank().over(w))
+      .withColumn("prev_price", F.lag("price").over(w))
+      .withColumn("restaurant_avg",
+                  F.avg("price").over(Window.partitionBy("restaurant_id")))
+      .withColumn("running",
+                  F.sum("price").over(w.rowsBetween(Window.unboundedPreceding,
+                                                    Window.currentRow))))
+top2 = df.filter("rnk &lt;= 2")</pre>
+      <p style="margin-top:12px"><b>Performance in Spark:</b> a window with PARTITION BY shuffles the data by that key. A window <b>without</b> PARTITION BY moves all the data to one executor: fine for a small table, an out-of-memory risk on a big one. Spark warns "No Partition Defined for Window operation!"</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- MISTAKES -->
+<section class="band alt" id="mistakes">
+  <div class="in">
+    <h2>Common mistakes, all in one place</h2>
+    <ol class="mistakes">
+      <li><b>Window function in WHERE.</b> Windows run after WHERE. Rank in a CTE, filter outside (or QUALIFY where it exists).</li>
+      <li><b>ROW_NUMBER with no tie-breaker for dedupe.</b> Tied rows swap between runs. Add a unique column: <code>ORDER BY updated_at DESC, id</code>.</li>
+      <li><b>Trusting the default RANGE frame for running totals.</b> Peers jump together. Write <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>.</li>
+      <li><b>LAST_VALUE without a full frame.</b> It returns the current row. Add <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>.</li>
+      <li><b>RANK when the question wants DENSE_RANK, or the reverse.</b> Ask: should ties create gaps?</li>
+      <li><b>Forgetting that WHERE runs first.</b> Percent of total on filtered rows is percent of the filtered rows.</li>
+      <li><b>A window without PARTITION BY on a huge Spark table.</b> All rows go to one executor.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the values do. Tasks 1 to 6 are the notes' "try it yourself" exercises on FoodRun.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Shape</b><code>fn(x) OVER (
+  PARTITION BY a
+  ORDER BY b
+  ROWS BETWEEN s AND e)</code></div>
+      <div><b>Group value on every row</b><code>AVG(x) OVER
+  (PARTITION BY g)</code></div>
+      <div><b>Grand total on every row</b><code>SUM(x) OVER ()</code></div>
+      <div><b>Ties: 299, 299, 249</b><code>ROW_NUMBER  4, 5, 6
+RANK        4, 4, 6
+DENSE_RANK  4, 4, 5</code></div>
+      <div><b>Top N per group</b><code>WITH r AS (SELECT ...,
+  ROW_NUMBER() OVER (
+  PARTITION BY g ORDER BY
+  x DESC, id) AS rn FROM t)
+SELECT * FROM r
+WHERE rn &lt;= N;</code></div>
+      <div><b>Previous / next row</b><code>LAG(x, 1, default) OVER w
+LEAD(x) OVER w
+WINDOW w AS (PARTITION BY
+  g ORDER BY t)</code></div>
+      <div><b>First / last in group</b><code>FIRST_VALUE(x) OVER w
+LAST_VALUE(x) OVER (w ROWS
+  BETWEEN UNBOUNDED PRECEDING
+  AND UNBOUNDED FOLLOWING)</code></div>
+      <div><b>Running total</b><code>SUM(x) OVER (ORDER BY t
+  ROWS BETWEEN UNBOUNDED
+  PRECEDING AND CURRENT ROW)</code></div>
+      <div><b>Moving average</b><code>AVG(x) OVER (ORDER BY t
+  ROWS BETWEEN 6 PRECEDING
+  AND CURRENT ROW)</code></div>
+      <div><b>Percent of total / group</b><code>100.0 * x / SUM(x) OVER ()
+100.0 * x / SUM(x) OVER
+  (PARTITION BY g)</code></div>
+      <div><b>Default frame</b><code>ORDER BY, no frame =
+RANGE BETWEEN UNBOUNDED
+PRECEDING AND CURRENT ROW
+(peers included)</code></div>
+      <div><b>Streaks</b><code>date(d, '-' ||
+  ROW_NUMBER() OVER (...)
+  || ' days') AS grp
+GROUP BY grp</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What's the difference between ROW_NUMBER, RANK and DENSE_RANK? Show the output for tied values.</b><br>For prices 449, 349, 329, 299, 299, 249: ROW_NUMBER gives 1 2 3 4 5 6 (unique, ties broken arbitrarily); RANK gives 1 2 3 4 4 6 (ties share, then a gap); DENSE_RANK gives 1 2 3 4 4 5 (ties share, no gap).</p>
+      <p><b>Q. How is a window function different from GROUP BY?</b><br>GROUP BY collapses each group into one row. A window function computes over related rows but keeps every input row, adding a column. 12 orders in, 12 rows out.</p>
+      <p><b>Q. Find the 2nd highest price in each category.</b><br><code>WITH r AS (SELECT category, item_name, price, DENSE_RANK() OVER (PARTITION BY category ORDER BY price DESC) AS dr FROM menu_items) SELECT * FROM r WHERE dr = 2;</code> Main: Butter Chicken ₹349; Beverage: Filter Coffee ₹40. Categories with one dish return nothing.</p>
+      <p><b>Q. What does ROWS BETWEEN 2 PRECEDING AND CURRENT ROW mean?</b><br>A frame of up to 3 physical rows: the two before the current row and the current row, inside the partition. On the first rows it is shorter.</p>
+      <p><b>Q. What's the default frame, and why does it matter?</b><br>With ORDER BY and no frame: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. Tied rows (peers) are all included, so running totals jump at ties and LAST_VALUE returns the current row. Without ORDER BY the frame is the whole partition.</p>
+      <p><b>Q. How would you calculate a 7-day moving average?</b><br>Total per day in a CTE, then <code>AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</code>. If days can be missing, use a calendar table or a RANGE frame of 6 days.</p>
+      <p><b>Q. How do you filter on a window function result? What is QUALIFY?</b><br>Compute it in a CTE or subquery and filter in the outer WHERE. QUALIFY (Snowflake, Databricks, BigQuery) filters on window results directly, like HAVING does for aggregates.</p>
+      <p><b>Q. How do you remove duplicates keeping the latest record?</b><br><code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC, tie_breaker)</code> in a CTE, keep rn = 1. ROW_NUMBER, not RANK, so exact duplicates still leave one row.</p>
+      <p><b>Q. How would you compute month-over-month growth %?</b><br>Monthly totals in a CTE, then <code>ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1)</code>. The first month is NULL. On FoodRun's daily totals, Mar 2 is −37.6% vs Mar 1.</p>
+      <p><b>Q. Why might LAST_VALUE return unexpected results?</b><br>Because of the default frame: it ends at the current row (and its peers), so LAST_VALUE sees the current row as last. Use a full frame or FIRST_VALUE with the order reversed.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+FR.addSetup(FR.EXTRA.customer_updates);
+FR.addSetup(FR.EXTRA.app_logins);
+FR.nav($('#nav'),'10');
+const O=FR.rowsOf('orders'),M=FR.rowsOf('menu_items'),RS=FR.rowsOf('restaurants'),CU=FR.rowsOf('customers'),DP=FR.rowsOf('delivery_partners');
+const rname=id=>(RS.find(r=>r.restaurant_id===id)||{}).restaurant_name||'';
+const cname=id=>(CU.find(r=>r.customer_id===id)||{}).customer_name||'';
+const pname=id=>(DP.find(r=>r.partner_id===id)||{}).partner_name||'';
+const rs=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL=['--g1','--g2','--g3','--g4','--g5','--g6'];
+const cmp=(a,b)=>a===b?0:a===null?-1:b===null?1:typeof a==='number'?a-b:String(a)<String(b)?-1:1;
+const st=t=>'Mar '+(+t.slice(8,10))+' '+t.slice(11,16);
+const dy=t=>'Mar '+(+t.slice(8,10));
+const jd=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10))/864e5;
+const nul='<span class="nul">NULL</span>';
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const flip=(els,mutate)=>{
+  const first=els.map(e=>e.getBoundingClientRect());
+  mutate();
+  if(calm())return;
+  const tr=els.map(e=>e.style.transition);
+  els.forEach((e,i)=>{const a=first[i],b=e.getBoundingClientRect();if(!a.height)return;e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`});
+  document.body.offsetHeight;
+  els.forEach((e,i)=>{e.style.transition=tr[i];e.style.transform=''});
+};
+const flipT='transform .55s cubic-bezier(.2,.7,.2,1)';
+
+/* ---------- the window viewer: rows, partitions, frame bracket, LAG/LEAD arrow ---------- */
+const VIEWS=[];
+const viewerRO=new ResizeObserver(()=>VIEWS.forEach(v=>v.place()));
+const Viewer=(host,o)=>{
+  host.innerHTML=`<div class="wscroll"><div class="wt${o.arrow?'':' noarw'}"><div class="wr h"></div><div class="brk" hidden></div><div class="arw" hidden><b></b></div></div></div><div class="row vctl"><button type="button" class="btn" data-a="prev">Previous row</button><button type="button" class="btn" data-a="next">Next row</button><button type="button" class="btn pri" data-a="play">Play</button><button type="button" class="btn" data-a="all">Fill every row</button></div>`;
+  const wt=host.querySelector('.wt'),head=wt.querySelector('.h'),brk=wt.querySelector('.brk'),arw=wt.querySelector('.arw'),playB=host.querySelector('[data-a=play]');
+  const key=o.key,els=new Map();
+  o.rows.forEach(r=>{const d=document.createElement('div');d.className='wr';d.tabIndex=0;d.setAttribute('role','button');d.style.transition=flipT+',background .25s,opacity .25s,box-shadow .25s,margin .45s';d.dataset.k=key(r);els.set(key(r),d);wt.insertBefore(d,brk)});
+  let c={},out=[],cur=null,shown=new Set(),timer=null;
+  const frameOf=(p,i)=>{
+    const fr=c.frame||'default',all=p.map((_,j)=>j);
+    if(fr==='all'||(fr==='default'&&!c.ord))return all;
+    if(fr==='default'||fr==='range')return all.filter(j=>c.ord(p[j],p[i])<=0);
+    const s=Math.max(0,i+fr[0]),e=Math.min(p.length-1,i+fr[1]),a=[];
+    for(let j=s;j<=e;j++)a.push(j);return a;
+  };
+  const compute=()=>{
+    const pk=c.part||(()=>0);
+    const keys=[...new Set(o.rows.map(pk))].sort(cmp);
+    out=[];
+    keys.forEach((k,pi)=>{
+      const p=o.rows.filter(r=>pk(r)===k).sort((a,b)=>(c.ord?c.ord(a,b):0)||o.tie(a,b));
+      p.forEach((r,i)=>{const f=frameOf(p,i);out.push({r,p,i,pi,f,v:c.calc?c.calc(f.map(j=>p[j]),p,i):null})});
+    });
+  };
+  const ent=()=>cur==null?null:out.find(e=>key(e.r)===cur);
+  const place=()=>{
+    const ce=ent();
+    if(!ce||c.bracket===false)brk.hidden=true;
+    else{const a=els.get(key(ce.p[ce.f[0]])),b=els.get(key(ce.p[ce.f[ce.f.length-1]]));brk.hidden=false;brk.style.top=a.offsetTop+'px';brk.style.height=(b.offsetTop+b.offsetHeight-a.offsetTop)+'px'}
+    if(!ce||!c.arrow){arw.hidden=true;return}
+    const j=c.arrow(ce),me=els.get(key(ce.r)),y1=me.offsetTop+me.offsetHeight/2;let y2,isNul=false;
+    if(j>=0&&j<ce.p.length){const t=els.get(key(ce.p[j]));y2=t.offsetTop+t.offsetHeight/2}
+    else{isNul=true;const ed=els.get(key(ce.p[j<0?0:ce.p.length-1]));y2=j<0?ed.offsetTop-4:ed.offsetTop+ed.offsetHeight+4}
+    arw.hidden=false;arw.classList.toggle('nul',isNul);arw.classList.toggle('up',y2<y1);
+    arw.style.top=Math.min(y1,y2)+'px';arw.style.height=Math.abs(y2-y1)+'px';
+  };
+  const draw=animate=>{
+    wt.style.setProperty('--cols',c.w||o.w);
+    const cols=o.cols.concat(c.nh?[{h:c.nh,n:1}]:[]);
+    head.innerHTML=cols.map(col=>`<span class="${col.n?'n':''}${col.hot&&col.hot(c)?' hot':''}">${esc(typeof col.h==='function'?col.h(c):col.h)}</span>`).join('');
+    const ce=ent(),fr=ce?new Set(ce.f.map(j=>key(ce.p[j]))):null;
+    let tgt=null;if(ce&&c.arrow){const j=c.arrow(ce);if(j>=0&&j<ce.p.length)tgt=key(ce.p[j])}
+    const order=out.map(e=>els.get(key(e.r)));
+    const mut=()=>{
+      order.forEach(d=>wt.insertBefore(d,brk));
+      out.forEach((e,n)=>{
+        const k=key(e.r),d=els.get(k);
+        if(c.part)d.style.setProperty('--gc',`var(${PAL[e.pi%PAL.length]})`);else d.style.removeProperty('--gc');
+        d.classList.toggle('cur',k===cur);
+        d.classList.toggle('inf',c.bracket===false?k===tgt:!!fr&&fr.has(k));
+        d.classList.toggle('dim',!!(ce&&c.part&&e.pi!==ce.pi));
+        d.classList.toggle('peer',!!(ce&&c.peers&&c.ord&&e.pi===ce.pi&&k!==cur&&c.ord(e.r,ce.r)===0));
+        d.classList.toggle('pstart',!!c.part&&e.i===0&&e.pi>0);
+        const prev=n&&out[n-1].pi===e.pi?out[n-1]:null;
+        const h=o.cols.map(col=>`<span class="${col.n?'n':''}">${col.v(e.r,c)}</span>`).join('')+(c.nh?`<span class="n nv">${shown.has(k)?c.fmt(e.v,e,prev):''}</span>`:'');
+        if(d._h!==h){d.innerHTML=h;d._h=h}
+        d.setAttribute('aria-label',`Row ${n+1}${shown.has(k)&&c.nh?', '+c.nh+' '+String(e.v):''}`);
+      });
+    };
+    if(animate)flip(order,mut);else mut();
+    place();
+    if(o.cap)o.cap.innerHTML=ce&&c.explain?c.explain(ce):(c.hint||'');
+  };
+  const stop=()=>{if(timer){clearInterval(timer);timer=null}playB.textContent='Play'};
+  const go=k=>{cur=k;shown.add(k);draw(false)};
+  host.addEventListener('click',e=>{
+    const r=e.target.closest('.wr[role=button]');if(r){stop();go(+r.dataset.k);return}
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    const idx=out.findIndex(x=>key(x.r)===cur);
+    if(a==='prev'){stop();go(key(out[Math.max(0,idx-1)].r))}
+    if(a==='next'){stop();go(key(out[Math.min(out.length-1,idx+1)].r))}
+    if(a==='all'){stop();out.forEach(x=>shown.add(key(x.r)));draw(false)}
+    if(a==='play'){
+      if(timer){stop();return}
+      if(calm()){out.forEach(x=>shown.add(key(x.r)));go(key(out[out.length-1].r));return}
+      shown.clear();let i=0;go(key(out[0].r));playB.textContent='Stop';
+      timer=setInterval(()=>{i++;if(i>=out.length){stop();return}go(key(out[i].r))},850);
+    }
+  });
+  host.addEventListener('keydown',e=>{const r=e.target.closest('.wr[role=button]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stop();go(+r.dataset.k)}});
+  const api={place,
+    set(cfg,startKey){stop();c=cfg;compute();if(startKey!=null)cur=startKey;if(cur==null)cur=key(out[0].r);shown=new Set(out.map(x=>key(x.r)));draw(true)}};
+  VIEWS.push(api);viewerRO.observe(wt);
+  return api;
+};
+const oid=r=>r.order_id;
+const byTime=(a,b)=>cmp(a.order_time,b.order_time);
+const capList=(rows,f)=>rows.length<=6?rows.map(f).join(' + '):`${rows.length} rows`;
+
+/* ---------- Step 1: GROUP BY collapses, the window keeps every row ---------- */
+{
+  const A=$('#f1a'),B=$('#f1b'),cap=$('#f1cap'),s1=$('#f1s1'),s2=$('#f1s2');
+  const W1='5.6em minmax(0,1fr) 4.6em',W2='4em minmax(0,1fr) 4.6em 5.4em';
+  const groups=[...new Set(O.map(o=>o.partner_id))].sort(cmp);
+  const pv=id=>id===null?nul:`${id} <small>${esc(pname(id))}</small>`;
+  const avg=id=>{const a=O.filter(o=>o.partner_id===id).map(o=>o.total_amount);return r2(sum(a)/a.length)};
+  let phase=0;
+  const build=()=>{
+    phase=0;
+    A.style.setProperty('--cols',W1);B.style.setProperty('--cols',W2);
+    A.innerHTML=`<div class="wr h"><span>order_id</span><span>partner_id</span><span class="n">amount</span></div>`+O.map(o=>`<div class="wr" data-k="${o.order_id}"><span>${o.order_id}</span><span>${pv(o.partner_id)}</span><span class="n">${rs(o.total_amount)}</span></div>`).join('');
+    B.innerHTML=`<div class="wr h"><span>order_id</span><span>partner_id</span><span class="n">amount</span><span class="n hot">rider_avg</span></div>`+O.map(o=>`<div class="wr" data-k="${o.order_id}"><span>${o.order_id}</span><span>${pv(o.partner_id)}</span><span class="n">${rs(o.total_amount)}</span><span class="n nv fill">${rs(avg(o.partner_id))}</span></div>`).join('');
+    [...A.querySelectorAll('.wr:not(.h)'),...B.querySelectorAll('.wr:not(.h)')].forEach(d=>d.style.transition=flipT+',max-height .45s,margin .45s,padding .45s,border-width .45s,opacity .35s');
+    $('#f1an').innerHTML='12 rows';$('#f1bn').innerHTML='12 rows';
+    s1.disabled=false;s2.disabled=true;
+    cap.textContent='Both start with the same 12 orders. Step 1 sorts them by rider. Step 2 runs each query.';
+  };
+  build();
+  s1.onclick=()=>{
+    [A,B].forEach(box=>{
+      const rows=[...box.querySelectorAll('.wr:not(.h)')];
+      const sorted=[...rows].sort((x,y)=>{const a=O.find(o=>o.order_id===+x.dataset.k),b=O.find(o=>o.order_id===+y.dataset.k);return cmp(a.partner_id,b.partner_id)||a.order_id-b.order_id});
+      flip(sorted,()=>{sorted.forEach(d=>{box.appendChild(d);const o=O.find(x=>x.order_id===+d.dataset.k);d.style.setProperty('--gc',`var(${PAL[groups.indexOf(o.partner_id)]})`)})});
+    });
+    phase=1;s1.disabled=true;s2.disabled=false;
+    cap.textContent='Five piles: riders 1 to 4, plus a NULL pile for orders 105 and 111 that have no rider yet. Same piles on both sides.';
+  };
+  s2.onclick=()=>{
+    const rows=[...A.querySelectorAll('.wr:not(.h)')];
+    A.querySelector('.h').innerHTML='<span>partner_id</span><span>orders</span><span class="n hot">rider_avg</span>';
+    const seen=new Set();
+    rows.forEach(d=>{const o=O.find(x=>x.order_id===+d.dataset.k);
+      if(seen.has(o.partner_id)){d.classList.add('gone');return}
+      seen.add(o.partner_id);const n=O.filter(x=>x.partner_id===o.partner_id).length;
+      d.innerHTML=`<span>${o.partner_id===null?nul:o.partner_id}</span><span>${n} order${n>1?'s':''}</span><span class="n nv">${rs(avg(o.partner_id))}</span>`});
+    [...B.querySelectorAll('.fill')].forEach((f,i)=>{f.style.transitionDelay=calm()?'0s':(i*70)+'ms';f.classList.add('on')});
+    $('#f1an').innerHTML='12 rows in, <b>5 rows out</b>. order_id is gone.';
+    $('#f1bn').innerHTML='12 rows in, <b>12 rows out</b>, plus one column.';
+    s2.disabled=true;
+    cap.textContent="Left: each pile became one row, so you can no longer see which orders were in it. Right: every order kept its row and got its pile's average. Sana's three orders all show ₹797.33.";
+  };
+  $('#f1r').onclick=build;
+}
+FR.mount($('#try1'),{id:'l10-try1',rows:6,sql:"SELECT order_id, partner_id, total_amount,\n       ROUND(AVG(total_amount) OVER (PARTITION BY partner_id), 2) AS rider_avg\nFROM orders\nORDER BY partner_id, order_id;",examples:[
+  {label:'GROUP BY: 5 rows',sql:"SELECT partner_id, COUNT(*) AS orders,\n       ROUND(AVG(total_amount), 2) AS rider_avg\nFROM orders\nGROUP BY partner_id;"},
+  {label:'Window: 12 rows',sql:"SELECT order_id, partner_id, total_amount,\n       ROUND(AVG(total_amount) OVER (PARTITION BY partner_id), 2) AS rider_avg\nFROM orders\nORDER BY partner_id, order_id;"},
+  {label:'Compare with the rider average',sql:"SELECT order_id, partner_id, total_amount,\n       ROUND(total_amount - AVG(total_amount) OVER (PARTITION BY partner_id), 2) AS vs_rider_avg\nFROM orders\nWHERE partner_id IS NOT NULL\nORDER BY partner_id, order_id;"}
+]});
+
+/* ---------- Step 2: OVER () ---------- */
+{
+  const TOT=sum(O.map(o=>o.total_amount)),AV=r2(TOT/O.length);
+  const F=[
+    ['SUM() OVER ()','SUM(total_amount) OVER () AS all_orders','all_orders',fr=>sum(fr.map(r=>r.total_amount)),v=>rs(v),e=>`Order ${e.r.order_id}: its window is all 12 rows, because OVER () is empty. SUM = <b>${rs(e.v)}</b>, the same on every row.`],
+    ['AVG() OVER ()','ROUND(AVG(total_amount) OVER (), 2) AS avg_order','avg_order',fr=>r2(sum(fr.map(r=>r.total_amount))/fr.length),v=>rs(v),e=>`Order ${e.r.order_id} sees all 12 rows: ${rs(TOT)} ÷ 12 = <b>${rs(e.v)}</b>.`],
+    ['amount − AVG() OVER ()','total_amount - AVG(total_amount) OVER () AS vs_avg','vs_avg',(fr,p,i)=>r2(p[i].total_amount-sum(fr.map(r=>r.total_amount))/fr.length),v=>(v>0?'+':'')+rs(v),e=>`Order ${e.r.order_id}: ${rs(e.r.total_amount)} − ${rs(AV)} = <b>${(e.v>0?'+':'')+rs(e.v)}</b>. ${e.v>0?'Above':'Below'} the average order.`],
+    ['COUNT(*) OVER ()','COUNT(*) OVER () AS n_orders','n_orders',fr=>fr.length,v=>String(v),e=>`Order ${e.r.order_id}: COUNT(*) over its window, all 12 rows = <b>12</b>.`]];
+  const v=Viewer($('#f2'),{rows:O,key:oid,tie:(a,b)=>a.order_id-b.order_id,w:'4.6em minmax(0,1fr) 4.6em minmax(5.2em,auto)',cap:$('#f2cap'),cols:[{h:'order_id',v:r=>r.order_id},{h:'status',v:r=>esc(r.status)},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=i=>{const f=F[i];$('#f2sql').textContent=`SELECT order_id, status, total_amount,\n       ${f[1]}\nFROM orders;`;v.set({frame:'all',nh:f[2],calc:f[3],fmt:x=>f[4](x),explain:f[5]},108)};
+  pickRow($('#f2pick'),F.map(f=>f[0]),set);press($('#f2pick'),0);set(0);
+}
+FR.mount($('#try2'),{id:'l10-try2',rows:6,sql:"SELECT order_id, total_amount,\n       SUM(total_amount) OVER ()           AS all_orders,\n       ROUND(AVG(total_amount) OVER (), 2) AS avg_order\nFROM orders;",examples:[
+  {label:'Above or below average',sql:"SELECT order_id, total_amount,\n       CASE WHEN total_amount > AVG(total_amount) OVER () THEN 'above'\n            ELSE 'below' END AS vs_average\nFROM orders;"},
+  {label:'Row count on every row',sql:"SELECT item_name, price,\n       COUNT(*) OVER () AS dishes_on_menu,\n       MAX(price) OVER () AS priciest\nFROM menu_items;"}
+]});
+
+/* ---------- Step 3: PARTITION BY ---------- */
+{
+  const P=[['none',null],['partner_id','partner_id'],['restaurant_id','restaurant_id'],['customer_id','customer_id']];
+  const FN=[['SUM','SUM(total_amount)','part_total',a=>sum(a),x=>rs(x)],['AVG','ROUND(AVG(total_amount), 2)','part_avg',a=>r2(sum(a)/a.length),x=>rs(x)],['COUNT(*)','COUNT(*)','part_orders',a=>a.length,x=>String(x)],['MAX','MAX(total_amount)','part_max',a=>Math.max(...a),x=>rs(x)]];
+  let pi=2,fi=0;
+  const col=()=>P[pi][1]||'restaurant_id';
+  const v=Viewer($('#f3'),{rows:O,key:oid,tie:(a,b)=>a.order_id-b.order_id,w:'4.6em minmax(0,1fr) 4.6em minmax(5.2em,auto)',cap:$('#f3cap'),cols:[{h:'order_id',v:r=>r.order_id},{h:()=>col(),hot:()=>!!P[pi][1],v:r=>r[col()]===null?nul:r[col()]},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=()=>{
+    const p=P[pi][1],f=FN[fi];
+    $('#f3sql').textContent=`SELECT order_id, ${col()}, total_amount,\n       ${f[1]} OVER (${p?'PARTITION BY '+p:''}) AS ${f[2]}\nFROM orders;`;
+    v.set({part:p?(r=>r[p]):null,frame:'all',nh:f[2],calc:fr=>f[3](fr.map(r=>r.total_amount)),fmt:x=>f[4](x),
+      explain:e=>p?`Order ${e.r.order_id} is in the partition <b>${p} = ${e.r[p]===null?'NULL':e.r[p]}</b>: ${e.p.length} row${e.p.length>1?'s':''} (${e.p.map(r=>r.order_id).join(', ')}). ${f[0]} over ${e.p.length>1?'them':'it'} = <b>${f[4](e.v)}</b>. Greyed rows are other partitions, outside this row's window.`:`No PARTITION BY: one window of all 12 rows. ${f[0]} = <b>${f[4](e.v)}</b> on every row. Pick a column to cut the window into partitions.`},107);
+  };
+  pickRow($('#f3part'),P.map(x=>x[0]),i=>{pi=i;set()});press($('#f3part'),pi);
+  pickRow($('#f3fn'),FN.map(x=>x[0]),i=>{fi=i;set()});press($('#f3fn'),fi);
+  set();
+}
+FR.mount($('#try3'),{id:'l10-try3',rows:6,sql:"SELECT order_id, restaurant_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY restaurant_id) AS restaurant_total\nFROM orders\nORDER BY restaurant_id, order_id;",examples:[
+  {label:'Two partitions in one query',sql:"SELECT order_id, restaurant_id, customer_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY restaurant_id) AS restaurant_total,\n       COUNT(*)          OVER (PARTITION BY customer_id)   AS customer_orders\nFROM orders;"},
+  {label:'Partition by two columns',sql:"SELECT order_id, customer_id, payment_method, total_amount,\n       SUM(total_amount) OVER (PARTITION BY customer_id, payment_method) AS spend_this_way\nFROM orders\nORDER BY customer_id, payment_method;"},
+  {label:'After a join, with names',sql:"SELECT r.restaurant_name, o.order_id, o.total_amount,\n       SUM(o.total_amount) OVER (PARTITION BY r.restaurant_id) AS restaurant_total\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nORDER BY r.restaurant_name, o.order_id;"}
+]});
+
+/* ---------- Step 4: ORDER BY inside OVER ---------- */
+{
+  const F=[
+    ['ROW_NUMBER, per customer','ROW_NUMBER() OVER (PARTITION BY customer_id\n                          ORDER BY order_time) AS order_no','order_no',true,(fr,p,i)=>i+1,x=>String(x),e=>`Order ${e.r.order_id} is ${esc(cname(e.r.customer_id))}'s order number <b>${e.v}</b>. ${e.i===0?'A new customer starts here, so the count restarts at 1.':`The bracket covers ${esc(cname(e.r.customer_id))}'s orders up to this one.`}`],
+    ['ROW_NUMBER, no partition','ROW_NUMBER() OVER (ORDER BY order_time) AS n','n',false,(fr,p,i)=>i+1,x=>String(x),e=>`No PARTITION BY: one long line of 12 orders by time. Order ${e.r.order_id} is number <b>${e.v}</b>.`],
+    ['SUM with ORDER BY','SUM(total_amount) OVER (PARTITION BY customer_id\n                        ORDER BY order_time) AS spend_so_far','spend_so_far',true,fr=>sum(fr.map(r=>r.total_amount)),x=>rs(x),e=>`With ORDER BY, SUM only sees ${esc(cname(e.r.customer_id))}'s orders up to this one: ${capList(e.f.map(j=>e.p[j]),r=>rs(r.total_amount))} = <b>${rs(e.v)}</b>. A running total.`]];
+  const v=Viewer($('#f4'),{rows:O,key:oid,tie:(a,b)=>a.order_id-b.order_id,w:'minmax(0,1fr) 3.4em minmax(0,1.2fr) 4.4em minmax(4.6em,auto)',cap:$('#f4cap'),cols:[{h:'customer',v:r=>`${r.customer_id} <small>${esc(cname(r.customer_id))}</small>`},{h:'order',v:r=>r.order_id},{h:'order_time',v:r=>st(r.order_time)},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=i=>{const f=F[i];$('#f4sql').textContent=`SELECT customer_id, order_id, order_time,\n       ${f[1]}\nFROM orders;`;v.set({part:f[3]?(r=>r.customer_id):null,ord:byTime,nh:f[2],calc:f[4],fmt:x=>f[5](x),explain:f[6]},111)};
+  pickRow($('#f4pick'),F.map(f=>f[0]),set);press($('#f4pick'),0);set(0);
+}
+FR.mount($('#try4'),{id:'l10-try4',rows:6,sql:"SELECT customer_id, order_id, order_time,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time) AS order_no\nFROM orders\nORDER BY customer_id, order_time;",examples:[
+  {label:'No PARTITION BY',sql:"SELECT order_id, order_time,\n       ROW_NUMBER() OVER (ORDER BY order_time) AS n\nFROM orders;"},
+  {label:'OVER order vs output order',sql:"-- numbered by time, but shown biggest first\nSELECT order_id, order_time, total_amount,\n       ROW_NUMBER() OVER (ORDER BY order_time) AS n_by_time\nFROM orders\nORDER BY total_amount DESC;"},
+  {label:'SUM with ORDER BY',sql:"SELECT customer_id, order_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time) AS spend_so_far,\n       SUM(total_amount) OVER (PARTITION BY customer_id) AS spend_total\nFROM orders\nORDER BY customer_id, order_time;"}
+]});
+
+/* ---------- Step 5: ROW_NUMBER vs RANK vs DENSE_RANK ---------- */
+{
+  const R=[...M].sort((a,b)=>b.price-a.price||a.item_id-b.item_id).map(r=>({...r}));
+  let rk=0,dr=0;R.forEach((r,i)=>{if(i===0||r.price!==R[i-1].price){rk=i+1;dr++}r.rn=i+1;r.rk=rk;r.dr=dr;r.tie=R.filter(x=>x.price===r.price).length>1});
+  const box=$('#f5'),say=$('#f5say');let n=0,timer=null;
+  box.innerHTML=`<div class="wscroll"><div class="wt noarw" style="--cols:minmax(0,1fr) 3.6em 4.6em 3em 5.6em;padding-left:0"><div class="wr h"><span>item_name</span><span class="n">price</span><span class="n">row_num</span><span class="n">rnk</span><span class="n">dense_rnk</span></div>${R.map(r=>`<div class="wr${r.tie?' tie':''}"><span>${esc(r.item_name)}</span><span class="n">${rs(r.price)}</span><span class="n rk"></span><span class="n rk"></span><span class="n rk"></span></div>`).join('')}</div></div>`;
+  const rows=[...box.querySelectorAll('.wr:not(.h)')];
+  const why=i=>{const r=R[i],p=R[i-1];
+    if(i===0)return `<b>${esc(r.item_name)}</b> (${rs(r.price)}) is the most expensive. All three start at 1.`;
+    if(p.price===r.price)return `<b>${esc(r.item_name)}</b> costs ${rs(r.price)}, the same as ${esc(p.item_name)}: a tie. ROW_NUMBER keeps counting: <b>${r.rn}</b>. RANK repeats <b>${r.rk}</b>. DENSE_RANK repeats <b>${r.dr}</b>.`;
+    if(r.rk!==r.dr||p.tie)return `<b>${esc(r.item_name)}</b> (${rs(r.price)}) is a new price. ROW_NUMBER: <b>${r.rn}</b>. RANK = rows that cost more + 1 = <b>${r.rk}</b>, so it skips numbers after ties. DENSE_RANK = the next price level = <b>${r.dr}</b>, no gap.`;
+    return `<b>${esc(r.item_name)}</b> (${rs(r.price)}): a new price, no tie yet. All three agree: <b>${r.rn}</b>.`};
+  const draw=()=>{rows.forEach((d,i)=>{const r=R[i],c=d.querySelectorAll('.rk');[r.rn,r.rk,r.dr].forEach((x,j)=>{c[j].innerHTML=i<n?`<b>${x}</b>`:''});d.classList.toggle('now',i===n-1)});
+    say.innerHTML=n?why(n-1):'Press Next row. The three functions number the dishes from the most expensive down.';$('#f5n').disabled=n>=R.length};
+  const stop=()=>{clearInterval(timer);timer=null;$('#f5p').textContent='Play'};
+  $('#f5n').onclick=()=>{stop();if(n<R.length)n++;draw()};
+  $('#f5a').onclick=()=>{stop();n=R.length;draw();say.innerHTML='All 16 rows. The three columns differ only from the first tie (₹299) onwards: ROW_NUMBER ends at 16, RANK at 16 with gaps at 5, 7 and 9, DENSE_RANK at 13.'};
+  $('#f5r').onclick=()=>{stop();n=0;draw()};
+  $('#f5p').onclick=()=>{if(timer){stop();return}if(calm()){$('#f5a').onclick();return}n=0;draw();$('#f5p').textContent='Stop';timer=setInterval(()=>{n++;draw();if(n>=R.length)stop()},900)};
+  draw();
+}
+FR.mount($('#try5'),{id:'l10-try5',rows:7,sql:"SELECT item_name, price,\n       ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num,\n       RANK()       OVER (ORDER BY price DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rnk\nFROM menu_items;",examples:[
+  {label:'Deterministic ROW_NUMBER',sql:"SELECT item_id, item_name, price,\n       ROW_NUMBER() OVER (ORDER BY price DESC, item_id) AS row_num\nFROM menu_items;"},
+  {label:'Rank within each restaurant',sql:"SELECT restaurant_id, item_name, price,\n       DENSE_RANK() OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS rank_in_restaurant\nFROM menu_items\nORDER BY restaurant_id, rank_in_restaurant;"},
+  {label:'4th highest price',sql:"WITH r AS (\n  SELECT item_name, price,\n         DENSE_RANK() OVER (ORDER BY price DESC) AS dr\n  FROM menu_items\n)\nSELECT item_name, price FROM r WHERE dr = 4;"}
+]});
+
+/* ---------- Step 6: NTILE ---------- */
+{
+  const R=[...M].sort((a,b)=>b.price-a.price||a.item_id-b.item_id);
+  const box=$('#f6');
+  box.innerHTML=[1,2,3,4,5].map(b=>`<div class="bk" data-b="${b}" style="--gc:var(${PAL[b-1]})"><header>bucket ${b} <small></small></header><div class="body"></div></div>`).join('');
+  const chips=R.map(r=>{const d=document.createElement('div');d.className='chip2';d.innerHTML=`<span>${esc(r.item_name)}</span><em>${rs(r.price)}</em>`;d.style.transition=flipT+',opacity .3s';return d});
+  const set=n=>{
+    $('#f6o').textContent=n;
+    const base=Math.floor(R.length/n),extra=R.length%n,sizes=[...Array(n)].map((_,i)=>base+(i<extra?1:0));
+    const bucketOf=[];let i=0;sizes.forEach((s,b)=>{for(let k=0;k<s;k++)bucketOf[i++]=b+1});
+    const split=[...new Set(R.map(r=>r.price))].filter(p=>new Set(R.map((r,j)=>r.price===p?bucketOf[j]:0).filter(Boolean)).size>1);
+    flip(chips,()=>{
+      [...box.children].forEach((bk,b)=>{bk.hidden=b>=n;bk.querySelector('small').textContent=b<n?`${sizes[b]} rows`:''});
+      chips.forEach((c,j)=>{const b=bucketOf[j];c.style.setProperty('--gc',`var(${PAL[b-1]})`);c.classList.toggle('tied',split.includes(R[j].price));box.children[b-1].querySelector('.body').appendChild(c)});
+    });
+    $('#f6cap').innerHTML=`16 rows ÷ ${n} = ${base}${extra?` remainder ${extra}, so the first ${extra} bucket${extra>1?'s get':' gets'} one extra row`:' exactly'}: sizes ${sizes.join(', ')}.`+(split.length?` Dashed: ${split.map(p=>rs(p)).join(' and ')} ${split.length>1?'are':'is'} split across buckets. NTILE counts rows; it ignores ties.`:'');
+  };
+  $('#f6r').oninput=e=>set(+e.target.value);
+  set(4);
+}
+FR.mount($('#try6'),{id:'l10-try6',rows:5,sql:"SELECT item_name, price,\n       NTILE(4) OVER (ORDER BY price DESC) AS price_band\nFROM menu_items;",examples:[
+  {label:'NTILE(3): 6, 5, 5',sql:"SELECT NTILE(3) OVER (ORDER BY price DESC) AS band, item_name, price\nFROM menu_items;"},
+  {label:'PERCENT_RANK and CUME_DIST',sql:"SELECT item_name, price,\n       RANK() OVER (ORDER BY price DESC) AS rnk,\n       ROUND(PERCENT_RANK() OVER (ORDER BY price DESC), 3) AS pct_rank,\n       ROUND(CUME_DIST()    OVER (ORDER BY price DESC), 4) AS cume_dist\nFROM menu_items;"},
+  {label:'Bands per restaurant',sql:"SELECT restaurant_id, item_name, price,\n       NTILE(2) OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS half\nFROM menu_items;"}
+]});
+
+/* ---------- Step 7: top N per group ---------- */
+{
+  const G=[['restaurant_id',r=>r.restaurant_id,k=>`${k} ${rname(k)}`],['category',r=>r.category,k=>k]];
+  const F=['ROW_NUMBER','RANK','DENSE_RANK'];
+  let gi=0,fi=0,N=1;
+  const box=$('#f7');
+  const set=()=>{
+    const g=G[gi],f=F[fi];$('#f7o').textContent=N;
+    $('#f7sql').textContent=`WITH ranked AS (\n  SELECT ${g[0]}, item_name, price,\n         ${f}() OVER (PARTITION BY ${g[0]}\n           ORDER BY price DESC${f==='ROW_NUMBER'?', item_id':''}) AS rnk\n  FROM menu_items\n)\nSELECT * FROM ranked WHERE rnk <= ${N};`;
+    const keys=[...new Set(M.map(g[1]))].sort(cmp);let kept=0;
+    box.innerHTML=keys.map((k,ki)=>{
+      const p=M.filter(r=>g[1](r)===k).sort((a,b)=>b.price-a.price||a.item_id-b.item_id);
+      let rk=0,dr=0;const rows=p.map((r,i)=>{if(i===0||r.price!==p[i-1].price){rk=i+1;dr++}const x=[i+1,rk,dr][fi];if(x<=N)kept++;return {r,x,tie:p.filter(y=>y.price===r.price).length>1}});
+      return `<div class="bk" style="--gc:var(${PAL[ki%PAL.length]})"><header>${esc(g[2](k))}</header>${rows.map(o=>`<div class="chip2${o.x<=N?' keep':' out'}${o.tie?' tied':''}"><b>${o.x}</b><span>${esc(o.r.item_name)}</span><em>${rs(o.r.price)}</em></div>`).join('')}</div>`}).join('');
+    $('#f7say').innerHTML=`<b>${kept} row${kept===1?'':'s'}</b> kept, ${M.length-kept} crossed out.${keys.some(k=>{const q=M.filter(r=>g[1](r)===k).map(r=>r.price);return new Set(q).size<q.length})?' Dashed chips share a price with another dish in their group.':''}`+(gi===1&&N>=4?` In Main, ${f==='ROW_NUMBER'?'ROW_NUMBER keeps only one of the two ₹299 dishes.':'both ₹299 dishes share a rank, so both stay.'}`:'');
+  };
+  pickRow($('#f7g'),G.map(x=>x[0]),i=>{gi=i;set()});press($('#f7g'),0);
+  pickRow($('#f7f'),F,i=>{fi=i;set()});press($('#f7f'),0);
+  $('#f7n').oninput=e=>{N=+e.target.value;set()};
+  set();
+}
+FR.mount($('#try7'),{id:'l10-try7',rows:10,sql:"WITH ranked AS (\n  SELECT restaurant_id, item_name, price,\n         ROW_NUMBER() OVER (PARTITION BY restaurant_id\n                            ORDER BY price DESC, item_id) AS rn\n  FROM menu_items\n)\nSELECT restaurant_id, item_name, price\nFROM ranked\nWHERE rn = 1;",examples:[
+  {label:'Top 2 per restaurant',sql:"WITH ranked AS (\n  SELECT restaurant_id, item_name, price,\n         DENSE_RANK() OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS rnk\n  FROM menu_items\n)\nSELECT restaurant_id, item_name, price\nFROM ranked\nWHERE rnk <= 2;"},
+  {label:'Top 4 Main: ROW_NUMBER vs DENSE_RANK',sql:"WITH ranked AS (\n  SELECT item_name, price,\n         ROW_NUMBER() OVER (ORDER BY price DESC, item_id) AS rn,\n         DENSE_RANK() OVER (ORDER BY price DESC) AS dr\n  FROM menu_items\n  WHERE category = 'Main'\n)\nSELECT * FROM ranked WHERE dr <= 4;   -- try rn <= 4"},
+  {label:'Fails: window in WHERE',sql:"SELECT item_name\nFROM menu_items\nWHERE DENSE_RANK() OVER (ORDER BY price DESC) <= 2;"},
+  {label:'Subquery instead of a CTE',sql:"SELECT restaurant_id, item_name, price\nFROM (\n  SELECT restaurant_id, item_name, price,\n         ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price DESC, item_id) AS rn\n  FROM menu_items\n) AS t\nWHERE rn = 1;"}
+]});
+
+/* ---------- Step 8: LAG / LEAD ---------- */
+{
+  const F=[
+    ['LAG(order_time)','LAG(order_time) OVER w AS prev_order_time','prev_order_time',(fr,p,i)=>i>0?p[i-1].order_time:null,x=>x===null?nul:st(x),e=>e.i-1,e=>e.i>0?`Order ${e.r.order_id}: LAG reaches one row back inside ${esc(cname(e.r.customer_id))}'s orders, to order ${e.p[e.i-1].order_id} at <b>${st(e.p[e.i-1].order_time)}</b>.`:`Order ${e.r.order_id} is ${esc(cname(e.r.customer_id))}'s first order. There is no earlier row in this partition, so LAG returns <b>NULL</b>. It never reaches into another customer's rows.`],
+    ['LEAD(total_amount)','LEAD(total_amount) OVER w AS next_amount','next_amount',(fr,p,i)=>i<p.length-1?p[i+1].total_amount:null,x=>x===null?nul:rs(x),e=>e.i+1,e=>e.i<e.p.length-1?`Order ${e.r.order_id}: LEAD reaches one row forward, to ${esc(cname(e.r.customer_id))}'s next order ${e.p[e.i+1].order_id}: <b>${rs(e.p[e.i+1].total_amount)}</b>.`:`Order ${e.r.order_id} is ${esc(cname(e.r.customer_id))}'s last order: no next row in the partition, so LEAD returns <b>NULL</b>.`],
+    ['gap in days','julianday(date(order_time))\n         - julianday(date(LAG(order_time) OVER w)) AS gap_days','gap_days',(fr,p,i)=>i>0?jd(p[i].order_time)-jd(p[i-1].order_time):null,x=>x===null?nul:String(x),e=>e.i-1,e=>e.i>0?`Order ${e.r.order_id} on ${dy(e.r.order_time)}, previous order on ${dy(e.p[e.i-1].order_time)}: a gap of <b>${e.v} day${e.v===1?'':'s'}</b>.`:`First order for ${esc(cname(e.r.customer_id))}: no previous date, so the gap is <b>NULL</b>.`]];
+  const v=Viewer($('#f8'),{rows:O,key:oid,arrow:true,tie:(a,b)=>a.order_id-b.order_id,w:'minmax(0,1fr) 3.4em minmax(0,1.2fr) 4.4em minmax(5em,1fr)',cap:$('#f8cap'),cols:[{h:'customer',v:r=>`${r.customer_id} <small>${esc(cname(r.customer_id))}</small>`},{h:'order',v:r=>r.order_id},{h:'order_time',v:r=>st(r.order_time)},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=i=>{const f=F[i];$('#f8sql').textContent=`SELECT customer_id, order_id, order_time, total_amount,\n       ${f[1]}\nFROM orders\nWINDOW w AS (PARTITION BY customer_id ORDER BY order_time);`;v.set({part:r=>r.customer_id,ord:byTime,nh:f[2],calc:f[3],fmt:x=>f[4](x),arrow:f[5],bracket:false,explain:f[6]},111)};
+  pickRow($('#f8pick'),F.map(f=>f[0]),set);press($('#f8pick'),0);set(0);
+}
+FR.mount($('#try8'),{id:'l10-try8',rows:8,sql:"SELECT customer_id, order_id, order_time, total_amount,\n       LAG(order_time)    OVER w AS prev_order_time,\n       julianday(date(order_time)) - julianday(date(LAG(order_time) OVER w)) AS gap_days,\n       LEAD(total_amount) OVER w AS next_amount\nFROM orders\nWINDOW w AS (PARTITION BY customer_id ORDER BY order_time)\nORDER BY customer_id, order_time;",examples:[
+  {label:'LAG with a default',sql:"SELECT order_id, order_time, total_amount,\n       LAG(total_amount, 1, 0) OVER (ORDER BY order_time) AS prev_amount,\n       LAG(total_amount, 2)    OVER (ORDER BY order_time) AS two_back\nFROM orders;"},
+  {label:'Day-over-day growth %',sql:"WITH daily AS (\n  SELECT date(order_time) AS day, SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status <> 'CANCELLED'\n  GROUP BY date(order_time)\n)\nSELECT day, revenue,\n       LAG(revenue) OVER (ORDER BY day) AS prev_day,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY day))\n             / LAG(revenue) OVER (ORDER BY day), 1) AS growth_pct\nFROM daily;"},
+  {label:'Spot a change',sql:"SELECT customer_id, order_id, status,\n       LAG(status) OVER w AS prev_status,\n       CASE WHEN status <> LAG(status) OVER w THEN 'changed' END AS flag\nFROM orders\nWINDOW w AS (PARTITION BY customer_id ORDER BY order_time);"},
+  {label:'Validity ranges with LEAD',sql:"-- each city is valid until the next change (history tables, SCD type 2)\nSELECT DISTINCT customer_id, city, updated_at AS valid_from,\n       LEAD(updated_at) OVER (PARTITION BY customer_id ORDER BY updated_at) AS valid_to\nFROM (SELECT DISTINCT customer_id, city, updated_at FROM customer_updates)\nORDER BY customer_id, valid_from;"}
+]});
+
+/* ---------- Step 9: FIRST_VALUE / LAST_VALUE / NTH_VALUE ---------- */
+{
+  const FN=[['FIRST_VALUE','FIRST_VALUE(item_name)','first_dish',a=>a[0]],['LAST_VALUE','LAST_VALUE(item_name)','last_dish',a=>a[a.length-1]],['NTH_VALUE(…, 2)','NTH_VALUE(item_name, 2)','second_dish',a=>a.length>=2?a[1]:null]];
+  const FR2=[['default frame','default',''],['full frame','all','\n         ROWS BETWEEN UNBOUNDED PRECEDING\n                  AND UNBOUNDED FOLLOWING']];
+  let fi=1,ri=0;
+  const v=Viewer($('#f9'),{rows:M,key:r=>r.item_id,tie:(a,b)=>a.item_id-b.item_id,w:'2.2em minmax(0,1.3fr) 3.8em minmax(0,1fr)',cap:$('#f9cap'),cols:[{h:'rest',v:r=>r.restaurant_id},{h:'item_name',v:r=>esc(r.item_name)},{h:'price',n:1,v:r=>rs(r.price)}]});
+  const set=()=>{
+    const f=FN[fi],fr=FR2[ri];
+    $('#f9sql').textContent=`SELECT restaurant_id, item_name, price,\n       ${f[1]} OVER (\n         PARTITION BY restaurant_id\n         ORDER BY price DESC${fr[2]}) AS ${f[2]}\nFROM menu_items;`;
+    v.set({part:r=>r.restaurant_id,ord:(a,b)=>b.price-a.price,frame:fr[1],nh:f[2],w:'2.2em minmax(0,1.3fr) 3.8em minmax(0,1fr)',calc:a=>{const x=f[3](a);return x?x.item_name:null},fmt:x=>x===null?nul:`<span style="font-weight:600">${esc(x)}</span>`,
+      explain:e=>{const n=e.f.length,first=e.p[e.f[0]],last=e.p[e.f[n-1]];
+        return `${esc(e.r.item_name)}'s frame (bracket): ${ri?`all ${n} dishes of ${esc(rname(e.r.restaurant_id))}`:`from the top of ${esc(rname(e.r.restaurant_id))} down to this row, ${n} row${n>1?'s':''}`}. ${f[0]} = <b>${e.v===null?'NULL':esc(e.v)}</b>`+(fi===1&&!ri?(last===e.r?', the row itself. That is the trap: switch to the full frame.':'.'):fi===2&&e.v===null?': the frame has only one row, so there is no 2nd.':'.')}},2);
+  };
+  pickRow($('#f9fn'),FN.map(x=>x[0]),i=>{fi=i;set()});press($('#f9fn'),fi);
+  pickRow($('#f9fr'),FR2.map(x=>x[0]),i=>{ri=i;set()});press($('#f9fr'),ri);
+  set();
+}
+FR.mount($('#try9'),{id:'l10-try9',rows:9,sql:"SELECT restaurant_id, item_name, price,\n       FIRST_VALUE(item_name) OVER (\n         PARTITION BY restaurant_id ORDER BY price DESC) AS top_dish,\n       LAST_VALUE(item_name) OVER (\n         PARTITION BY restaurant_id ORDER BY price DESC\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS cheapest_dish\nFROM menu_items;",examples:[
+  {label:'The trap: no frame',sql:"SELECT restaurant_id, item_name, price,\n       LAST_VALUE(item_name) OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS last_dish\nFROM menu_items;"},
+  {label:'NTH_VALUE, both frames',sql:"SELECT restaurant_id, item_name, price,\n       NTH_VALUE(item_name, 2) OVER w AS second_default,\n       NTH_VALUE(item_name, 2) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS second_full\nFROM menu_items\nWINDOW w AS (PARTITION BY restaurant_id ORDER BY price DESC);"},
+  {label:'Cheapest with FIRST_VALUE',sql:"SELECT restaurant_id, item_name, price,\n       FIRST_VALUE(item_name) OVER (PARTITION BY restaurant_id ORDER BY price) AS cheapest_dish\nFROM menu_items;"}
+]});
+
+/* ---------- Step 10: running total, percent, moving average ---------- */
+{
+  const TOT=sum(O.map(o=>o.total_amount)),MAXA=Math.max(...O.map(o=>o.total_amount));
+  const bar=(v,w,from)=>`<span class="barc"><i style="--w:${w}%;--from:${from}%"></i><b>${v}</b></span>`;
+  const F=[
+    ['Running total','SUM(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total','running_total',null,[-Infinity,0],fr=>sum(fr.map(r=>r.total_amount)),(x,e,p)=>bar(rs(x),r1(60*x/TOT),p?r1(60*p.v/TOT):0),e=>`Order ${e.r.order_id}: the frame is every order from the first down to this one (${e.f.length} row${e.f.length>1?'s':''}): ${capList(e.f.map(j=>e.p[j]),r=>rs(r.total_amount))} = <b>${rs(e.v)}</b>. Press Play to watch the bar grow.`],
+    ['% of all','ROUND(100.0 * total_amount / SUM(total_amount) OVER (), 1) AS pct_of_all','pct_of_all',null,'all',(fr,p,i)=>r1(100*p[i].total_amount/sum(fr.map(r=>r.total_amount))),x=>bar(x+'%',r1(x*60/20),0),e=>`Order ${e.r.order_id}: ${rs(e.r.total_amount)} ÷ ${rs(TOT)} (all 12 rows) = <b>${e.v}%</b>.`],
+    ['% of restaurant','ROUND(100.0 * total_amount\n         / SUM(total_amount) OVER (PARTITION BY restaurant_id), 1) AS pct_of_restaurant','pct_of_restaurant',r=>r.restaurant_id,'all',(fr,p,i)=>r1(100*p[i].total_amount/sum(fr.map(r=>r.total_amount))),x=>bar(x+'%',r1(x*0.6),0),e=>`Order ${e.r.order_id}: ${rs(e.r.total_amount)} ÷ ${esc(rname(e.r.restaurant_id))}'s ${rs(sum(e.p.map(r=>r.total_amount)))} = <b>${e.v}%</b>. Each restaurant's percentages add up to 100.`],
+    ['3-order moving average','ROUND(AVG(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS moving_avg_3','moving_avg_3',null,[-2,0],fr=>r1(sum(fr.map(r=>r.total_amount))/fr.length),x=>bar(rs(x),r1(60*x/MAXA),0),e=>`Order ${e.r.order_id}: the frame is this order and up to 2 before it: (${e.f.map(j=>rs(e.p[j].total_amount)).join(' + ')}) ÷ ${e.f.length} = <b>${rs(e.v)}</b>.`]];
+  const v=Viewer($('#f10'),{rows:O,key:oid,tie:(a,b)=>a.order_id-b.order_id,w:'3.2em minmax(0,1fr) 2.6em 4.4em minmax(0,1.5fr)',cap:$('#f10cap'),cols:[{h:'order',v:r=>r.order_id},{h:'order_time',v:r=>st(r.order_time)},{h:'rest',v:r=>r.restaurant_id},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=i=>{const f=F[i];$('#f10sql').textContent=`SELECT order_id, order_time, restaurant_id, total_amount,\n       ${f[1]}\nFROM orders;`;v.set({part:f[3],ord:byTime,frame:f[4],nh:f[2],calc:f[5],fmt:f[6],explain:f[7]},106)};
+  pickRow($('#f10pick'),F.map(f=>f[0]),set);press($('#f10pick'),0);set(0);
+}
+FR.mount($('#try10'),{id:'l10-try10',rows:8,sql:"SELECT order_id, order_time, total_amount,\n       SUM(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,\n       ROUND(AVG(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS moving_avg_3\nFROM orders\nORDER BY order_time;",examples:[
+  {label:'Daily running total and moving average',sql:"WITH daily AS (\n  SELECT date(order_time) AS day, SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status <> 'CANCELLED'\n  GROUP BY date(order_time)\n)\nSELECT day, revenue,\n       SUM(revenue) OVER (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,\n       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS moving_avg_3d\nFROM daily\nORDER BY day;"},
+  {label:'% of all and of restaurant',sql:"SELECT order_id, restaurant_id, total_amount,\n       ROUND(100.0 * total_amount / SUM(total_amount) OVER (), 1) AS pct_of_all,\n       ROUND(100.0 * total_amount / SUM(total_amount) OVER (PARTITION BY restaurant_id), 1) AS pct_of_restaurant\nFROM orders\nORDER BY restaurant_id, order_id;"},
+  {label:'The WHERE trap',sql:"SELECT order_id, total_amount,\n       ROUND(100.0 * total_amount / SUM(total_amount) OVER (), 1) AS pct_of_all\nFROM orders\nWHERE restaurant_id = 4;   -- 'all' is now only 3 rows"},
+  {label:'Fixed: window first, filter after',sql:"WITH t AS (\n  SELECT order_id, restaurant_id, total_amount,\n         ROUND(100.0 * total_amount / SUM(total_amount) OVER (), 1) AS pct_of_all\n  FROM orders\n)\nSELECT order_id, total_amount, pct_of_all\nFROM t\nWHERE restaurant_id = 4;"},
+  {label:'Count ties',sql:"SELECT item_name, price,\n       COUNT(*) OVER (PARTITION BY price) AS same_price_count\nFROM menu_items\nORDER BY same_price_count DESC, price DESC;"},
+  {label:'Window over GROUP BY',sql:"SELECT customer_id, SUM(total_amount) AS spend,\n       ROUND(100.0 * SUM(total_amount) / SUM(SUM(total_amount)) OVER (), 1) AS pct_of_all\nFROM orders\nGROUP BY customer_id;"}
+]});
+
+/* ---------- Step 11: frame selector ---------- */
+{
+  const S=[['UNBOUNDED PRECEDING',-Infinity],['3 PRECEDING',-3],['2 PRECEDING',-2],['1 PRECEDING',-1],['CURRENT ROW',0]];
+  const E=[['CURRENT ROW',0],['1 FOLLOWING',1],['2 FOLLOWING',2],['UNBOUNDED FOLLOWING',Infinity]];
+  const FN=[['SUM','SUM(total_amount)',a=>sum(a),x=>rs(x)],['AVG','ROUND(AVG(total_amount), 1)',a=>r1(sum(a)/a.length),x=>rs(x)],['COUNT(*)','COUNT(*)',a=>a.length,x=>String(x)]];
+  const PRE=[['Running total',0,0,0],['3-row moving average',2,0,1],['Centred 3 rows',3,1,1],['Whole partition',0,3,0]];
+  const sS=$('#f11s'),sE=$('#f11e'),cb=$('#f11p');let fi=0;
+  sS.innerHTML=S.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  sE.innerHTML=E.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  const v=Viewer($('#f11'),{rows:O,key:oid,tie:(a,b)=>a.order_id-b.order_id,w:'2.2em 3.4em minmax(0,1.2fr) 4.4em minmax(5em,1fr)',cap:$('#f11cap'),cols:[{h:'cust',v:r=>r.customer_id},{h:'order',v:r=>r.order_id},{h:'order_time',v:r=>st(r.order_time)},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=()=>{
+    const s=S[+sS.value],e=E[+sE.value],f=FN[fi],part=cb.checked;
+    $('#f11sql').textContent=`SELECT customer_id, order_id, order_time, total_amount,\n       ${f[1]} OVER (${part?'PARTITION BY customer_id\n         ':''}ORDER BY order_time\n         ROWS BETWEEN ${s[0]} AND ${e[0]}) AS result\nFROM orders;`;
+    v.set({part:part?(r=>r.customer_id):null,ord:byTime,frame:[s[1],e[1]],nh:'result',calc:fr=>f[2](fr.map(r=>r.total_amount)),fmt:x=>f[3](x),
+      explain:en=>{const a=en.f[0]+1,b=en.f[en.f.length-1]+1,rows=en.f.map(j=>en.p[j]);
+        const cut=(s[1]!==-Infinity&&en.i+s[1]<0)||(e[1]!==Infinity&&en.i+e[1]>en.p.length-1);
+        return `Current row: order ${en.r.order_id}, row ${en.i+1} of ${part?esc(cname(en.r.customer_id))+"'s "+en.p.length:'12'}. The frame <b>${s[0]} AND ${e[0]}</b> covers row${a===b?` ${a}`:`s ${a} to ${b}`}${rows.length<=6?' (orders '+rows.map(r=>r.order_id).join(', ')+')':''}. ${f[0]} = <b>${f[3](en.v)}</b>.`+(cut?` The frame is cut short at the ${part?'partition':'table'} edge.`:'')}},106);
+  };
+  pickRow($('#f11fn'),FN.map(x=>x[0]),i=>{fi=i;set()});press($('#f11fn'),0);
+  pickRow($('#f11pre'),PRE.map(x=>x[0]),i=>{const p=PRE[i];sS.value=p[1];sE.value=p[2];fi=p[3];press($('#f11fn'),fi);set()});
+  [sS,sE,cb].forEach(x=>x.onchange=()=>{press($('#f11pre'),-1);set()});
+  press($('#f11pre'),1);sS.value=2;sE.value=0;fi=1;press($('#f11fn'),1);set();
+}
+FR.mount($('#try11'),{id:'l10-try11',rows:7,sql:"SELECT order_id, order_time, total_amount,\n       SUM(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS centred_3,\n       COUNT(*) OVER (ORDER BY order_time\n         ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS rows_in_frame\nFROM orders;",examples:[
+  {label:'Running total per customer',sql:"SELECT customer_id, order_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative\nFROM orders\nORDER BY customer_id, order_time;"},
+  {label:'Short form: ROWS UNBOUNDED PRECEDING',sql:"-- 'ROWS UNBOUNDED PRECEDING' means 'ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW'\nSELECT order_id, total_amount,\n       SUM(total_amount) OVER (ORDER BY order_time ROWS UNBOUNDED PRECEDING) AS running_total\nFROM orders;"},
+  {label:'Everything still to come',sql:"SELECT order_id, order_time, total_amount,\n       SUM(total_amount) OVER (ORDER BY order_time\n         ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS still_to_come\nFROM orders;"}
+]});
+
+/* ---------- Step 12: ROWS vs RANGE ---------- */
+{
+  const byDay=(a,b)=>cmp(a.order_time.slice(0,10),b.order_time.slice(0,10));
+  const F=[['ROWS','ROWS ',[-Infinity,0]],['RANGE','RANGE',  'range'],['no frame (default)','',  'default']];
+  const v=Viewer($('#f12'),{rows:O,key:oid,tie:byTime,w:'3.2em 3.8em minmax(0,1fr) 4.4em minmax(5em,1fr)',cap:$('#f12cap'),cols:[{h:'order',v:r=>r.order_id},{h:'day',v:r=>dy(r.order_time)},{h:'time',v:r=>`<small>${r.order_time.slice(11,16)}</small>`},{h:'amount',n:1,v:r=>rs(r.total_amount)}]});
+  const set=i=>{const f=F[i];
+    $('#f12sql').textContent=`SELECT order_id, date(order_time) AS day, total_amount,\n       SUM(total_amount) OVER (ORDER BY date(order_time)${f[1]?`\n         ${f[1]} BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`:''})\n         AS running\nFROM orders;`;
+    v.set({ord:byDay,frame:f[2],peers:true,nh:'running',calc:fr=>sum(fr.map(r=>r.total_amount)),fmt:x=>rs(x),
+      explain:e=>{const peers=e.p.filter(r=>byDay(r,e.r)===0&&r!==e.r);
+        if(i===0)return `ROWS stops exactly at order ${e.r.order_id}: <b>${rs(e.v)}</b>.`+(peers.length?` Its peer${peers.length>1?'s':''} (dashed: ${peers.map(r=>r.order_id).join(', ')}) ${e.f.some(j=>peers.includes(e.p[j]))?'came earlier, so it is inside':'come later, so it is not counted yet'}. Which peer ROWS reaches first is not guaranteed; here they're shown by time.`:'');
+        return `${i===2?'No frame written, so the default RANGE frame applies. ':''}Order ${e.r.order_id} is on ${dy(e.r.order_time)}.`+(peers.length?` RANGE runs to the last row with the same day, so peer${peers.length>1?'s':''} ${peers.map(r=>r.order_id).join(', ')} (dashed) ${peers.length>1?'are':'is'} included: <b>${rs(e.v)}</b> on every Mar ${+e.r.order_time.slice(8,10)} row.`:` No other order that day, so RANGE and ROWS agree: <b>${rs(e.v)}</b>.`)}},101);
+  };
+  pickRow($('#f12pick'),F.map(f=>f[0]),set);press($('#f12pick'),1);set(1);
+}
+FR.mount($('#try12'),{id:'l10-try12',rows:8,sql:"SELECT order_id, date(order_time) AS day, total_amount,\n  SUM(total_amount) OVER (ORDER BY date(order_time)\n    ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_total,\n  SUM(total_amount) OVER (ORDER BY date(order_time)\n    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_total,\n  SUM(total_amount) OVER (ORDER BY date(order_time)) AS default_total\nFROM orders;",examples:[
+  {label:'Menu prices: ROWS vs RANGE',sql:"SELECT item_name, price,\n       SUM(price) OVER (ORDER BY price DESC ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_total,\n       SUM(price) OVER (ORDER BY price DESC RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_total\nFROM menu_items;"},
+  {label:'Fix with a tie-breaker',sql:"-- no peers left, so even the default frame behaves\nSELECT order_id, total_amount,\n       SUM(total_amount) OVER (ORDER BY date(order_time), order_id) AS running\nFROM orders;"},
+  {label:'True 3-day average with RANGE',sql:"WITH daily AS (\n  SELECT date(order_time) AS day, SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status <> 'CANCELLED'\n  GROUP BY date(order_time)\n)\nSELECT day, revenue,\n       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS avg_3_rows,\n       ROUND(AVG(revenue) OVER (ORDER BY julianday(day) RANGE BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS avg_3_days\nFROM daily;"},
+  {label:'GROUPS frame',sql:"-- my day and the day before, however many orders each had\nSELECT order_id, date(order_time) AS day, total_amount,\n       SUM(total_amount) OVER (ORDER BY date(order_time)\n         GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW) AS two_days\nFROM orders;"}
+]});
+
+/* ---------- Step 13: dedupe and gaps-and-islands ---------- */
+{
+  const U=[[1,'Bangalore','2026-01-01 10:00:00'],[1,'Mysore','2026-02-10 09:30:00'],[2,'Mumbai','2026-01-05 12:00:00'],[2,'Mumbai','2026-01-05 12:00:00'],[3,'Chennai','2026-01-07 08:00:00'],[3,'Madurai','2026-02-01 11:15:00'],[3,'Coimbatore','2026-03-01 18:45:00']];
+  const rows=[];[1,2,3].forEach((c,ci)=>U.filter(u=>u[0]===c).sort((a,b)=>cmp(b[2],a[2])).forEach((u,i)=>rows.push({c,ci,city:u[1],t:u[2],rn:i+1})));
+  const A=$('#f13a');A.style.setProperty('--cols','6.6em minmax(0,1fr) minmax(0,1.3fr) 2.4em');A.style.paddingLeft='0';
+  A.innerHTML='<div class="wr h"><span>customer_id</span><span>city</span><span>updated_at</span><span class="n">rn</span></div>'+rows.map(r=>`<div class="wr${r.rn===1?'':' drop'}" style="--gc:var(${PAL[r.ci]})"><span>${r.c}</span><span>${esc(r.city)}</span><span><small>${r.t.slice(0,16)}</small></span><span class="n nv">${r.rn}</span></div>`).join('');
+  let kept=false;
+  $('#f13k').onclick=()=>{kept=!kept;A.querySelectorAll('.drop').forEach(d=>d.classList.toggle('gone',kept));$('#f13k').textContent=kept?'Show all rows again':'Keep rn = 1';
+    $('#f13acap').textContent=kept?'3 rows left: customer 1 in Mysore, 2 in Mumbai (the duplicate is gone), 3 in Coimbatore.':'Each customer\'s rows are numbered newest first. Press the button to drop everything but number 1.'};
+  const L={1:['2026-03-01','2026-03-02','2026-03-03','2026-03-05','2026-03-06'],2:['2026-03-01','2026-03-03'],3:['2026-03-02','2026-03-03','2026-03-04','2026-03-05']};
+  const B=$('#f13b'),days=[1,2,3,4,5,6];let ph=0;
+  const info={};
+  Object.keys(L).forEach(c=>{info[c]={};L[c].forEach((d,i)=>{const g=new Date(Date.UTC(2026,2,+d.slice(8,10)-(i+1)));info[c][+d.slice(8,10)]={rn:i+1,grp:(g.getUTCMonth()===1?'Feb ':'Mar ')+g.getUTCDate()}})});
+  const draw=()=>{
+    let h='<span></span>'+days.map(d=>`<span class="dh">Mar ${d}</span>`).join('');
+    Object.keys(L).forEach(c=>{
+      const grps=[...new Set(Object.values(info[c]).map(x=>x.grp))];
+      h+=`<span class="lab">${c} ${esc(cname(+c))}</span>`+days.map(d=>{const x=info[c][d];if(!x)return '<span class="day"></span>';
+        const gi=grps.indexOf(x.grp);
+        return `<span class="day on${ph>=3?' isl':''}"${ph>=3?` style="--gc:var(${PAL[(+c*2+gi)%PAL.length]})"`:''}>${ph>=1?`<small>rn ${x.rn}</small>`:''}${ph>=2?`<small>${x.grp}</small>`:''}</span>`}).join('');
+    });
+    B.innerHTML=h;
+    const btn=$('#f13n');btn.disabled=ph>=3;btn.textContent=['1. Number the logins','2. Date minus number','3. Group equal dates','Done'][ph];
+    $('#f13bcap').innerHTML=['Consecutive days minus 1, 2, 3 all land on the same date. That shared date names the streak.','ROW_NUMBER numbers each customer\'s logins in date order.','Mar 1 − 1 day, Mar 2 − 2 days, Mar 3 − 3 days: all Feb 28. A gap (Mar 4 missing) breaks the pattern, so Mar 5 − 4 days lands on Mar 1.','Same customer and same result date = one streak. Anil: 3 days, then 2. Bhavna: 1 and 1. Chetan: 4 days in a row, the longest.'][ph];
+  };
+  $('#f13n').onclick=()=>{if(ph<3)ph++;draw()};$('#f13r').onclick=()=>{ph=0;draw()};draw();
+}
+FR.mount($('#try13'),{id:'l10-try13',rows:9,sql:"WITH ranked AS (\n  SELECT customer_id, city, updated_at,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY updated_at DESC) AS rn\n  FROM customer_updates\n)\nSELECT customer_id, city, updated_at\nFROM ranked\nWHERE rn = 1;",examples:[
+  {label:'See the numbering',sql:"SELECT customer_id, city, updated_at,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn,\n       RANK()       OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rnk\nFROM customer_updates;"},
+  {label:'Login streaks',sql:"WITH t AS (\n  SELECT customer_id, login_date,\n         date(login_date, '-' || ROW_NUMBER() OVER (\n           PARTITION BY customer_id ORDER BY login_date) || ' days') AS grp\n  FROM app_logins\n)\nSELECT customer_id, MIN(login_date) AS start_day,\n       MAX(login_date) AS end_day, COUNT(*) AS streak\nFROM t\nGROUP BY customer_id, grp\nORDER BY customer_id, start_day;"},
+  {label:'Sessions: gap over 2 days',sql:"WITH g AS (\n  SELECT customer_id, order_id, order_time,\n         CASE WHEN julianday(order_time)\n                   - julianday(LAG(order_time) OVER (PARTITION BY customer_id ORDER BY order_time)) <= 2\n              THEN 0 ELSE 1 END AS new_session\n  FROM orders\n)\nSELECT customer_id, order_id, order_time, new_session,\n       SUM(new_session) OVER (PARTITION BY customer_id ORDER BY order_time\n                              ROWS UNBOUNDED PRECEDING) AS session_no\nFROM g\nORDER BY customer_id, order_time;"},
+  {label:'Latest order per customer',sql:"WITH r AS (\n  SELECT customer_id, order_id, order_time, total_amount,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC) AS rn\n  FROM orders\n)\nSELECT customer_id, order_id, order_time, total_amount FROM r WHERE rn = 1;"}
+]});
+
+/* ---------- quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'How many rows does this return? (orders has 12 rows, 4 riders plus NULL)',code:'SELECT order_id,\n       AVG(total_amount) OVER (PARTITION BY partner_id)\nFROM orders;',opts:['5','12','4','1'],a:1,why:'A window function never removes rows. 12 in, 12 out, each with its rider\'s average. GROUP BY partner_id would give 5.'},
+  {q:'Prices in order: 449, 349, 329, 299, 299, 249. What does DENSE_RANK() OVER (ORDER BY price DESC) give the ₹249 dish?',opts:['6','5','4'],a:1,why:'DENSE_RANK gives both ₹299 dishes 4 and the next price 5, with no gap. RANK would give 6, and ROW_NUMBER 6 too.'},
+  {q:'Why does WHERE ROW_NUMBER() OVER (...) = 1 fail?',opts:['ROW_NUMBER needs PARTITION BY','Window functions run after WHERE, so they do not exist yet','WHERE cannot compare numbers'],a:1,why:'WHERE runs before SELECT, where windows are computed. Rank in a CTE, filter in the outer query, or use QUALIFY in Snowflake, Databricks or BigQuery.'},
+  {q:'LAST_VALUE(item_name) OVER (PARTITION BY restaurant_id ORDER BY price DESC), with no frame, returns...',opts:['the cheapest dish of the restaurant','the current row\'s own item_name (or its last tied row)','NULL'],a:1,why:'The default frame ends at the current row, so the "last" row is the current one. Add ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.'},
+  {q:'Orders 101 (₹260) and 102 (₹778) are both on Mar 1, the first day. What does this give order 101?',code:'SUM(total_amount) OVER (ORDER BY date(order_time))',opts:['₹260','₹1,038','₹5,723'],a:1,why:'No frame means RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. 101 and 102 are peers (same day), so both are in the frame: ₹1,038.'},
+  {q:'Customer 2 has two identical rows in customer_updates. Which keeps exactly one row per customer?',opts:['RANK() ... = 1','DENSE_RANK() ... = 1','ROW_NUMBER() ... = 1'],a:2,why:'RANK and DENSE_RANK give both identical rows 1, so both survive. ROW_NUMBER always gives unique numbers.'}
+]});
+
+/* ---------- practice ---------- */
+FR.practice($('#practice-box'),{id:'l10',tasks:[
+  {q:'Number each customer\'s orders by time. Return customer_id, order_id and order_no (1 for their first order, 2 for the next, and so on).',sol:'SELECT customer_id, order_id,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time) AS order_no\nFROM orders;',h:'ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time).'},
+  {q:'For every dish return item_name, price, the highest price in its restaurant (max_in_restaurant), and diff = max_in_restaurant − price.',sol:'SELECT item_name, price,\n       MAX(price) OVER (PARTITION BY restaurant_id) AS max_in_restaurant,\n       MAX(price) OVER (PARTITION BY restaurant_id) - price AS diff\nFROM menu_items;',h:'MAX(price) OVER (PARTITION BY restaurant_id), no ORDER BY needed.'},
+  {q:'On every order row show the customer\'s first order. Return order_id, customer_id, first_order_time and first_amount.',sol:'SELECT order_id, customer_id,\n       FIRST_VALUE(order_time)   OVER (PARTITION BY customer_id ORDER BY order_time) AS first_order_time,\n       FIRST_VALUE(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time) AS first_amount\nFROM orders;',h:'FIRST_VALUE(...) OVER (PARTITION BY customer_id ORDER BY order_time). FIRST_VALUE is safe with the default frame.'},
+  {q:'Running count of customers by signup date. Return customer_name, signup_date and running_count.',sol:'SELECT customer_name, signup_date,\n       COUNT(*) OVER (ORDER BY signup_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_count\nFROM customers;',h:'COUNT(*) OVER (ORDER BY signup_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW).'},
+  {q:'Each customer\'s cumulative spend. Return customer_id, order_id, total_amount and cumulative: the customer\'s total up to and including this order, in order_time order.',sol:'SELECT customer_id, order_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY customer_id ORDER BY order_time\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative\nFROM orders;',h:'SUM with PARTITION BY customer_id, ORDER BY order_time and a ROWS frame.'},
+  {q:'Rank dishes by total quantity sold in orders that are not CANCELLED. Return item_name, total_qty and qty_rank, where ties share a rank and the next rank skips numbers (RANK). Only dishes that sold at least once.',sol:"SELECT m.item_name, SUM(oi.quantity) AS total_qty,\n       RANK() OVER (ORDER BY SUM(oi.quantity) DESC) AS qty_rank\nFROM order_items oi\nJOIN orders o     ON o.order_id = oi.order_id\nJOIN menu_items m ON m.item_id = oi.item_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY m.item_id, m.item_name;",h:'Join, filter, GROUP BY the dish, then RANK() OVER (ORDER BY SUM(oi.quantity) DESC). Windows run after GROUP BY, so they can wrap an aggregate.'},
+  {q:'The most expensive dish of each restaurant. Return restaurant_id, item_name and price, one row per restaurant.',sol:'WITH r AS (\n  SELECT restaurant_id, item_name, price,\n         ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price DESC, item_id) AS rn\n  FROM menu_items\n)\nSELECT restaurant_id, item_name, price FROM r WHERE rn = 1;',h:'ROW_NUMBER in a CTE, then WHERE rn = 1 outside.'},
+  {q:'Whole days since the customer\'s previous order. Return order_id, customer_id and gap_days: julianday of this order\'s date minus julianday of the previous order\'s date (NULL for a first order).',sol:'SELECT order_id, customer_id,\n       julianday(date(order_time))\n       - julianday(date(LAG(order_time) OVER (PARTITION BY customer_id ORDER BY order_time))) AS gap_days\nFROM orders;',h:'LAG(order_time) OVER (PARTITION BY customer_id ORDER BY order_time), wrapped in date() and julianday().'},
+  {q:'Each order\'s share of its restaurant\'s revenue. Return order_id, restaurant_id, total_amount and pct_of_restaurant rounded to 1 decimal.',sol:'SELECT order_id, restaurant_id, total_amount,\n       ROUND(100.0 * total_amount / SUM(total_amount) OVER (PARTITION BY restaurant_id), 1) AS pct_of_restaurant\nFROM orders;',h:'100.0 * total_amount / SUM(total_amount) OVER (PARTITION BY restaurant_id).'},
+  {q:'Latest city per customer from customer_updates. Return customer_id and city, exactly one row per customer.',sol:'WITH r AS (\n  SELECT customer_id, city,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn\n  FROM customer_updates\n)\nSELECT customer_id, city FROM r WHERE rn = 1;',h:'ROW_NUMBER (not RANK: customer 2 has an exact duplicate) ordered by updated_at DESC, keep rn = 1.'}
+]});
+}
+</script>
+</body>
+</html>

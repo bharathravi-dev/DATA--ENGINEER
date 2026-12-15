@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Python, and setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.full{margin-top:16px}
+.mt{margin-top:12px}
+.mut{color:var(--mut)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.pick.mono button{font-family:"JetBrains Mono",monospace;font-size:13px}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+/* terminal blocks */
+pre.term{font-size:13.5px}
+pre.term .pr{color:var(--mut);user-select:none}
+pre.term .cmd{font-weight:600}
+pre.term .cm{color:var(--mut)}
+pre.term .o{color:color-mix(in srgb,var(--ink) 78%,var(--mut))}
+.tlabel{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 4px}
+.tlabel:first-child{margin-top:0}
+.ostab{margin:12px 0}
+.osbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.osbar button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--mut);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.osbar button[aria-pressed=true]{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.ostab>[hidden]{display:none}
+/* static code colours */
+.k{color:var(--acc-ink)}
+.s,.c{color:var(--mut)}
+/* step 1: pipeline map */
+.orch,.node{width:100%;text-align:left;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 12px;font:600 14px/1.35 "Inter",system-ui,sans-serif;cursor:pointer;min-height:44px}
+.orch{border-style:dashed}
+.node small,.orch small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
+.node[aria-pressed=true],.orch[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:8px;counter-reset:st}
+.flow .node::before{counter-increment:st;content:counter(st);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pan);border:1px solid var(--line2);font-size:12px;margin-bottom:4px}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.grp{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:-4px}
+.detail{border-radius:12px;background:var(--pan);border:1px solid var(--line);padding:12px 14px;font-size:15px;min-height:96px}
+.detail h4{margin:0 0 4px;font-size:16px}
+.detail p{margin:0 0 6px}
+.detail p:last-child{margin:0}
+/* code stepper */
+.lines{border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:6px 0;font:13.5px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.ln{display:grid;grid-template-columns:2.4em auto;gap:6px;padding:3px 10px 3px 0;border-left:3px solid transparent;transition:background .25s,opacity .25s;white-space:pre}
+.ln .no{text-align:right;color:var(--mut);user-select:none}
+.ln.cur{background:color-mix(in srgb,var(--acc) 24%,transparent);border-left-color:var(--acc)}
+.ln.done{opacity:.75}
+.ln.err{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.ln.never{opacity:.4;text-decoration:line-through}
+.tout{min-height:84px;white-space:pre-wrap;font-size:13.5px}
+.tout .e{color:var(--bad)}
+.tout .v{color:var(--acc-ink)}
+.tout .pr{color:var(--mut)}
+.tout b{font-weight:600}
+.tout .new{animation:pop .45s ease-out}
+@keyframes pop{from{background:color-mix(in srgb,var(--acc) 35%,transparent)}}
+.panel-h{font:600 12.5px "Inter",sans-serif;color:var(--mut);margin-bottom:-6px}
+.cell{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 8px;align-items:start;font:13.5px/1.5 "JetBrains Mono",monospace}
+.cell .lab{color:var(--mut);text-align:right;padding-top:7px;font-size:12px}
+.cell pre{font-size:13px;padding:6px 10px}
+.cell .outp{background:none;border:0;padding:4px 10px}
+/* PATH figure */
+.pdirs{display:grid;gap:5px}
+.pdir{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px;font:13px "JetBrains Mono",monospace;transition:background .25s,border-color .25s,opacity .25s}
+.pdir .ix{color:var(--mut);font-size:12px}
+.pdir .f{grid-column:2;font-size:12px;color:var(--mut)}
+.pdir.look{border-color:var(--acc-ink)}
+.pdir.miss{opacity:.55}
+.pdir.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.pdir.add{border-style:dashed}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere}
+.verdict.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict code{font-size:13px}
+/* venv conflict figure */
+.projs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.proj,.store{border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:6px;align-content:start}
+.proj h4,.store h4{margin:0;font:600 14px "JetBrains Mono",monospace}
+.proj small{color:var(--mut);font-size:13px}
+.store{background:var(--pan);border-style:dashed}
+.pkg{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font:600 13px "JetBrains Mono",monospace;width:max-content;max-width:100%}
+.pkg.none{color:var(--mut);font-weight:400;border-style:dashed}
+.pkg.new{animation:pop .5s ease-out}
+.stat{font-size:14px;border-radius:8px;padding:6px 10px;background:var(--pan)}
+.stat.ok{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.stat.no{background:color-mix(in srgb,var(--bad) 9%,var(--card));color:var(--bad)}
+.stat code{font-size:12.5px}
+/* pin figure */
+.pinres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.pinres>div{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+.pinres small{display:block;color:var(--mut);font-size:12.5px}
+.pinres b{font:600 15px "JetBrains Mono",monospace}
+/* project tree */
+.tree{display:grid;gap:4px}
+.tree button{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:13.5px "JetBrains Mono",monospace;cursor:pointer;text-align:left}
+.tree button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.tree button small{font:600 11.5px "Inter",sans-serif;color:var(--mut);white-space:nowrap}
+.tree button.no small{color:var(--bad)}
+.tree .ind{padding-left:28px}
+/* VS Code mock */
+.vsc{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--card);font:13px/1.55 "JetBrains Mono",monospace}
+.vsc .bar{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:6px 12px;background:var(--pan);border-bottom:1px solid var(--line);font:600 12.5px "Inter",sans-serif;color:var(--mut)}
+.vsc .ed{padding:8px 0}
+.vsc .sb{display:flex;flex-wrap:wrap;gap:4px 14px;padding:5px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--acc) 18%,var(--card));font:600 12.5px "Inter",sans-serif}
+.vsc .trm{border-top:1px solid var(--line);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.squig{text-decoration:underline wavy var(--bad);text-underline-offset:3px}
+.prob{color:var(--bad)}
+/* traceback anatomy */
+.tb{white-space:pre;font-size:13px;line-height:1.55;padding:10px 0}
+.tb .tl{display:block;padding:0 14px;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.tb .tl.hl{background:color-mix(in srgb,var(--acc) 24%,transparent);border-left-color:var(--acc)}
+.tb .tl.dim{opacity:.4}
+.tb .tl.lib{color:var(--mut)}
+.tbstep{font-size:15px}
+.tbstep b{color:var(--acc-ink)}
+.errgrid td:first-child{white-space:nowrap}
+.errgrid table{min-width:680px}
+table.tbl td:first-child code{white-space:nowrap;overflow-wrap:normal}
+.pick.mono button,.pkg,.tree button,.vsc,.pinres b,.pdir,.lines,.tb{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+kbd{font:600 .85em "JetBrains Mono",monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+ol.steps{padding-left:22px;margin:0 0 12px}
+ol.steps li{margin-bottom:6px;max-width:70ch}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Why Python, and setup</h1>
+      <p>Lesson 01 of the Python chapter. After this page you know where Python fits in a data pipeline, how it runs your code, how to set up Python, a virtual environment and an editor on your own computer, and how to read an error message.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Where a data engineer uses Python at a company like FoodRun</li>
+        <li>How Python runs code: the interpreter, the REPL, scripts, modules and notebooks</li>
+        <li>How to install Python and check which one you are running</li>
+        <li>Why every project gets its own <b>virtual environment</b>, and how to make one</li>
+        <li>How to install packages with pip or uv, and pin their versions</li>
+        <li>A good editor setup (VS Code) and Jupyter notebooks</li>
+        <li>How to read an error message (a traceback) from the bottom up</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> nothing. This is the first lesson. If you did the <a id="sqlLink" href="#">SQL chapter</a>, the FoodRun food-delivery data will look familiar. <b>New words here:</b> interpreter, REPL, script, notebook, PATH, virtual environment, package, pip, uv, pinning, lock file, traceback. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 10</span>
+    <h2>Where does Python fit in data engineering?</h2>
+    <p class="plain"><b>In plain words:</b> every night, FoodRun copies the day's orders from its app, cleans them and loads them into tables that analysts query with SQL. That chain of steps is a <b>data pipeline</b>. SQL does a lot of the work inside the database. Almost everything around it (fetching the data, moving files, scheduling, checking, testing) is written in Python.</p>
+    <div class="split">
+      <div>
+        <p>Things a data engineer writes in Python:</p>
+        <ul>
+          <li><b>PySpark jobs</b> on Databricks, EMR or Dataproc, as notebooks and scripts</li>
+          <li><b>API ingestion scripts:</b> call an API, get JSON, save it to S3 or ADLS (the raw "Bronze" layer)</li>
+          <li><b>Airflow DAGs:</b> the schedule of a pipeline is itself Python code</li>
+          <li><b>Cloud automation:</b> boto3 for AWS, the Azure SDK, the Google Cloud SDKs</li>
+          <li><b>Data quality checks:</b> Great Expectations or your own validators</li>
+          <li><b>Utilities:</b> file renamers, schema comparers, log parsers</li>
+          <li><b>Unit tests</b> for pipelines, with pytest</li>
+          <li><b>Small data work</b> with pandas or Polars, and Kafka producers and consumers</li>
+        </ul>
+        <p><b>Why Python and not Java or Scala?</b> It is easy to read, it has a library for almost everything, it is the main language of Databricks notebooks and Airflow, and it is the language of AI and machine learning. Scala still lives in older Spark codebases, but most new data engineering work is Python plus SQL.</p>
+      </div>
+      <div class="figure" id="f1">
+        <div class="grp">Runs everything on a schedule</div>
+        <div id="f1orch"></div>
+        <div class="grp">FoodRun's nightly pipeline</div>
+        <div class="flow" id="f1flow"></div>
+        <div class="grp">Around the pipeline</div>
+        <div class="side" id="f1side"></div>
+        <div class="detail" id="f1detail" aria-live="polite"></div>
+        <p class="cap">Press any box to see what the Python code there does, which library it uses, and where this course teaches it.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: Python and Spark, and why speed rarely matters here</summary><div>
+      <p><b>In PySpark:</b> Spark itself is written in Scala and runs on the Java virtual machine. PySpark is a Python front end: your Python code describes the work, and Spark's engine does the heavy lifting on many machines. That is why Python's own speed rarely matters in big data jobs. The exception is a Python UDF (your own function applied to every row), which ships rows to Python and back and is much slower than Spark's built-in functions.</p>
+      <p><b>Where Python is slow:</b> a pure-Python loop over millions of rows. The fix is almost never "switch languages" but "let a library do the loop": Spark, pandas, Polars, NumPy or the database. Lesson 17 covers performance.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 10</span>
+    <h2>What happens when Python runs your code?</h2>
+    <p class="plain"><b>In plain words:</b> a recipe is read from the top, one line at a time, and each line is done before the next. Python reads your code the same way. The program that does the reading is called the <b>interpreter</b>; its command is <code>python3</code> (or <code>python</code>).</p>
+    <div class="split">
+      <div>
+        <p>Python is an <b>interpreted</b> language: you hand your file to the interpreter and it runs it straight away. There is no separate "compile" step you have to run first. (Inside, Python does turn your code into a simpler form called <b>bytecode</b> before running it, but it does that by itself.)</p>
+        <p>Your first tool is <code>print()</code>. It shows a value on the screen.</p>
+        <ul>
+          <li>Text goes inside quotes: <code>print("FoodRun nightly report")</code></li>
+          <li>Numbers don't: <code>print(12)</code></li>
+          <li>Put several values in one <code>print()</code> with commas. It writes a space between them: <code>print("Orders today:", 12)</code> shows <code>Orders today: 12</code></li>
+          <li>Python works out sums before printing: <code>print(260 + 778 + 448)</code> shows <code>1486</code></li>
+          <li>A line that starts with <code>#</code> is a <b>comment</b>: a note for people. Python skips it.</li>
+        </ul>
+        <p>In the figure, step through a tiny script and watch the output grow. Then add a typo: Python stops at the broken line, and the lines after it never run.</p>
+      </div>
+      <div class="figure" id="f2">
+        <pre class="term" id="f2cmd">$ python3 report.py</pre>
+        <div class="lines" id="f2lines"></div>
+        <div class="panel-h">Output</div>
+        <pre class="tout" id="f2out" aria-live="polite"></pre>
+        <div class="row"><button type="button" class="btn pri" id="f2next">Run next line</button><button type="button" class="btn" id="f2all">Run to the end</button><button type="button" class="btn" id="f2reset">Start over</button></div>
+        <div class="ctl"><label><input type="checkbox" id="f2typo"> Add a typo on line 4 (<code>prnt</code> instead of <code>print</code>)</label></div>
+        <p class="cap" id="f2cap">Press "Run next line". The highlighted line is the one Python is running.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>The boxes on this page are real Python</h4><p>Each "Try it" box runs Python 3.12 inside your browser, so you can practise before installing anything. Edit the code and press <b>Run code</b> (or <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd>). Each run starts fresh. The terminal commands on this page (the ones that start with <code>$</code>) are for your own computer: the browser can't run them.</p></div>
+    <details class="deeper"><summary>Go deeper: bytecode, .pyc files and which Python this page uses</summary><div>
+      <p>When you run a file, Python first compiles it to <b>bytecode</b>, a compact list of instructions, and then a loop inside the interpreter runs those instructions. When you <code>import</code> a file, Python saves its bytecode in a <code>__pycache__/</code> folder (for example <code>__pycache__/helpers.cpython-312.pyc</code>) so the next start is faster. You never edit these files, and you add <code>__pycache__/</code> to <code>.gitignore</code>.</p>
+      <p>So is Python compiled or interpreted? The honest answer: it is compiled to bytecode automatically, then the bytecode is interpreted. You never run a compiler yourself, which is what people mean by "interpreted".</p>
+      <p>The standard interpreter is called <b>CPython</b> (written in C). This page runs CPython 3.12 compiled to WebAssembly (a project called Pyodide), which is why it works in a browser with no install.</p>
+    </div></details>
+    <div class="try"><h3>Try it: your first print()</h3><div id="try1"></div></div>
+    <div class="try"><h3>Try it: a tiny FoodRun script, top to bottom</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 10</span>
+    <h2>REPL, script, module or notebook: which way should you run Python?</h2>
+    <p class="plain"><b>In plain words:</b> you can talk to Python one line at a time (like a chat), hand it a whole file (like a letter), or work in a notebook of small cells (like a lab notebook). The same code behaves a little differently in each, mostly in <b>what gets shown</b>.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Way to run</th><th>How</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><b>REPL</b> (interactive shell)</td><td>type <code>python3</code>, then type code at the <code>&gt;&gt;&gt;</code> prompt</td><td>quick experiments</td></tr>
+            <tr><td><b>Script</b></td><td><code>python3 my_script.py</code></td><td>real programs and pipelines</td></tr>
+            <tr><td><b>Module</b></td><td><code>python3 -m package.module</code></td><td>running code that lives inside a package or tool (lesson 11)</td></tr>
+            <tr><td><b>Notebook</b></td><td>Jupyter, Databricks or VS Code notebooks, cell by cell</td><td>exploring data, PySpark development</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mt"><b>REPL</b> stands for Read, Evaluate, Print, Loop: it reads one line, works it out, prints the result and waits for the next. A <b>script</b> is a file of Python code ending in <code>.py</code>. A <b>notebook</b> (a <code>.ipynb</code> file) mixes code cells, their output and notes.</p>
+        <pre class="term">$ python3
+Python 3.12.7 (main, …) [Clang …] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; print("Hello, data engineer")
+Hello, data engineer
+&gt;&gt;&gt; exit()</pre>
+        <p class="mt">Leave the REPL with <code>exit()</code> or <kbd>Ctrl</kbd>+<kbd>D</kbd> (on Windows, <kbd>Ctrl</kbd>+<kbd>Z</kbd> then <kbd>Enter</kbd>). In this chapter, lines that start with <code>&gt;&gt;&gt;</code> are what you type, and the lines under them are exactly what Python prints.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f3pick" role="group" aria-label="Way to run"></div>
+        <div id="f3view"></div>
+        <p class="cap" id="f3cap"></p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: "my script printed nothing"</h4><p>In the REPL, typing <code>260 + 778</code> shows <code>1038</code>. Put the same line in a script and run it: nothing appears. Python worked out the sum and threw it away. In a script, only <code>print()</code> puts things on the screen.</p></div>
+    <details class="deeper"><summary>Go deeper: REPL tricks, and notebook magics</summary><div>
+      <ul>
+        <li>In the REPL, <code>_</code> holds the last value shown: after <code>260 + 778</code>, typing <code>_ + 448</code> gives <code>1486</code>.</li>
+        <li><code>python3 -c 'print(260 + 778)'</code> runs one line from the terminal without opening the REPL. <code>python3 -i report.py</code> runs a script and then leaves you in the REPL to look around.</li>
+        <li>Python 3.13 brought a friendlier REPL with colours and multi-line editing. IPython (<code>pip install ipython</code>) is a popular richer REPL for any version.</li>
+        <li>Notebooks have "magic" commands that start with <code>%</code>: <code>%pip install</code> in Jupyter and Databricks, and in Databricks <code>%sql</code> to run SQL in a cell and <code>%run</code> to run another notebook.</li>
+        <li>Notebook cells can be run in any order, and they remember what earlier runs did. A notebook that "works" may fail when run top to bottom on a fresh start. Before you share one, restart it and run all cells.</li>
+      </ul>
+    </div></details>
+    <div class="try"><h3>Try it: the value of the last line</h3><p>The boxes on this page behave like a notebook cell: they show what you print, <b>plus the value of the last line</b> if it is a bare value (shown in the accent colour). Try the chips to see the difference.</p><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 10</span>
+    <h2>How do you install Python, and check which one runs?</h2>
+    <p class="plain"><b>In plain words:</b> your computer may already have a Python, but it belongs to the operating system, like the kitchen's own tools. Install your own recent copy (this course uses 3.12) and always check <b>which</b> Python a command will start.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>System</th><th>Recommended</th></tr></thead>
+          <tbody>
+            <tr><td>macOS</td><td><code>brew install python@3.12</code> (Homebrew), or uv (step 7). Don't use the old system <code>/usr/bin/python3</code> for projects.</td></tr>
+            <tr><td>Windows</td><td>the python.org installer (tick <b>"Add python.exe to PATH"</b>), or <code>winget install Python.Python.3.12</code></td></tr>
+            <tr><td>Linux</td><td><code>sudo apt install python3 python3-venv python3-pip</code> (Ubuntu and Debian)</td></tr>
+          </tbody>
+        </table></div>
+        <div class="ostab">
+          <div data-os="mac" data-label="macOS">
+            <pre class="term">$ brew install python@3.12
+==&gt; Downloading https://ghcr.io/v2/homebrew/core/python/3.12/…
+==&gt; Pouring python@3.12--3.12.7.arm64_sequoia.bottle.tar.gz
+…
+$ python3 --version
+Python 3.12.7
+$ which python3  # where is it installed?
+/opt/homebrew/bin/python3</pre>
+          </div>
+          <div data-os="win" data-label="Windows">
+            <pre class="term">PS&gt; winget install Python.Python.3.12
+Found Python 3.12 [Python.Python.3.12] Version 3.12.7
+…
+Successfully installed
+# close and reopen the terminal so it sees the new PATH
+PS&gt; python --version
+Python 3.12.7
+PS&gt; where.exe python  # where is it installed?
+C:\Users\you\AppData\Local\Programs\Python\Python312\python.exe
+C:\Users\you\AppData\Local\Microsoft\WindowsApps\python.exe</pre>
+          </div>
+          <div data-os="linux" data-label="Linux">
+            <pre class="term">$ sudo apt install python3 python3-venv python3-pip
+Reading package lists... Done
+…
+$ python3 --version
+Python 3.12.3
+$ which python3  # where is it installed?
+/usr/bin/python3</pre>
+          </div>
+        </div>
+        <p>How does the terminal find <code>python3</code>? It looks through a list of folders called the <b>PATH</b>, in order, and runs the <b>first</b> match. That is why two Pythons on one computer can surprise you. The figure shows it.</p>
+      </div>
+      <div class="figure" id="f4"></div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>python</code> versus <code>python3</code></h4><p>On macOS and Linux the command is usually <code>python3</code>; plain <code>python</code> may say <code>zsh: command not found: python</code> or start something old. On Windows it is <code>python</code> (or the launcher <code>py</code>). Inside an activated virtual environment (step 5), <code>python</code> works everywhere.</p></div>
+    <details class="deeper"><summary>Go deeper: version notes, Windows quirks, and "externally managed" Linux</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Version</th><th>What changed that you will notice</th></tr></thead>
+        <tbody>
+          <tr><td>3.10</td><td><code>match</code> statements; much clearer SyntaxError messages</td></tr>
+          <tr><td>3.11</td><td>10 to 60% faster; tracebacks point at the exact part of a line with <code>^^^^</code></td></tr>
+          <tr><td>3.12</td><td>more "Did you mean ...?" hints in errors; freer f-string syntax</td></tr>
+          <tr><td>3.13</td><td>a new colourful REPL; an experimental build without the GIL (lesson 17)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt">Pick the version your platform runs: a Databricks runtime, an AWS Lambda runtime and an Airflow image each come with a fixed Python version. Check their release notes.</p>
+      <p><b>Windows:</b> <code>where.exe</code> lists every match in PATH order. The <code>WindowsApps\python.exe</code> one is a stub that opens the Microsoft Store; if it comes first, turn it off in Settings → Apps → Advanced app settings → App execution aliases. The <code>py</code> launcher picks versions for you: <code>py -3.12 script.py</code>, and <code>py --list</code> shows what is installed. In PowerShell, plain <code>where</code> means something else, so type <code>where.exe</code>.</p>
+      <p><b>Linux:</b> on Ubuntu 23.04+ and Debian 12+, <code>pip install</code> outside a virtual environment stops with <code>error: externally-managed-environment</code>. That is a guard, not a bug: the system Python belongs to the operating system. Make a venv (step 5) and the error goes away. Never "fix" it with <code>sudo pip install</code>.</p>
+      <p><b>Several versions side by side:</b> <code>uv python install 3.12</code> (step 7) or pyenv install extra versions without touching the system one.</p>
+    </div></details>
+    <div class="try"><h3>Try it: which Python is this?</h3><p><code>import sys</code> loads <code>sys</code>, a toolbox that comes with Python and tells you about the Python that is running. (Imports are lesson 11; for now, copy the line.) In this box it reports the browser's Python: version 3.12.1 on a platform called <code>emscripten</code>. On your laptop it would say your own version and <code>darwin</code>, <code>win32</code> or <code>linux</code>.</p><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 10</span>
+    <h2>Why does every project need its own virtual environment?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun has two projects. The old reports project needs pandas 1.5; the new pipeline needs pandas 2.2. One computer can hold only one pandas in a shared place. So give each project its own private cupboard of packages. That cupboard is a <b>virtual environment</b> (a <b>venv</b>).</p>
+    <div class="split">
+      <div>
+        <p>A <b>package</b> is code someone else wrote that you install, such as pandas or requests. A <b>virtual environment</b> is a folder, usually called <code>.venv</code>, inside your project. It holds its own <code>python</code> command and its own packages, separate from every other project.</p>
+        <pre>foodrun-etl/
+├── .venv/              <span class="c">← private Python + packages</span>
+├── requirements.txt    <span class="c">← the packages it needs</span>
+└── src/…</pre>
+        <p class="mt">Press the buttons in the figure in both modes. With everything installed in one shared place, installing for project B silently breaks project A.</p>
+      </div>
+      <div class="figure" id="f5"></div>
+    </div>
+    <h3 class="mt">Make and use a venv</h3>
+    <div class="split">
+      <div>
+        <ol class="steps">
+          <li><b>Create</b> it once per project: <code>python3 -m venv .venv</code>. (Read it as "Python, run your built-in venv tool, and make a folder called .venv".)</li>
+          <li><b>Activate</b> it in each new terminal. Your prompt then starts with <code>(.venv)</code>.</li>
+          <li><b>Work:</b> <code>python</code> and <code>pip</code> now mean the venv's own copies.</li>
+          <li><b>Deactivate</b> when you're done: <code>deactivate</code>.</li>
+        </ol>
+        <div class="ostab">
+          <div data-os="mac linux" data-label="macOS / Linux">
+            <pre class="term">$ cd foodrun-etl
+$ python3 -m venv .venv  # create it (no output)
+$ source .venv/bin/activate  # activate it
+(.venv) $ which python
+/Users/you/foodrun-etl/.venv/bin/python
+(.venv) $ python --version
+Python 3.12.7
+(.venv) $ deactivate  # leave the venv
+$</pre>
+          </div>
+          <div data-os="win" data-label="Windows">
+            <pre class="term">PS&gt; cd foodrun-etl
+PS&gt; python -m venv .venv  # create it (no output)
+PS&gt; .venv\Scripts\activate  # activate it
+(.venv) PS&gt; where.exe python
+C:\Users\you\foodrun-etl\.venv\Scripts\python.exe
+C:\Users\you\AppData\Local\Programs\Python\Python312\python.exe
+(.venv) PS&gt; deactivate  # leave the venv
+PS&gt;</pre>
+          </div>
+        </div>
+        <p><b>What "activate" really does:</b> it puts the <code>.venv/bin</code> folder (<code>.venv\Scripts</code> on Windows) at the <b>front of your PATH</b>. Nothing else is magic. The figure on the right shows the PATH lookup from step 4 again, with and without the venv.</p>
+      </div>
+      <div class="figure" id="f5b"></div>
+    </div>
+    <div class="callout"><h4>Common mistakes</h4><p><b>Installing packages globally</b> instead of in a venv: it works until two projects disagree. <b>Committing <code>.venv/</code> to Git:</b> it is big, full of files built for your computer only, and anyone can recreate it from <code>requirements.txt</code>. Add <code>.venv/</code> to your <code>.gitignore</code> file.</p></div>
+    <details class="deeper"><summary>Go deeper: no activation needed, moving a venv, PowerShell and conda</summary><div>
+      <ul>
+        <li>You don't have to activate. Running the venv's Python by its path does the same job: <code>.venv/bin/python report.py</code>. Cron jobs, Docker images and Airflow tasks usually do it this way.</li>
+        <li>Activation also sets the <code>VIRTUAL_ENV</code> environment variable. Inside Python, <code>sys.prefix</code> points at the venv while <code>sys.base_prefix</code> points at the Python it was made from: if they differ, you are in a venv (try it below).</li>
+        <li>A venv is tied to its folder and to the Python that made it. Don't copy, rename or move it: delete it and make a new one, then reinstall from <code>requirements.txt</code>.</li>
+        <li>Windows PowerShell may refuse to run <code>Activate.ps1</code> with "running scripts is disabled on this system". Fix it once with <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>. In the old cmd.exe, run <code>.venv\Scripts\activate.bat</code>.</li>
+        <li>Conda environments solve the same problem and can also install non-Python libraries. In data engineering, venv or uv is more common for pipelines; conda is more common in data science.</li>
+      </ul>
+    </div></details>
+    <div class="try"><h3>Try it: am I inside a virtual environment?</h3><p>Python records where it lives in <code>sys.prefix</code>, and where the original Python lives in <code>sys.base_prefix</code>. Inside a venv the two lines are different. In this browser there is no venv, so both print the same thing: <code>/</code>.</p><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 10</span>
+    <h2>How do you install packages, and keep their versions fixed?</h2>
+    <p class="plain"><b>In plain words:</b> <b>pip</b> is Python's package installer: it downloads a package from the Python Package Index (PyPI, the public shelf of Python packages) into the active environment. Writing down the exact versions you installed is called <b>pinning</b>. It means the pipeline that worked today still works on a new laptop next year.</p>
+    <div class="split">
+      <div>
+        <div class="ostab">
+          <div data-os="mac linux" data-label="macOS / Linux">
+            <pre class="term">(.venv) $ python -m pip install --upgrade pip
+Successfully installed pip-24.3.1
+(.venv) $ pip install requests pandas pyarrow  # into .venv only
+Collecting requests …
+Successfully installed certifi-2024.8.30 … pandas-2.2.3 pyarrow-18.1.0 requests-2.32.3 …
+(.venv) $ pip freeze &gt; requirements.txt  # save exact versions
+(.venv) $ deactivate
+# later, on another machine, in a fresh venv:
+(.venv) $ pip install -r requirements.txt</pre>
+          </div>
+          <div data-os="win" data-label="Windows">
+            <pre class="term">(.venv) PS&gt; python -m pip install --upgrade pip
+Successfully installed pip-24.3.1
+(.venv) PS&gt; pip install requests pandas pyarrow  # into .venv only
+Collecting requests …
+Successfully installed certifi-2024.8.30 … pandas-2.2.3 pyarrow-18.1.0 requests-2.32.3 …
+(.venv) PS&gt; pip freeze &gt; requirements.txt  # save exact versions
+(.venv) PS&gt; deactivate
+# later, on another machine, in a fresh venv:
+(.venv) PS&gt; pip install -r requirements.txt</pre>
+          </div>
+        </div>
+        <p><code>pip freeze</code> lists <b>every</b> package in the environment with its exact version, and <code>&gt;</code> saves that list to a file. Your version numbers will be newer than these. Here is what <code>requirements.txt</code> holds in a venv where you installed only requests:</p>
+        <pre class="term">(.venv) $ pip install requests
+(.venv) $ pip freeze &gt; requirements.txt
+(.venv) $ cat requirements.txt
+certifi==2024.8.30
+charset-normalizer==3.4.0
+idna==3.10
+requests==2.32.3
+urllib3==2.2.3</pre>
+        <p class="mt">Five lines for one package: requests needs four other packages (its <b>dependencies</b>), and pip installed and pinned those too.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>You write</th><th>It means</th></tr></thead>
+          <tbody>
+            <tr><td><code>requests==2.32.3</code></td><td>exactly this version</td></tr>
+            <tr><td><code>requests&gt;=2.31,&lt;3</code></td><td>any version from 2.31 up to, but not including, 3</td></tr>
+            <tr><td><code>requests</code></td><td>whatever is newest on the day you install</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure" id="f6"></div>
+    </div>
+    <div class="callout"><h4>Common mistake: pip installs into a different Python</h4><p>You run <code>pip install pandas</code>, it says "Successfully installed", and then <code>python3 report.py</code> fails with <code>ModuleNotFoundError: No module named 'pandas'</code>. The <code>pip</code> command belonged to one Python and <code>python3</code> to another. Write <code>python -m pip install …</code>: "the pip of <b>this</b> Python". In an activated venv both point to the same place.</p></div>
+    <div class="callout tip"><h4>Databricks note</h4><p>Databricks clusters come with many libraries already installed (pandas, pyarrow, requests…). Add others with <code>%pip install requests==2.32.3</code> in a notebook cell, or as cluster or job libraries. Check the runtime's release notes for the exact versions it ships.</p></div>
+    <details class="deeper"><summary>Go deeper: more pip commands and version specifiers</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Command or spec</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>pip list</code></td><td>packages in the active environment</td></tr>
+          <tr><td><code>pip show pandas</code></td><td>version, location and dependencies of one package</td></tr>
+          <tr><td><code>pip check</code></td><td>reports installed packages whose dependencies don't fit</td></tr>
+          <tr><td><code>pip uninstall pandas</code></td><td>removes it (its dependencies stay)</td></tr>
+          <tr><td><code>requests~=2.32</code></td><td>"compatible release": 2.32 or newer, below 3.0</td></tr>
+          <tr><td><code>requests!=2.32.0</code></td><td>anything except one known-bad version</td></tr>
+          <tr><td><code>python -m pip --version</code></td><td>shows which Python's pip this is, with its folder</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>A cleaner pip workflow:</b> keep the packages you chose in a short <code>requirements.in</code> file and let <code>pip-compile</code> (from pip-tools) or <code>uv pip compile</code> write the fully pinned <code>requirements.txt</code>. On Databricks, after <code>%pip install</code> the Python process restarts and earlier variables are lost, so put <code>%pip</code> cells at the top of a notebook.</p>
+    </div></details>
+    <div class="try"><h3>Try it: is this package installed here?</h3><p>The browser's Python already has pandas (it downloads the first time, which takes a few seconds). <code>pandas.__version__</code> is the version number the package reports. The second chip asks for a package this Python doesn't have, so you see the real error.</p><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 10</span>
+    <h2>What is uv, and which project files matter?</h2>
+    <p class="plain"><b>In plain words:</b> <b>uv</b> is one fast tool that does the jobs of venv, pip and pinning together. You say "this project needs requests", and uv makes the venv, installs it and writes the exact versions down for you. It is quickly becoming the industry default.</p>
+    <div class="split">
+      <div>
+        <pre class="term"># install uv once: see https://docs.astral.sh/uv/
+$ uv init foodrun-etl &amp;&amp; cd foodrun-etl  # creates pyproject.toml
+Initialized project `foodrun-etl` at `/Users/you/foodrun-etl`
+$ uv add requests pandas pyarrow  # adds dependencies, creates .venv and a lock file
+Using CPython 3.12.7
+Creating virtual environment at: .venv
+Resolved 12 packages in 310ms
+Installed 11 packages in 52ms
+ + pandas==2.2.3
+ + requests==2.32.3
+ …
+$ uv run python main.py  # runs inside the project's environment
+Hello from foodrun-etl!
+$ uv add --dev pytest ruff  # tools for development only
+$ uv python install 3.12  # uv can even install Python itself</pre>
+        <p class="mt"><code>uv run</code> checks that <code>.venv</code> matches the lock file, fixes it if not, and runs your command inside it. No activation needed. On a new laptop, <code>uv sync</code> rebuilds the exact environment from the lock file.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>requirements.txt</code></td><td>a simple list of packages (<code>requests==2.32.3</code>), used with pip</td></tr>
+            <tr><td><code>pyproject.toml</code></td><td>the modern project file: name, version, dependencies, tool settings</td></tr>
+            <tr><td><code>uv.lock</code> / <code>poetry.lock</code></td><td>the exact resolved version of everything, dependencies of dependencies included, for installs that come out the same every time</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f7tree" role="group" aria-label="Project files"></div>
+        <pre id="f7file"></pre>
+        <div class="verdict" id="f7say" aria-live="polite"></div>
+        <p class="cap">The folder that <code>uv init</code> and <code>uv add</code> made. Press a file to see what is inside and whether it belongs in Git.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: everyday uv commands, and Poetry</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv sync</code></td><td>make <code>.venv</code> match <code>uv.lock</code> exactly (use it after <code>git pull</code> and in CI)</td></tr>
+          <tr><td><code>uv remove pandas</code></td><td>drop a dependency</td></tr>
+          <tr><td><code>uv lock --upgrade-package requests</code></td><td>move one package to its newest allowed version on purpose</td></tr>
+          <tr><td><code>uv venv</code> + <code>uv pip install -r requirements.txt</code></td><td>uv as a much faster drop-in for venv and pip in older projects</td></tr>
+          <tr><td><code>uvx ruff check .</code></td><td>run a tool once without adding it to the project</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>Poetry</b> is an older tool with the same idea (<code>pyproject.toml</code> plus <code>poetry.lock</code>); you will meet it in existing codebases. Ruff, the linter and formatter added above, is lesson 16.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 10</span>
+    <h2>How should you set up your editor?</h2>
+    <p class="plain"><b>In plain words:</b> an editor is where you write code. VS Code is free and the most common choice. The single most important setting is telling it <b>which Python</b> to use: your project's <code>.venv</code>. Get that wrong, and VS Code underlines imports that work fine in your terminal.</p>
+    <div class="split">
+      <div>
+        <ol class="steps">
+          <li>Install <b>VS Code</b> and these extensions: <b>Python</b>, <b>Pylance</b> (code checking and suggestions), <b>Ruff</b> (formatting and style) and <b>Jupyter</b> (notebooks).</li>
+          <li>Open your project folder, press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, type <b>Python: Select Interpreter</b>, and choose the one in <code>.venv</code>.</li>
+          <li>Turn on format-on-save with Ruff (lesson 16).</li>
+          <li>Use the <b>debugger</b>: click left of a line number to set a <b>breakpoint</b> (a red dot where the program will pause), then press <kbd>F5</kbd>. Step through the code line by line and look at the values. Debugging beats adding 50 <code>print()</code>s.</li>
+        </ol>
+        <p><b>Jupyter on your computer:</b> <code>uv add --dev jupyter</code> then <code>uv run jupyter lab</code>, or just open a <code>.ipynb</code> file in VS Code and pick <code>.venv</code> as its kernel (the Python that runs the cells).</p>
+        <pre class="term">$ uv add --dev jupyter
+$ uv run jupyter lab
+[I ServerApp] Jupyter Server is running at:
+[I ServerApp] http://localhost:8888/lab?token=…</pre>
+      </div>
+      <div class="figure">
+        <div class="pick mono" id="f8pick" role="group" aria-label="Interpreter"></div>
+        <div class="vsc" id="f8vsc"></div>
+        <p class="cap" id="f8cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: settings.json, debugger keys and breakpoint()</summary><div>
+      <p>Format on save with Ruff, in VS Code's <code>settings.json</code> (Cmd/Ctrl+Shift+P → "Preferences: Open User Settings (JSON)"):</p>
+      <pre>"[python]": {
+  "editor.defaultFormatter": "charliermarsh.ruff",
+  "editor.formatOnSave": true
+}</pre>
+      <p class="mt">Debugger keys: <kbd>F5</kbd> start or continue, <kbd>F10</kbd> step over a line, <kbd>F11</kbd> step into a function, <kbd>Shift</kbd>+<kbd>F11</kbd> step out. Writing <code>breakpoint()</code> on a line pauses there even without an editor, in the terminal debugger <code>pdb</code> (type <code>n</code> for next line, <code>c</code> to continue, <code>q</code> to quit). VS Code remembers your interpreter per folder; a <code>.venv</code> folder in the project root is usually picked automatically.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 10</span>
+    <h2>What does a real pipeline script look like, and where do you run it from?</h2>
+    <p class="plain"><b>In plain words:</b> here is a small but real script: it reads FoodRun's orders file and counts orders per status. You don't need to understand every line yet; by lesson 07 you will. The idea to learn now: a script finds files <b>relative to the folder you run it from</b>, not the folder the script lives in.</p>
+    <div class="split">
+      <div>
+        <pre><span class="c"># hello_pipeline.py</span>
+<span class="s">"""A tiny script: count FoodRun orders per status from a CSV file."""</span>
+<span class="k">import</span> csv
+<span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">def</span> main():
+    <span class="k">with</span> open(<span class="s">"data/orders.csv"</span>, newline=<span class="s">""</span>) <span class="k">as</span> f:
+        statuses = [row[<span class="s">"status"</span>].strip().upper() <span class="k">for</span> row <span class="k">in</span> csv.DictReader(f)]
+    <span class="k">for</span> status, count <span class="k">in</span> Counter(statuses).most_common():
+        print(<span class="s">f"{status:&lt;17} {count}"</span>)
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:  <span class="c"># run main() only when executed directly (lesson 11)</span>
+    main()</pre>
+        <p class="mt">In plain words, line by line: bring in two toolboxes; open <code>data/orders.csv</code>; take each row's status, trim stray spaces and make it upper case (the file has <code>delivered</code>, <code>DELIVERED </code> and <code>Delivered</code>); count each status; print the counts, biggest first. Run it from the project folder:</p>
+        <pre class="term">$ cd foodrun-etl
+$ python3 hello_pipeline.py
+DELIVERED         11
+CANCELLED         1
+PREPARING         1
+OUT_FOR_DELIVERY  1</pre>
+      </div>
+      <div class="figure" id="f9">
+        <div class="pick" id="f9pick" role="group" aria-label="Run from"></div>
+        <pre class="term" id="f9cmd"></pre>
+        <pre id="f9tree"></pre>
+        <div class="verdict" id="f9say" aria-live="polite"></div>
+        <p class="cap">Python joins the folder you are in with <code>data/orders.csv</code>. Pick where to run from.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: running from the wrong folder</h4><p>Run the same script from inside <code>data/</code> and it fails with <code>FileNotFoundError: [Errno 2] No such file or directory: 'data/orders.csv'</code>. The file is fine; Python looked for <code>data/data/orders.csv</code>. Always <code>cd</code> into the project folder first, or build paths from the script's own location (lessons 07 and 11).</p></div>
+    <details class="deeper"><summary>Go deeper: the current folder, and paths that don't depend on it</summary><div>
+      <p>The folder you run from is the <b>current working directory</b>. <code>os.getcwd()</code> tells you what it is (try the "Where am I?" chip: this browser's Python works in <code>/home/pyodide</code>). Relative paths like <code>data/orders.csv</code> are joined to it.</p>
+      <p>To make a script work from anywhere, build the path from the script's own location: <code>Path(__file__).parent / "data" / "orders.csv"</code> (pathlib, lesson 07). Pipelines that run under cron, Airflow or Docker often start in a different folder than you expect, so this matters in production.</p>
+      <p>In this browser the error number is 44 (<code>[Errno 44]</code>) instead of 2, because of how WebAssembly numbers errors. The message is the same.</p>
+    </div></details>
+    <div class="try"><h3>Try it: run the pipeline script</h3><p>This box has FoodRun's practice files in a <code>data/</code> folder, so the script runs for real. The <code>__name__ == "__main__"</code> check is true here too.</p><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 10</span>
+    <h2>How do you read an error message?</h2>
+    <p class="plain"><b>In plain words:</b> when Python stops with an error, it prints a <b>traceback</b>: a report of what went wrong and where. It looks scary, but read it <b>from the bottom up</b>. The last line says what went wrong; the lines above say where.</p>
+    <div class="split">
+      <div>
+        <pre><span class="c"># demo.py</span>
+orders = {<span class="s">"101"</span>: 260}
+print(orders[101])</pre>
+        <p class="mt">Line 2 makes a <b>dict</b>, a lookup table (lesson 04): the key <code>"101"</code>, in quotes, so it is text, gives 260. Line 3 looks up <code>101</code> without quotes, a number. To Python those are different keys.</p>
+        <ol class="steps">
+          <li><b>Last line = the error type and message.</b> <code>KeyError: 101</code> means the key <code>101</code> (the number) isn't in the dict. The key is the text <code>"101"</code>!</li>
+          <li><b>The lines above show where it happened:</b> the file, line 3, and the code on that line, with <code>^^^</code> marks under the exact part that failed.</li>
+          <li><b>With many frames</b> (one <code>File …</code> block per function call), look for the <b>first frame in your code</b>, not in library code.</li>
+        </ol>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Example"></div>
+        <pre class="tb" id="f10tb"></pre>
+        <div class="verdict tbstep" id="f10say" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f10next">Read the next part</button><button type="button" class="btn" id="f10reset">Start over</button></div>
+        <p class="cap">Press "Read the next part" to read the traceback the way experienced people do: bottom first.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap errgrid"><table class="tbl">
+      <thead><tr><th>Common error</th><th>Usual cause</th><th>Trigger it on purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>SyntaxError</code></td><td>a typo: missing colon, bracket or quote</td><td><code>print("Orders loaded)</code></td></tr>
+        <tr><td><code>IndentationError</code></td><td>missing or mixed spaces at the start of a line</td><td>a line after <code>if …:</code> without its 4 spaces</td></tr>
+        <tr><td><code>NameError</code></td><td>a name that was never made, or is misspelled</td><td><code>prnt("hi")</code></td></tr>
+        <tr><td><code>TypeError</code></td><td>the wrong kind of value, e.g. <code>"5" + 5</code></td><td><code>print("Total: " + 1486)</code></td></tr>
+        <tr><td><code>ValueError</code></td><td>the right kind, but a bad value, e.g. <code>int("12a")</code></td><td><code>int("32O")</code> (order 110's amount)</td></tr>
+        <tr><td><code>KeyError</code> / <code>IndexError</code></td><td>a missing dict key / a list position that doesn't exist</td><td><code>[260, 778, 448][3]</code></td></tr>
+        <tr><td><code>AttributeError</code></td><td>a method that doesn't exist on that value (often on <code>None</code>)</td><td><code>None.upper()</code></td></tr>
+        <tr><td><code>ModuleNotFoundError</code></td><td>package not installed in the <b>active</b> environment</td><td><code>import great_expectations</code></td></tr>
+        <tr><td><code>FileNotFoundError</code></td><td>wrong path, or running from a different folder (check your current folder)</td><td><code>open("orders.csv")</code></td></tr>
+      </tbody>
+    </table></div>
+    <details class="deeper"><summary>Go deeper: chained errors, and Spark tracebacks</summary><div>
+      <p><b>Two tracebacks in one:</b> if an error happens while another is being handled, Python prints both, joined by "During handling of the above exception, another exception occurred:". Read the last one first, then the earlier one for the root cause. Lesson 08 shows how to catch errors and log their tracebacks.</p>
+      <p><b>In PySpark</b> a failed job prints a very long Java stack (<code>Py4JJavaError</code>, <code>org.apache.spark…</code>). Search it for the Python part, often after "Caused by:" or near <code>File "…/your_job.py"</code>, and for the first frame in your own code.</p>
+      <p><b>In this browser,</b> the box shows the error type, the line number and a hint, and folds the full traceback away. The file is called <code>&lt;your code&gt;</code>, and code lines are not repeated under each <code>File</code> line as they are on your computer.</p>
+    </div></details>
+    <div class="try"><h3>Try it: trigger each error on purpose</h3><p>Run the starter, then press each chip. For every error, find the type and the line number first.</p><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free box for anything from this page: a check of your Python, a tiny report, and a script with a bug to find.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>Installing packages globally</b> instead of in a venv. Two projects that need different versions will fight.</li>
+      <li><b><code>pip install</code> going into a different Python</b> than the one you run. Use <code>python -m pip install …</code>.</li>
+      <li><b>Committing <code>.venv/</code> to Git.</b> Add it to <code>.gitignore</code>; commit <code>requirements.txt</code> or <code>pyproject.toml</code> and <code>uv.lock</code> instead.</li>
+      <li><b>Not pinning versions in production.</b> An unpinned library upgrading itself is the classic "it worked yesterday" failure.</li>
+      <li><b>Running a script from the wrong folder,</b> so relative file paths break with <code>FileNotFoundError</code>.</li>
+      <li><b>Expecting a script to show bare values</b> like the REPL does. In a script, only <code>print()</code> shows output.</li>
+      <li><b>Reading a traceback from the top.</b> Start at the last line, then find the first frame in your own code.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer: your printed output must match the expected output exactly.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Check your Python</b><code>python3 --version
+which python3     # Mac, Linux
+where.exe python  # Windows</code></div>
+      <div><b>Run code</b><code>python3            # REPL
+python3 report.py  # script
+python3 -m pip     # module
+exit()  # leave the REPL</code></div>
+      <div><b>Make a venv</b><code>python3 -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+deactivate</code></div>
+      <div><b>pip</b><code>python -m pip install requests
+pip freeze &gt; requirements.txt
+pip install -r requirements.txt</code></div>
+      <div><b>uv</b><code>uv init my-project
+uv add requests pandas
+uv add --dev pytest ruff
+uv run python main.py
+uv sync</code></div>
+      <div><b>Pinning</b><code>requests==2.32.3    # exact
+requests&gt;=2.31,&lt;3   # range
+lock file = every package,
+  dependencies too</code></div>
+      <div><b>Git</b><code># .gitignore
+.venv/
+__pycache__/
+# commit: pyproject.toml,
+# uv.lock, requirements.txt</code></div>
+      <div><b>print()</b><code>print("text")
+print("Orders:", 12)
+  # → Orders: 12
+print(260 + 778)  # → 1038</code></div>
+      <div><b>Which Python am I?</b><code>import sys
+print(sys.version)
+print(sys.executable)
+print(sys.prefix)</code></div>
+      <div><b>Read a traceback</b><code>1. last line: type + message
+2. line above: the code
+3. File "...", line N
+4. first frame in YOUR code</code></div>
+      <div><b>VS Code</b><code>Cmd/Ctrl+Shift+P
+→ Python: Select Interpreter
+→ .venv
+F5 debug, F10 step over</code></div>
+      <div><b>Jupyter</b><code>uv add --dev jupyter
+uv run jupyter lab
+# or open .ipynb in VS Code
+# and pick .venv as kernel</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What is a virtual environment, and why use one?</b><br>A folder (usually <code>.venv</code>) with its own Python and its own installed packages for one project. It keeps projects that need different versions of the same package from breaking each other, and it makes the project's needs explicit and reproducible.</p>
+      <p><b>Q. requirements.txt vs pyproject.toml vs a lock file?</b><br><code>requirements.txt</code> is a plain list of packages for pip, often fully pinned by <code>pip freeze</code>. <code>pyproject.toml</code> is the modern project file: name, version, the dependencies you chose (usually as ranges) and tool settings. A lock file (<code>uv.lock</code>, <code>poetry.lock</code>) records the exact resolved version of every package, dependencies of dependencies included, so every install is identical.</p>
+      <p><b>Q. Is Python compiled or interpreted?</b><br>Both, in a way: CPython compiles source to bytecode automatically (cached as <code>.pyc</code> files) and then interprets the bytecode. There is no separate compile step for you to run, so it is called interpreted.</p>
+      <p><b>Q. How do you install a specific package version on a Databricks cluster?</b><br>In a notebook, <code>%pip install requests==2.32.3</code> (notebook-scoped; the Python process restarts, so put it at the top). For every notebook and job on the cluster, add it as a cluster library or job library with the pinned version. Check the runtime's release notes first, since many libraries are already installed.</p>
+      <p><b>Q. What does <code>if __name__ == "__main__":</code> do?</b><br>Python sets <code>__name__</code> to <code>"__main__"</code> in the file you run directly, and to the module's name when the file is imported. So the code under the check runs when you execute the script, but not when another file imports its functions (lesson 11).</p>
+      <p><b>Q. pip says a package is installed, but import fails. Why?</b><br>pip and python belong to different Pythons (a different venv, or the system one). Check with <code>python -m pip --version</code> and <code>import sys; print(sys.executable)</code>, and install with <code>python -m pip install …</code>.</p>
+      <p><b>Q. Why pin versions in a production pipeline?</b><br>So a rebuild months later installs the same code. Unpinned packages pick up new major versions with breaking changes, which fail at 2 AM with no code change on your side. Pin exact versions or use a lock file, and upgrade on purpose, with tests.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lessonLink=n=>{const l=PY.LESSONS.find(x=>x[0]===n);return l?`<a href="${esc(PY.lessonHref(l))}">lesson ${n} · ${esc(l[1])}</a>`:''};
+
+PY.nav($('#nav'),'01');
+$('#sqlLink').href=PY.href(PY.SQL_HOME[0],PY.SQL_HOME[1]);
+
+/* ---------- terminal blocks: muted prompt, bold command, comments ---------- */
+const PROMPT=/^((?:\(\.venv\) )?(?:\$|PS>|>>>|\.\.\.) ?)(.*)$/;
+const termHTML=txt=>txt.replace(/^\n/,'').split('\n').map(l=>{
+  const m=l.match(PROMPT);
+  if(m){const i=m[2].indexOf('  # ');const cmd=i>=0?m[2].slice(0,i):m[2],cm=i>=0?m[2].slice(i):'';return `<span class="pr">${esc(m[1])}</span><span class="cmd">${esc(cmd)}</span>${cm?`<span class="cm">${esc(cm)}</span>`:''}`}
+  if(/^# /.test(l))return `<span class="cm">${esc(l)}</span>`;
+  return `<span class="o">${esc(l)}</span>`;
+}).join('\n');
+document.querySelectorAll('pre.term').forEach(p=>{p.innerHTML=termHTML(p.textContent)});
+
+/* ---------- OS tabs: one choice for the whole page ---------- */
+let OS=(()=>{try{const s=localStorage.getItem('py-os');if(s)return s}catch(e){}const u=navigator.userAgent;return /Windows/.test(u)?'win':/Linux|X11/.test(u)&&!/Android/.test(u)?'linux':'mac'})();
+const osGroups=[...document.querySelectorAll('.ostab')];
+const syncOS=()=>osGroups.forEach(g=>{let k=g._p.findIndex(p=>p.dataset.os.split(' ').includes(OS));if(k<0)k=0;g._p.forEach((p,i)=>{p.hidden=i!==k});press(g.querySelector('.osbar'),k)});
+osGroups.forEach(g=>{
+  g._p=[...g.children];
+  const bar=document.createElement('div');bar.className='osbar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Operating system');
+  bar.innerHTML=g._p.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.dataset.label)}</button>`).join('');
+  g.prepend(bar);
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=g._p[+b.dataset.i].dataset.os.split(' ');if(!t.includes(OS)){OS=t[0];try{localStorage.setItem('py-os',OS)}catch(x){}}syncOS()});
+});
+syncOS();
+
+/* ---------- Step 1: pipeline map ---------- */
+{
+  const N={
+    airflow:['Airflow DAG','schedules steps 1 to 5 every night at 2 AM','A DAG file lists FoodRun\'s nightly steps, their order and their schedule. If step 3 fails, Airflow retries it and alerts the team. The file is ordinary Python.','apache-airflow (also Dagster, Prefect)',['05','11']],
+    api:['Pull from the API','orders, page by page','A script calls FoodRun\'s orders API page by page and saves each page of JSON.','requests',['13']],
+    land:['Land raw files','S3 or ADLS','The untouched JSON goes into cloud storage as the raw "Bronze" layer, so you can always re-run from the source.','boto3 (AWS), azure-storage-blob, google-cloud-storage',['07']],
+    spark:['Transform','PySpark job','A PySpark job cleans and joins millions of rows across many machines (Databricks, EMR or Dataproc), turning Bronze into clean Silver and Gold tables.','pyspark',[]],
+    qual:['Check quality','stop bad rows','Checks catch bad data before anyone sees it: amounts that aren\'t numbers (order 110 has 32O), unknown customers (customer 99), duplicate order ids (108).','Great Expectations, your own validators',['08','16']],
+    load:['Load','warehouse tables','Clean rows are written to the warehouse tables that the SQL chapter queries.','sqlite3, psycopg, SQLAlchemy, warehouse connectors',['14']],
+    tests:['Unit tests','pytest','Small automatic checks that each pipeline function still does what it should, run on every code change.','pytest',['16']],
+    util:['Utilities','log parsers, renamers','Small helpers: a log parser for the pipeline\'s app.log, a file renamer, a schema comparer.','re, pathlib, csv, json (all built in)',['06','07']],
+    small:['Small data','pandas, Polars','When the data fits on one machine, pandas or Polars is faster to write than Spark.','pandas, polars',['15']],
+    kafka:['Streaming','Kafka','Producers send each new order as an event the moment it happens; consumers read them in real time.','confluent-kafka',[]]
+  };
+  const btn=(k,cls)=>`<button type="button" class="${cls}" data-k="${k}" aria-pressed="false">${esc(N[k][0])}<small>${esc(N[k][1])}</small></button>`;
+  $('#f1orch').innerHTML=btn('airflow','orch');
+  $('#f1flow').innerHTML=['api','land','spark','qual','load'].map(k=>btn(k,'node')).join('');
+  $('#f1side').innerHTML=['tests','util','small','kafka'].map(k=>btn(k,'node')).join('');
+  const all=[...document.querySelectorAll('#f1 [data-k]')];
+  const show=k=>{
+    all.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+    const [t,,what,lib,ls]=N[k];
+    $('#f1detail').innerHTML=`<h4>${esc(t)}</h4><p>${esc(what)}</p><p><b>Python library:</b> <code>${esc(lib)}</code></p><p><b>In this course:</b> ${ls.length?ls.map(lessonLink).join(', '):'beyond this chapter; the Python basics here come first.'}</p>`;
+  };
+  document.querySelector('#f1').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)show(b.dataset.k)});
+  show('api');
+}
+
+/* ---------- Step 2: top-to-bottom stepper ---------- */
+const REPORT=[
+  ['# report.py: FoodRun\'s nightly summary',null,'Line 1 is a comment. Python skips it.'],
+  ['print("FoodRun nightly report")','FoodRun nightly report','Line 2 calls print(). The text appears in the output.'],
+  ['print("Orders today:", 12)','Orders today: 12','Line 3 prints two values. print() puts a space between them.'],
+  ['print("Revenue so far (₹):", 260 + 778 + 448)','Revenue so far (₹): 1486','Line 4 works out 260 + 778 + 448 first, then prints the answer.'],
+  ['print("Report finished")','Report finished','Line 5 is the last line. Python reached the end of the file, so the program stops.']];
+{
+  const L=$('#f2lines'),out=$('#f2out'),cap=$('#f2cap'),nx=$('#f2next'),all=$('#f2all'),ty=$('#f2typo');
+  let pos=-1,stopped=false,html='';
+  const code=i=>ty.checked&&i===3?REPORT[3][0].replace('print','prnt'):REPORT[i][0];
+  const draw=()=>{
+    L.innerHTML=REPORT.map((r,i)=>{let c='ln';if(i===pos)c+=stopped?' err':' cur';else if(i<pos)c+=' done';else if(stopped)c+=' never';return `<div class="${c}"><span class="no">${i+1}</span><span>${esc(code(i))}</span></div>`}).join('');
+    out.innerHTML=html||'<span class="pr">(nothing printed yet)</span>';
+    nx.disabled=all.disabled=stopped||pos>=REPORT.length-1;
+  };
+  const reset=()=>{pos=-1;stopped=false;html='';cap.textContent='Press "Run next line". The highlighted line is the one Python is running.';draw()};
+  const step=()=>{
+    if(stopped||pos>=REPORT.length-1)return;
+    pos++;
+    html=html.replace(/ class="new"/g,'');
+    if(ty.checked&&pos===3){
+      stopped=true;
+      html+=`<span class="e new">Traceback (most recent call last):\n  File "/Users/you/foodrun/report.py", line 4, in &lt;module&gt;\n    ${esc(code(3))}\n    ^^^^\nNameError: name 'prnt' is not defined. Did you mean: 'print'?</span>`;
+      cap.textContent='Line 4 has a typo. Python stops here with a NameError. Lines 2 and 3 already printed; line 5 never runs.';
+    }else{
+      const o=REPORT[pos][1];if(o!==null)html+=`<span class="new">${esc(o)}</span>\n`;
+      cap.textContent=REPORT[pos][2];
+    }
+    draw();
+  };
+  nx.onclick=step;
+  all.onclick=()=>{while(!stopped&&pos<REPORT.length-1)step()};
+  $('#f2reset').onclick=reset;ty.onchange=reset;reset();
+}
+PY.mount($('#try1'),{id:'p01-try1',rows:4,code:`print("Hello, data engineer")
+print("FoodRun has", 12, "orders")
+print(260 + 778)`,examples:[
+  {label:'Hello',code:`print("Hello, data engineer")
+print("FoodRun has", 12, "orders")
+print(260 + 778)`},
+  {label:'Text and numbers',code:`print("Order", 101, "costs ₹", 260)
+print("Order", 102, "costs ₹", 778)`},
+  {label:'Sums first, then print',code:`print(260 + 778 + 448)
+print(1486 - 90)
+print(260 * 2)`}
+]});
+const REPORT_CODE=REPORT.map(r=>r[0]).join('\n');
+PY.mount($('#try2'),{id:'p01-try2',rows:6,code:REPORT_CODE,examples:[
+  {label:'Runs top to bottom',code:REPORT_CODE},
+  {label:'Typo on line 4',code:REPORT_CODE.replace('print("Revenue','prnt("Revenue')},
+  {label:'Swap two lines',code:[REPORT[0][0],REPORT[4][0],REPORT[2][0],REPORT[3][0],REPORT[1][0]].join('\n')}
+]});
+
+/* ---------- Step 3: same code, four ways to run ---------- */
+{
+  const M=[
+    ['REPL',[['h','Terminal'],['p','$ ','python3'],['o','Python 3.12.7 (main, …) on darwin'],['p','>>> ','260 + 778'],['v','1038'],['p','>>> ','print("Orders loaded")'],['o','Orders loaded'],['p','>>> ','448 * 2'],['v','896']],'The REPL runs one line at a time and shows the value of every line you type. print() output and bare values both appear.'],
+    ['Script',[['h','load.py'],['f','260 + 778\nprint("Orders loaded")\n448 * 2'],['h','Terminal'],['p','$ ','python3 load.py'],['o','Orders loaded']],'The script runs all three lines, top to bottom. Only print() shows anything: the two sums are worked out and thrown away.'],
+    ['Notebook',[['c','In [1]:','260 + 778'],['c','Out[1]:','1038','v'],['c','In [2]:','print("Orders loaded")\n448 * 2'],['c','','Orders loaded','o'],['c','Out[2]:','896','v']],'A notebook runs one cell at a time. Each cell shows its printed text plus the value of its last line. The boxes on this page work the same way.'],
+    ['Module (-m)',[['h','Terminal'],['p','$ ','python3 -m venv .venv'],['p','$ ','python3 -m pip --version'],['o','pip 24.2 from /opt/homebrew/lib/python3.12/site-packages/pip (python 3.12)']],'-m means "find this module by name inside this Python and run it". python3 -m venv and python3 -m pip are the most common. The pip line shows which Python it belongs to.']];
+  const view=$('#f3view'),cap=$('#f3cap');let timers=[];
+  const render=i=>{
+    timers.forEach(clearTimeout);timers=[];
+    const [,items,say]=M[i];cap.textContent=say;
+    let h='',blocks=[];
+    items.forEach(it=>{
+      if(it[0]==='h')blocks.push({t:'h',s:`<div class="panel-h">${esc(it[1])}</div>`});
+      else if(it[0]==='f')blocks.push({t:'f',s:`<pre>${esc(it[1])}</pre>`});
+      else if(it[0]==='c')blocks.push({t:'c',s:`<div class="cell"><span class="lab">${esc(it[1])}</span>${it[3]?`<pre class="outp tout"><span class="${it[3]==='v'?'v':''}">${esc(it[2])}</span></pre>`:`<pre>${esc(it[2])}</pre>`}</div>`});
+      else{const last=blocks[blocks.length-1];const line=it[0]==='p'?`<span class="pr">${esc(it[1])}</span><b>${esc(it[2])}</b>`:it[0]==='v'?`<span class="v">${esc(it[1])}</span>`:esc(it[1]);
+        if(last&&last.t==='t')last.lines.push(line);else blocks.push({t:'t',lines:[line]})}
+    });
+    view.innerHTML=blocks.map(b=>b.t==='t'?`<pre class="tout">${b.lines.map(l=>`<span class="ol">${l}</span>`).join('\n')}</pre>`:b.s).join('');
+    view.style.display='grid';view.style.gap='10px';
+    if(calm())return;
+    const parts=[...view.querySelectorAll('.ol,.cell')];
+    parts.forEach(p=>{p.style.opacity='0'});
+    parts.forEach((p,j)=>timers.push(setTimeout(()=>{p.style.transition='opacity .3s';p.style.opacity='1'},120+j*220)));
+  };
+  pickRow($('#f3pick'),M.map(m=>m[0]),render);press($('#f3pick'),0);render(0);
+}
+PY.mount($('#try3'),{id:'p01-try3',rows:5,code:`# Printed text shows, and so does the value of the last line.
+print("Orders loaded")
+260 + 778 + 448`,examples:[
+  {label:'Last line is a value',code:`print("Orders loaded")
+260 + 778 + 448`},
+  {label:'Value in the middle (lost)',code:`260 + 778
+print("Orders loaded")`},
+  {label:'Text as a value: note the quotes',code:`"FoodRun"`},
+  {label:'Same text, printed',code:`print("FoodRun")`}
+]});
+
+/* ---------- PATH lookup figure (steps 4 and 5) ---------- */
+const pathFig=(root,o)=>{
+  root.innerHTML=`${o.cmds.length>1?'<div class="pick mono" role="group" aria-label="Command"></div>':''}<div class="ctl"><label><input type="checkbox"> ${o.toggle}</label></div><pre class="term"></pre><div class="pdirs"></div><div class="row"><button type="button" class="btn pri">Look it up</button></div><div class="verdict" aria-live="polite"></div><p class="cap"></p>`;
+  const q=s=>root.querySelector(s),cb=q('input'),term=q('pre'),dirs=q('.pdirs'),go=q('.btn'),say=q('.verdict'),cap=q('.cap');
+  let cmd=o.cmds[0],timers=[];cb.checked=o.on;
+  const list=()=>o.dirs.filter(d=>!d.only||cb.checked);
+  const draw=()=>{
+    timers.forEach(clearTimeout);timers=[];
+    term.innerHTML=termHTML(`${o.prompt(cb.checked)}${cmd}`);
+    dirs.innerHTML=list().map((d,i)=>`<div class="pdir${d.only?' add':''}"><span class="ix">${i+1}</span><span>${esc(d.p)}${d.only?' <span class="mut">(added by activate)</span>':''}</span><span class="f">${esc(Object.keys(d.has(cb.checked)).join(', ')||'(no Python here)')}</span></div>`).join('');
+    say.className='verdict';say.innerHTML='<span class="mut">Press "Look it up".</span>';cap.textContent=o.cap(cb.checked);
+  };
+  go.onclick=()=>{
+    draw();
+    const L=list(),els=[...dirs.children];let hit=-1;
+    for(let i=0;i<L.length;i++)if(L[i].has(cb.checked)[cmd]){hit=i;break}
+    const end=()=>{
+      if(hit<0){say.className='verdict no';say.innerHTML=`<code>zsh: command not found: ${esc(cmd)}</code><br>${esc(o.none(cmd))}`;}
+      else{say.className='verdict ok';say.innerHTML=`<code>${esc(cmd)}</code> → <code>${esc(L[hit].p)}/${esc(cmd)}</code><br>${esc(L[hit].has(cb.checked)[cmd])}`}
+    };
+    const n=hit<0?L.length:hit+1;
+    for(let i=0;i<n;i++){const f=()=>{els.forEach(e=>e.classList.remove('look'));els[i].classList.add(i===hit?'hit':'miss');if(i===n-1)end();else els[i+1]&&els[i+1].classList.add('look')};
+      if(calm())f();else timers.push(setTimeout(f,350*i+150))}
+  };
+  if(o.cmds.length>1){const pk=q('.pick');pickRow(pk,o.cmds,i=>{cmd=o.cmds[i];draw()});press(pk,0)}
+  cb.onchange=draw;draw();
+};
+pathFig($('#f4'),{cmds:['python3'],toggle:'Homebrew Python 3.12 is installed',on:true,prompt:()=>'$ which ',
+  dirs:[{p:'/opt/homebrew/bin',has:b=>b?{python3:'Python 3.12.7, installed by Homebrew. Yours to use for projects.'}:{}},{p:'/usr/local/bin',has:()=>({})},{p:'/usr/bin',has:()=>({python3:'Python 3.9.6, the copy Apple ships for macOS itself. Too old for this course.'})},{p:'/bin',has:()=>({})}],
+  cap:b=>b?'Your PATH, in order. The shell checks each folder and stops at the first python3 it finds.':'Without Homebrew\'s Python, the first python3 on the PATH is Apple\'s old 3.9 in /usr/bin.',
+  none:()=>''});
+pathFig($('#f5b'),{cmds:['python','pip','python3'],toggle:'Activated: <code>source .venv/bin/activate</code>',on:false,prompt:b=>b?'(.venv) $ which ':'$ which ',
+  dirs:[{p:'/Users/you/foodrun-etl/.venv/bin',only:true,has:()=>({python:'The venv\'s Python 3.12.7, with this project\'s packages (requests, pandas).',python3:'The same venv Python, under its other name.',pip:'The venv\'s pip: it installs into .venv only.'})},{p:'/opt/homebrew/bin',has:()=>({python3:'Homebrew\'s Python 3.12.7. Packages installed with it are global, shared by every project.',pip3:''})},{p:'/usr/bin',has:()=>({python3:'Apple\'s Python 3.9.6.'})}],
+  cap:b=>b?'activate put .venv/bin at the front of the PATH, so python, python3 and pip all mean the venv\'s copies.':'Not activated: the PATH has no venv folder. Pick a command and look it up, then tick "Activated" and look again.',
+  none:c=>c==='pip'?'Homebrew names it pip3, not pip. Activate the venv and pip exists.':'macOS has no plain python command by default. Activate the venv and python exists.'});
+PY.mount($('#try4'),{id:'p01-try4',rows:4,autorun:false,code:`import sys
+print(sys.version)
+print(sys.platform)`});
+
+/* ---------- Step 5: why one venv per project ---------- */
+{
+  const root=$('#f5');
+  root.innerHTML=`<div class="pick" role="group" aria-label="Where packages go"></div><div class="row"><button type="button" class="btn pri" data-a="A">pip install pandas==1.5.3 (for A)</button><button type="button" class="btn pri" data-a="B">pip install pandas==2.2.3 (for B)</button><button type="button" class="btn" data-a="z">Start over</button></div><div class="stage"></div><p class="cap"></p>`;
+  const stage=root.querySelector('.stage'),cap=root.querySelector('.cap'),pk=root.querySelector('.pick');
+  const NEED={A:['foodrun-reports','needs pandas 1.5: its code uses df.append()','1.5'],B:['foodrun-etl','needs pandas 2.2: its code uses df.map()','2.2']};
+  let mode=0,inst={g:null,A:null,B:null},fresh='';
+  const pkg=(v,k)=>v?`<span class="pkg${fresh===k?' new':''}">pandas ${esc(v)}</span>`:'<span class="pkg none">no pandas</span>';
+  const status=(p,v)=>{
+    if(!v)return '<div class="stat">Not installed yet: <code>ModuleNotFoundError</code></div>';
+    if(v.startsWith(NEED[p][2]))return '<div class="stat ok">Works</div>';
+    return p==='A'?'<div class="stat no">Breaks: <code>AttributeError: \'DataFrame\' object has no attribute \'append\'</code> (removed in pandas 2.0)</div>':'<div class="stat no">Breaks: <code>AttributeError: \'DataFrame\' object has no attribute \'map\'</code> (added in pandas 2.1)</div>';
+  };
+  const draw=()=>{
+    const card=p=>{const v=mode===0?inst.g:inst[p];return `<div class="proj"><h4>${esc(NEED[p][0])}/</h4><small>Project ${p}: ${esc(NEED[p][1])}</small>${mode===1?`<div class="store"><h4>.venv/</h4>${pkg(inst[p],p)}</div>`:''}${status(p,v)}</div>`};
+    stage.innerHTML=`<div class="projs">${card('A')}${card('B')}</div>${mode===0?`<div class="store mt"><h4>Global site-packages (shared by every project)</h4>${pkg(inst.g,'g')}</div>`:''}`;
+    fresh='';
+    const both=mode===0?inst.g:inst.A&&inst.B;
+    cap.textContent=mode===0?(inst.g?(inst.g.startsWith('2')&&inst.A!==null?'Installing for B replaced A\'s pandas. There is only one shared slot, so A broke without anyone touching it.':'One shared slot for pandas. Now install for the other project.'):'Everything global: both projects share one place for packages. Install for A, then for B.'):(both?'Each project has its own .venv with its own pandas. Both work.':'One venv per project: each install lands in that project\'s own .venv.');
+  };
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='z')inst={g:null,A:null,B:null};
+    else{const v=a==='A'?'1.5.3':'2.2.3';if(mode===0){inst.g=v;fresh='g';inst[a]=v}else{inst[a]=v;fresh=a}}
+    draw()});
+  pickRow(pk,['Everything global','One venv per project'],i=>{mode=i;inst={g:null,A:null,B:null};draw()});press(pk,0);draw();
+}
+PY.mount($('#try5'),{id:'p01-try5',rows:3,autorun:false,code:`import sys
+print(sys.prefix)
+print(sys.base_prefix)`});
+
+/* ---------- Step 6: pinning over time ---------- */
+{
+  const root=$('#f6');
+  const SPECS=['pandas','pandas>=1.5','pandas>=1.5,<2','pandas==1.5.3','pip freeze (every package pinned)'];
+  const FROZEN='numpy==1.24.1\npandas==1.5.3\npython-dateutil==2.8.2\npytz==2022.7\nsix==1.16.0';
+  root.innerHTML=`<div class="panel-h">requirements.txt says</div><div class="pick mono" role="group" aria-label="Requirement"></div><div class="panel-h">Install it</div><div class="pick" role="group" aria-label="When"></div><pre></pre><div class="pinres"></div><div class="verdict" aria-live="polite"></div><p class="cap">A FoodRun reports project written in early 2023 with pandas 1.5. Its code calls df.append(), which pandas 2.0 removed. Pick a line for requirements.txt, then install on day one and again a year and a half later.</p>`;
+  const [pkS,pkT]=root.querySelectorAll('.pick'),pre=root.querySelector('pre'),res=root.querySelector('.pinres'),say=root.querySelector('.verdict');
+  let s=0,t=0;
+  const draw=()=>{
+    pre.textContent=`# requirements.txt\n${s===4?FROZEN:SPECS[s]}`;
+    let pd='1.5.3',np='1.24.1',ok=true,why='Day one: everything installs at its newest version, and the code works.';
+    if(t===1){
+      if(s<=1){pd='2.2.x';np='2.0.x';ok=false;why='Nothing stops pip from picking pandas 2.2, so df.append() fails: AttributeError: \'DataFrame\' object has no attribute \'append\'. Same code, new install, broken pipeline.'}
+      else if(s<=3){np='2.0.x';ok=false;why='pandas stays at 1.5.3, but its dependency numpy was not pinned. pip installs numpy 2.0, and pandas 1.5.3 was built for NumPy 1.x, so import pandas fails ("A module that was compiled using NumPy 1.x cannot be run in NumPy 2.0"). Pinning only your own packages isn\'t enough.'}
+      else why='Every package, dependencies included, is pinned. The install a year and a half later is identical to day one. This is what a lock file gives you.';
+    }
+    res.innerHTML=`<div><small>pandas installed</small><b>${pd}</b></div><div><small>numpy installed</small><b>${np}</b></div><div><small>The reports job</small><b>${ok?'works':'breaks'}</b></div>`;
+    say.className='verdict '+(ok?'ok':'no');say.textContent=why;
+  };
+  pickRow(pkS,SPECS,i=>{s=i;draw()});pickRow(pkT,['Jan 2023 (day one)','Mid-2024 (new laptop)'],i=>{t=i;draw()});press(pkS,0);press(pkT,0);draw();
+}
+PY.mount($('#try6'),{id:'p01-try6',rows:3,autorun:false,timeout:60000,code:`import pandas
+print(pandas.__version__)`,examples:[
+  {label:'Installed: pandas',code:`import pandas
+print(pandas.__version__)`},
+  {label:'Not installed here',code:`import great_expectations
+print("you won't see this line")`}
+]});
+
+/* ---------- Step 7: project files ---------- */
+{
+  const F=[
+    ['foodrun-etl/',0,null,'',''],
+    ['.venv/',1,false,'(hundreds of files: its own python, pip, and every installed package)','Made by uv (or python -m venv). Never commit it: it is big and built for your computer only. Anyone can rebuild it with uv sync.'],
+    ['.gitignore',1,true,'.venv/\n__pycache__/','Tells Git which files to leave out. Commit it, and make sure .venv/ is listed.'],
+    ['.python-version',1,true,'3.12','Made by uv init: the Python version this project uses. Commit it.'],
+    ['pyproject.toml',1,true,'[project]\nname = "foodrun-etl"\nversion = "0.1.0"\ndescription = "Add your description here"\nreadme = "README.md"\nrequires-python = ">=3.12"\ndependencies = [\n    "pandas>=2.2.3",\n    "pyarrow>=18.1.0",\n    "requests>=2.32.3",\n]\n\n[dependency-groups]\ndev = [\n    "pytest>=8.3.4",\n    "ruff>=0.8.2",\n]','The project file. uv add wrote the packages you asked for, as ranges. Commit it.'],
+    ['uv.lock',1,true,'version = 1\nrequires-python = ">=3.12"\n\n[[package]]\nname = "certifi"\nversion = "2024.8.30"\nsource = { registry = "https://pypi.org/simple" }\n…\n\n[[package]]\nname = "requests"\nversion = "2.32.3"\n…','The lock file: the exact version of all packages, the ones you chose and their dependencies. Written by uv; never edit it by hand. Commit it.'],
+    ['main.py',1,true,'def main():\n    print("Hello from foodrun-etl!")\n\n\nif __name__ == "__main__":\n    main()','The starter script from uv init. uv run python main.py prints Hello from foodrun-etl!. Commit it.'],
+    ['README.md',1,true,'','A description of the project for people. uv init makes it empty. Commit it.']];
+  const tree=$('#f7tree'),pre=$('#f7file'),say=$('#f7say');
+  tree.innerHTML=F.map((f,i)=>f[2]===null?`<div class="mut" style="font:600 13.5px 'JetBrains Mono',monospace;padding:4px 2px">${esc(f[0])}</div>`:`<button type="button" class="ind${f[2]?'':' no'}" data-i="${i}" aria-pressed="false"><span>${esc(f[0])}</span><small>${f[2]?'commit':'don\'t commit'}</small></button>`).join('');
+  const show=i=>{[...tree.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));pre.textContent=F[i][3]||'(empty)';say.className='verdict '+(F[i][2]?'ok':'no');say.textContent=F[i][4]};
+  tree.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+  show(4);
+}
+
+/* ---------- Step 8: which interpreter does VS Code use? ---------- */
+{
+  const I=[
+    ['Python 3.9.6 /usr/bin/python3','3.9.6',false,'Apple\'s system Python. It has no pandas, so Pylance underlines the import and running the file fails.'],
+    ['Python 3.12.7 /opt/homebrew/bin/python3','3.12.7',false,'The right version, but the global Homebrew Python. pandas was installed into .venv, not here, so the import still fails.'],
+    ['Python 3.12.7 (\'.venv\': venv) ./.venv/bin/python','3.12.7 (\'.venv\': venv)',true,'The project\'s venv, where pandas lives. No underline, and the file runs. The status bar shows .venv.']];
+  const v=$('#f8vsc'),cap=$('#f8cap');
+  const draw=i=>{
+    const [,sb,ok,say]=I[i];
+    v.innerHTML=`<div class="bar"><span>report.py — foodrun-etl</span><span>${ok?'0 problems':'<span class="prob">1 problem</span>'}</span></div>
+<div class="ed"><div class="ln"><span class="no">1</span><span><span class="k">import</span> <span class="${ok?'':'squig'}">pandas</span></span></div><div class="ln"><span class="no">2</span><span>print(pandas.__version__)</span></div></div>
+${ok?'':'<div class="trm prob">Import "pandas" could not be resolved  Pylance(reportMissingImports)</div>'}
+<div class="trm"><span class="mut">TERMINAL · Run Python File</span>\n${ok?'2.2.3':'<span class="prob">ModuleNotFoundError: No module named \'pandas\'</span>'}</div>
+<div class="sb"><span>Python ${esc(sb)}</span><span>Ln 2, Col 26</span></div>`;
+    cap.textContent=say;
+  };
+  pickRow($('#f8pick'),I.map(x=>x[0]),draw);press($('#f8pick'),0);draw(0);
+}
+
+/* ---------- Step 9: the folder you run from ---------- */
+{
+  const R=[
+    ['Run from foodrun-etl/','~/foodrun-etl $ ','python3 hello_pipeline.py','~/foodrun-etl/',true],
+    ['Run from foodrun-etl/data/','~/foodrun-etl/data $ ','python3 ../hello_pipeline.py','~/foodrun-etl/data/',false]];
+  const draw=i=>{
+    const [,pr,cmd,cwd,ok]=R[i];
+    $('#f9cmd').innerHTML=`<span class="pr">${esc(pr)}</span><span class="cmd">${esc(cmd)}</span>`;
+    const mark=s=>`<span class="k"><b>${esc(s)}</b></span>`;
+    $('#f9tree').innerHTML=`${i===0?mark('foodrun-etl/   ← you are here'):'foodrun-etl/'}\n├── hello_pipeline.py\n└── ${i===1?mark('data/   ← you are here'):'data/'}\n    ├── ${ok?mark('orders.csv   ✓ found'):'orders.csv'}\n    └── …${ok?'':`\n        <span class="s">data/orders.csv   ✗ no such folder here</span>`}`;
+    const s=$('#f9say');
+    s.className='verdict '+(ok?'ok':'no');
+    s.innerHTML=ok?`Python looks for <code>${esc(cwd)}</code> + <code>data/orders.csv</code> → it exists. The script prints the four counts.`:`Python looks for <code>${esc(cwd)}</code> + <code>data/orders.csv</code> = <code>~/foodrun-etl/data/data/orders.csv</code>, which doesn't exist.<br><code>FileNotFoundError: [Errno 2] No such file or directory: 'data/orders.csv'</code>`;
+  };
+  pickRow($('#f9pick'),R.map(r=>r[0]),draw);press($('#f9pick'),0);draw(0);
+}
+const HELLO=`# hello_pipeline.py
+"""A tiny script: count FoodRun orders per status from a CSV file."""
+import csv
+from collections import Counter
+
+def main():
+    with open("data/orders.csv", newline="") as f:
+        statuses = [row["status"].strip().upper() for row in csv.DictReader(f)]
+    for status, count in Counter(statuses).most_common():
+        print(f"{status:<17} {count}")
+
+if __name__ == "__main__":      # run main() only when executed directly (lesson 11)
+    main()`;
+PY.mount($('#try9'),{id:'p01-try9',rows:13,autorun:false,code:HELLO,examples:[
+  {label:'The script',code:HELLO},
+  {label:'Wrong path',code:HELLO.replace('"data/orders.csv"','"orders.csv"')},
+  {label:'Where am I?',code:`import os
+print(os.getcwd())
+print(os.listdir("."))
+print(os.listdir("data"))`}
+]});
+
+/* ---------- Step 10: traceback anatomy ---------- */
+{
+  const EX=[
+    {label:'KeyError (one frame)',lines:[
+      ['Traceback (most recent call last):','head'],
+      ['  File "/Users/you/foodrun-etl/demo.py", line 3, in <module>','where'],
+      ['    print(orders[101])','code'],
+      ['          ~~~~~~^^^^^','code'],
+      ['KeyError: 101','last']],
+     steps:[
+      ['last','<b>1. The last line</b> names the error type, <code>KeyError</code>: a dict was asked for a key it doesn\'t have.'],
+      ['last','<b>2. The message</b> after the colon is the missing key: <code>101</code>, the number. The dict\'s key is the text <code>"101"</code>.'],
+      ['code','<b>3. The code line</b> shows what was running. The <code>~~~^^^</code> marks point at the exact part that failed: <code>orders[101]</code>.'],
+      ['where','<b>4. The File line</b> says where: <code>demo.py</code>, line 3. <code>&lt;module&gt;</code> means the top level of the file, not inside a function.'],
+      ['head','<b>5. "Most recent call last"</b> means the newest step is at the bottom. That is why you read upward.']]},
+    {label:'JSONDecodeError (library frames)',lines:[
+      ['Traceback (most recent call last):','head'],
+      ['  File "/Users/you/foodrun-etl/load_events.py", line 4, in <module>','mine'],
+      ['    event = json.loads(line)','mine'],
+      ['            ^^^^^^^^^^^^^^^^','mine'],
+      ['  File "/opt/homebrew/…/lib/python3.12/json/__init__.py", line 346, in loads','lib'],
+      ['    return _default_decoder.decode(s)','lib'],
+      ['           ^^^^^^^^^^^^^^^^^^^^^^^^^^','lib'],
+      ['  File "/opt/homebrew/…/lib/python3.12/json/decoder.py", line 337, in decode','lib'],
+      ['    obj, end = self.raw_decode(s, idx=_w(s, 0).end())','lib'],
+      ['               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^','lib'],
+      ['  File "/opt/homebrew/…/lib/python3.12/json/decoder.py", line 355, in raw_decode','lib'],
+      ['    raise JSONDecodeError("Expecting value", s, err.value) from None','lib'],
+      ['json.decoder.JSONDecodeError: Expecting value: line 1 column 42 (char 41)','last']],
+     steps:[
+      ['last','<b>1. The last line:</b> a <code>JSONDecodeError</code>. The text wasn\'t valid JSON: at column 42 a value was expected and the line just ended. (It is like line 8 of FoodRun\'s events file, which is cut off.)'],
+      ['lib','<b>2. Skip the library frames.</b> These three are inside Python\'s own json module. The bug is almost never there.'],
+      ['mine','<b>3. Find the first frame in your code:</b> <code>load_events.py</code>, line 4, <code>json.loads(line)</code>. That is where to look: what was in <code>line</code>?'],
+      ['head','<b>4. Reading order:</b> your call is at the top, the place deep inside the library where the error was raised is at the bottom. Start at the bottom, then climb to your own file.']]}];
+  const tb=$('#f10tb'),say=$('#f10say'),nx=$('#f10next');let ex=0,k=-1;
+  const draw=()=>{
+    const E=EX[ex],part=k>=0?E.steps[k][0]:null;
+    tb.innerHTML=E.lines.map(([t,p])=>`<span class="tl${p==='lib'?' lib':''}${part?(p===part?' hl':' dim'):''}">${esc(t)}</span>`).join('');
+    say.innerHTML=k<0?'<span class="mut">The traceback Python prints on your computer. Press "Read the next part".</span>':E.steps[k][1];
+    nx.disabled=k>=E.steps.length-1;
+  };
+  nx.onclick=()=>{k++;draw()};$('#f10reset').onclick=()=>{k=-1;draw()};
+  pickRow($('#f10pick'),EX.map(e=>e.label),i=>{ex=i;k=-1;draw()});press($('#f10pick'),0);draw();
+}
+PY.mount($('#try10'),{id:'p01-try10',rows:4,autorun:false,code:`# demo.py: the key is the text "101", but we ask for the number 101
+orders = {"101": 260}
+print(orders[101])`,examples:[
+  {label:'KeyError',code:`# demo.py: the key is the text "101", but we ask for the number 101
+orders = {"101": 260}
+print(orders[101])`},
+  {label:'NameError',code:`print("Pipeline started")
+prnt("Rows loaded: 14")`},
+  {label:'TypeError',code:`# text + number can't be joined with +
+print("Total: " + 1486)`},
+  {label:'ValueError',code:`# order 110's amount was typed with a letter O, not a zero
+int("32O")`},
+  {label:'IndexError',code:`# a list of 3 amounts (lesson 04): positions 0, 1, 2. There is no 3.
+[260, 778, 448][3]`},
+  {label:'SyntaxError',code:`print("Orders loaded)`},
+  {label:'IndentationError',code:`# the line after "if ...:" needs 4 spaces in front
+if True:
+print("Orders loaded")`},
+  {label:'AttributeError',code:`# None means "no value", e.g. Gita's missing email. It has no .upper()
+print(None.upper())`},
+  {label:'ModuleNotFoundError',code:`import great_expectations`},
+  {label:'FileNotFoundError',code:`# the file is data/orders.csv, not orders.csv
+open("orders.csv")`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#sandbox'),{id:'p01-sandbox',rows:8,autorun:false,code:`# A first FoodRun script: check the setup, then a tiny report
+import sys
+print("Python", sys.version)
+print("FoodRun nightly report")
+print("Orders today:", 12)
+print("Delivered revenue (₹):", 260 + 778 + 448 + 200 + 796 + 898 + 1046 + 339 + 320)
+print("Report finished")`,examples:[
+  {label:'Setup check + report',code:`import sys
+print("Python", sys.version)
+print("FoodRun nightly report")
+print("Orders today:", 12)
+print("Delivered revenue (₹):", 260 + 778 + 448 + 200 + 796 + 898 + 1046 + 339 + 320)
+print("Report finished")`},
+  {label:'Find the bug',code:`print("Extract: 14 rows read")
+print("Transform: 11 rows kept")
+print("Load: " + 11 + " rows written")
+print("Done")`},
+  {label:'Notebook-style value',code:`print("Average delivered order (₹):")
+(260 + 778 + 448 + 200 + 796 + 898 + 1046 + 339 + 320) / 9`}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'You save these two lines as load.py and run python3 load.py. What appears?',code:'260 + 778\nprint("Orders loaded")',opts:['1038 and then Orders loaded','Orders loaded','1038','Nothing'],a:1,why:'In a script only print() shows output. The sum is worked out and thrown away. In the REPL you would see 1038 too.'},
+  {q:'What does this print?',code:'print("Orders today:", 12)\nprint(260 + 778)',opts:['Orders today:12 and 260 + 778','Orders today: 12 and 1038','"Orders today:" 12 and 1038','An error: you can\'t mix text and numbers'],a:1,why:'Commas in print() separate values and print() puts one space between them. Python adds 260 + 778 before printing: 1038.'},
+  {q:'Project A needs pandas 1.5 and project B needs pandas 2.2 on the same laptop. What is the standard fix?',opts:['Install both versions globally','Use one virtual environment per project','Install pandas 2.2 and hope A works','Copy pandas into each project by hand'],a:1,why:'Each project gets its own .venv with its own packages, so the two pandas versions never meet.'},
+  {q:'pip install pandas says "Successfully installed", but python3 report.py fails with ModuleNotFoundError: No module named \'pandas\'. Most likely cause?',opts:['pandas is broken','The file name is wrong','pip installed into a different Python than the one python3 runs','You need to restart the computer'],a:2,why:'pip and python3 belonged to different Pythons. Activate the venv, or install with python -m pip install pandas so pip matches the Python you run.'},
+  {q:'A traceback ends with these lines. What should you read first?',code:'  File "/Users/you/foodrun-etl/demo.py", line 3, in <module>\n    print(orders[101])\nKeyError: 101',opts:['The top line, "Traceback (most recent call last)"','The last line: KeyError: 101','The file path','Nothing; search the internet first'],a:1,why:'Read bottom up. The last line is the error type and message; the lines above say where it happened (demo.py, line 3).'},
+  {q:'Which requirements.txt keeps a pipeline installing the same versions a year later?',opts:['pandas','pandas>=1.5','pandas==1.5.3 only','Every package pinned with == (pip freeze), or a lock file'],a:3,why:'Pinning only pandas leaves its dependencies, such as numpy, free to jump to new major versions. pip freeze or uv.lock pins everything.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p01',tasks:[
+  {q:'Print exactly: Hello, FoodRun',starter:'# print the text Hello, FoodRun\n',sol:'print("Hello, FoodRun")',h:'Text goes inside quotes inside print( ).'},
+  {q:'Print FoodRun has 7 customers using one print() with three values separated by commas. Write the 7 as a number, not text.',starter:'# one print(), three values: text, the number 7, text\n',sol:'print("FoodRun has", 7, "customers")',h:'print("FoodRun has", 7, "customers"). print() adds the spaces between values.'},
+  {q:'Orders 101, 102 and 103 cost ₹260, ₹778 and ₹448. Print their total, and let Python do the adding. (The output is just the number.)',starter:'# print the sum of 260, 778 and 448\n',sol:'print(260 + 778 + 448)',h:'Put the sum inside print( ): print(260 + 778 + 448).'},
+  {q:'Print three lines, in this order: Extract, Transform, Load.',starter:'# three print() lines, top to bottom\n',sol:'print("Extract")\nprint("Transform")\nprint("Load")',h:'Python runs top to bottom, so write the three print() calls in that order.'},
+  {q:'This script stops with a NameError on line 2. Fix it so all three lines print.',starter:'print("Pipeline started")\nprnt("Rows loaded: 14")\nprint("Pipeline finished")\n',sol:'print("Pipeline started")\nprint("Rows loaded: 14")\nprint("Pipeline finished")',h:'Read the last line of the error: name \'prnt\' is not defined. It is a typo.'},
+  {q:'This line gives a SyntaxError (unterminated string literal). Fix it so it prints Orders loaded',starter:'print("Orders loaded)\n',sol:'print("Orders loaded")',h:'A quote was opened but never closed. Add the closing " before the bracket.'},
+  {q:'This line gives a TypeError: you can\'t join text and a number with +. Fix it so it prints Total: 1486',starter:'print("Total: " + 1486)\n',sol:'print("Total:", 1486)',h:'Use a comma instead of +. print("Total:", 1486) puts one space between the values.'},
+  {q:'This script stops with a ModuleNotFoundError. Fix it so it prints which platform this Python runs on.',starter:'import sis\nprint(sys.platform)\n',sol:'import sys\nprint(sys.platform)',h:'The module is called sys. The error message names the module it couldn\'t find: \'sis\'.'},
+  {q:'Write a four-line report that prints exactly:<br><code>FoodRun nightly report</code><br><code>Orders today: 12</code><br><code>Revenue so far (₹): 1686</code><br><code>Report finished</code><br>Get 1686 by letting Python add 260, 778, 448 and 200.',html:true,starter:'# line 1: the title\n# line 2: "Orders today:" and the number 12\n# line 3: "Revenue so far (₹):" and the sum\n# line 4: "Report finished"\n',sol:'print("FoodRun nightly report")\nprint("Orders today:", 12)\nprint("Revenue so far (₹):", 260 + 778 + 448 + 200)\nprint("Report finished")',h:'Four print() calls. Line 3 is print("Revenue so far (₹):", 260 + 778 + 448 + 200).'}
+]});
+}
+</script>
+</body>
+</html>

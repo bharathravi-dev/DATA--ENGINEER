@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g0:light-dark(#8a8f96,#8d929a)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre{font-size:13px}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+pre .k{color:var(--acc-ink)}
+pre .c{color:var(--mut)}
+pre.term{background:var(--pan)}
+pre.term .p{color:var(--mut);user-select:none}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere}
+.verdict code{font-size:13px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.no b{color:var(--bad)}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+/* call stepper */
+.src{border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:6px 0;font:13px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.src .ln{display:flex;gap:10px;padding:0 10px 0 7px;white-space:pre;border-left:3px solid transparent;transition:background .25s}
+.src .ln i{font-style:normal;color:var(--mut);width:1.3em;text-align:right;flex:none;user-select:none}
+.src .ln.on{background:color-mix(in srgb,var(--acc) 24%,transparent);border-left-color:var(--acc)}
+.frames{display:flex;flex-direction:column-reverse;gap:8px}
+.frm{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:8px 10px}
+.frm>header{font:600 13px "JetBrains Mono",monospace;color:var(--mut);margin-bottom:6px;overflow-wrap:anywhere}
+.frm.call{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.frm.call>header{color:var(--acc-ink)}
+.frm.enter{animation:fin .45s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(-14px)}}
+.frm.leave{animation:fout .55s ease-in forwards}
+@keyframes fout{to{opacity:0;transform:translateX(40px)}}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.var{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font:13px "JetBrains Mono",monospace;max-width:100%}
+.var b{padding:3px 8px;background:var(--pan);font-weight:600;border-right:1px solid var(--line2);flex:none}
+.var span{padding:3px 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.var.new{animation:glow 1.3s ease-out}
+@keyframes glow{from{background:color-mix(in srgb,var(--acc) 50%,transparent)}}
+.ret{display:inline-block;margin-top:8px;font:600 13px "JetBrains Mono",monospace;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card));animation:glow 1.3s ease-out}
+.scr{border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.5 "JetBrains Mono",monospace;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scr::before{content:"Printed output";display:block;font:600 12px "Inter",sans-serif;color:var(--mut)}
+/* return vs print */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.box{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--pan);min-height:86px;display:grid;align-content:start;gap:6px}
+.box>small{font-weight:600;color:var(--mut);font-size:13px}
+.val{justify-self:start;font:600 16px "JetBrains Mono",monospace;padding:4px 12px;border-radius:8px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card));animation:pop .5s ease-out}
+.val.none{border-color:var(--line2);background:var(--card);color:var(--mut);font-style:italic}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+/* argument matcher */
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.slot{border:1px dashed var(--line2);border-radius:10px;padding:6px 10px;min-height:72px;display:grid;align-content:start;gap:2px;transition:background .3s,border-color .3s}
+.slot>small{font:600 12px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
+.slot>small i{font:500 11px "Inter",sans-serif;font-style:normal;display:block}
+.slot>b{font:600 15px "JetBrains Mono",monospace;overflow-wrap:anywhere;min-height:22px}
+.slot>em{font-style:normal;font-size:12px;color:var(--mut)}
+.slot.fill{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.slot.dflt{border-style:solid;background:var(--card)}
+.slot.miss{border-style:solid;border-color:var(--bad)}
+.slot.miss>em{color:var(--bad)}
+/* *args / **kwargs bags */
+.srcs{display:flex;flex-wrap:wrap;gap:8px}
+.bag{border:1px solid var(--line2);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;background:var(--pan);flex:1 1 140px}
+.bag>header{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.bag>header small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.bag .body{display:flex;flex-wrap:wrap;gap:4px;min-height:34px}
+.bag>footer{font:12px/1.5 "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere;min-height:18px}
+.bag.done>footer{color:var(--ink)}
+.bags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.ac{display:inline-flex;align-items:center;min-height:32px;max-width:100%;padding:2px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.ac.kw{border-left:4px solid var(--g2)}
+.ac.ps{border-left:4px solid var(--g1)}
+.ac.it{font-weight:500;min-height:28px;animation:pop .4s ease-out}
+/* mutable default */
+.fnc{border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:10px 12px;display:grid;gap:4px;font-size:14px}
+.fnc code{font-size:13px}
+.lobj{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:6px}
+.lobj>header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.nm{font:600 12px "JetBrains Mono",monospace;padding:2px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--pan);color:var(--ink)}
+.lobj .items{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:center}
+.lobj.shared{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 5%,var(--card))}
+.mem{display:grid;gap:8px}
+/* LEGB rings */
+.ring{border:1px solid var(--line2);border-radius:14px;padding:8px 10px 10px;display:grid;gap:6px;transition:background .3s,border-color .3s,opacity .3s}
+.ring>header{font:600 13px "Inter",sans-serif;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.ring>header b{color:var(--ink)}
+.ring .nms{display:flex;flex-wrap:wrap;gap:4px}
+.ring .nm{border-radius:6px;background:var(--card);font-weight:500;transition:background .3s}
+.ring.rb{background:color-mix(in srgb,var(--g0) 6%,var(--card))}
+.ring.rg{background:color-mix(in srgb,var(--g2) 7%,var(--card))}
+.ring.re{background:color-mix(in srgb,var(--g3) 8%,var(--card))}
+.ring.rl{background:color-mix(in srgb,var(--g1) 10%,var(--card))}
+.ring.look{border-color:var(--acc-ink)}
+.ring.found{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.ring.pass>header{text-decoration:line-through}
+.nm.hit{background:var(--acc);border-color:var(--acc);color:#1f1a12;font-weight:700}
+/* closures */
+.fcards{display:grid;gap:8px}
+.fcard{border:1px solid var(--line2);border-radius:12px;padding:8px 10px;background:var(--card);display:grid;gap:6px;animation:fin .4s ease-out}
+.fcard>header{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.pack{justify-self:start;font:12px "JetBrains Mono",monospace;color:var(--acc-ink);border:1px dashed var(--acc);border-radius:8px;padding:2px 8px}
+.amts{display:flex;flex-wrap:wrap;gap:4px}
+.amt{font:12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--mut)}
+.amt.keep{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink);font-weight:600}
+.ctl{display:grid;gap:6px}
+.ctl label{font-size:15px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+/* sorted with key */
+.srows{display:grid;gap:4px}
+.srow{display:grid;grid-template-columns:3.4em minmax(0,1fr) 4.4em minmax(0,9em);gap:8px;align-items:center;min-height:34px;padding:2px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px}
+.srow.hd{background:none;border:0;min-height:0;font-weight:600;color:var(--mut);font-size:12px}
+.srow b{font-variant-numeric:tabular-nums}
+.srow .st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.srow .k{font:12px "JetBrains Mono",monospace;color:var(--acc-ink);text-align:right;overflow-wrap:anywhere}
+/* reduce */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .ac{transition:opacity .3s}
+.chips .ac.used{opacity:.35;text-decoration:line-through}
+.chips .ac.now{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.accbox{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.accbox .big{font:700 26px "JetBrains Mono",monospace}
+.accbox code{color:var(--mut)}
+/* anatomy */
+pre .pt{border-radius:4px;transition:background .25s}
+pre .pt.on{background:color-mix(in srgb,var(--acc) 34%,transparent);outline:1px solid var(--acc)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Functions</h1>
+      <p>Lesson 05 of the Python chapter. After this page you can wrap FoodRun cleaning steps such as "fix this status" or "turn this amount into a number" in your own functions, call them with the right arguments, avoid the classic traps, and build a small pipeline from them.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Define a function with <code>def</code>, call it, and get a value back with <code>return</code></li>
+        <li>Pass arguments by position or by name, give parameters default values, and accept any number of arguments</li>
+        <li>Spot the mutable default trap and fix it</li>
+        <li>Know where Python looks for a name (LEGB), and what a closure remembers</li>
+        <li>Use <code>lambda</code> with <code>sorted</code>, <code>map</code>, <code>filter</code> and the <code>functools</code> helpers</li>
+        <li>Write type hints and docstrings, and design small, testable pipeline steps</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 to 04 (values and types, <code>if</code> and <code>for</code>, comprehensions, lists, tuples, sets and dicts, and <code>from foodrun import orders</code>). <b>New words here:</b> function, parameter, argument, return value, call stack, frame, default value, keyword argument, <code>*args</code>, <code>**kwargs</code>, scope, closure, lambda, type hint, docstring, pure function. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 12</span>
+    <h2>How do you give a piece of code a name and reuse it?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's order file has statuses like <code>"  delivered "</code> and <code>"Shipped"</code>. Every time you meet one, you trim the spaces and make it uppercase. Instead of writing those steps again and again, you write them once, give them a name, and use the name. That named, reusable block is a <b>function</b>: something goes in, work happens, a result comes out.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> clean_status(status):
+    s = status.strip()
+    <span class="k">return</span> s.upper()
+
+a = clean_status("  delivered ")
+b = clean_status("Shipped")
+print(a, b)        <span class="c"># DELIVERED SHIPPED</span></pre>
+        <p style="margin-top:12px">Read it piece by piece:</p>
+        <ul>
+          <li><code>def</code> starts a function <b>definition</b>. Then the name, brackets, and a colon.</li>
+          <li><code>status</code> inside the brackets is a <b>parameter</b>: a name for the value that will come in.</li>
+          <li>The indented lines are the <b>body</b>. They do not run when Python reads the <code>def</code>. They run each time you <b>call</b> the function.</li>
+          <li><code>return</code> sends a value back to whoever called.</li>
+          <li><code>clean_status("  delivered ")</code> is a <b>call</b>. The value in the brackets, <code>"  delivered "</code>, is an <b>argument</b>.</li>
+        </ul>
+        <p><b>Parameter or argument?</b> The parameter is the empty labelled box in the <code>def</code> line. The argument is the real value you put in that box when you call. One parameter, <code>status</code>; two calls, two different arguments.</p>
+        <p>Each call gets its own fresh set of variables, called a <b>frame</b>. Python keeps the frames in a pile called the <b>call stack</b>: a new frame goes on top when a call starts and is thrown away when it returns. Step through it on the right.</p>
+        <p><b>Why bother?</b> Reuse: fix a bug once and every caller gets the fix. Testing: you can check <code>clean_status</code> on its own (lesson 16). Reading: <code>clean_status(x)</code> says what it does. Building: a pipeline is just small functions joined together.</p>
+      </div>
+      <div class="figure"><div id="f1" class="figure" style="border:0;padding:0"></div></div>
+    </div>
+    <div class="callout"><h4>Common mistakes</h4><p><b>Calling before defining.</b> Python runs a file top to bottom. If the call comes before the <code>def</code>, you get <code>NameError: name 'clean_status' is not defined</code>. Put the <code>def</code> first.</p><p><b>Forgetting the brackets.</b> <code>print(clean_status)</code> does not call it. It prints the function itself, something like <code>&lt;function clean_status at 0xe92c50&gt;</code>. Add <code>( )</code> with an argument.</p></div>
+    <details class="deeper"><summary>Go deeper: def is a statement that runs</summary><div>
+      <p><code>def</code> is an ordinary statement. When Python reaches it, it builds a <b>function object</b> and stores it under the name, just like <code>x = 5</code> stores a number. That is why the frame on the right shows <code>clean_status</code> as a variable in the global frame. You can even redefine it later in the file; the newest <code>def</code> wins.</p>
+      <p>The call stack has a size limit (about 1,000 frames by default, see <code>sys.getrecursionlimit()</code>). A function that keeps calling itself with no stopping case raises <code>RecursionError</code>. You'll meet a function that calls itself on purpose in step 11.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 12</span>
+    <h2>return or print: what is the difference?</h2>
+    <p class="plain"><b>In plain words:</b> <code>print</code> writes a value on the screen for a person to read. <code>return</code> hands the value back to the code that called, so it can keep working with it. A kitchen that shouts "your biryani is ready" (print) is not the same as one that puts the biryani in your hands (return).</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> add_gst_print(amount):
+    print(amount * 1.05)
+
+<span class="k">def</span> add_gst(amount):
+    <span class="k">return</span> amount * 1.05
+
+x = add_gst_print(260)   <span class="c"># prints 273.0 ...</span>
+print(x)                 <span class="c"># ... but x is None</span>
+
+y = add_gst(260)         <span class="c"># prints nothing</span>
+print(y + 30)            <span class="c"># 303.0: y is a number you can use</span></pre>
+        <p style="margin-top:12px">A function with no <code>return</code> still gives something back: <code>None</code>, Python's "no value" (lesson 02). So <code>x</code> holds <code>None</code>, and <code>x + 30</code> would fail.</p>
+        <p><b>Rule:</b> functions should <code>return</code> their results. Printing belongs at the very top level of your program, where a person reads it. Lesson 08 shows <code>logging</code>, the grown-up way to report what a pipeline is doing.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f2pick" role="group" aria-label="Which version"></div>
+        <pre id="f2code"></pre>
+        <div class="two">
+          <div class="box"><small>Screen (what print shows)</small><div id="f2scr"></div></div>
+          <div class="box"><small>Variable that receives the call</small><div id="f2var"></div></div>
+        </div>
+        <div class="verdict" id="f2say" aria-live="polite">Pick a version to run it.</div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting return</h4><p>You write <code>amount * 1.05</code> as the last line but leave out <code>return</code>. The value is calculated and thrown away, and the call gives back <code>None</code>. Using it later fails with:</p><pre>TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</pre><p style="margin-top:8px">When you see <code>'NoneType'</code> in an error, look for a function that forgot to return.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 12</span>
+    <h2>Can a function give back two values?</h2>
+    <p class="plain"><b>In plain words:</b> "What were the smallest and the largest orders?" is one question with two answers. A function can return both at once. Python packs them into one tuple (lesson 04), and you unpack the tuple into two names.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> min_max(amounts):
+    smallest = min(amounts)
+    largest = max(amounts)
+    <span class="k">return</span> smallest, largest   <span class="c"># the comma makes a tuple</span>
+
+lo, hi = min_max([260, 778, 90])
+print(lo, hi)                   <span class="c"># 90 778</span></pre>
+        <p style="margin-top:12px"><code>return smallest, largest</code> is really <code>return (smallest, largest)</code>. Still one return value, a tuple of two. <code>lo, hi = ...</code> is the same unpacking you used in lesson 04.</p>
+        <h3 style="margin-top:18px">return also stops the function</h3>
+        <p>The moment <code>return</code> runs, the function ends. Lines after it are skipped. That makes "return early" a clean way to handle each case:</p>
+        <pre><span class="k">def</span> size_band(amount):
+    <span class="k">if</span> amount &lt; 300:
+        <span class="k">return</span> "small"
+    <span class="k">if</span> amount &lt; 700:
+        <span class="k">return</span> "medium"
+    <span class="k">return</span> "large"
+
+size_band(90), size_band(448), size_band(1046)
+<span class="c"># ('small', 'medium', 'large')</span></pre>
+      </div>
+      <div class="figure"><div id="f3" class="figure" style="border:0;padding:0"></div></div>
+    </div>
+    <div class="callout"><h4>Common mistake: unpacking into the wrong number of names</h4><p><code>lo, hi, avg = min_max(amounts)</code> fails with <code>ValueError: not enough values to unpack (expected 3, got 2)</code>. The names on the left must match the number of values returned.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 12</span>
+    <h2>How do default values and keyword arguments work?</h2>
+    <p class="plain"><b>In plain words:</b> most new FoodRun orders start as "PENDING" and are paid in rupees. So the function fills those in for you unless you say otherwise. That fallback is a <b>default value</b>. And when you want to set just one of them, you name it in the call: <code>currency="USD"</code>. That is a <b>keyword argument</b>.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> make_order(order_id, amount, status="PENDING", currency="INR"):
+    <span class="k">return</span> {"order_id": order_id, "amount": amount,
+            "status": status, "currency": currency}
+
+make_order(101, 260)
+<span class="c"># {'order_id': 101, 'amount': 260, 'status': 'PENDING', 'currency': 'INR'}</span>
+make_order(102, 778, currency="USD")
+<span class="c"># {'order_id': 102, 'amount': 778, 'status': 'PENDING', 'currency': 'USD'}</span>
+make_order(amount=448, order_id=103, status="DELIVERED")
+<span class="c"># {'order_id': 103, 'amount': 448, 'status': 'DELIVERED', 'currency': 'INR'}</span></pre>
+        <p style="margin-top:12px">How Python matches arguments to parameters:</p>
+        <ol>
+          <li><b>Positional arguments</b> (plain values) fill parameters left to right: first value to <code>order_id</code>, second to <code>amount</code>.</li>
+          <li><b>Keyword arguments</b> (<code>name=value</code>) go to the parameter with that name, in any order.</li>
+          <li>Any parameter still empty takes its <b>default</b>. If it has no default, the call fails.</li>
+        </ol>
+        <p>Two grammar rules: in a call, positional arguments come before keyword arguments. In a <code>def</code>, parameters with defaults come after those without.</p>
+      </div>
+      <div class="figure"><div id="f4" class="figure" style="border:0;padding:0"></div></div>
+    </div>
+    <div class="callout"><h4>Common mistakes and their messages</h4><p><b>Missing a required argument:</b> <code>make_order(104)</code> gives <code>TypeError: make_order() missing 1 required positional argument: 'amount'</code>.</p><p><b>Positional after keyword:</b> <code>make_order(order_id=105, 90)</code> gives <code>SyntaxError: positional argument follows keyword argument</code>. Python refuses to even start the program.</p><p><b>Default before non-default:</b> <code>def f(a=1, b):</code> gives <code>SyntaxError: parameter without a default follows parameter with a default</code>.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 12</span>
+    <h2>How do you force callers to name an argument?</h2>
+    <p class="plain"><b>In plain words:</b> <code>load("orders.csv", True)</code> leaves the reader guessing: true what? <code>load("orders.csv", overwrite=True)</code> says it. A lone <code>*</code> in the <code>def</code> line makes every parameter after it <b>keyword-only</b>: callers must write the name.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> load(path, *, overwrite=False, batch_size=1000):
+    <span class="k">return</span> path, overwrite, batch_size
+
+load("orders.csv", overwrite=True)
+<span class="c"># ('orders.csv', True, 1000)</span>
+load("orders.csv", True)
+<span class="c"># TypeError: load() takes 1 positional argument</span>
+<span class="c">#   but 2 were given</span></pre>
+        <p style="margin-top:12px">Use keyword-only parameters for flags and settings. The calls document themselves, and you can add or reorder settings later without breaking anyone's code.</p>
+        <h3 style="margin-top:18px">The opposite: positional-only, with <code>/</code></h3>
+        <p>Parameters <b>before</b> a <code>/</code> can only be passed by position, never by name. You'll mostly see this in library signatures, for example <code>len(obj, /)</code> in Python's own help.</p>
+        <pre><span class="k">def</span> split_bill(amount, people, /, tip=0):
+    <span class="k">return</span> (amount + tip) / people
+
+split_bill(778, 2)          <span class="c"># 389.0</span>
+split_bill(778, 2, tip=22)  <span class="c"># 400.0</span>
+split_bill(amount=778, people=2)
+<span class="c"># TypeError: split_bill() got some positional-only arguments</span>
+<span class="c">#   passed as keyword arguments: 'amount, people'</span></pre>
+      </div>
+      <div class="figure"><div id="f5" class="figure" style="border:0;padding:0"></div></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: the full parameter order</summary><div>
+      <p>All the kinds can appear in one <code>def</code>, always in this order:</p>
+      <pre><span class="k">def</span> f(pos_only, /, normal, default=1, *args, kw_only, kw_default=2, **kwargs): ...</pre>
+      <p style="margin-top:10px"><code>*args</code> and <code>**kwargs</code> are the next step. A bare <code>*</code> is used only when you want keyword-only parameters without collecting extra positional arguments. Positional-only parameters arrived in Python 3.8.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 12</span>
+    <h2>What if you don't know how many arguments are coming?</h2>
+    <p class="plain"><b>In plain words:</b> a bill can have 2 dishes or 20. <code>*amounts</code> in the <code>def</code> line means "collect every extra plain value into one tuple called amounts". <code>**fields</code> means "collect every extra <code>name=value</code> into one dict called fields". The names <code>*args</code> and <code>**kwargs</code> are just the usual choice; the stars do the work.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> total(*amounts):               <span class="c"># a tuple</span>
+    <span class="k">return</span> sum(amounts)
+
+total(260, 778, 448)                 <span class="c"># 1486</span>
+total()                              <span class="c"># 0</span>
+
+<span class="k">def</span> build_record(**fields):         <span class="c"># a dict</span>
+    <span class="k">return</span> {k: v <span class="k">for</span> k, v <span class="k">in</span> fields.items() <span class="k">if</span> v <span class="k">is not</span> None}
+
+build_record(id=6, name="Gita", email=None)
+<span class="c"># {'id': 6, 'name': 'Gita'}</span>
+
+<span class="k">def</span> log_event(event, *args, **kwargs):
+    <span class="k">return</span> event, args, kwargs
+
+log_event("load", "orders", rows=12, seconds=1.2)
+<span class="c"># ('load', ('orders',), {'rows': 12, 'seconds': 1.2})</span></pre>
+        <h3 style="margin-top:18px">Unpacking when you call</h3>
+        <p>The stars work the other way round in a call. <code>*values</code> spreads a list into separate positional arguments; <code>**options</code> spreads a dict into keyword arguments.</p>
+        <pre>values = [101, 260]
+options = {"status": "DELIVERED", "currency": "INR"}
+make_order(*values, **options)
+<span class="c"># same as make_order(101, 260, status="DELIVERED", currency="INR")</span>
+<span class="c"># {'order_id': 101, 'amount': 260, 'status': 'DELIVERED', 'currency': 'INR'}</span></pre>
+      </div>
+      <div class="figure"><div id="f6" class="figure" style="border:0;padding:0"></div></div>
+    </div>
+    <div class="callout tip"><h4>You'll see **kwargs everywhere</h4><p>Data engineering libraries pass settings around as dicts: <code>spark.read.options(**opts)</code>, <code>requests.get(url, **request_kwargs)</code>, Airflow operators that take <code>**kwargs</code>. Keep the config in one dict, spread it with <code>**</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: print uses *args too</summary><div>
+      <p><code>print</code> is defined like <code>print(*objects, sep=' ', end='\n')</code>. That is why it takes any number of values, and why <code>sep</code> must be given by name. So <code>print(*["Dosa", "Idli"], sep=", ")</code> prints <code>Dosa, Idli</code>.</p>
+      <p>Two stars inside a dict literal merge dicts: <code>{**defaults, **overrides}</code>, the same trick as lesson 04. Later keys win.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 12</span>
+    <h2>Why does my function remember the last call?</h2>
+    <p class="plain"><b>In plain words:</b> a default value is made <b>once</b>, when Python reads the <code>def</code> line, not each time you call. If that default is a list (something you can change), every call that uses the default shares the <b>same</b> list. Tags meant for one customer pile up on the next. This is the <b>mutable default trap</b>, and a very common interview question.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">def</span> add_tag(tag, tags=[]):      <span class="c"># the [] is made ONCE</span>
+    tags.append(tag)
+    <span class="k">return</span> tags
+
+add_tag("premium")    <span class="c"># ['premium']</span>
+add_tag("vip")        <span class="c"># ['premium', 'vip']  surprise!</span></pre>
+        <p style="margin-top:12px"><b>The fix:</b> use <code>None</code> as the default and make a new list inside the body, which runs on every call.</p>
+        <pre><span class="k">def</span> add_tag(tag, tags=None):
+    <span class="k">if</span> tags <span class="k">is</span> None:
+        tags = []                 <span class="c"># a new list each call</span>
+    tags.append(tag)
+    <span class="k">return</span> tags
+
+add_tag("premium"), add_tag("vip")
+<span class="c"># (['premium'], ['vip'])</span></pre>
+        <p style="margin-top:12px">The same goes for <code>{}</code>, <code>set()</code> and any other value you can change in place. Numbers, strings, tuples and <code>None</code> are safe defaults because they can't be changed (lesson 02, mutable vs immutable).</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f7pick" role="group" aria-label="Version"></div>
+        <div class="fnc" id="f7fn"></div>
+        <div class="row"><button type="button" class="btn pri" id="f7call">Call add_tag("premium")</button><button type="button" class="btn" id="f7z">Start over</button></div>
+        <p class="lbl">Lists in memory, and the names that point at each one</p>
+        <div class="mem" id="f7mem"></div>
+        <p class="cap" id="f7cap" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: where the default lives</summary><div>
+      <p>The default is stored on the function object itself, in <code>add_tag.__defaults__</code>. In the buggy version, print it after two calls and you'll see <code>(['premium', 'vip'],)</code>: the one shared list, growing. The Try it box shows this.</p>
+      <p>The same "made once" rule bites with time: <code>def log(msg, when=datetime.now())</code> stamps every call with the moment the <code>def</code> ran. Use <code>when=None</code> and set it inside. Linters such as ruff flag mutable defaults (rule B006).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 12</span>
+    <h2>Where does Python look for a name? (LEGB)</h2>
+    <p class="plain"><b>In plain words:</b> when your function uses a name, Python searches from the inside out, like checking your own pocket, then the room, then the house, then the street. <b>Local</b> (this function), <b>Enclosing</b> (a function wrapped around it), <b>Global</b> (the file), <b>Built-in</b> (Python's own names like <code>len</code>). The part of the code where a name can be seen is its <b>scope</b>.</p>
+    <div class="split">
+      <div>
+        <pre>rate = 0.05                         <span class="c"># global</span>
+
+<span class="k">def</span> make_pricer():
+    fee = 30                        <span class="c"># enclosing, for price</span>
+    <span class="k">def</span> price(amount):
+        tax = amount * rate         <span class="c"># amount, tax: local</span>
+        <span class="k">return</span> round(amount + tax + fee)   <span class="c"># round: built-in</span>
+    <span class="k">return</span> price
+
+price = make_pricer()
+price(260)                          <span class="c"># 303</span></pre>
+        <p style="margin-top:12px">Reading a name from an outer scope just works. <b>Assigning</b> to a name inside a function makes it local to that function, for the whole function:</p>
+        <pre>counter = 0
+<span class="k">def</span> bump():
+    counter += 1      <span class="c"># counter is local here, and has no value yet</span>
+
+bump()
+<span class="c"># UnboundLocalError: cannot access local variable 'counter'</span>
+<span class="c">#   where it is not associated with a value</span></pre>
+        <p style="margin-top:12px"><code>global counter</code> at the top of the body says "use the global one". <code>nonlocal</code> says "use the one in the enclosing function". Both work; <code>global</code> is best avoided.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="Name to look up"></div>
+        <div id="f8rings"></div>
+        <div class="verdict" id="f8say" aria-live="polite">Pick a name that <code>price</code> uses. Python will search for it from the inside out.</div>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Best practice: arguments in, return value out</h4><p>A function that reads and changes global variables is hard to test and unsafe to run in parallel. Spark runs your functions on many machines (executors), and they do <b>not</b> share your globals: a global counter bumped inside a Spark function stays 0 on your machine. Pass values in as arguments and return results.</p></div>
+    <details class="deeper"><summary>Go deeper: global and nonlocal in code</summary><div>
+<pre>counter = 0
+<span class="k">def</span> bump():
+    <span class="k">global</span> counter        <span class="c"># works, but hides a dependency</span>
+    counter += 1
+
+<span class="k">def</span> make_counter():
+    count = 0
+    <span class="k">def</span> step():
+        <span class="k">nonlocal</span> count     <span class="c"># the enclosing function's count</span>
+        count += 1
+        <span class="k">return</span> count
+    <span class="k">return</span> step
+
+next_id = make_counter()
+next_id(), next_id(), next_id()   <span class="c"># (1, 2, 3)</span></pre>
+      <p style="margin-top:10px">Comprehensions have their own scope too: the loop variable in <code>[o for o in orders]</code> does not leak out. Loop variables of a plain <code>for</code> do stay around after the loop.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 12</span>
+    <h2>Can a function make another function?</h2>
+    <p class="plain"><b>In plain words:</b> a function is a value, like a number or a list. You can store it in a variable, pass it to another function, put it in a list, or return it. A function made inside another function keeps the outer values it uses, like a backpack it carries around. That is a <b>closure</b>.</p>
+    <div class="split">
+      <div>
+        <p>First, functions as values:</p>
+        <pre><span class="k">def</span> shout(s):
+    <span class="k">return</span> s.upper()
+
+steps = [str.strip, shout]      <span class="c"># two functions in a list</span>
+value = "  delivered "
+<span class="k">for</span> step <span class="k">in</span> steps:
+    value = step(value)
+print(value)                    <span class="c"># DELIVERED</span></pre>
+        <p style="margin-top:12px">Now a function that <b>builds</b> functions. Each call to <code>make_threshold_filter</code> returns a new <code>keep</code> that remembers its own <code>min_amount</code>:</p>
+        <pre><span class="k">def</span> make_threshold_filter(min_amount):
+    <span class="k">def</span> keep(order):
+        <span class="k">return</span> order["total_amount"] &gt;= min_amount
+    <span class="k">return</span> keep
+
+big = make_threshold_filter(500)
+big({"total_amount": 778}), big({"total_amount": 260})
+<span class="c"># (True, False)</span></pre>
+        <p style="margin-top:12px"><code>make_threshold_filter</code> has finished and its frame is gone, yet <code>big</code> still knows <code>min_amount</code> is 500. That remembered value is the closure.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f9r">min_amount = <output id="f9o">500</output></label>
+          <input type="range" id="f9r" min="100" max="1000" step="100" value="500" aria-label="min_amount in rupees">
+        </div>
+        <div class="row"><button type="button" class="btn pri" id="f9make">Make a filter</button><button type="button" class="btn" id="f9z">Start over</button></div>
+        <div class="fcards" id="f9cards"></div>
+        <p class="cap">Each card is one function made by <code>make_threshold_filter</code>. It carries its own <code>min_amount</code> and keeps the FoodRun orders at or above it (highlighted).</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: the loop-closure trap, and closures in Spark</summary><div>
+      <p>A closure remembers the <b>variable</b>, not the value at the moment it was made:</p>
+      <pre>fs = [<span class="k">lambda</span>: i <span class="k">for</span> i <span class="k">in</span> range(3)]
+[f() <span class="k">for</span> f <span class="k">in</span> fs]       <span class="c"># [2, 2, 2], not [0, 1, 2]</span>
+fs = [<span class="k">lambda</span> i=i: i <span class="k">for</span> i <span class="k">in</span> range(3)]   <span class="c"># fix: default grabs the value now</span></pre>
+      <p style="margin-top:10px">You can peek at the backpack: <code>big.__closure__[0].cell_contents</code> is <code>500</code>.</p>
+      <p><b>In PySpark:</b> functions you send to executors carry their closures with them. If a closure accidentally captures a big object (a huge dict or a DataFrame), Spark serializes it and ships it with every task. Capture only what you need, or use a broadcast variable.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 12</span>
+    <h2>What are lambda, sorted(key=...), map and filter?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes you need a tiny function for one moment, like "sort these orders by amount". Writing a full <code>def</code> for that is heavy. A <b>lambda</b> is a one-line function with no name: <code>lambda o: o["total_amount"]</code> means "given o, give back its amount".</p>
+    <div class="split">
+      <div>
+        <pre>square = <span class="k">lambda</span> x: x * x       <span class="c"># works, but use def for named functions</span>
+square(4)                     <span class="c"># 16</span>
+
+dishes = [("Masala Dosa", 90), ("Butter Chicken", 349), ("Filter Coffee", 40)]
+sorted(dishes, key=<span class="k">lambda</span> d: d[1])
+<span class="c"># [('Filter Coffee', 40), ('Masala Dosa', 90), ('Butter Chicken', 349)]</span>
+max(dishes, key=<span class="k">lambda</span> d: d[1])[0]
+<span class="c"># 'Butter Chicken'</span></pre>
+        <p style="margin-top:12px"><code>key=</code> takes a function. <code>sorted</code>, <code>max</code> and <code>min</code> call it once per item and compare the results instead of the items. You met this in lesson 04; now you know it is just a function being passed.</p>
+        <p><code>map(f, items)</code> calls <code>f</code> on every item. <code>filter(f, items)</code> keeps the items where <code>f</code> returns something true. Both are <b>lazy</b>: they hand out results only when asked, so wrap them in <code>list()</code> to see them.</p>
+        <pre>list(map(str.upper, ["delivered", "cancelled"]))
+<span class="c"># ['DELIVERED', 'CANCELLED']</span>
+list(filter(<span class="k">lambda</span> a: a &gt; 500, [260, 778, 448, 1046]))
+<span class="c"># [778, 1046]</span></pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Sort key"></div>
+        <pre id="f10code"></pre>
+        <div class="srows" id="f10rows"></div>
+        <p class="cap" id="f10cap"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Comprehension or map/filter?</h4><p>In everyday Python, a comprehension usually reads better: <code>[a for a in amounts if a &gt; 500]</code> beats <code>list(filter(lambda a: a &gt; 500, amounts))</code>. But in <b>PySpark RDD</b> code you'll write exactly the map/filter style: <code>rdd.map(lambda x: (x[0], x[1])).filter(lambda kv: kv[1] &gt; 0)</code>.</p></div>
+    <div class="callout"><h4>Common mistake: a lambda that does too much</h4><p>A lambda can hold only one expression, no statements. If you find yourself squeezing an <code>if</code>/<code>else</code> chain into one, write a <code>def</code> with a good name instead.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 12</span>
+    <h2>What do reduce, partial and lru_cache do?</h2>
+    <p class="plain"><b>In plain words:</b> the <code>functools</code> module holds tools that work <b>on</b> functions. <code>reduce</code> folds a whole list into one value, two at a time. <code>partial</code> makes a new function with some arguments already filled in. <code>lru_cache</code> remembers answers so the same question is never worked out twice.</p>
+    <div class="split">
+      <div>
+        <pre><span class="k">from</span> functools <span class="k">import</span> reduce, partial, lru_cache
+
+reduce(<span class="k">lambda</span> acc, x: acc + x, [260, 778, 448, 200], 0)
+<span class="c"># 1686: ((((0 + 260) + 778) + 448) + 200)</span>
+
+<span class="k">def</span> convert(amount, rate):
+    <span class="k">return</span> round(amount * rate, 2)
+
+inr_to_usd = partial(convert, rate=0.012)   <span class="c"># rate pre-filled</span>
+inr_to_usd(778)                              <span class="c"># 9.34</span></pre>
+        <p style="margin-top:12px"><code>reduce</code> is the idea behind Spark's <code>reduce</code> and <code>reduceByKey</code>. For plain sums, <code>sum()</code> is clearer; reduce shines when the combine step is your own.</p>
+        <pre>@lru_cache(maxsize=None)        <span class="c"># remember every answer</span>
+<span class="k">def</span> fib(n):
+    <span class="k">return</span> n <span class="k">if</span> n &lt; 2 <span class="k">else</span> fib(n - 1) + fib(n - 2)
+
+fib(50)                         <span class="c"># 12586269025, instantly</span></pre>
+        <p style="margin-top:12px"><code>fib</code> calls itself (that is called <b>recursion</b>), and without the cache it would repeat the same small calls billions of times. The <code>@</code> line wraps the function with a cache; lesson 10 explains how <code>@</code> works. Only cache <b>pure</b> functions (same input, same output), such as a lookup of the same API metadata.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f11pick" role="group" aria-label="Combine function"></div>
+        <pre id="f11code"></pre>
+        <div class="chips" id="f11chips"></div>
+        <div class="accbox" aria-live="polite"><span class="mut">acc</span><span class="big" id="f11acc">0</span><code id="f11how"></code></div>
+        <div class="row"><button type="button" class="btn pri" id="f11next">Next item</button><button type="button" class="btn" id="f11z">Start over</button></div>
+        <p class="cap" id="f11cap"></p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: cache statistics</summary><div>
+      <p><code>fib.cache_info()</code> after <code>fib(50)</code> shows <code>CacheInfo(hits=48, misses=51, maxsize=None, currsize=51)</code>: only 51 real calculations. <code>maxsize=128</code> (the default) keeps the 128 most recently used answers and forgets the oldest, which stops the cache from eating all memory. Python 3.9 added <code>functools.cache</code> as a short name for <code>lru_cache(maxsize=None)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 12</span>
+    <h2>How do you make a function easy for others to use?</h2>
+    <p class="plain"><b>In plain words:</b> label the boxes. A <b>type hint</b> like <code>raw: str</code> says what kind of value a parameter expects, and <code>-&gt; int | None</code> says what comes back. A <b>docstring</b>, the triple-quoted text right under the <code>def</code> line, says what the function does in words. Together they let a teammate use your function without reading its body.</p>
+    <div class="split">
+      <div>
+        <p>Click a part of the signature on the right to see what it means. The rules to remember:</p>
+        <ul>
+          <li><b>Type hints are not checked when the code runs.</b> <code>parse_amount(608)</code> still runs, and fails inside with <code>AttributeError: 'int' object has no attribute 'strip'</code>. Hints are for people, editors and tools like <code>mypy</code>, which catch the mistake before you run anything.</li>
+          <li>Modern syntax (Python 3.10+): <code>int | None</code> instead of <code>Optional[int]</code>, and <code>list[str]</code>, <code>dict[str, int]</code> instead of <code>List</code>, <code>Dict</code> from <code>typing</code>.</li>
+          <li>The docstring shows up in <code>help(parse_amount)</code> and in editor tooltips. The <code>&gt;&gt;&gt;</code> examples inside can run as tests with <code>doctest</code>.</li>
+        </ul>
+        <p>Common hint shapes:</p>
+        <pre><span class="k">def</span> f(a: int, b: float, c: str, d: bool) -&gt; None: ...
+<span class="k">def</span> g(rows: list[dict[str, str]]) -&gt; dict[int, list[str]]: ...
+<span class="k">def</span> h(callback: Callable[[str], int]) -&gt; None: ...
+<span class="c"># Callable comes from collections.abc (or typing)</span></pre>
+        <p style="margin-top:12px">mypy runs in a terminal, not on this page. It reads the hints and reports the bad call without running it:</p>
+        <pre class="term"><span class="p">$ </span>mypy pipeline.py
+pipeline.py:14: error: Argument 1 to "parse_amount" has incompatible type "int"; expected "str"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f12pick" role="group" aria-label="Part of the function"></div>
+        <pre id="f12code"></pre>
+        <div class="verdict" id="f12say" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: trusting hints to validate data</h4><p><code>amount: int</code> does not turn <code>"32O"</code> into an error. Data from files and APIs must be checked by your code, or by a validation library such as pydantic, which <b>does</b> check types at runtime.</p></div>
+    <details class="deeper"><summary>Go deeper: the older Optional spelling</summary><div>
+      <p>Code written for Python 3.9 and earlier uses the <code>typing</code> module. These two lines mean the same:</p>
+      <pre><span class="k">from</span> typing <span class="k">import</span> Optional
+<span class="k">def</span> parse_amount(raw: str, *, default: Optional[int] = None) -&gt; Optional[int]: ...
+<span class="k">def</span> parse_amount(raw: str, *, default: int | None = None) -&gt; int | None: ...</pre>
+      <p style="margin-top:10px">Hints are stored on the function: <code>parse_amount.__annotations__</code> gives <code>{'raw': &lt;class 'str'&gt;, 'default': int | None, 'return': int | None}</code>. Tools like pydantic and FastAPI read them at runtime to validate data.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: a pipeline made of small functions</h2>
+    <p class="plain"><b>In plain words:</b> a <b>pure function</b> gives the same output for the same input, and changes nothing outside itself: no file writes, no global changes, no printing. Pure functions are easy to test and safe to run in parallel. A good pipeline is a few small steps, most of them pure, joined by a short <code>run</code> function.</p>
+    <div class="split">
+      <div>
+        <pre><span class="c"># Avoid: one giant function that reads, cleans, writes and prints</span>
+<span class="k">def</span> run():
+    ...   <span class="c"># 200 lines, impossible to test</span>
+
+<span class="c"># Prefer: small steps you can test one by one</span>
+<span class="k">def</span> extract(path: str) -&gt; list[dict]: ...
+<span class="k">def</span> clean(rows: list[dict]) -&gt; tuple[list[dict], list[dict]]: ...  <span class="c"># pure</span>
+<span class="k">def</span> load(rows: list[dict], db_path: str) -&gt; int: ...
+<span class="k">def</span> run(config: dict) -&gt; None:
+    good, rejected = clean(extract(config["input"]))
+    load(good, config["db"])</pre>
+        <p style="margin-top:12px">This is exactly the shape of the mini project in lesson 18. In the sandbox below, <code>extract</code> just returns rows typed into the code, since reading files is lesson 07. The rows are a slice of FoodRun's messy <code>data/orders.csv</code>, still as text.</p>
+      </div>
+      <div class="figure">
+        <div class="row"><button type="button" class="btn pri" id="fpc">1. clean(rows)</button><button type="button" class="btn" id="fpl" disabled>2. load(good)</button><button type="button" class="btn" id="fpz">Start over</button></div>
+        <div class="pipe" id="fpipe"></div>
+        <p class="cap" id="fpcap" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="sandbox" style="margin-top:16px"></div>
+    <details class="deeper"><summary>In PySpark: functions as transformations, and UDFs</summary><div>
+      <ul>
+        <li>Plain functions build <b>transformations</b>: <code>def add_flags(df): return df.withColumn(...)</code>, chained with <code>df.transform(add_flags)</code>. Each step stays small and testable.</li>
+        <li>Lambdas appear in RDD code and in <code>sorted(..., key=...)</code>.</li>
+        <li>A <b>Python UDF</b> (<code>@F.udf</code>) wraps a Python function so Spark can run it on each row. It is slow, because every row is shipped from the JVM to Python and back. Prefer the built-in <code>F.</code> functions; reach for a UDF only when nothing built-in fits. Chapter 7 covers this.</li>
+        <li>Closures matter: whatever your function captures is serialized and sent to every executor (step 9).</li>
+      </ul>
+    </div></details>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>Mutable default arguments.</b> <code>def f(x, items=[])</code> shares one list across calls. Use <code>None</code> and create it inside.</li>
+      <li><b><code>print</code> instead of <code>return</code>.</b> The caller gets <code>None</code>.</li>
+      <li><b>Forgetting <code>return</code>.</b> Same result: <code>None</code>, and a <code>'NoneType'</code> error later.</li>
+      <li><b>Relying on global variables inside functions.</b> Hard to test, and globals are not shared on Spark executors.</li>
+      <li><b>Huge functions that do everything.</b> Split them into extract, clean, load and a short run.</li>
+      <li><b>Lambdas too complex to read.</b> Use a named <code>def</code>.</li>
+      <li><b>Assuming type hints validate data.</b> They don't. Check values yourself or use pydantic.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each function yourself. Run code calls your function with several inputs, including awkward ones, and tells you which one gave the wrong answer.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Define and call</b><code>def clean_status(status):
+    return status.strip().upper()
+
+clean_status(" delivered ")</code></div>
+      <div><b>return vs print</b><code>return x   # caller gets x
+print(x)   # screen only;
+           # call gives None</code></div>
+      <div><b>Two values back</b><code>return lo, hi    # a tuple
+lo, hi = min_max(amounts)</code></div>
+      <div><b>Defaults and keywords</b><code>def make_order(order_id, amount,
+        status="PENDING"):
+make_order(101, 260,
+           status="DELIVERED")</code></div>
+      <div><b>Keyword-only, positional-only</b><code>def load(path, *, overwrite=False)
+def split_bill(amount, people, /)</code></div>
+      <div><b>Any number of arguments</b><code>def f(*args, **kwargs):
+# args: tuple, kwargs: dict
+f(*a_list, **a_dict)  # unpack</code></div>
+      <div><b>Mutable default fix</b><code>def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []</code></div>
+      <div><b>Name lookup: LEGB</b><code>Local → Enclosing
+→ Global → Built-in
+global x / nonlocal x</code></div>
+      <div><b>Closure</b><code>def make_filter(min_amount):
+    def keep(o):
+        return o["total_amount"] &gt;= min_amount
+    return keep</code></div>
+      <div><b>lambda and key=</b><code>sorted(orders, key=lambda o:
+    (o["status"], -o["total_amount"]))
+max(orders, key=lambda o: o["total_amount"])</code></div>
+      <div><b>map, filter</b><code>list(map(f, items))
+list(filter(f, items))
+# usually: a comprehension</code></div>
+      <div><b>functools</b><code>reduce(lambda acc, x: acc + x, xs, 0)
+partial(convert, rate=0.012)
+@lru_cache(maxsize=None)</code></div>
+      <div><b>Hints and docstring</b><code>def parse_amount(raw: str) -&gt; int | None:
+    """Turn ' 778 ' into 778."""</code></div>
+      <div><b>Pure function</b><code>Same input → same output,
+no side effects.
+Easy to test, safe in parallel.</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What are *args and **kwargs?</b><br>In a <code>def</code>, <code>*args</code> collects extra positional arguments into a tuple and <code>**kwargs</code> collects extra keyword arguments into a dict. In a call, <code>*</code> and <code>**</code> do the opposite: they spread a list or dict into separate arguments.</p>
+      <p><b>Q. Explain the mutable default argument problem.</b><br>Defaults are evaluated once, when the <code>def</code> runs. A list or dict default is therefore shared by every call that uses it, so changes leak between calls. Use <code>None</code> as the default and create the list inside the function.</p>
+      <p><b>Q. What is a lambda? Where would you use one?</b><br>A small anonymous function with a single expression. Use it for short callbacks: <code>key=</code> in <code>sorted</code>, <code>max</code> and <code>min</code>, and in Spark RDD <code>map</code>/<code>filter</code>. Anything longer deserves a named <code>def</code>.</p>
+      <p><b>Q. What is a closure?</b><br>An inner function that remembers variables from the enclosing function after that function has returned, like <code>keep</code> remembering <code>min_amount</code>. Useful for function factories and configurable callbacks.</p>
+      <p><b>Q. What is the LEGB rule?</b><br>The order Python searches for a name: Local, Enclosing, Global, Built-in. Assigning to a name inside a function makes it local unless declared <code>global</code> or <code>nonlocal</code>; reading before assigning raises <code>UnboundLocalError</code>.</p>
+      <p><b>Q. map/filter vs list comprehensions?</b><br>They do the same job. Comprehensions are usually more readable and the Pythonic default; map and filter are lazy and handy when you already have a named function (<code>map(str.upper, xs)</code>). PySpark RDDs use the map/filter style.</p>
+      <p><b>Q. Are type hints enforced?</b><br>No. Python ignores them at runtime. Tools like mypy check them before running, and libraries like pydantic read them to validate data at runtime.</p>
+      <p><b>Q. What is a pure function, and why does it matter in data pipelines?</b><br>Same input, same output, no side effects. Pure steps can be unit-tested with plain inputs, re-run safely after a failure, cached, and run in parallel on many machines, which is exactly what Spark does.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const O=PY.rowsOf('orders');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* move elements and animate from where they were (FLIP) */
+const flip=(els,mutate)=>{
+  const first=els.map(e=>e.getBoundingClientRect());
+  mutate();
+  if(calm())return;
+  els.forEach((e,i)=>{const a=first[i],b=e.getBoundingClientRect();e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`});
+  document.body.offsetHeight;
+  els.forEach((e,i)=>{e.style.transition=`transform .6s cubic-bezier(.2,.7,.2,1) ${i*40}ms`;e.style.transform=''});
+};
+const later=(fn,ms,list)=>{if(calm()){fn();return}list.push(setTimeout(fn,ms))};
+
+PY.nav($('#nav'),'05');
+
+/* ---------- call stepper (steps 1 and 3) ---------- */
+const varsHTML=(f,prev,dir)=>f.vars.length?f.vars.map(([n,v])=>{const pv=prev&&prev.vars.find(x=>x[0]===n);const ch=dir>0&&(!pv||pv[1]!==v);return `<span class="var${ch?' new':''}"><b>${esc(n)}</b><span>${esc(v)}</span></span>`}).join(''):'<span class="mut" style="font-size:13px">no variables yet</span>';
+const stepper=(root,cfg)=>{
+  root.innerHTML=`<div class="src">${cfg.code.map((l,i)=>`<div class="ln"><i>${i+1}</i><span>${esc(l)||' '}</span></div>`).join('')}</div>
+  <p class="lbl">Call stack (newest frame on top)</p>
+  <div class="frames"></div>
+  <div class="scr"></div>
+  <div class="row"><button type="button" class="btn bk">Back</button><button type="button" class="btn pri nx">Next step</button><button type="button" class="btn z">Start over</button></div>
+  <p class="cap" aria-live="polite"></p>`;
+  const q=s=>root.querySelector(s),lns=[...root.querySelectorAll('.ln')],fr=q('.frames'),scr=q('.scr'),cap=q('.cap'),bk=q('.bk'),nx=q('.nx');
+  let i=0,tm=[];
+  const draw=dir=>{
+    tm.forEach(clearTimeout);tm=[];
+    const s=cfg.steps[i],p=dir>0?cfg.steps[i-1]:null;
+    lns.forEach((l,j)=>l.classList.toggle('on',j+1===s.line));
+    let h=s.frames.map((f,k)=>{
+      const pf=p&&p.frames[k]&&p.frames[k].name===f.name?p.frames[k]:null;
+      const isNew=dir>0&&!pf;
+      return `<div class="frm${k?' call':''}${isNew&&k?' enter':''}"><header>${esc(f.name)}</header><div class="vars">${varsHTML(f,isNew?null:pf,dir)}</div>${f.ret?`<span class="ret">returns ${esc(f.ret)}</span>`:''}</div>`;
+    }).join('');
+    if(p&&p.frames.length>s.frames.length&&!calm())h+=p.frames.slice(s.frames.length).map(f=>`<div class="frm call leave"><header>${esc(f.name)}</header><div class="vars">${varsHTML(f,null,0)}</div>${f.ret?`<span class="ret">returns ${esc(f.ret)}</span>`:''}</div>`).join('');
+    fr.innerHTML=h;
+    tm.push(setTimeout(()=>fr.querySelectorAll('.leave').forEach(e=>e.remove()),700));
+    scr.textContent=s.out||'';
+    cap.textContent=`Step ${i+1} of ${cfg.steps.length}. ${s.cap}`;
+    bk.disabled=i===0;nx.disabled=i===cfg.steps.length-1;
+  };
+  nx.onclick=()=>{if(i<cfg.steps.length-1){i++;draw(1)}};
+  bk.onclick=()=>{if(i>0){i--;draw(-1)}};
+  q('.z').onclick=()=>{i=0;draw(0)};
+  draw(0);
+};
+{
+  const G=[['clean_status','function clean_status']];
+  const F=(st,more)=>({name:'clean_status(status)',vars:[['status',st]].concat(more||[])});
+  stepper($('#f1'),{code:['def clean_status(status):','    s = status.strip()','    return s.upper()','','a = clean_status("  delivered ")','b = clean_status("Shipped")','print(a, b)'],steps:[
+    {line:1,frames:[{name:'global frame',vars:G}],cap:'Python reads the def. It stores the function under the name clean_status. The body does not run yet.'},
+    {line:5,frames:[{name:'global frame',vars:G},F("'  delivered '")],cap:'The call starts. Python creates a new frame on top of the stack. The argument "  delivered " goes into the parameter status.'},
+    {line:2,frames:[{name:'global frame',vars:G},F("'  delivered '",[['s',"'delivered'"]])],cap:'The body runs inside the frame. s is a local variable: it exists only in this call.'},
+    {line:3,frames:[{name:'global frame',vars:G},Object.assign(F("'  delivered '",[['s',"'delivered'"]]),{ret:"'DELIVERED'"})],cap:'return hands the value \'DELIVERED\' back to the line that called.'},
+    {line:5,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"]])}],cap:'The frame is thrown away, with status and s inside it. The returned value lands in a.'},
+    {line:6,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"]])},F("'Shipped'")],cap:'A second call gets a brand-new frame. Nothing is left over from the first call.'},
+    {line:2,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"]])},F("'Shipped'",[['s',"'Shipped'"]])],cap:'strip() finds no spaces to remove, so s is \'Shipped\'.'},
+    {line:3,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"]])},Object.assign(F("'Shipped'",[['s',"'Shipped'"]]),{ret:"'SHIPPED'"})],cap:'return sends \'SHIPPED\' back.'},
+    {line:6,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"],['b',"'SHIPPED'"]])}],cap:'Frame removed again. b holds the result.'},
+    {line:7,frames:[{name:'global frame',vars:G.concat([['a',"'DELIVERED'"],['b',"'SHIPPED'"]])}],out:'DELIVERED SHIPPED',cap:'Only now does anything appear on the screen: print shows a and b. The function itself never printed.'}
+  ]});
+}
+PY.mount($('#try1'),{id:'p05-try1',rows:8,code:`def clean_status(status):
+    s = status.strip()
+    return s.upper()
+
+print(clean_status("  delivered "))
+print(clean_status("Shipped"))
+print(clean_status("DELIVERED "))`,examples:[
+  {label:'Clean a list of statuses',code:`def clean_status(status):
+    return status.strip().upper()
+
+raw = ["delivered", "DELIVERED ", " Delivered", "cancelled"]
+print([clean_status(s) for s in raw])`},
+  {label:'Two parameters',code:`def line_total(price, quantity):
+    return price * quantity
+
+# order 101: 2 Masala Dosa at 90, 2 Filter Coffee at 40
+print(line_total(90, 2) + line_total(40, 2))`},
+  {label:'Forgot the brackets',code:`def clean_status(status):
+    return status.strip().upper()
+
+print(clean_status)          # the function itself, not a call
+print(clean_status(" upi "))  # a call`},
+  {label:'Call before def',code:`print(clean_status("Shipped"))   # Python hasn't seen the def yet
+
+def clean_status(status):
+    return status.strip().upper()`}
+]});
+
+/* ---------- Step 2: return vs print ---------- */
+{
+  const V=[
+    {code:`def add_gst_print(amount):\n    print(amount * 1.05)\n\nx = add_gst_print(260)\nprint(x is None)`,scr:'273.0\nTrue',name:'x',val:null,say:'The function printed 273.0, then gave back nothing, so x is None. You can read the number, but your code can\'t use it.'},
+    {code:`def add_gst(amount):\n    return amount * 1.05\n\ny = add_gst(260)\nprint(y + 30)`,scr:'303.0',name:'y',val:'273.0',say:'The function printed nothing. It handed 273.0 back, so y holds it and y + 30 works: 303.0 (with a ₹30 delivery fee).'},
+    {code:`def add_gst(amount):\n    amount * 1.05      # no return!\n\ny = add_gst(260)\nprint(y + 30)`,scr:'',name:'y',val:null,err:true,say:'<b>TypeError:</b> unsupported operand type(s) for +: \'NoneType\' and \'int\'. The value was calculated and thrown away; y is None.'}
+  ];
+  const pk=$('#f2pick'),code=$('#f2code'),scr=$('#f2scr'),vr=$('#f2var'),say=$('#f2say');
+  pickRow(pk,['print version','return version','forgot return'],i=>{
+    const v=V[i];code.textContent=v.code;
+    scr.innerHTML=v.scr?v.scr.split('\n').map(t=>`<div class="val">${esc(t)}</div>`).join(''):'<span class="mut" style="font-size:14px">nothing printed</span>';
+    vr.innerHTML=`<div class="val${v.val===null?' none':''}">${esc(v.name)} = ${v.val===null?'None':esc(v.val)}</div>`;
+    say.className='verdict'+(v.err?' no':'');say.innerHTML=v.err?v.say:esc(v.say);
+  });
+  pk.children[0].click();
+}
+PY.mount($('#try2'),{id:'p05-try2',rows:11,code:`def add_gst_print(amount):
+    print(amount * 1.05)
+
+def add_gst(amount):
+    return amount * 1.05
+
+x = add_gst_print(260)   # prints, but gives back None
+print("x is", x)
+
+y = add_gst(260)         # gives back a value you can use
+print("y + 30 =", y + 30)`,examples:[
+  {label:'Forgot return',code:`def add_gst(amount):
+    amount * 1.05        # calculated, then thrown away
+
+y = add_gst(260)
+print(y)
+print(y + 30)`},
+  {label:'Use the result in a loop',code:`def add_gst(amount):
+    return round(amount * 1.05, 2)
+
+bills = [260, 778, 448]
+print([add_gst(b) for b in bills])
+print(sum(add_gst(b) for b in bills))`}
+]});
+
+/* ---------- Step 3: two values back ---------- */
+{
+  const G=[['min_max','function min_max']];
+  const F=(more,ret)=>({name:'min_max(amounts)',vars:[['amounts','[260, 778, 90]']].concat(more||[]),ret});
+  stepper($('#f3'),{code:['def min_max(amounts):','    smallest = min(amounts)','    largest = max(amounts)','    return smallest, largest','','pair = min_max([260, 778, 90])','lo, hi = pair','print(pair, lo, hi)'],steps:[
+    {line:1,frames:[{name:'global frame',vars:G}],cap:'The def stores min_max. Nothing inside runs yet.'},
+    {line:6,frames:[{name:'global frame',vars:G},F()],cap:'The call makes a frame. The whole list goes into the one parameter amounts.'},
+    {line:2,frames:[{name:'global frame',vars:G},F([['smallest','90']])],cap:'smallest = 90, a local variable.'},
+    {line:3,frames:[{name:'global frame',vars:G},F([['smallest','90'],['largest','778']])],cap:'largest = 778.'},
+    {line:4,frames:[{name:'global frame',vars:G},F([['smallest','90'],['largest','778']],'(90, 778)')],cap:'The comma packs both values into one tuple, and return hands that tuple back.'},
+    {line:6,frames:[{name:'global frame',vars:G.concat([['pair','(90, 778)']])}],cap:'The frame is gone. pair holds the tuple (90, 778).'},
+    {line:7,frames:[{name:'global frame',vars:G.concat([['pair','(90, 778)'],['lo','90'],['hi','778']])}],cap:'Unpacking: the first item goes to lo, the second to hi. Usually you write lo, hi = min_max(...) in one line.'},
+    {line:8,frames:[{name:'global frame',vars:G.concat([['pair','(90, 778)'],['lo','90'],['hi','778']])}],out:'(90, 778) 90 778',cap:'print shows the tuple and the two unpacked names.'}
+  ]});
+}
+PY.mount($('#try3'),{id:'p05-try3',rows:10,autorun:false,code:`from foodrun import orders
+
+def min_max(amounts):
+    return min(amounts), max(amounts)
+
+amounts = [o["total_amount"] for o in orders]
+lo, hi = min_max(amounts)
+print("smallest order:", lo)
+print("largest order:", hi)`,examples:[
+  {label:'Return early',code:`def size_band(amount):
+    if amount < 300:
+        return "small"
+    if amount < 700:
+        return "medium"
+    return "large"
+
+for a in [90, 448, 1046]:
+    print(a, size_band(a))`},
+  {label:'Three values back',code:`from foodrun import orders
+
+def stats(amounts):
+    return len(amounts), sum(amounts), round(sum(amounts) / len(amounts), 2)
+
+count, total, avg = stats([o["total_amount"] for o in orders])
+print(count, total, avg)`},
+  {label:'Wrong number of names',code:`def min_max(amounts):
+    return min(amounts), max(amounts)
+
+lo, hi, avg = min_max([260, 778, 90])`}
+]});
+
+/* ---------- argument matcher (steps 4 and 5) ---------- */
+const matcher=(root,calls)=>{
+  root.innerHTML=`<div class="pick" role="group" aria-label="Pick a call"></div><pre></pre><div class="slots"></div><div class="verdict" aria-live="polite"></div><p class="cap">Pick a call. Positional values fill the slots left to right, keyword values jump to their name, and empty slots take their default.</p>`;
+  const q=s=>root.querySelector(s),pk=q('.pick'),pre=q('pre'),slots=q('.slots'),say=q('.verdict');
+  let tm=[];
+  const show=ci=>{
+    tm.forEach(clearTimeout);tm=[];
+    const c=calls[ci];
+    pre.textContent=c.def+'\n\n'+c.call;
+    slots.innerHTML=c.params.map(p=>`<div class="slot"><small>${esc(p[0])}${p[1]?`<i>${esc(p[1])}</i>`:''}</small><b></b><em>empty</em></div>`).join('');
+    const els=[...slots.children];
+    say.className='verdict';say.innerHTML='<span class="mut">Matching arguments…</span>';
+    (c.fill||[]).forEach(([pi,val,how],k)=>later(()=>{const e=els[pi];e.classList.add(how==='default'?'dflt':how==='nothing'?'miss':'fill');e.querySelector('b').textContent=val;e.querySelector('em').textContent=how},(k+1)*380,tm));
+    later(()=>{if(c.err){say.className='verdict no';say.innerHTML=`<b>${esc(c.err[0])}:</b> ${esc(c.err[1])}`+(c.note?`<br><span class="mut">${esc(c.note)}</span>`:'')}else say.innerHTML=`Returns <code>${esc(c.out)}</code>`+(c.note?`<br><span class="mut">${esc(c.note)}</span>`:'')},((c.fill||[]).length+1)*380,tm);
+  };
+  pickRow(pk,calls.map(c=>c.call),show);
+  press(pk,0);show(0);
+};
+{
+  const D='def make_order(order_id, amount, status="PENDING", currency="INR"):';
+  const P=[['order_id'],['amount'],['status','default "PENDING"'],['currency','default "INR"']];
+  matcher($('#f4'),[
+    {def:D,params:P,call:'make_order(101, 260)',fill:[[0,'101','position 1'],[1,'260','position 2'],[2,"'PENDING'",'default'],[3,"'INR'",'default']],out:"{'order_id': 101, 'amount': 260, 'status': 'PENDING', 'currency': 'INR'}"},
+    {def:D,params:P,call:'make_order(102, 778, currency="USD")',fill:[[0,'102','position 1'],[1,'778','position 2'],[3,"'USD'",'by name'],[2,"'PENDING'",'default']],out:"{'order_id': 102, 'amount': 778, 'status': 'PENDING', 'currency': 'USD'}",note:'status is skipped over by naming currency.'},
+    {def:D,params:P,call:'make_order(amount=448, order_id=103, status="DELIVERED")',fill:[[1,'448','by name'],[0,'103','by name'],[2,"'DELIVERED'",'by name'],[3,"'INR'",'default']],out:"{'order_id': 103, 'amount': 448, 'status': 'DELIVERED', 'currency': 'INR'}",note:'All by name, so the order of the arguments does not matter.'},
+    {def:D,params:P,call:'make_order(104)',fill:[[0,'104','position 1'],[1,'','nothing'],[2,"'PENDING'",'default'],[3,"'INR'",'default']],err:['TypeError',"make_order() missing 1 required positional argument: 'amount'"],note:'amount has no default, so it must be passed.'},
+    {def:D,params:P,call:'make_order(order_id=105, 90)',fill:[],err:['SyntaxError','positional argument follows keyword argument'],note:'Python rejects the line before anything runs. Put plain values first.'}
+  ]);
+  const L='def load(path, *, overwrite=False, batch_size=1000):',LP=[['path'],['overwrite','keyword-only, default False'],['batch_size','keyword-only, default 1000']];
+  const S='def split_bill(amount, people, /, tip=0):',SP=[['amount','positional-only'],['people','positional-only'],['tip','default 0']];
+  matcher($('#f5'),[
+    {def:L,params:LP,call:'load("orders.csv")',fill:[[0,"'orders.csv'",'position 1'],[1,'False','default'],[2,'1000','default']],out:"('orders.csv', False, 1000)"},
+    {def:L,params:LP,call:'load("orders.csv", overwrite=True)',fill:[[0,"'orders.csv'",'position 1'],[1,'True','by name'],[2,'1000','default']],out:"('orders.csv', True, 1000)"},
+    {def:L,params:LP,call:'load("orders.csv", True)',fill:[[0,"'orders.csv'",'position 1'],[1,'','nothing']],err:['TypeError','load() takes 1 positional argument but 2 were given'],note:'The * stops positional filling after path. True has nowhere to go.'},
+    {def:S,params:SP,call:'split_bill(778, 2, tip=22)',fill:[[0,'778','position 1'],[1,'2','position 2'],[2,'22','by name']],out:'400.0'},
+    {def:S,params:SP,call:'split_bill(amount=778, people=2)',fill:[[0,'','nothing'],[1,'','nothing']],err:['TypeError',"split_bill() got some positional-only arguments passed as keyword arguments: 'amount, people'"],note:'Parameters before / refuse names.'}
+  ]);
+}
+PY.mount($('#try4'),{id:'p05-try4',rows:9,autorun:false,code:`def make_order(order_id, amount, status="PENDING", currency="INR"):
+    return {"order_id": order_id, "amount": amount,
+            "status": status, "currency": currency}
+
+print(make_order(101, 260))
+print(make_order(102, 778, currency="USD"))
+print(make_order(amount=448, order_id=103, status="DELIVERED"))`,examples:[
+  {label:'Missing an argument',code:`def make_order(order_id, amount, status="PENDING", currency="INR"):
+    return {"order_id": order_id, "amount": amount, "status": status, "currency": currency}
+
+print(make_order(104))`},
+  {label:'Positional after keyword',code:`def make_order(order_id, amount, status="PENDING", currency="INR"):
+    return {"order_id": order_id, "amount": amount, "status": status, "currency": currency}
+
+print(make_order(order_id=105, 90))`},
+  {label:'Build orders from rows',code:`from foodrun import orders
+
+def make_order(order_id, amount, status="PENDING", currency="INR"):
+    return {"order_id": order_id, "amount": amount, "status": status, "currency": currency}
+
+for o in orders[:3]:
+    print(make_order(o["order_id"], o["total_amount"], status=o["status"]))`}
+]});
+PY.mount($('#try5'),{id:'p05-try5',rows:10,autorun:false,code:`def load(path, *, overwrite=False, batch_size=1000):
+    return path, overwrite, batch_size
+
+print(load("orders.csv"))
+print(load("orders.csv", overwrite=True, batch_size=500))
+
+# Now try the unclear call. Uncomment the next line and run:
+# print(load("orders.csv", True))`,examples:[
+  {label:'Positional-only with /',code:`def split_bill(amount, people, /, tip=0):
+    return (amount + tip) / people
+
+print(split_bill(778, 2))
+print(split_bill(778, 2, tip=22))
+print(split_bill(amount=778, people=2))`},
+  {label:'help() shows the / in len',code:`help(len)`}
+]});
+
+/* ---------- Step 6: *args and **kwargs ---------- */
+{
+  const C=[
+    {label:'total(260, 778, 448)',code:'def total(*amounts):\n    return sum(amounts)\n\ntotal(260, 778, 448)',from:[['the call\'s arguments',[0,1,2]]],chips:[['260','ps','amounts'],['778','ps','amounts'],['448','ps','amounts']],slots:[['amounts','*amounts','extra positional values, as a tuple','amounts = (260, 778, 448)']],out:'1486'},
+    {label:'build_record(id=6, ...)',code:'def build_record(**fields):\n    return {k: v for k, v in fields.items() if v is not None}\n\nbuild_record(id=6, name="Gita", email=None)',from:[['the call\'s arguments',[0,1,2]]],chips:[['id=6','kw','fields'],['name="Gita"','kw','fields'],['email=None','kw','fields']],slots:[['fields','**fields','extra name=value pairs, as a dict',"fields = {'id': 6, 'name': 'Gita', 'email': None}"]],out:"{'id': 6, 'name': 'Gita'}"},
+    {label:'log_event("load", ...)',code:'def log_event(event, *args, **kwargs):\n    return event, args, kwargs\n\nlog_event("load", "orders", rows=12, seconds=1.2)',from:[['the call\'s arguments',[0,1,2,3]]],chips:[['"load"','ps','event'],['"orders"','ps','args'],['rows=12','kw','kwargs'],['seconds=1.2','kw','kwargs']],slots:[['event','event','a normal parameter',"event = 'load'"],['args','*args','the leftover positional values',"args = ('orders',)"],['kwargs','**kwargs','the leftover name=value pairs',"kwargs = {'rows': 12, 'seconds': 1.2}"]],out:"('load', ('orders',), {'rows': 12, 'seconds': 1.2})"},
+    {label:'make_order(*values, **options)',code:'values = [101, 260]\noptions = {"status": "DELIVERED", "currency": "INR"}\nmake_order(*values, **options)',from:[['values (a list)',[0,1]],['options (a dict)',[2,3]]],chips:[['101','ps','order_id'],['260','ps','amount'],['"status": "DELIVERED"','kw','status'],['"currency": "INR"','kw','currency']],slots:[['order_id','order_id','',"order_id = 101"],['amount','amount','',"amount = 260"],['status','status','',"status = 'DELIVERED'"],['currency','currency','',"currency = 'INR'"]],out:"{'order_id': 101, 'amount': 260, 'status': 'DELIVERED', 'currency': 'INR'}",unpack:true}
+  ];
+  const root=$('#f6');
+  root.innerHTML=`<div class="pick" role="group" aria-label="Pick a call"></div><pre></pre><div class="srcs"></div><div class="row"><button type="button" class="btn pri go">Send the arguments in</button><button type="button" class="btn z">Start over</button></div><div class="bags"></div><div class="verdict" aria-live="polite"></div><p class="cap"></p>`;
+  const q=s=>root.querySelector(s),pk=q('.pick'),pre=q('pre'),srcs=q('.srcs'),bags=q('.bags'),say=q('.verdict'),cap=q('.cap'),go=q('.go');
+  let ci=0,chips=[],tm=[];
+  const build=()=>{
+    tm.forEach(clearTimeout);tm=[];
+    const c=C[ci];pre.textContent=c.code;
+    srcs.innerHTML=c.from.map(f=>`<div class="bag"><header>${esc(f[0])}</header><div class="body"></div></div>`).join('');
+    bags.innerHTML=c.slots.map(s=>`<div class="bag" data-s="${esc(s[0])}"><header>${esc(s[1])}${s[2]?`<small>${esc(s[2])}</small>`:''}</header><div class="body"></div><footer></footer></div>`).join('');
+    chips=c.chips.map(ch=>{const d=document.createElement('span');d.className='ac '+ch[1];d.textContent=ch[0];d._to=ch[2];return d});
+    c.from.forEach((f,k)=>f[1].forEach(j=>srcs.children[k].querySelector('.body').appendChild(chips[j])));
+    go.disabled=false;say.className='verdict';say.innerHTML='<span class="mut">Press the button to send the arguments into the function.</span>';
+    cap.textContent=c.unpack?'Unpacking: * spreads the list into positional arguments, ** spreads the dict into keyword arguments. Orange edge: positional. Blue edge: by name.':'Collecting: each argument lands in a parameter. Orange edge: positional value. Blue edge: name=value.';
+  };
+  go.onclick=()=>{
+    const c=C[ci];go.disabled=true;
+    flip(chips,()=>chips.forEach(d=>bags.querySelector(`[data-s="${d._to}"] .body`).appendChild(d)));
+    later(()=>{[...bags.children].forEach((b,k)=>{b.classList.add('done');b.querySelector('footer').textContent=c.slots[k][3]});say.innerHTML=`Returns <code>${esc(c.out)}</code>`},750,tm);
+  };
+  q('.z').onclick=build;
+  pickRow(pk,C.map(c=>c.label),i=>{ci=i;build()});
+  press(pk,0);build();
+}
+PY.mount($('#try6'),{id:'p05-try6',rows:12,autorun:false,code:`def total(*amounts):
+    print("amounts is", amounts)
+    return sum(amounts)
+
+print(total(260, 778, 448))
+print(total())
+
+def build_record(**fields):
+    print("fields is", fields)
+    return {k: v for k, v in fields.items() if v is not None}
+
+print(build_record(id=6, name="Gita", email=None))`,examples:[
+  {label:'All three kinds',code:`def log_event(event, *args, **kwargs):
+    return event, args, kwargs
+
+print(log_event("load", "orders", rows=12, seconds=1.2))
+print(log_event("start"))`},
+  {label:'Unpack into a call',code:`def make_order(order_id, amount, status="PENDING", currency="INR"):
+    return {"order_id": order_id, "amount": amount, "status": status, "currency": currency}
+
+values = [101, 260]
+options = {"status": "DELIVERED", "currency": "INR"}
+print(make_order(*values, **options))`},
+  {label:'print(*list)',code:`dishes = ["Masala Dosa", "Idli Vada", "Filter Coffee"]
+print(dishes)
+print(*dishes)
+print(*dishes, sep=", ")`},
+  {label:'Pass settings as a dict',code:`def load(path, *, overwrite=False, batch_size=1000):
+    return path, overwrite, batch_size
+
+settings = {"overwrite": True, "batch_size": 250}
+print(load("orders.csv", **settings))`}
+]});
+
+/* ---------- Step 7: the mutable default trap ---------- */
+{
+  const TAGS=['premium','vip','new','gold'];
+  let ver=0,n=0;
+  const pk=$('#f7pick'),fn=$('#f7fn'),mem=$('#f7mem'),cap=$('#f7cap'),call=$('#f7call');
+  const lst=a=>'['+a.map(t=>`'${t}'`).join(', ')+']';
+  const draw=fresh=>{
+    fn.innerHTML=ver===0?`<code>def add_tag(tag, tags=[]):</code><span class="mut">Default stored once, when the def ran: <b style="color:var(--ink)">list #1</b></span>`:`<code>def add_tag(tag, tags=None):</code><span class="mut">Default stored once: <b style="color:var(--ink)">None</b>. A new list is made inside each call.</span>`;
+    const calls=TAGS.slice(0,n);
+    let h='';
+    if(ver===0){
+      h=`<div class="lobj${n>1?' shared':''}"><header>list #1 <span class="nm">the default</span>${calls.map((t,k)=>`<span class="nm">r${k+1}</span>`).join('')}</header><div class="items">${calls.length?calls.map((t,k)=>`<span class="ac${fresh&&k===n-1?' it':''}" style="font-weight:500">'${esc(t)}'</span>`).join(''):'<span class="mut" style="font-size:13px">empty list</span>'}</div></div>`;
+    }else{
+      h=calls.length?calls.map((t,k)=>`<div class="lobj"><header>list #${k+1} <span class="nm">r${k+1}</span></header><div class="items"><span class="ac${fresh&&k===n-1?' it':''}" style="font-weight:500">'${esc(t)}'</span></div></div>`).join(''):'<p class="mut" style="font-size:14px;margin:0">No lists yet: the default is None, so nothing is made until a call runs.</p>';
+    }
+    mem.innerHTML=h;
+    call.textContent=n<TAGS.length?`Call r${n+1} = add_tag("${TAGS[n]}")`:'No more tags';
+    call.disabled=n>=TAGS.length;
+    if(n===0)cap.textContent=ver===0?'The def has run, and its one default list already exists. Press the call button.':'The def has run. Its default is None, so no list exists yet. Press the call button.';
+    else if(ver===0)cap.textContent=n===1?"r1 = ['premium']. Looks fine. Call again.":`print(r${n}) shows ${lst(calls)}, and so does every earlier r: they are all names for the same default list. Each call appended to it.`;
+    else cap.textContent=`Each call made its own list, so r${n} is ${lst([calls[n-1]])} and the earlier results are untouched.`;
+  };
+  call.onclick=()=>{if(n<TAGS.length){n++;draw(true)}};
+  $('#f7z').onclick=()=>{n=0;draw()};
+  pickRow(pk,['tags=[]  (the trap)','tags=None  (the fix)'],i=>{ver=i;n=0;draw()});
+  press(pk,0);draw();
+}
+PY.mount($('#try7'),{id:'p05-try7',rows:11,autorun:false,code:`def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+r1 = add_tag("premium")
+r2 = add_tag("vip")
+print(r1, r2)
+print(r1 is r2)                 # the very same list
+print(add_tag.__defaults__)     # the default, stored on the function`,examples:[
+  {label:'The fix',code:`def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
+
+print(add_tag("premium"), add_tag("vip"))
+mine = ["new"]
+print(add_tag("gold", mine), mine)   # passing your own list still works`},
+  {label:'Same trap with a dict',code:`def count_status(status, counts={}):
+    counts[status] = counts.get(status, 0) + 1
+    return counts
+
+print(count_status("DELIVERED"))
+print(count_status("CANCELLED"))   # remembers the first call`}
+]});
+
+/* ---------- Step 8: LEGB rings ---------- */
+{
+  const R=[
+    ['rl','Local','inside price(260)',['amount = 260','tax = 13.0']],
+    ['re','Enclosing','inside make_pricer()',['fee = 30','price']],
+    ['rg','Global','the whole file',['rate = 0.05','make_pricer','price']],
+    ['rb','Built-in','always there',['print','len','round','sum','min','max']]
+  ];
+  const box=$('#f8rings'),say=$('#f8say');
+  /* build nested rings: built-in outermost */
+  const mk=k=>`<div class="ring ${R[k][0]}"><header><b>${R[k][1]}</b><span>${esc(R[k][2])}</span></header><div class="nms">${R[k][3].map(x=>`<span class="nm">${esc(x)}</span>`).join('')}</div>${k>0?mk(k-1):''}</div>`;
+  box.innerHTML=mk(3);
+  const rings=[...box.querySelectorAll('.ring')].reverse(); /* local first */
+  const NAMES=['amount','fee','rate','round','discount'];
+  let tm=[];
+  pickRow($('#f8pick'),NAMES,ni=>{
+    tm.forEach(clearTimeout);tm=[];
+    const name=NAMES[ni];
+    rings.forEach(r=>r.classList.remove('look','found','pass'));box.querySelectorAll('.nm').forEach(x=>x.classList.remove('hit'));
+    say.className='verdict';say.innerHTML=`Looking for <code>${esc(name)}</code>…`;
+    let found=-1;
+    for(let k=0;k<R.length;k++){if(R[k][3].some(x=>x===name||x.startsWith(name+' ='))){found=k;break}}
+    const last=found<0?R.length-1:found;
+    for(let k=0;k<=last;k++){
+      later(()=>{
+        if(k>0)rings[k-1].classList.replace('look','pass');
+        rings[k].classList.add('look');
+        if(k===found){
+          rings[k].classList.replace('look','found');
+          const own=[...rings[k].querySelector('.nms').children].find(x=>x.textContent===name||x.textContent.startsWith(name+' ='));
+          if(own)own.classList.add('hit');
+          say.innerHTML=`Found <code>${esc(name)}</code> in the <b>${R[k][1]}</b> scope${k?`, after checking ${R.slice(0,k).map(r=>r[1]).join(', ')}`:' straight away'}. Python stops at the first match.`;
+        }else if(found<0&&k===last){
+          rings[k].classList.replace('look','pass');
+          say.className='verdict no';say.innerHTML=`<b>NameError:</b> name '${esc(name)}' is not defined. Python checked all four scopes and found nothing.`;
+        }
+      },k*550,tm);
+    }
+  });
+}
+PY.mount($('#try8'),{id:'p05-try8',rows:11,autorun:false,code:`rate = 0.05                          # global
+
+def make_pricer():
+    fee = 30                         # enclosing
+    def price(amount):
+        tax = amount * rate          # amount, tax: local
+        return round(amount + tax + fee)
+    return price
+
+price = make_pricer()
+print(price(260), price(778))`,examples:[
+  {label:'UnboundLocalError',code:`counter = 0
+
+def bump():
+    counter += 1     # assigning makes counter local
+
+bump()`},
+  {label:'Fix with arguments (best)',code:`def bump(counter):
+    return counter + 1
+
+counter = 0
+counter = bump(counter)
+counter = bump(counter)
+print(counter)`},
+  {label:'global and nonlocal',code:`counter = 0
+def bump():
+    global counter
+    counter += 1
+
+bump(); bump()
+print("global counter:", counter)
+
+def make_counter():
+    count = 0
+    def step():
+        nonlocal count
+        count += 1
+        return count
+    return step
+
+next_id = make_counter()
+print(next_id(), next_id(), next_id())`},
+  {label:'A local hides a global',code:`rate = 0.05
+
+def price(amount):
+    rate = 0.18          # a new local, the global is untouched
+    return amount * (1 + rate)
+
+print(price(100), rate)`}
+]});
+
+/* ---------- Step 9: closures ---------- */
+{
+  const rng=$('#f9r'),out=$('#f9o'),cards=$('#f9cards');
+  let made=[];
+  const card=m=>{const keep=O.filter(o=>o.total_amount>=m);return `<div class="fcard"><header>keep_${m} = make_threshold_filter(${m})</header><span class="pack">remembers min_amount = ${m}</span><div class="amts">${O.map(o=>`<span class="amt${o.total_amount>=m?' keep':''}" title="order ${o.order_id}">${o.total_amount}</span>`).join('')}</div><span class="mut" style="font-size:13px">keeps ${keep.length} of ${O.length} orders${keep.length?': '+keep.map(o=>o.order_id).join(', '):''}</span></div>`};
+  const draw=()=>{cards.innerHTML=made.map(card).join('')};
+  rng.oninput=()=>{out.textContent=rng.value};
+  $('#f9make').onclick=()=>{const m=+rng.value;made=[m].concat(made.filter(x=>x!==m)).slice(0,3);draw()};
+  $('#f9z').onclick=()=>{made=[500];rng.value=500;out.textContent='500';draw()};
+  made=[500];draw();
+}
+PY.mount($('#try9'),{id:'p05-try9',rows:12,autorun:false,code:`from foodrun import orders
+
+def make_threshold_filter(min_amount):
+    def keep(order):
+        return order["total_amount"] >= min_amount
+    return keep
+
+big = make_threshold_filter(500)
+small = make_threshold_filter(100)
+
+print([o["order_id"] for o in orders if big(o)])
+print(len([o for o in orders if small(o)]), "orders of at least 100")`,examples:[
+  {label:'Functions in a list',code:`def shout(s):
+    return s.upper()
+
+steps = [str.strip, shout]
+value = "  delivered "
+for step in steps:
+    value = step(value)
+print(value)`},
+  {label:'Pass a function in',code:`from foodrun import orders
+
+def count_where(rows, test):
+    return len([r for r in rows if test(r)])
+
+def is_upi(order):
+    return order["payment_method"] == "UPI"
+
+print(count_where(orders, is_upi))`},
+  {label:'Loop-closure trap',code:`fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+
+fs = [lambda i=i: i for i in range(3)]
+print([f() for f in fs])`}
+]});
+
+/* ---------- Step 10: sorted with key ---------- */
+{
+  const ROWS=[101,102,105,108,111,112].map(id=>O.find(o=>o.order_id===id));
+  const K=[
+    ['no key',null,'sorted(rows) on dicts fails: Python can\'t compare two dicts. Pick a key.'],
+    ['o["total_amount"]',o=>o.total_amount,'Smallest amount first.'],
+    ['-o["total_amount"]',o=>-o.total_amount,'A minus sign flips the order: largest first. Same as reverse=True.'],
+    ['o["status"]',o=>o.status,'A to Z by status. The three DELIVERED orders keep their original order (101, 102, 108): Python\'s sort is stable.'],
+    ['(o["status"], -o["total_amount"])',o=>[o.status,-o.total_amount],'A tuple key sorts by status first, then by amount, largest first, inside each status.']
+  ];
+  const box=$('#f10rows'),code=$('#f10code'),cap=$('#f10cap');
+  const kt=v=>v===undefined?'':Array.isArray(v)?`('${v[0]}', ${v[1]})`:typeof v==='string'?`'${v}'`:String(v);
+  box.innerHTML=`<div class="srow hd"><span>order</span><span>status</span><span>amount</span><span style="text-align:right">key value</span></div>`+ROWS.map(o=>`<div class="srow" data-id="${o.order_id}"><b>#${o.order_id}</b><span class="st">${esc(o.status)}</span><b>₹${o.total_amount}</b><span class="k"></span></div>`).join('');
+  const els=[...box.querySelectorAll('.srow:not(.hd)')];
+  const cmp=(a,b)=>{if(Array.isArray(a)){for(let i=0;i<a.length;i++){if(a[i]<b[i])return -1;if(a[i]>b[i])return 1}return 0}return a<b?-1:a>b?1:0};
+  pickRow($('#f10pick'),K.map(k=>k[0]),i=>{
+    const [lab,f,say]=K[i];
+    code.textContent=f?`sorted(rows, key=lambda o: ${lab})`:'sorted(rows)';
+    if(!f){els.forEach(e=>e.querySelector('.k').textContent='');flip(els,()=>els.sort((a,b)=>+a.dataset.id-+b.dataset.id).forEach(e=>box.appendChild(e)));cap.innerHTML=`<b class="bad-t" style="color:var(--bad)">TypeError:</b> '&lt;' not supported between instances of 'dict' and 'dict'. ${esc(say)}`;return}
+    els.forEach(e=>{const o=ROWS.find(r=>r.order_id===+e.dataset.id);e.querySelector('.k').textContent=kt(f(o))});
+    const order=ROWS.map((o,j)=>({o,j,k:f(o)})).sort((a,b)=>cmp(a.k,b.k)||a.j-b.j).map(x=>x.o.order_id);
+    flip(els,()=>order.forEach(id=>box.appendChild(els.find(e=>+e.dataset.id===id))));
+    cap.textContent=`The key function runs once per row (right column), then rows are ordered by those values. ${say}`;
+  });
+  press($('#f10pick'),1);
+  code.textContent='sorted(rows, key=lambda o: o["total_amount"])';
+  els.forEach(e=>{const o=ROWS.find(r=>r.order_id===+e.dataset.id);e.querySelector('.k').textContent=String(o.total_amount)});
+  [...ROWS].sort((a,b)=>a.total_amount-b.total_amount).forEach(o=>box.appendChild(els.find(e=>+e.dataset.id===o.order_id)));
+  cap.textContent='The key function runs once per row (right column), then rows are ordered by those values. Smallest amount first. Pick another key.';
+}
+PY.mount($('#try10'),{id:'p05-try10',rows:16,autorun:false,code:`from foodrun import orders
+
+by_amount = sorted(orders, key=lambda o: o["total_amount"], reverse=True)
+print([o["order_id"] for o in by_amount[:3]])
+
+biggest = max(orders, key=lambda o: o["total_amount"])
+print(biggest["order_id"], biggest["total_amount"])
+
+statuses = list(map(str.lower, ["DELIVERED", "CANCELLED"]))
+print(statuses)
+
+big = list(filter(lambda o: o["total_amount"] > 500, orders))
+print(len(big), "orders above 500")`,examples:[
+  {label:'Two-level sort',code:`from foodrun import orders
+
+rows = sorted(orders, key=lambda o: (o["status"], -o["total_amount"]))
+for o in rows:
+    print(o["status"], o["total_amount"], o["order_id"])`},
+  {label:'Comprehension vs filter',code:`amounts = [260, 778, 448, 1046, 90]
+print(list(filter(lambda a: a > 500, amounts)))
+print([a for a in amounts if a > 500])          # same, easier to read`},
+  {label:'map is lazy',code:`m = map(str.upper, ["upi", "card"])
+print(m)            # a map object: nothing done yet
+print(list(m))      # now the work happens
+print(list(m))      # already used up: empty`},
+  {label:'Sort dishes by price',code:`from foodrun import menu_items
+
+cheap = sorted(menu_items, key=lambda d: d["price"])[:3]
+print([(d["item_name"], d["price"]) for d in cheap])`}
+]});
+
+/* ---------- Step 11: reduce ---------- */
+{
+  const XS=[260,778,448,200];
+  const M=[
+    {lab:'acc + x',code:'reduce(lambda acc, x: acc + x, [260, 778, 448, 200], 0)',f:(a,x)=>a+x,how:(a,x,r)=>`${a} + ${x} = ${r}`,end:'All four amounts folded into one total: 1686. That is what sum() does.'},
+    {lab:'larger of acc, x',code:'reduce(lambda acc, x: x if x > acc else acc, [260, 778, 448, 200], 0)',f:(a,x)=>x>a?x:a,how:(a,x,r)=>`larger of ${a} and ${x} → ${r}`,end:'The fold kept the largest value it had seen: 778. That is what max() does.'}
+  ];
+  let mi=0,k=0;
+  const chips=$('#f11chips'),acc=$('#f11acc'),how=$('#f11how'),cap=$('#f11cap'),nx=$('#f11next'),code=$('#f11code');
+  const draw=()=>{
+    const m=M[mi];code.textContent=m.code;
+    let a=0;for(let j=0;j<k;j++)a=m.f(a,XS[j]);
+    chips.innerHTML=XS.map((x,j)=>`<span class="ac${j<k-1?' used':''}${j===k-1?' now':''}">${x}</span>`).join('');
+    acc.textContent=a;
+    if(k===0){how.textContent='start value';cap.textContent='acc (the accumulator) starts at the start value, 0. Press Next item.'}
+    else{let b=0;for(let j=0;j<k-1;j++)b=m.f(b,XS[j]);how.textContent=m.how(b,XS[k-1],a);cap.textContent=k===XS.length?m.end:`The function gets acc and the next item, and its answer becomes the new acc.`}
+    nx.disabled=k>=XS.length;
+  };
+  nx.onclick=()=>{if(k<XS.length){k++;draw()}};
+  $('#f11z').onclick=()=>{k=0;draw()};
+  pickRow($('#f11pick'),M.map(m=>m.lab),i=>{mi=i;k=0;draw()});
+  press($('#f11pick'),0);draw();
+}
+PY.mount($('#try11'),{id:'p05-try11',rows:18,autorun:false,code:`from functools import reduce, partial, lru_cache
+
+print(reduce(lambda acc, x: acc + x, [260, 778, 448, 200], 0))
+
+def convert(amount, rate):
+    return round(amount * rate, 2)
+
+inr_to_usd = partial(convert, rate=0.012)
+print(inr_to_usd(778), inr_to_usd(5723))
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(50))
+print(fib.cache_info())`,examples:[
+  {label:'Product with reduce',code:`from functools import reduce
+
+print(reduce(lambda acc, x: acc * x, [1, 2, 3, 4, 5], 1))`},
+  {label:'Biggest order with reduce',code:`from functools import reduce
+from foodrun import orders
+
+best = reduce(lambda a, b: a if a["total_amount"] >= b["total_amount"] else b, orders)
+print(best["order_id"], best["total_amount"])`},
+  {label:'Revenue per status with reduce',code:`from functools import reduce
+from foodrun import orders
+
+def add(acc, o):
+    acc[o["status"]] = acc.get(o["status"], 0) + o["total_amount"]
+    return acc
+
+print(reduce(add, orders, {}))`}
+]});
+
+/* ---------- Step 12: anatomy of a documented function ---------- */
+{
+  const code=$('#f12code'),say=$('#f12say');
+  code.innerHTML=`<span class="k">def</span> <span class="pt" data-p="0">parse_amount</span>(<span class="pt" data-p="1">raw: str</span>, <span class="pt" data-p="2">*</span>, <span class="pt" data-p="3">default: int | None = None</span>) <span class="pt" data-p="4">-&gt; int | None</span>:
+    <span class="pt" data-p="5">"""Convert a raw amount string to an int.
+
+    Args:
+        raw: The value as read from the file, e.g. " 778 ".
+        default: Value to return when raw is empty or invalid.
+
+    Returns:
+        The parsed integer, or default if parsing fails.
+
+    Examples:
+        &gt;&gt;&gt; parse_amount(" 778 ")
+        778
+        &gt;&gt;&gt; parse_amount("32O") is None
+        True
+    """</span>
+    <span class="pt" data-p="6">raw = raw.strip()
+    <span class="k">return</span> int(raw) <span class="k">if</span> raw.isdigit() <span class="k">else</span> default</span>`;
+  const P=[
+    ['name','A verb that says what it does. parse_amount reads better than pa or do_stuff.'],
+    ['raw: str','Parameter raw, with the hint str: callers should pass text, as read from a CSV file.'],
+    ['*','Everything after it is keyword-only (step 5), so callers write default=0, never a bare 0.'],
+    ['default: int | None = None','The hint says "an int or None". The = None after it is the default value (step 4).'],
+    ['-> int | None','The return hint: you get an int, or None when the text is not a number like "32O". It warns callers to handle None.'],
+    ['docstring','The first line says what it does. Args, Returns and Examples follow (this layout is the Google style). help(parse_amount) prints it, and the >>> examples can run as tests with doctest.'],
+    ['body','The work: strip spaces, then int() only if every character is a digit. "32O" has a letter O, so it returns default.']
+  ];
+  pickRow($('#f12pick'),P.map(p=>p[0]),i=>{code.querySelectorAll('.pt').forEach(s=>s.classList.toggle('on',+s.dataset.p===i));say.textContent=P[i][1]});
+  press($('#f12pick'),4);code.querySelector('[data-p="4"]').classList.add('on');say.textContent=P[4][1];
+}
+PY.mount($('#try12'),{id:'p05-try12',rows:17,autorun:false,code:`def parse_amount(raw: str, *, default: int | None = None) -> int | None:
+    """Convert a raw amount string to an int.
+
+    Examples:
+        >>> parse_amount(" 778 ")
+        778
+        >>> parse_amount("32O") is None
+        True
+    """
+    raw = raw.strip()
+    return int(raw) if raw.isdigit() else default
+
+print(parse_amount(" 778 "), parse_amount("32O"), parse_amount("", default=0))
+help(parse_amount)`,examples:[
+  {label:'Hints are not enforced',code:`def parse_amount(raw: str, *, default: int | None = None) -> int | None:
+    raw = raw.strip()
+    return int(raw) if raw.isdigit() else default
+
+print(parse_amount(608))   # an int, not a str: Python still tries`},
+  {label:'Run the docstring tests',code:`import doctest
+
+def parse_amount(raw: str, *, default: int | None = None) -> int | None:
+    """
+    >>> parse_amount(" 778 ")
+    778
+    >>> parse_amount("32O") is None
+    True
+    """
+    raw = raw.strip()
+    return int(raw) if raw.isdigit() else default
+
+doctest.run_docstring_examples(parse_amount, {"parse_amount": parse_amount}, verbose=True)`},
+  {label:'Read the hints',code:`def parse_amount(raw: str, *, default: int | None = None) -> int | None:
+    raw = raw.strip()
+    return int(raw) if raw.isdigit() else default
+
+print(parse_amount.__annotations__)
+print(parse_amount.__doc__)`}
+]});
+
+/* ---------- Put it together: pipeline ---------- */
+{
+  const RAW=[['101','260','DELIVERED'],['102','778','delivered'],['103','448','DELIVERED '],['105','90','CANCELLED'],['110','32O','DELIVERED'],['111','','PREPARING'],['113','150','DELIVERED']];
+  const root=$('#fpipe'),cap=$('#fpcap'),bc=$('#fpc'),bl=$('#fpl');
+  root.innerHTML=[['raw','raw_rows','text, straight from the file'],['good','good','clean rows'],['bad','rejected','amount is not a number'],['wh','warehouse','the target table']].map(b=>`<div class="bag" data-b="${b[0]}"><header>${b[1]}<small>${b[2]}</small></header><div class="body"></div><footer></footer></div>`).join('');
+  const body=b=>root.querySelector(`[data-b="${b}"] .body`),foot=b=>root.querySelector(`[data-b="${b}"] footer`);
+  let chips=[];
+  const reset=()=>{
+    chips=RAW.map(r=>{const d=document.createElement('span');d.className='ac';d.style.fontWeight='500';d.textContent=`${r[0]} · "${r[1]}" · "${r[2]}"`;d._r=r;return d});
+    ['raw','good','bad','wh'].forEach(b=>{body(b).innerHTML='';foot(b).textContent=''});
+    chips.forEach(c=>body('raw').appendChild(c));foot('raw').textContent='7 rows';
+    bc.disabled=false;bl.disabled=true;
+    cap.textContent='Seven rows from data/orders.csv, all still text. Press 1 to run clean().';
+  };
+  bc.onclick=()=>{
+    bc.disabled=true;
+    flip(chips,()=>chips.forEach(c=>{const r=c._r,ok=/^\d+$/.test(r[1].trim());if(ok)c.textContent=`${r[0]} · ${r[1].trim()} · ${r[2].trim().toUpperCase()}`;else c.style.textDecoration='line-through';body(ok?'good':'bad').appendChild(c)}));
+    foot('raw').textContent='still 7 rows: clean() changed nothing here';foot('good').textContent='5 rows';foot('bad').textContent='2 rows: 110 ("32O"), 111 (blank)';
+    bl.disabled=false;
+    cap.textContent='clean() is pure: it built two new lists and returned them. raw_rows is unchanged, so you can run clean() again and get the same answer.';
+  };
+  bl.onclick=()=>{
+    bl.disabled=true;
+    const g=[...body('good').children];
+    flip(g,()=>g.forEach(c=>body('wh').appendChild(c)));
+    foot('good').textContent='';foot('wh').textContent='load() returned 5';
+    cap.textContent='load() is not pure, on purpose: its job is the side effect of writing to the target. Keep side effects at the edges (extract and load) and the logic in the middle pure.';
+  };
+  $('#fpz').onclick=reset;reset();
+}
+PY.mount($('#sandbox'),{id:'p05-sandbox',rows:26,autorun:false,code:`raw_rows = [      # a slice of data/orders.csv, still as text
+    {"order_id": "101", "amount": "260", "status": "DELIVERED"},
+    {"order_id": "102", "amount": "778", "status": "delivered"},
+    {"order_id": "103", "amount": "448", "status": "DELIVERED "},
+    {"order_id": "105", "amount": "90",  "status": "CANCELLED"},
+    {"order_id": "110", "amount": "32O", "status": "DELIVERED"},
+    {"order_id": "111", "amount": "",    "status": "PREPARING"},
+    {"order_id": "113", "amount": "150", "status": "DELIVERED"},
+]
+
+def extract() -> list[dict]:
+    """Pretend to read the file (lesson 07 does it for real)."""
+    return raw_rows
+
+def clean_amount(raw: str) -> int | None:
+    raw = raw.strip()
+    return int(raw) if raw.isdigit() else None
+
+def clean_row(row: dict) -> dict:
+    return {"order_id": int(row["order_id"]),
+            "amount": clean_amount(row["amount"]),
+            "status": row["status"].strip().upper()}
+
+def clean(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Pure: returns (good, rejected) and changes nothing outside."""
+    cleaned = [clean_row(r) for r in rows]
+    good = [r for r in cleaned if r["amount"] is not None]
+    rejected = [r for r in cleaned if r["amount"] is None]
+    return good, rejected
+
+def load(rows: list[dict], table: list) -> int:
+    """Side effect on purpose: adds the rows to the target table."""
+    table.extend(rows)
+    return len(rows)
+
+def run(config: dict) -> None:
+    good, rejected = clean(extract())
+    n = load(good, config["target"])
+    print(f"loaded {n} rows, rejected {len(rejected)}: {[r['order_id'] for r in rejected]}")
+
+warehouse = []
+run({"target": warehouse})
+print("total amount loaded:", sum(r["amount"] for r in warehouse))
+print(warehouse[1])`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'def add_gst(amount):\n    print(amount * 1.05)\n\ny = add_gst(260)\nprint(y)',opts:['273.0 then 273.0','273.0 then None','None then 273.0','Only 273.0'],a:1,why:'The function prints 273.0 itself, then returns nothing, so y is None and the second print shows None.'},
+  {q:'What does the last line print?',code:'def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\nadd_tag("premium")\nprint(add_tag("vip"))',opts:["['vip']","['premium', 'vip']","['premium']","An error"],a:1,why:'The default list is made once, when def runs. Both calls append to that same list.'},
+  {q:'What does this print?',code:'def f(*args, **kwargs):\n    return args, kwargs\n\nprint(f(260, 778, status="DELIVERED"))',opts:["([260, 778], {'status': 'DELIVERED'})","((260, 778), {'status': 'DELIVERED'})","(260, 778, 'DELIVERED')","TypeError"],a:1,why:'*args collects positional values into a tuple (round brackets); **kwargs collects name=value pairs into a dict.'},
+  {q:'What does this print?',code:'fee = 50\n\ndef make_pricer():\n    fee = 30\n    def price(amount):\n        return amount + fee\n    return price\n\nprint(make_pricer()(260))',opts:['310','290','260','NameError'],a:1,why:'LEGB: price has no local fee, so Python checks the enclosing function next and finds fee = 30 before it ever reaches the global 50.'},
+  {q:'What does this print?',code:'print(sorted(["Masala Dosa", "Idli", "Biryani"], key=len))',opts:["['Biryani', 'Idli', 'Masala Dosa']","['Idli', 'Biryani', 'Masala Dosa']","['Masala Dosa', 'Biryani', 'Idli']","[4, 7, 11]"],a:1,why:'key=len sorts by length: Idli (4), Biryani (7), Masala Dosa (11). The items themselves come back, not the keys.'},
+  {q:'What happens here?',code:'def double(x: int) -> int:\n    return x * 2\n\nprint(double("ab"))',opts:['TypeError: x must be int','It prints abab','It prints None','mypy stops the program'],a:1,why:'Type hints are not checked at runtime. "ab" * 2 is "abab". A tool like mypy would warn before running, but Python itself does not.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p05',tasks:[
+  {q:'Write clean_status(raw) that returns the status with spaces trimmed from both ends and in uppercase. clean_status(" Delivered ") should return "DELIVERED".',starter:`def clean_status(raw):
+    # trim the spaces, make it uppercase, and return it
+    pass
+
+print(clean_status(" Delivered "))`,sol:`def clean_status(raw):
+    return raw.strip().upper()`,test:`assert clean_status("delivered") == "DELIVERED", 'clean_status("delivered") should be "DELIVERED"'
+assert clean_status("DELIVERED ") == "DELIVERED", 'clean_status("DELIVERED ") should be "DELIVERED": trim the trailing space'
+assert clean_status(" Delivered ") == "DELIVERED", 'clean_status(" Delivered ") should be "DELIVERED"'
+assert clean_status("") == "", 'clean_status("") should be "" (an empty string stays empty)'
+assert clean_status("out_for_delivery") == "OUT_FOR_DELIVERY", 'clean_status("out_for_delivery") should be "OUT_FOR_DELIVERY"'`,h:'Chain two string methods: .strip() then .upper(). Use return, not print.'},
+  {q:'Write safe_divide(a, b, default=0.0) that returns a / b, or default when b is 0. Use it for "average order value": safe_divide(1238, 3) is about 412.67, and a customer with no orders gives safe_divide(0, 0) == 0.0.',starter:`def safe_divide(a, b, default=0.0):
+    # if b is 0, give back default; otherwise a / b
+    pass`,sol:`def safe_divide(a, b, default=0.0):
+    if b == 0:
+        return default
+    return a / b`,test:`assert safe_divide(778, 2) == 389.0, 'safe_divide(778, 2) should be 389.0'
+assert round(safe_divide(1238, 3), 2) == 412.67, 'safe_divide(1238, 3) should be about 412.67'
+assert safe_divide(0, 0) == 0.0, 'safe_divide(0, 0) should return the default 0.0'
+assert safe_divide(5, 0, default=None) is None, 'safe_divide(5, 0, default=None) should return None'
+assert safe_divide(5, 0, 99) == 99, 'safe_divide(5, 0, 99) should return 99 (default passed by position)'`,h:'Check b == 0 first and return default early. Otherwise return a / b.'},
+  {q:'FoodRun\'s file has amounts like "260", " 778 ", "32O" (a letter O) and "". Write clean_amount(raw, default=None) that strips spaces and returns the amount as an int, or default if what is left is not all digits.',starter:`def clean_amount(raw, default=None):
+    # 1. strip the spaces
+    # 2. if every character is a digit, return it as an int
+    # 3. otherwise return default
+    pass`,sol:`def clean_amount(raw, default=None):
+    raw = raw.strip()
+    if raw.isdigit():
+        return int(raw)
+    return default`,test:`assert clean_amount("260") == 260, 'clean_amount("260") should be the int 260'
+assert type(clean_amount("260")) is int, 'clean_amount("260") should return an int, not a str: use int(...)'
+assert clean_amount(" 778 ") == 778, 'clean_amount(" 778 ") should be 778: strip the spaces first'
+assert clean_amount("32O") is None, 'clean_amount("32O") should be None: O is a letter, not a zero'
+assert clean_amount("") is None, 'clean_amount("") should be None'
+assert clean_amount("32O", default=0) == 0, 'clean_amount("32O", default=0) should be 0'
+assert clean_amount("-5") is None, 'clean_amount("-5") should be None: a minus sign is not a digit'`,h:'raw = raw.strip(), then raw.isdigit() tells you if it is safe to call int(raw).'},
+  {q:'Write order_total(items, *, delivery_fee=0). items is a list of (price, quantity) tuples. Return the sum of price × quantity, plus delivery_fee. delivery_fee must be keyword-only. Order 101 was 2 Masala Dosa at ₹90 and 2 Filter Coffee at ₹40, so order_total([(90, 2), (40, 2)]) is 260.',starter:`def order_total(items, *, delivery_fee=0):
+    # add up price * quantity for each (price, quantity) pair,
+    # then add delivery_fee
+    pass
+
+print(order_total([(90, 2), (40, 2)]))`,sol:`def order_total(items, *, delivery_fee=0):
+    return sum(price * qty for price, qty in items) + delivery_fee`,test:`import inspect
+assert order_total([(90, 2), (40, 2)]) == 260, 'order_total([(90, 2), (40, 2)]) should be 260'
+assert order_total([(90, 2), (40, 2)], delivery_fee=30) == 290, 'with delivery_fee=30 it should be 290'
+assert order_total([(349, 1)]) == 349, 'order_total([(349, 1)]) should be 349'
+assert order_total([]) == 0, 'an empty cart should total 0'
+p = inspect.signature(order_total).parameters.get("delivery_fee")
+assert p is not None and p.kind == p.KEYWORD_ONLY, 'delivery_fee should be keyword-only: put * before it in the def line'`,h:'Unpack each tuple in a generator: sum(price * qty for price, qty in items). Keep the * in the def line.'},
+  {q:'Write summarize(*amounts) that returns a dict with keys "count", "total", "min", "max" and "avg" (avg rounded to 2 decimals). With no amounts at all, return count 0, total 0, and None for min, max and avg.',starter:`def summarize(*amounts):
+    # amounts is a tuple of all the values passed in
+    # handle the empty case first
+    pass
+
+print(summarize(260, 778, 448))
+print(summarize())`,sol:`def summarize(*amounts):
+    if not amounts:
+        return {"count": 0, "total": 0, "min": None, "max": None, "avg": None}
+    return {"count": len(amounts), "total": sum(amounts),
+            "min": min(amounts), "max": max(amounts),
+            "avg": round(sum(amounts) / len(amounts), 2)}`,test:`r = summarize(260, 778, 448)
+assert r == {"count": 3, "total": 1486, "min": 260, "max": 778, "avg": 495.33}, f'summarize(260, 778, 448) gave {r}'
+r = summarize(90)
+assert r == {"count": 1, "total": 90, "min": 90, "max": 90, "avg": 90}, f'summarize(90) gave {r}'
+r = summarize()
+assert r == {"count": 0, "total": 0, "min": None, "max": None, "avg": None}, f'summarize() with no arguments gave {r}'`,h:'An empty tuple is falsy, so "if not amounts:" catches the no-arguments case before min() can fail.'},
+  {q:'This function has a bug: the second call still contains the first row. Fix add_row so each call without a list starts fresh, while passing your own list still works.',starter:`def add_row(row, rows=[]):
+    rows.append(row)
+    return rows
+
+print(add_row(101))
+print(add_row(102))   # should be [102]`,sol:`def add_row(row, rows=None):
+    if rows is None:
+        rows = []
+    rows.append(row)
+    return rows`,test:`assert add_row(101) == [101], 'add_row(101) should be [101]'
+assert add_row(102) == [102], 'add_row(102) should be [102]: the first call leaked into the second'
+mine = [100]
+out = add_row(103, mine)
+assert out == [100, 103], 'add_row(103, [100]) should give [100, 103]'
+assert out is mine, 'when a list is passed in, add to that same list'`,h:'Use rows=None as the default, then "if rows is None: rows = []" inside the function.'},
+  {q:'Using sorted with a lambda key, make ranked: the restaurant names sorted by city A to Z, and inside each city by rating, highest first.',starter:`from foodrun import restaurants
+
+# sort restaurants by city ascending, then rating descending
+ranked = []   # a list of restaurant_name values
+print(ranked)`,sol:`from foodrun import restaurants
+
+ranked = [r["restaurant_name"] for r in sorted(restaurants, key=lambda r: (r["city"], -r["rating"]))]
+print(ranked)`,test:`assert isinstance(ranked, list), 'ranked should be a list'
+assert len(ranked) == 6, f'there are 6 restaurants, ranked has {len(ranked)}'
+assert ranked[:2] == ["Udupi Upahar", "Punjab Dhaba"], f'Bangalore comes first, best rating first: got {ranked[:2]}'
+assert ranked == ["Udupi Upahar", "Punjab Dhaba", "Chennai Tiffins", "Biryani Junction", "Green Bowl", "Slice Street"], f'got {ranked}'`,h:'A tuple key sorts by its first item, then its second: key=lambda r: (r["city"], -r["rating"]). Then take r["restaurant_name"] from each.'},
+  {q:'Write make_validator(required_fields). It returns a function that takes a record (a dict) and returns the list of required fields that are missing or None, in the order given. Gita has no email, so make_validator(["customer_id", "email"])({"customer_id": 6, "email": None}) is ["email"].',starter:`def make_validator(required_fields):
+    def check(record):
+        # return the fields from required_fields that are missing or None
+        pass
+    return check
+
+needs_email = make_validator(["customer_id", "email"])
+print(needs_email({"customer_id": 6, "email": None}))`,sol:`def make_validator(required_fields):
+    def check(record):
+        return [f for f in required_fields if record.get(f) is None]
+    return check`,test:`v = make_validator(["customer_id", "email"])
+assert callable(v), 'make_validator(...) should return a function'
+assert v({"customer_id": 6, "email": None}) == ["email"], 'a None email should be reported as missing'
+assert v({"customer_id": 1, "email": "anil@mail.com"}) == [], 'a complete record should give []'
+assert v({}) == ["customer_id", "email"], 'an empty record should give both fields, in order'
+w = make_validator(["city"])
+assert w({"customer_id": 7}) == ["city"] and v({"customer_id": 7, "email": "x@mail.com"}) == [], 'each validator should remember its own required_fields'`,h:'Inside check, use record.get(f), which gives None for a missing key, in a comprehension: [f for f in required_fields if record.get(f) is None].'},
+  {q:'Using functools.reduce (no max()), set biggest to the largest total_amount in FoodRun\'s orders.',starter:`from functools import reduce
+from foodrun import orders
+
+amounts = [o["total_amount"] for o in orders]
+# fold amounts into one value: keep the larger of acc and x each time
+biggest = None
+print(biggest)`,sol:`from functools import reduce
+from foodrun import orders
+
+amounts = [o["total_amount"] for o in orders]
+biggest = reduce(lambda acc, x: x if x > acc else acc, amounts)
+print(biggest)`,test:`assert biggest == 1046, f'biggest should be 1046, got {biggest}'
+assert "reduce" in dir(), 'import reduce from functools and use it'`,h:'reduce(lambda acc, x: x if x > acc else acc, amounts). Without a start value, the first amount is the starting acc.'},
+  {q:'Write count_by_status(rows: list[dict]) -> dict[str, int] with a docstring. It returns how many orders have each status. Include the type hints exactly as shown.',starter:`from foodrun import orders
+
+def count_by_status(rows: list[dict]) -> dict[str, int]:
+    """(write one line saying what it does)"""
+    # build and return a dict: status -> count
+    pass
+
+print(count_by_status(orders))`,sol:`from foodrun import orders
+
+def count_by_status(rows: list[dict]) -> dict[str, int]:
+    """Count how many rows have each status."""
+    counts = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    return counts
+
+print(count_by_status(orders))`,test:`from foodrun import orders as _o
+r = count_by_status(_o)
+assert dict(r) == {"DELIVERED": 9, "CANCELLED": 1, "PREPARING": 1, "OUT_FOR_DELIVERY": 1}, f'count_by_status(orders) gave {dict(r)}'
+assert dict(count_by_status([])) == {}, 'no rows should give an empty dict'
+assert count_by_status.__doc__ and "write one line" not in count_by_status.__doc__, 'write your own docstring under the def line'
+assert "return" in count_by_status.__annotations__ and "rows" in count_by_status.__annotations__, 'keep the type hints: rows: list[dict] and -> dict[str, int]'`,h:'Loop and use counts.get(status, 0) + 1, or Counter from lesson 04 (dict(Counter(...)) is fine).'}
+]});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 14: Databases From Python</title>
+<meta name="claude:search" content="An interactive Python lesson on using databases from Python for beginners, with a made-up food-delivery app as data. Readers run real sqlite3 in the browser: connect, cursor, execute and fetch, parameterized queries and SQL injection, executemany and batches, commit and rollback, idempotent upserts, watermarks and staging tables, then meet drivers, connection strings, SQLAlchemy engines and pools and pandas read_sql, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,.cheat,.cheat *,pre,code{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.figure.full{margin-top:18px}
+.mut{color:var(--mut)}
+a[data-l],a[data-sql],p a[href]{color:var(--acc-ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+a[data-l]:not([href]){color:inherit;text-decoration:none}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,ol+pre,.norun+p,p+.norun,pre+.norun{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+pre.term .p{color:var(--mut);user-select:none}
+.norun{display:grid;gap:4px}
+.norun>.lbl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.norun>.lbl::before{content:"Can't run on this page";font:600 11px "Inter",system-ui,sans-serif;padding:1px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--mut)}
+.norun pre{border-style:dashed}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#recap .cheat code{white-space:pre;overflow-x:auto;font-size:13px}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere;margin:0}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.no b{color:var(--bad)}
+.verdict.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.log{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",monospace;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.log:empty::before{content:"(nothing yet)";color:var(--mut)}
+.log .e{color:var(--bad)}
+.log .m{color:var(--mut)}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+/* stepper (house style from lesson 03) */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.sout{min-height:52px;background:var(--card);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* database panels */
+.dbs{display:grid;gap:8px;margin-bottom:10px}
+.dbp{border:1px solid var(--line2);border-radius:12px;background:var(--pan);padding:8px 10px;display:grid;gap:6px}
+.dbp>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font:600 13px "Inter",system-ui,sans-serif;color:var(--mut)}
+.dbp>header b{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.dbp.off{opacity:.55;border-style:dashed}
+.dbe{font-size:13px;color:var(--mut);padding:4px 0}
+.dbt{font:13px "JetBrains Mono",monospace}
+.dbt th,.dbt td{padding:4px 8px!important}
+.dbt th{font:600 12px "Inter",system-ui,sans-serif}
+.dbt td.tag{font:600 11px "Inter",system-ui,sans-serif;color:var(--mut);text-align:right;white-space:nowrap}
+.dbt tr.pend td{background:color-mix(in srgb,var(--g2) 9%,transparent);border-top:1px dashed var(--g2);border-bottom:1px dashed var(--g2)}
+.dbt tr.pend td.tag{color:var(--g2)}
+.dbt tr.new td,.dbt tr.upd td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.dbt tr.new td.tag,.dbt tr.upd td.tag{color:var(--acc-ink)}
+.dbt tr.undo td{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--bad)}
+.dbt tr.undo td.tag{color:var(--bad);text-decoration:none}
+.dbt tr.dup td{background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.dbt tr.dup td.tag{color:var(--bad)}
+.dbt td.chg{font-weight:700;color:var(--acc-ink)}
+.cst{display:inline-block;font:600 12px "Inter",system-ui,sans-serif;padding:1px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--card)}
+.cst.open{border-color:var(--g3);color:var(--g3)}
+.cst.tx{border-color:var(--g2);color:var(--g2)}
+.cst.shut{color:var(--mut)}
+/* result-set cursor (step 2) */
+.rset{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:4px}
+.rs{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:3px 8px;background:var(--card);font:12.5px "JetBrains Mono",monospace;transition:opacity .3s,background .3s,border-color .3s}
+.rs small{font:600 11px "Inter",sans-serif;color:var(--mut)}
+.rs.next{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.rs.used{opacity:.4}
+.rs.got{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+/* rows three ways (step 3) */
+.acc3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.acc3>div{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--pan);font-size:14px;overflow-wrap:anywhere}
+.acc3>div>small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.acc3 code{font-size:13px}
+@media(max-width:520px){.acc3{grid-template-columns:minmax(0,1fr)}}
+/* parameters (step 4) */
+.env{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.env>div{border:1px solid var(--line2);border-radius:12px;padding:8px 12px;background:var(--pan);font:13.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere;animation:pop .35s ease-out}
+.env>div>small{display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+.slot{display:inline-block;padding:0 6px;border-radius:6px;font-weight:700;border:2px solid var(--line2);background:var(--card)}
+.slot.a{border-color:var(--g1)}.slot.b{border-color:var(--g2)}.slot.c{border-color:var(--g3)}
+.vchip{display:inline-block;margin:2px 4px 2px 0;padding:0 8px;border-radius:6px;border:2px solid var(--line2);background:var(--card)}
+.vchip.a{border-color:var(--g1)}.vchip.b{border-color:var(--g2)}.vchip.c{border-color:var(--g3)}
+@media(max-width:600px){.env{grid-template-columns:minmax(0,1fr)}}
+/* SQL injection (step 5) */
+.injin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.injin input{flex:1 1 240px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:15px "JetBrains Mono",monospace}
+.inj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.side{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;display:grid;gap:6px;align-content:start;background:var(--pan)}
+.side>header{font:700 15px "Inter",system-ui,sans-serif}
+.side.u{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.side.u>header{color:var(--bad)}
+.side.ok{border-color:var(--acc)}
+.side.ok>header{color:var(--acc-ink)}
+.side pre{background:var(--card);font-size:13px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.side .lbl{margin:4px 0 0}
+mark.ui{background:color-mix(in srgb,var(--g2) 18%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+mark.uc{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);font-weight:700;border-radius:3px;padding:0 1px}
+.res{font:13px/1.55 "JetBrains Mono",monospace;border:1px dashed var(--line2);border-radius:10px;padding:6px 10px;background:var(--card);min-height:40px;overflow-wrap:anywhere}
+.res b{font-family:"Inter",system-ui,sans-serif}
+.res.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.res .rw{display:inline-block;margin:2px 4px 2px 0;padding:0 6px;border-radius:5px;border:1px solid var(--line2)}
+@media(max-width:700px){.inj{grid-template-columns:minmax(0,1fr)}}
+/* batches (step 7) */
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.lane{border:1px solid var(--line2);border-radius:12px;padding:8px;background:var(--pan);min-height:96px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.lane>.lbl{flex:1 0 100%}
+.ch{display:inline-block;min-width:30px;text-align:center;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font:12.5px "JetBrains Mono",monospace;animation:pop .3s ease-out}
+.ch.fly{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.ch.pend{border-style:dashed;border-color:var(--g2)}
+.arrow{font:600 13px "Inter",system-ui,sans-serif;color:var(--mut);text-align:center}
+.meters{display:flex;flex-wrap:wrap;gap:8px}
+.meter{border:1px solid var(--line2);border-radius:10px;padding:4px 12px;background:var(--card);font-size:13px;color:var(--mut)}
+.meter b{font:700 15px "JetBrains Mono",monospace;color:var(--ink);margin-left:4px}
+@media(max-width:560px){.lanes{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg)}}
+/* upsert (step 10) */
+.upbatch{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:13px "JetBrains Mono",monospace}
+.upbatch .ch{animation:none}
+/* watermark (step 11) */
+.wm{display:grid;gap:3px}
+.wr{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:var(--card);font:13px "JetBrains Mono",monospace;transition:opacity .3s,background .3s,border-color .3s}
+.wr small{font:600 11px "Inter",sans-serif;color:var(--mut);text-align:right}
+.wr.future{opacity:.35;border-style:dashed;background:transparent}
+.wr.done{opacity:.6}
+.wr.got{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 22%,var(--card));opacity:1}
+.wline{display:flex;align-items:center;gap:8px;font:700 12px "Inter",sans-serif;color:var(--g2);animation:pop .35s ease-out}
+.wline::before,.wline::after{content:"";flex:1;border-top:2px dashed var(--g2)}
+/* staging (step 12) */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fs{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--pan);font-size:13px;transition:border-color .3s,background .3s,opacity .3s}
+.fs b{display:block;font-size:13px}
+.fs.on{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.fs.fail{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.fs.skip{opacity:.4}
+.chk{display:grid;gap:3px;font-size:14px;margin:0;padding:0;list-style:none}
+.chk li{display:flex;gap:8px;align-items:baseline}
+.chk li::before{content:"·";font-weight:700;color:var(--mut);width:1em;flex:none}
+.chk li.ok::before{content:"✓";color:var(--g3)}
+.chk li.no{color:var(--bad)}
+.chk li.no::before{content:"✗";color:var(--bad)}
+@media(max-width:620px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* connection strings (step 13) */
+.url{font:14px/2 "JetBrains Mono",monospace;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:6px;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.url>span{display:inline-grid;text-align:left;overflow-wrap:anywhere}
+.url>span>i{font-style:normal;border-bottom:3px solid var(--line2);padding:0 1px}
+.url>span>small{font:600 11px/1.3 "Inter",system-ui,sans-serif;color:var(--mut);padding:2px 2px 0;min-height:1.3em}
+.url .p1>i{border-color:var(--g1)}.url .p2>i{border-color:var(--g2)}.url .p3>i{border-color:var(--bad)}.url .p4>i{border-color:var(--g3)}.url .p5>i{border-color:var(--g4)}.url .p6>i{border-color:var(--acc)}
+.dbfacts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.dbfacts>div{border:1px solid var(--line2);border-radius:10px;padding:6px 12px;background:var(--pan);font-size:14px;overflow-wrap:anywhere}
+.dbfacts>div>small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+@media(max-width:520px){.dbfacts{grid-template-columns:minmax(0,1fr)}}
+/* pool (step 14) */
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;align-items:flex-start}
+.cn{display:grid;justify-items:center;min-width:64px;border:1px solid var(--line2);border-radius:10px;padding:4px 8px;background:var(--card);font:600 12px "Inter",system-ui,sans-serif;animation:pop .35s ease-out;transition:background .3s,border-color .3s,opacity .3s}
+.cn b{font:700 14px "JetBrains Mono",monospace}
+.cn.busy{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.cn.idle{border-color:var(--g3)}
+.cn.gone{opacity:.35;border-style:dashed}
+.qs{display:flex;flex-wrap:wrap;gap:4px}
+.qs span{padding:1px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font:12.5px "JetBrains Mono",monospace;transition:opacity .3s,background .3s}
+.qs span.done{opacity:.45}
+.qs span.now{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+/* tuples vs DataFrame (step 15) */
+.dfg{display:grid;gap:8px}
+.dfg pre{font-size:13px;background:var(--card)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Databases from Python</h1>
+      <p>Lesson 14 of the Python chapter. After this page you can read FoodRun's tables from Python, pass values into SQL safely, load many rows in one go, make a load all-or-nothing and safe to rerun, and you will know how the same code reaches PostgreSQL, Snowflake and other databases.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>The pattern every Python database driver follows: connect, cursor, execute, fetch, commit, close</li>
+        <li>Pass values with parameters (<code>?</code>), and why building SQL with f-strings lets in <b>SQL injection</b></li>
+        <li>Insert many rows at once with <code>executemany</code>, and in batches</li>
+        <li>Transactions: <code>commit</code>, <code>rollback</code>, all-or-nothing loads, and upserts that make reruns safe</li>
+        <li>Data engineering patterns: watermarks for "only what changed", and staging tables</li>
+        <li>Drivers and connection strings for PostgreSQL, MySQL, SQL Server, Oracle and Snowflake; SQLAlchemy engines and pools; a first look at pandas <code>read_sql</code></li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01–13, especially reading CSV files (07), <code>try</code>/<code>except</code> (08), generators and <code>with</code> blocks (10), and config and environment variables (11). Knowing some SQL helps: the <a data-sql href="#">SQL chapter</a> uses the same FoodRun tables. If you skipped it, every query here is explained in a sentence. <b>New words here:</b> database driver, connection, cursor, parameter, SQL injection, transaction, commit, rollback, upsert, idempotent, watermark, staging table, connection string, engine, connection pool. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 15</span>
+    <h2>How does Python talk to a database?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun keeps its orders in a <b>database</b>, a program that stores tables and answers SQL questions. Talking to it from Python is like a phone call: you dial (connect), say what you want (execute SQL), listen to the answer (fetch), confirm any changes (commit), and hang up (close).</p>
+    <div class="split">
+      <div>
+        <p>Python talks to each kind of database through a <b>driver</b>: a package that knows that database's language. Python comes with one driver built in, <code>sqlite3</code>, for <b>SQLite</b>, a small database that lives in a single file (or in memory) with no server to install. That is why every example on this page really runs.</p>
+        <p>Every driver follows the same shape, called the <b>DB-API</b> (Python's standard, PEP 249). You get a <b>connection</b> (the open line to the database) and from it a <b>cursor</b> (the object that runs SQL and holds the answer until you fetch it):</p>
+<pre class="py">import sqlite3
+
+conn = sqlite3.connect(":memory:")   # a database that lives in memory
+cur = conn.cursor()
+cur.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+cur.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+conn.commit()                        # make the change permanent
+cur.execute("SELECT * FROM orders")
+rows = cur.fetchall()
+print(rows)
+conn.close()</pre>
+<pre class="out">[(101, 'DELIVERED', 260)]</pre>
+        <p style="margin-top:12px">Each row comes back as a <b>tuple</b>, in the column order of the <code>SELECT</code>. <code>":memory:"</code> makes a throwaway database; pass a file path such as <code>"data/shop.db"</code> instead and the data stays in that file after you close.</p>
+      </div>
+      <div class="figure"><div id="f1"></div><p class="cap">Step through the program. The database panel shows the table. The new row is <i>pending</i> (dashed) after the <code>INSERT</code> and only <i>saved</i> after <code>commit()</code>.</p></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:16px"><table class="tbl">
+      <thead><tr><th>Step</th><th>Method</th><th>Same in every driver?</th></tr></thead>
+      <tbody>
+        <tr><td>Connect</td><td><code>driver.connect(...)</code></td><td>Yes. Only the arguments differ (step 13).</td></tr>
+        <tr><td>Run SQL</td><td><code>cur.execute(sql, params)</code></td><td>Yes. Parameters come in step 4.</td></tr>
+        <tr><td>Many rows</td><td><code>cur.executemany(sql, list_of_params)</code></td><td>Yes (step 7).</td></tr>
+        <tr><td>Fetch</td><td><code>fetchone()</code>, <code>fetchmany(n)</code>, <code>fetchall()</code>, or a <code>for</code> loop over the cursor</td><td>Yes (step 2).</td></tr>
+        <tr><td>Save or undo</td><td><code>conn.commit()</code> or <code>conn.rollback()</code></td><td>Yes (steps 8 and 9).</td></tr>
+        <tr><td>Clean up</td><td><code>conn.close()</code>, best done by a <code>with</code> block</td><td>Yes.</td></tr>
+      </tbody></table></div>
+    <div class="callout"><h4>Common mistake: a typo in a table name</h4><p>The database checks your SQL, not Python. A wrong table name only fails when that line runs, with the database's own words: <code>sqlite3.OperationalError: no such table: ordrs</code>. Read the message: it names what it could not find.</p></div>
+    <details class="deeper"><summary>Go deeper: what "DB-API" promises, and what it doesn't</summary><div>
+      <p>PEP 249 fixes the method names (<code>connect</code>, <code>cursor</code>, <code>execute</code>, <code>executemany</code>, <code>fetchone</code>, <code>fetchmany</code>, <code>fetchall</code>, <code>commit</code>, <code>rollback</code>, <code>close</code>), the <code>cursor.description</code> and <code>rowcount</code> attributes, and the names of the errors (<code>IntegrityError</code>, <code>OperationalError</code> and friends). That is why code moves between databases with small changes.</p>
+      <p>It does <b>not</b> fix the SQL dialect (each database has its own), the placeholder style (step 4 and step 13), or what <code>connect()</code> takes. <code>sqlite3.paramstyle</code> prints <code>'qmark'</code>, meaning <code>?</code> placeholders.</p>
+      <p><code>conn.execute(...)</code> (used from step 2 on) is a sqlite3 shortcut that makes a cursor for you and returns it. Other drivers make you call <code>conn.cursor()</code> first.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 15</span>
+    <h2>How do you read rows back? fetchone, fetchmany, fetchall</h2>
+    <p class="plain"><b>In plain words:</b> after a <code>SELECT</code>, the answer waits in the cursor like a queue of FoodRun orders on the counter. You can take one, take a handful, take them all, or walk along the queue with a <code>for</code> loop. Whatever you take is gone from the queue.</p>
+    <div class="split">
+      <div>
+        <p><code>make_db()</code> from the <code>foodrun</code> module builds a SQLite file, <code>data/foodrun.db</code>, with all six FoodRun tables (the same ones as the SQL chapter) and returns its path. The cursor works like the iterators from lesson 10: it hands out rows and remembers where it is.</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT order_id, status, total_amount FROM orders ORDER BY order_id")
+print(cur.fetchone())
+print(cur.fetchmany(2))
+print(len(cur.fetchall()))
+print(cur.fetchall())
+conn.close()</pre>
+<pre class="out">(101, 'DELIVERED', 260)
+[(102, 'DELIVERED', 778), (103, 'DELIVERED', 448)]
+9
+[]</pre>
+        <p style="margin-top:12px"><code>fetchone()</code> gives one tuple (or <code>None</code> when nothing is left), <code>fetchmany(n)</code> a list of up to <code>n</code>, and <code>fetchall()</code> a list of everything left. The last <code>fetchall()</code> is empty because the queue was used up.</p>
+        <p>A <code>for</code> loop over the cursor takes one row at a time, and you can unpack each tuple into names:</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT order_id, status, total_amount FROM orders WHERE total_amount &gt; 800")
+for order_id, status, amount in cur:
+    print(order_id, status, amount)
+print([col[0] for col in cur.description])</pre>
+<pre class="out">107 DELIVERED 898
+108 DELIVERED 1046
+['order_id', 'status', 'total_amount']</pre>
+        <p style="margin-top:12px"><code>cur.description</code> describes the result columns: one small tuple per column, whose first item is the column name.</p>
+      </div>
+      <div class="figure"><div id="f2"></div><p class="cap">The cursor holds the 12 rows of <code>SELECT order_id, status, total_amount FROM orders</code>. The ringed row is next in line. Press the buttons in any order and watch what each call hands back.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: fetchall() on a huge table</h4><p><code>fetchall()</code> builds one list with every row in memory. On FoodRun's 12 orders that is fine; on 50 million it crashes the job. For big results, loop over the cursor or call <code>fetchmany(10_000)</code> in a loop, so memory holds one batch at a time (step 11 builds this into a generator).</p></div>
+    <details class="deeper"><summary>Go deeper: types that come back, and the fetchmany loop</summary><div>
+      <p>SQLite stores five kinds of value, which sqlite3 turns into Python types: <code>INTEGER</code> → <code>int</code>, <code>REAL</code> → <code>float</code>, <code>TEXT</code> → <code>str</code>, <code>BLOB</code> → <code>bytes</code>, <code>NULL</code> → <code>None</code>. There is no date type, so <code>order_time</code> comes back as the string <code>'2026-03-01 08:15:00'</code>; parse it with <code>datetime.fromisoformat</code> (lesson 12). There is no boolean either: <code>make_db()</code> stores <code>is_pure_veg</code> as <code>1</code> or <code>0</code>. Drivers for PostgreSQL and others return real <code>datetime</code>, <code>Decimal</code> and <code>bool</code> values.</p>
+      <p>The memory-safe loop for big results uses the walrus <code>:=</code> from lesson 07:</p>
+<pre>cur = conn.execute("SELECT * FROM orders")
+while rows := cur.fetchmany(10_000):
+    process(rows)          <span class="c"># one batch in memory at a time</span></pre>
+      <p style="margin-top:10px"><code>cur.arraysize</code> is the default for <code>fetchmany()</code> with no number (1 in sqlite3). Server drivers such as psycopg also offer "server-side cursors" that stream rows from the server instead of downloading them all first.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 15</span>
+    <h2>Can rows have names instead of positions? sqlite3.Row</h2>
+    <p class="plain"><b>In plain words:</b> a tuple like <code>(6, 'Gita', None, 'Mumbai', '2026-02-02')</code> makes you remember that position 3 is the city. It is easier to ask for <code>row["city"]</code>. One setting on the connection gives every row its column names.</p>
+    <div class="split">
+      <div>
+        <p>Set <code>conn.row_factory = sqlite3.Row</code> before you run the query. Each row then works by position <b>and</b> by column name, and <code>dict(row)</code> turns it into a normal dict (handy for JSON and APIs):</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+conn.row_factory = sqlite3.Row
+row = conn.execute("SELECT * FROM customers WHERE customer_id = 6").fetchone()
+print(row["customer_name"], row["email"], row[3])
+print(row.keys())
+print(dict(row))</pre>
+<pre class="out">Gita None Mumbai
+['customer_id', 'customer_name', 'email', 'city', 'signup_date']
+{'customer_id': 6, 'customer_name': 'Gita', 'email': None, 'city': 'Mumbai', 'signup_date': '2026-02-02'}</pre>
+        <p style="margin-top:12px">Gita has no email, so the database's <code>NULL</code> arrives as <code>None</code>.</p>
+        <p>Any driver can give you dicts with <code>cur.description</code> and <code>zip</code>. This small helper works the same against PostgreSQL or Snowflake:</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+def run_query(conn, sql):
+    cur = conn.execute(sql)
+    cols = [c[0] for c in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+conn = sqlite3.connect(make_db())
+for r in run_query(conn, "SELECT restaurant_name, city FROM restaurants WHERE is_pure_veg = 1"):
+    print(r)</pre>
+<pre class="out">{'restaurant_name': 'Udupi Upahar', 'city': 'Bangalore'}
+{'restaurant_name': 'Chennai Tiffins', 'city': 'Chennai'}
+{'restaurant_name': 'Green Bowl', 'city': 'Mumbai'}</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f3pick" role="group" aria-label="Row type"></div>
+        <pre id="f3code"></pre>
+        <div class="acc3" id="f3acc"></div>
+        <p class="verdict" id="f3say"></p>
+        <p class="cap">The same customer row three ways. Pick one to see how you read the city and what printing the row shows.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: setting row_factory too late</h4><p><code>row_factory</code> applies to cursors made <b>after</b> you set it. A cursor made before still hands out plain tuples, and <code>row["city"]</code> then fails with <code>TypeError: tuple indices must be integers or slices, not str</code>. Set it right after <code>connect()</code>.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 15</span>
+    <h2>How do you put a value into a query? Parameters</h2>
+    <p class="plain"><b>In plain words:</b> a query often needs a value that changes: "orders with status ___ over ₹___". You write the SQL once with blanks, <code>?</code>, and hand the values over separately. The driver fills the blanks safely. These blanks are called <b>parameters</b> (or placeholders).</p>
+    <div class="split">
+      <div>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+status = "DELIVERED"
+min_amount = 700
+rows = conn.execute(
+    "SELECT order_id, total_amount FROM orders WHERE status = ? AND total_amount &gt; ?",
+    (status, min_amount),
+).fetchall()
+print(rows)</pre>
+<pre class="out">[(102, 778), (106, 796), (107, 898), (108, 1046)]</pre>
+        <p style="margin-top:12px">The values go in a tuple, in the same order as the <code>?</code> marks. You never put quotes around a <code>?</code>: the driver knows <code>"DELIVERED"</code> is text and <code>700</code> is a number.</p>
+        <p>With many values, <b>named</b> parameters read better: write <code>:name</code> in the SQL and pass a dict.</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+sql = "SELECT customer_name FROM customers WHERE city = :city AND signup_date &gt;= :since"
+print(conn.execute(sql, {"city": "Mumbai", "since": "2026-01-01"}).fetchall())</pre>
+<pre class="out">[('Gita',)]</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f4pick" role="group" aria-label="Example"></div>
+        <pre id="f4code"></pre>
+        <div class="env" id="f4env"></div>
+        <p class="verdict" id="f4say"></p>
+        <p class="cap">Each coloured blank in the SQL is filled by the value with the same colour. The SQL text and the values travel to the database as two separate things.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: one value without a comma</h4><p><code>("Mumbai")</code> is just the string <code>"Mumbai"</code> in brackets, not a tuple. The driver then treats each letter as a value:</p>
+<pre class="err">sqlite3.ProgrammingError: Incorrect number of bindings supplied. The current statement uses 1, and there are 6 supplied.</pre>
+    <p style="margin-top:10px">A one-item tuple needs a trailing comma: <code>("Mumbai",)</code>. With a number, <code>(6)</code> gives <code>ProgrammingError: parameters are of unsupported type</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: LIKE, IN, None and dates as parameters</summary><div>
+      <p><b>LIKE:</b> put the wildcards in the value, not the SQL: <code>conn.execute("... WHERE item_name LIKE ?", ("%" + word + "%",))</code>.</p>
+      <p><b>IN with a list:</b> one <code>?</code> per item. Build the marks, never the values: <code>marks = ", ".join("?" * len(ids))</code>, then <code>f"... WHERE order_id IN ({marks})"</code> with <code>ids</code> as the parameters. The f-string only adds question marks, so it is safe.</p>
+      <p><b>None</b> is sent as <code>NULL</code>. But <code>WHERE email = ?</code> with <code>None</code> matches nothing, because in SQL <code>NULL = NULL</code> is not true (the SQL chapter's NULL lesson). Use <code>WHERE email IS NULL</code>.</p>
+      <p><b>Dates:</b> SQLite has no date type, so pass ISO strings such as <code>"2026-03-01"</code>. Drivers for PostgreSQL and others take <code>datetime</code> objects directly.</p>
+      <p><b>Speed:</b> because the SQL text stays the same, the database can reuse its query plan for every value.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 15</span>
+    <h2>Why never build SQL with f-strings? SQL injection</h2>
+    <p class="plain"><b>In plain words:</b> if you paste what someone typed straight into your SQL text, they can type SQL. A FoodRun support agent's search box meant for a customer's name can be turned into "and also show me everyone", or worse. This attack is called <b>SQL injection</b>. Parameters stop it, because the value never becomes part of the SQL text.</p>
+    <div class="split">
+      <div>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+name = "Anil' OR '1'='1"            # typed into a search box
+
+unsafe = f"SELECT customer_name FROM customers WHERE customer_name = '{name}'"
+print(unsafe)
+print(len(conn.execute(unsafe).fetchall()), "rows")
+
+safe = conn.execute("SELECT customer_name FROM customers WHERE customer_name = ?", (name,))
+print(len(safe.fetchall()), "rows")</pre>
+<pre class="out">SELECT customer_name FROM customers WHERE customer_name = 'Anil' OR '1'='1'
+7 rows
+0 rows</pre>
+      </div>
+      <div>
+        <p>Read the printed SQL. The typed <code>'</code> closed the string early, so <code>OR '1'='1'</code> became part of the query, and <code>'1'='1'</code> is true for every row. All 7 customers come back.</p>
+        <p>With a parameter, the database receives the SQL with <code>?</code> and, separately, the value. It looks for a customer whose name is literally <code>Anil' OR '1'='1</code>, and finds none. The value can never change what the query does.</p>
+        <p>f-strings also break on honest data. A delivery note like <code>Didn't get the chutney</code> pasted between quotes ends the string after <code>Didn</code>, and the database stops with <code>sqlite3.OperationalError: near "t": syntax error</code>. Parameters handle quotes, numbers, <code>None</code> and dates for you.</p>
+      </div>
+    </div>
+    <div class="figure full" id="f5">
+      <label class="lbl" for="f5in">What the support agent typed in the search box</label>
+      <div class="injin"><input id="f5in" type="text" spellcheck="false" autocomplete="off" value="Anil' OR '1'='1"><button type="button" class="btn pri" id="f5run">Run both for real</button></div>
+      <div class="pick" id="f5pick" role="group" aria-label="Typed text"></div>
+      <div class="inj">
+        <div class="side u"><header>f-string (unsafe)</header>
+          <pre>f"SELECT customer_name FROM customers WHERE customer_name = '{name}'"</pre>
+          <p class="lbl">The SQL text the database receives</p><pre id="f5u"></pre>
+          <p class="lbl">Result</p><div class="res" id="f5ur" aria-live="polite"></div></div>
+        <div class="side ok"><header>parameter (safe)</header>
+          <pre>conn.execute("SELECT customer_name FROM customers WHERE customer_name = ?", (name,))</pre>
+          <p class="lbl">The SQL text the database receives</p><pre id="f5s">SELECT customer_name FROM customers WHERE customer_name = ?</pre>
+          <p class="lbl">The value, sent separately</p><pre id="f5v"></pre>
+          <p class="lbl">Result</p><div class="res" id="f5sr" aria-live="polite"></div></div>
+      </div>
+      <p class="verdict" id="f5say"></p>
+      <p class="cap">Pick an input or type your own. In the unsafe SQL, the typed text is tinted blue, and anything that escaped the quotes and became SQL code is in red. Run both for real runs the two queries in Python against FoodRun's 7 customers.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: "I'll escape the quotes myself"</h4><p>Replacing <code>'</code> with <code>''</code> by hand, or checking for bad words, always misses a case (other quote characters, comments with <code>--</code>, numbers with no quotes at all, as in <code>WHERE customer_id = {x}</code> with <code>x = "1 OR 1=1"</code>). Use parameters for every value, every time. It is the one rule on this page with no exceptions.</p></div>
+    <details class="deeper"><summary>Go deeper: why parameters are safe, and "; DROP TABLE"</summary><div>
+      <p>With parameters, the driver sends the SQL text and the values on separate paths (in server databases, as a "prepared statement" plus "bind values"). The database parses the SQL <b>before</b> it sees any value, so a value can only ever be a value.</p>
+      <p>The famous attack types <code>'; DROP TABLE customers; --</code> to add a second statement. sqlite3's <code>execute()</code> refuses to run two statements (<code>ProgrammingError: You can only execute one statement at a time.</code>), so on this page that one only errors. But <code>executescript()</code> runs many, and several other drivers allow multiple statements too. Even when it can't drop a table, injection can still read data it shouldn't: try the <code>UNION</code> input in the figure, which leaks every customer's email.</p>
+      <p>Interviewers often ask how to prevent SQL injection. The answer: parameterized queries for values, an allow-list for names (next step), and a database user with only the permissions the job needs.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 15</span>
+    <h2>What about table and column names? Allow-lists</h2>
+    <p class="plain"><b>In plain words:</b> parameters fill in <b>values</b> (a status, an amount, a name). They cannot fill in a <b>table or column name</b>. When a name has to change, for example a job that counts rows in whichever table the config says, check the name against a fixed list of allowed names first. That list is an <b>allow-list</b>.</p>
+    <div class="split">
+      <div>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+try:
+    conn.execute("SELECT COUNT(*) FROM ?", ("orders",))
+except sqlite3.OperationalError as e:
+    print("OperationalError:", e)
+
+ALLOWED = {"orders", "customers", "restaurants"}
+
+def count_rows(conn, table):
+    if table not in ALLOWED:
+        raise ValueError(f"unknown table: {table!r}")
+    return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+print(count_rows(conn, "orders"))
+try:
+    count_rows(conn, "orders; DROP TABLE customers")
+except ValueError as e:
+    print(e)</pre>
+<pre class="out">OperationalError: near "?": syntax error
+12
+unknown table: 'orders; DROP TABLE customers'</pre>
+        <p style="margin-top:12px">The f-string in <code>count_rows</code> is safe because the only names that can reach it are the three you wrote yourself. <code>make_db()</code> in <code>foodrun</code> uses the same idea: it builds <code>CREATE TABLE</code> and <code>INSERT</code> SQL from its own fixed table names, never from outside input.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="Table name"></div>
+        <pre id="f6sql"></pre>
+        <p class="verdict" id="f6say"></p>
+        <p class="cap">Pick a table name that came from a config file or a request. Only names on the allow-list <code>{"orders", "customers", "restaurants"}</code> are put into the SQL.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: quoting names, and psycopg's sql module</summary><div>
+      <p>Putting a name in double quotes (<code>"order items"</code>) lets SQL use names with spaces or capitals, but it is not protection on its own: a name can contain a <code>"</code> too. Check against an allow-list (or the database's own list of tables, <code>SELECT name FROM sqlite_master</code>) first.</p>
+      <p>psycopg (PostgreSQL) has a helper that quotes names correctly. It can't run on this page:</p>
+      <div class="norun"><p class="lbl">needs PostgreSQL and psycopg</p>
+<pre>from psycopg import sql
+query = sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
+cur.execute(query)</pre></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 15</span>
+    <h2>How do you insert many rows fast? executemany and batches</h2>
+    <p class="plain"><b>In plain words:</b> sending 16 dishes to the database one <code>execute</code> at a time is like a rider making 16 trips for 16 parcels. <code>executemany</code> hands the driver the whole list with one SQL statement, and for very large loads you send the rows in <b>batches</b> of a fixed size.</p>
+    <div class="split">
+      <div>
+<pre class="py">import csv, sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE menu (item_id INTEGER, item_name TEXT, price INTEGER)")
+
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    rows = [(int(r["item_id"]), r["item_name"], int(r["price"])) for r in csv.DictReader(f)]
+
+conn.executemany("INSERT INTO menu VALUES (?, ?, ?)", rows)
+conn.commit()
+print(len(rows), "rows in one call")
+print(conn.execute("SELECT COUNT(*), MIN(price), MAX(price) FROM menu").fetchone())</pre>
+<pre class="out">16 rows in one call
+(16, 40, 449)</pre>
+        <p style="margin-top:12px"><code>executemany(sql, rows)</code> runs the same <code>INSERT</code> once for every tuple in <code>rows</code>. For a big file, cut the rows into batches (lesson 10's <code>batched</code>) and commit after each one, so a crash loses at most one batch and memory holds one batch at a time:</p>
+<pre class="py">import csv, sqlite3
+from itertools import batched
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE menu (item_id INTEGER, item_name TEXT, price INTEGER)")
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    rows = ((int(r["item_id"]), r["item_name"], int(r["price"])) for r in csv.DictReader(f))
+    for batch in batched(rows, 5):
+        conn.executemany("INSERT INTO menu VALUES (?, ?, ?)", batch)
+        conn.commit()
+        print("loaded a batch of", len(batch))</pre>
+<pre class="out">loaded a batch of 5
+loaded a batch of 5
+loaded a batch of 5
+loaded a batch of 1</pre>
+        <p style="margin-top:12px">The rows are a generator expression, so the file is read lazily inside the <code>with</code> block, one batch at a time.</p>
+      </div>
+      <div class="figure"><div id="f7"></div><p class="cap">Pick a way to load the 16 dishes and step through it. Each step is one call from your Python code. On a database across a network, every call is a round trip.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: the fast path for millions of rows, per database</summary><div>
+      <p>How much <code>executemany</code> helps depends on the driver: some send all rows together, some still send one statement per row under the hood. For millions of rows, each database has a bulk-load path that beats any <code>INSERT</code>:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Fast path from Python</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>COPY ... FROM STDIN</code> (psycopg's <code>cursor.copy()</code>), or <code>execute_values</code> in psycopg2</td></tr>
+          <tr><td>MySQL</td><td><code>LOAD DATA LOCAL INFILE</code>, or a multi-row <code>executemany</code></td></tr>
+          <tr><td>SQL Server</td><td>pyodbc with <code>cursor.fast_executemany = True</code>, or the <code>bcp</code> tool</td></tr>
+          <tr><td>Snowflake</td><td><code>write_pandas()</code>, or PUT a file to a stage and <code>COPY INTO</code></td></tr>
+          <tr><td>BigQuery</td><td>Load jobs from files in cloud storage (<code>client.load_table_from_uri</code>)</td></tr>
+          <tr><td>Delta Lake / Databricks</td><td>Don't insert from Python at all: write files and use Spark, <code>COPY INTO</code> or Auto Loader</td></tr>
+        </tbody></table></div>
+      <p style="margin-top:10px">With named parameters, <code>executemany</code> takes dicts too, so <code>conn.executemany("INSERT INTO menu VALUES (:item_id, :item_name, :price)", csv.DictReader(f))</code> loads straight from the CSV reader. The values are then strings; SQLite converts <code>"299"</code> to <code>299</code> for an <code>INTEGER</code> column, but stricter databases want real types, so convert first.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 15</span>
+    <h2>Why did my rows disappear? commit</h2>
+    <p class="plain"><b>In plain words:</b> changes you make are first <b>pending</b>, like items in a FoodRun cart. Only <b>commit</b> places the order. Close the app without committing and the cart is thrown away: the database never saved your rows.</p>
+    <div class="split">
+      <div>
+        <p>When you run an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code>, sqlite3 quietly opens a <b>transaction</b>: a group of changes that are saved together by <code>conn.commit()</code>, or thrown away. Until the commit, only your own connection can see them.</p>
+<pre class="py">import os, sqlite3
+
+if os.path.exists("data/shop.db"):
+    os.remove("data/shop.db")                # start fresh
+
+conn = sqlite3.connect("data/shop.db")
+conn.execute("CREATE TABLE payouts (partner_id INTEGER, amount INTEGER)")
+conn.execute("INSERT INTO payouts VALUES (1, 450)")
+print("in a transaction?", conn.in_transaction)
+print("this connection sees:", conn.execute("SELECT COUNT(*) FROM payouts").fetchone())
+conn.close()                                 # no commit!
+
+conn = sqlite3.connect("data/shop.db")
+print("after reopening:", conn.execute("SELECT COUNT(*) FROM payouts").fetchone())
+conn.close()</pre>
+<pre class="out">in a transaction? True
+this connection sees: (1,)
+after reopening: (0,)</pre>
+        <p style="margin-top:12px">The table survived but the row did not. <code>CREATE TABLE</code> took effect at once (sqlite3 only opens a transaction for changes to rows), while the <code>INSERT</code> was pending, and closing without a commit threw it away. Add <code>conn.commit()</code> before <code>close()</code> and the second count is <code>(1,)</code>.</p>
+      </div>
+      <div class="figure"><div id="f8"></div><p class="cap">Two runs of the same job, with and without <code>commit()</code>. "Pending" is what only this connection can see; "saved" is what is really in the file for every program.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: "it worked when I printed it"</h4><p>Printing a <code>SELECT</code> on the <b>same</b> connection shows your pending rows, so the job looks fine. A dashboard, another script or tomorrow's run sees nothing. If your rows vanish, look for the missing <code>commit()</code> first.</p></div>
+    <details class="deeper"><summary>Go deeper: autocommit and Python 3.12</summary><div>
+      <p>The DB-API says drivers start with autocommit <b>off</b>: you must commit. psycopg, pyodbc, mysql-connector and the Snowflake connector all behave like that by default, and each has a switch for autocommit (<code>conn.autocommit = True</code>), useful for statements such as <code>CREATE DATABASE</code> or <code>VACUUM</code> that refuse to run inside a transaction.</p>
+      <p>sqlite3 has older rules of its own (only row changes open a transaction, controlled by <code>isolation_level</code>). Python 3.12 added a standard <code>autocommit</code> attribute: <code>sqlite3.connect(path, autocommit=False)</code> makes sqlite3 behave like the DB-API says, with a transaction always open. The default keeps the old rules.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 15</span>
+    <h2>How do you make a load all-or-nothing? Transactions and rollback</h2>
+    <p class="plain"><b>In plain words:</b> a FoodRun payout batch must land completely or not at all. Half a batch is worse than none, because nobody knows which half. A transaction gives you that: if any step fails, <b>rollback</b> undoes every pending change, and the table is exactly as it was before.</p>
+    <div class="split">
+      <div>
+        <p>In sqlite3, <code>with conn:</code> wraps a transaction: it commits when the block finishes and rolls back if an error escapes it. A <b>primary key</b> (<code>INTEGER PRIMARY KEY</code>) is a column whose value must be unique, so inserting order 101 twice fails:</p>
+<pre class="py">import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+conn.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+conn.commit()
+
+try:
+    with conn:                      # commit on success, rollback on error
+        conn.execute("INSERT INTO orders VALUES (102, 'DELIVERED', 778)")
+        conn.execute("INSERT INTO orders VALUES (101, 'DUPLICATE', 999)")
+except sqlite3.IntegrityError as e:
+    print("rolled back:", e)
+
+print(conn.execute("SELECT COUNT(*) FROM orders").fetchone())</pre>
+<pre class="out">rolled back: UNIQUE constraint failed: orders.order_id
+(1,)</pre>
+        <p style="margin-top:12px">Order 102 was fine, yet it is gone too: all or nothing. Without the <code>with conn:</code> block, you write the same thing by hand:</p>
+<pre>try:
+    conn.execute(...)
+    conn.execute(...)
+    conn.commit()
+except Exception:
+    conn.rollback()        <span class="c"># undo everything since the last commit</span>
+    raise</pre>
+        <p style="margin-top:10px">This is the <code>transaction()</code> context manager you wrote with <code>@contextmanager</code> in <a data-l="10" data-h="step-15" href="#">lesson 10, step 15</a>.</p>
+      </div>
+      <div class="figure"><div id="f9"></div><p class="cap">Step through a good batch and a batch whose second row clashes with order 101. Pending rows are dashed; on rollback they are struck through and the table goes back to its last commit.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: with conn: doesn't close the connection</h4><p>In sqlite3, <code>with conn:</code> only commits or rolls back. The connection stays open after the block. To close it too, wrap it in <code>contextlib.closing</code>:</p>
+<pre>from contextlib import closing
+
+with closing(sqlite3.connect("data/shop.db")) as conn:   <span class="c"># closes at the end</span>
+    with conn:                                           <span class="c"># one transaction</span>
+        conn.execute(...)</pre>
+    <p style="margin-top:10px">psycopg's <code>with psycopg.connect(...) as conn:</code> does commit <b>and</b> close. Each driver decides, so check its docs.</p></div>
+    <details class="deeper"><summary>Go deeper: the database errors you can catch</summary><div>
+      <p>Every DB-API driver has the same family of errors (sqlite3's are shown; psycopg has <code>psycopg.IntegrityError</code> and so on):</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Error</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><code>sqlite3.Error</code></td><td>The parent of them all: catch this for "any database error".</td></tr>
+          <tr><td><code>IntegrityError</code></td><td>A rule in the table was broken: duplicate primary key, <code>NOT NULL</code>, foreign key.</td></tr>
+          <tr><td><code>OperationalError</code></td><td>The database could not do it: no such table, SQL syntax error, database locked, connection lost.</td></tr>
+          <tr><td><code>ProgrammingError</code></td><td>You used the API wrongly: wrong number of parameters, two statements in <code>execute</code>, a closed connection.</td></tr>
+        </tbody></table></div>
+      <p style="margin-top:10px">Only some are worth retrying (lesson 10's <code>@retry</code>): a lost connection or a lock, yes; a syntax error or a duplicate key, never.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 15</span>
+    <h2>How do you make a rerun safe? Upserts</h2>
+    <p class="plain"><b>In plain words:</b> nightly jobs get rerun: after a crash, by a retry, by someone pressing the button twice. A safe load gives the same table however many times it runs. That property is called <b>idempotent</b>. An <b>upsert</b> (update + insert) gets you there: insert the order if it is new, update it if it is already there.</p>
+    <div class="split">
+      <div>
+<pre class="py">import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+UPSERT = """
+INSERT INTO orders (order_id, status, amount) VALUES (?, ?, ?)
+ON CONFLICT(order_id) DO UPDATE SET status = excluded.status, amount = excluded.amount
+"""
+first_file = [(101, "DELIVERED", 260), (111, "PREPARING", 200), (112, "OUT_FOR_DELIVERY", 348)]
+with conn:
+    conn.executemany(UPSERT, first_file)
+with conn:
+    conn.executemany(UPSERT, first_file)        # rerun: no duplicates
+print(conn.execute("SELECT COUNT(*), SUM(amount) FROM orders").fetchone())
+
+next_file = [(111, "DELIVERED", 200), (112, "DELIVERED", 348), (113, "DELIVERED", 150)]
+with conn:
+    conn.executemany(UPSERT, next_file)
+for row in conn.execute("SELECT * FROM orders"):
+    print(row)</pre>
+<pre class="out">(3, 808)
+(101, 'DELIVERED', 260)
+(111, 'DELIVERED', 200)
+(112, 'DELIVERED', 348)
+(113, 'DELIVERED', 150)</pre>
+        <p style="margin-top:12px"><code>ON CONFLICT(order_id)</code> says what to do when the new row's <code>order_id</code> already exists. <code>excluded</code> means "the row you tried to insert", so <code>status = excluded.status</code> copies the new status over the old one.</p>
+      </div>
+      <div class="figure"><div id="f10"></div><p class="cap">Pick how the job writes, then press Run load more than once. Plain <code>INSERT</code> into a table without a key piles up duplicates (red); with a primary key the rerun crashes; the upsert gives the same table every time and picks up changes from the next file.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: an upsert on a table without a key</h4><p><code>ON CONFLICT(order_id)</code> needs a <code>PRIMARY KEY</code> or <code>UNIQUE</code> rule on <code>order_id</code>; otherwise there is never a conflict to catch. sqlite3 tells you: <code>OperationalError: ON CONFLICT clause does not match any PRIMARY KEY or UNIQUE constraint</code>. The tables from <code>make_db()</code> have no keys, so create your own target table as above.</p></div>
+    <details class="deeper"><summary>Go deeper: upserts in other databases, OR IGNORE, and RETURNING</summary><div>
+      <ul>
+        <li><b>PostgreSQL</b> uses the same <code>INSERT ... ON CONFLICT (order_id) DO UPDATE SET ... = EXCLUDED....</code>. Version 15 added <code>MERGE</code>.</li>
+        <li><b>MySQL:</b> <code>INSERT ... ON DUPLICATE KEY UPDATE status = VALUES(status)</code>.</li>
+        <li><b>SQL Server, Oracle, Snowflake, BigQuery, Delta Lake:</b> <code>MERGE INTO target USING source ON ... WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ...</code>. The SQL chapter's DDL, DML and MERGE lesson covers it.</li>
+        <li><b>SQLite shortcuts:</b> <code>INSERT OR IGNORE</code> keeps the old row; <code>INSERT OR REPLACE</code> deletes the old row and inserts the new one (columns you didn't give become <code>NULL</code>, so prefer <code>ON CONFLICT DO UPDATE</code>). <code>ON CONFLICT DO NOTHING</code> is the standard spelling of "ignore".</li>
+        <li><b>Another idempotent pattern:</b> delete-then-insert for one slice, in one transaction: <code>DELETE FROM orders WHERE order_date = ?</code>, then insert that day's rows again.</li>
+        <li><b>RETURNING</b> (SQLite 3.35+, this page has 3.39; also PostgreSQL) gives back rows from an <code>INSERT</code>/<code>UPDATE</code>: <code>conn.execute("INSERT ... RETURNING order_id").fetchall()</code>.</li>
+      </ul>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 15</span>
+    <h2>How do you load only what changed? Watermarks</h2>
+    <p class="plain"><b>In plain words:</b> copying all of FoodRun's orders every night gets slower as the table grows. Instead, remember the latest <code>order_time</code> you copied last night, a bookmark called a <b>watermark</b>, and tonight ask only for orders after it. Then move the watermark forward.</p>
+    <div class="split">
+      <div>
+        <p>This is <b>incremental extraction</b>. The generator below streams the new rows in batches with <code>fetchmany</code>, so even a big catch-up never sits in memory all at once (lesson 10):</p>
+<pre class="py">import sqlite3
+from foodrun import make_db
+
+def extract_changed(conn, last_watermark, batch_size=3):
+    cur = conn.execute(
+        "SELECT order_id, order_time FROM orders WHERE order_time &gt; ? ORDER BY order_time",
+        (last_watermark,),
+    )
+    while rows := cur.fetchmany(batch_size):
+        yield rows                       # one batch at a time
+
+conn = sqlite3.connect(make_db())
+watermark = "2026-03-07 00:00:00"        # where the last run stopped
+for batch in extract_changed(conn, watermark):
+    print([order_id for order_id, _ in batch])
+    watermark = batch[-1][1]             # newest time seen so far
+print("next run starts after", watermark)</pre>
+<pre class="out">[109, 110, 111]
+[112]
+next run starts after 2026-03-09 20:30:00</pre>
+        <p style="margin-top:12px">Save the new watermark (in a small <b>control table</b> or file) only after the batch is safely loaded. If the job crashes first, the next run starts from the old watermark and picks the same rows up again, and an upsert (step 10) makes that repeat harmless.</p>
+      </div>
+      <div class="figure"><div id="f11"></div><p class="cap">Orders arrive over three days. Each nightly run takes only the orders after the watermark line, then moves the line down. Dashed rows have not happened yet.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake: a watermark column that doesn't change</h4><p>A watermark only works on a column that grows whenever a row is new or changed, usually <code>updated_at</code>. FoodRun's <code>order_time</code> catches new orders but not an order whose status changes later from <code>PREPARING</code> to <code>DELIVERED</code>. Real tables keep an <code>updated_at</code> for exactly this.</p></div>
+    <details class="deeper"><summary>Go deeper: the control-table pattern, and in PySpark</summary><div>
+      <p>A common "driver" job reads a control table listing which tables to copy and each one's watermark, then loops over it. With plain Python it calls a function like <code>extract_changed</code> per table; in PySpark, the loop launches a Spark read per table:</p>
+      <div class="norun"><p class="lbl">needs a Spark cluster</p>
+<pre>for t in spark.sql("SELECT table_name, watermark FROM control.ingest").collect():
+    df = (spark.read.format("jdbc").option("url", jdbc_url)
+          .option("query", f"SELECT * FROM {t.table_name} WHERE updated_at &gt; '{t.watermark}'")
+          .load())
+    ...</pre></div>
+      <p style="margin-top:10px">Here the table name and watermark come from your own control table, not from users, which is why the f-string is acceptable (step 6). In PySpark, <code>spark.sql("SELECT ...")</code> runs SQL and returns a DataFrame: there are no cursors.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 15</span>
+    <h2>How do you load safely into a table people are using? Staging tables</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's dashboards read the <code>orders</code> table all day. You don't want them to see a half-loaded or broken batch. So you load the new batch into a side table first, a <b>staging table</b>, check it there, and only then move it into <code>orders</code> in one transaction.</p>
+    <div class="split">
+      <div>
+<pre class="term">1. Load the new batch into  orders_stage   (empty it, then bulk insert)
+2. Validate it              (row counts, nulls, duplicates)
+3. Merge orders_stage → orders            (one transaction)
+4. Record the run in a control table      (rows, watermark, status)</pre>
+<pre class="py">import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.executescript("""
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER);
+CREATE TABLE orders_stage (order_id INTEGER, status TEXT, amount INTEGER);
+CREATE TABLE load_runs (rows_in INTEGER, status TEXT);
+""")
+
+def load(batch):
+    with conn:                                               # 1. load
+        conn.execute("DELETE FROM orders_stage")
+        conn.executemany("INSERT INTO orders_stage VALUES (?, ?, ?)", batch)
+    nulls = conn.execute("SELECT COUNT(*) FROM orders_stage WHERE amount IS NULL").fetchone()[0]
+    dupes = conn.execute("SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM orders_stage").fetchone()[0]
+    ok = nulls == 0 and dupes == 0                           # 2. validate
+    with conn:
+        if ok:                                               # 3. merge
+            conn.execute("""INSERT INTO orders SELECT * FROM orders_stage WHERE true
+                            ON CONFLICT(order_id) DO UPDATE SET status = excluded.status,
+                                                                amount = excluded.amount""")
+        conn.execute("INSERT INTO load_runs VALUES (?, ?)",  # 4. record
+                     (len(batch), "ok" if ok else f"rejected: {nulls} nulls, {dupes} dupes"))
+
+load([(101, "DELIVERED", 260), (102, "DELIVERED", 778)])
+load([(103, "DELIVERED", 448), (111, "PREPARING", None)])
+print(conn.execute("SELECT COUNT(*) FROM orders").fetchone())
+print(conn.execute("SELECT * FROM load_runs").fetchall())</pre>
+<pre class="out">(2,)
+[(2, 'ok'), (2, 'rejected: 1 nulls, 0 dupes')]</pre>
+        <p style="margin-top:12px">The second batch had a missing amount, so it never reached <code>orders</code>, and the control table says why. <code>executescript</code> runs several fixed statements at once; it takes no parameters, so use it only for your own SQL like this.</p>
+      </div>
+      <div class="figure"><div id="f12"></div><p class="cap">Step through a clean batch and a broken one. The live <code>orders</code> table only changes in step 3, and only if the checks pass.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: "WHERE true", swaps, and Spark JDBC for big tables</summary><div>
+      <p>The <code>WHERE true</code> is a SQLite quirk: an <code>INSERT ... SELECT</code> followed by <code>ON CONFLICT</code> needs a <code>WHERE</code> so the parser can tell where the <code>SELECT</code> ends. In PostgreSQL you would write <code>INSERT ... SELECT ... ON CONFLICT</code> or a <code>MERGE</code>. You'll build the same pattern with Delta Lake <code>MERGE</code> later in the course.</p>
+      <p>Some teams swap instead of merge: load <code>orders_new</code> completely, then rename it to <code>orders</code> inside one transaction, so readers switch over in an instant.</p>
+      <p>For big tables, don't loop in Python: let Spark read the database in parallel over JDBC, split on a numeric column:</p>
+      <div class="norun"><p class="lbl">needs a Spark cluster and a JDBC driver</p>
+<pre>df = (spark.read.format("jdbc").option("url", jdbc_url).option("dbtable", "orders")
+      .option("partitionColumn", "order_id").option("lowerBound", 1)
+      .option("upperBound", 10_000_000).option("numPartitions", 8).load())</pre></div>
+      <p style="margin-top:10px">Rule of thumb: plain Python drivers for small queries, control tables and metadata; Spark for bulk data.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 15</span>
+    <h2>How do you connect to PostgreSQL, Snowflake and the rest?</h2>
+    <p class="plain"><b>In plain words:</b> everything so far works the same on other databases. What changes is which driver you install, how you say where the database is and who you are (often as one line called a <b>connection string</b>), and how the blanks in your SQL are written.</p>
+    <p>This page has no network and no database servers, so the code in this step can't run here. Each is shown with what you would install and type on your own computer.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Database</th><th>Package (pip install)</th><th>Connect</th><th>Blanks</th></tr></thead>
+      <tbody>
+        <tr><td>PostgreSQL</td><td><code>psycopg</code> (v3) / <code>psycopg2</code></td><td><code>psycopg.connect("postgresql://user:pwd@host:5432/db")</code></td><td><code>%s</code>, <code>%(name)s</code></td></tr>
+        <tr><td>MySQL</td><td><code>mysql-connector-python</code> / <code>PyMySQL</code></td><td><code>mysql.connector.connect(host=…, user=…, password=…, database=…)</code></td><td><code>%s</code>, <code>%(name)s</code></td></tr>
+        <tr><td>SQL Server</td><td><code>pyodbc</code> / <code>pymssql</code></td><td><code>pyodbc.connect("DRIVER={ODBC Driver 18 for SQL Server};SERVER=host;DATABASE=db;UID=…;PWD=…;Encrypt=yes")</code></td><td><code>?</code></td></tr>
+        <tr><td>Oracle</td><td><code>oracledb</code></td><td><code>oracledb.connect(user=…, password=…, dsn="host:1521/service")</code></td><td><code>:1</code>, <code>:name</code></td></tr>
+        <tr><td>Snowflake</td><td><code>snowflake-connector-python</code></td><td><code>snowflake.connector.connect(account=…, user=…, authenticator=…, warehouse=…, database=…)</code></td><td><code>%s</code> (default), or <code>?</code> / <code>:1</code></td></tr>
+        <tr><td>BigQuery</td><td><code>google-cloud-bigquery</code></td><td><code>bigquery.Client(project=…)</code>, then <code>client.query(sql).result()</code></td><td><code>@name</code></td></tr>
+        <tr><td>Databricks SQL</td><td><code>databricks-sql-connector</code></td><td><code>sql.connect(server_hostname=…, http_path=…, access_token=…)</code></td><td><code>:name</code></td></tr>
+        <tr><td>SQLite</td><td>built in</td><td><code>sqlite3.connect("data/foodrun.db")</code></td><td><code>?</code>, <code>:name</code></td></tr>
+      </tbody></table></div>
+    <div class="split" style="margin-top:18px">
+      <div>
+        <p>The PostgreSQL version of steps 2 and 4. Only the import, the connect line and <code>%s</code> differ:</p>
+        <div class="norun"><p class="lbl">needs a PostgreSQL server and psycopg</p>
+<pre>import os, psycopg
+
+with psycopg.connect(os.environ["PG_DSN"]) as conn:     <span class="c"># commits (or rolls back) and closes</span>
+    with conn.cursor() as cur:
+        cur.execute("SELECT order_id, total_amount FROM orders "
+                    "WHERE status = %s AND total_amount &gt; %s",
+                    ("DELIVERED", 700))
+        for order_id, amount in cur:                    <span class="c"># stream the rows</span>
+            print(order_id, amount)</pre></div>
+        <p style="margin-top:12px"><code>%s</code> in psycopg is <b>not</b> Python's old <code>%</code> string formatting. Pass the values as the second argument, exactly as with <code>?</code>. Writing <code>"... = %s" % status</code> brings back SQL injection.</p>
+        <p><b>Credentials</b> never go in the code. Read them from environment variables or a secret manager (lesson 11), and prefer token sign-in (IAM, Entra ID) where the database supports it, so there is no password to leak at all.</p>
+      </div>
+      <div class="figure"><div class="pick" id="f13pick" role="group" aria-label="Database"></div><div class="url" id="f13url"></div><div class="dbfacts" id="f13facts"></div><p class="cap">A connection string in the URL style SQLAlchemy uses (next step). Pick a database to see which part says what. The password part is where a secret would go: fill it from an environment variable, never type it into code.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: MongoDB, Cassandra and Redis</summary><div>
+      <p>Not every store speaks SQL or follows the DB-API. Their Python clients have their own shapes (none can run here):</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Store</th><th>Package</th><th>Typical call</th></tr></thead>
+        <tbody>
+          <tr><td>MongoDB</td><td><code>pymongo</code></td><td><code>MongoClient(uri)["foodrun"]["orders"].find({"status": "DELIVERED"})</code></td></tr>
+          <tr><td>Cassandra</td><td><code>cassandra-driver</code></td><td><code>Cluster(["host"]).connect("foodrun").execute(...)</code></td></tr>
+          <tr><td>Redis</td><td><code>redis</code></td><td><code>redis.Redis(host=…).zincrby("top_dishes", 1, "Masala Dosa")</code></td></tr>
+        </tbody></table></div>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: graph, vector, time-series and NewSQL</summary><div>
+      <p>The newer families from Chapter 1, lesson 01. Graph and vector stores have their own clients. Time-series and NewSQL databases often speak the PostgreSQL protocol, so psycopg works unchanged (none can run here):</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Store</th><th>Package</th><th>Typical call</th></tr></thead>
+        <tbody>
+          <tr><td>Neo4j (graph)</td><td><code>neo4j</code></td><td><code>driver.execute_query("MATCH (c:Customer {customer_id: $id}) RETURN c.name", id=1)</code></td></tr>
+          <tr><td>Qdrant (vector)</td><td><code>qdrant-client</code></td><td><code>QdrantClient(url="http://host:6333").query_points("dishes", query=[0.1, 0.95, 0.05], limit=3)</code></td></tr>
+          <tr><td>pgvector (vector)</td><td><code>psycopg</code></td><td><code>cur.execute("SELECT name FROM dishes ORDER BY embedding &lt;=&gt; %s::vector LIMIT 3", ("[0.1,0.95,0.05]",))</code></td></tr>
+          <tr><td>TimescaleDB (time-series)</td><td><code>psycopg</code></td><td><code>cur.execute("SELECT time_bucket('1 hour', ts) AS hr, count(*) FROM events GROUP BY hr")</code></td></tr>
+          <tr><td>CockroachDB, YugabyteDB (NewSQL)</td><td><code>psycopg</code></td><td><code>psycopg.connect("postgresql://user:pwd@host:26257/db")</code></td></tr>
+        </tbody></table></div>
+      <p>The parameter rule still holds: <code>$id</code> in Cypher and <code>%s</code> in psycopg keep values out of the query text. A filtered vector search in Qdrant, the 3 dishes at most ₹100 closest to a search vector:</p>
+      <div class="norun"><p class="lbl">needs a Qdrant server and qdrant-client</p>
+<pre>from qdrant_client import QdrantClient, models
+
+client = QdrantClient(url="http://localhost:6333")
+hits = client.query_points(
+    collection_name="dishes",
+    query=[0.1, 0.95, 0.05],              <span class="c"># from an embedding model</span>
+    query_filter=models.Filter(must=[
+        models.FieldCondition(key="price", range=models.Range(lte=100)),
+    ]),
+    limit=3,
+).points
+for h in hits:
+    print(h.payload["name"], round(h.score, 3))</pre></div>
+      <p>Loading vectors uses the same ideas as this lesson: embed in batches, and upsert with a stable id such as the dish id, so a rerun overwrites instead of duplicating.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p>Connection strings can be taken apart with the standard library. This runs here: it reads a made-up string from an environment variable and prints it with the password hidden, which is what your logs should show.</p><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 15</span>
+    <h2>What does SQLAlchemy add? Engines and connection pools</h2>
+    <p class="plain"><b>In plain words:</b> opening a connection to a server database is slow, like a rider logging in for every single delivery. <b>SQLAlchemy</b> is a popular library that gives you one <b>engine</b> per database: it works the same over every database, and it keeps a <b>connection pool</b>, a few open connections that are reused instead of opened for every query.</p>
+    <div class="split">
+      <div>
+        <p>You make the engine once from a connection string, then borrow a connection for each piece of work. SQLAlchemy loads on this page with SQLite, so this runs (the first run takes a few seconds):</p>
+<pre class="py">from sqlalchemy import create_engine, text
+from foodrun import make_db
+
+engine = create_engine("sqlite:///" + make_db())     # data/foodrun.db
+
+with engine.connect() as conn:                       # borrow from the pool
+    rows = conn.execute(
+        text("SELECT order_id, total_amount FROM orders WHERE total_amount &gt; :min"),
+        {"min": 800},
+    ).fetchall()
+print(rows)
+
+with engine.begin() as conn:                         # a transaction: commits at the end
+    conn.execute(text("CREATE TABLE runs (run_id INTEGER, rows_loaded INTEGER)"))
+    conn.execute(text("INSERT INTO runs VALUES (:r, :n)"), [{"r": 1, "n": 12}, {"r": 2, "n": 3}])
+
+with engine.connect() as conn:
+    print(conn.execute(text("SELECT SUM(rows_loaded) FROM runs")).scalar())</pre>
+<pre class="out">[(107, 898), (108, 1046)]
+15</pre>
+        <p style="margin-top:12px"><code>text()</code> marks a string as SQL, and SQLAlchemy always uses <code>:name</code> blanks, whatever the driver underneath expects. A list of dicts works like <code>executemany</code>. <code>.scalar()</code> returns the first column of the first row.</p>
+      </div>
+      <div class="figure"><div id="f14"></div><p class="cap">Six queries from one job. Without a pool, each opens and closes its own connection. With a pool of 2, the same two connections are reused, so only 2 slow logins happen.</p></div>
+    </div>
+    <p style="margin-top:14px">Against a real server, only the URL changes (this can't run here):</p>
+    <div class="norun"><p class="lbl">needs a PostgreSQL server and psycopg</p>
+<pre>engine = create_engine("postgresql+psycopg://etl_user:<span class="c">{password}</span>@db.foodrun.internal:5432/foodrun",
+                       pool_size=5, max_overflow=2, pool_pre_ping=True)
+<span class="c"># other URLs: "mysql+pymysql://…", "mssql+pyodbc://…", "snowflake://…", "sqlite:///data/shop.db"</span></pre></div>
+    <div class="callout"><h4>Common mistake: a new connection for every row</h4><p>Calling <code>connect()</code> (or <code>create_engine()</code>) inside a loop opens a fresh connection each time: slow, and a busy database starts refusing connections. Make one connection or one engine at the start of the job and pass it to your functions.</p></div>
+    <details class="deeper"><summary>Go deeper: pool settings, and the ORM</summary><div>
+      <p><code>pool_size</code> is how many connections the pool keeps open; <code>max_overflow</code> how many extra it may open at busy moments; <code>pool_pre_ping=True</code> checks a connection still works before handing it out (databases drop idle connections). Make one engine per database per program, not per function call.</p>
+      <p>SQLAlchemy also has an <b>ORM</b> (object-relational mapper) that maps Python classes (lesson 09) to tables, so you write <code>session.add(Order(...))</code> instead of SQL. It is common in web apps. Data engineers mostly use SQLAlchemy "Core": engines and <code>text()</code> SQL, as above.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 15</span>
+    <h2>A first look at pandas: read_sql and to_sql</h2>
+    <p class="plain"><b>In plain words:</b> <b>pandas</b> is the library for working with tables in Python, and lesson 15 teaches it properly. One reason it is so popular: one line runs a query and gives you the result as a ready-made table, called a <b>DataFrame</b>, and one line writes a table back.</p>
+    <div class="split">
+      <div>
+        <p>Here you only need two lines of pandas: <code>pd.read_sql(sql, conn, params=...)</code> to read, and <code>df.to_sql(table, conn, ...)</code> to write. pandas takes a few seconds to load the first time:</p>
+<pre class="py">import sqlite3
+import pandas as pd
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+df = pd.read_sql(
+    "SELECT status, COUNT(*) AS orders, SUM(total_amount) AS revenue "
+    "FROM orders WHERE total_amount &gt; ? GROUP BY status",
+    conn, params=(150,),
+)
+print(df)
+df.to_sql("status_summary", conn, if_exists="replace", index=False)
+print(conn.execute("SELECT * FROM status_summary").fetchall())</pre>
+<pre class="out">             status  orders  revenue
+0         DELIVERED       9     5085
+1  OUT_FOR_DELIVERY       1      348
+2         PREPARING       1      200
+[('DELIVERED', 9, 5085), ('OUT_FOR_DELIVERY', 1, 348), ('PREPARING', 1, 200)]</pre>
+        <p style="margin-top:12px"><code>to_sql</code> created the <code>status_summary</code> table for you. <code>if_exists="replace"</code> drops and recreates it; <code>"append"</code> adds rows; the default <code>"fail"</code> stops if it exists. <code>index=False</code> leaves out pandas' row numbers.</p>
+      </div>
+      <div class="figure"><div class="pick" id="f15pick" role="group" aria-label="Read with"></div><div class="dfg" id="f15out"></div><p class="cap">The same query read two ways. The cursor gives a list of tuples, and you keep track of which position is which column. pandas gives a table with named columns, ready to sort, filter and chart.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: chunks, engines and big writes</summary><div>
+      <p><b>Chunked reads:</b> <code>pd.read_sql(sql, conn, chunksize=50_000)</code> returns an iterator of DataFrames instead of one, so memory holds one chunk at a time: <code>for chunk in pd.read_sql(...): process(chunk)</code>.</p>
+      <p><b>Engines:</b> pandas officially supports a SQLAlchemy engine or a sqlite3 connection. With other databases, pass an engine; the blanks then follow the driver, for example <code>params={"s": "DELIVERED"}</code> with <code>%(s)s</code> in psycopg.</p>
+      <p><b>Big writes:</b> <code>df.to_sql("orders_copy", engine, if_exists="append", index=False, method="multi", chunksize=1000)</code> sends 1,000 rows per <code>INSERT</code>. For millions of rows, use the bulk-load paths from step 7 instead.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together: a rerunnable order loader</h2>
+    <p class="plain"><b>In plain words:</b> one small job that uses the whole page. It streams the valid rows of the messy <code>data/orders.csv</code> (lesson 07), upserts them with named parameters in one transaction, records the run in a control table, and reports revenue per status. It runs twice to prove the rerun is safe.</p>
+    <p>It writes <code>data/shop.db</code>; press Reset files to remove it. Try removing the <code>os.remove</code> line and running it a few times, or switching the upsert for a plain <code>INSERT</code> to watch the rerun crash. You will build a bigger version in <a data-l="18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each starter builds its own database, so tasks don't depend on each other; task 10 reads <code>data/orders.csv</code>.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Connect, run, fetch</b><code>conn = sqlite3.connect("data/shop.db")
+cur = conn.execute("SELECT ...")
+cur.fetchone()      # one tuple or None
+cur.fetchmany(100)  # list of up to 100
+cur.fetchall()      # list of the rest
+for row in cur: ...</code></div>
+      <div><b>Parameters (values only)</b><code>conn.execute("... WHERE status = ?", (s,))
+conn.execute("... WHERE city = :c", {"c": c})
+# one value: (s,) needs the comma
+# psycopg/MySQL: %s  Oracle: :1</code></div>
+      <div><b>Rows with names</b><code>conn.row_factory = sqlite3.Row
+row["city"]; dict(row)
+cols = [c[0] for c in cur.description]</code></div>
+      <div><b>Many rows</b><code>conn.executemany(
+    "INSERT INTO t VALUES (?, ?)", rows)
+for batch in batched(rows, 1000):
+    conn.executemany(sql, batch)
+    conn.commit()</code></div>
+      <div><b>Transaction</b><code>with conn:          # commit / rollback
+    conn.execute(...)
+    conn.execute(...)
+# closes too:
+with closing(sqlite3.connect(p)) as conn:</code></div>
+      <div><b>Upsert (idempotent)</b><code>INSERT INTO orders VALUES (?, ?, ?)
+ON CONFLICT(order_id) DO UPDATE SET
+  status = excluded.status
+-- needs a PRIMARY KEY / UNIQUE</code></div>
+      <div><b>Names: allow-list</b><code>if table not in {"orders", "customers"}:
+    raise ValueError(table)
+conn.execute(f"SELECT COUNT(*) FROM {table}")</code></div>
+      <div><b>Watermark extract</b><code>cur = conn.execute("... WHERE updated_at &gt; ?
+                    ORDER BY updated_at", (wm,))
+while rows := cur.fetchmany(10_000):
+    yield rows</code></div>
+      <div><b>SQLAlchemy + pandas</b><code>engine = create_engine(url, pool_pre_ping=True)
+with engine.begin() as c:
+    c.execute(text("... :x"), {"x": 1})
+df = pd.read_sql(sql, conn, params=(...))
+df.to_sql("t", conn, if_exists="append", index=False)</code></div>
+    </div>
+    <h3 style="margin-top:22px">Seven common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Building SQL with f-strings or <code>+</code> from outside values.</b> SQL injection and quoting bugs. Use parameters.</li>
+      <li><b>Forgetting <code>commit()</code>.</b> The changes vanish when the connection closes.</li>
+      <li><b><code>fetchall()</code> on millions of rows.</b> Loop over the cursor or use <code>fetchmany</code>.</li>
+      <li><b>A new connection per row or per query.</b> Use one connection, or an engine's pool.</li>
+      <li><b>Row-by-row inserts for big loads.</b> Use <code>executemany</code> in batches, or the database's bulk-load path.</li>
+      <li><b>Leaving connections open.</b> Use <code>with</code> (and <code>closing</code> for sqlite3).</li>
+      <li><b>Passwords in connection strings in code.</b> Read them from environment variables or a secret manager.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What is SQL injection, and how do you prevent it?</b><br>Outside input pasted into SQL text gets run as SQL: <code>Anil' OR '1'='1</code> turns a lookup into "every row", and a <code>UNION</code> can read other tables. Prevent it with parameterized queries for every value (the driver sends values separately from the SQL text), an allow-list for table and column names, and a database user with the least permissions the job needs.</p>
+      <p><b>Q. Walk through how Python talks to a database.</b><br>Import the driver; <code>connect()</code> to get a connection; get a cursor; <code>execute(sql, params)</code>; <code>fetchone/fetchmany/fetchall</code> or loop over the cursor for reads; <code>commit()</code> for writes (or <code>rollback()</code> on error); <code>close()</code>, ideally through <code>with</code> blocks. Every DB-API driver (PEP 249) follows this shape.</p>
+      <p><b>Q. How do you load 10 million rows into PostgreSQL from Python efficiently?</b><br>Not row by row. Stream the source in batches (a generator, so memory stays flat) and use <code>COPY FROM STDIN</code> through psycopg's <code>cursor.copy()</code>, or <code>execute_values</code>/batched <code>executemany</code>. Load into a staging table, validate, then merge in one transaction; commit per batch or per load, not per row; consider dropping and rebuilding indexes for very large loads.</p>
+      <p><b>Q. What is connection pooling?</b><br>Keeping a few open connections and lending them out instead of opening one per query, because opening a connection (network, TLS, login) is slow and databases limit how many they accept. SQLAlchemy engines pool by default (<code>pool_size</code>, <code>max_overflow</code>, <code>pool_pre_ping</code>); servers also use external poolers such as PgBouncer.</p>
+      <p><b>Q. How do you make a database load idempotent?</b><br>So that rerunning gives the same result: upsert on a key (<code>ON CONFLICT DO UPDATE</code> or <code>MERGE</code>), or delete-then-insert the slice being loaded, inside one transaction. Move the watermark only after the load commits, and record each run in a control table.</p>
+      <p><b>Q. fetchall vs fetchmany vs iterating over the cursor?</b><br><code>fetchall()</code> loads every remaining row into one list: simple, fine for small results, dangerous for big ones. <code>fetchmany(n)</code> returns up to <code>n</code> rows per call, for batch processing with flat memory. Iterating the cursor gives one row at a time, also streaming. For huge results on a server, add a server-side cursor so the driver doesn't download everything first.</p>
+      <p><b>Q. When would you use Spark JDBC instead of a Python driver?</b><br>For bulk data: copying big tables, where Spark reads partitions in parallel (<code>partitionColumn</code>, <code>numPartitions</code>) and writes straight to the lake. Use plain Python drivers for small queries, control tables, watermarks and metadata.</p>
+      <p><b>Q. How do you load embeddings into a vector database from Python, and keep it in sync?</b><br>Read the source rows in batches, embed each batch, then upsert with a stable id from the source key (for example <code>dish_id</code>), so reruns overwrite instead of duplicating. Store metadata such as name and price as the payload so searches can filter. Re-embed only changed rows (watermark or CDC), delete vectors whose rows were deleted, and re-embed everything when the embedding model changes. Use <code>qdrant-client</code> for Qdrant, or psycopg with <code>INSERT ... ON CONFLICT</code> for pgvector.</p>
+      <p><b>Q. Why is <code>f"SELECT * FROM {table}"</code> sometimes acceptable when <code>f"... WHERE name = '{name}'"</code> never is?</b><br>A table name can't be a parameter, so it has to be put into the text; that is acceptable only when the name comes from your own code or config and is checked against an allow-list. A value like a name comes from data or users, so it always goes in as a parameter.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+PY.nav($('#nav'),'14');
+document.querySelectorAll('a[data-l]').forEach(a=>{const h=PY.lessonHref(PY.LESSONS.find(l=>l[0]===a.dataset.l));if(h)a.href=h+(a.dataset.h?'#'+a.dataset.h:'');else a.removeAttribute('href')});
+document.querySelectorAll('a[data-sql]').forEach(a=>{const h=PY.href(PY.SQL_HOME[0],PY.SQL_HOME[1]);if(h)a.href=h;else a.removeAttribute('href')});
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|("[^"]*"|'[^']*')|\b(def|return|yield|from|import|with|as|try|except|finally|raise|for|in|while|if|else|not|and|or|is|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const pyv=v=>v===null?'None':typeof v==='string'?`'${v}'`:String(v);
+const tup=r=>'('+r.map(pyv).join(', ')+(r.length===1?',':'')+')';
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+
+/* ---------- player: Back / Next step / Play / Start again ---------- */
+const player=(row,{count,draw})=>{
+  row.innerHTML=`<button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span>`;
+  const B=a=>row.querySelector(`[data-a=${a}]`),sn=row.querySelector('.stepn');
+  let i=-1,timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const show=()=>{const n=count();draw(i);sn.textContent=`step ${i+1} of ${n}`;B('back').disabled=i<0;B('next').disabled=i>=n-1;B('reset').disabled=i<0;if(i>=n-1)stop()};
+  B('next').onclick=()=>{if(i<count()-1){i++;show()}};
+  B('back').onclick=()=>{stop();if(i>=0){i--;show()}};
+  B('reset').onclick=()=>{stop();i=-1;show()};
+  B('play').onclick=()=>{if(timer){stop();return}if(i>=count()-1)i=-1;B('play').textContent='Pause';i++;show();timer=setInterval(()=>{if(i<count()-1){i++;show()}else stop()},1300)};
+  return {reset:()=>{stop();i=-1;show()}};
+};
+
+/* ---------- a table inside the database ---------- */
+const cell=v=>v===null?'None':String(v);
+const TAG={pend:'pending',new:'saved',undo:'undone',upd:'updated',dup:'duplicate!'};
+const dbHTML=(title,cols,rows,o={})=>`<div class="dbp${o.off?' off':''}"><header><span>${title}</span>${o.badge||''}</header>${rows==null?`<div class="dbe">${esc(o.empty||'no tables yet')}</div>`:`<div class="tbl-wrap"><table class="tbl dbt"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${r.st||''}">${r.v.map((v,k)=>`<td${r.chg&&r.chg.includes(k)?' class="chg"':''}>${esc(cell(v))}</td>`).join('')}<td class="tag">${TAG[r.st]||''}</td></tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="mut">(no rows)</td></tr>`}</tbody></table></div>`}${o.note?`<p class="dbe" style="margin:0">${esc(o.note)}</p>`:''}</div>`;
+const CST={open:['open','connection open'],tx:['tx','open · transaction pending'],shut:['shut','closed']};
+const badge=c=>c&&CST[c]?`<span class="cst ${CST[c][0]}">${CST[c][1]}</span>`:'';
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v){vars[n]=v;if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t){out.push(t)},
+    at(l,c,x={}){steps.push(Object.assign({l,c,vars:Object.assign({},vars),order:order.slice(),chg,out:out.slice()},x));chg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick" role="group" aria-label="Program"></div>':''}<div class="code c1"></div><div class="stp"><div class="xtra"></div><div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const code=el.querySelector('.c1'),vbox=el.querySelector('.vars'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),pk=el.querySelector('.pick'),xtra=el.querySelector('.xtra');
+  let P,steps;
+  const draw=i=>{
+    const s=steps[i];
+    lines(code).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l&&!s.bad);ln.classList.toggle('bad',!!s&&j===s.l&&!!s.bad)});
+    xtra.innerHTML=P.extra(s);
+    const names=s?s.order:[];
+    vbox.innerHTML=names.length?names.map(n=>`<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b><span>${esc(s.vars[n])}</span></div>`).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';
+    sout.textContent=s?s.out.join('\n'):'';
+    say.textContent=s?s.c:'Press Next step to run the first line.';
+  };
+  const ctl=player(el.querySelector('.ctr'),{count:()=>steps.length,draw});
+  const load=k=>{P=progs[k];code.innerHTML=codeHTML(P.code);steps=trace(P.run);if(pk)press(pk,k);ctl.reset()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  load(0);
+};
+
+/* ---------- Step 1: the DB-API pattern ---------- */
+{
+  const C=['order_id','status','amount'],R=[101,'DELIVERED',260];
+  stepper($('#f1'),[{label:'DB-API',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+cur.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+conn.commit()
+cur.execute("SELECT * FROM orders")
+rows = cur.fetchall()
+print(rows)
+conn.close()`,
+  extra:s=>{const d=s&&s.db;return `<div class="dbs">${dbHTML('Database <b>:memory:</b>',C,Array.isArray(d)?d:null,{badge:badge(s&&s.cs),off:d==='gone',empty:!d?'no database yet: nothing has connected':d==='empty'?'an empty database: no tables yet':'gone: a :memory: database disappears when its connection closes'})}</div>`},
+  run:S=>{
+    S.at(0,'import sqlite3 loads the SQLite driver. It is part of Python, so there is nothing to install.');
+    S.set('conn','<Connection to :memory:>');S.at(2,'connect() opens a connection: the open line to the database. ":memory:" means a fresh, empty database in memory.',{db:'empty',cs:'open'});
+    S.set('cur','<Cursor>');S.at(3,'conn.cursor() makes a cursor: the object that sends SQL and holds the answer until you fetch it.',{db:'empty',cs:'open'});
+    S.at(4,'execute() sends the SQL text. The database creates an empty orders table with three columns.',{db:[],cs:'open'});
+    S.at(5,'The INSERT adds a row, but only as a pending change: sqlite3 opened a transaction. Another program could not see it yet.',{db:[{v:R,st:'pend'}],cs:'tx'});
+    S.at(6,'commit() saves every pending change for good. The transaction is finished.',{db:[{v:R,st:'new'}],cs:'open'});
+    S.set('cur','<Cursor: 1 row waiting>');S.at(7,'The SELECT runs. Its answer waits inside the cursor; nothing comes into Python yet.',{db:[{v:R}],cs:'open'});
+    S.set('rows',"[(101, 'DELIVERED', 260)]");S.set('cur','<Cursor: 0 rows waiting>');S.at(8,'fetchall() hands every waiting row to Python as a list of tuples, one tuple per row.',{db:[{v:R}],cs:'open'});
+    S.out("[(101, 'DELIVERED', 260)]");S.at(9,'print shows the list. Columns come in the order of the table: order_id, status, amount.',{db:[{v:R}],cs:'open'});
+    S.set('conn','<closed>');S.at(10,'close() hangs up. With a file database the data would stay in the file; a :memory: database is thrown away.',{db:'gone',cs:'shut'});
+  }}]);
+}
+PY.mount($('#try1'),{id:'p14-try1',rows:12,code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+cur.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+cur.execute("INSERT INTO orders VALUES (105, 'CANCELLED', 90)")
+conn.commit()
+cur.execute("SELECT * FROM orders")
+print(cur.fetchall())
+conn.close()
+# Try: add order 102 (DELIVERED, 778) and run again`,examples:[
+  {label:'A typo in the table name (error)',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+conn.execute("SELECT * FROM ordrs")`},
+  {label:'Ask the database to count',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+cur.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+cur.execute("INSERT INTO orders VALUES (102, 'DELIVERED', 778)")
+cur.execute("INSERT INTO orders VALUES (105, 'CANCELLED', 90)")
+conn.commit()
+cur.execute("SELECT status, COUNT(*), SUM(amount) FROM orders GROUP BY status")
+print(cur.fetchall())
+conn.close()`},
+  {label:'Use a file: the data stays',code:`import sqlite3
+
+conn = sqlite3.connect("data/shop.db")
+conn.execute("DROP TABLE IF EXISTS orders")
+conn.execute("CREATE TABLE orders (order_id INT, status TEXT, amount INT)")
+conn.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+conn.commit()
+conn.close()
+
+conn = sqlite3.connect("data/shop.db")      # a new connection, later
+print(conn.execute("SELECT * FROM orders").fetchall())
+conn.close()`}
+],files:true});
+
+/* ---------- Step 2: the cursor hands out rows ---------- */
+{
+  const R=PY.rowsOf('orders').map(o=>[o.order_id,o.status,o.total_amount]);
+  const el=$('#f2');
+  el.innerHTML=`<p class="lbl">The cursor's waiting rows</p><div class="rset"></div><div class="row"><button type="button" class="btn pri" data-f="one">fetchone()</button><button type="button" class="btn" data-f="many">fetchmany(3)</button><button type="button" class="btn" data-f="all">fetchall()</button><button type="button" class="btn" data-f="new">run the SELECT again</button></div><p class="lbl">What came back</p><pre class="log" aria-live="polite"></pre>`;
+  let pos=0,got=[],log=[];
+  const draw=()=>{el.querySelector('.rset').innerHTML=R.map((r,k)=>`<div class="rs${k<pos&&!got.includes(k)?' used':''}${got.includes(k)?' got':''}${k===pos?' next':''}"><small>${k+1}</small>${esc(r.join(' · '))}</div>`).join('');el.querySelector('.log').innerHTML=log.slice(-6).join('\n')};
+  const take=n=>{const a=[];for(let k=0;k<n&&pos<R.length;k++){a.push(pos);pos++}got=a;return a.map(k=>R[k])};
+  el.querySelector('.row').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
+    if(f==='one'){const r=take(1);log.push(`fetchone()    → ${esc(r.length?tup(r[0]):'None')}${r.length?'':'  <span class="m">(nothing left)</span>'}`)}
+    else if(f==='many'){const r=take(3);log.push(`fetchmany(3)  → ${esc('['+r.map(tup).join(', ')+']')}${r.length<3?`  <span class="m">(only ${r.length} left)</span>`:''}`)}
+    else if(f==='all'){const r=take(R.length);log.push(`fetchall()    → ${r.length>3?esc('['+r.slice(0,2).map(tup).join(', ')+', … ')+`<span class="m">${r.length-3} more</span>`+esc(', '+tup(r[r.length-1])+']'):esc('['+r.map(tup).join(', ')+']')}${r.length?`  <span class="m">(${r.length} rows)</span>`:''}`)}
+    else{pos=0;got=[];log.push('<span class="m">cur = conn.execute("SELECT ..."): a fresh answer, all 12 rows waiting</span>')}
+    draw()});
+  log.push('<span class="m">cur = conn.execute("SELECT order_id, status, total_amount FROM orders")</span>');draw();
+}
+PY.mount($('#try2'),{id:'p14-try2',rows:10,code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT restaurant_name, city, rating FROM restaurants ORDER BY rating DESC")
+print(cur.fetchone())           # the best rated
+for name, city, rating in cur:  # the rest, one at a time
+    print(f"{name:<18} {city:<10} {rating}")
+conn.close()`,examples:[
+  {label:'fetchone() until None',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT partner_name, vehicle FROM delivery_partners")
+row = cur.fetchone()
+while row is not None:
+    print(row)
+    row = cur.fetchone()
+print("done:", cur.fetchone())`},
+  {label:'fetchmany in a loop',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT order_id FROM orders")
+while rows := cur.fetchmany(5):
+    print(len(rows), "rows:", [r[0] for r in rows])`},
+  {label:'Column names from description',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.execute("SELECT * FROM menu_items LIMIT 2")
+print([c[0] for c in cur.description])
+print(cur.fetchall())`},
+  {label:'Which tables are there?',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+print(conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall())`}
+]});
+
+/* ---------- Step 3: rows three ways ---------- */
+{
+  const W=[
+    {code:`row = conn.execute("SELECT * FROM customers WHERE customer_id = 6").fetchone()`,read:`row[3]`,shows:`(6, 'Gita', None, 'Mumbai', '2026-02-02')`,say:'The default. Fast and small, but you must remember that position 3 is the city. Add a column to the SELECT and every position after it shifts.',ok:false},
+    {code:`conn.row_factory = sqlite3.Row
+row = conn.execute("SELECT * FROM customers WHERE customer_id = 6").fetchone()`,read:`row["city"]  or  row[3]`,shows:`<sqlite3.Row object at 0x…>`,say:'A Row works both ways: by name and by position, and row.keys() lists the names. Printing it is not helpful, so turn it into a dict to look inside.',ok:true},
+    {code:`conn.row_factory = sqlite3.Row
+row = conn.execute("SELECT * FROM customers WHERE customer_id = 6").fetchone()
+d = dict(row)`,read:`d["city"]`,shows:`{'customer_id': 6, 'customer_name': 'Gita', 'email': None, 'city': 'Mumbai', 'signup_date': '2026-02-02'}`,say:'A plain dict: easy to print, change, or turn into JSON with json.dumps (lesson 07). The usual shape for passing rows to the rest of a program.',ok:true}];
+  const show=i=>{const w=W[i];$('#f3code').innerHTML=w.code.split('\n').map(hl).join('\n');$('#f3acc').innerHTML=`<div><small>Read the city</small><code>${esc(w.read)}</code> → <code>'Mumbai'</code></div><div><small>print(...) shows</small><code>${esc(w.shows)}</code></div>`;$('#f3say').textContent=w.say;$('#f3say').className='verdict'+(w.ok?' yes':'')};
+  pickRow($('#f3pick'),['tuple (default)','sqlite3.Row','dict(row)'],show);press($('#f3pick'),0);show(0);
+}
+PY.mount($('#try3'),{id:'p14-try3',rows:10,autorun:false,code:`import sqlite3, json
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+conn.row_factory = sqlite3.Row
+rows = conn.execute("SELECT item_name, price FROM menu_items WHERE restaurant_id = 2").fetchall()
+for r in rows:
+    print(r["item_name"], "₹" + str(r["price"]))
+print(json.dumps([dict(r) for r in rows]))`,examples:[
+  {label:'row_factory set too late (error)',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+cur = conn.cursor()                 # made before the setting
+conn.row_factory = sqlite3.Row
+row = cur.execute("SELECT * FROM customers").fetchone()
+print(row["city"])`},
+  {label:'run_query: dicts from any driver',code:`import sqlite3
+from foodrun import make_db
+
+def run_query(conn, sql):
+    cur = conn.execute(sql)
+    cols = [c[0] for c in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+conn = sqlite3.connect(make_db())
+print(run_query(conn, "SELECT customer_name, email FROM customers WHERE email IS NULL"))`}
+]});
+
+/* ---------- Step 4: parameters ---------- */
+{
+  const E=[
+    {code:`conn.execute(
+    "SELECT order_id FROM orders WHERE status = ? AND total_amount > ?",
+    ("DELIVERED", 700))`,sql:'SELECT order_id FROM orders WHERE status = ? AND total_amount > ?',vals:[['"DELIVERED"','a'],['700','b']],say:'Two ? blanks, filled in order: the first value goes into the first ?, the second into the second. Text or number, the driver sends each with its type.'},
+    {code:`conn.execute(
+    "SELECT customer_name FROM customers WHERE city = :city AND signup_date >= :since",
+    {"city": "Mumbai", "since": "2026-01-01"})`,sql:'SELECT customer_name FROM customers WHERE city = :city AND signup_date >= :since',vals:[['"city": "Mumbai"','a'],['"since": "2026-01-01"','b']],say:'Named blanks are filled by key, so the order in the dict does not matter, and the same :name can appear twice in the SQL.'},
+    {code:`conn.execute(
+    "SELECT customer_name FROM customers WHERE city = ?",
+    ("Mumbai",))`,sql:'SELECT customer_name FROM customers WHERE city = ?',vals:[['"Mumbai"','a']],say:'One blank, one value, but still a tuple: ("Mumbai",) with the comma. Without the comma it is just a string, and each of its 6 letters counts as a value.'}];
+  const show=i=>{const e=E[i];let k=0;const cls=['a','b','c'];const names={};
+    const sql=esc(e.sql).replace(/\?|:[a-z_]+/g,m=>{let c;if(m==='?')c=cls[k++];else{if(!(m in names))names[m]=cls[Object.keys(names).length];c=names[m]}return `<span class="slot ${c}">${m}</span>`});
+    $('#f4code').innerHTML=e.code.split('\n').map(hl).join('\n');
+    $('#f4env').innerHTML=`<div><small>1. SQL text, with blanks</small>${sql}</div><div><small>2. Values, sent separately</small>${e.vals.map(([v,c])=>`<span class="vchip ${c}">${esc(v)}</span>`).join('')}</div>`;
+    $('#f4say').textContent=e.say};
+  pickRow($('#f4pick'),['two ? blanks','named :blanks','one value'],show);press($('#f4pick'),0);show(0);
+}
+PY.mount($('#try4'),{id:'p14-try4',rows:9,autorun:false,code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+city = "Bangalore"
+rows = conn.execute("SELECT customer_name, signup_date FROM customers WHERE city = ?", (city,)).fetchall()
+print(rows)
+# Try: change city, or add "AND signup_date >= ?" with a second value`,examples:[
+  {label:'Forgot the comma (error)',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+city = "Mumbai"
+conn.execute("SELECT * FROM customers WHERE city = ?", (city))`},
+  {label:'LIKE with a parameter',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+word = "dosa"
+print(conn.execute("SELECT item_name, price FROM menu_items WHERE item_name LIKE ?", ("%" + word + "%",)).fetchall())`},
+  {label:'IN with a list',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+ids = [101, 105, 111]
+marks = ", ".join("?" * len(ids))          # "?, ?, ?"
+sql = f"SELECT order_id, status FROM orders WHERE order_id IN ({marks})"
+print(sql)
+print(conn.execute(sql, ids).fetchall())`},
+  {label:'None is NULL: = ? never matches',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+print(conn.execute("SELECT customer_name FROM customers WHERE email = ?", (None,)).fetchall())
+print(conn.execute("SELECT customer_name FROM customers WHERE email IS NULL").fetchall())`}
+]});
+
+/* ---------- Step 5: SQL injection, for real ---------- */
+{
+  const PRE='SELECT customer_name FROM customers WHERE customer_name = \'';
+  const P=[
+    {t:'Anil',say:'Normal input. Both ways find Anil. The difference only shows when the input contains a quote.'},
+    {t:"Anil' OR '1'='1",say:'The quote after Anil ends the string, and OR \'1\'=\'1\' becomes SQL. That condition is true for every row, so the f-string returns all 7 customers. The parameter looks for a customer literally called that, and finds none.'},
+    {t:"x' UNION SELECT email FROM customers --",say:'Worse than "all rows": UNION glues the result of a second query onto the first, so the search box now leaks every email address. -- turns the leftover quote into a comment. The parameter just finds no customer with that name.'},
+    {t:"Didn't get the chutney",say:'No attack here, just an apostrophe. The f-string version breaks: the string ends after Didn and the rest is nonsense SQL. Parameters handle quotes in honest data too.'},
+    {t:"Anil'; DROP TABLE customers; --",say:'The classic attack adds a second statement. sqlite3\'s execute() refuses to run two statements, so here it only errors, but several other drivers would run the DROP. The parameter is untouched by it.'}];
+  const inp=$('#f5in');
+  const unsafeHTML=t=>{const q=t.indexOf("'");const a=q<0?t:t.slice(0,q),b=q<0?'':t.slice(q);return esc(PRE)+`<mark class="ui">${esc(a)}</mark>${b?`<mark class="uc">${esc(b)}</mark>`:''}'`};
+  const resHTML=r=>r.err?`<b>Error.</b> ${esc(r.err)}`:`<b>${r.rows.length} row${r.rows.length===1?'':'s'}</b> ${r.rows.map(x=>`<span class="rw">${esc(cell(x))}</span>`).join('')}`;
+  let cur=null,seq=0;
+  const paint=()=>{const t=inp.value;$('#f5u').innerHTML=unsafeHTML(t);$('#f5v').textContent=JSON.stringify(t).replace(/^"|"$/g,'"');
+    const k=P.findIndex(p=>p.t===t);press($('#f5pick'),k);
+    $('#f5ur').className='res';$('#f5sr').className='res';$('#f5ur').innerHTML='<span class="mut">Press Run both for real.</span>';$('#f5sr').innerHTML='<span class="mut">Press Run both for real.</span>';
+    $('#f5say').textContent=k>=0?P[k].say:'Your own input. Run both to see what each version does with it.';$('#f5say').className='verdict'};
+  const go=async()=>{const t=inp.value,my=++seq;$('#f5ur').innerHTML=$('#f5sr').innerHTML='<span class="mut">Running…</span>';
+    const code=`import sqlite3, json
+from foodrun import customers
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE customers (customer_id INTEGER, customer_name TEXT, email TEXT)")
+conn.executemany("INSERT INTO customers VALUES (?, ?, ?)", [(c["customer_id"], c["customer_name"], c["email"]) for c in customers])
+name = ${JSON.stringify(t)}
+out = {}
+for key in ("unsafe", "safe"):
+    try:
+        if key == "unsafe":
+            rows = conn.execute(f"SELECT customer_name FROM customers WHERE customer_name = '{name}'").fetchall()
+        else:
+            rows = conn.execute("SELECT customer_name FROM customers WHERE customer_name = ?", (name,)).fetchall()
+        out[key] = {"rows": [r[0] for r in rows]}
+    except Exception as e:
+        out[key] = {"err": f"{type(e).__name__}: {e}"}
+print(json.dumps(out))`;
+    let r;try{r=await PY.run(code)}catch(e){r={ok:false,error:{msg:e.message}}}
+    if(my!==seq)return;
+    if(!r.ok){$('#f5ur').innerHTML=$('#f5sr').innerHTML=`<span class="mut">${esc(r.error?r.error.msg:'Could not run')}</span>`;return}
+    const o=JSON.parse(PY.stdoutOf(r));
+    $('#f5ur').innerHTML=resHTML(o.unsafe);$('#f5ur').className='res'+(o.unsafe.err||o.unsafe.rows.length!==o.safe.rows.length?' bad':'');
+    $('#f5sr').innerHTML=resHTML(o.safe);
+    const k=P.findIndex(p=>p.t===t);
+    if(k<0){const same=!o.unsafe.err&&JSON.stringify(o.unsafe.rows)===JSON.stringify(o.safe.rows);$('#f5say').textContent=same?'Same result both ways for this input. Try one with a quote in it.':'The two versions disagree: the typed text changed what the f-string query does. Only the parameter version did what the code meant.'}
+    $('#f5say').className='verdict'+(o.unsafe.err||JSON.stringify(o.unsafe.rows)!==JSON.stringify(o.safe.rows)?' no':' yes')};
+  pickRow($('#f5pick'),P.map(p=>p.t),i=>{inp.value=P[i].t;paint();go()});
+  inp.addEventListener('input',paint);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('#f5run').onclick=go;
+  paint();go();
+}
+PY.mount($('#try5'),{id:'p14-try5',rows:11,autorun:false,code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+user_input = "1 OR 1=1"          # imagine this came from a file, an API or a user
+
+unsafe_sql = f"SELECT COUNT(*) FROM orders WHERE customer_id = {user_input}"
+print(unsafe_sql)
+print("f-string: ", conn.execute(unsafe_sql).fetchone())
+print("parameter:", conn.execute("SELECT COUNT(*) FROM orders WHERE customer_id = ?", (user_input,)).fetchone())`,examples:[
+  {label:'An apostrophe breaks the f-string (error)',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE notes (order_id INTEGER, note TEXT)")
+note = "Didn't get the chutney"
+conn.execute(f"INSERT INTO notes VALUES (104, '{note}')")`},
+  {label:'The same note with a parameter',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE notes (order_id INTEGER, note TEXT)")
+note = "Didn't get the chutney"
+conn.execute("INSERT INTO notes VALUES (?, ?)", (104, note))
+print(conn.execute("SELECT * FROM notes").fetchall())`},
+  {label:'"; DROP TABLE" in execute (error)',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+name = "Anil'; DROP TABLE customers; --"
+conn.execute(f"SELECT * FROM customers WHERE customer_name = '{name}'")`}
+]});
+
+/* ---------- Step 6: allow-list for names ---------- */
+{
+  const OK={orders:12,customers:7,restaurants:6};
+  const N=['orders','customers','menu_items','orders; DROP TABLE customers','ORDERS'];
+  const show=i=>{const t=N[i],ok=t in OK;
+    $('#f6sql').innerHTML=ok?`<span class="c"># check passed, so the name goes into the SQL</span>\n${esc(`SELECT COUNT(*) FROM ${t}`)}\n<span class="c"># → ${OK[t]}</span>`:`<span class="c"># check failed: no SQL is built or run</span>\n${esc(`ValueError: unknown table: '${t}'`)}`;
+    const say={orders:'On the list, so it is safe to place in the SQL text. Result: 12.',customers:'On the list. Result: 7.',menu_items:'A real table, but not on the list, so it is refused. An allow-list is strict on purpose: if the job needs menu_items, add it to the list in the code.','orders; DROP TABLE customers':'An attempt to sneak a second statement in. It is not one of the three names, so it never gets near the database.',ORDERS:'SQL ignores case, but the check does not: "ORDERS" is not in the set. Normalise first with table.lower() if your config may use capitals.'}[t];
+    $('#f6say').innerHTML=`<b>${ok?'Allowed.':'Refused.'}</b> ${esc(say)}`;$('#f6say').className='verdict '+(ok?'yes':'no')};
+  pickRow($('#f6pick'),N,show);press($('#f6pick'),0);show(0);
+}
+PY.mount($('#try6'),{id:'p14-try6',rows:13,autorun:false,code:`import sqlite3
+from foodrun import make_db
+
+ALLOWED = {"orders", "customers", "restaurants", "menu_items"}
+
+def count_rows(conn, table):
+    if table not in ALLOWED:
+        raise ValueError(f"unknown table: {table!r}")
+    return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+conn = sqlite3.connect(make_db())
+for table in ["orders", "menu_items", "payments"]:
+    try:
+        print(table, count_rows(conn, table))
+    except ValueError as e:
+        print("skipped:", e)`});
+
+/* ---------- Step 7: one call per row, one call, or batches ---------- */
+{
+  const ids=PY.T.menu_items.rows.map(r=>r[0]);
+  const M=[{label:'execute per row',size:1},{label:'executemany once',size:16},{label:'batches of 5',size:5}];
+  const el=$('#f7');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Load style"></div><pre class="f7c"></pre><div class="lanes"><div class="lane l1"><p class="lbl">rows (in Python)</p></div><div class="arrow">→</div><div class="lane l2"><p class="lbl">menu table</p></div></div><div class="meters"><span class="meter">Python calls<b class="m1">0</b></span><span class="meter">commits<b class="m2">0</b></span><span class="meter">rows in table<b class="m3">0</b></span></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  let m=M[0];
+  const CODE=[`for row in rows:
+    conn.execute("INSERT INTO menu VALUES (?, ?, ?)", row)
+    conn.commit()`,`conn.executemany("INSERT INTO menu VALUES (?, ?, ?)", rows)
+conn.commit()`,`for batch in batched(rows, 5):
+    conn.executemany("INSERT INTO menu VALUES (?, ?, ?)", batch)
+    conn.commit()`];
+  const calls=()=>Math.ceil(ids.length/m.size);
+  const draw=i=>{const done=Math.min(ids.length,(i+1)*m.size),from=i*m.size;
+    el.querySelector('.l1').innerHTML='<p class="lbl">rows (in Python)</p>'+ids.slice(done).map(x=>`<span class="ch">${x}</span>`).join('')+(done>=ids.length?'<span class="mut" style="font-size:13px">all sent</span>':'');
+    el.querySelector('.l2').innerHTML='<p class="lbl">menu table</p>'+ids.slice(0,done).map((x,k)=>`<span class="ch${k>=from&&i>=0?' fly':''}">${x}</span>`).join('');
+    el.querySelector('.m1').textContent=i+1;el.querySelector('.m2').textContent=i+1;el.querySelector('.m3').textContent=done;
+    el.querySelector('.arrow').textContent=i<0?'→':`call ${i+1} →`;
+    el.querySelector('.say').textContent=i<0?`16 dishes from data/menu.csv wait in a Python list. Press Next step to make the first call.`:
+      m.size===1?(i===calls()-1?'16 calls and 16 commits for 16 rows. Over a network, that is 32 round trips: the slowest way.':`execute() sends one row (dish ${ids[i]}) and commit() saves it.`):
+      m.size===16?'One executemany call hands the driver all 16 rows with one SQL statement, then one commit. Fewest calls, but the whole list is in memory and one bad row rolls back everything.':
+      (i===calls()-1?'4 calls and 4 commits. Memory holds 5 rows at a time, and a crash loses at most one batch: the usual choice for big loads.':`Batch ${i+1}: executemany sends ${done-from} rows, then commit() saves them.`)};
+  const ctl=player(el.querySelector('.ctr'),{count:calls,draw});
+  pickRow(el.querySelector('.pick'),M.map(x=>x.label),k=>{m=M[k];el.querySelector('.f7c').innerHTML=CODE[k].split('\n').map(hl).join('\n');ctl.reset()});
+  press(el.querySelector('.pick'),0);el.querySelector('.f7c').innerHTML=CODE[0].split('\n').map(hl).join('\n');ctl.reset();
+}
+PY.mount($('#try7'),{id:'p14-try7',rows:12,autorun:false,code:`import sqlite3
+from foodrun import delivery_partners
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE partners (partner_id INTEGER, name TEXT, vehicle TEXT, city TEXT)")
+rows = [(p["partner_id"], p["partner_name"], p["vehicle"], p["city"]) for p in delivery_partners]
+cur = conn.executemany("INSERT INTO partners VALUES (?, ?, ?, ?)", rows)
+conn.commit()
+print("inserted:", cur.rowcount)
+print(conn.execute("SELECT vehicle, COUNT(*) FROM partners GROUP BY vehicle").fetchall())`,examples:[
+  {label:'Time it: a loop vs executemany',code:`import sqlite3, time
+
+rows = [(i, "DELIVERED", 100 + i % 900) for i in range(50_000)]
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER, status TEXT, amount INTEGER)")
+t0 = time.perf_counter()
+for r in rows:
+    conn.execute("INSERT INTO orders VALUES (?, ?, ?)", r)
+conn.commit()
+print(f"loop:        {time.perf_counter() - t0:.2f}s")
+
+conn.execute("DELETE FROM orders")
+t0 = time.perf_counter()
+conn.executemany("INSERT INTO orders VALUES (?, ?, ?)", rows)
+conn.commit()
+print(f"executemany: {time.perf_counter() - t0:.2f}s")
+print(conn.execute("SELECT COUNT(*) FROM orders").fetchone())`},
+  {label:'Named parameters from DictReader',code:`import csv, sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE menu (item_id INTEGER, item_name TEXT, price INTEGER)")
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    conn.executemany("INSERT INTO menu VALUES (:item_id, :item_name, :price)", csv.DictReader(f))
+conn.commit()
+print(conn.execute("SELECT * FROM menu WHERE price > 300").fetchall())`}
+]});
+
+/* ---------- Step 8: commit or lose it ---------- */
+{
+  const C=['partner_id','amount'],R=[1,450];
+  const ex=s=>`<div class="dbs">${dbHTML('Pending in this connection',C,s?s.pend:[],{badge:badge(s&&s.cs)})}${dbHTML('Saved in <b>data/shop.db</b>',C,s?s.saved:[])}</div>`;
+  const A={label:'Forgot commit()',code:`conn = sqlite3.connect("data/shop.db")
+conn.execute("INSERT INTO payouts VALUES (1, 450)")
+print(conn.in_transaction)
+conn.close()                  # forgot conn.commit()
+
+conn = sqlite3.connect("data/shop.db")
+print(conn.execute("SELECT COUNT(*) FROM payouts").fetchone())`,extra:ex,run:S=>{
+    S.set('conn','<Connection data/shop.db>');S.at(0,'Connect to the file. The payouts table already exists and is empty.',{pend:[],saved:[],cs:'open'});
+    S.at(1,'The INSERT opens a transaction. The row is pending: only this connection can see it.',{pend:[{v:R,st:'pend'}],saved:[],cs:'tx'});
+    S.out('True');S.at(2,'in_transaction is True: there are changes not yet committed.',{pend:[{v:R,st:'pend'}],saved:[],cs:'tx'});
+    S.set('conn','<closed>');S.at(3,'close() with a transaction still open throws the pending changes away. No error, no warning.',{pend:[{v:R,st:'undo'}],saved:[],cs:'shut'});
+    S.set('conn','<Connection data/shop.db>');S.at(5,'Later, a new connection (or another program) opens the file.',{pend:[],saved:[],cs:'open'});
+    S.out('(0,)');S.at(6,'It counts 0 rows. The payout was never saved.',{pend:[],saved:[],cs:'open',bad:1});
+  }};
+  const B={label:'With commit()',code:`conn = sqlite3.connect("data/shop.db")
+conn.execute("INSERT INTO payouts VALUES (1, 450)")
+print(conn.in_transaction)
+conn.commit()
+conn.close()
+
+conn = sqlite3.connect("data/shop.db")
+print(conn.execute("SELECT COUNT(*) FROM payouts").fetchone())`,extra:ex,run:S=>{
+    S.set('conn','<Connection data/shop.db>');S.at(0,'Connect to the file. The payouts table already exists and is empty.',{pend:[],saved:[],cs:'open'});
+    S.at(1,'The INSERT opens a transaction. The row is pending.',{pend:[{v:R,st:'pend'}],saved:[],cs:'tx'});
+    S.out('True');S.at(2,'in_transaction is True.',{pend:[{v:R,st:'pend'}],saved:[],cs:'tx'});
+    S.at(3,'commit() writes the pending row into the file and ends the transaction.',{pend:[],saved:[{v:R,st:'new'}],cs:'open'});
+    S.set('conn','<closed>');S.at(4,'close() has nothing pending to throw away.',{pend:[],saved:[{v:R}],cs:'shut'});
+    S.set('conn','<Connection data/shop.db>');S.at(6,'A new connection opens the file.',{pend:[],saved:[{v:R}],cs:'open'});
+    S.out('(1,)');S.at(7,'It counts 1 row: the payout is saved for every program.',{pend:[],saved:[{v:R}],cs:'open'});
+  }};
+  stepper($('#f8'),[A,B]);
+}
+PY.mount($('#try8'),{id:'p14-try8',rows:14,autorun:false,files:true,code:`import os, sqlite3
+
+if os.path.exists("data/shop.db"):
+    os.remove("data/shop.db")
+
+conn = sqlite3.connect("data/shop.db")
+conn.execute("CREATE TABLE payouts (partner_id INTEGER, amount INTEGER)")
+conn.execute("INSERT INTO payouts VALUES (1, 450)")
+# conn.commit()          # remove the # and run again
+conn.close()
+
+conn = sqlite3.connect("data/shop.db")
+print("saved rows:", conn.execute("SELECT COUNT(*) FROM payouts").fetchone()[0])
+conn.close()`});
+
+/* ---------- Step 9: all or nothing ---------- */
+{
+  const C=['order_id','status','amount'],R1=[101,'DELIVERED',260],R2=[102,'DELIVERED',778],R3=[103,'DELIVERED',448];
+  const ex=s=>`<div class="dbs">${dbHTML('orders',C,s?s.db:[{v:R1}],{badge:badge(s?s.cs:'open')})}</div>`;
+  const code=third=>`try:
+    with conn:
+        conn.execute("INSERT INTO orders VALUES (102, 'DELIVERED', 778)")
+        conn.execute("INSERT INTO orders VALUES (${third})")
+except sqlite3.IntegrityError as e:
+    print("rolled back:", e)
+print(conn.execute("SELECT COUNT(*) FROM orders").fetchone())`;
+  stepper($('#f9'),[
+    {label:'All rows fine',code:code("103, 'DELIVERED', 448"),extra:ex,run:S=>{
+      S.at(0,'Order 101 is already saved. The try starts.',{db:[{v:R1}],cs:'open'});
+      S.at(1,'with conn: starts the transaction block.',{db:[{v:R1}],cs:'open'});
+      S.at(2,'Order 102 is inserted: pending.',{db:[{v:R1},{v:R2,st:'pend'}],cs:'tx'});
+      S.at(3,'Order 103 is inserted: pending too.',{db:[{v:R1},{v:R2,st:'pend'},{v:R3,st:'pend'}],cs:'tx'});
+      S.at(1,'The block ended without an error, so with conn commits both rows together.',{db:[{v:R1},{v:R2,st:'new'},{v:R3,st:'new'}],cs:'open'});
+      S.out('(3,)');S.at(6,'No error, so the except is skipped. The table has 3 orders.',{db:[{v:R1},{v:R2},{v:R3}],cs:'open'});
+    }},
+    {label:'Second row clashes',code:code("101, 'DUPLICATE', 999"),extra:ex,run:S=>{
+      S.at(0,'Order 101 is already saved. The try starts.',{db:[{v:R1}],cs:'open'});
+      S.at(1,'with conn: starts the transaction block.',{db:[{v:R1}],cs:'open'});
+      S.at(2,'Order 102 is inserted: pending.',{db:[{v:R1},{v:R2,st:'pend'}],cs:'tx'});
+      S.at(3,'Order 101 again: the primary key must be unique, so the database raises IntegrityError.',{db:[{v:R1},{v:R2,st:'pend'}],cs:'tx',bad:1});
+      S.at(1,'The error leaves the with block, so with conn rolls back: every pending change is undone, including the good order 102.',{db:[{v:R1},{v:R2,st:'undo'}],cs:'open'});
+      S.set('e','UNIQUE constraint failed: orders.order_id');S.at(4,'except catches the IntegrityError and stores it in e.',{db:[{v:R1}],cs:'open'});
+      S.out('rolled back: UNIQUE constraint failed: orders.order_id');S.at(5,'The message names the rule and the column.',{db:[{v:R1}],cs:'open'});
+      S.out('(1,)');S.at(6,'Only order 101 is left: all or nothing.',{db:[{v:R1}],cs:'open'});
+    }}]);
+}
+PY.mount($('#try9'),{id:'p14-try9',rows:15,autorun:false,code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+conn.execute("INSERT INTO orders VALUES (101, 'DELIVERED', 260)")
+conn.commit()
+
+batch = [(102, "DELIVERED", 778), (103, "DELIVERED", 448), (101, "DUPLICATE", 999)]
+try:
+    with conn:
+        conn.executemany("INSERT INTO orders VALUES (?, ?, ?)", batch)
+except sqlite3.IntegrityError as e:
+    print("rolled back:", e)
+print(conn.execute("SELECT order_id FROM orders").fetchall())
+# Try: change the last row's 101 to 104 and run again`,examples:[
+  {label:'By hand: commit or rollback',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, amount INTEGER NOT NULL)")
+try:
+    conn.execute("INSERT INTO orders VALUES (101, 260)")
+    conn.execute("INSERT INTO orders VALUES (111, NULL)")      # breaks NOT NULL
+    conn.commit()
+except sqlite3.IntegrityError as e:
+    conn.rollback()
+    print("rolled back:", e)
+print(conn.execute("SELECT COUNT(*) FROM orders").fetchone())`},
+  {label:'closing(): commit and close',code:`import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect("data/shop.db")) as conn:
+    with conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS visits (n INTEGER)")
+        conn.execute("INSERT INTO visits VALUES (1)")
+    print("rows:", conn.execute("SELECT COUNT(*) FROM visits").fetchone()[0])
+
+try:
+    conn.execute("SELECT 1")
+except sqlite3.ProgrammingError as e:
+    print("after the with:", e)`},
+  {label:'Which error is which?',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+for sql in ["SELECT * FROM nowhere", "SELEC 1", "SELECT 1; SELECT 2"]:
+    try:
+        conn.execute(sql)
+    except sqlite3.Error as e:
+        print(type(e).__name__, "-", e)`}
+],files:true});
+
+/* ---------- Step 10: plain insert vs key vs upsert ---------- */
+{
+  const C=['order_id','status','amount'];
+  const F1=[[101,'DELIVERED',260],[111,'PREPARING',200],[112,'OUT_FOR_DELIVERY',348]],F2=[[111,'DELIVERED',200],[112,'DELIVERED',348],[113,'DELIVERED',150]];
+  const MODES=[{label:'INSERT, no key',sql:'CREATE TABLE orders (order_id INTEGER, status TEXT, amount INTEGER)\nINSERT INTO orders VALUES (?, ?, ?)'},{label:'INSERT, PRIMARY KEY',sql:'CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)\nINSERT INTO orders VALUES (?, ?, ?)'},{label:'upsert',sql:'CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)\nINSERT INTO orders VALUES (?, ?, ?)\nON CONFLICT(order_id) DO UPDATE SET status = excluded.status, amount = excluded.amount'}];
+  const el=$('#f10');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Write style"></div><pre class="f10s"></pre><div class="row"><button type="button" class="btn pri" data-r="1">Run load: first file</button><button type="button" class="btn" data-r="2">Run load: next file</button><button type="button" class="btn" data-r="0">Empty the table</button></div><div class="upbatch"></div><div class="f10t"></div><p class="verdict" aria-live="polite"></p>`;
+  let mode=0,rows=[],runs=0;
+  const draw=(batch,msg,cls)=>{el.querySelector('.f10t').innerHTML=dbHTML(`orders <span class="mut" style="font-weight:400">after ${runs} run${runs===1?'':'s'}</span>`,C,rows);
+    el.querySelector('.upbatch').innerHTML=batch?`<span class="lbl" style="margin:0">batch sent:</span>${batch.map(r=>`<span class="ch">${esc(r.join(' · '))}</span>`).join('')}`:'';
+    const v=el.querySelector('.verdict');v.innerHTML=msg;v.className='verdict'+(cls?' '+cls:'')};
+  const run=f=>{const B=f===1?F1:F2;runs++;rows=rows.map(r=>({v:r.v}));
+    if(mode===0){B.forEach(b=>rows.push({v:b,st:rows.some(r=>r.v[0]===b[0])?'dup':'new'}));const d=rows.filter(r=>r.st==='dup').length;
+      draw(B,d?`<b>${d} duplicate${d===1?'':'s'}.</b> Nothing stops the same order_id going in twice, so every rerun piles up copies and revenue totals double.`:'Three new rows. Now press Run load again: this is what a retry or a rerun does.',d?'no':'');return}
+    const clash=B.find(b=>rows.some(r=>r.v[0]===b[0]));
+    if(mode===1){if(clash){runs--;draw(B,`<b>IntegrityError: UNIQUE constraint failed: orders.order_id</b> (order ${clash[0]}). The key stops duplicates, but the rerun crashes, and in a <code>with conn:</code> block the whole batch rolls back. A rerun can never finish.`,'no');return}
+      B.forEach(b=>rows.push({v:b,st:'new'}));draw(B,'Three new rows. The primary key will refuse duplicates. Press Run load again.','');return}
+    let ins=0,upd=0,same=0;
+    B.forEach(b=>{const r=rows.find(x=>x.v[0]===b[0]);if(!r){rows.push({v:b,st:'new'});ins++}else{const chg=b.map((x,k)=>x!==r.v[k]?k:-1).filter(k=>k>=0);if(chg.length){r.v=b;r.st='upd';r.chg=chg;upd++}else same++}});
+    rows.sort((a,b)=>a.v[0]-b.v[0]);
+    draw(B,`<b>${ins} inserted, ${upd} updated, ${same} unchanged.</b> ${same===B.length?'The rerun left the table exactly as it was: the load is idempotent.':upd?'Rows that already existed took the new values (bold); new orders were added.':'Press Run load again to rerun it.'}`,'yes')};
+  el.querySelector('.row').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=+b.dataset.r;if(r===0){rows=[];runs=0;draw(null,'The table is empty. Run a load.','')}else run(r)});
+  pickRow(el.querySelector('.pick'),MODES.map(m=>m.label),k=>{mode=k;el.querySelector('.f10s').textContent=MODES[k].sql;rows=[];runs=0;draw(null,'New, empty table. Run the first file, then run it again.','')});
+  press(el.querySelector('.pick'),0);el.querySelector('.f10s').textContent=MODES[0].sql;draw(null,'An empty table. Run the first file, then run it again.','');
+}
+PY.mount($('#try10'),{id:'p14-try10',rows:16,autorun:false,code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+UPSERT = """
+INSERT INTO orders (order_id, status, amount) VALUES (?, ?, ?)
+ON CONFLICT(order_id) DO UPDATE SET status = excluded.status, amount = excluded.amount
+"""
+batch = [(101, "DELIVERED", 260), (111, "PREPARING", 200)]
+for run in range(3):                       # rerun it as often as you like
+    with conn:
+        conn.executemany(UPSERT, batch)
+    print("run", run + 1, conn.execute("SELECT COUNT(*), SUM(amount) FROM orders").fetchone())
+# Try: change 111's status to DELIVERED in batch and run again`,examples:[
+  {label:'Plain INSERT, run twice (error)',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+batch = [(101, "DELIVERED", 260), (111, "PREPARING", 200)]
+for run in range(2):
+    with conn:
+        conn.executemany("INSERT INTO orders VALUES (?, ?, ?)", batch)
+    print("run", run + 1, "ok")`},
+  {label:'Upsert without a key (error)',code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())       # make_db tables have no keys
+conn.execute("""INSERT INTO orders (order_id, status) VALUES (101, 'DELIVERED')
+                ON CONFLICT(order_id) DO UPDATE SET status = excluded.status""")`},
+  {label:'DO NOTHING, OR REPLACE, RETURNING',code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+conn.execute("INSERT INTO orders VALUES (111, 'PREPARING', 200)")
+conn.execute("INSERT INTO orders VALUES (111, 'DELIVERED', 200) ON CONFLICT DO NOTHING")
+print(conn.execute("SELECT * FROM orders").fetchall())     # old row kept
+conn.execute("INSERT OR REPLACE INTO orders (order_id, status) VALUES (111, 'DELIVERED')")
+print(conn.execute("SELECT * FROM orders").fetchall())     # amount lost: None
+print(conn.execute("INSERT INTO orders VALUES (113, 'DELIVERED', 150) RETURNING order_id, status").fetchall())`}
+]});
+
+/* ---------- Step 11: watermark ---------- */
+{
+  const O=PY.rowsOf('orders').slice().sort((a,b)=>a.order_time<b.order_time?-1:1);
+  const at=id=>O.findIndex(o=>o.order_id===id);
+  const S=[
+    {arr:5,wm:null,got:[],say:'Night 1. Five orders exist so far. There is no watermark yet, so the first run starts from the beginning.'},
+    {arr:5,wm:at(105),got:[0,1,2,3,4],run:1,say:'Run 1 copies all 5 and saves the newest order_time it saw as the watermark: 2026-03-03 19:30:00.'},
+    {arr:9,wm:at(105),got:[],say:'Days pass. Four new orders arrive, all after the watermark line.'},
+    {arr:9,wm:at(109),got:[5,6,7,8],run:2,say:'Run 2 asks only for order_time > 2026-03-03 19:30:00: just the 4 new orders. The watermark moves to 2026-03-07 13:45:00.'},
+    {arr:9,wm:at(109),got:[],run:2,say:'Someone reruns the job the same night. Nothing is after the watermark, so nothing is copied twice.'},
+    {arr:12,wm:at(109),got:[],say:'Three more orders arrive.'},
+    {arr:12,wm:at(112),got:[9,10,11],run:3,say:'Run 3 copies those 3. However big the table grows, each run reads only what is new.'}];
+  const el=$('#f11');
+  el.innerHTML=`<div class="dbp"><header><span>control table</span></header><div class="f11c" style="font:13px 'JetBrains Mono',monospace"></div></div><div class="wm"></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const draw=i=>{const s=S[Math.max(0,i)],pre=i<0;const wm=pre?null:s.wm;
+    el.querySelector('.f11c').textContent='last_watermark = '+(wm==null?(pre||s.got.length===0&&!s.run?'None':'None'):`'${O[wm].order_time}'`);
+    let h=wm==null?'<div class="wline">watermark: none yet</div>':'';
+    O.forEach((o,k)=>{const fut=k>=(pre?5:s.arr),got=!pre&&s.got.includes(k);const old=!fut&&!got&&(wm!=null&&k<=wm);
+      h+=`<div class="wr${fut?' future':got?' got':old?' done':''}"><b>${o.order_id}</b><span>${esc(o.order_time)}</span><small>${fut?'not yet':got?'copied, run '+s.run:old?'copied earlier':'waiting'}</small></div>`;
+      if(wm===k)h+=`<div class="wline">watermark ${esc(o.order_time)}</div>`});
+    el.querySelector('.wm').innerHTML=h;el.querySelector('.say').textContent=pre?'Press Next step to start the first night.':s.say};
+  player(el.querySelector('.ctr'),{count:()=>S.length,draw}).reset();
+}
+PY.mount($('#try11'),{id:'p14-try11',rows:18,autorun:false,code:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+conn.execute("CREATE TABLE control (table_name TEXT PRIMARY KEY, watermark TEXT)")
+conn.execute("INSERT INTO control VALUES ('orders', '2026-03-07 00:00:00')")
+conn.commit()
+
+def nightly_run(conn):
+    wm = conn.execute("SELECT watermark FROM control WHERE table_name = 'orders'").fetchone()[0]
+    rows = conn.execute("SELECT order_id, order_time FROM orders WHERE order_time > ? ORDER BY order_time",
+                        (wm,)).fetchall()
+    print("after", wm, "->", [r[0] for r in rows])
+    if rows:
+        with conn:                                  # load, then move the watermark
+            conn.execute("UPDATE control SET watermark = ? WHERE table_name = 'orders'", (rows[-1][1],))
+
+nightly_run(conn)
+nightly_run(conn)                                   # a rerun: nothing new
+conn.execute("INSERT INTO orders (order_id, order_time) VALUES (113, '2026-03-10 09:00:00')")
+nightly_run(conn)                                   # picks up only order 113`});
+
+/* ---------- Step 12: staging flow ---------- */
+{
+  const C=['order_id','status','amount'];
+  const base=[[101,'DELIVERED',260],[102,'DELIVERED',778]];
+  const SC=[{label:'Clean batch',b:[[103,'DELIVERED',448],[104,'DELIVERED',200]]},{label:'Broken batch',b:[[105,'CANCELLED',90],[111,'PREPARING',null],[105,'CANCELLED',90]]}];
+  const el=$('#f12');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Batch"></div><div class="flow">${['1. Load stage','2. Validate','3. Merge','4. Record run'].map((t,k)=>`<div class="fs" data-k="${k}"><b>${t}</b><span class="mut"></span></div>`).join('')}</div><ul class="chk"></ul><div class="dbs"></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  let sc=SC[0];
+  const checks=b=>{const n=b.filter(r=>r[2]===null).length,ids=b.map(r=>r[0]),d=ids.length-new Set(ids).size;return {n,d,ok:n===0&&d===0}};
+  const draw=i=>{const b=sc.b,c=checks(b);
+    el.querySelectorAll('.fs').forEach(f=>{const k=+f.dataset.k;f.className='fs'+(k===i?(k===2&&!c.ok?' fail':' on'):'')+(k===2&&!c.ok&&i>2?' skip':'');f.querySelector('span').textContent=k===2&&!c.ok&&i>=2?' skipped':''});
+    el.querySelector('.chk').innerHTML=i>=1?`<li class="ok">${b.length} rows arrived</li><li class="${c.n?'no':'ok'}">${c.n?c.n+' row with a NULL amount':'no NULL amounts'}</li><li class="${c.d?'no':'ok'}">${c.d?c.d+' duplicate order_id':'no duplicate order_ids'}</li>`:'';
+    const stage=i>=0?b.map(r=>({v:r,st:i===0?'new':''})):[];
+    const live=base.map(r=>({v:r})).concat(i>=2&&c.ok?b.map(r=>({v:r,st:i===2?'new':''})):[]);
+    const runs=i>=3?[{v:[b.length,c.ok?'ok':`rejected: ${c.n} nulls, ${c.d} dupes`],st:'new'}]:[];
+    el.querySelector('.dbs').innerHTML=dbHTML('orders_stage <span class="mut" style="font-weight:400">(side table)</span>',C,stage)+dbHTML('orders <span class="mut" style="font-weight:400">(live: dashboards read this)</span>',C,live)+dbHTML('load_runs <span class="mut" style="font-weight:400">(control table)</span>',['rows_in','status'],runs);
+    el.querySelector('.say').textContent=i<0?'The live orders table holds 101 and 102. Press Next step to load the new batch.':
+      [`Empty orders_stage and bulk insert the ${b.length} new rows there. Nobody reads this table, so a broken batch hurts no one.`,
+       c.ok?'Every check passes.':'The checks fail: a missing amount and a repeated order. The batch must not go live.',
+       c.ok?'Merge (upsert) the stage into orders in one transaction. Dashboards see the old table, then the new one, never something in between.':'The merge is skipped. The live orders table is untouched.',
+       c.ok?'Write the run into the control table: how many rows, and that it worked.':'Write the rejection and the reason into the control table, so someone can fix the source and rerun.'][i]};
+  const ctl=player(el.querySelector('.ctr'),{count:()=>4,draw});
+  pickRow(el.querySelector('.pick'),SC.map(s=>s.label),k=>{sc=SC[k];ctl.reset()});press(el.querySelector('.pick'),0);ctl.reset();
+}
+PY.mount($('#try12'),{id:'p14-try12',rows:18,autorun:false,code:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.executescript("""
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER);
+CREATE TABLE orders_stage (order_id INTEGER, status TEXT, amount INTEGER);
+""")
+
+def check_stage(conn):
+    problems = []
+    if conn.execute("SELECT COUNT(*) FROM orders_stage WHERE amount IS NULL").fetchone()[0]:
+        problems.append("NULL amount")
+    if conn.execute("SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM orders_stage").fetchone()[0]:
+        problems.append("duplicate order_id")
+    return problems
+
+batch = [(103, "DELIVERED", 448), (104, "DELIVERED", 200), (103, "DELIVERED", 448)]
+with conn:
+    conn.execute("DELETE FROM orders_stage")
+    conn.executemany("INSERT INTO orders_stage VALUES (?, ?, ?)", batch)
+print("problems:", check_stage(conn) or "none")
+# Try: remove the repeated 103 row, then add the merge step from the lesson`});
+
+/* ---------- Step 13: connection strings ---------- */
+{
+  const U=[
+    {n:'PostgreSQL',p:[['postgresql+psycopg','dialect + driver',1],['://'],['etl_user','user',2],[':'],['{password}','password',3],['@'],['db.foodrun.internal','host',4],[':'],['5432','port',5],['/'],['foodrun','database',6]],pkg:'psycopg (v3)',ph:'%s, %(name)s',port:'5432'},
+    {n:'MySQL',p:[['mysql+pymysql','dialect + driver',1],['://'],['etl_user','user',2],[':'],['{password}','password',3],['@'],['mysql.foodrun.internal','host',4],[':'],['3306','port',5],['/'],['foodrun','database',6]],pkg:'PyMySQL or mysql-connector-python',ph:'%s, %(name)s',port:'3306'},
+    {n:'SQL Server',p:[['mssql+pyodbc','dialect + driver',1],['://'],['etl_user','user',2],[':'],['{password}','password',3],['@'],['sql.foodrun.internal','host',4],[':'],['1433','port',5],['/'],['foodrun','database',6],['?driver=ODBC+Driver+18+for+SQL+Server','options']],pkg:'pyodbc (plus Microsoft\'s ODBC driver)',ph:'?',port:'1433'},
+    {n:'Snowflake',p:[['snowflake','dialect',1],['://'],['etl_user','user',2],[':'],['{password}','password',3],['@'],['foodrun-xy12345','account',4],['/'],['FOODRUN/RAW','database / schema',6],['?warehouse=LOAD_WH','options']],pkg:'snowflake-connector-python + snowflake-sqlalchemy',ph:'%s (default), or ? / :1',port:'443 (HTTPS)'},
+    {n:'SQLite',p:[['sqlite','dialect',1],[':///'],['data/foodrun.db','file path',6]],pkg:'none: sqlite3 is built in',ph:'?, :name',port:'none: it is a file'}];
+  const show=i=>{const u=U[i];
+    $('#f13url').innerHTML=u.p.map(([t,l,c])=>`<span class="${c?'p'+c:''}"><i${c?'':' style="border-color:transparent"'}>${esc(t)}</i><small>${esc(l||'')}</small></span>`).join('');
+    $('#f13facts').innerHTML=`<div><small>Package to install</small>${esc(u.pkg)}</div><div><small>Blanks in SQL (raw driver)</small><code>${esc(u.ph)}</code></div><div><small>Default port</small>${esc(u.port)}</div><div><small>Runs on this page?</small>${i===4?'Yes: every example here uses it':'No: needs a server and the network'}</div>`};
+  pickRow($('#f13pick'),U.map(u=>u.n),show);press($('#f13pick'),0);show(0);
+}
+PY.mount($('#try13'),{id:'p14-try13',rows:15,autorun:false,code:`import os
+from urllib.parse import urlsplit
+
+# On a real server this is set outside the code (lesson 11). Here we set it ourselves.
+os.environ["PG_DSN"] = "postgresql://etl_user:s3cret-Pa55@db.foodrun.internal:5432/foodrun"
+
+dsn = os.environ["PG_DSN"]
+parts = urlsplit(dsn)
+print("scheme:  ", parts.scheme)
+print("user:    ", parts.username)
+print("host:    ", parts.hostname)
+print("port:    ", parts.port)
+print("database:", parts.path.lstrip("/"))
+print("log this:", dsn.replace(parts.password, "***"))`});
+
+/* ---------- Step 14: pool or no pool ---------- */
+{
+  const el=$('#f14');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Connections"></div><p class="lbl">Queries (two arrive at a time)</p><div class="qs"></div><p class="lbl">Connections to the database</p><div class="pool"></div><div class="meters"><span class="meter">logins (slow)<b class="m1">0</b></span><span class="meter">queries run<b class="m2">0</b></span></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  let pooled=false;
+  const draw=i=>{const rounds=Math.min(i+1,3),fin=i===3;
+    el.querySelector('.qs').innerHTML=[1,2,3,4,5,6].map(q=>`<span class="${q<=rounds*2-(fin?0:2)?'done':''}${!fin&&i>=0&&(q===rounds*2||q===rounds*2-1)?' now':''}">q${q}</span>`).join('');
+    let cns=[];
+    if(pooled){if(i>=0)cns=[1,2].map(n=>({n,st:fin?'idle':'busy',t:fin?'idle in pool':'q'+((rounds-1)*2+n)}))}
+    else{for(let r=1;r<=rounds&&i>=0;r++)for(let n=1;n<=2;n++){const id=(r-1)*2+n;cns.push({n:id,st:(r===rounds&&!fin)?'busy':'gone',t:(r===rounds&&!fin)?'q'+id:'closed'})}}
+    el.querySelector('.pool').innerHTML=cns.length?cns.map(c=>`<div class="cn ${c.st}"><b>#${c.n}</b>${esc(c.t)}</div>`).join(''):'<span class="mut" style="font-size:14px">none open yet</span>';
+    el.querySelector('.m1').textContent=i<0?0:pooled?2:rounds*2;el.querySelector('.m2').textContent=i<0?0:rounds*2;
+    el.querySelector('.say').textContent=i<0?'Six queries will arrive, two at a time. Press Next step.':
+      pooled?['The pool opens two connections (two slow logins) and lends one to each query.','The first two queries are done; their connections went back to the pool. q3 and q4 borrow the same two: no new login.','q5 and q6 reuse them again.','Job done: 6 queries, only 2 logins. The connections wait in the pool for the next piece of work.'][i]:
+      ['q1 and q2 each open a brand-new connection: two slow logins.','q3 and q4 open two more. The old ones were closed after a single query.','q5 and q6: two more logins.','Job done: 6 queries, 6 logins. On a busy database this wastes time and can hit the connection limit.'][i]};
+  const ctl=player(el.querySelector('.ctr'),{count:()=>4,draw});
+  pickRow(el.querySelector('.pick'),['new connection per query','pool of 2'],k=>{pooled=k===1;ctl.reset()});press(el.querySelector('.pick'),1);pooled=true;ctl.reset();
+}
+PY.mount($('#try14'),{id:'p14-try14',rows:14,autorun:false,timeout:60000,code:`from sqlalchemy import create_engine, text
+from foodrun import make_db
+
+engine = create_engine("sqlite:///" + make_db())
+print(engine.url, "|", type(engine.pool).__name__)
+
+with engine.connect() as conn:
+    result = conn.execute(text("SELECT restaurant_name, rating FROM restaurants WHERE rating >= :r"), {"r": 4.4})
+    for row in result:
+        print(row.restaurant_name, row.rating)      # columns by name
+
+with engine.begin() as conn:                        # commits at the end
+    conn.execute(text("UPDATE restaurants SET rating = :r WHERE restaurant_id = :id"), {"r": 4.3, "id": 6})
+with engine.connect() as conn:
+    print(conn.execute(text("SELECT rating FROM restaurants WHERE restaurant_id = 6")).scalar())`});
+
+/* ---------- Step 15: tuples vs DataFrame ---------- */
+{
+  const V=[{code:`rows = conn.execute(sql, (150,)).fetchall()
+print(rows)`,out:`[('DELIVERED', 9, 5085), ('OUT_FOR_DELIVERY', 1, 348), ('PREPARING', 1, 200)]`},
+    {code:`df = pd.read_sql(sql, conn, params=(150,))
+print(df)`,out:`             status  orders  revenue
+0         DELIVERED       9     5085
+1  OUT_FOR_DELIVERY       1      348
+2         PREPARING       1      200`}];
+  const show=i=>{$('#f15out').innerHTML=`<pre>${V[i].code.split('\n').map(hl).join('\n')}</pre><pre class="out">${esc(V[i].out)}</pre>`};
+  pickRow($('#f15pick'),['cursor + fetchall()','pd.read_sql()'],show);press($('#f15pick'),1);show(1);
+}
+PY.mount($('#try15'),{id:'p14-try15',rows:12,autorun:false,timeout:60000,code:`import sqlite3
+import pandas as pd
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+df = pd.read_sql("SELECT item_name, category, price FROM menu_items WHERE price >= ?", conn, params=(249,))
+print(df)
+print(len(df), "dishes")
+df.to_sql("pricey_dishes", conn, if_exists="replace", index=False)
+print(conn.execute("SELECT COUNT(*) FROM pricey_dishes").fetchone())`,examples:[
+  {label:'Read in chunks',code:`import sqlite3
+import pandas as pd
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+for chunk in pd.read_sql("SELECT order_id, total_amount FROM orders", conn, chunksize=5):
+    print(len(chunk), "rows, total", chunk["total_amount"].sum())`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p14-together',rows:24,autorun:false,files:true,code:`import csv, os, sqlite3
+from contextlib import closing
+from datetime import date, datetime
+
+DB = "data/shop.db"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS orders (
+    order_id INTEGER PRIMARY KEY, customer_id INTEGER, order_date TEXT,
+    amount INTEGER, status TEXT);
+CREATE TABLE IF NOT EXISTS load_runs (
+    run_id INTEGER PRIMARY KEY, loaded_at TEXT, rows_in INTEGER, skipped TEXT);
+"""
+UPSERT = """
+INSERT INTO orders VALUES (:order_id, :customer_id, :order_date, :amount, :status)
+ON CONFLICT(order_id) DO UPDATE SET amount = excluded.amount, status = excluded.status
+"""
+
+def valid_orders(path, skipped):
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                yield {"order_id": int(r["order_id"]),
+                       "customer_id": int(r["customer_id"]),
+                       "order_date": date.fromisoformat(r["order_date"]).isoformat(),
+                       "amount": int(r["amount"]),
+                       "status": r["status"].strip().upper()}
+            except ValueError:
+                skipped.append(r["order_id"])
+
+def load(path):
+    skipped = []
+    with closing(sqlite3.connect(DB)) as conn:
+        conn.executescript(SCHEMA)
+        rows = list(valid_orders(path, skipped))
+        with conn:                                          # one transaction
+            conn.executemany(UPSERT, rows)
+            conn.execute("INSERT INTO load_runs (loaded_at, rows_in, skipped) VALUES (?, ?, ?)",
+                         (datetime.now().isoformat(timespec="seconds"), len(rows), ",".join(skipped)))
+        print(f"read {len(rows)} valid rows, skipped orders {skipped}")
+        for status, n, total in conn.execute(
+                "SELECT status, COUNT(*), SUM(amount) FROM orders GROUP BY status ORDER BY status"):
+            print(f"  {status:<17} {n:>2} orders  ₹{total}")
+        print("runs logged:", conn.execute("SELECT COUNT(*) FROM load_runs").fetchone()[0])
+
+if os.path.exists(DB):
+    os.remove(DB)                       # start fresh for this demo
+load("data/orders.csv")
+load("data/orders.csv")                 # rerun: same totals, one more run logged`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE t (id INTEGER)")
+conn.executemany("INSERT INTO t VALUES (?)", [(101,), (102,), (103,)])
+cur = conn.execute("SELECT id FROM t")
+print(cur.fetchone())
+print(cur.fetchall())`,opts:['(101,) then [(102,), (103,)]','(101,) then [(101,), (102,), (103,)]','101 then [102, 103]','(101,) then []'],a:0,why:'fetchone() takes the first row as a one-item tuple. fetchall() takes what is left: rows already handed out are gone from the cursor.'},
+  {q:'What does this print?',code:`import sqlite3
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)")
+try:
+    with conn:
+        conn.execute("INSERT INTO t VALUES (1)")
+        conn.execute("INSERT INTO t VALUES (2)")
+        conn.execute("INSERT INTO t VALUES (1)")
+except sqlite3.IntegrityError:
+    pass
+print(conn.execute("SELECT COUNT(*) FROM t").fetchone())`,opts:['(2,)','(3,)','(0,)','(1,)'],a:2,why:'The third insert breaks the primary key, so with conn rolls back the whole transaction, including rows 1 and 2. All or nothing.'},
+  {q:'What happens?',code:`import sqlite3
+from foodrun import make_db
+conn = sqlite3.connect(make_db())
+city = "Mumbai"
+rows = conn.execute("SELECT * FROM customers WHERE city = ?", (city)).fetchall()
+print(len(rows))`,opts:['It prints 2','It prints 0','ProgrammingError: 1 blank, but 6 values supplied','SyntaxError'],a:2,why:'(city) is just the string "Mumbai" in brackets. The driver treats its 6 letters as 6 values. Write (city,) with a comma.'},
+  {q:'How many rows does this return? FoodRun has 7 customers.',code:`import sqlite3
+from foodrun import make_db
+conn = sqlite3.connect(make_db())
+name = "x' OR '1'='1"
+sql = f"SELECT * FROM customers WHERE customer_name = '{name}'"
+print(len(conn.execute(sql).fetchall()))`,opts:['0','1','7','An error'],a:2,why:"The typed quote closes the string, so the SQL ends with OR '1'='1', which is true for every row: SQL injection returns all 7. With a ? parameter it would return 0."},
+  {q:'What does this print?',code:`import os, sqlite3
+if os.path.exists("data/q.db"):
+    os.remove("data/q.db")
+conn = sqlite3.connect("data/q.db")
+conn.execute("CREATE TABLE t (n INTEGER)")
+conn.execute("INSERT INTO t VALUES (1)")
+conn.close()
+conn = sqlite3.connect("data/q.db")
+print(conn.execute("SELECT COUNT(*) FROM t").fetchone())`,opts:['(1,)','(0,)','OperationalError: no such table: t','None'],a:1,why:'CREATE TABLE took effect at once, but the INSERT was pending and close() without commit() threw it away. The table exists with 0 rows.'},
+  {q:'A nightly load may be rerun after a crash. Which write makes a rerun safe (idempotent)?',opts:['INSERT INTO orders VALUES (...) on a table with no key','INSERT INTO orders VALUES (...) on a table with a PRIMARY KEY','INSERT ... ON CONFLICT(order_id) DO UPDATE SET ... on a table with a PRIMARY KEY','A new connection for every row'],a:2,why:'Without a key the rerun duplicates rows; with a key but a plain INSERT the rerun crashes. The upsert inserts new orders and updates existing ones, so any number of runs gives the same table.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p14',files:true,tasks:[
+  {q:'Count the orders with the status in status, using a ? parameter (not an f-string). Store the number in n.',starter:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+status = "DELIVERED"
+# count orders with this status; pass status as a parameter
+n = ...
+`,sol:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+status = "DELIVERED"
+n = conn.execute("SELECT COUNT(*) FROM orders WHERE status = ?", (status,)).fetchone()[0]`,test:`assert isinstance(n, int), f"n should be a number, not {type(n).__name__}. fetchone() gives a tuple: take [0]"
+assert n == 9, f"n is {n}, expected 9 delivered orders"`,h:'conn.execute("SELECT COUNT(*) FROM orders WHERE status = ?", (status,)).fetchone()[0]. Note the comma in (status,).'},
+  {q:'Write customers_in(conn, city) that returns a list of customer names in that city, sorted A to Z, using a parameter. It must be safe: customers_in(conn, "Mumbai\' OR \'1\'=\'1") returns [].',starter:`import sqlite3
+from foodrun import make_db
+
+def customers_in(conn, city):
+    # SELECT customer_name ... WHERE city = ? ORDER BY customer_name
+    pass
+
+conn = sqlite3.connect(make_db())
+print(customers_in(conn, "Mumbai"))
+`,sol:`import sqlite3
+from foodrun import make_db
+
+def customers_in(conn, city):
+    rows = conn.execute(
+        "SELECT customer_name FROM customers WHERE city = ? ORDER BY customer_name", (city,)
+    ).fetchall()
+    return [r[0] for r in rows]
+
+conn = sqlite3.connect(make_db())
+print(customers_in(conn, "Mumbai"))`,test:`_c = sqlite3.connect(make_db())
+assert customers_in(_c, "Mumbai") == ["Bhavna", "Gita"], f"Mumbai gave {customers_in(_c, 'Mumbai')}"
+assert customers_in(_c, "Hyderabad") == ["Farhan", "Harish"], "check Hyderabad: Farhan and Harish"
+assert customers_in(_c, "Pune") == [], "a city with no customers should give []"
+assert customers_in(_c, "Mumbai' OR '1'='1") == [], "an injection attempt must find nothing: use a ? parameter, not an f-string"`,h:'rows = conn.execute("SELECT customer_name FROM customers WHERE city = ? ORDER BY customer_name", (city,)).fetchall(), then return [r[0] for r in rows].'},
+  {q:'Write run_query(conn, sql, params=()) that runs sql with params and returns a list of dicts, one per row, with column names as keys. Use cur.description, so it would work with any driver.',starter:`import sqlite3
+from foodrun import make_db
+
+def run_query(conn, sql, params=()):
+    cur = conn.execute(sql, params)
+    # column names from cur.description, then one dict per row
+    pass
+`,sol:`import sqlite3
+from foodrun import make_db
+
+def run_query(conn, sql, params=()):
+    cur = conn.execute(sql, params)
+    cols = [c[0] for c in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]`,test:`_c = sqlite3.connect(make_db())
+got = run_query(_c, "SELECT restaurant_name, rating FROM restaurants WHERE city = ? ORDER BY restaurant_id", ("Mumbai",))
+assert got == [{"restaurant_name": "Slice Street", "rating": 3.9}, {"restaurant_name": "Green Bowl", "rating": 4.2}], f"got {got}"
+assert run_query(_c, "SELECT * FROM orders WHERE order_id = ?", (999,)) == [], "no rows should give []"
+assert run_query(_c, "SELECT COUNT(*) AS n FROM orders") == [{"n": 12}], "params should default to ()"`,h:'cols = [c[0] for c in cur.description]; return [dict(zip(cols, row)) for row in cur.fetchall()].'},
+  {q:'Load every dish from data/menu.csv into the menu table with one executemany call and commit. Then set veg_count to the number of rows with is_veg = 1, counted with SQL.',starter:`import csv, sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE menu (item_id INTEGER, item_name TEXT, price INTEGER, is_veg INTEGER)")
+# read data/menu.csv into a list of tuples (convert numbers with int)
+# conn.executemany(...), conn.commit()
+veg_count = ...
+`,sol:`import csv, sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE menu (item_id INTEGER, item_name TEXT, price INTEGER, is_veg INTEGER)")
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    rows = [(int(r["item_id"]), r["item_name"], int(r["price"]), int(r["is_veg"])) for r in csv.DictReader(f)]
+conn.executemany("INSERT INTO menu VALUES (?, ?, ?, ?)", rows)
+conn.commit()
+veg_count = conn.execute("SELECT COUNT(*) FROM menu WHERE is_veg = 1").fetchone()[0]`,test:`assert conn.execute("SELECT COUNT(*) FROM menu").fetchone()[0] == 16, "the menu table should have 16 rows"
+assert conn.execute("SELECT price FROM menu WHERE item_name = 'Pepperoni Pizza'").fetchone()[0] == 449, "prices should be stored as numbers"
+assert veg_count == 13, f"veg_count is {veg_count!r}, expected 13"`,h:'rows = [(int(r["item_id"]), r["item_name"], int(r["price"]), int(r["is_veg"])) for r in csv.DictReader(f)]; then executemany with four ? marks.'},
+  {q:'Show a rollback: insert the three rows of batch into t inside one transaction (with conn:). The third breaks the primary key. Catch sqlite3.IntegrityError, then set saved to the number of rows in t.',starter:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)")
+batch = [(1,), (2,), (1,)]
+# one transaction; catch the IntegrityError
+saved = ...
+`,sol:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)")
+batch = [(1,), (2,), (1,)]
+try:
+    with conn:
+        conn.executemany("INSERT INTO t VALUES (?)", batch)
+except sqlite3.IntegrityError as e:
+    print("rolled back:", e)
+saved = conn.execute("SELECT COUNT(*) FROM t").fetchone()[0]`,test:`assert conn.execute("SELECT COUNT(*) FROM t").fetchone()[0] == 0, "t should be empty: the whole transaction must roll back"
+assert saved == 0, f"saved is {saved!r}, expected 0"`,h:'try: with conn: conn.executemany("INSERT INTO t VALUES (?)", batch) except sqlite3.IntegrityError: ... then count.'},
+  {q:'Write upsert_orders(conn, rows) that inserts new orders or updates status and amount of existing ones, by order_id, in one transaction. Running it twice must not create duplicates.',starter:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+
+def upsert_orders(conn, rows):
+    # INSERT ... ON CONFLICT(order_id) DO UPDATE SET ... inside with conn:
+    pass
+`,sol:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+
+def upsert_orders(conn, rows):
+    with conn:
+        conn.executemany("""
+            INSERT INTO orders (order_id, status, amount) VALUES (?, ?, ?)
+            ON CONFLICT(order_id) DO UPDATE SET status = excluded.status, amount = excluded.amount
+        """, rows)`,test:`_c = sqlite3.connect(":memory:")
+_c.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, status TEXT, amount INTEGER)")
+b = [(101, "DELIVERED", 260), (111, "PREPARING", 200)]
+upsert_orders(_c, b)
+upsert_orders(_c, b)
+assert _c.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 2, "running twice should still give 2 rows"
+upsert_orders(_c, [(111, "DELIVERED", 210), (113, "DELIVERED", 150)])
+assert _c.execute("SELECT * FROM orders ORDER BY order_id").fetchall() == [(101, "DELIVERED", 260), (111, "DELIVERED", 210), (113, "DELIVERED", 150)], "111 should be updated and 113 added"
+assert not _c.in_transaction, "commit at the end: use with conn:"`,h:'with conn: conn.executemany("INSERT INTO orders (order_id, status, amount) VALUES (?, ?, ?) ON CONFLICT(order_id) DO UPDATE SET status = excluded.status, amount = excluded.amount", rows)'},
+  {q:'Write count_rows(conn, table) that returns the row count of table, but only for "orders", "customers" and "menu_items". Any other name raises ValueError before any SQL runs.',starter:`import sqlite3
+from foodrun import make_db
+
+def count_rows(conn, table):
+    # check an allow-list, then put the name into the SQL
+    pass
+`,sol:`import sqlite3
+from foodrun import make_db
+
+ALLOWED = {"orders", "customers", "menu_items"}
+
+def count_rows(conn, table):
+    if table not in ALLOWED:
+        raise ValueError(f"unknown table: {table!r}")
+    return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]`,test:`_c = sqlite3.connect(make_db())
+assert count_rows(_c, "orders") == 12, "orders has 12 rows"
+assert count_rows(_c, "menu_items") == 16, "menu_items has 16 rows"
+for bad in ["restaurants", "orders; DROP TABLE customers", ""]:
+    try:
+        count_rows(_c, bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f"count_rows(conn, {bad!r}) should raise ValueError")
+assert _c.execute("SELECT COUNT(*) FROM customers").fetchone()[0] == 7, "customers must still be there"`,h:'ALLOWED = {...}; if table not in ALLOWED: raise ValueError(...); return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]'},
+  {q:'Print each delivered order over ₹700 as "102: ₹778", one per line, ordered by order_id. Pass "DELIVERED" and 700 as parameters.',starter:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+# SELECT order_id, total_amount ... WHERE status = ? AND total_amount > ? ORDER BY order_id
+`,sol:`import sqlite3
+from foodrun import make_db
+
+conn = sqlite3.connect(make_db())
+sql = "SELECT order_id, total_amount FROM orders WHERE status = ? AND total_amount > ? ORDER BY order_id"
+for order_id, amount in conn.execute(sql, ("DELIVERED", 700)):
+    print(f"{order_id}: ₹{amount}")`,h:'for order_id, amount in conn.execute(sql, ("DELIVERED", 700)): print(f"{order_id}: ₹{amount}")'},
+  {q:'Write extract_since(conn, watermark) that returns (ids, new_watermark): the order_ids with order_time after watermark, oldest first, and the order_time of the newest one. If nothing is new, return ([], watermark).',starter:`import sqlite3
+from foodrun import make_db
+
+def extract_since(conn, watermark):
+    # WHERE order_time > ? ORDER BY order_time
+    pass
+`,sol:`import sqlite3
+from foodrun import make_db
+
+def extract_since(conn, watermark):
+    rows = conn.execute(
+        "SELECT order_id, order_time FROM orders WHERE order_time > ? ORDER BY order_time", (watermark,)
+    ).fetchall()
+    if not rows:
+        return [], watermark
+    return [r[0] for r in rows], rows[-1][1]`,test:`_c = sqlite3.connect(make_db())
+got = extract_since(_c, "2026-03-07 00:00:00")
+assert got == ([109, 110, 111, 112], "2026-03-09 20:30:00"), f"got {got}"
+assert extract_since(_c, got[1]) == ([], "2026-03-09 20:30:00"), "a second run from the new watermark should find nothing and keep the watermark"
+assert extract_since(_c, "2026-03-02 00:00:00")[0][:2] == [104, 103], "oldest first: 104 (09:00) comes before 103 (13:05) on 2 March"`,h:'rows = conn.execute("SELECT order_id, order_time FROM orders WHERE order_time > ? ORDER BY order_time", (watermark,)).fetchall(); return ([r[0] for r in rows], rows[-1][1]) if rows else ([], watermark).'},
+  {q:'Load the valid rows of data/orders.csv into a SQLite table (skip rows whose amount or date does not parse; 108 appears twice, so upsert or ignore the repeat), then make revenue a dict of status → total amount using SQL GROUP BY. Clean status with strip().upper().',starter:`import csv, sqlite3
+from datetime import date
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, order_date TEXT, amount INTEGER, status TEXT)")
+# read data/orders.csv, convert each row in a try/except ValueError, load with executemany
+revenue = {}
+`,sol:`import csv, sqlite3
+from datetime import date
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, order_date TEXT, amount INTEGER, status TEXT)")
+rows = []
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        try:
+            rows.append((int(r["order_id"]), date.fromisoformat(r["order_date"]).isoformat(),
+                         int(r["amount"]), r["status"].strip().upper()))
+        except ValueError:
+            continue
+with conn:
+    conn.executemany("""INSERT INTO orders VALUES (?, ?, ?, ?)
+                        ON CONFLICT(order_id) DO UPDATE SET amount = excluded.amount, status = excluded.status""", rows)
+revenue = dict(conn.execute("SELECT status, SUM(amount) FROM orders GROUP BY status").fetchall())`,test:`assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 10, "10 valid, distinct orders should be loaded (107, 110, 111 skipped; 108 once)"
+assert revenue == {"CANCELLED": 90, "DELIVERED": 4017, "OUT_FOR_DELIVERY": 348}, f"revenue is {revenue}"`,h:'In the loop: try: rows.append((int(...), date.fromisoformat(...).isoformat(), int(r["amount"]), r["status"].strip().upper())) except ValueError: continue. Then an upsert with executemany, and revenue = dict(conn.execute("SELECT status, SUM(amount) ... GROUP BY status").fetchall()).'}
+]});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 09: Classes and Dataclasses</title>
+<meta name="claude:search" content="An interactive Python lesson on classes, objects and dataclasses for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to build an order type with methods and dunder methods, share code through inheritance and abstract base classes, and write checked, frozen records with @dataclass, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,pre,pre *,#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+#recap .cheat code{font-size:13px}
+.cheat code{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.mut{color:var(--mut)}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,pre+.tbl-wrap{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad);white-space:pre-wrap}
+pre.term .p{color:var(--mut);user-select:none}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px/1.3 "JetBrains Mono",monospace;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick button:disabled{opacity:.45;cursor:default}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0;overflow-wrap:anywhere}
+.say code{font-size:13px}
+.say.no{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.say.no b{color:var(--bad)}
+.stepn{font-size:14px;color:var(--mut)}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.sout{background:var(--card);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px}
+.sout.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:13px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .hit{background:color-mix(in srgb,var(--acc) 40%,transparent);border-radius:3px}
+/* stepper */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:13px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.ref{color:var(--acc-ink);font-weight:600}
+.sw-out{min-height:44px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sw-out:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+@media(max-width:640px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* object cards */
+.objs{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ob{flex:1 1 170px;max-width:100%;border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:8px 10px;display:grid;gap:4px;font:13px/1.45 "JetBrains Mono",monospace;transition:border-color .3s,background .3s,box-shadow .3s,opacity .3s}
+.ob>header{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-weight:600;color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.ob>header .t{color:var(--ink)}
+.tag{display:inline-block;font:600 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);background:var(--pan);color:var(--ink)}
+.tag.self{border-color:var(--acc);background:var(--acc);color:#1f1a12}
+.tag.cls{border-color:var(--g2);color:var(--ink)}
+.at{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:2px 6px;border-radius:6px;transition:background .3s}
+.at>b{font-weight:500;color:var(--mut)}
+.ob.cls{flex-basis:250px}
+.at>span{overflow-wrap:anywhere}
+.at.new{animation:glow 1.4s ease-out}
+.at.hot{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.at.stale>span{color:var(--bad);font-weight:600}
+.at.meth>b{color:var(--acc-ink)}
+.at small{font:500 11px "Inter",sans-serif;color:var(--mut)}
+.ob.new{animation:stamp .5s ease-out}
+.ob.hot{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.ob.look{border-style:dashed;border-color:var(--acc-ink)}
+.ob.dim{opacity:.5}
+.ob.cls{background:color-mix(in srgb,var(--g2) 6%,var(--card));border-color:color-mix(in srgb,var(--g2) 45%,var(--line2))}
+@keyframes glow{from{background:color-mix(in srgb,var(--acc) 55%,transparent)}}
+@keyframes stamp{from{opacity:0;transform:translateY(-18px) scale(.94)}}
+@keyframes fin{from{opacity:0;transform:translateY(-8px)}}
+/* step 1: loose vs bundled */
+.loose{display:flex;flex-wrap:wrap;gap:8px;border:1px dashed var(--line2);border-radius:12px;padding:10px;min-height:150px;align-content:flex-start}
+.fn{font:13px "JetBrains Mono",monospace;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--mut)}
+.fn.mine{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.bundle{border:1px solid var(--acc);border-radius:14px;background:color-mix(in srgb,var(--acc) 6%,var(--card));padding:10px 12px;display:grid;gap:8px;animation:stamp .45s ease-out}
+.bundle>header{font:700 15px "JetBrains Mono",monospace}
+.bundle .half{display:grid;gap:4px}
+.bundle .half>small{font-weight:600;color:var(--mut);font-size:12px}
+.bundle .chips{display:flex;flex-wrap:wrap;gap:6px}
+/* blueprint */
+.bp{border:2px dashed color-mix(in srgb,var(--g2) 60%,var(--line2));border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--g2) 5%,var(--card));display:grid;gap:4px;font:13px/1.5 "JetBrains Mono",monospace}
+.bp>header{font:700 14px "JetBrains Mono",monospace;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bp>header small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.bp .at{padding:2px 6px}
+.stampdown{text-align:center;color:var(--mut);font-size:13px;line-height:1.3}
+#f2,#f5{display:grid;gap:8px}
+a[data-l]{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a[data-l]:not([href]){color:inherit;text-decoration:none}
+/* call figure */
+.calls{display:grid;gap:8px}
+.cline{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--pan);font:14px "JetBrains Mono",monospace;transition:opacity .3s,border-color .3s}
+.cline>small{font:600 12px "Inter",sans-serif;color:var(--mut)}
+.cline>code{font-size:14px;overflow-wrap:anywhere}
+.cline.off{opacity:.35}
+.cline.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));animation:fin .4s ease-out}
+.pslots{display:flex;flex-wrap:wrap;gap:8px}
+.ps{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line2);border-radius:10px;padding:4px 10px;font:13px "JetBrains Mono",monospace;min-height:36px}
+.ps>b{color:var(--acc-ink)}
+.ps>i{font-style:normal;color:var(--mut)}
+.ps.fill{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));animation:fin .4s ease-out}
+.ps.none{border-style:solid;color:var(--mut)}
+/* translator */
+.xl{display:grid;gap:8px}
+.xl .pick button{font-size:13px}
+.xflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xb{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:2px;align-content:start;min-height:70px}
+.xb>small{font:600 12px "Inter",sans-serif;color:var(--mut)}
+.xb>code{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.xb.show{border-color:var(--acc);animation:fin .4s ease-out both}
+.xb.bad>code{color:var(--bad)}
+@media(max-width:560px){.xflow{grid-template-columns:minmax(0,1fr)}}
+/* repr table */
+.rt{display:grid;gap:4px}
+.rr{display:grid;grid-template-columns:minmax(0,8em) minmax(0,8em) minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:13px "JetBrains Mono",monospace}
+.rr.hd{background:none;border:0;padding:0 10px;font:600 12px "Inter",sans-serif;color:var(--mut)}
+.rr>span{overflow-wrap:anywhere}
+.rr .via{color:var(--acc-ink)}
+.rr.chg>span:last-child{animation:glow 1.2s ease-out;border-radius:4px}
+@media(max-width:560px){.rr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rr>span:last-child{grid-column:1/-1}.rr.hd>span:last-child{display:none}}
+/* MRO tree */
+.tree{display:grid;gap:22px;justify-items:center}
+.tree .lvl{display:flex;gap:12px;justify-content:center;width:100%;flex-wrap:wrap}
+.tn{position:relative;width:min(100%,250px);border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:8px 10px;display:grid;gap:4px;transition:border-color .3s,background .3s,opacity .3s,box-shadow .3s}
+.tree .lvl:not(:first-child) .tn::before{content:"";position:absolute;left:50%;top:-23px;height:22px;border-left:2px solid var(--line2)}
+.tn>header{font:700 14px "JetBrains Mono",monospace;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tn>header small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.tn .ms{display:flex;flex-wrap:wrap;gap:4px}
+.m{font:12px "JetBrains Mono",monospace;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--pan)}
+.m.hit{background:var(--acc);border-color:var(--acc);color:#1f1a12;font-weight:700}
+.tn.look{border-color:var(--acc-ink);border-style:dashed}
+.tn.miss{opacity:.6}
+.tn.found{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.tn.inst{border-style:dashed}
+.trail{margin:0;padding-left:22px;font-size:14px;display:grid;gap:2px;min-height:24px}
+.trail li{animation:fin .3s ease-out}
+/* ABC checker */
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:13px "JetBrains Mono",monospace}
+.chk .ans{margin-left:auto;font:600 13px "Inter",system-ui,sans-serif}
+.chk.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.chk.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.chk.no .ans{color:var(--bad)}
+/* composition */
+.pipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:1px solid var(--line2);border-radius:14px;padding:30px 10px 10px;position:relative;background:var(--pan)}
+.pipe::before{content:"Pipeline object";position:absolute;left:12px;top:6px;font:700 13px "JetBrains Mono",monospace;color:var(--mut)}
+.part{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 8px;display:grid;gap:2px;font:12px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.part>small{font:600 11px "Inter",sans-serif;color:var(--mut)}
+.part.new{animation:glow 1.2s ease-out}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:13px "JetBrains Mono",monospace}
+.flow .n{padding:2px 8px;border-radius:99px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card));font-weight:700}
+.flow i{font-style:normal;color:var(--mut)}
+@media(max-width:560px){.pipe{grid-template-columns:minmax(0,1fr)}}
+/* dataclass before/after */
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.ba .code{font-size:12px}
+.gen{border:1px dashed var(--acc);border-radius:12px;padding:6px 0;background:color-mix(in srgb,var(--acc) 6%,var(--card));animation:fin .4s ease-out}
+.gen>p{margin:0 12px 4px;font:600 12px "Inter",sans-serif;color:var(--acc-ink)}
+.gen .code{border:0;background:none;padding:0}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cnt{font-size:14px;color:var(--mut)}
+.cnt b{color:var(--ink)}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+/* gate */
+.queue{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.rowc{font:12px "JetBrains Mono",monospace;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--card);overflow-wrap:anywhere}
+.rowc.next{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.gatebox{border:1px solid var(--acc);border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--acc) 8%,var(--card));font:13px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.bin{border:1px dashed var(--line2);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;min-height:90px}
+.bin>header{font:600 13px "Inter",sans-serif;color:var(--mut)}
+.bin .rowc{animation:stamp .45s ease-out}
+.bin.badb .rowc{border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
+.bin.okb .rowc{border-color:var(--acc)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Classes and dataclasses</h1>
+      <p>Lesson 09 of the Python chapter. After this page you can turn a FoodRun order into your own Python type, with its data and its actions in one place. You can build a family of data sources that share code, and write clean, checked records with <code>@dataclass</code> in a few lines.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Make your own type with <code>class</code>, and build objects from it with <code>__init__</code> and <code>self</code></li>
+        <li>Give objects actions (methods), shared values (class attributes) and worked-out values (<code>@property</code>)</li>
+        <li>Make <code>print</code>, <code>==</code>, <code>&lt;</code>, <code>len()</code> and <code>for</code> work on your objects with dunder methods</li>
+        <li>Add another way to build an object with <code>@classmethod</code>, and helpers with <code>@staticmethod</code></li>
+        <li>Share code with inheritance and <code>super()</code>, set a contract with an abstract base class, and know when composition is the better choice</li>
+        <li>Write records with <code>@dataclass</code>: defaults, <code>default_factory</code>, <code>order</code>, <code>frozen</code>, and checks in <code>__post_init__</code></li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 to 08 (values, <code>if</code> and <code>for</code>, comprehensions, lists, dicts, tuples and sets, functions with defaults and type hints, string methods, reading CSV and JSON with <code>with open(...)</code>, <code>raise</code>, <code>try</code>/<code>except</code> and <code>logging</code>). <b>New words here:</b> class, object, instance, attribute, method, <code>self</code>, constructor, class attribute, dunder method, property, decorator, class method, static method, inheritance, parent and child class, override, MRO, <code>super()</code>, abstract base class, polymorphism, duck typing, composition, dataclass, field, frozen. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 17</span>
+    <h2>Why would you make your own type?</h2>
+    <p class="plain"><b>In plain words:</b> so far a FoodRun order has been a dict, and the things you do to an order, like "is it delivered?" or "give it 10% off", have been loose functions somewhere else in the file. A <b>class</b> puts the two together: the order's data and the actions that belong to an order, under one name. Think of it as a blueprint: "an order has an id, an amount and a status, and it can be discounted or cancelled".</p>
+    <div class="split">
+      <div>
+        <p>Here is the dict way you already know:</p>
+<pre class="py">order = {"order_id": 101, "amount": 260, "status": "DELIVERED"}
+
+def is_delivered(order):
+    return order["status"] == "DELIVERED"
+
+def apply_discount(order, pct):
+    order["amount"] = round(order["amount"] * (100 - pct) / 100)
+
+apply_discount(order, 10)
+print(order["amount"], is_delivered(order))</pre>
+<pre class="out">234 True</pre>
+        <p style="margin-top:12px">It works, and for a short script it is fine. As the code grows, cracks show:</p>
+        <ul>
+          <li>Nothing says which dicts <code>apply_discount</code> expects. Pass it a restaurant dict and it fails deep inside with <code>KeyError: 'amount'</code>.</li>
+          <li>A typo such as <code>order["staus"] = "CANCELLED"</code> raises no error. It quietly adds a new key.</li>
+          <li>The order's functions sit among dozens of others, so you can't see at a glance what an order can do.</li>
+        </ul>
+        <p>A class gives the data and the actions one home. Two words for its parts: an <b>attribute</b> is a piece of data stored on an object (<code>amount</code>), and a <b>method</b> is a function that belongs to the class (<code>apply_discount</code>). Steps 2 to 4 build the <code>Order</code> class line by line.</p>
+        <p><b>Where classes help in data engineering:</b></p>
+        <ul>
+          <li><b>Connectors and clients</b>, such as an <code>ApiClient</code> that holds the base URL, a session and a token, with methods like <code>get_page()</code>.</li>
+          <li><b>Pipeline steps with a shared shape</b>: every source has <code>read()</code>, every loader has <code>load()</code> (steps 10 to 13).</li>
+          <li><b>Typed records and configs</b>: <code>Order</code>, <code>PipelineConfig</code> (dataclasses, steps 14 to 17).</li>
+          <li><b>Reading other people's code</b>: Airflow operators, Spark's <code>DataFrame</code> and test fixtures are all classes.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="Which way"></div>
+        <div id="f1box"></div>
+        <p class="say" id="f1say" aria-live="polite"></p>
+        <p class="cap">The same data and the same actions. Switch views: a class keeps the parts that belong to an order together.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>When not to use a class</h4><p>For a simple transformation, such as "clean this status", a plain function is clearer. Don't wrap one function in a class just to have a class. If a class has only <code>__init__</code> and one other method, it probably wants to be a function.</p></div>
+    <details class="deeper"><summary>Go deeper: you have used objects all along</summary><div>
+      <p>Every value in Python is an object made from some class. <code>"delivered".upper()</code> calls the <code>upper</code> method of the <code>str</code> class, and <code>amounts.append(90)</code> calls a method of <code>list</code>. <code>type("delivered")</code> prints <code>&lt;class 'str'&gt;</code>. This lesson is about writing classes of your own.</p>
+      <p><b>In PySpark</b> you use classes all the time: <code>SparkSession.builder.appName("x").getOrCreate()</code> (the "builder" pattern, where each method returns an object you keep calling methods on), <code>DataFrame</code>, <code>Column</code> and <code>Window</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 17</span>
+    <h2>How do you write a class and make objects from it?</h2>
+    <p class="plain"><b>In plain words:</b> the class is the blueprint. Each <b>object</b> built from it is one real order, with its own id, amount and status. Building one looks like calling a function: <code>Order(101, 260, "DELIVERED")</code>.</p>
+    <div class="split">
+      <div>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260, "DELIVERED")
+o2 = Order(105, 90)
+print(o1.order_id, o1.amount, o1.status)
+print(o2.order_id, o2.amount, o2.status)</pre>
+<pre class="out">101 260 DELIVERED
+105 90 PENDING</pre>
+        <p style="margin-top:12px">Line by line:</p>
+        <ul>
+          <li><code>class Order:</code> starts a new type called <code>Order</code>. Class names use CapitalWords; variables and functions stay lower_case.</li>
+          <li><code>__init__</code> (say "dunder init": <b>d</b>ouble <b>under</b>score on each side) is a special method. Python runs it every time a new object is made. Its job is to fill in the new object. It is often called the <b>constructor</b>.</li>
+          <li><code>self</code> is the new object being filled in. Step 3 shows exactly where it comes from.</li>
+          <li><code>self.amount = amount</code> stores the value as an attribute <em>on that object</em>. The left <code>amount</code> is the attribute; the right one is the parameter.</li>
+          <li><code>o1.amount</code> reads an attribute back with a dot.</li>
+        </ul>
+        <p>An object made from a class is also called an <b>instance</b> of it: <code>o1</code> and <code>o2</code> are two instances of <code>Order</code>. They share the blueprint, but each has its own values. Defaults work as in any function: <code>o2</code> got <code>status="PENDING"</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f2"></div>
+        <p class="cap">Press a call to stamp out an object. Each instance card holds its own values; the blueprint stays the same.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a missing argument, or a misspelt __init__</h4>
+      <p>Leave out a value that has no default and Python tells you which one:</p>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+Order(101)</pre>
+<pre class="err">TypeError: Order.__init__() missing 1 required positional argument: 'amount'</pre>
+      <p style="margin-top:10px">Spell it <code>_init_</code> (one underscore) or <code>__int__</code> and Python never runs it, so <code>Order(101, 260)</code> fails with <code>TypeError: Order() takes no arguments</code>.</p>
+    </div>
+    <details class="deeper"><summary>Go deeper: an object keeps its attributes in a dict</summary><div>
+      <p><code>vars(o1)</code> (or <code>o1.__dict__</code>) shows an object's own attributes: <code>{'order_id': 101, 'amount': 260, 'status': 'DELIVERED'}</code>. That is why you can add an attribute at any time, <code>o1.note = "ring the bell"</code>, and also why a typo like <code>o1.staus = "X"</code> silently adds a new one, just like a dict key. Frozen dataclasses (step 17) and <code>__slots__</code> stop that.</p>
+      <p><b>Strictly speaking</b>, <code>__init__</code> is the <em>initialiser</em>: a method called <code>__new__</code> creates the empty object, then <code>__init__</code> fills it in. You almost never write <code>__new__</code> yourself.</p>
+      <p><code>type(o1)</code> prints <code>&lt;class '__main__.Order'&gt;</code>. <code>__main__</code> is the name Python gives the file you run directly.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 17</span>
+    <h2>What is self? Watch Order(101, 260) run</h2>
+    <p class="plain"><b>In plain words:</b> when you write <code>Order(101, 260)</code>, Python first makes a new, empty object. Then it runs <code>__init__</code> and passes that empty object in as the first argument. Inside <code>__init__</code>, <code>self</code> is just the name for "the object being built right now".</p>
+    <div class="split">
+      <div>
+        <p>So <code>o1 = Order(101, 260)</code> works roughly like this:</p>
+        <ol>
+          <li>Make an empty <code>Order</code> object.</li>
+          <li>Call <code>Order.__init__(that_object, 101, 260)</code>. The object lands in <code>self</code>, 101 in <code>order_id</code>, 260 in <code>amount</code>.</li>
+          <li>Each <code>self.x = ...</code> line writes an attribute onto the object.</li>
+          <li><code>__init__</code> ends. Its local names (<code>self</code>, <code>order_id</code>, ...) disappear, as in any function call (lesson 05). The object stays, and the name <code>o1</code> now points at it.</li>
+        </ol>
+        <p>Step through it, and watch the <b>Objects</b> panel: while <code>__init__</code> runs, <code>self</code> and the object are tagged together, and the next call gets a brand-new object.</p>
+        <p><code>self</code> is not a keyword. It is only the name everybody uses for the first parameter. Always call it <code>self</code>, so others can read your code.</p>
+      </div>
+      <div class="figure">
+        <div id="f3"></div>
+        <p class="cap">The shaded line is the one Python runs now. The tags on each object show which names point at it.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting self. in front of the name</h4>
+      <p>Inside <code>__init__</code>, <code>amount = amount</code> (no <code>self.</code>) only makes a local variable, which disappears when <code>__init__</code> ends. The object never gets the attribute:</p>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        amount = amount          # missing self.
+
+o1 = Order(101, 260)
+print(o1.amount)</pre>
+<pre class="err">AttributeError: 'Order' object has no attribute 'amount'</pre>
+    </div>
+    <details class="deeper"><summary>Go deeper: __init__ must return None</summary><div>
+      <p><code>__init__</code> fills in an object that already exists; the call <code>Order(...)</code> hands that object back. If you write <code>return 5</code> in <code>__init__</code>, Python stops with <code>TypeError: __init__() should return None, not 'int'</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p><code>id(x)</code> gives the identity number of an object: two names with the same <code>id</code> point at one and the same object. Run it to see that <code>self</code> inside <code>__init__</code> and <code>o1</code> outside are the same object.</p><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 17</span>
+    <h2>How do you give an object actions?</h2>
+    <p class="plain"><b>In plain words:</b> a method is a function written inside the class. It works on one object: <code>o1.apply_discount(10)</code> gives <em>this</em> order 10% off and leaves the others alone. You don't pass the order in yourself; Python does that for you, as <code>self</code>.</p>
+    <div class="split">
+      <div>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def apply_discount(self, pct):
+        self.amount = round(self.amount * (100 - pct) / 100)
+
+    def with_tax(self, rate=0.18):
+        return round(self.amount * (1 + rate), 2)
+
+    def cancel(self):
+        self.status = "CANCELLED"
+
+o1 = Order(101, 260, "DELIVERED")
+o2 = Order(105, 90)
+o1.apply_discount(10)
+o2.cancel()
+print(o1.amount, o1.with_tax())
+print(o2.amount, o2.status)</pre>
+<pre class="out">234 276.12
+90 CANCELLED</pre>
+        <p style="margin-top:12px">Every method takes <code>self</code> first. Through <code>self</code> it reads and changes the object's own attributes. Some methods change the object (<code>apply_discount</code>, <code>cancel</code>); others work something out and return it, leaving the object as it was (<code>with_tax</code>).</p>
+        <p><b>The key idea:</b> <code>o1.apply_discount(10)</code> is shorthand. Python finds <code>apply_discount</code> on the class and calls it with the object put in front of your arguments:</p>
+<pre>o1.apply_discount(10)          <span class="c"># what you write</span>
+Order.apply_discount(o1, 10)   <span class="c"># what Python runs</span></pre>
+        <p style="margin-top:12px">Both lines do the same thing. That is the whole secret of <code>self</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f4"></div>
+        <p class="cap">Pick a call, then press Next step: the call is rewritten, the object fills the <code>self</code> slot, and the method body runs on that object only.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: leaving self out of the def</h4>
+      <p>Write <code>def cancel():</code> and call <code>o2.cancel()</code>. You passed nothing, yet Python says one was given, because it always passes the object:</p>
+<pre class="err">TypeError: Order.cancel() takes 0 positional arguments but 1 was given</pre>
+      <p style="margin-top:10px">When an error counts one more argument than you typed, look for a missing <code>self</code>.</p>
+    </div>
+    <details class="deeper"><summary>Go deeper: bound methods</summary><div>
+      <p><code>o1.apply_discount</code> without brackets is a <b>bound method</b>: the function with <code>o1</code> already attached. You can store it and call it later: <code>d = o1.apply_discount</code> then <code>d(10)</code>. <code>Order.apply_discount</code> is the plain function, which needs the object passed by hand.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 17</span>
+    <h2>What do all orders share? Class attributes</h2>
+    <p class="plain"><b>In plain words:</b> every FoodRun order is in rupees. Rather than store <code>"INR"</code> on each of a million order objects, you write it once, on the class. Every instance can read it from there.</p>
+    <div class="split">
+      <div>
+<pre class="py">class Order:
+    currency = "INR"                 # class attribute: one copy, on the class
+
+    def __init__(self, order_id, amount):
+        self.order_id = order_id     # instance attributes: one per object
+        self.amount = amount
+
+o1 = Order(101, 260)
+o2 = Order(105, 90)
+print(o1.currency, o2.currency, Order.currency)
+o1.currency = "USD"                  # makes a NEW attribute on o1 only
+print(o1.currency, o2.currency, Order.currency)</pre>
+<pre class="out">INR INR INR
+USD INR INR</pre>
+        <p style="margin-top:12px">A <b>class attribute</b> is written in the class body, outside any method. An <b>instance attribute</b> is set through <code>self</code>, usually in <code>__init__</code>.</p>
+        <p><b>How Python finds <code>o2.currency</code>:</b> it looks on the object first. <code>o2</code> has no <code>currency</code> of its own, so Python looks on the class and finds <code>"INR"</code>.</p>
+        <p><b>Writing is different from reading.</b> <code>o1.currency = "USD"</code> never touches the class. It creates an instance attribute on <code>o1</code> that hides the class one, for <code>o1</code> only. To change it for everyone, write to the class: <code>Order.currency = "AED"</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f5"></div>
+        <p class="cap">The class attribute is shown once, on the blueprint. Read it through an instance and watch where Python looks; assign through an instance and watch a new attribute appear.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a list as a class attribute</h4>
+      <p>A list on the class is one list shared by every order. <code>.append</code> changes that one list; it doesn't assign, so no instance attribute is made:</p>
+<pre class="py">class Order:
+    tags = []                        # one list for ALL orders
+    def __init__(self, order_id):
+        self.order_id = order_id
+
+a = Order(101)
+b = Order(102)
+a.tags.append("vip")
+print(b.tags)</pre>
+<pre class="out">['vip']</pre>
+      <p style="margin-top:10px">Order 102 is suddenly "vip". Give each object its own list in <code>__init__</code>: <code>self.tags = []</code>.</p>
+    </div>
+    <details class="deeper"><summary>Go deeper: good uses of class attributes</summary><div>
+      <p>Use class attributes for values that really are the same for every instance: constants such as <code>currency</code>, a set of <code>VALID_STATUSES</code>, a table name, or a counter (<code>Order.created += 1</code> in <code>__init__</code>). Keep anything that varies per object in <code>self</code>.</p>
+      <p><code>vars(o1)</code> after the code above shows <code>{'order_id': 101, 'amount': 260, 'currency': 'USD'}</code>, while <code>vars(o2)</code> has no <code>currency</code> key: o2 keeps reading the class's copy.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 17</span>
+    <h2>How do you make print show something useful?</h2>
+    <p class="plain"><b>In plain words:</b> print an <code>Order</code> right now and you get <code>&lt;__main__.Order object at 0xfe20b8&gt;</code>: the type and a memory address, useless in a log. Two special methods fix it: <code>__repr__</code> for developers (logs, lists, the debugger) and <code>__str__</code> for people (<code>print</code>).</p>
+    <div class="split">
+      <div>
+        <p>Methods named <code>__like_this__</code> are <b>dunder methods</b> (also called magic methods). You never call them by name; Python calls them when you use a built-in feature. You already wrote one: <code>__init__</code> runs when you call the class.</p>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order(order_id={self.order_id}, amount={self.amount}, status={self.status!r})"
+
+    def __str__(self):
+        return f"Order #{self.order_id}: ₹{self.amount:,} ({self.status})"
+
+o = Order(108, 1046, "DELIVERED")
+print(o)
+print(repr(o))
+print([o, Order(105, 90)])</pre>
+<pre class="out">Order #108: ₹1,046 (DELIVERED)
+Order(order_id=108, amount=1046, status='DELIVERED')
+[Order(order_id=108, amount=1046, status='DELIVERED'), Order(order_id=105, amount=90, status='PENDING')]</pre>
+        <p style="margin-top:12px"><code>{self.status!r}</code> puts the <code>repr</code> of the status into the f-string, so the text gets its quotes: <code>'DELIVERED'</code>. <code>{self.amount:,}</code> adds the thousands comma (lesson 06).</p>
+        <ul>
+          <li><code>print(o)</code>, <code>str(o)</code> and <code>f"{o}"</code> use <code>__str__</code>. If there is no <code>__str__</code>, they fall back to <code>__repr__</code>.</li>
+          <li><code>repr(o)</code>, a list of orders, and the last line of a box on this page use <code>__repr__</code>.</li>
+          <li>A good <code>__repr__</code> looks like the code that would build the object again. If you write only one of the two, write <code>__repr__</code>.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="Which methods the class has"></div>
+        <div class="rt" id="f6tbl"></div>
+        <p class="say" id="f6say" aria-live="polite"></p>
+        <p class="cap">Add the methods one at a time and see which one each expression uses. The address <code>0xfe20b8</code> changes every run.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: printing inside __repr__</h4><p>These methods must <code>return</code> a string. If <code>__repr__</code> calls <code>print(...)</code> instead, it returns <code>None</code>, and <code>print(o)</code> fails with <code>TypeError: __str__ returned non-string (type NoneType)</code>.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 17</span>
+    <h2>How do ==, &lt;, len() and for work on your objects?</h2>
+    <p class="plain"><b>In plain words:</b> Python turns operators and built-in functions into method calls. <code>a == b</code> becomes <code>a.__eq__(b)</code>; <code>len(r)</code> becomes <code>r.__len__()</code>. Write those methods, and your objects work with ordinary Python.</p>
+    <div class="split">
+      <div>
+        <p><b>Comparing orders.</b> Two orders with the same id are the same order, and sorting should go by amount:</p>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount})"
+
+    def __eq__(self, other):         # ==  : same id means same order
+        return isinstance(other, Order) and self.order_id == other.order_id
+
+    def __lt__(self, other):         # <   : lets sorted() work
+        return self.amount < other.amount
+
+    def __hash__(self):              # lets orders go in a set or be dict keys
+        return hash(self.order_id)
+
+print(Order(101, 260) == Order(101, 999))
+print(sorted([Order(102, 778), Order(101, 260), Order(108, 1046)]))
+print(len({Order(108, 1046), Order(108, 1046), Order(103, 448)}))</pre>
+<pre class="out">True
+[Order(101, 260), Order(102, 778), Order(108, 1046)]
+2</pre>
+        <p style="margin-top:12px"><code>isinstance(other, Order)</code> is <code>True</code> when <code>other</code> is an <code>Order</code>, so comparing an order with a string gives <code>False</code> instead of crashing. Without <code>__eq__</code>, <code>==</code> only asks "is this the very same object?", so two separate <code>Order(101, 260)</code> objects are not equal. <code>hash()</code> turns a value into a number that sets and dicts use to find things fast. Equal objects must give equal hashes, so hash the same field that <code>__eq__</code> compares.</p>
+        <p><b>Making a container.</b> A restaurant holds menu items. With <code>__len__</code>, <code>__iter__</code>, <code>__contains__</code> and <code>__getitem__</code>, it works with <code>len</code>, <code>for</code>, <code>in</code> and <code>[ ]</code>:</p>
+<pre class="py">class MenuItem:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+    def __repr__(self):
+        return f"MenuItem({self.name!r}, {self.price})"
+
+class Restaurant:
+    def __init__(self, name, items):
+        self.name = name
+        self.items = list(items)
+    def __len__(self):                    # len(r)
+        return len(self.items)
+    def __iter__(self):                   # for item in r
+        return iter(self.items)
+    def __contains__(self, dish):         # "Masala Dosa" in r
+        return any(item.name == dish for item in self.items)
+    def __getitem__(self, i):             # r[0]
+        return self.items[i]
+
+r = Restaurant("Udupi Upahar", [MenuItem("Masala Dosa", 90),
+               MenuItem("Idli Vada", 70), MenuItem("Filter Coffee", 40)])
+print(len(r), r[0])
+for item in r:
+    print(item.name, item.price)
+print("Masala Dosa" in r, "Butter Chicken" in r)</pre>
+<pre class="out">3 MenuItem('Masala Dosa', 90)
+Masala Dosa 90
+Idli Vada 70
+Filter Coffee 40
+True False</pre>
+        <p style="margin-top:12px"><code>iter(self.items)</code> hands back the list's own one-at-a-time walker, so <code>for</code> walks the menu. Lesson 10 explains iterators properly.</p>
+      </div>
+      <div class="figure">
+        <div id="f7"></div>
+        <p class="cap">Pick an expression. You write the left box; Python calls the middle one; the right box is the answer.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: no __lt__, or __eq__ without __hash__</h4>
+      <p>Sort objects that have no <code>__lt__</code> and you get <code>TypeError: '&lt;' not supported between instances of 'Order' and 'Order'</code>. Add <code>__lt__</code>, or sort with a key: <code>sorted(orders, key=lambda o: o.amount)</code>.</p>
+      <p>Define <code>__eq__</code> but not <code>__hash__</code>, and Python makes the objects unhashable, so <code>{o1, o2}</code> fails with <code>TypeError: unhashable type: 'Order'</code>. Add a <code>__hash__</code> that uses the same field as <code>__eq__</code>.</p>
+    </div>
+    <details class="deeper"><summary>Go deeper: more dunders, and NotImplemented</summary><div>
+      <p>Other common ones: <code>__enter__</code> and <code>__exit__</code> make <code>with obj:</code> work (lesson 10), <code>__call__</code> lets you call an object like a function, <code>obj()</code>, and <code>__add__</code> makes <code>a + b</code> work.</p>
+      <p>With only <code>__lt__</code>, <code>a &gt; b</code> also works: Python tries <code>b.__lt__(a)</code> instead. For <code>&lt;=</code> and <code>&gt;=</code> as well, put <code>@functools.total_ordering</code> above the class and it fills in the rest from <code>__eq__</code> and <code>__lt__</code>.</p>
+      <p>Library code often returns <code>NotImplemented</code> from <code>__eq__</code> for a foreign type (instead of <code>False</code>). That lets Python ask the other object too.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 17</span>
+    <h2>@property: a value worked out each time you read it</h2>
+    <p class="plain"><b>In plain words:</b> "Is this order delivered?" depends on the status. If you store the answer once, it goes stale when the status changes. A <b>property</b> looks like an attribute, <code>o.is_delivered</code> with no brackets, but runs a small method every time you read it.</p>
+    <div class="split">
+      <div>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    @property
+    def is_delivered(self):
+        return self.status == "DELIVERED"
+
+o = Order(101, 260, "DELIVERED")
+print(o.is_delivered)
+o.status = "CANCELLED"
+print(o.is_delivered)</pre>
+<pre class="out">True
+False</pre>
+        <p style="margin-top:12px">The <code>@property</code> line above the <code>def</code> is a <b>decorator</b>: a label that changes what the <code>def</code> under it does. Here it turns the method into a read-only attribute. You will meet <code>@classmethod</code>, <code>@staticmethod</code> and <code>@dataclass</code> next; <a data-l="10" href="#">lesson 10</a> explains how decorators work and how to write your own. For now, read <code>@property</code> as "work this out whenever someone reads it".</p>
+        <p><b>The underscore habit.</b> A name that starts with one underscore, like <code>self._rows</code>, means "internal, please don't touch from outside". Python doesn't enforce it; it is a polite sign. A property is a neat way to show a value from inside:</p>
+<pre class="py">class Batch:
+    def __init__(self, rows):
+        self._rows = list(rows)      # internal
+
+    @property
+    def size(self):
+        return len(self._rows)
+
+b = Batch([260, 778, 448])
+print(b.size)</pre>
+<pre class="out">3</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="New status"></div>
+        <pre id="f8code"></pre>
+        <div class="objs" id="f8cards"></div>
+        <p class="say" id="f8say" aria-live="polite"></p>
+        <p class="cap">Two versions of the same order. One stored <code>is_delivered</code> once in <code>__init__</code>; the other uses <code>@property</code>. Change the status and compare.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: brackets, or assigning to a property</h4>
+      <p><code>o.is_delivered()</code> reads the property (a <code>bool</code>) and then tries to call it: <code>TypeError: 'bool' object is not callable</code>. Drop the brackets.</p>
+      <p><code>o.is_delivered = True</code> fails with <code>AttributeError: property 'is_delivered' of 'Order' object has no setter</code>. Change the status instead; the property follows.</p>
+    </div>
+    <details class="deeper"><summary>Go deeper: setters, and caching</summary><div>
+      <p>A property can also check values when they are set. This is called <b>encapsulation</b>: the object guards its own data.</p>
+<pre class="py">class Order:
+    def __init__(self, amount):
+        self.amount = amount              # goes through the setter below
+
+    @property
+    def amount(self):
+        return self._amount
+
+    @amount.setter
+    def amount(self, value):
+        if value &lt; 0:
+            raise ValueError(f"amount can't be negative: {value}")
+        self._amount = value
+
+o = Order(260)
+o.amount = 448
+print(o.amount)</pre>
+<pre class="out">448</pre>
+      <p style="margin-top:10px"><code>Order(-90)</code> would raise <code>ValueError: amount can't be negative: -90</code>. For a value that is slow to work out and never changes, <code>@functools.cached_property</code> computes it once, on first read.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 17</span>
+    <h2>@classmethod and @staticmethod: another way in, and a helper</h2>
+    <p class="plain"><b>In plain words:</b> orders often arrive as CSV lines, not as neat values. A <b>class method</b> is a second way to build an object: <code>Order.from_csv_row(line)</code> splits the line and then calls the normal constructor. A <b>static method</b> is a plain helper function that lives in the class because it belongs with it.</p>
+    <div class="split">
+      <div>
+<pre class="py">class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount}, {self.status!r})"
+
+    @classmethod
+    def from_csv_row(cls, line):
+        parts = line.split(",")
+        return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper())
+
+    @staticmethod
+    def is_valid_amount(text):
+        return text.strip().isdigit()
+
+print(Order.from_csv_row("102,1,3,2026-03-01,778,delivered,CARD"))
+print(Order.is_valid_amount("260"), Order.is_valid_amount("32O"))</pre>
+<pre class="out">Order(102, 778, 'DELIVERED')
+True False</pre>
+        <p style="margin-top:12px">The CSV line has the columns of <code>data/orders.csv</code>: position 0 is the id, 4 the amount and 5 the status. Three kinds of method, told apart by what Python passes in first:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Kind</th><th>First parameter</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td>normal method</td><td><code>self</code>, the object</td><td>work on one object</td></tr>
+            <tr><td><code>@classmethod</code></td><td><code>cls</code>, the class</td><td>other ways to build an object</td></tr>
+            <tr><td><code>@staticmethod</code></td><td>nothing extra</td><td>a helper that needs neither</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><code>cls(...)</code> means the same as <code>Order(...)</code> here. Writing <code>cls</code> rather than <code>Order</code> pays off with child classes (step 10): <code>CheckedOrder.from_csv_row(...)</code> then builds a <code>CheckedOrder</code>. You will see class-method constructors everywhere: <code>Config.from_file(path)</code>, <code>pd.DataFrame.from_dict(...)</code>, <code>datetime.fromisoformat(...)</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f9"></div>
+        <p class="cap">Pick a call and press Next step: see what fills the first slot in each kind of method.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting @classmethod</h4><p>Without the decorator, <code>from_csv_row</code> is a normal method. Called on the class, nothing fills <code>cls</code> for you, so your line lands in <code>cls</code> and Python reports <code>TypeError: Order.from_csv_row() missing 1 required positional argument: 'line'</code>.</p></div>
+    <div class="try"><h3>Try it</h3><p>This reads the real practice file <code>data/orders.csv</code>, keeps the rows with a valid amount, and builds an <code>Order</code> from each.</p><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 17</span>
+    <h2>Inheritance: a family of classes that share code</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun reads orders from a CSV file and from an API. Both are "sources": each has a name, can describe itself, and can read rows. Only <em>how</em> they read differs. <b>Inheritance</b> lets <code>CsvSource</code> and <code>ApiSource</code> start from a shared <code>Source</code> class and change only the reading part.</p>
+    <div class="split">
+      <div>
+<pre class="py">import csv
+import requests
+
+class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} reading {self.name}"
+    def read(self):
+        return []
+
+class CsvSource(Source):             # a CsvSource is a kind of Source
+    def read(self):                  # replaces Source.read
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class ApiSource(Source):
+    def read(self):
+        return requests.get(self.name).json()["data"]
+
+csv_src = CsvSource("data/orders.csv")
+api_src = ApiSource("https://api.foodrun.test/v1/orders")
+print(csv_src.describe(), "->", len(csv_src.read()), "rows")
+print(api_src.describe(), "->", len(api_src.read()), "rows")</pre>
+<pre class="out">CsvSource reading data/orders.csv -> 14 rows
+ApiSource reading https://api.foodrun.test/v1/orders -> 5 rows</pre>
+        <ul style="margin-top:12px">
+          <li><code>class CsvSource(Source):</code> means CsvSource <b>inherits from</b> Source. Source is the <b>parent</b> (or base) class; CsvSource is a <b>child</b> class (or subclass).</li>
+          <li>The child gets every method of the parent for free. Neither child writes <code>__init__</code> or <code>describe</code>, yet both have them.</li>
+          <li>A method in the child with the same name as one in the parent <b>overrides</b> it: <code>CsvSource.read</code> is used instead of <code>Source.read</code>.</li>
+          <li><code>type(self).__name__</code> is the name of the object's class, so the one shared <code>describe</code> prints the right name for each child.</li>
+          <li><code>requests.get(url).json()["data"]</code> asks FoodRun's practice API for one page of orders (5 of them). The API on this page is a practice stand-in that works offline; the same code works against real APIs. <a data-l="13" href="#">Lesson 13</a> covers <code>requests</code>.</li>
+        </ul>
+        <p><b>How Python finds a method.</b> For <code>csv_src.read()</code>, Python looks in the object's class first, then its parent, then the parent's parent, up to <code>object</code>, the root class every class inherits from. The first match wins. That search order is the <b>MRO</b>, the method resolution order, and you can print it: <code>CsvSource.__mro__</code> is <code>(CsvSource, Source, object)</code>.</p>
+        <p>A child object counts as its parent type too: <code>isinstance(csv_src, Source)</code> is <code>True</code>. Inheritance models an "is a" relationship.</p>
+      </div>
+      <div class="figure">
+        <div id="f10"></div>
+        <p class="cap">Pick an object, then click a method. Python starts at the object's class and walks up until it finds a class that has the method.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a method no class in the chain has</h4><p>If Python reaches <code>object</code> without a match, you get <code>AttributeError: 'CsvSource' object has no attribute 'page_count'</code>. Check the spelling, and check which class you put the method in.</p></div>
+    <details class="deeper"><summary>Go deeper: what object gives you, and several parents</summary><div>
+      <p><code>object</code> supplies the defaults you saw earlier: the unhelpful <code>__repr__</code>, an <code>__eq__</code> that means "same object", and <code>__hash__</code>. Your classes override them.</p>
+      <p>A class can have several parents, <code>class C(A, B):</code>. Python then lines all ancestors up in one MRO using a rule called C3 linearisation; <code>C.__mro__</code> shows the result. Small "mixin" classes that add one feature are the common use. Keep it rare: two levels of inheritance are usually plenty.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 17</span>
+    <h2>super(): extend the parent instead of replacing it</h2>
+    <p class="plain"><b>In plain words:</b> an API source needs a URL as well as a name. <code>ApiSource</code> writes its own <code>__init__</code> for that, but it still wants <code>Source.__init__</code> to set the name. <code>super().__init__(name)</code> means "run the parent's version of this method too".</p>
+    <div class="split">
+      <div>
+<pre class="py">import requests
+
+class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        super().__init__(name)       # the parent sets self.name
+        self.url = url               # then add what is new
+    def read(self):
+        return requests.get(self.url).json()["data"]
+
+api = ApiSource("orders", "https://api.foodrun.test/v1/orders")
+print(api.describe())
+print([o["order_id"] for o in api.read()])</pre>
+<pre class="out">ApiSource 'orders'
+[101, 102, 103, 104, 105]</pre>
+        <p style="margin-top:12px">Writing <code>__init__</code> in the child overrides the parent's <code>__init__</code> completely: Python finds the child's first and stops looking. <code>super()</code> gives you the next class up the MRO, so <code>super().__init__(name)</code> runs <code>Source.__init__</code> on the same object. Step through both versions to see the difference.</p>
+        <p>The same works in any method. A child can extend <code>describe</code> instead of replacing it: <code>return super().describe() + f" at {self.url}"</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f11"></div>
+        <p class="cap">Step through. Without <code>super().__init__</code>, the parent's code never runs and the object never gets a <code>name</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting super().__init__</h4><p>Nothing fails when the object is created. The error comes later, far from the cause, the first time something reads the missing attribute: <code>AttributeError: 'ApiSource' object has no attribute 'name'</code>. When a child writes <code>__init__</code>, make <code>super().__init__(...)</code> its first line.</p></div>
+    <details class="deeper"><summary>Go deeper: super() with several parents</summary><div>
+      <p><code>super()</code> means "the next class in this object's MRO", not simply "my parent". With several parents, each class calling <code>super()</code> lets every class in the chain run exactly once. Old Python 2 code writes <code>super(ApiSource, self).__init__(name)</code>; in Python 3 the short form does the same.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 17</span>
+    <h2>Abstract base classes: a contract every source must keep</h2>
+    <p class="plain"><b>In plain words:</b> in step 10, <code>Source.read()</code> quietly returns <code>[]</code>, so a new source that forgets to write <code>read()</code> looks fine and reads nothing. An <b>abstract base class</b> (ABC) turns "every source must have <code>read()</code>" into a rule that Python checks the moment you create an object.</p>
+    <div class="split">
+      <div>
+<pre class="py">from abc import ABC, abstractmethod
+import csv
+import requests
+
+class Source(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def read(self):                  # every child MUST write its own read
+        ...
+
+    def describe(self):              # shared behaviour, inherited
+        return f"{type(self).__name__} reading {self.name}"
+
+class CsvSource(Source):
+    def read(self):
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class ApiSource(Source):
+    def read(self):
+        return requests.get(self.name).json()["data"]
+
+sources = [CsvSource("data/orders.csv"), ApiSource("https://api.foodrun.test/v1/orders")]
+for src in sources:                  # same call, different behaviour
+    print(src.describe(), "->", len(src.read()), "records")</pre>
+<pre class="out">CsvSource reading data/orders.csv -> 14 records
+ApiSource reading https://api.foodrun.test/v1/orders -> 5 records</pre>
+        <p style="margin-top:12px">Inheriting from <code>ABC</code> and marking a method <code>@abstractmethod</code> makes it a requirement. The <code>...</code> (called Ellipsis) means "no body here", like <code>pass</code>. You can't create a <code>Source</code> itself, or any child that left <code>read</code> out:</p>
+<pre class="err">TypeError: Can't instantiate abstract class Source without an implementation for abstract method 'read'</pre>
+        <p style="margin-top:12px"><b>Polymorphism</b> ("many shapes") is what the loop shows: it calls <code>src.read()</code> without caring which kind of source it has, and each object answers in its own way. Add a <code>DbSource</code> next month and the loop doesn't change.</p>
+        <p><b>Duck typing.</b> Python doesn't even need the shared parent for that loop to run. Any object with a <code>read()</code> method works: "if it walks like a duck and quacks like a duck, it's a duck". The ABC adds the safety check and documents the contract; duck typing gives the flexibility. Try the <b>FakeSource</b> chip below.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f12pick" role="group" aria-label="Class to create"></div>
+        <div id="f12box"></div>
+        <p class="say" id="f12say" aria-live="polite"></p>
+        <p class="cap">Pick a class to create an object from. Python checks that every abstract method has been written somewhere in the class's family.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: typing.Protocol, and the four pillars</summary><div>
+      <p><b>Protocols</b> write duck typing down for type checkers. A <code>Protocol</code> lists the methods an object must have, without any inheritance. <code>mypy</code> then checks callers before you run anything; at runtime nothing changes.</p>
+<pre class="py">from typing import Protocol
+
+class Readable(Protocol):
+    def read(self) -&gt; list[dict]: ...
+
+class FakeSource:                     # does NOT inherit from Readable
+    def read(self) -&gt; list[dict]:
+        return [{"order_id": 101}]
+
+def count_rows(src: Readable) -&gt; int:
+    return len(src.read())
+
+print(count_rows(FakeSource()))</pre>
+<pre class="out">1</pre>
+      <p style="margin-top:10px">The <b>four pillars of OOP</b> (object-oriented programming), a favourite interview question: <b>encapsulation</b> (an object guards its own data, as with properties in step 8), <b>abstraction</b> (show what an object does, hide how; ABCs), <b>inheritance</b> (step 10) and <b>polymorphism</b> (this step).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 17</span>
+    <h2>Composition: build objects out of other objects</h2>
+    <p class="plain"><b>In plain words:</b> inheritance says "is a": a <code>CsvSource</code> is a <code>Source</code>. <b>Composition</b> says "has a": a <code>Pipeline</code> has a source, some cleaning steps and a loader. You plug parts in, instead of growing an ever-deeper family tree.</p>
+    <div class="split">
+      <div>
+<pre class="py">import csv
+
+class CsvSource:
+    def __init__(self, path):
+        self.path = path
+    def read(self):
+        with open(self.path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class CountLoader:
+    def load(self, rows):
+        return len(rows)
+
+def clean_status(rows):
+    for r in rows:
+        r["status"] = r["status"].strip().upper()
+    return rows
+
+def only_delivered(rows):
+    return [r for r in rows if r["status"] == "DELIVERED"]
+
+class Pipeline:
+    def __init__(self, source, transforms, loader):
+        self.source = source             # has a source
+        self.transforms = transforms     # has a list of steps
+        self.loader = loader             # has a loader
+
+    def run(self):
+        rows = self.source.read()
+        for t in self.transforms:
+            rows = t(rows)
+        return self.loader.load(rows)
+
+p = Pipeline(CsvSource("data/orders.csv"), [clean_status, only_delivered], CountLoader())
+print(p.run(), "delivered rows")</pre>
+<pre class="out">11 delivered rows</pre>
+        <p style="margin-top:12px"><code>Pipeline</code> doesn't care what kind of source or loader it holds, only that they have <code>read()</code> and <code>load()</code> (duck typing again). Swap in an API source tomorrow, or a fake loader in a test (lesson 16), without changing one line of <code>Pipeline</code>. The cleaning steps are plain functions: not everything has to be a class.</p>
+        <p><b>Rule of thumb:</b> prefer composition. Use inheritance for a true "is a" with shared behaviour, or when a framework asks for it (an Airflow operator inherits from <code>BaseOperator</code>).</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Plug in a source</p>
+        <div class="pick" id="f13src" role="group" aria-label="Source"></div>
+        <p class="lbl">Plug in a loader</p>
+        <div class="pick" id="f13ld" role="group" aria-label="Loader"></div>
+        <div class="pipe" id="f13pipe"></div>
+        <div class="flow" id="f13flow" aria-live="polite"></div>
+        <p class="cap">Swap the parts. <code>Pipeline.run</code> stays exactly the same; only what flows through it changes.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: deep family trees</h4><p><code>Source → FileSource → CsvSource → GzipCsvSource → DailyGzipCsvSource</code>: to understand the bottom class you must read five. If a feature can be a part you plug in (a decompressor, a date filter), make it a part.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 17</span>
+    <h2>@dataclass: let Python write the boring methods</h2>
+    <p class="plain"><b>In plain words:</b> most classes in data work are records: a few named fields and not much behaviour. Writing <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> by hand for each one is repetitive. Put <code>@dataclass</code> above the class, list the fields with their types, and Python writes those three methods for you.</p>
+    <div class="split">
+      <div>
+<pre class="py">from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    amount: int
+    status: str = "PENDING"
+
+o = Order(101, 1, 260, "DELIVERED")
+print(o)
+print(o == Order(101, 1, 260, "DELIVERED"))
+print(Order(105, 4, 90))</pre>
+<pre class="out">Order(order_id=101, customer_id=1, amount=260, status='DELIVERED')
+True
+Order(order_id=105, customer_id=4, amount=90, status='PENDING')</pre>
+        <ul style="margin-top:12px">
+          <li>Each <code>name: type</code> line is a <b>field</b>. The types are type hints, as in lesson 05.</li>
+          <li><code>= "PENDING"</code> gives a field a default. As with function parameters, fields with defaults must come after fields without; otherwise you get <code>TypeError: non-default argument 'amount' follows default argument</code>.</li>
+          <li>The generated <code>__eq__</code> compares all the fields, so two orders with the same values are equal.</li>
+          <li><code>@dataclass</code> is a decorator on a class, a label that changes what the class does (<a data-l="10" href="#">lesson 10</a>). The result is still a normal class: add methods and properties as usual.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div id="f14"></div>
+        <p class="cap">Left: the class written by hand. Right: the dataclass. Show what <code>@dataclass</code> writes for you, then click a field to see every place it appears.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: thinking the types are checked</h4><p><code>Order("101", 1, "260")</code> works without a word: a dataclass stores whatever you pass. Type hints are notes for people and tools such as mypy. Step 16 shows how to add real checks.</p></div>
+    <details class="deeper"><summary>Go deeper: more options, and PySpark</summary><div>
+      <p>Python 3.10 added <code>@dataclass(slots=True)</code> (less memory, and typos like <code>o.staus = ...</code> raise an error) and <code>@dataclass(kw_only=True)</code> (every field must be passed by name). <code>dataclasses.fields(Order)</code> lists the fields, which helps when you write generic code such as "turn any dataclass into a CSV header".</p>
+      <p><b>In PySpark</b>, <code>spark.createDataFrame([asdict(o) for o in orders])</code> turns a list of dataclasses into a DataFrame (<code>asdict</code> is in step 15). Spark's schemas, <code>StructType([StructField("amount", IntegerType())])</code>, play the same role for DataFrames that typed fields play here. Spark's <code>Row</code> objects behave like named tuples: <code>row.amount</code>, <code>row["amount"]</code>, <code>row.asDict()</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 17</span>
+    <h2>Dataclass tools: default_factory, asdict, replace and order</h2>
+    <p class="plain"><b>In plain words:</b> four everyday tools. A default list that each order gets fresh. Turning a record into a dict. Copying a record with one change. And sorting records without writing <code>__lt__</code>.</p>
+    <div class="split">
+      <div>
+<pre class="py">from dataclasses import dataclass, field, asdict, replace
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    amount: int
+    status: str = "PENDING"
+    tags: list[str] = field(default_factory=list)   # a new list per order
+
+o = Order(101, 1, 260, "DELIVERED")
+o.tags.append("first-order")
+print(o)
+print(Order(102, 1, 778).tags)
+print(asdict(o))
+print(replace(o, status="CANCELLED"))</pre>
+<pre class="out">Order(order_id=101, customer_id=1, amount=260, status='DELIVERED', tags=['first-order'])
+[]
+{'order_id': 101, 'customer_id': 1, 'amount': 260, 'status': 'DELIVERED', 'tags': ['first-order']}
+Order(order_id=101, customer_id=1, amount=260, status='CANCELLED', tags=['first-order'])</pre>
+        <ul style="margin-top:12px">
+          <li><code>field(default_factory=list)</code> calls <code>list()</code> for each new object, so every order gets its own empty list. Order 102's tags stayed empty.</li>
+          <li><code>asdict(o)</code> gives a plain dict, ready for <code>json.dumps</code>, a CSV writer or a DataFrame.</li>
+          <li><code>replace(o, status="CANCELLED")</code> makes a <em>copy</em> with that change. <code>o</code> itself is not changed.</li>
+        </ul>
+        <p><b>Sorting with <code>order=True</code>.</b> This option writes <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> for you. They compare the fields in the order you wrote them, like tuples: first <code>price</code>, then <code>name</code> for a tie.</p>
+<pre class="py">from dataclasses import dataclass
+
+@dataclass(order=True)
+class MenuItem:
+    price: int
+    name: str
+
+menu = [MenuItem(90, "Masala Dosa"), MenuItem(40, "Filter Coffee"),
+        MenuItem(249, "Veg Biryani"), MenuItem(249, "Dal Makhani")]
+for item in sorted(menu):
+    print(item)</pre>
+<pre class="out">MenuItem(price=40, name='Filter Coffee')
+MenuItem(price=90, name='Masala Dosa')
+MenuItem(price=249, name='Dal Makhani')
+MenuItem(price=249, name='Veg Biryani')</pre>
+        <p style="margin-top:12px">The two ₹249 dishes were sorted by name. Because the field order decides the sort, <code>price</code> had to come first. When you want a different order just once, <code>sorted(menu, key=lambda m: m.name)</code> is clearer.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f15pick" role="group" aria-label="Tool"></div>
+        <pre id="f15code"></pre>
+        <div class="objs" id="f15cards"></div>
+        <pre class="sout" id="f15out"></pre>
+        <p class="cap">Pick a tool to see what it does to the order cards.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a plain [] as a default</h4><p>It is the mutable-default trap from lesson 05, and dataclasses refuse it outright. <code>tags: list = []</code> fails when the class is defined:</p>
+<pre class="err">ValueError: mutable default &lt;class 'list'&gt; for field tags is not allowed: use default_factory</pre>
+    <p style="margin-top:10px">Write <code>tags: list[str] = field(default_factory=list)</code>. The same goes for dicts (<code>default_factory=dict</code>) and sets.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 17</span>
+    <h2>Check every record in __post_init__</h2>
+    <p class="plain"><b>In plain words:</b> <code>orders.csv</code> has an amount typed <code>32O</code> (with a letter O), and FoodRun must never store a negative amount. A dataclass runs a method called <code>__post_init__</code> right after the <code>__init__</code> it wrote. That is the place to check and clean the values, and to <code>raise ValueError</code> for bad ones, so a bad order can never exist.</p>
+    <div class="split">
+      <div>
+<pre class="py">from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+    def __post_init__(self):
+        if isinstance(self.amount, str):         # text straight from a CSV
+            if not self.amount.strip().isdigit():
+                raise ValueError(f"order {self.order_id}: amount {self.amount!r} is not a number")
+            self.amount = int(self.amount)
+        if self.amount &lt; 0:
+            raise ValueError(f"order {self.order_id}: negative amount {self.amount}")
+        self.status = self.status.strip().upper()
+
+print(Order(102, "778", "delivered"))
+for args in [(110, "32O", "DELIVERED"), (114, -90, "DELIVERED"), (111, "", "PREPARING")]:
+    try:
+        Order(*args)
+    except ValueError as e:
+        print("rejected:", e)</pre>
+<pre class="out">Order(order_id=102, amount=778, status='DELIVERED')
+rejected: order 110: amount '32O' is not a number
+rejected: order 114: negative amount -90
+rejected: order 111: amount '' is not a number</pre>
+        <p style="margin-top:12px">The generated <code>__init__</code> stores the fields, then calls <code>self.__post_init__()</code>. If <code>__post_init__</code> raises, the caller never gets an object. With <code>try</code>/<code>except</code> (lesson 08) you sort good rows from bad ones. <code>Order(*args)</code> spreads the tuple into the three arguments (lesson 05). Order 114 is a made-up refund row, to show the negative check.</p>
+        <p>Notice that the field says <code>int</code> but you passed <code>"778"</code>. Type hints aren't enforced, so <code>__post_init__</code> is where <em>you</em> enforce them: here it accepts digits as text and turns them into an <code>int</code>.</p>
+      </div>
+      <div class="figure">
+        <div id="f16"></div>
+        <p class="cap">Send rows through the door one at a time. <code>__post_init__</code> cleans the good ones and turns the bad ones away with a clear reason.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Good to know: say which row and why</h4><p>A message like <code>order 110: amount '32O' is not a number</code> names the row, the field and the bad value (shown with <code>!r</code>, so an empty string shows as <code>''</code>). A plain <code>ValueError("bad")</code> leaves you searching a 2-million-row file.</p></div>
+    <div class="try"><h3>Try it</h3><p>Run it on the whole practice file: build an <code>Order</code> from every row of <code>data/orders.csv</code> and collect the rejects.</p><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- STEP 17 -->
+<section class="band alt" id="step-17">
+  <div class="in">
+    <span class="step-no">Step 17 of 17</span>
+    <h2>frozen=True: records that can't change by accident</h2>
+    <p class="plain"><b>In plain words:</b> once an order has passed the checks, nothing should quietly change it later. <code>frozen=True</code> makes every field read-only after the object is built. As a bonus, frozen dataclasses can go in sets and be dict keys, so you can drop exact duplicates such as the two copies of order 108.</p>
+    <div class="split">
+      <div>
+<pre class="py">from dataclasses import dataclass
+
+VALID_STATUSES = {"DELIVERED", "CANCELLED", "PREPARING", "OUT_FOR_DELIVERY", "PENDING"}
+
+@dataclass(frozen=True)
+class CleanOrder:
+    order_id: int
+    amount: int
+    status: str
+
+    def __post_init__(self):
+        if self.amount &lt; 0:
+            raise ValueError(f"order {self.order_id}: negative amount")
+        if self.status not in VALID_STATUSES:
+            raise ValueError(f"order {self.order_id}: bad status {self.status!r}")
+
+    @classmethod
+    def from_raw(cls, row):
+        return cls(int(row["order_id"]), int(row["amount"]), row["status"].strip().upper())
+
+print(CleanOrder.from_raw({"order_id": "102", "amount": "778", "status": " delivered"}))
+c = CleanOrder(108, 1046, "DELIVERED")
+print(len({c, CleanOrder(108, 1046, "DELIVERED")}))</pre>
+<pre class="out">CleanOrder(order_id=102, amount=778, status='DELIVERED')
+1</pre>
+        <p style="margin-top:12px">Try to change a field and Python refuses:</p>
+<pre class="err">dataclasses.FrozenInstanceError: cannot assign to field 'amount'</pre>
+        <p style="margin-top:12px">For a changed version, make a copy with <code>replace(c, amount=999)</code>; the original stays as it was.</p>
+        <p><b>Why does <code>from_raw</code> convert the text, not <code>__post_init__</code>?</b> Because frozen means frozen: even <code>__post_init__</code> can't write <code>self.amount = int(...)</code>. So the conversion happens in the class method before the object exists, and <code>__post_init__</code> only checks. This "convert in a class method, check in <code>__post_init__</code>" pattern is the one you will use in lesson 18.</p>
+        <h3 style="margin-top:18px">A config record</h3>
+        <p>Pipelines read their settings from a file. A frozen dataclass with a <code>from_file</code> class method gives you checked, read-only settings:</p>
+<pre>from dataclasses import dataclass
+import json, os
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    input_path: str
+    db_path: str
+    reject_threshold: float = 0.25
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_file(cls, path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        <span class="c"># an environment variable wins over the file</span>
+        data["log_level"] = os.environ.get("LOG_LEVEL", data.get("log_level", "INFO"))
+        return cls(**data)    <span class="c"># an unknown key raises TypeError: typos caught early</span></pre>
+        <p style="margin-top:12px"><code>cls(**data)</code> spreads the dict into keyword arguments (lesson 05). A typo in the file, such as <code>"input_pth"</code>, fails at once with <code>TypeError: PipelineConfig.__init__() got an unexpected keyword argument 'input_pth'</code>. The config chip in the box below writes a file and loads it.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f17pick" role="group" aria-label="Action"></div>
+        <pre id="f17code"></pre>
+        <div class="objs" id="f17cards"></div>
+        <pre class="sout" id="f17out"></pre>
+        <p class="cap">Try things on a frozen order. Changing it fails; copying with a change works; duplicates collapse in a set.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">dict, namedtuple, dataclass or pydantic?</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th></th><th>dict</th><th>namedtuple</th><th>dataclass</th><th>pydantic <code>BaseModel</code></th></tr></thead>
+      <tbody>
+        <tr><td>Field names checked</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Defaults</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Can change after creation</td><td>Yes</td><td>No</td><td>Yes (or <code>frozen</code>)</td><td>Yes</td></tr>
+        <tr><td>Type conversion and checks</td><td>No</td><td>No</td><td>By hand, in <code>__post_init__</code></td><td>Automatic: <code>"42"</code> becomes 42, with clear errors</td></tr>
+        <tr><td>In the standard library</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No (<code>pip install pydantic</code>)</td></tr>
+        <tr><td>Best for</td><td>Raw JSON</td><td>Tiny read-only records</td><td>Internal records and configs</td><td>API payloads and config files (FastAPI uses it)</td></tr>
+      </tbody>
+    </table></div>
+    <details class="deeper"><summary>Go deeper: namedtuple, pydantic, and changing a frozen field anyway</summary><div>
+      <p><b>namedtuple</b> is a tuple whose positions have names: <code>P = namedtuple("P", ["order_id", "amount"])</code>, then <code>p = P(101, 260)</code> gives <code>p.amount</code> and <code>p[1]</code>, both 260. Assigning <code>p.amount = 5</code> fails with <code>AttributeError: can't set attribute</code>.</p>
+      <p><b>pydantic</b> isn't part of this page's Python, so here is the shape to recognise. It converts and checks types for you:</p>
+<pre>from pydantic import BaseModel, field_validator
+
+class Order(BaseModel):
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+    @field_validator("amount")
+    @classmethod
+    def not_negative(cls, v):
+        if v &lt; 0:
+            raise ValueError("negative amount")
+        return v
+
+Order(order_id="110", amount="32O")
+<span class="c"># ValidationError: amount: Input should be a valid integer, unable to parse string as an integer</span></pre>
+      <p style="margin-top:10px"><b>Frozen and cleaning both?</b> Inside <code>__post_init__</code> of a frozen class you can still write with <code>object.__setattr__(self, "status", self.status.strip())</code>. It works, but the class-method pattern above is easier to read.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try17"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together: a small, checked order loader</h2>
+    <p class="plain"><b>In plain words:</b> read the messy order file through a <code>Source</code>, turn each row into a frozen, checked record, log and set aside the bad rows, drop the duplicate, and report delivered revenue. Every piece is from this page or an earlier lesson.</p>
+    <p>An abstract <code>Source</code> with a <code>CsvSource</code> child (steps 10 to 12), a frozen <code>CleanOrder</code> with <code>from_raw</code>, <code>__post_init__</code> and an <code>is_delivered</code> property (steps 8, 9, 16 and 17), and an <code>OrderLoader</code> that <em>has</em> a source (step 13). The log lines appear in grey: logging writes to stderr (lesson 08). You will build the full version in <a data-l="18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Class and objects</b><code>class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+o = Order(101, 260)
+o.amount        # 260</code></div>
+      <div><b>Method and self</b><code>def apply_discount(self, pct):
+    self.amount = ...
+
+o.apply_discount(10)
+# = Order.apply_discount(o, 10)</code></div>
+      <div><b>Class attribute</b><code>class Order:
+    currency = "INR"   # shared
+# o.currency = "USD" only changes o</code></div>
+      <div><b>Print nicely</b><code>def __repr__(self):  # devs, lists
+    return f"Order({self.order_id!r})"
+def __str__(self):   # print()
+    return f"Order #{self.order_id}"</code></div>
+      <div><b>Operators</b><code>__eq__  ==       __lt__  &lt; sorted
+__hash__ sets    __len__ len()
+__iter__ for     __contains__ in
+__getitem__ obj[i]</code></div>
+      <div><b>Property</b><code>@property
+def is_delivered(self):
+    return self.status == "DELIVERED"
+o.is_delivered      # no brackets</code></div>
+      <div><b>Class and static methods</b><code>@classmethod
+def from_csv_row(cls, line): ...
+@staticmethod
+def is_valid_amount(text): ...</code></div>
+      <div><b>Inheritance and super()</b><code>class ApiSource(Source):
+    def __init__(self, name, url):
+        super().__init__(name)
+        self.url = url
+ApiSource.__mro__</code></div>
+      <div><b>Abstract base class</b><code>from abc import ABC, abstractmethod
+class Source(ABC):
+    @abstractmethod
+    def read(self): ...</code></div>
+      <div><b>Dataclass</b><code>@dataclass
+class Order:
+    order_id: int
+    status: str = "PENDING"
+    tags: list = field(default_factory=list)</code></div>
+      <div><b>Dataclass tools</b><code>asdict(o)          # to a dict
+replace(o, x=1)    # copy, one change
+@dataclass(order=True)    # sortable
+@dataclass(frozen=True)   # read-only</code></div>
+      <div><b>Checks</b><code>def __post_init__(self):
+    if self.amount &lt; 0:
+        raise ValueError("negative amount")</code></div>
+    </div>
+    <h3 style="margin-top:22px">Six common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Forgetting <code>self</code></b> as the first parameter of a method ("takes 0 positional arguments but 1 was given"), or forgetting <code>self.</code> when setting an attribute.</li>
+      <li><b>A mutable class attribute</b> such as <code>tags = []</code> on the class: one list shared by every instance.</li>
+      <li><b><code>tags: list = []</code> in a dataclass</b>: an error. Use <code>field(default_factory=list)</code>.</li>
+      <li><b>Defining <code>__eq__</code> without <code>__hash__</code></b> when the objects go in sets or dict keys: Python makes them unhashable.</li>
+      <li><b>Deep inheritance trees.</b> Prefer composition: plug parts in.</li>
+      <li><b>Classes for things that should be plain functions.</b></li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Class vs object? What is <code>self</code>?</b><br>A class is the blueprint; an object (instance) is one thing built from it, with its own attribute values. <code>self</code> is the conventional name for the first parameter of a method: the object the method was called on. <code>o.m(x)</code> runs <code>Order.m(o, x)</code>.</p>
+      <p><b>Q. What does <code>__init__</code> do? Is it a constructor?</b><br>It fills in a new object's attributes, and it is usually called the constructor. Strictly, <code>__new__</code> creates the object and <code>__init__</code> initialises it. It must return <code>None</code>.</p>
+      <p><b>Q. <code>__repr__</code> vs <code>__str__</code>?</b><br><code>__repr__</code> is the unambiguous developer view, used by <code>repr()</code>, containers, the REPL and debuggers; ideally it looks like code that rebuilds the object. <code>__str__</code> is the readable view for <code>print()</code> and <code>str()</code>, and falls back to <code>__repr__</code>.</p>
+      <p><b>Q. <code>@classmethod</code> vs <code>@staticmethod</code> vs an instance method?</b><br>An instance method receives the object (<code>self</code>). A class method receives the class (<code>cls</code>) and is used for alternative constructors such as <code>from_csv_row</code>; it builds the right child class too. A static method receives nothing extra; it is a helper grouped with the class.</p>
+      <p><b>Q. What are inheritance, polymorphism and an abstract base class?</b><br>Inheritance: a child class reuses and extends a parent's code ("is a"). Polymorphism: different classes answer the same method call in their own way, so calling code doesn't care which it has. An ABC declares methods with <code>@abstractmethod</code> that every child must write; Python refuses to create objects that miss one.</p>
+      <p><b>Q. What does <code>@dataclass</code> generate? What does <code>frozen=True</code> do?</b><br><code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from the annotated fields; <code>order=True</code> adds the comparison methods. <code>frozen=True</code> makes assigning to a field raise <code>FrozenInstanceError</code> and makes instances hashable (usable in sets and as dict keys).</p>
+      <p><b>Q. Composition vs inheritance?</b><br>Inheritance is "is a" and ties the child to the parent's code. Composition is "has a": an object holds other objects and calls them, so parts can be swapped (a fake loader in tests) without changing the outer class. Prefer composition unless there is a real "is a" with shared behaviour.</p>
+      <p><b>Q. What are the four pillars of OOP?</b><br>Encapsulation (an object guards its own data), abstraction (show what, hide how), inheritance and polymorphism.</p>
+      <p><b>Q. What is the MRO?</b><br>The method resolution order: the list of classes Python searches, in order, to find an attribute. See it with <code>Cls.__mro__</code>. <code>super()</code> moves to the next class in it.</p>
+      <p><b>Q. Dataclass or pydantic?</b><br>Dataclasses for internal records and configs: standard library, light, checks written by hand in <code>__post_init__</code>. Pydantic when data comes from outside (API payloads, config files) and you want automatic type conversion and detailed validation errors.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'09');
+document.querySelectorAll('a[data-l]').forEach(a=>{const h=PY.lessonHref(PY.LESSONS.find(l=>l[0]===a.dataset.l));if(h)a.href=h;else a.removeAttribute('href')});
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|([rf]?"[^"]*"|[rf]?'[^']*')|(@\w+)|\b(class|def|return|if|elif|else|for|in|not|and|or|is|with|as|import|from|raise|pass|try|except|True|False|None|lambda)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3]||m[4])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const lines=el=>[...el.querySelectorAll('.ln')];
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+/* an object card: attrs = [[name, value, cls?]] */
+const card=(o)=>`<div class="ob${o.cls?' '+o.cls:''}"${o.id?` data-id="${esc(o.id)}"`:''}><header>${(o.tags||[]).map(t=>`<span class="tag${t==='self'||t==='cls'?' self':''}">${esc(t)}</span>`).join('')}<span class="t">${esc(o.title)}</span></header>${o.attrs.length?o.attrs.map(a=>`<div class="at${a[2]?' '+a[2]:''}"><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>`).join(''):'<div class="at"><span class="mut">(no attributes yet)</span></div>'}</div>`;
+
+/* ---------- line-by-line stepper with an Objects panel (steps 3 and 11) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],objs={},oorder=[],out=[];let chg=[],ochg=[];
+  const S={
+    set(n,v){vars[n]=v;if(!order.includes(n))order.push(n);chg.push(n)},
+    del(...ns){ns.forEach(n=>{delete vars[n];const k=order.indexOf(n);if(k>=0)order.splice(k,1)})},
+    obj(id,title){objs[id]={title,attrs:{},ord:[]};oorder.push(id);ochg.push(id)},
+    attr(id,a,v){const o=objs[id];o.attrs[a]=v;if(!o.ord.includes(a))o.ord.push(a);ochg.push(id+'.'+a)},
+    out(t){out.push(t)},
+    at(l,c){steps.push({l,c,vars:JSON.parse(JSON.stringify(vars)),order:order.slice(),objs:JSON.parse(JSON.stringify(objs)),oorder:oorder.slice(),chg,ochg,out:out.slice()});chg=[];ochg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick" role="group" aria-label="Program"></div>':''}<div class="stp"><div class="code"></div><div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Objects</p><div class="objs sobj" style="margin-bottom:10px"></div><p class="lbl">Printed</p><pre class="sw-out"></pre></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const code=el.querySelector('.code'),vars=el.querySelector('.vars'),objs=el.querySelector('.sobj'),sout=el.querySelector('.sw-out'),say=el.querySelector('.say'),sn=el.querySelector('.stepn'),pk=el.querySelector('.pick');
+  const B=a=>el.querySelector(`[data-a=${a}]`);
+  let P,steps,i,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const val=v=>v&&v.ref?`<span class="ref">→ ${esc(v.ref)}</span>`:`<span>${esc(v)}</span>`;
+  const draw=()=>{
+    const s=steps[i];
+    lines(code).forEach((ln,j)=>ln.classList.toggle('on',!!s&&j===s.l));
+    if(!s){vars.innerHTML='<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';objs.innerHTML='<span class="mut" style="font-size:13px">no objects yet</span>';sout.textContent='';say.textContent='Press Next step to run the first line.';}
+    else{
+      vars.innerHTML=s.order.length?s.order.map(n=>`<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b>${val(s.vars[n])}</div>`).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';
+      objs.innerHTML=s.oorder.length?s.oorder.map(id=>{const o=s.objs[id];const tags=s.order.filter(n=>s.vars[n]&&s.vars[n].ref===o.title);
+        return card({title:o.title,tags,cls:(tags.includes('self')?'hot':'')+(s.ochg.includes(id)?' new':''),attrs:o.ord.map(a=>[a,o.attrs[a],s.ochg.includes(id+'.'+a)?'new':''])})}).join(''):'<span class="mut" style="font-size:13px">no objects yet</span>';
+      sout.textContent=s.out.join('\n');say.textContent=s.c;
+    }
+    sn.textContent=`step ${i+1} of ${steps.length}`;
+    B('back').disabled=i<0;B('next').disabled=i>=steps.length-1;B('reset').disabled=i<0;
+    if(i>=steps.length-1)stopPlay();
+  };
+  const load=k=>{stopPlay();P=progs[k];code.innerHTML=codeHTML(P.code);steps=trace(P.run);i=-1;if(pk)press(pk,k);draw()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  B('next').onclick=()=>{if(i<steps.length-1){i++;draw()}};
+  B('back').onclick=()=>{stopPlay();if(i>=0){i--;draw()}};
+  B('reset').onclick=()=>{stopPlay();i=-1;draw()};
+  B('play').onclick=()=>{if(timer){stopPlay();return}if(i>=steps.length-1)i=-1;B('play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<steps.length-1){i++;draw()}else stopPlay()},1300)};
+  load(0);
+};
+
+/* ---------- "you write → Python runs" call figure (steps 4 and 9) ---------- */
+const callfig=(el,cfg)=>{
+  el.innerHTML=`<div class="pick" role="group" aria-label="Call"></div><div class="calls"><div class="cline cw"><small>You write</small><code></code></div><div class="cline cr"><small>Python runs</small><code></code></div><div class="cline cb"><small>Body</small><code></code></div></div><p class="lbl">Parameters</p><div class="pslots"></div><div class="objs"></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn pri nx">Next step</button><button type="button" class="btn z">Start again</button><span class="stepn"></span></div>`;
+  const q=s=>el.querySelector(s),pk=q('.pick'),cw=q('.cw'),cr=q('.cr'),cb=q('.cb'),ps=q('.pslots'),objs=q('.objs'),say=q('.say'),nx=q('.nx'),sn=q('.stepn');
+  let st,k=0,ph=0,hot={};
+  const reset=()=>{st=cfg.init();hot={}};
+  const draw=()=>{
+    const c=cfg.calls[k];
+    cw.querySelector('code').textContent=c.label;cw.className='cline cw on';
+    cr.querySelector('code').textContent=ph>=1?c.real:'…';cr.className='cline cr '+(ph>=1?'on':'off');
+    cb.querySelector('code').textContent=ph>=2?c.body:'…';cb.className='cline cb '+(ph>=2?'on':'off');
+    ps.innerHTML=c.slots.length?c.slots.map(s=>`<span class="ps${ph>=1?' fill':''}"><b>${esc(s[0])}</b><i>←</i>${ph>=1?esc(s[1]):'?'}</span>`).join(''):`<span class="ps none">${ph>=1?'nothing is passed in automatically':'?'}</span>`;
+    const target=ph>=1?c.target:null;
+    objs.innerHTML=st.order.map(id=>{const o=st.cards[id];const tags=[...(o.tags||[])];if(id===target&&c.slots[0])tags.push(c.slots[0][0]);
+      return card({title:o.title,tags,cls:(o.cls||'')+(id===target?' hot':'')+(hot[id]==='new'?' new':''),attrs:o.attrs.map(a=>[a[0],a[1],(hot[id+'.'+a[0]]?'new':'')+(a[2]?' '+a[2]:'')])})}).join('');
+    say.innerHTML=[c.say0||'This is the line you type. Press Next step to see what Python really does with it.',c.say1,st.last||''][ph]||'';
+    nx.disabled=ph>=2;sn.textContent=`step ${ph+1} of 3`;
+  };
+  pickRow(pk,cfg.calls.map(c=>c.label),i=>{k=i;ph=0;hot={};draw()});
+  nx.onclick=()=>{if(ph>=2)return;ph++;hot={};if(ph===2){const ch=cfg.calls[k].run(st)||[];ch.forEach(x=>hot[x]=x.includes('.')?1:'new')}draw()};
+  q('.z').onclick=()=>{reset();ph=0;draw()};
+  reset();press(pk,0);draw();
+};
+
+/* ---------- operator translator (step 7) ---------- */
+const xlate=(el,rows)=>{
+  el.classList.add('xl');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Expression"></div><div class="xflow"><div class="xb"><small>You write</small><code></code></div><div class="xb"><small>Python calls</small><code></code></div><div class="xb"><small>Result</small><code></code></div></div><p class="say" aria-live="polite"></p>`;
+  const bs=[...el.querySelectorAll('.xb')],say=el.querySelector('.say');let tm=[];
+  const show=i=>{const r=rows[i];tm.forEach(clearTimeout);tm=[];
+    bs.forEach(b=>{b.className='xb';b.querySelector('code').textContent=''});
+    [r[0],r[1],r[2]].forEach((t,j)=>{const f=()=>{bs[j].className='xb show'+(j===2&&r[4]?' bad':'');bs[j].querySelector('code').textContent=t};if(calm())f();else tm.push(setTimeout(f,j*380))});
+    say.innerHTML=r[3];};
+  pickRow(el.querySelector('.pick'),rows.map(r=>r[0]),show);press(el.querySelector('.pick'),0);show(0);
+};
+
+/* ---------- pick a snippet, see code, cards and output (steps 15 and 17) ---------- */
+const pickOut=(pk,codeEl,cardsEl,outEl,items)=>{
+  const show=i=>{const it=items[i];
+    codeEl.innerHTML=it.code.split('\n').map(hl).join('\n');
+    cardsEl.innerHTML=(it.cards||[]).map(card).join('');
+    outEl.textContent=it.out;outEl.classList.toggle('bad',!!it.err)};
+  pickRow(pk,items.map(x=>x.label),show);press(pk,0);show(0);
+};
+
+/* ---------- Step 1: loose vs bundled ---------- */
+{
+  const box=$('#f1box'),say=$('#f1say');
+  const show=k=>{
+    if(k===0){box.innerHTML=`<p class="lbl">One file, many loose parts</p><div class="loose">${card({title:'order (a dict)',attrs:[['"order_id"','101'],['"amount"','260'],['"status"',"'DELIVERED'"]]}).replace('class="ob"','class="ob" style="flex:1 1 100%"')}${['clean_status(s)','parse_amount(text)','is_delivered(order)','menu_total(items)','send_sms(phone, text)','apply_discount(order, pct)','rider_name(partner)','cancel(order)','load_orders(path)'].map(f=>`<span class="fn${/order\b|order,/.test(f)&&!/load/.test(f)?' mine':''}">${esc(f)}</span>`).join('')}</div>`;
+      say.innerHTML='The dict holds the data. The three functions that work on an order (shaded) are mixed in with everything else, and nothing stops you passing them the wrong dict.';}
+    else{box.innerHTML=`<p class="lbl">One class, data and actions together</p><div class="bundle"><header>class Order</header><div class="half"><small>Data: attributes</small><div class="chips"><span class="fn mine">order_id</span><span class="fn mine">amount</span><span class="fn mine">status</span></div></div><div class="half"><small>Actions: methods</small><div class="chips"><span class="fn mine">is_delivered()</span><span class="fn mine">apply_discount(pct)</span><span class="fn mine">cancel()</span></div></div></div><div class="loose" style="min-height:0;margin-top:8px">${['clean_status(s)','parse_amount(text)','menu_total(items)','send_sms(phone, text)','rider_name(partner)','load_orders(path)'].map(f=>`<span class="fn">${esc(f)}</span>`).join('')}</div>`;
+      say.innerHTML='Everything about an order now lives in <code>Order</code>. You call an action on an order: <code>order.apply_discount(10)</code>. The unrelated helpers stay plain functions.';}
+  };
+  pickRow($('#f1pick'),['dict + loose functions','a class'],show);press($('#f1pick'),0);show(0);
+}
+PY.mount($('#try1'),{id:'p09-try1',rows:11,code:`order = {"order_id": 101, "amount": 260, "status": "DELIVERED"}
+
+def is_delivered(order):
+    return order["status"] == "DELIVERED"
+
+def apply_discount(order, pct):
+    order["amount"] = round(order["amount"] * (100 - pct) / 100)
+
+apply_discount(order, 10)
+print(order["amount"], is_delivered(order))`,examples:[
+  {label:'Pass the wrong dict (error)',code:`def apply_discount(order, pct):
+    order["amount"] = round(order["amount"] * (100 - pct) / 100)
+
+restaurant = {"restaurant_id": 2, "restaurant_name": "Udupi Upahar"}
+apply_discount(restaurant, 10)`},
+  {label:'A typo is silently a new key',code:`order = {"order_id": 101, "amount": 260, "status": "DELIVERED"}
+order["staus"] = "CANCELLED"      # typo: no error
+print(order)
+print(order["status"])            # still DELIVERED`},
+  {label:'Everything is an object',code:`print(type("delivered"), type(260), type([260, 778]))
+print("delivered".upper())        # a method of the str class`}
+]});
+
+/* ---------- Step 2: blueprint stamping out instances ---------- */
+{
+  const el=$('#f2');
+  const C=[['o1','Order(101, 260, "DELIVERED")',[['order_id','101'],['amount','260'],['status',"'DELIVERED'"]]],['o2','Order(105, 90)',[['order_id','105'],['amount','90'],['status',"'PENDING'",'']]],['o3','Order(108, 1046, "DELIVERED")',[['order_id','108'],['amount','1046'],['status',"'DELIVERED'"]]]];
+  el.innerHTML=`<div class="bp"><header>class Order <small>the blueprint</small></header><div class="at meth"><b>__init__</b><span>(self, order_id, amount, status="PENDING")</span></div><div class="at"><b>fills in</b><span>self.order_id · self.amount · self.status</span></div></div><div class="stampdown" aria-hidden="true">▼ each call builds a new object ▼</div><div class="pick" role="group" aria-label="Build an object"></div><div class="objs" style="min-height:60px"></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn z">Start again</button></div>`;
+  const pk=el.querySelector('.pick'),objs=el.querySelector('.objs'),say=el.querySelector('.say');let made=[];
+  const draw=(fresh)=>{objs.innerHTML=made.length?made.map(i=>{const c=C[i];return card({title:'Order object',tags:[c[0]],cls:i===fresh?'new':'',attrs:c[2].map(a=>i===1&&a[0]==='status'?[a[0],a[1]+'  (default)']:a)})}).join(''):'<span class="mut" style="font-size:14px">No objects yet. The class alone holds no order data.</span>';
+    [...pk.children].forEach((b,j)=>{b.disabled=made.includes(j)});};
+  pickRow(pk,C.map(c=>`${c[0]} = ${c[1]}`),i=>{if(made.includes(i))return;made.push(i);draw(i);
+    say.innerHTML=`<code>${esc(C[i][1])}</code> built a new <code>Order</code> object and ran <code>__init__</code> to fill in its three attributes. The name <code>${C[i][0]}</code> points at it.${i===1?' No status was passed, so the default <code>"PENDING"</code> was used.':''} ${made.length>1?`There are now ${made.length} separate objects, each with its own values.`:''}`});
+  el.querySelector('.z').onclick=()=>{made=[];press(pk,-1);draw();say.textContent='Press a call above to build an order from the blueprint.'};
+  draw();say.textContent='Press a call above to build an order from the blueprint.';
+}
+PY.mount($('#try2'),{id:'p09-try2',rows:10,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260, "DELIVERED")
+o2 = Order(105, 90)
+print(o1.order_id, o1.amount, o1.status)
+print(o2.order_id, o2.amount, o2.status)`,examples:[
+  {label:'Missing argument (error)',code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+Order(101)`},
+  {label:'Misspelt __init__ (error)',code:`class Order:
+    def _init_(self, order_id, amount):      # one underscore: never runs
+        self.order_id = order_id
+        self.amount = amount
+
+Order(101, 260)`},
+  {label:'Attributes as a dict',code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260, "DELIVERED")
+print(vars(o1))
+o1.note = "ring the bell"     # add an attribute any time
+print(vars(o1))
+print(type(o1))`},
+  {label:'Orders from foodrun',code:`from foodrun import orders
+
+class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+objs = [Order(r["order_id"], r["total_amount"], r["status"]) for r in orders]
+print(len(objs), "Order objects")
+print(objs[0].order_id, objs[0].amount, objs[-1].status)`}
+]});
+
+/* ---------- Step 3: self stepper ---------- */
+stepper($('#f3'),[{label:'Build two orders',code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260)
+o2 = Order(105, 90, "CANCELLED")
+print(o1.amount, o2.amount)`,run:S=>{
+  S.set('Order','<class Order>');S.at(0,'Python reads the class body and stores the class under the name Order. No object exists yet, and __init__ has not run.');
+  const mk=(id,oid,amt,st,line,named)=>{
+    S.obj(id,`Order object #${id}`);S.at(line,`Order(${oid}, ${amt}${st==="'PENDING'"?'':', "CANCELLED"'}) starts: Python makes a new, empty Order object.`);
+    S.set('self',{ref:`Order object #${id}`});S.set('order_id',String(oid));S.set('amount',String(amt));S.set('status',st);
+    S.at(1,`Python calls __init__ with the new object as self, ${oid} as order_id and ${amt} as amount. status ${st==="'PENDING'"?'takes its default, "PENDING"':'is "CANCELLED"'}.`);
+    S.attr(id,'order_id',String(oid));S.at(2,`self.order_id = order_id writes ${oid} onto the object that self points at.`);
+    S.attr(id,'amount',String(amt));S.at(3,`self.amount = amount: the object now has amount ${amt}.`);
+    S.attr(id,'status',st);S.at(4,`self.status = status: the object is complete.`);
+    S.del('self','order_id','amount','status');S.set(named,{ref:`Order object #${id}`});
+    S.at(line,`__init__ ends and its local names disappear. The object stays, and ${named} now points at it.`);
+  };
+  mk(1,101,260,"'PENDING'",6,'o1');
+  mk(2,105,90,"'CANCELLED'",7,'o2');
+  S.out('260 90');S.at(8,'o1.amount and o2.amount read from two different objects: 260 90.');
+}}]);
+PY.mount($('#try3'),{id:'p09-try3',rows:9,autorun:false,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        print("  __init__ running, self is", id(self))
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260)
+print("o1 is", id(o1))            # the same number: self and o1 are one object`,examples:[
+  {label:'Forgot self. (error)',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        amount = amount          # missing self.
+
+o1 = Order(101, 260)
+print(o1.amount)`},
+  {label:'Two objects, two sets of values',code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+o1 = Order(101, 260)
+o2 = Order(105, 90, "CANCELLED")
+o1.amount = 300                   # changes o1 only
+print(o1.amount, o2.amount, o1 is o2)`},
+  {label:'__init__ returning a value (error)',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+        return 5
+
+Order(101)`}
+]});
+
+/* ---------- Step 4: method call rewrite ---------- */
+{
+  const A=(o,a)=>o.attrs.find(x=>x[0]===a);
+  const r=x=>Math.round(x);
+  callfig($('#f4'),{
+    init:()=>({order:['o1','o2'],cards:{o1:{title:'Order object',tags:['o1'],attrs:[['order_id','101'],['amount','260'],['status',"'DELIVERED'"]]},o2:{title:'Order object',tags:['o2'],attrs:[['order_id','105'],['amount','90'],['status',"'PENDING'"]]}}}),
+    calls:[
+      {label:'o1.apply_discount(10)',real:'Order.apply_discount(o1, 10)',target:'o1',slots:[['self','o1'],['pct','10']],body:'self.amount = round(self.amount * (100 - pct) / 100)',
+        say1:'Python finds <code>apply_discount</code> on the class <code>Order</code> and puts <code>o1</code> in front of your argument. Inside the method, <code>self</code> <b>is</b> o1.',
+        run:st=>{const a=A(st.cards.o1,'amount'),old=+a[1];a[1]=String(r(old*(100-10)/100));st.last=`self.amount was ${old}; it is now ${a[1]}. Only o1 changed. The method returns None.`;return['o1.amount']}},
+      {label:'o2.apply_discount(50)',real:'Order.apply_discount(o2, 50)',target:'o2',slots:[['self','o2'],['pct','50']],body:'self.amount = round(self.amount * (100 - pct) / 100)',
+        say1:'The same method, a different object: this time <code>self</code> is o2.',
+        run:st=>{const a=A(st.cards.o2,'amount'),old=+a[1];a[1]=String(r(old*(100-50)/100));st.last=`self.amount was ${old}; it is now ${a[1]}. o1 is untouched.`;return['o2.amount']}},
+      {label:'o1.with_tax()',real:'Order.with_tax(o1, rate=0.18)',target:'o1',slots:[['self','o1'],['rate','0.18 (default)']],body:'return round(self.amount * (1 + rate), 2)',
+        say1:'No argument was typed, so <code>rate</code> takes its default. <code>self</code> is still filled in for you.',
+        run:st=>{const amt=+A(st.cards.o1,'amount')[1];st.last=`Returns ${String(Math.round(amt*1.18*100)/100)}. The object itself does not change: with_tax only works something out.`;return[]}},
+      {label:'o2.cancel()',real:'Order.cancel(o2)',target:'o2',slots:[['self','o2']],body:'self.status = "CANCELLED"',
+        say1:'Empty brackets, yet one argument is passed: the object. That is why <code>def cancel(self):</code> needs <code>self</code>.',
+        run:st=>{A(st.cards.o2,'status')[1]="'CANCELLED'";st.last='o2.status is now \'CANCELLED\'.';return['o2.status']}}
+    ]
+  });
+}
+PY.mount($('#try4'),{id:'p09-try4',rows:12,autorun:false,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def apply_discount(self, pct):
+        self.amount = round(self.amount * (100 - pct) / 100)
+
+    def with_tax(self, rate=0.18):
+        return round(self.amount * (1 + rate), 2)
+
+    def cancel(self):
+        self.status = "CANCELLED"
+
+o1 = Order(101, 260, "DELIVERED")
+o2 = Order(105, 90)
+o1.apply_discount(10)
+o2.cancel()
+print(o1.amount, o1.with_tax())
+print(o2.amount, o2.status)`,examples:[
+  {label:'Same call, written out',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+    def apply_discount(self, pct):
+        self.amount = round(self.amount * (100 - pct) / 100)
+
+a = Order(101, 260)
+b = Order(101, 260)
+a.apply_discount(10)
+Order.apply_discount(b, 10)       # the long form
+print(a.amount, b.amount)`},
+  {label:'Missing self (error)',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+        self.status = "PENDING"
+    def cancel():                  # forgot self
+        pass
+
+o2 = Order(105)
+o2.cancel()`},
+  {label:'Bound method',code:`class Order:
+    def __init__(self, amount):
+        self.amount = amount
+    def apply_discount(self, pct):
+        self.amount = round(self.amount * (100 - pct) / 100)
+
+o = Order(778)
+d = o.apply_discount          # no brackets: the method with o attached
+print(d)
+d(10)
+print(o.amount)`}
+]});
+
+/* ---------- Step 5: class attribute lookup ---------- */
+{
+  const el=$('#f5');
+  el.innerHTML=`<div class="objs cl5"></div><div class="stampdown" aria-hidden="true">▲ looked up here when the object has no attribute of its own ▲</div><div class="objs in5"></div><div class="pick" role="group" aria-label="Line to run"></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn z">Start again</button></div>`;
+  const cl=el.querySelector('.cl5'),ins=el.querySelector('.in5'),pk=el.querySelector('.pick'),say=el.querySelector('.say');
+  let S,tm=[];
+  const reset=()=>{S={cls:'INR',o1:null,o2:null}};
+  const draw=(h={})=>{
+    cl.innerHTML=card({title:'class Order',cls:'cls'+(h.cls?' hot':''),attrs:[['currency',`'${S.cls}'`,(h.clsNew?'new ':'')+(h.cls?'hot':'')],['__init__','sets order_id, amount','meth']]});
+    ins.innerHTML=['o1','o2'].map((n,i)=>card({title:'Order object',tags:[n],cls:(h.look===n?'look':'')+(h.hot===n?' hot':''),attrs:[['order_id',n==='o1'?'101':'105'],['amount',n==='o1'?'260':'90']].concat(S[n]?[['currency',`'${S[n]}'`,(h.newOn===n?'new ':'')+(h.hot===n?'hot':'')]]:[])})).join('');
+  };
+  const read=n=>{tm.forEach(clearTimeout);tm=[];
+    if(S[n]){draw({hot:n});say.innerHTML=`<code>${n}.currency</code> → <b>'${S[n]}'</b>. Found on ${n} itself, so Python never looks at the class.`;return}
+    draw({look:n});say.innerHTML=`Looking on ${n}… no <code>currency</code> of its own.`;
+    const f=()=>{draw({look:n,cls:1});say.innerHTML=`<code>${n}.currency</code> → <b>'${S.cls}'</b>. Not on ${n}, so Python looked on the class and found it there.`};
+    if(calm())f();else tm.push(setTimeout(f,650));
+  };
+  const acts=[
+    ['print(o1.currency)',()=>read('o1')],
+    ['print(o2.currency)',()=>read('o2')],
+    ['o1.currency = "USD"',()=>{S.o1='USD';draw({newOn:'o1',hot:'o1'});say.innerHTML='A <b>new instance attribute</b> appears on o1 only. The class still says <code>\'INR\'</code>, and o2 still reads the class.'}],
+    ['Order.currency = "AED"',()=>{S.cls='AED';draw({clsNew:1,cls:1});say.innerHTML=`The class attribute changes. Every instance <em>without</em> its own currency now sees <code>'AED'</code>${S.o1?'; o1 keeps its own <code>\'USD\'</code>':''}.`}]
+  ];
+  pickRow(pk,acts.map(a=>a[0]),i=>acts[i][1]());
+  el.querySelector('.z').onclick=()=>{reset();press(pk,-1);draw();say.textContent='Run the lines in any order and watch where each value comes from.'};
+  reset();draw();say.textContent='Run the lines in any order and watch where each value comes from.';
+}
+PY.mount($('#try5'),{id:'p09-try5',rows:12,autorun:false,code:`class Order:
+    currency = "INR"                 # class attribute: one copy, on the class
+
+    def __init__(self, order_id, amount):
+        self.order_id = order_id     # instance attributes: one per object
+        self.amount = amount
+
+o1 = Order(101, 260)
+o2 = Order(105, 90)
+print(o1.currency, o2.currency, Order.currency)
+o1.currency = "USD"                  # makes a NEW attribute on o1 only
+print(o1.currency, o2.currency, Order.currency)
+Order.currency = "AED"
+print(o1.currency, o2.currency)
+print(vars(o1), vars(o2))`,examples:[
+  {label:'Shared list trap',code:`class Order:
+    tags = []                        # one list for ALL orders
+    def __init__(self, order_id):
+        self.order_id = order_id
+
+a = Order(101)
+b = Order(102)
+a.tags.append("vip")
+print(b.tags)`},
+  {label:'The fix: a list per object',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+        self.tags = []               # made fresh for each order
+
+a = Order(101)
+b = Order(102)
+a.tags.append("vip")
+print(a.tags, b.tags)`},
+  {label:'A counter on the class',code:`class Order:
+    created = 0
+    def __init__(self, order_id):
+        self.order_id = order_id
+        Order.created += 1           # write to the class, not self
+
+for oid in [101, 102, 103]:
+    Order(oid)
+print(Order.created, "orders created")`}
+]});
+
+/* ---------- Step 6: repr and str ---------- */
+{
+  const tbl=$('#f6tbl'),say=$('#f6say');
+  const R="Order(order_id=108, amount=1046, status='DELIVERED')",S='Order #108: ₹1,046 (DELIVERED)',D='<__main__.Order object at 0xfe20b8>';
+  const V=[
+    {rows:[['print(o)','object\'s default',D],['repr(o)','object\'s default',D],['[o]','object\'s default','['+D+']'],['f"{o}"','object\'s default',D]],say:'No dunder methods yet: every view falls back to the default from <code>object</code>, the class every class inherits from (step 10).'},
+    {rows:[['print(o)','__repr__ (no __str__)',R],['repr(o)','__repr__',R],['[o]','__repr__','['+R+']'],['f"{o}"','__repr__ (no __str__)',R]],say:'With only <code>__repr__</code>, everything uses it, even <code>print</code>. This is why you write <code>__repr__</code> first.'},
+    {rows:[['print(o)','__str__',S],['repr(o)','__repr__',R],['[o]','__repr__','['+R+']'],['f"{o}"','__str__',S]],say:'Now <code>print</code> and f-strings use the friendly <code>__str__</code>, while <code>repr()</code> and lists keep the exact developer view.'}];
+  let prev=null;
+  const show=k=>{const v=V[k];tbl.innerHTML=`<div class="rr hd"><span>Expression</span><span>Uses</span><span>Output</span></div>`+v.rows.map((r,j)=>`<div class="rr${prev&&prev.rows[j][2]!==r[2]?' chg':''}"><span>${esc(r[0])}</span><span class="via">${esc(r[1])}</span><span>${esc(r[2])}</span></div>`).join('');say.innerHTML=v.say;prev=v};
+  pickRow($('#f6pick'),['no dunders','+ __repr__','+ __repr__ and __str__'],show);press($('#f6pick'),0);show(0);
+}
+PY.mount($('#try6'),{id:'p09-try6',rows:12,autorun:false,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order(order_id={self.order_id}, amount={self.amount}, status={self.status!r})"
+
+    def __str__(self):
+        return f"Order #{self.order_id}: ₹{self.amount:,} ({self.status})"
+
+o = Order(108, 1046, "DELIVERED")
+print(o)
+print(repr(o))
+print([o, Order(105, 90)])`,examples:[
+  {label:'No __repr__ yet',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+o = Order(108, 1046)
+print(o)
+print([o])`},
+  {label:'Last line shows the repr',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+    def __repr__(self):
+        return f"Order({self.order_id})"
+    def __str__(self):
+        return f"Order #{self.order_id}"
+
+o = Order(101)
+print(o)
+o            # a bare last line shows repr, like the Python prompt`},
+  {label:'print inside __repr__ (error)',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+    def __repr__(self):
+        print(f"Order({self.order_id})")    # should be return
+
+print(Order(101))`}
+]});
+
+/* ---------- Step 7: operator translator ---------- */
+xlate($('#f7'),[
+  ['Order(101, 260) == Order(101, 999)','Order(101, 260).__eq__(Order(101, 999))','True','<code>__eq__</code> compares only the ids, so different amounts don\'t matter.'],
+  ['Order(101, 260) == "101"','Order(101, 260).__eq__("101")','False','<code>isinstance(other, Order)</code> is False for a string, so the answer is False instead of an error.'],
+  ['sorted([o102, o101, o108])','o101.__lt__(o102), …  (many times)','[Order(101, 260), Order(102, 778), Order(108, 1046)]','<code>sorted</code> asks "is a &lt; b?" again and again; each question is a call to <code>__lt__</code>, which compares amounts.'],
+  ['{o108, o108_copy, o103}','hash(o) → o.__hash__(), then __eq__','2 orders in the set','The set uses <code>__hash__</code> to find a slot and <code>__eq__</code> to spot the duplicate 108.'],
+  ['len(r)','r.__len__()','3','The restaurant counts its menu items.'],
+  ['for item in r:','r.__iter__()  → then one item at a time','MenuItem(\'Masala Dosa\', 90), …','<code>for</code> asks the object for a walker, then takes items from it until there are none left.'],
+  ['"Masala Dosa" in r','r.__contains__("Masala Dosa")','True','Your own rule decides what "in" means: here, a dish with that name.'],
+  ['r[0]','r.__getitem__(0)','MenuItem(\'Masala Dosa\', 90)','Square brackets call <code>__getitem__</code> with the index.'],
+  ['sorted(orders)  # no __lt__','(no __lt__ found)','TypeError: \'<\' not supported between instances of \'Order\' and \'Order\'','Without <code>__lt__</code>, Python has no way to compare two orders.',1]
+]);
+PY.mount($('#try7'),{id:'p09-try7',rows:14,autorun:false,code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount})"
+
+    def __eq__(self, other):         # ==  : same id means same order
+        return isinstance(other, Order) and self.order_id == other.order_id
+
+    def __lt__(self, other):         # <   : lets sorted() work
+        return self.amount < other.amount
+
+    def __hash__(self):              # lets orders go in a set or be dict keys
+        return hash(self.order_id)
+
+print(Order(101, 260) == Order(101, 999))
+print(sorted([Order(102, 778), Order(101, 260), Order(108, 1046)]))
+print(len({Order(108, 1046), Order(108, 1046), Order(103, 448)}))`,examples:[
+  {label:'Restaurant as a container',code:`class MenuItem:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+    def __repr__(self):
+        return f"MenuItem({self.name!r}, {self.price})"
+
+class Restaurant:
+    def __init__(self, name, items):
+        self.name = name
+        self.items = list(items)
+    def __len__(self):                    # len(r)
+        return len(self.items)
+    def __iter__(self):                   # for item in r
+        return iter(self.items)
+    def __contains__(self, dish):         # "Masala Dosa" in r
+        return any(item.name == dish for item in self.items)
+    def __getitem__(self, i):             # r[0]
+        return self.items[i]
+
+r = Restaurant("Udupi Upahar", [MenuItem("Masala Dosa", 90),
+               MenuItem("Idli Vada", 70), MenuItem("Filter Coffee", 40)])
+print(len(r), r[0])
+for item in r:
+    print(item.name, item.price)
+print("Masala Dosa" in r, "Butter Chicken" in r)
+print(sum(item.price for item in r), "for one of each")`},
+  {label:'No __eq__: same values, not equal',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+a = Order(101, 260)
+b = Order(101, 260)
+print(a == b, a == a)`},
+  {label:'No __lt__ (error)',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+print(sorted([Order(102, 778), Order(101, 260)]))`},
+  {label:'__eq__ without __hash__ (error)',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+    def __eq__(self, other):
+        return self.order_id == other.order_id
+
+print({Order(101), Order(101)})`}
+]});
+
+/* ---------- Step 8: stored vs property ---------- */
+{
+  const pre=$('#f8code'),cards=$('#f8cards'),say=$('#f8say');
+  const show=k=>{const s=['DELIVERED','CANCELLED','OUT_FOR_DELIVERY'][k],d=s==='DELIVERED';
+    pre.innerHTML=hl(`o.status = "${s}"`)+'\n'+hl('print(o.is_delivered)');
+    cards.innerHTML=card({title:'stored once in __init__',attrs:[['status',`'${s}'`,k?'new':''],['is_delivered','True'+(d?'':'   stale!'),d?'':'stale']]})+card({title:'with @property',cls:'hot',attrs:[['status',`'${s}'`,k?'new':''],['is_delivered',(d?'True':'False')+'   worked out just now',k?'new':'']]});
+    say.innerHTML=d?'Both say <code>True</code> while the order really is delivered.':`The stored answer still says <code>True</code>: it was saved when the order was built and nothing updated it. The property ran <code>self.status == "DELIVERED"</code> again and says <code>False</code>.`};
+  pickRow($('#f8pick'),['"DELIVERED"','"CANCELLED"','"OUT_FOR_DELIVERY"'],show);press($('#f8pick'),0);show(0);
+}
+PY.mount($('#try8'),{id:'p09-try8',rows:12,autorun:false,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    @property
+    def is_delivered(self):
+        return self.status == "DELIVERED"
+
+o = Order(101, 260, "DELIVERED")
+print(o.is_delivered)
+o.status = "CANCELLED"
+print(o.is_delivered)`,examples:[
+  {label:'Assign to a property (error)',code:`class Order:
+    def __init__(self, status):
+        self.status = status
+    @property
+    def is_delivered(self):
+        return self.status == "DELIVERED"
+
+o = Order("DELIVERED")
+o.is_delivered = False`},
+  {label:'Batch.size',code:`class Batch:
+    def __init__(self, rows):
+        self._rows = list(rows)      # internal
+
+    @property
+    def size(self):
+        return len(self._rows)
+
+b = Batch([260, 778, 448])
+print(b.size)
+b._rows.append(90)                   # possible, but the _ says "don't"
+print(b.size)`},
+  {label:'Setter that checks',code:`class Order:
+    def __init__(self, amount):
+        self.amount = amount              # goes through the setter below
+
+    @property
+    def amount(self):
+        return self._amount
+
+    @amount.setter
+    def amount(self, value):
+        if value < 0:
+            raise ValueError(f"amount can't be negative: {value}")
+        self._amount = value
+
+o = Order(260)
+o.amount = 448
+print(o.amount)
+Order(-90)`}
+]});
+
+/* ---------- Step 9: classmethod / staticmethod ---------- */
+callfig($('#f9'),{
+  init:()=>({order:['Order','o1'],cards:{Order:{title:'class Order',cls:'cls',attrs:[['__init__','(self, order_id, amount, status)','meth'],['from_csv_row','@classmethod','meth'],['is_valid_amount','@staticmethod','meth']]},o1:{title:'Order object',tags:['o1'],attrs:[['order_id','101'],['amount','260'],['status',"'DELIVERED'"]]}}}),
+  calls:[
+    {label:'o1.with_tax()',real:'Order.with_tax(o1)',target:'o1',slots:[['self','o1'],['rate','0.18 (default)']],body:'return round(self.amount * (1 + rate), 2)',
+      say1:'A normal method: Python fills the first slot with the <b>object</b> you called it on.',run:st=>{st.last='Returns 306.8, worked out from o1\'s own amount.';return[]}},
+    {label:'Order.from_csv_row("105,4,2,2026-03-03,90,CANCELLED,UPI")',real:'Order.from_csv_row(Order, "105,4,2,…")',target:'Order',slots:[['cls','Order'],['line','"105,4,2,2026-03-03,90,CANCELLED,UPI"']],body:'return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper())',
+      say1:'A class method: Python fills the first slot with the <b>class</b>, so <code>cls(...)</code> can build a new object.',
+      run:st=>{if(!st.cards.o2){st.cards.o2={title:'Order object',tags:['new'],attrs:[['order_id','105'],['amount','90'],['status',"'CANCELLED'"]]};st.order.push('o2')}st.last='<code>cls(105, 90, "CANCELLED")</code> ran the normal <code>__init__</code>: a brand-new Order object.';return['o2']}},
+    {label:'Order.is_valid_amount("32O")',real:'Order.is_valid_amount("32O")',target:null,slots:[['text','"32O"']],body:'return text.strip().isdigit()',
+      say1:'A static method: the call is passed on exactly as written. No object, no class. It is a plain function that lives in the class.',run:st=>{st.last='Returns False: "32O" has a letter O, so it is not all digits.';return[]}},
+    {label:'o1.is_valid_amount("260")',real:'Order.is_valid_amount("260")',target:null,slots:[['text','"260"']],body:'return text.strip().isdigit()',
+      say1:'You can call a static method through an object too. o1 is <b>not</b> passed in.',run:st=>{st.last='Returns True.';return[]}}
+  ]
+});
+PY.mount($('#try9'),{id:'p09-try9',rows:16,autorun:false,files:true,code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount}, {self.status!r})"
+
+    @classmethod
+    def from_csv_row(cls, line):
+        parts = line.split(",")
+        return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper())
+
+    @staticmethod
+    def is_valid_amount(text):
+        return text.strip().isdigit()
+
+good, bad = [], []
+with open("data/orders.csv", encoding="utf-8") as f:
+    next(f)                                  # skip the header line
+    for line in f:
+        line = line.strip()
+        parts = line.split(",")
+        if Order.is_valid_amount(parts[4]):
+            good.append(Order.from_csv_row(line))
+        else:
+            bad.append(parts[0])
+print(len(good), "orders")
+print(good[:3])
+print("rejected:", bad)`,examples:[
+  {label:'One line',code:`class Order:
+    def __init__(self, order_id, amount, status="PENDING"):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount}, {self.status!r})"
+
+    @classmethod
+    def from_csv_row(cls, line):
+        parts = line.split(",")
+        return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper())
+
+    @staticmethod
+    def is_valid_amount(text):
+        return text.strip().isdigit()
+
+print(Order.from_csv_row("102,1,3,2026-03-01,778,delivered,CARD"))
+print(Order.is_valid_amount("260"), Order.is_valid_amount("32O"))`},
+  {label:'Without @classmethod (error)',code:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+    def from_csv_row(cls, line):           # forgot @classmethod
+        parts = line.split(",")
+        return cls(int(parts[0]), int(parts[4]))
+
+Order.from_csv_row("105,4,2,2026-03-03,90,CANCELLED,UPI")`},
+  {label:'Batch.from_csv_line',code:`class Batch:
+    def __init__(self, rows):
+        self._rows = list(rows)
+
+    @property
+    def size(self):
+        return len(self._rows)
+
+    @classmethod
+    def from_csv_line(cls, line):
+        return cls(line.split(","))
+
+    @staticmethod
+    def is_valid_amount(value):
+        return value.isdigit()
+
+b = Batch.from_csv_line("260,778,32O")
+print(b.size)
+print([v for v in b._rows if Batch.is_valid_amount(v)])`}
+]});
+
+/* ---------- Step 10: MRO tree ---------- */
+{
+  const el=$('#f10');
+  const T={object:['__init__','__repr__','__eq__','__hash__','…'],Source:['__init__','describe','read'],CsvSource:['read'],ApiSource:['read']};
+  const PAR={CsvSource:'Source',ApiSource:'Source',Source:'object'};
+  const M=['describe()','read()','__init__','__repr__()','page_count()'];
+  el.innerHTML=`<div class="pick pko" role="group" aria-label="Object"></div><div class="tree"><div class="lvl"><div class="tn" data-c="object"></div></div><div class="lvl"><div class="tn" data-c="Source"></div></div><div class="lvl"><div class="tn" data-c="CsvSource"></div><div class="tn" data-c="ApiSource"></div></div></div><p class="lbl">Call a method on the object</p><div class="pick pkm" role="group" aria-label="Method"></div><ol class="trail" aria-live="polite"></ol><p class="say"></p>`;
+  const nodes={};el.querySelectorAll('.tn').forEach(n=>nodes[n.dataset.c]=n);
+  let obj='CsvSource',tm=[];
+  const base=()=>Object.keys(nodes).forEach(c=>{const n=nodes[c];n.className='tn'+(c===obj?' inst':'');n.innerHTML=`<header>${esc(c)}<small>${c==='object'?'root of every class':c==='Source'?'parent':'child of Source'}</small></header><div class="ms">${T[c].map(m=>`<span class="m" data-m="${esc(m)}">${esc(m)}</span>`).join('')}</div>`});
+  const chain=c=>{const out=[];while(c){out.push(c);c=PAR[c]}return out};
+  const trail=el.querySelector('.trail'),say=el.querySelector('.say');
+  const intro=()=>{trail.innerHTML='';say.innerHTML=`<code>${obj==='CsvSource'?'csv_src':'api_src'}</code> is a <code>${obj}</code>. Its MRO is <code>${chain(obj).join(' → ')}</code>. Click a method.`};
+  const call=k=>{tm.forEach(clearTimeout);tm=[];base();trail.innerHTML='';say.className='say';say.innerHTML='Searching…';
+    const m=M[k].replace('()',''),ch=chain(obj);let found=null;
+    ch.forEach((c,j)=>{const f=()=>{const has=T[c].includes(m);nodes[c].classList.add(has?'found':'miss');if(!has)nodes[c].classList.add('look');
+        if(has){const mm=nodes[c].querySelector(`[data-m="${m}"]`);if(mm)mm.classList.add('hit')}
+        trail.insertAdjacentHTML('beforeend',`<li><code>${c}</code>: ${has?`has <code>${esc(m)}</code>, use it`:`no <code>${esc(m)}</code>, go up`}</li>`);
+        if(has||j===ch.length-1){say.innerHTML=has?{describe:'Found on <code>Source</code>, so the child got it for free. Inside it, <code>type(self).__name__</code> is still <code>'+obj+'</code>.',read:'Found on the child itself. Its <code>read</code> <b>overrides</b> Source.read, which is never reached.',__init__:'Neither child wrote <code>__init__</code>, so <code>'+obj+'("…")</code> runs Source.__init__ to set <code>self.name</code>.',__repr__:'Nobody below wrote <code>__repr__</code>, so the default from <code>object</code> is used: <code>&lt;__main__.'+obj+' object at 0x…&gt;</code>.'}[m]:`<b>AttributeError:</b> '${obj}' object has no attribute '${esc(m)}'. Python reached <code>object</code> without finding it.`;if(!has)say.className='say no';}};
+      if(found)return;if(T[c].includes(m))found=c;
+      if(calm())f();else tm.push(setTimeout(f,j*600))});
+  };
+  pickRow(el.querySelector('.pko'),['csv_src = CsvSource("data/orders.csv")','api_src = ApiSource("https://api.foodrun.test/v1/orders")'],i=>{obj=i?'ApiSource':'CsvSource';tm.forEach(clearTimeout);base();press(el.querySelector('.pkm'),-1);say.className='say';intro()});
+  pickRow(el.querySelector('.pkm'),M,call);
+  press(el.querySelector('.pko'),0);base();intro();
+}
+PY.mount($('#try10'),{id:'p09-try10',rows:16,autorun:false,code:`import csv
+import requests
+
+class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} reading {self.name}"
+    def read(self):
+        return []
+
+class CsvSource(Source):             # a CsvSource is a kind of Source
+    def read(self):                  # replaces Source.read
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class ApiSource(Source):
+    def read(self):
+        return requests.get(self.name).json()["data"]
+
+csv_src = CsvSource("data/orders.csv")
+api_src = ApiSource("https://api.foodrun.test/v1/orders")
+print(csv_src.describe(), "->", len(csv_src.read()), "rows")
+print(api_src.describe(), "->", len(api_src.read()), "rows")
+print(CsvSource.__mro__)
+print(isinstance(csv_src, Source), isinstance(csv_src, ApiSource))`,examples:[
+  {label:'Missing method (error)',code:`class Source:
+    def __init__(self, name):
+        self.name = name
+
+class CsvSource(Source):
+    pass
+
+CsvSource("data/orders.csv").page_count()`},
+  {label:'The parent alone',code:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} reading {self.name}"
+    def read(self):
+        return []
+
+s = Source("nowhere")
+print(s.describe(), s.read())`}
+]});
+
+/* ---------- Step 11: super() stepper ---------- */
+{
+  const prog=withSuper=>({label:withSuper?'With super().__init__':'Without super().__init__',code:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        ${withSuper?'super().__init__(name)':'pass                    # no super()'}
+        self.url = url
+
+api = ApiSource("orders", "https://…/orders")
+print(api.describe())`,run:S=>{
+    S.set('Source','<class Source>');S.at(0,'Python stores the class Source.');
+    S.set('ApiSource','<class ApiSource>');S.at(6,'ApiSource is stored. Its parent is Source.');
+    S.obj(1,'ApiSource object #1');S.at(11,'ApiSource("orders", …): Python makes an empty ApiSource object.');
+    S.set('self',{ref:'ApiSource object #1'});S.set('name',"'orders'");S.set('url',"'https://…/orders'");
+    S.at(7,'Python looks for __init__ on ApiSource first, finds it, and stops looking. Source.__init__ will not run by itself.');
+    if(withSuper){S.at(8,'super().__init__(name) asks the next class up, Source, to run its __init__ on the same object.');
+      S.at(1,'Now inside Source.__init__, with the same self.');
+      S.attr(1,'name',"'orders'");S.at(2,'self.name = name: the parent sets name on the object.');
+      S.at(8,'Back in ApiSource.__init__, right after the super() line.');}
+    else S.at(8,'pass does nothing. Source.__init__ is never called, so nothing sets self.name.');
+    S.attr(1,'url',"'https://…/orders'");S.at(9,'self.url = url: the child adds what is new.');
+    S.del('self','name','url');S.set('api',{ref:'ApiSource object #1'});S.at(11,'__init__ is done; api points at the object. No error so far.');
+    if(withSuper){S.out("ApiSource 'orders'");S.at(12,'describe is found on Source. It reads self.name, which super() set: ApiSource \'orders\'.')}
+    else{S.out("AttributeError: 'ApiSource' object has no attribute 'name'");S.at(12,'describe reads self.name, but the object only has url. The error appears here, far from the real mistake.')}
+  }});
+  stepper($('#f11'),[prog(true),prog(false)]);
+}
+PY.mount($('#try11'),{id:'p09-try11',rows:14,autorun:false,code:`import requests
+
+class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        super().__init__(name)       # the parent sets self.name
+        self.url = url               # then add what is new
+    def read(self):
+        return requests.get(self.url).json()["data"]
+
+api = ApiSource("orders", "https://api.foodrun.test/v1/orders")
+print(api.describe())
+print([o["order_id"] for o in api.read()])`,examples:[
+  {label:'Forgot super() (error)',code:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        self.url = url               # no super().__init__(name)
+
+api = ApiSource("orders", "https://api.foodrun.test/v1/orders")
+print(api.describe())`},
+  {label:'Extend describe() too',code:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        super().__init__(name)
+        self.url = url
+    def describe(self):
+        return super().describe() + f" at {self.url}"
+
+print(ApiSource("orders", "https://api.foodrun.test/v1/orders").describe())`},
+  {label:'Page 2 of the API',code:`import requests
+
+class Source:
+    def __init__(self, name):
+        self.name = name
+
+class ApiSource(Source):
+    def __init__(self, name, url, page=1):
+        super().__init__(name)
+        self.url = url
+        self.page = page
+    def read(self):
+        return requests.get(self.url, params={"page": self.page}).json()["data"]
+
+src = ApiSource("orders", "https://api.foodrun.test/v1/orders", page=2)
+print([o["order_id"] for o in src.read()])`}
+]});
+
+/* ---------- Step 12: ABC checker ---------- */
+{
+  const box=$('#f12box'),say=$('#f12say');
+  const C=[
+    ['Source("x")','Source',null,'TypeError: Can\'t instantiate abstract class Source without an implementation for abstract method \'read\''],
+    ['CsvSource("data/orders.csv")','CsvSource','CsvSource.read',null],
+    ['ApiSource("https://…/orders")','ApiSource','ApiSource.read',null],
+    ['BrokenSource("x")','BrokenSource',null,'TypeError: Can\'t instantiate abstract class BrokenSource without an implementation for abstract method \'read\'']];
+  const show=k=>{const c=C[k];
+    box.innerHTML=`${c[1]==='BrokenSource'?'<pre style="font-size:13px">'+hl('class BrokenSource(Source):')+'\n'+hl('    def fetch(self):          # wrong name: not read')+'\n'+hl('        return []')+'</pre>':''}<div class="chk ${c[2]?'yes':'no'}"><span>abstract method <b>read</b></span><span class="ans">${c[2]?'written in '+esc(c[2]):c[1]==='Source'?'still abstract (Source only promises it)':'missing: fetch is not read'}</span></div><div class="chk"><span>describe, __init__</span><span class="ans" style="color:var(--ink)">inherited from Source</span></div>`;
+    say.className='say'+(c[3]?' no':'');
+    say.innerHTML=c[3]?`<b>${esc(c[3].split(':')[0])}:</b> ${esc(c[3].slice(c[3].indexOf(':')+2))}`:`Object created. <code>${esc(c[0].split('(')[0])}</code> keeps the contract, so <code>src.read()</code> is safe to call.`};
+  pickRow($('#f12pick'),C.map(c=>c[0]),show);press($('#f12pick'),1);show(1);
+}
+PY.mount($('#try12'),{id:'p09-try12',rows:16,autorun:false,code:`from abc import ABC, abstractmethod
+import csv
+import requests
+
+class Source(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def read(self):                  # every child MUST write its own read
+        ...
+
+    def describe(self):              # shared behaviour, inherited
+        return f"{type(self).__name__} reading {self.name}"
+
+class CsvSource(Source):
+    def read(self):
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class ApiSource(Source):
+    def read(self):
+        return requests.get(self.name).json()["data"]
+
+sources = [CsvSource("data/orders.csv"), ApiSource("https://api.foodrun.test/v1/orders")]
+for src in sources:                  # same call, different behaviour
+    print(src.describe(), "->", len(src.read()), "records")`,examples:[
+  {label:'Create the abstract class (error)',code:`from abc import ABC, abstractmethod
+
+class Source(ABC):
+    def __init__(self, name):
+        self.name = name
+    @abstractmethod
+    def read(self):
+        ...
+
+Source("x")`},
+  {label:'A child that forgot read (error)',code:`from abc import ABC, abstractmethod
+
+class Source(ABC):
+    def __init__(self, name):
+        self.name = name
+    @abstractmethod
+    def read(self):
+        ...
+
+class BrokenSource(Source):
+    def fetch(self):                 # wrong name
+        return []
+
+BrokenSource("x")`},
+  {label:'FakeSource (duck typing)',code:`import csv
+
+class CsvSource:
+    def __init__(self, name):
+        self.name = name
+    def read(self):
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class FakeSource:                    # no shared parent at all
+    def read(self):
+        return [{"order_id": 101}]
+
+for src in [CsvSource("data/orders.csv"), FakeSource()]:
+    print(type(src).__name__, len(src.read()))`},
+  {label:'Protocol',code:`from typing import Protocol
+
+class Readable(Protocol):
+    def read(self) -> list[dict]: ...
+
+class FakeSource:                     # does NOT inherit from Readable
+    def read(self) -> list[dict]:
+        return [{"order_id": 101}]
+
+def count_rows(src: Readable) -> int:
+    return len(src.read())
+
+print(count_rows(FakeSource()))`}
+]});
+
+/* ---------- Step 13: composition ---------- */
+{
+  const SRC=[['CsvSource("data/orders.csv")',14,11,'14 rows of text from the messy file (108 is in it twice)'],['ListSource(orders)',12,9,'the 12 clean rows from foodrun']];
+  const LD=[['CountLoader()','returns the count'],['PrintLoader()','prints each row, returns the count'],['ListLoader()','keeps the rows in self.rows, returns the count']];
+  let s=0,l=0,ch='';
+  const draw=()=>{const S=SRC[s],L=LD[l];
+    $('#f13pipe').innerHTML=`<div class="part${ch==='s'?' new':''}"><small>self.source</small>${esc(S[0])}</div><div class="part"><small>self.transforms</small>[clean_status, only_delivered]</div><div class="part${ch==='l'?' new':''}"><small>self.loader</small>${esc(L[0])}</div>`;
+    $('#f13flow').innerHTML=`<span>read()</span><span class="n">${S[1]}</span><i>→</i><span>clean_status</span><span class="n">${S[1]}</span><i>→</i><span>only_delivered</span><span class="n">${S[2]}</span><i>→</i><span>load()</span><span class="mut">${esc(L[1])}: ${S[2]}</span>`;};
+  pickRow($('#f13src'),SRC.map(x=>x[0]),i=>{s=i;ch='s';draw()});pickRow($('#f13ld'),LD.map(x=>x[0]),i=>{l=i;ch='l';draw()});
+  press($('#f13src'),0);press($('#f13ld'),0);draw();
+}
+PY.mount($('#try13'),{id:'p09-try13',rows:16,autorun:false,code:`import csv
+
+class CsvSource:
+    def __init__(self, path):
+        self.path = path
+    def read(self):
+        with open(self.path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class CountLoader:
+    def load(self, rows):
+        return len(rows)
+
+def clean_status(rows):
+    for r in rows:
+        r["status"] = r["status"].strip().upper()
+    return rows
+
+def only_delivered(rows):
+    return [r for r in rows if r["status"] == "DELIVERED"]
+
+class Pipeline:
+    def __init__(self, source, transforms, loader):
+        self.source = source             # has a source
+        self.transforms = transforms     # has a list of steps
+        self.loader = loader             # has a loader
+
+    def run(self):
+        rows = self.source.read()
+        for t in self.transforms:
+            rows = t(rows)
+        return self.loader.load(rows)
+
+p = Pipeline(CsvSource("data/orders.csv"), [clean_status, only_delivered], CountLoader())
+print(p.run(), "delivered rows")`,examples:[
+  {label:'Swap in other parts',code:`from foodrun import orders
+
+class ListSource:
+    def __init__(self, rows):
+        self.rows = rows
+    def read(self):
+        return list(self.rows)
+
+class ListLoader:
+    def __init__(self):
+        self.rows = []
+    def load(self, rows):
+        self.rows.extend(rows)
+        return len(rows)
+
+def clean_status(rows):
+    for r in rows:
+        r["status"] = r["status"].strip().upper()
+    return rows
+
+def only_delivered(rows):
+    return [r for r in rows if r["status"] == "DELIVERED"]
+
+class Pipeline:
+    def __init__(self, source, transforms, loader):
+        self.source = source
+        self.transforms = transforms
+        self.loader = loader
+    def run(self):
+        rows = self.source.read()
+        for t in self.transforms:
+            rows = t(rows)
+        return self.loader.load(rows)
+
+loader = ListLoader()
+p = Pipeline(ListSource(orders), [clean_status, only_delivered], loader)
+print(p.run(), "rows loaded")
+print([r["order_id"] for r in loader.rows])`},
+  {label:'PrintLoader',code:`class ListSource:
+    def __init__(self, rows):
+        self.rows = rows
+    def read(self):
+        return list(self.rows)
+
+class PrintLoader:
+    def load(self, rows):
+        for r in rows:
+            print("  load:", r)
+        return len(rows)
+
+class Pipeline:
+    def __init__(self, source, transforms, loader):
+        self.source = source
+        self.transforms = transforms
+        self.loader = loader
+    def run(self):
+        rows = self.source.read()
+        for t in self.transforms:
+            rows = t(rows)
+        return self.loader.load(rows)
+
+rows = [{"order_id": 101, "amount": 260}, {"order_id": 105, "amount": 90}]
+big = lambda rows: [r for r in rows if r["amount"] >= 100]
+print(Pipeline(ListSource(rows), [big], PrintLoader()).run(), "row(s)")`}
+]});
+
+/* ---------- Step 14: dataclass before / after ---------- */
+{
+  const el=$('#f14');
+  el.innerHTML=`<div class="ctl"><label><input type="checkbox" id="f14gen"> Show what <code>@dataclass</code> writes for you</label><label><input type="checkbox" id="f14st" checked> Include the field <code>status: str = "PENDING"</code></label></div><div class="fchips"><span class="lbl" style="margin:0">Highlight a field:</span><span class="pick" id="f14f"></span></div><div class="ba"><div><p class="lbl">By hand</p><div class="code" id="f14hand"></div></div><div><p class="lbl">With @dataclass</p><div class="code" id="f14dc"></div><div id="f14g"></div></div></div><p class="cnt" id="f14cnt" aria-live="polite"></p>`;
+  let hi=null;
+  const F=()=>[['order_id','int'],['customer_id','int'],['amount','int']].concat($('#f14st').checked?[['status','str','"PENDING"']]:[]);
+  const mark=(html,fs)=>{fs.forEach(f=>{html=html.replace(new RegExp('\\b'+f[0]+'\\b','g'),`<i data-f="${f[0]}" style="font-style:normal">${f[0]}</i>`)});return html};
+  const block=(src,fs)=>src.split('\n').map(l=>`<span class="ln">${mark(hl(l),fs)||' '}</span>`).join('');
+  const gen=fs=>{const sig=fs.map(f=>`${f[0]}${f[2]?'='+f[2]:''}`).join(', ');
+    return [`def __init__(self, ${sig}):`].concat(fs.map(f=>`    self.${f[0]} = ${f[0]}`),['','def __repr__(self):',`    return (f"Order(`+fs.map(f=>`${f[0]}={self.${f[0]}!r}`).join(', ')+`)")`,'','def __eq__(self, other):','    if other.__class__ is not self.__class__:','        return NotImplemented','    return ('+fs.map(f=>`self.${f[0]}`).join(', ')+') == (','            '+fs.map(f=>`other.${f[0]}`).join(', ')+')']).join('\n')};
+  const draw=()=>{const fs=F();
+    const hand=['class Order:'].concat(gen(fs).split('\n').map(l=>l?'    '+l:''));
+    const dc=['@dataclass','class Order:'].concat(fs.map(f=>`    ${f[0]}: ${f[1]}${f[2]?' = '+f[2]:''}`));
+    $('#f14hand').innerHTML=block(hand.join('\n'),fs);$('#f14dc').innerHTML=block(dc.join('\n'),fs);
+    $('#f14g').innerHTML=$('#f14gen').checked?`<div class="gen"><p>Written for you, behind the scenes (roughly):</p><div class="code">${block(gen(fs),fs)}</div></div>`:'';
+    $('#f14cnt').innerHTML=`By hand: <b>${hand.length}</b> lines. With <code>@dataclass</code>: <b>${dc.length}</b> lines. Add a field and the dataclass grows by one line; the hand-written class by three.`;
+    const pk=$('#f14f');pk.innerHTML=fs.map((f,i)=>`<button type="button" data-f="${f[0]}" aria-pressed="${hi===f[0]}">${f[0]}</button>`).join('');
+    el.querySelectorAll('i[data-f]').forEach(x=>x.classList.toggle('hit',x.dataset.f===hi));};
+  $('#f14f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;hi=hi===b.dataset.f?null:b.dataset.f;draw()});
+  $('#f14gen').onchange=draw;$('#f14st').onchange=()=>{if(hi==='status')hi=null;draw()};draw();
+}
+PY.mount($('#try14'),{id:'p09-try14',rows:12,autorun:false,code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    amount: int
+    status: str = "PENDING"
+
+o = Order(101, 1, 260, "DELIVERED")
+print(o)
+print(o == Order(101, 1, 260, "DELIVERED"))
+print(Order(105, 4, 90))`,examples:[
+  {label:'Default before non-default (error)',code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    status: str = "PENDING"
+    amount: int`},
+  {label:'Types are not checked',code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+
+o = Order("101", "two hundred")
+print(o, type(o.amount))`},
+  {label:'Methods and a property still work',code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+    @property
+    def is_delivered(self):
+        return self.status == "DELIVERED"
+
+    def apply_discount(self, pct):
+        self.amount = round(self.amount * (100 - pct) / 100)
+
+o = Order(102, 778, "DELIVERED")
+o.apply_discount(10)
+print(o, o.is_delivered)`},
+  {label:'From foodrun rows',code:`from dataclasses import dataclass
+from foodrun import orders
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    amount: int
+    status: str = "PENDING"
+
+objs = [Order(r["order_id"], r["customer_id"], r["total_amount"], r["status"]) for r in orders]
+for o in objs[:3]:
+    print(o)`}
+]});
+
+/* ---------- Step 15: dataclass tools ---------- */
+{
+  const O=(st,tags,cls)=>({title:'Order',attrs:[['order_id','101'],['customer_id','1'],['amount','260'],['status',`'${st}'`,cls&&cls.st?cls.st:''],['tags',tags,cls&&cls.tg?cls.tg:'']]});
+  pickOut($('#f15pick'),$('#f15code'),$('#f15cards'),$('#f15out'),[
+    {label:'default_factory',code:`o = Order(101, 1, 260, "DELIVERED")
+o.tags.append("first-order")
+print(o.tags, Order(102, 1, 778).tags)`,cards:[Object.assign(O('DELIVERED',"['first-order']",{tg:'new'}),{tags:['o']}),{title:'Order',attrs:[['order_id','102'],['customer_id','1'],['amount','778'],['status',"'PENDING'"],['tags','[]']]}],out:"['first-order'] []"},
+    {label:'asdict(o)',code:'print(asdict(o))',cards:[O('DELIVERED',"['first-order']"),{title:'dict',cls:'cls',attrs:[["'order_id'",'101'],["'customer_id'",'1'],["'amount'",'260'],["'status'","'DELIVERED'"],["'tags'","['first-order']"]]}],out:"{'order_id': 101, 'customer_id': 1, 'amount': 260, 'status': 'DELIVERED', 'tags': ['first-order']}"},
+    {label:'replace(o, status=…)',code:`c = replace(o, status="CANCELLED")
+print(o.status, c.status)`,cards:[Object.assign(O('DELIVERED',"['first-order']"),{tags:['o'],title:'Order (unchanged)'}),Object.assign(O('CANCELLED',"['first-order']",{st:'new'}),{tags:['c'],title:'Order (a copy)',cls:'hot'})],out:'DELIVERED CANCELLED'},
+    {label:'order=True',code:`for item in sorted(menu):
+    print(item)`,cards:[['40',"'Filter Coffee'"],['90',"'Masala Dosa'"],['249',"'Dal Makhani'"],['249',"'Veg Biryani'"]].map((x,i)=>({title:'MenuItem',tags:[String(i+1)],attrs:[['price',x[0],'hot'],['name',x[1],i>1?'hot':'']]})),out:"MenuItem(price=40, name='Filter Coffee')\nMenuItem(price=90, name='Masala Dosa')\nMenuItem(price=249, name='Dal Makhani')\nMenuItem(price=249, name='Veg Biryani')"},
+    {label:'tags: list = []',code:`@dataclass
+class Order:
+    order_id: int
+    tags: list = []`,cards:[],out:"ValueError: mutable default <class 'list'> for field tags is not allowed: use default_factory",err:1}
+  ]);
+}
+PY.mount($('#try15'),{id:'p09-try15',rows:14,autorun:false,code:`from dataclasses import dataclass, field, asdict, replace
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    amount: int
+    status: str = "PENDING"
+    tags: list[str] = field(default_factory=list)   # a new list per order
+
+o = Order(101, 1, 260, "DELIVERED")
+o.tags.append("first-order")
+print(o)
+print(Order(102, 1, 778).tags)
+print(asdict(o))
+print(replace(o, status="CANCELLED"))`,examples:[
+  {label:'order=True',code:`from dataclasses import dataclass
+
+@dataclass(order=True)
+class MenuItem:
+    price: int
+    name: str
+
+menu = [MenuItem(90, "Masala Dosa"), MenuItem(40, "Filter Coffee"),
+        MenuItem(249, "Veg Biryani"), MenuItem(249, "Dal Makhani")]
+for item in sorted(menu):
+    print(item)
+print(MenuItem(90, "Masala Dosa") < MenuItem(249, "Dal Makhani"))`},
+  {label:'tags = [] (error)',code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    tags: list = []`},
+  {label:'asdict to JSON',code:`import json
+from dataclasses import dataclass, asdict
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+orders = [Order(101, 260, "DELIVERED"), Order(105, 90, "CANCELLED")]
+print(json.dumps([asdict(o) for o in orders]))`}
+]});
+
+/* ---------- Step 16: validation gate ---------- */
+{
+  const el=$('#f16');
+  const R=[
+    ['Order(101, "260", "DELIVERED")',1,"Order(order_id=101, amount=260, status='DELIVERED')",'"260" is all digits, so it becomes the number 260. 260 is not negative. Accepted.'],
+    ['Order(102, "778", "delivered")',1,"Order(order_id=102, amount=778, status='DELIVERED')",'The amount converts, and the status is cleaned to "DELIVERED". Accepted.'],
+    ['Order(103, "448", "DELIVERED ")',1,"Order(order_id=103, amount=448, status='DELIVERED')",'The trailing space in the status is stripped. Accepted.'],
+    ['Order(110, "32O", "DELIVERED")',0,"order 110: amount '32O' is not a number",'"32O".isdigit() is False (that is a letter O), so __post_init__ raises ValueError. No object is created.'],
+    ['Order(111, "", "PREPARING")',0,"order 111: amount '' is not a number",'An empty amount is not digits either. Rejected, with the empty value shown as \'\'.'],
+    ['Order(114, -90, "DELIVERED")',0,'order 114: negative amount -90','-90 is already a number, so the text check is skipped, but the negative check catches it.']];
+  el.innerHTML=`<p class="lbl">Waiting rows</p><div class="queue"></div><div class="gatebox">${['__post_init__ runs after __init__:','  amount is text?  → must be digits, then int(...)','  amount &lt; 0?     → ValueError','  status           → strip().upper()'].map(s=>s.replace(/ /g,'&nbsp;')).join('<br>')}</div><div class="bins"><div class="bin okb"><header>Accepted: an Order object</header><div class="b1"></div></div><div class="bin badb"><header>Rejected: ValueError</header><div class="b0"></div></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn pri nx">Next row</button><button type="button" class="btn al">All rows</button><button type="button" class="btn z">Start again</button></div>`;
+  const q=s=>el.querySelector(s),queue=q('.queue'),b1=q('.b1'),b0=q('.b0'),say=q('.say');let k=0;
+  const draw=()=>{queue.innerHTML=R.slice(k).map((r,i)=>`<span class="rowc${i===0?' next':''}">${esc(r[0])}</span>`).join('')||'<span class="mut" style="font-size:14px">All rows checked.</span>';q('.nx').disabled=q('.al').disabled=k>=R.length};
+  const one=()=>{const r=R[k++];(r[1]?b1:b0).insertAdjacentHTML('beforeend',`<div class="rowc" style="margin-top:6px">${esc(r[2])}</div>`);say.innerHTML=esc(r[3]);draw()};
+  q('.nx').onclick=()=>{if(k<R.length)one()};q('.al').onclick=()=>{while(k<R.length)one();say.textContent='3 accepted, 3 rejected. Every Order that exists has passed the checks.'};
+  q('.z').onclick=()=>{k=0;b1.innerHTML='';b0.innerHTML='';say.textContent='Press Next row to send the first row through __post_init__.';draw()};
+  q('.z').onclick();
+}
+PY.mount($('#try16'),{id:'p09-try16',rows:18,autorun:false,files:true,code:`import csv
+from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+    def __post_init__(self):
+        if isinstance(self.amount, str):         # text straight from a CSV
+            if not self.amount.strip().isdigit():
+                raise ValueError(f"order {self.order_id}: amount {self.amount!r} is not a number")
+            self.amount = int(self.amount)
+        if self.amount < 0:
+            raise ValueError(f"order {self.order_id}: negative amount {self.amount}")
+        self.status = self.status.strip().upper()
+
+good, rejected = [], []
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        try:
+            good.append(Order(int(row["order_id"]), row["amount"], row["status"]))
+        except ValueError as e:
+            rejected.append(str(e))
+
+print(len(good), "good orders, for example", good[1])
+for reason in rejected:
+    print("rejected:", reason)`,examples:[
+  {label:'Six rows from the figure',code:`from dataclasses import dataclass
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+    status: str = "PENDING"
+
+    def __post_init__(self):
+        if isinstance(self.amount, str):
+            if not self.amount.strip().isdigit():
+                raise ValueError(f"order {self.order_id}: amount {self.amount!r} is not a number")
+            self.amount = int(self.amount)
+        if self.amount < 0:
+            raise ValueError(f"order {self.order_id}: negative amount {self.amount}")
+        self.status = self.status.strip().upper()
+
+rows = [(101, "260", "DELIVERED"), (102, "778", "delivered"), (103, "448", "DELIVERED "),
+        (110, "32O", "DELIVERED"), (111, "", "PREPARING"), (114, -90, "DELIVERED")]
+for args in rows:
+    try:
+        print("accepted:", Order(*args))
+    except ValueError as e:
+        print("rejected:", e)`},
+  {label:'Log the rejects',code:`import csv
+import logging
+from dataclasses import dataclass
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", force=True)
+log = logging.getLogger("orders")
+
+@dataclass
+class Order:
+    order_id: int
+    amount: int
+
+    def __post_init__(self):
+        if isinstance(self.amount, str):
+            if not self.amount.strip().isdigit():
+                raise ValueError(f"order {self.order_id}: amount {self.amount!r} is not a number")
+            self.amount = int(self.amount)
+
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+good = []
+for row in rows:
+    try:
+        good.append(Order(int(row["order_id"]), row["amount"]))
+    except ValueError as e:
+        log.warning("rejected: %s", e)
+log.info("%d of %d rows are good", len(good), len(rows))`}
+]});
+
+/* ---------- Step 17: frozen ---------- */
+{
+  const C=(t,amt,cls,tags)=>({title:t,tags,cls,attrs:[['order_id','108'],['amount',amt,cls==='hot'?'new':''],['status',"'DELIVERED'"]]});
+  pickOut($('#f17pick'),$('#f17code'),$('#f17cards'),$('#f17out'),[
+    {label:'c.amount = 999',code:`c = CleanOrder(108, 1046, "DELIVERED")
+c.amount = 999`,cards:[C('CleanOrder (frozen)','1046','',['c'])],out:"dataclasses.FrozenInstanceError: cannot assign to field 'amount'",err:1},
+    {label:'replace(c, amount=999)',code:`c2 = replace(c, amount=999)
+print(c.amount, c2.amount)`,cards:[C('CleanOrder (frozen)','1046','',['c']),C('CleanOrder (a new copy)','999','hot',['c2'])],out:'1046 999'},
+    {label:'{c, same values}',code:`dup = CleanOrder(108, 1046, "DELIVERED")
+print(len({c, dup}))`,cards:[C('CleanOrder','1046','',['c']),C('CleanOrder','1046','dim',['dup'])],out:'1'},
+    {label:'from_raw: bad status',code:`CleanOrder.from_raw({"order_id": "103", "amount": "448", "status": "LOST"})`,cards:[],out:"ValueError: order 103: bad status 'LOST'",err:1},
+    {label:'from_raw: "32O"',code:`CleanOrder.from_raw({"order_id": "110", "amount": "32O", "status": "DELIVERED"})`,cards:[],out:"ValueError: invalid literal for int() with base 10: '32O'",err:1}
+  ]);
+}
+PY.mount($('#try17'),{id:'p09-try17',rows:16,autorun:false,files:true,code:`from dataclasses import dataclass, replace
+
+VALID_STATUSES = {"DELIVERED", "CANCELLED", "PREPARING", "OUT_FOR_DELIVERY", "PENDING"}
+
+@dataclass(frozen=True)
+class CleanOrder:
+    order_id: int
+    amount: int
+    status: str
+
+    def __post_init__(self):
+        if self.amount < 0:
+            raise ValueError(f"order {self.order_id}: negative amount")
+        if self.status not in VALID_STATUSES:
+            raise ValueError(f"order {self.order_id}: bad status {self.status!r}")
+
+    @classmethod
+    def from_raw(cls, row):
+        return cls(int(row["order_id"]), int(row["amount"]), row["status"].strip().upper())
+
+print(CleanOrder.from_raw({"order_id": "102", "amount": "778", "status": " delivered"}))
+c = CleanOrder(108, 1046, "DELIVERED")
+print(len({c, CleanOrder(108, 1046, "DELIVERED")}))
+print(replace(c, amount=999))
+c.amount = 999`,examples:[
+  {label:'Bad status (error)',code:`from dataclasses import dataclass
+
+VALID_STATUSES = {"DELIVERED", "CANCELLED", "PREPARING", "OUT_FOR_DELIVERY", "PENDING"}
+
+@dataclass(frozen=True)
+class CleanOrder:
+    order_id: int
+    amount: int
+    status: str
+
+    def __post_init__(self):
+        if self.status not in VALID_STATUSES:
+            raise ValueError(f"order {self.order_id}: bad status {self.status!r}")
+
+    @classmethod
+    def from_raw(cls, row):
+        return cls(int(row["order_id"]), int(row["amount"]), row["status"].strip().upper())
+
+CleanOrder.from_raw({"order_id": "103", "amount": "448", "status": "LOST"})`},
+  {label:'Config from a file',code:`from dataclasses import dataclass
+import json, os
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    input_path: str
+    db_path: str
+    reject_threshold: float = 0.25
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_file(cls, path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        # an environment variable wins over the file
+        data["log_level"] = os.environ.get("LOG_LEVEL", data.get("log_level", "INFO"))
+        return cls(**data)
+
+with open("data/config.json", "w", encoding="utf-8") as f:
+    json.dump({"input_path": "data/orders.csv", "db_path": "data/foodrun.db"}, f)
+print(PipelineConfig.from_file("data/config.json"))
+
+os.environ["LOG_LEVEL"] = "DEBUG"
+print(PipelineConfig.from_file("data/config.json").log_level)`},
+  {label:'Typo in the config (error)',code:`from dataclasses import dataclass
+import json
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    input_path: str
+    db_path: str
+    reject_threshold: float = 0.25
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_file(cls, path):
+        with open(path, encoding="utf-8") as f:
+            return cls(**json.load(f))
+
+with open("data/config.json", "w", encoding="utf-8") as f:
+    json.dump({"input_pth": "data/orders.csv", "db_path": "data/foodrun.db"}, f)
+PipelineConfig.from_file("data/config.json")`},
+  {label:'namedtuple',code:`from collections import namedtuple
+
+OrderRow = namedtuple("OrderRow", ["order_id", "amount"])
+p = OrderRow(101, 260)
+print(p, p.amount, p[1])
+p.amount = 5`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p09-together',rows:24,autorun:false,files:true,code:`import csv
+import logging
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", force=True)
+log = logging.getLogger("orders")
+
+VALID_STATUSES = {"DELIVERED", "CANCELLED", "PREPARING", "OUT_FOR_DELIVERY", "PENDING"}
+
+@dataclass(frozen=True)
+class CleanOrder:
+    order_id: int
+    amount: int
+    status: str
+
+    def __post_init__(self):
+        if self.amount < 0:
+            raise ValueError(f"order {self.order_id}: negative amount")
+        if self.status not in VALID_STATUSES:
+            raise ValueError(f"order {self.order_id}: bad status {self.status!r}")
+
+    @classmethod
+    def from_raw(cls, row):
+        return cls(int(row["order_id"]), int(row["amount"]), row["status"].strip().upper())
+
+    @property
+    def is_delivered(self):
+        return self.status == "DELIVERED"
+
+class Source(ABC):
+    def __init__(self, name):
+        self.name = name
+    @abstractmethod
+    def read(self):
+        ...
+
+class CsvSource(Source):
+    def read(self):
+        with open(self.name, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+class OrderLoader:
+    def __init__(self, source):
+        self.source = source                     # has a source
+
+    def run(self):
+        good, rejected = set(), []
+        for row in self.source.read():
+            try:
+                good.add(CleanOrder.from_raw(row))   # a set drops the duplicate 108
+            except ValueError as e:
+                rejected.append(row["order_id"])
+                log.warning("rejected order %s: %s", row["order_id"], e)
+        return sorted(good, key=lambda o: o.order_id), rejected
+
+orders, rejected = OrderLoader(CsvSource("data/orders.csv")).run()
+log.info("%d clean orders, %d rejected", len(orders), len(rejected))
+print(orders[0])
+print("delivered revenue:", sum(o.amount for o in orders if o.is_delivered))`,examples:[
+  {label:'Count by status',code:`import csv
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class CleanOrder:
+    order_id: int
+    amount: int
+    status: str
+
+    @classmethod
+    def from_raw(cls, row):
+        return cls(int(row["order_id"]), int(row["amount"]), row["status"].strip().upper())
+
+good = set()
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        try:
+            good.add(CleanOrder.from_raw(row))
+        except ValueError:
+            pass
+
+counts = {}
+for o in good:
+    counts[o.status] = counts.get(o.status, 0) + 1
+print(dict(sorted(counts.items())))`}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:`class Order:
+    currency = "INR"
+
+o1 = Order()
+o2 = Order()
+o1.currency = "USD"
+print(o2.currency)`,opts:['INR','USD','AttributeError'],a:0,why:'o1.currency = "USD" creates a new attribute on o1 only. o2 has none of its own, so Python reads the class attribute: INR.'},
+  {q:'What does this print?',code:`class Order:
+    tags = []
+    def __init__(self, order_id):
+        self.order_id = order_id
+
+a = Order(101)
+b = Order(102)
+a.tags.append("vip")
+print(b.tags)`,opts:["[]","['vip']","AttributeError"],a:1,why:'tags is one list on the class, shared by every order. append changes that one list. Set self.tags = [] in __init__ instead.'},
+  {q:'The class has __repr__ but no __str__. What does print(o) show?',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+    def __repr__(self):
+        return f"Order({self.order_id})"
+
+o = Order(101)
+print(o)`,opts:['Order(101)','<__main__.Order object at 0x…>','Nothing: print needs __str__'],a:0,why:'print uses __str__, and without one it falls back to __repr__.'},
+  {q:'What does this print?',code:`class Source:
+    def read(self):
+        return "Source.read"
+    def describe(self):
+        return "I am " + self.read()
+
+class CsvSource(Source):
+    def read(self):
+        return "CsvSource.read"
+
+print(CsvSource().describe())`,opts:['I am CsvSource.read','I am Source.read','AttributeError'],a:0,why:'describe is found on Source, but self is still a CsvSource. self.read() starts the search at CsvSource again, and its read overrides the parent’s.'},
+  {q:'What does this print?',code:`from dataclasses import dataclass
+
+@dataclass
+class Item:
+    name: str
+    price: int
+
+print(Item("Masala Dosa", 90) == Item("Masala Dosa", 90))`,opts:['True','False','TypeError'],a:0,why:'@dataclass writes an __eq__ that compares the fields. A plain class without __eq__ would print False (two different objects).'},
+  {q:'What happens?',code:`class Order:
+    def __init__(self, order_id):
+        self.order_id = order_id
+        self.status = "PENDING"
+    def cancel():
+        pass
+
+Order(105).cancel()`,opts:['Nothing, cancel does nothing','TypeError: Order.cancel() takes 0 positional arguments but 1 was given','NameError: self is not defined'],a:1,why:'Python always passes the object as the first argument, so cancel needs a self parameter.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p09',files:true,tasks:[
+  {q:'Write a class MenuItem. __init__ takes name and price and stores both. Add a method with_gst(rate=0.05) that returns round(price * (1 + rate), 2). MenuItem("Masala Dosa", 90).with_gst() should be 94.5.',starter:`class MenuItem:
+    def __init__(self, name, price):
+        # store name and price on self
+        pass
+
+    # write with_gst here
+
+print(MenuItem("Masala Dosa", 90).with_gst())`,sol:`class MenuItem:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def with_gst(self, rate=0.05):
+        return round(self.price * (1 + rate), 2)`,test:`m = MenuItem("Masala Dosa", 90)
+assert getattr(m, "name", None) == "Masala Dosa", 'store the name as self.name'
+assert getattr(m, "price", None) == 90, 'store the price as self.price'
+assert m.with_gst() == 94.5, f'MenuItem("Masala Dosa", 90).with_gst() should be 94.5, got {m.with_gst()}'
+assert MenuItem("Butter Chicken", 349).with_gst(0.18) == 411.82, 'with_gst(0.18) on ₹349 should be 411.82'
+assert MenuItem("Filter Coffee", 40).with_gst() == 42.0, 'with_gst() on ₹40 should be 42.0'`,h:'Inside __init__: self.name = name and self.price = price. The method needs self first: def with_gst(self, rate=0.05):'},
+  {q:'Write a Wallet class for FoodRun credits. It starts at 0 (store it in self._balance). deposit(amount) adds; withdraw(amount) subtracts, but raises ValueError if there is not enough money; balance is a read-only @property.',starter:`class Wallet:
+    def __init__(self):
+        self._balance = 0
+
+    # deposit, withdraw and a balance property
+
+w = Wallet()
+w.deposit(500)
+w.withdraw(260)
+print(w.balance)`,sol:`class Wallet:
+    def __init__(self):
+        self._balance = 0
+
+    def deposit(self, amount):
+        self._balance += amount
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            raise ValueError(f"not enough money: balance is {self._balance}")
+        self._balance -= amount
+
+    @property
+    def balance(self):
+        return self._balance`,test:`w = Wallet()
+assert w.balance == 0, 'a new wallet should have balance 0'
+w.deposit(500)
+w.withdraw(260)
+assert w.balance == 240, f'after deposit(500) and withdraw(260) the balance should be 240, got {w.balance}'
+try:
+    w.withdraw(1000)
+    raise AssertionError('withdraw(1000) with only 240 should raise ValueError')
+except ValueError:
+    pass
+assert w.balance == 240, 'a failed withdraw must not change the balance'
+try:
+    w.balance = 1_000_000
+    raise AssertionError('balance should be read-only: use @property without a setter')
+except AttributeError:
+    pass`,h:'In withdraw, check if amount > self._balance: raise ValueError(...) before subtracting. Put @property above def balance(self): return self._balance.'},
+  {q:'Give Order a __repr__ and a __str__. repr(Order(101, 260, "DELIVERED")) must be Order(101, 260, \'DELIVERED\') and str(...) must be Order 101: ₹260 (DELIVERED).',starter:`class Order:
+    def __init__(self, order_id, amount, status):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    # __repr__ and __str__ here
+
+o = Order(101, 260, "DELIVERED")
+print(repr(o))
+print(o)`,sol:`class Order:
+    def __init__(self, order_id, amount, status):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    def __repr__(self):
+        return f"Order({self.order_id}, {self.amount}, {self.status!r})"
+
+    def __str__(self):
+        return f"Order {self.order_id}: ₹{self.amount} ({self.status})"`,test:`o = Order(101, 260, "DELIVERED")
+assert repr(o) == "Order(101, 260, 'DELIVERED')", f"repr should be Order(101, 260, 'DELIVERED'), got {repr(o)}"
+assert str(o) == "Order 101: ₹260 (DELIVERED)", f"str should be Order 101: ₹260 (DELIVERED), got {str(o)}"
+assert repr(Order(105, 90, "CANCELLED")) == "Order(105, 90, 'CANCELLED')", 'check the repr of Order(105, 90, "CANCELLED")'
+assert str([o]) == "[Order(101, 260, 'DELIVERED')]", 'a list should show the repr of each order'`,h:'Use {self.status!r} in __repr__ to get the quotes. Both methods must return a string, not print it.'},
+  {q:'Make orders with the same order_id equal, and usable in a set: add __eq__ and __hash__ to Order. Then set unique to the number of different orders in the list.',starter:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+    # __eq__ and __hash__ here
+
+rows = [Order(101, 260), Order(108, 1046), Order(108, 1046), Order(110, 320), Order(101, 260)]
+unique = ...
+print(unique)`,sol:`class Order:
+    def __init__(self, order_id, amount):
+        self.order_id = order_id
+        self.amount = amount
+
+    def __eq__(self, other):
+        return isinstance(other, Order) and self.order_id == other.order_id
+
+    def __hash__(self):
+        return hash(self.order_id)
+
+rows = [Order(101, 260), Order(108, 1046), Order(108, 1046), Order(110, 320), Order(101, 260)]
+unique = len(set(rows))`,test:`assert unique == 3, f'there are 3 different order ids, unique is {unique}'
+assert Order(108, 1046) == Order(108, 1046), 'two orders with the same id should be equal'
+assert Order(101, 260) != Order(102, 260), 'different ids should not be equal'
+assert (Order(101, 260) == "101") is False, 'comparing with a string should give False, not an error: use isinstance'
+assert len({Order(101, 1), Order(101, 2)}) == 1, 'a set should keep one order per id'`,h:'__eq__: return isinstance(other, Order) and self.order_id == other.order_id. __hash__: return hash(self.order_id). Then unique = len(set(rows)).'},
+  {q:'Add a @classmethod from_csv_row(cls, line) to Order. The line has the columns of data/orders.csv: id at position 0, amount at 4, status at 5. Convert the id and amount to int, and clean the status with strip() and upper().',starter:`class Order:
+    def __init__(self, order_id, amount, status):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    # from_csv_row here
+
+o = Order.from_csv_row("104,3,5,2026-03-02,200,Delivered,CASH")
+print(o.order_id, o.amount, o.status)`,sol:`class Order:
+    def __init__(self, order_id, amount, status):
+        self.order_id = order_id
+        self.amount = amount
+        self.status = status
+
+    @classmethod
+    def from_csv_row(cls, line):
+        parts = line.split(",")
+        return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper())`,test:`o = Order.from_csv_row("104,3,5,2026-03-02,200,Delivered,CASH")
+assert isinstance(o, Order), 'from_csv_row should return an Order'
+assert (o.order_id, o.amount, o.status) == (104, 200, "DELIVERED"), f'expected 104 200 DELIVERED, got {o.order_id} {o.amount} {o.status}'
+o2 = Order.from_csv_row("103,2,4,2026-03-02,448,DELIVERED ,UPI")
+assert o2.status == "DELIVERED", 'strip the trailing space from the status'
+assert isinstance(o2.amount, int), 'the amount should be an int, not text'`,h:'@classmethod above def from_csv_row(cls, line): then parts = line.split(",") and return cls(int(parts[0]), int(parts[4]), parts[5].strip().upper()).'},
+  {q:'Write ApiSource, a child of Source. Its __init__(self, name, url) must call super().__init__(name) and then store url. ApiSource("orders", "https://api.foodrun.test/v1/orders").describe() should give ApiSource \'orders\'.',starter:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+# write ApiSource here
+
+api = ApiSource("orders", "https://api.foodrun.test/v1/orders")
+print(api.describe(), api.url)`,sol:`class Source:
+    def __init__(self, name):
+        self.name = name
+    def describe(self):
+        return f"{type(self).__name__} '{self.name}'"
+
+class ApiSource(Source):
+    def __init__(self, name, url):
+        super().__init__(name)
+        self.url = url`,test:`api = ApiSource("orders", "https://api.foodrun.test/v1/orders")
+assert isinstance(api, Source), 'ApiSource should inherit from Source: class ApiSource(Source):'
+assert getattr(api, "name", None) == "orders", 'self.name is missing: call super().__init__(name)'
+assert getattr(api, "url", None) == "https://api.foodrun.test/v1/orders", 'store the url as self.url'
+assert api.describe() == "ApiSource 'orders'", f"describe() should give ApiSource 'orders', got {api.describe()}"`,h:'class ApiSource(Source): then def __init__(self, name, url): with super().__init__(name) as the first line and self.url = url.'},
+  {q:'Make a MenuItem dataclass with fields item_id: int, restaurant_id: int, item_name: str, category: str, price: int, is_veg: bool. Load every row of data/menu.csv into a list called menu, converting each column to the right type (is_veg is "1" or "0").',starter:`import csv
+from dataclasses import dataclass
+
+# the dataclass here
+
+menu = []
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        pass   # build a MenuItem from row and append it
+
+print(len(menu), menu[0])`,sol:`import csv
+from dataclasses import dataclass
+
+@dataclass
+class MenuItem:
+    item_id: int
+    restaurant_id: int
+    item_name: str
+    category: str
+    price: int
+    is_veg: bool
+
+menu = []
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        menu.append(MenuItem(int(row["item_id"]), int(row["restaurant_id"]), row["item_name"],
+                             row["category"], int(row["price"]), row["is_veg"] == "1"))`,test:`assert len(menu) == 16, f'menu.csv has 16 dishes, menu has {len(menu)}'
+assert menu[0] == MenuItem(1, 1, "Chicken Dum Biryani", "Main", 299, False), f'the first item should be MenuItem(1, 1, "Chicken Dum Biryani", "Main", 299, False), got {menu[0]}'
+assert all(isinstance(m.price, int) for m in menu), 'price should be an int'
+assert all(isinstance(m.is_veg, bool) for m in menu), 'is_veg should be True or False: row["is_veg"] == "1"'
+assert sum(m.is_veg for m in menu) == 13, 'there are 13 veg dishes'`,h:'Everything in a CSV is text. int(row["price"]) for numbers; row["is_veg"] == "1" gives True or False.'},
+  {q:'Print the three most expensive dishes, most expensive first, one per line in the form Pepperoni Pizza: ₹449. The loading code is done for you.',starter:`import csv
+from dataclasses import dataclass
+
+@dataclass
+class MenuItem:
+    item_name: str
+    price: int
+
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    menu = [MenuItem(r["item_name"], int(r["price"])) for r in csv.DictReader(f)]
+
+# sort by price, highest first, and print the top 3
+`,sol:`import csv
+from dataclasses import dataclass
+
+@dataclass
+class MenuItem:
+    item_name: str
+    price: int
+
+with open("data/menu.csv", newline="", encoding="utf-8") as f:
+    menu = [MenuItem(r["item_name"], int(r["price"])) for r in csv.DictReader(f)]
+
+for m in sorted(menu, key=lambda m: m.price, reverse=True)[:3]:
+    print(f"{m.item_name}: ₹{m.price}")`,h:'sorted(menu, key=lambda m: m.price, reverse=True)[:3], then print(f"{m.item_name}: ₹{m.price}") for each.'},
+  {q:'Write an abstract class Loader with an abstract method load(self, rows). Then two children: PrintLoader prints each row and returns how many there were; CsvLoader(path) writes the rows to a CSV file at path with csv.DictWriter (header first) and returns how many there were.',starter:`import csv
+from abc import ABC, abstractmethod
+
+# Loader, PrintLoader and CsvLoader here
+
+rows = [{"order_id": 101, "amount": 260}, {"order_id": 105, "amount": 90}]
+print(PrintLoader().load(rows))
+print(CsvLoader("data/out.csv").load(rows))
+print(open("data/out.csv").read())`,sol:`import csv
+from abc import ABC, abstractmethod
+
+class Loader(ABC):
+    @abstractmethod
+    def load(self, rows):
+        ...
+
+class PrintLoader(Loader):
+    def load(self, rows):
+        for r in rows:
+            print(r)
+        return len(rows)
+
+class CsvLoader(Loader):
+    def __init__(self, path):
+        self.path = path
+
+    def load(self, rows):
+        with open(self.path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+        return len(rows)`,test:`rows = [{"order_id": 101, "amount": 260}, {"order_id": 105, "amount": 90}]
+try:
+    Loader()
+    raise AssertionError('Loader() should fail: make it inherit from ABC and mark load with @abstractmethod')
+except TypeError:
+    pass
+assert issubclass(PrintLoader, Loader) and issubclass(CsvLoader, Loader), 'both loaders should inherit from Loader'
+assert PrintLoader().load(rows) == 2, 'PrintLoader().load(rows) should return 2'
+assert CsvLoader("data/check.csv").load(rows) == 2, 'CsvLoader(...).load(rows) should return 2'
+text = open("data/check.csv", encoding="utf-8").read().split()
+assert text == ["order_id,amount", "101,260", "105,90"], f'the file should hold a header and 2 rows, got {text}'`,h:'class Loader(ABC): with @abstractmethod def load(self, rows): ... Each child writes its own load and ends with return len(rows). For the CSV: csv.DictWriter(f, fieldnames=list(rows[0].keys())), then writeheader() and writerows(rows).'},
+  {q:'Write a frozen dataclass Customer with customer_id: int and name: str. Its __post_init__ must raise ValueError when the name is empty or only spaces.',starter:`from dataclasses import dataclass
+
+# the frozen dataclass here
+
+print(Customer(1, "Anil"))
+Customer(8, "  ")      # should raise ValueError`,sol:`from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Customer:
+    customer_id: int
+    name: str
+
+    def __post_init__(self):
+        if not self.name.strip():
+            raise ValueError(f"customer {self.customer_id}: name is empty")`,test:`import dataclasses
+c = Customer(1, "Anil")
+assert c.name == "Anil" and c.customer_id == 1, 'Customer(1, "Anil") should store both fields'
+for bad in ["", "   "]:
+    try:
+        Customer(8, bad)
+        raise AssertionError(f'Customer(8, {bad!r}) should raise ValueError')
+    except ValueError:
+        pass
+try:
+    c.name = "Bhavna"
+    raise AssertionError('the dataclass should be frozen: @dataclass(frozen=True)')
+except dataclasses.FrozenInstanceError:
+    pass
+assert len({Customer(2, "Bhavna"), Customer(2, "Bhavna")}) == 1, 'frozen customers with the same values should be one item in a set'`,h:'@dataclass(frozen=True) above the class. In __post_init__: if not self.name.strip(): raise ValueError(...). An empty or all-space string is falsy after strip().'}
+]});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULL: the missing value</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.nul{color:var(--mut);font-style:italic}
+td.nulhit{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.vc{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid;font:600 12px/1.6 "Inter",system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.vT{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:color-mix(in srgb,var(--acc) 70%,transparent);color:var(--ink)}
+.vF{background:color-mix(in srgb,var(--bad) 8%,var(--card));border-color:color-mix(in srgb,var(--bad) 50%,transparent);color:var(--bad)}
+.vU{background:var(--pan);border-style:dashed;border-color:var(--mut);color:var(--mut)}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.segs button{min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer;text-align:left}
+.segs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.segs code{font-size:13px}
+.say{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;min-height:64px;margin:10px 0 0}
+.say p{margin:0}
+.sum{font-weight:600;font-size:15px}
+.fine{font-size:14px;color:var(--mut)}
+/* step 1 boxes */
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box{display:grid;justify-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:500 14px "Inter",system-ui,sans-serif;cursor:pointer;text-align:center}
+.box .bx{width:64px;height:52px;border:2px solid var(--line2);border-radius:8px;display:grid;place-items:center;font:600 18px "JetBrains Mono",monospace;transition:transform .3s}
+.box.nb .bx{border-style:dashed;color:var(--mut);font-size:22px}
+.box[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.box[aria-pressed=true] .bx{transform:translateY(-3px)}
+/* verdict rows */
+.vtab{display:grid;gap:4px;margin-bottom:12px}
+.vr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) 96px;gap:8px;align-items:center;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;transition:opacity .3s,background .3s}
+.vr.h{border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;padding-block:0}
+.vr>span{overflow-wrap:anywhere}
+.vr.keep{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.vr.drop{opacity:.5}
+.vr.drop>span:not(:last-child){text-decoration:line-through}
+/* truth table */
+.tt{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;max-width:560px}
+.tt .hd{display:grid;place-items:center;font:600 13px "Inter",system-ui,sans-serif;color:var(--mut);padding:4px;text-align:center}
+.tt .hd .vc{font-size:11px}
+.tt button{min-height:48px;border-radius:10px;border:1px dashed var(--line2);background:var(--pan);color:var(--mut);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.tt button.on{border-style:solid;background:var(--card)}
+.tt button.sel{outline:2px solid var(--acc-ink);outline-offset:1px}
+.tt .corner{font:600 13px "JetBrains Mono",monospace;color:var(--acc-ink);display:grid;place-items:center}
+/* sort */
+.sortbox{position:relative;transition:height .3s}
+.srow{position:absolute;left:0;right:0;top:0;height:40px;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.7fr);gap:8px;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.srow.isnull{border-style:dashed;background:var(--pan)}
+.srow .k{color:var(--mut);font-variant-numeric:tabular-nums}
+.srow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* NOT IN */
+.lst{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border:1px dashed var(--line2);border-radius:10px;align-items:center}
+.lv{padding:1px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--card);font:600 14px "JetBrains Mono",monospace}
+.lv.n{border-style:dashed;color:var(--mut);font-style:italic}
+.lv.gone{opacity:.3;text-decoration:line-through}
+.cmps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.cmp{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:13px "JetBrains Mono",monospace;background:var(--card)}
+.riders{display:grid;gap:4px;margin-top:10px}
+.rd{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px}
+.rd.keep{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.rd.drop{opacity:.55}
+.qsql{font-size:13px;margin-bottom:10px}
+.qsql mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc-ink)}
+/* counting */
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-bottom:10px}
+.tk{border:1px solid var(--line2);border-radius:8px;padding:3px 2px;text-align:center;font-size:12px;color:var(--mut);background:var(--card);transition:background .2s,opacity .2s,border-color .2s}
+.tk b{display:block;font:600 15px "JetBrains Mono",monospace;color:var(--ink)}
+.tk.n b{color:var(--mut);font-style:italic;font-size:13px}
+.tk.c{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:var(--acc)}
+.tk.s{opacity:.35}
+.big{font:700 30px "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc-ink);min-width:2ch;display:inline-block}
+.tips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tip{padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font:600 14px "JetBrains Mono",monospace}
+.tip.n{border-style:dashed;color:var(--mut)}
+.tip.z{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.tip.out{opacity:.35}
+/* coalesce chain */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 15px "JetBrains Mono",monospace}
+.arg{min-height:44px;min-width:86px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;transition:box-shadow .2s,background .2s,opacity .2s}
+.arg.n{border-style:dashed;color:var(--mut);font-style:italic}
+.arg.look{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+.arg.win{background:color-mix(in srgb,var(--acc) 32%,var(--card));border-color:var(--acc);border-style:solid;color:var(--ink);font-style:normal}
+.arg.skip{opacity:.45}
+.res{display:inline-block;min-width:90px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan)}
+.figgap{margin-top:16px}
+.err{color:var(--bad);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:13px}
+.mistakes{margin:0;padding-left:22px}
+.mistakes li{margin-bottom:4px}
+.qa p{margin-bottom:14px}
+code,pre,.frp-ed,.arg,.lv,.cmp,.tip,.tk b{font-variant-ligatures:none}
+@media(max-width:520px){.boxes{gap:6px}.box{font-size:13px}.box .bx{width:52px}.vr{grid-template-columns:repeat(var(--n),minmax(0,1fr)) 84px;padding:5px 8px;gap:6px}.vc{padding:1px 6px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>NULL: the missing value</h1>
+      <p>Lesson 05 of the SQL chapter. After this page you can find, replace, count and sort missing values in FoodRun's data, and you will know the NULL traps that hide rows from your results.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>What NULL means, and why it is not 0 or empty text</li>
+        <li>Why <code>= NULL</code> finds nothing, and how <code>IS NULL</code> works</li>
+        <li>Three-valued logic: TRUE, FALSE and UNKNOWN, and why WHERE keeps only TRUE</li>
+        <li>How NULL spreads through sums and text, and how COALESCE and NULLIF tame it</li>
+        <li>NULL in counts, averages and sorting</li>
+        <li>The NOT IN trap that interviewers love, and its safe fix</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 04 (SELECT, WHERE, AND / OR, ORDER BY, LIMIT, DISTINCT, CASE, and the order a query runs in). <b>New words here:</b> NULL, three-valued logic, UNKNOWN, COALESCE, NULLIF, aggregate, subquery, null-safe comparison. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 9</span>
+    <h2>What does NULL mean?</h2>
+    <p class="plain"><b>In plain words:</b> NULL means "we don't know" or "nothing was filled in". Gita signed up for FoodRun without giving an email. Her email is not zero and not blank text. It is simply missing.</p>
+    <div class="split">
+      <div>
+        <p>A database cell can hold a value, or it can hold <b>NULL</b>: a marker that says "no value here". Compare three cells:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Cell holds</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td>We know the value: it is zero (a tip of ₹0).</td></tr>
+            <tr><td><code>''</code></td><td>We know the value: it is text with no characters.</td></tr>
+            <tr><td><code>NULL</code></td><td>We <b>don't know</b> the value.</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Think of a paper form with the phone field left blank. Blank does not mean the phone number is 0. It means nobody wrote one down.</p>
+        <p>In FoodRun, two columns have NULLs on purpose:</p>
+        <ul>
+          <li><code>customers.email</code> is NULL for <b>Gita</b> and <b>Harish</b>.</li>
+          <li><code>orders.partner_id</code> is NULL for order <b>105</b> (CANCELLED) and order <b>111</b> (PREPARING): no rider was assigned.</li>
+        </ul>
+      </div>
+      <div class="figure"><div id="fig1"></div><p class="cap">Press a box to see what the database knows about it. Only the NULL box is truly empty.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: Oracle treats '' as NULL</summary><div>
+      <p>Oracle is the exception: it stores an empty string <code>''</code> as NULL. So in Oracle, <code>WHERE email = ''</code> never matches anything; you must write <code>WHERE email IS NULL</code>. Every other database here (PostgreSQL, MySQL, SQL Server, Spark, Snowflake, BigQuery, SQLite) keeps <code>''</code> and NULL apart. This causes bugs when data moves from Oracle to another database: blanks become NULLs, or the other way round. Step 9 comes back to it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 9</span>
+    <h2>Why does <code>email = NULL</code> find nobody?</h2>
+    <p class="plain"><b>In plain words:</b> "Is Gita's unknown email equal to an unknown thing?" Nobody can say yes or no. The honest answer is "don't know", so SQL does not return her row.</p>
+    <div class="split">
+      <div>
+        <p>You might expect this to return Gita and Harish:</p>
+        <pre>SELECT customer_name
+FROM customers
+WHERE email = NULL;     -- 0 rows, always</pre>
+        <p style="margin-top:12px">It returns <b>0 rows</b>. Any comparison with NULL (<code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>) gives a third answer, <b>UNKNOWN</b>, not TRUE. Even <code>NULL = NULL</code> is UNKNOWN: two unknown emails may or may not be the same.</p>
+        <p>To ask "is this missing?", SQL has a special test:</p>
+        <pre>SELECT customer_name FROM customers
+WHERE email IS NULL;      -- Gita, Harish
+
+SELECT customer_name FROM customers
+WHERE email IS NOT NULL;  -- the other 5</pre>
+        <p style="margin-top:12px"><code>IS NULL</code> and <code>IS NOT NULL</code> only ever answer TRUE or FALSE, never UNKNOWN.</p>
+      </div>
+      <div class="figure"><div id="fig2"></div><p class="cap">Pick a condition, then press Check each row. WHERE runs before SELECT (lesson 03), so it judges each row first.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Writing <code>= NULL</code>, <code>&lt;&gt; NULL</code> or <code>!= NULL</code>. The database does not complain; it just returns nothing. Always write <code>IS NULL</code> or <code>IS NOT NULL</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: old SQL Server setting</summary><div>
+      <p>Old SQL Server code sometimes runs with <code>SET ANSI_NULLS OFF</code>, which makes <code>= NULL</code> behave like <code>IS NULL</code>. It is deprecated and Microsoft plans to remove it. Never rely on it; write <code>IS NULL</code> everywhere.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 9</span>
+    <h2>TRUE, FALSE and UNKNOWN</h2>
+    <p class="plain"><b>In plain words:</b> in SQL a yes/no question can have three answers: yes, no, and "can't tell". When you join answers with AND, OR and NOT, a "can't tell" usually stays "can't tell", unless the other side already decides the answer.</p>
+    <div class="split">
+      <div>
+        <p>This is called <b>three-valued logic</b>: every condition ends up TRUE, FALSE or UNKNOWN.</p>
+        <p>A simple way to work out any cell: replace UNKNOWN with TRUE, then with FALSE. If both give the same answer, that is the answer. If they differ, the answer is UNKNOWN.</p>
+        <ul>
+          <li><code>TRUE OR UNKNOWN</code> is <b>TRUE</b>: one TRUE is enough for OR.</li>
+          <li><code>FALSE AND UNKNOWN</code> is <b>FALSE</b>: one FALSE is enough for AND.</li>
+          <li><code>NOT UNKNOWN</code> is still <b>UNKNOWN</b>.</li>
+        </ul>
+        <p>Guess each cell first, then press it to check.</p>
+      </div>
+      <div class="figure"><div id="fig3"></div><p class="cap">The truth table. Press a cell to reveal its answer and the reason.</p></div>
+    </div>
+    <h3 style="margin-top:28px">WHERE keeps only TRUE</h3>
+    <div class="split">
+      <div>
+        <p>WHERE keeps a row only when the condition is <b>TRUE</b>. FALSE rows go, and UNKNOWN rows go too. That causes a quiet bug with "not equal":</p>
+        <pre>-- "Orders not delivered by rider 1"
+SELECT order_id FROM orders
+WHERE partner_id &lt;&gt; 1;
+-- 7 rows. Orders 105 and 111 are missing:
+-- NULL &lt;&gt; 1 is UNKNOWN.</pre>
+        <p style="margin-top:12px">If you want the rider-less orders too, include them on purpose:</p>
+        <pre>SELECT order_id FROM orders
+WHERE partner_id &lt;&gt; 1 OR partner_id IS NULL;   -- 9 rows</pre>
+      </div>
+      <div class="figure"><div id="fig3b"></div><p class="cap">Orders whose rider is not Ramesh (partner 1). Watch what happens to the two NULL rows.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Forgetting that <code>&lt;&gt;</code> and <code>NOT (...)</code> also drop NULL rows. "Everything except rider 1" silently loses orders with no rider. Add <code>OR col IS NULL</code> when those rows belong in the answer.</p></div>
+    <details class="deeper"><summary>Go deeper: null-safe comparison in every database</summary><div>
+      <p>A <b>null-safe comparison</b> treats two NULLs as equal and NULL vs a value as different, so it only ever answers TRUE or FALSE.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>"a equals b, NULLs count as equal"</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, SQL Server 2022+, Snowflake, Spark, BigQuery, Redshift</td><td><code>a IS NOT DISTINCT FROM b</code></td></tr>
+          <tr><td>MySQL, Spark / Databricks, Hive</td><td><code>a &lt;=&gt; b</code></td></tr>
+          <tr><td>Snowflake</td><td><code>EQUAL_NULL(a, b)</code></td></tr>
+          <tr><td>Oracle</td><td><code>DECODE(a, b, 1, 0) = 1</code> (DECODE treats NULLs as equal), or <code>(a = b OR (a IS NULL AND b IS NULL))</code></td></tr>
+          <tr><td>SQLite (this playground)</td><td><code>a IS b</code>, <code>a IS NOT b</code>, and also <code>IS [NOT] DISTINCT FROM</code></td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">"Not equal, null-safe" is <code>a IS DISTINCT FROM b</code> (MySQL: <code>NOT (a &lt;=&gt; b)</code>). So <code>WHERE partner_id IS DISTINCT FROM 1</code> returns the same 9 orders as the <code>OR ... IS NULL</code> version.</p>
+      <p><b>Why data engineers care:</b> pipelines detect changed rows with checks like <code>WHEN MATCHED AND tgt.city &lt;&gt; src.city</code> (MERGE, lesson 12). If either side is NULL, the comparison is UNKNOWN and <b>the change is silently skipped</b>. A customer whose city went from NULL to 'Pune' never gets updated. Use <code>IS DISTINCT FROM</code> or <code>NOT (a &lt;=&gt; b)</code> in pipelines.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p class="fine">SQLite shows TRUE as 1, FALSE as 0 and UNKNOWN as NULL.</p><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 9</span>
+    <h2>NULL spreads through maths and text</h2>
+    <p class="plain"><b>In plain words:</b> if you don't know the tip, you don't know the bill plus the tip either. Anything calculated from an unknown is unknown.</p>
+    <div class="split">
+      <div>
+        <p>This page adds a small table, <code>order_tips</code>: five delivered orders, the bill, and the tip. A NULL tip means the customer closed the tip screen without choosing.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Expression</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>NULL + 100</code></td><td>NULL</td></tr>
+            <tr><td><code>NULL * 0</code></td><td>NULL (not 0)</td></tr>
+            <tr><td><code>'Mail: ' || NULL</code></td><td>NULL in SQLite, PostgreSQL, Snowflake, Spark</td></tr>
+            <tr><td><code>CONCAT('Mail: ', NULL)</code></td><td>depends on the database (see below)</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><code>||</code> joins two pieces of text. If either piece is NULL, the whole result is NULL. That is how "Mail: " for Gita disappears completely.</p>
+      </div>
+      <div class="figure"><div id="fig4"></div><p class="cap">Pick an expression. Highlighted cells became NULL because one input was NULL. These are real query results.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: text joining across databases</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Expression</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>'Hi ' || NULL</code></td><td>NULL in PostgreSQL, Snowflake, Spark, SQLite. <b>'Hi '</b> in Oracle, because Oracle treats NULL as an empty string here. In MySQL, <code>||</code> means OR unless <code>PIPES_AS_CONCAT</code> is on.</td></tr>
+          <tr><td><code>CONCAT('Hi ', NULL)</code></td><td><b>'Hi '</b> (NULL treated as empty) in PostgreSQL, SQL Server, Oracle, SQLite 3.44+. <b>NULL</b> in MySQL, Spark, Snowflake, BigQuery.</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">Because <code>CONCAT</code> differs, the portable habit is to wrap nullable parts yourself: <code>'Hi ' || COALESCE(email, '')</code> (next step).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 9</span>
+    <h2>Replace NULL with COALESCE, make NULL with NULLIF</h2>
+    <p class="plain"><b>In plain words:</b> COALESCE says "use this, and if it's missing, use that instead": show 'not provided' when Gita has no email. NULLIF does the opposite: it turns a chosen value into NULL, which is handy for avoiding a divide-by-zero.</p>
+    <div class="split">
+      <div>
+        <p><b>COALESCE</b> takes any number of arguments and returns the <b>first one that is not NULL</b>. It is standard SQL and works in every database.</p>
+        <pre>SELECT customer_name,
+       COALESCE(email, 'not provided') AS email
+FROM customers;
+-- Gita, Harish → 'not provided'; others → their email
+
+SELECT COALESCE(NULL, NULL, 'third', 'fourth');  -- 'third'</pre>
+        <p style="margin-top:12px">It also fixes the bill from step 4: <code>total_amount + COALESCE(tip, 0)</code> treats a missing tip as ₹0, so every order gets a total.</p>
+      </div>
+      <div class="figure"><div id="fig5"></div><p class="cap">Press an argument to switch it between NULL and a value. Then run COALESCE: it checks left to right and stops at the first value.</p></div>
+    </div>
+    <div class="split figgap">
+      <div>
+        <p><b>NULLIF(a, b)</b> returns NULL when <code>a</code> equals <code>b</code>, and <code>a</code> otherwise.</p>
+        <pre>SELECT NULLIF(10, 10);   -- NULL
+SELECT NULLIF(10, 5);    -- 10</pre>
+        <p style="margin-top:12px">Its classic use is the <b>divide-by-zero guard</b>. This page adds a table <code>rider_stats</code> with each rider's delivered orders and revenue. Imran has 0 deliveries, so "revenue per delivery" divides by zero. Most databases stop the whole query with an error. Dividing by <code>NULLIF(deliveries, 0)</code> turns that 0 into NULL, and anything divided by NULL is NULL, so the query finishes.</p>
+        <pre>SELECT partner_name,
+       revenue / NULLIF(deliveries, 0) AS per_delivery
+FROM rider_stats;</pre>
+        <p style="margin-top:12px">Second use, in data cleaning: <code>NULLIF(TRIM(city), '')</code> turns blank text into a real NULL.</p>
+      </div>
+      <div class="figure"><div id="fig5b"></div><p class="cap">Switch between the three versions of the query and watch Imran's row.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Mixing types inside COALESCE. <code>COALESCE(partner_id, 'NO RIDER')</code> mixes a number and text. SQLite allows it, but PostgreSQL and SQL Server raise an error. Convert first: <code>COALESCE(CAST(partner_id AS VARCHAR(10)), 'NO RIDER')</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: IFNULL, NVL, ISNULL and friends in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Function</th><th>Databases</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>COALESCE(a, b, ...)</code></td><td><b>All</b></td><td>first non-NULL (any number of arguments)</td></tr>
+          <tr><td><code>ISNULL(a, b)</code></td><td>SQL Server</td><td>a if not NULL, else b (exactly 2 arguments)</td></tr>
+          <tr><td><code>IFNULL(a, b)</code></td><td>MySQL, Spark, BigQuery, Snowflake, SQLite</td><td>same</td></tr>
+          <tr><td><code>NVL(a, b)</code></td><td>Oracle, Snowflake, Spark, Redshift, Hive</td><td>same</td></tr>
+          <tr><td><code>NVL2(a, x, y)</code></td><td>Oracle, Snowflake, Spark, Redshift</td><td>x if a is NOT NULL, else y</td></tr>
+          <tr><td><code>ZEROIFNULL(a)</code></td><td>Snowflake, Teradata</td><td>0 if NULL</td></tr>
+          <tr><td><code>ISNULL(a)</code></td><td>MySQL</td><td>returns 1 or 0 (a test, not a replacement)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Same name, different job:</b> in MySQL, <code>ISNULL(email)</code> returns 1 or 0. In SQL Server, <code>ISNULL(email, 'x')</code> replaces the NULL. <b>Interview tip:</b> answer with <code>COALESCE</code>; it is standard and portable. The playground runs <code>COALESCE</code>, <code>IFNULL</code> and <code>NULLIF</code>; it cannot run <code>NVL</code>, <code>NVL2</code>, <code>ISNULL</code> or <code>ZEROIFNULL</code>.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>SQL Server</th><th>COALESCE</th><th>ISNULL</th></tr></thead>
+        <tbody>
+          <tr><td>Standard</td><td>ANSI</td><td>SQL Server only</td></tr>
+          <tr><td>Arguments</td><td>Many</td><td>Exactly 2</td></tr>
+          <tr><td>Result type</td><td>Highest-precedence type among the arguments</td><td>Type of the <b>first</b> argument (can truncate)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Divide by zero:</b> PostgreSQL, SQL Server, Oracle, Snowflake and BigQuery raise an error (BigQuery also has <code>SAFE_DIVIDE</code>). MySQL and SQLite quietly return NULL, which is why the playground cannot show the error. Spark returns NULL unless ANSI mode is on, which is the default from Spark 4. Write <code>NULLIF</code> anyway: it makes the query safe everywhere.</p>
+      <p><b>Whole-number division:</b> SQLite and PostgreSQL divide two integers as integers (<code>7 / 2</code> is 3). <code>rider_stats.revenue</code> is stored as a decimal number, so the playground shows 797.33 for Sana.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 9</span>
+    <h2>NULL in counts, sums and averages</h2>
+    <p class="plain"><b>In plain words:</b> when SQL adds up or counts a column, it simply skips the blanks. Counting "customers" gives 7, but counting "emails" gives 5, because two emails are missing.</p>
+    <div class="split">
+      <div>
+        <p>An <b>aggregate</b> function squeezes many rows into one number: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. Lesson 06 teaches them fully. For now, one rule: <b>aggregates ignore NULLs</b>, with one exception.</p>
+        <pre>SELECT COUNT(*)                   AS all_rows,   -- 12
+       COUNT(partner_id)          AS with_rider, -- 10
+       COUNT(DISTINCT partner_id) AS riders      -- 4
+FROM orders;</pre>
+        <ul style="margin-top:12px">
+          <li><code>COUNT(*)</code> counts <b>rows</b>, NULL or not. It is the exception.</li>
+          <li><code>COUNT(column)</code> counts the <b>non-NULL values</b> in that column.</li>
+          <li><code>COUNT(DISTINCT column)</code> counts different non-NULL values. NULL is not one of them.</li>
+        </ul>
+        <p>So <code>COUNT(*) - COUNT(email)</code> is a quick way to count missing emails: 7 − 5 = 2.</p>
+      </div>
+      <div class="figure"><div id="fig6"></div><p class="cap">The 12 orders and their partner_id. Pick a count and watch which cells it counts and which it skips.</p></div>
+    </div>
+    <div class="split figgap">
+      <div>
+        <h3>The AVG trap</h3>
+        <p><code>SUM</code> and <code>AVG</code> skip NULLs too. The tips are ₹20, NULL, ₹40, NULL, ₹60:</p>
+        <ul>
+          <li><code>AVG(tip)</code> = (20 + 40 + 60) / <b>3</b> = <b>40</b>. The NULLs are left out of the division too.</li>
+          <li><code>SUM(tip) / COUNT(*)</code> = 120 / <b>5</b> = <b>24</b>.</li>
+          <li>If a NULL tip really means "gave nothing", the right answer is <code>AVG(COALESCE(tip, 0))</code> = <b>24</b>.</li>
+        </ul>
+        <p><b>Always ask: in this business, does NULL mean "unknown" or "zero"?</b></p>
+        <h3>A SUM over nothing is NULL, not 0</h3>
+        <pre>SELECT SUM(total_amount) FROM orders
+WHERE customer_id = 5;               -- NULL (Farhan has no orders)
+
+SELECT COALESCE(SUM(total_amount), 0) FROM orders
+WHERE customer_id = 5;               -- 0</pre>
+      </div>
+      <div class="figure"><div id="fig6b"></div><p class="cap">Choose what a NULL tip means. The average changes because the number of tips you divide by changes.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistakes</h4><p>Using <code>AVG(col)</code> when NULL should count as 0, and showing NULL instead of 0 because <code>SUM</code> was not wrapped in <code>COALESCE</code>. Both come up in reports all the time.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 9</span>
+    <h2>Where do NULLs go when you sort?</h2>
+    <p class="plain"><b>In plain words:</b> when you sort customers by email, where should Gita and Harish go? There is no email to compare, so each database picks a side: all at the top or all at the bottom. You can choose for yourself.</p>
+    <div class="split">
+      <div>
+        <p>In SQLite (this playground), NULLs count as smaller than every value. So they come <b>first</b> in ascending order and <b>last</b> in descending order.</p>
+        <pre>SELECT customer_name, email
+FROM customers
+ORDER BY email;              -- Gita, Harish on top</pre>
+        <p style="margin-top:12px">Add <code>NULLS FIRST</code> or <code>NULLS LAST</code> after the sort direction to decide yourself:</p>
+        <pre>SELECT customer_name, email
+FROM customers
+ORDER BY email ASC NULLS LAST;
+-- Anil ... Farhan, then Gita, Harish</pre>
+        <p style="margin-top:12px">Be explicit whenever the position of NULLs matters, for example "top 3 by rating" with <code>LIMIT</code>: a default NULLS FIRST would fill the top 3 with blanks.</p>
+      </div>
+      <div class="figure"><div id="fig7"></div><p class="cap">Pick a sort and watch the rows move. The dashed rows have a NULL email.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: default NULL position in each database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>NULLs in ASC</th><th>NULLs in DESC</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, Oracle, Snowflake</td><td><b>last</b></td><td>first</td></tr>
+          <tr><td>MySQL, SQL Server, Spark, BigQuery, SQLite</td><td><b>first</b></td><td>last</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><code>NULLS FIRST</code> / <code>NULLS LAST</code> works in PostgreSQL, Oracle, Snowflake, Spark, BigQuery and SQLite 3.30+. MySQL and SQL Server do not support it; use a CASE as the first sort key instead:</p>
+      <pre>ORDER BY CASE WHEN email IS NULL THEN 1 ELSE 0 END, email</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 9</span>
+    <h2>The NOT IN trap</h2>
+    <p class="plain"><b>In plain words:</b> "Which riders have never been given an order?" The answer is Imran. But one popular way of asking returns nobody at all, because two orders have no rider (NULL) and that one unknown spoils every check.</p>
+    <div class="split">
+      <div>
+        <p>First, <code>IN</code> with a NULL in the list. <code>2 IN (1, NULL)</code> means <code>2 = 1 OR 2 = NULL</code>, which is <code>FALSE OR UNKNOWN</code> = <b>UNKNOWN</b>, not FALSE. Then <code>2 NOT IN (1, NULL)</code> is <code>NOT UNKNOWN</code> = UNKNOWN too. A <code>NOT IN</code> list that contains a NULL can never be TRUE, so it returns <b>no rows</b>.</p>
+        <p>The list often comes from a <b>subquery</b>: a query inside brackets that runs first and hands its results to the outer query. Lesson 09 covers subqueries; this is all you need here.</p>
+        <pre>SELECT partner_name
+FROM delivery_partners
+WHERE partner_id NOT IN (
+  SELECT partner_id FROM orders
+);
+-- 0 rows! Imran should appear.</pre>
+        <p style="margin-top:12px"><b>Why, step by step:</b></p>
+        <ol>
+          <li>The subquery returns 12 values, including two NULLs (orders 105 and 111).</li>
+          <li>For Imran (partner 5), <code>5 NOT IN (1, 2, 3, 4, NULL)</code> means <code>5&lt;&gt;1 AND 5&lt;&gt;2 AND 5&lt;&gt;3 AND 5&lt;&gt;4 AND 5&lt;&gt;NULL</code>.</li>
+          <li>That is <code>TRUE AND TRUE AND TRUE AND TRUE AND UNKNOWN</code> = <b>UNKNOWN</b>.</li>
+          <li>WHERE drops UNKNOWN, so Imran disappears.</li>
+        </ol>
+      </div>
+      <div class="figure"><div id="fig8"></div><p class="cap">Press Next step to watch the query run. Then tick the fix and run it again.</p></div>
+    </div>
+    <h3 style="margin-top:20px">The fixes</h3>
+    <pre>-- Best: NOT EXISTS (safe with NULLs)
+SELECT p.partner_name
+FROM delivery_partners p
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.partner_id = p.partner_id
+);
+
+-- Or remove the NULLs from the subquery
+SELECT partner_name
+FROM delivery_partners
+WHERE partner_id NOT IN (
+  SELECT partner_id FROM orders
+  WHERE partner_id IS NOT NULL
+);</pre>
+    <p style="margin-top:12px">Both return <b>Imran</b>. <code>NOT EXISTS</code> asks, for each rider, "is there any order row with this rider?". A NULL partner_id never matches anyone, so it cannot spoil the answer. Lesson 09 explains EXISTS properly.</p>
+    <div class="callout"><h4>Common mistake</h4><p>Using <code>NOT IN (subquery)</code> on a column that can be NULL. It works in testing, then returns nothing the day a NULL arrives. Prefer <code>NOT EXISTS</code>, or add <code>WHERE col IS NOT NULL</code> inside the subquery.</p></div>
+    <details class="deeper"><summary>Go deeper: the LEFT JOIN fix (preview of lesson 08)</summary><div>
+      <p>A third fix uses a join. It keeps every rider and attaches their orders; riders with no orders get NULLs in the order columns, and the WHERE keeps exactly those:</p>
+      <pre>SELECT p.partner_name
+FROM delivery_partners p
+LEFT JOIN orders o ON o.partner_id = p.partner_id
+WHERE o.order_id IS NULL;      -- Imran</pre>
+      <p style="margin-top:12px">Also note: the trap is about NULLs <b>in the list</b>. A NULL on the left side is dropped too: <code>WHERE partner_id NOT IN (1, 2)</code> returns orders 104, 106, 110, 112 but not 105 or 111, because <code>NULL NOT IN (1, 2)</code> is UNKNOWN.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 9</span>
+    <h2>NULL in DISTINCT, GROUP BY and table rules</h2>
+    <p class="plain"><b>In plain words:</b> when SQL is grouping or removing duplicates, it treats all the blanks as one pile. When it is enforcing a rule, a blank usually slips through, because "unknown" is not a clear "no".</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Where</th><th>What NULL does</th></tr></thead>
+          <tbody>
+            <tr><td><b>DISTINCT</b></td><td>All NULLs count as <b>one</b> value</td></tr>
+            <tr><td><b>GROUP BY</b> (lesson 06)</td><td>All NULLs form <b>one group</b></td></tr>
+            <tr><td><b>ORDER BY</b></td><td>First or last, depending on the database (step 7)</td></tr>
+            <tr><td><b>JOIN ON a = b</b> (lesson 08)</td><td>NULL never matches NULL, so rows with NULL keys don't join</td></tr>
+            <tr><td><b>UNIQUE</b> rule</td><td>PostgreSQL, Oracle, MySQL, SQLite: many NULLs allowed. SQL Server: only <b>one</b> NULL</td></tr>
+            <tr><td><b>PRIMARY KEY</b></td><td>NULL not allowed</td></tr>
+            <tr><td><b>CHECK</b> rule</td><td>Passes when the result is UNKNOWN, so NULL slips through unless the column is NOT NULL</td></tr>
+            <tr><td><b><code>IN (1, NULL)</code></b></td><td><code>2 IN (1, NULL)</code> is UNKNOWN, not FALSE</td></tr>
+            <tr><td><b><code>NOT IN (1, NULL)</code></b></td><td>Never TRUE, so <b>no rows</b> (step 8)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure"><div id="fig9"></div><p class="cap">Pick a place and see real results from the playground. UNIQUE and CHECK build a throwaway table first.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: Oracle's '' = NULL gotcha, and a SQLite quirk</summary><div>
+      <p><b>Oracle:</b> an empty string is stored as NULL. So <code>WHERE email = ''</code> never matches, <code>LENGTH('')</code> is NULL, and a NOT NULL column refuses <code>''</code>. When you copy Oracle data to PostgreSQL or Snowflake, decide on purpose whether blanks should be <code>''</code> or NULL.</p>
+      <p><b>SQLite:</b> because of an old bug kept for compatibility, a <code>PRIMARY KEY</code> column that is not exactly <code>INTEGER PRIMARY KEY</code> accepts NULL unless you also write <code>NOT NULL</code>. FoodRun's <code>INT PRIMARY KEY</code> columns would accept a NULL id in the playground. Other databases refuse it.</p>
+      <p><b>UNIQUE in detail:</b> PostgreSQL 15+ can choose with <code>UNIQUE NULLS NOT DISTINCT</code> (then only one NULL is allowed). In SQL Server, allow many NULLs with a filtered unique index: <code>CREATE UNIQUE INDEX ... WHERE email IS NOT NULL</code>.</p>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: handling NULLs in data pipelines</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Situation</th><th>Approach</th></tr></thead>
+        <tbody>
+          <tr><td>Source sends <code>''</code>, <code>'NULL'</code>, <code>'N/A'</code> or <code>'-'</code> as text</td><td>Standardise to real NULL: <code>NULLIF(TRIM(col), '')</code>, <code>CASE WHEN col IN ('NULL','N/A','-') THEN NULL ELSE col END</code></td></tr>
+          <tr><td>A NULL foreign key in a fact table (an order with no rider)</td><td>Map it to an "Unknown" dimension row (for example key <code>-1</code>) so joins don't drop rows</td></tr>
+          <tr><td>Joining on keys that can be NULL</td><td><code>COALESCE(key, '#NULL#')</code> on both sides, or a null-safe join (<code>&lt;=&gt;</code>, <code>IS NOT DISTINCT FROM</code>)</td></tr>
+          <tr><td>Change detection</td><td><code>IS DISTINCT FROM</code>, or compare hashes of <code>COALESCE</code>d columns</td></tr>
+          <tr><td>Spark DataFrames</td><td><code>df.fillna()</code>, <code>df.dropna()</code>, <code>F.coalesce()</code>, <code>eqNullSafe()</code></td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <details class="deeper"><summary>Go deeper: summary across databases</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Task</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th><th>Oracle</th><th>Spark</th><th>Snowflake</th><th>BigQuery</th></tr></thead>
+        <tbody>
+          <tr><td>Replace NULL</td><td><code>COALESCE</code></td><td><code>COALESCE</code>, <code>IFNULL</code></td><td><code>COALESCE</code>, <code>ISNULL</code></td><td><code>COALESCE</code>, <code>NVL</code></td><td><code>COALESCE</code>, <code>NVL</code>, <code>IFNULL</code></td><td><code>COALESCE</code>, <code>NVL</code>, <code>IFNULL</code></td><td><code>COALESCE</code>, <code>IFNULL</code></td></tr>
+          <tr><td>Null-safe equal</td><td><code>IS NOT DISTINCT FROM</code></td><td><code>&lt;=&gt;</code></td><td><code>IS NOT DISTINCT FROM</code> (2022+)</td><td><code>DECODE</code></td><td><code>&lt;=&gt;</code></td><td><code>EQUAL_NULL</code> / <code>IS NOT DISTINCT FROM</code></td><td><code>IS NOT DISTINCT FROM</code></td></tr>
+          <tr><td><code>'' IS NULL</code>?</td><td>No</td><td>No</td><td>No</td><td><b>Yes</b></td><td>No</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Tasks use <code>customers</code>, <code>orders</code>, <code>delivery_partners</code> and this page's <code>order_tips</code>.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Is it missing?</b><code>WHERE email IS NULL
+WHERE email IS NOT NULL</code></div>
+      <div><b>Not equal, keep the NULLs</b><code>WHERE partner_id &lt;&gt; 1
+   OR partner_id IS NULL</code></div>
+      <div><b>Null-safe compare</b><code>a IS DISTINCT FROM b
+a IS NOT DISTINCT FROM b
+-- MySQL: a &lt;=&gt; b</code></div>
+      <div><b>Fallback value</b><code>COALESCE(email, 'not provided')</code></div>
+      <div><b>Safe divide</b><code>revenue / NULLIF(deliveries, 0)</code></div>
+      <div><b>Blank text to NULL</b><code>NULLIF(TRIM(city), '')</code></div>
+      <div><b>Count missing</b><code>COUNT(*) - COUNT(email)</code></div>
+      <div><b>0 instead of NULL</b><code>COALESCE(SUM(total_amount), 0)</code></div>
+      <div><b>Average with NULL as 0</b><code>AVG(COALESCE(tip, 0))</code></div>
+      <div><b>NULLs at the end</b><code>ORDER BY email NULLS LAST</code></div>
+      <div><b>"Has none" safely</b><code>WHERE NOT EXISTS (SELECT 1 FROM orders o
+  WHERE o.partner_id = p.partner_id)</code></div>
+      <div><b>Logic to remember</b><code>TRUE OR UNKNOWN   = TRUE
+FALSE AND UNKNOWN = FALSE
+WHERE keeps only TRUE</code></div>
+    </div>
+    <h3 style="margin-top:24px">Common mistakes</h3>
+    <ol class="mistakes">
+      <li><code>= NULL</code> instead of <code>IS NULL</code>.</li>
+      <li><code>NOT IN</code> with a subquery that can return NULL.</li>
+      <li>Forgetting that <code>&lt;&gt;</code> leaves out NULL rows.</li>
+      <li><code>AVG</code> when NULL should mean 0.</li>
+      <li>Not wrapping <code>SUM</code> in <code>COALESCE</code> when you need 0.</li>
+      <li>NULL-unsafe comparisons in MERGE change detection.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div class="qa">
+      <p><b>Q. What is NULL? Is <code>NULL = NULL</code> true?</b><br>NULL marks a missing or unknown value. It is not 0 or ''. <code>NULL = NULL</code> is UNKNOWN, not TRUE, so a WHERE with it returns nothing. Use <code>IS NULL</code>, or <code>IS NOT DISTINCT FROM</code> to compare two columns null-safely.</p>
+      <p><b>Q. Why does <code>NOT IN</code> return no rows when the subquery has a NULL?</b><br><code>x NOT IN (a, b, NULL)</code> expands to <code>x&lt;&gt;a AND x&lt;&gt;b AND x&lt;&gt;NULL</code>. The last part is UNKNOWN, so the whole AND is never TRUE, and WHERE keeps only TRUE. Fix with <code>NOT EXISTS</code> or <code>WHERE col IS NOT NULL</code> in the subquery.</p>
+      <p><b>Q. COUNT(*) vs COUNT(column)?</b><br><code>COUNT(*)</code> counts rows. <code>COUNT(column)</code> counts non-NULL values in that column. On FoodRun orders: 12 vs 10 for partner_id.</p>
+      <p><b>Q. COALESCE vs ISNULL vs NVL vs IFNULL?</b><br>All replace a NULL. COALESCE is ANSI standard and takes many arguments. ISNULL (SQL Server), NVL (Oracle and others) and IFNULL (MySQL, SQLite and others) take exactly two. SQL Server's ISNULL returns the first argument's type and can truncate. MySQL's ISNULL(x) is a 1/0 test. Prefer COALESCE.</p>
+      <p><b>Q. How are NULLs treated in GROUP BY and in a UNIQUE constraint?</b><br>GROUP BY puts all NULLs in one group. A UNIQUE constraint allows many NULLs in PostgreSQL, Oracle, MySQL and SQLite, but only one in SQL Server.</p>
+      <p><b>Q. How do you detect changed rows when columns can be NULL?</b><br>Not with <code>&lt;&gt;</code>, which is UNKNOWN when either side is NULL, so the change is skipped. Use <code>IS DISTINCT FROM</code> (MySQL <code>NOT (a &lt;=&gt; b)</code>, Snowflake <code>NOT EQUAL_NULL</code>), or compare hashes of COALESCEd columns.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=FR.esc;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const V={T:'TRUE',F:'FALSE',U:'UNKNOWN'};
+const chip=(v,pop)=>`<span class="vc v${v}${pop?' pop':''}">${V[v]}</span>`;
+const show=v=>v===null?'<span class=nul>NULL</span>':esc(typeof v==='number'?Math.round(v*100)/100:v);
+const hasNull=r=>r.includes(null);
+const segs=(items,cur,lab)=>`<div class=segs role=group aria-label="${esc(lab)}">${items.map((t,i)=>`<button type=button data-s="${i}" aria-pressed="${i===cur}">${t}</button>`).join('')}</div>`;
+const press=(wrap,i)=>wrap.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===i)));
+const rtable=(res,hi)=>`<div class=tbl-wrap><table class=tbl><thead><tr>${res.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${res.values.map(r=>`<tr>${r.map((v,i)=>`<td class="${typeof v==='number'?'n':''}${v===null&&i===hi?' nulhit':''}">${show(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class=fine style="margin:6px 0 0">${res.values.length} row${res.values.length===1?'':'s'}</p>`;
+const AND=(a,b)=>a==='F'||b==='F'?'F':a==='U'||b==='U'?'U':'T';
+const OR=(a,b)=>a==='T'||b==='T'?'T':a==='U'||b==='U'?'U':'F';
+const NOT=a=>a==='T'?'F':a==='F'?'T':'U';
+
+/* tables this page needs (added before any mount) */
+FR.addSetup(`CREATE TABLE order_tips (order_id INT REFERENCES orders(order_id), total_amount DECIMAL(10,2), tip INT);
+INSERT INTO order_tips VALUES (101,260,20),(102,778,NULL),(103,448,40),(104,200,NULL),(106,796,60);
+CREATE TABLE rider_stats (partner_name VARCHAR(50), deliveries INT, revenue REAL);
+INSERT INTO rider_stats VALUES ('Ramesh',3,1377),('Sana',3,2392),('Vijay',2,520),('Kiran',1,796),('Imran',0,0);`);
+const TIPS=[[101,260,20],[102,778,null],[103,448,40],[104,200,null],[106,796,60]];
+const RIDERS=[['Ramesh',3,1377],['Sana',3,2392],['Vijay',2,520],['Kiran',1,796],['Imran',0,0]];
+const CUST=FR.rowsOf('customers'), ORD=FR.rowsOf('orders'), PARTNERS=FR.rowsOf('delivery_partners');
+
+FR.nav($('#nav'),'05');
+
+/* ---------- Step 1: three boxes ---------- */
+{
+  const el=$('#fig1');
+  const B=[
+    {v:'0',lab:'tip = 0',say:'<b>We know the value: zero.</b> The customer chose a ₹0 tip. Zero is a real number: you can add it, compare it and average it. <code>typeof(0)</code> is \'integer\'.'},
+    {v:"''",lab:"email = ''",say:'<b>We know the value: empty text.</b> The text has no characters, but it is still a value. <code>LENGTH(\'\')</code> is 0 and <code>typeof(\'\')</code> is \'text\' (except in Oracle, see below).'},
+    {v:'?',lab:'Gita\'s email',nb:1,say:'<b>We don\'t know.</b> Gita never gave an email, so the box holds nothing at all: <b>NULL</b>. It is a marker for "missing", not a value. <code>typeof(NULL)</code> is \'null\', and <code>LENGTH(NULL)</code> is NULL too.'}
+  ];
+  el.innerHTML=`<div class=boxes>${B.map((b,i)=>`<button type=button class="box${b.nb?' nb':''}" data-i="${i}" aria-pressed="false"><span class=bx>${esc(b.v)}</span>${esc(b.lab)}</button>`).join('')}</div><div class=say aria-live=polite><p>Press a box.</p></div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;el.querySelectorAll('.box').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));el.querySelector('.say').innerHTML='<p>'+B[+b.dataset.i].say+'</p>'});
+}
+FR.mount($('#try1'),{id:'l05-try1',rows:4,highlight:hasNull,sql:'SELECT customer_name, email\nFROM customers;',examples:[
+  {label:'Customers and emails',sql:'SELECT customer_name, email\nFROM customers;'},
+  {label:'Orders and riders',sql:'SELECT order_id, status, partner_id\nFROM orders;'},
+  {label:"0 vs '' vs NULL",sql:"SELECT 0 AS zero, '' AS empty_text, NULL AS missing,\n       typeof(0), typeof(''), typeof(NULL);"}]});
+
+/* ---------- verdict widget (steps 2 and 3) ---------- */
+function verdict(el,{cols,rows,conds}){
+  let ci=0,busy=false;
+  el.innerHTML=segs(conds.map(c=>`<code>${esc(c.label)}</code>`),0,'Condition')+
+    `<div class=vtab style="--n:${cols.length}"><div class="vr h">${cols.map(c=>`<span>${esc(c)}</span>`).join('')}<span>condition</span></div>${rows.map((r,i)=>`<div class=vr data-r="${i}">${cols.map(c=>`<span>${show(r[c])}</span>`).join('')}<span class=vs></span></div>`).join('')}</div>
+    <div class=row><button type=button class="btn pri go">Check each row</button><span class=sum aria-live=polite></span></div>`;
+  const rs=[...el.querySelectorAll('.vr[data-r]')],sum=el.querySelector('.sum'),go=el.querySelector('.go');
+  const clear=()=>{rs.forEach(r=>{r.classList.remove('keep','drop');r.querySelector('.vs').innerHTML=''});sum.textContent=''};
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;ci=+b.dataset.s;press(el,ci);clear()});
+  go.onclick=async()=>{
+    if(busy)return;busy=true;go.disabled=true;clear();
+    const c=conds[ci];let kept=0;
+    for(let i=0;i<rows.length;i++){const v=c.f(rows[i]);rs[i].querySelector('.vs').innerHTML=chip(v,1);await wait(260)}
+    rows.forEach((r,i)=>{const v=c.f(r);rs[i].classList.add(v==='T'?'keep':'drop');if(v==='T')kept++});
+    sum.textContent=`WHERE kept ${kept} row${kept===1?'':'s'}. ${c.note||''}`;
+    busy=false;go.disabled=false;
+  };
+}
+verdict($('#fig2'),{cols:['customer_name','email'],rows:CUST,conds:[
+  {label:'email = NULL',f:()=>'U',note:'Every comparison with NULL is UNKNOWN.'},
+  {label:"email = 'anil@mail.com'",f:r=>r.email===null?'U':r.email==='anil@mail.com'?'T':'F',note:'A real value against NULL is UNKNOWN too.'},
+  {label:'email IS NULL',f:r=>r.email===null?'T':'F',note:'IS NULL only answers TRUE or FALSE.'},
+  {label:'email IS NOT NULL',f:r=>r.email===null?'F':'T',note:''}]});
+FR.mount($('#try2'),{id:'l05-try2',rows:4,sql:'SELECT customer_name, email\nFROM customers\nWHERE email = NULL;',examples:[
+  {label:'= NULL',sql:'SELECT customer_name, email\nFROM customers\nWHERE email = NULL;'},
+  {label:'IS NULL',sql:'SELECT customer_name, email\nFROM customers\nWHERE email IS NULL;'},
+  {label:'IS NOT NULL',sql:'SELECT customer_name, email\nFROM customers\nWHERE email IS NOT NULL;'},
+  {label:'Orders with no rider',sql:'SELECT order_id, status, partner_id\nFROM orders\nWHERE partner_id IS NULL;'}]});
+
+/* ---------- Step 3: truth table ---------- */
+{
+  const el=$('#fig3'),VALS=['T','F','U'];let op=0,sel=null;const shown=new Set();
+  const OPS=[{n:'AND',f:AND},{n:'OR',f:OR},{n:'NOT',f:null}];
+  const why=(a,b)=>{
+    const o=OPS[op];
+    const subs=x=>x==='U'?['T','F']:[x];
+    if(!o.f){
+      const r=NOT(a);
+      return a==='U'?'<b>NOT UNKNOWN = UNKNOWN.</b> If it were TRUE, NOT gives FALSE; if FALSE, NOT gives TRUE. The two answers differ, so it stays UNKNOWN.':`<b>NOT ${V[a]} = ${V[r]}.</b> NOT flips a known answer.`;
+    }
+    const r=o.f(a,b),txt=`<b>${V[a]} ${o.n} ${V[b]} = ${V[r]}.</b> `;
+    if(a!=='U'&&b!=='U')return txt+'Both sides are known, so this is ordinary logic.';
+    const res=[];subs(a).forEach(x=>subs(b).forEach(y=>res.push(`${V[x]} ${o.n} ${V[y]} = ${V[o.f(x,y)]}`)));
+    const same=res.every(s=>s.endsWith(V[r]))&&r!=='U';
+    return txt+'Try UNKNOWN as TRUE and as FALSE: '+res.join('; ')+'. '+(same?`Every choice gives ${V[r]}, so the answer is ${V[r]}.`:'The choices disagree, so the answer is UNKNOWN.');
+  };
+  const draw=()=>{
+    const o=OPS[op];let g='';
+    if(o.f){
+      g=`<div class=tt><span class=corner>A ${o.n} B</span>${VALS.map(v=>`<span class=hd>B = ${chip(v)}</span>`).join('')}`;
+      VALS.forEach(a=>{g+=`<span class=hd>A = ${chip(a)}</span>`;VALS.forEach(b=>{const k=a+b,on=shown.has(op+k);g+=`<button type=button data-k="${k}" class="${on?'on':''}${sel===k?' sel':''}" aria-label="${V[a]} ${o.n} ${V[b]}">${on?chip(o.f(a,b)):'?'}</button>`})});
+      g+='</div>';
+    }else{
+      g=`<div class=tt><span class=corner>A</span>${VALS.map(v=>`<span class=hd>${chip(v)}</span>`).join('')}<span class=corner>NOT A</span>${VALS.map(a=>{const on=shown.has(op+a);return `<button type=button data-k="${a}" class="${on?'on':''}${sel===a?' sel':''}" aria-label="NOT ${V[a]}">${on?chip(NOT(a)):'?'}</button>`}).join('')}</div>`;
+    }
+    el.querySelector('.ttw').innerHTML=g;
+  };
+  el.innerHTML=segs(['AND','OR','NOT'],0,'Operator')+'<div class=ttw></div><div class=row style="margin-top:10px"><button type=button class="btn rv">Reveal all</button><button type=button class="btn hd2">Hide all</button></div><div class=say aria-live=polite><p>Press a cell with a question mark.</p></div>';
+  const say=el.querySelector('.say');
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;op=+b.dataset.s;sel=null;press(el,op);draw();say.innerHTML='<p>Press a cell with a question mark.</p>'});
+  el.querySelector('.ttw').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;shown.add(op+k);sel=k;draw();say.innerHTML='<p>'+why(k[0],k[1])+'</p>';const nb=el.querySelector(`.ttw [data-k="${k}"] .vc`);if(nb)nb.classList.add('pop')});
+  el.querySelector('.rv').onclick=()=>{const ks=OPS[op].f?VALS.flatMap(a=>VALS.map(b=>a+b)):VALS;ks.forEach(k=>shown.add(op+k));draw();say.innerHTML='<p>Look at the UNKNOWN cells: only FALSE can decide an AND, and only TRUE can decide an OR.</p>'};
+  el.querySelector('.hd2').onclick=()=>{shown.clear();sel=null;draw();say.innerHTML='<p>Press a cell with a question mark.</p>'};
+  draw();
+}
+verdict($('#fig3b'),{cols:['order_id','partner_id'],rows:ORD,conds:[
+  {label:'partner_id <> 1',f:r=>r.partner_id===null?'U':r.partner_id!==1?'T':'F',note:'Orders 105 and 111 were UNKNOWN, so they were dropped.'},
+  {label:'NOT (partner_id = 1)',f:r=>r.partner_id===null?'U':r.partner_id!==1?'T':'F',note:'NOT UNKNOWN is still UNKNOWN.'},
+  {label:'partner_id <> 1 OR partner_id IS NULL',f:r=>r.partner_id===null?'T':r.partner_id!==1?'T':'F',note:'UNKNOWN OR TRUE = TRUE, so 105 and 111 stay.'}]});
+FR.mount($('#try3'),{id:'l05-try3',rows:4,highlight:hasNull,sql:'SELECT order_id, partner_id\nFROM orders\nWHERE partner_id <> 1;',examples:[
+  {label:'<> 1',sql:'SELECT order_id, partner_id\nFROM orders\nWHERE partner_id <> 1;'},
+  {label:'<> 1 OR IS NULL',sql:'SELECT order_id, partner_id\nFROM orders\nWHERE partner_id <> 1 OR partner_id IS NULL;'},
+  {label:'IS DISTINCT FROM 1',sql:'SELECT order_id, partner_id\nFROM orders\nWHERE partner_id IS DISTINCT FROM 1;'},
+  {label:'See the logic',sql:'SELECT 1 = 1          AS t,\n       1 = 2          AS f,\n       1 = NULL       AS u,\n       NULL = NULL    AS u2,\n       (1 = 1) OR NULL  AS t_or_u,\n       (1 = 2) AND NULL AS f_and_u,\n       NOT NULL       AS not_u;'}]});
+
+/* ---------- Step 4: NULL spreads ---------- */
+{
+  const el=$('#fig4');
+  const E=[
+    {l:'total_amount + tip',sql:'SELECT order_id, total_amount, tip,\n       total_amount + tip AS grand_total\nFROM order_tips;',hi:3,say:'Orders 102 and 104 have no tip, so their grand total is NULL. The ₹778 bill vanished from the result.'},
+    {l:'tip * 0',sql:'SELECT order_id, tip, tip * 0 AS times_zero\nFROM order_tips;',hi:2,say:'Even times zero: NULL * 0 is NULL, not 0. Unknown times anything is unknown.'},
+    {l:"'Mail: ' || email",sql:"SELECT customer_name,\n       'Mail: ' || email AS label\nFROM customers;",hi:1,say:'|| joins text. Gita and Harish get NULL: not even "Mail: " survives.'},
+    {l:"CONCAT('Mail: ', email)",sql:"SELECT customer_name,\n       CONCAT('Mail: ', email) AS label\nFROM customers;",hi:1,say:'In SQLite (and PostgreSQL, SQL Server, Oracle) CONCAT treats NULL as empty text, so Gita gets "Mail: ". MySQL, Spark, Snowflake and BigQuery would return NULL.'}
+  ];
+  el.innerHTML=segs(E.map(e=>`<code>${esc(e.l)}</code>`),0,'Expression')+'<pre class=qsql></pre><div class=out><p class=fine>Loading the SQL engine…</p></div><div class=say aria-live=polite><p></p></div>';
+  const pick=i=>{
+    press(el,i);const e=E[i];el.querySelector('.qsql').textContent=e.sql;
+    FR.query(e.sql).then(r=>{el.querySelector('.out').innerHTML=rtable(r,e.hi);el.querySelector('.say').innerHTML='<p>'+esc(e.say)+'</p>'}).catch(x=>{el.querySelector('.out').innerHTML=`<p class=err>${esc(x.message)}</p>`});
+  };
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(+b.dataset.s)});
+  pick(0);
+}
+FR.mount($('#try4'),{id:'l05-try4',rows:4,highlight:hasNull,sql:'SELECT order_id, total_amount, tip,\n       total_amount + tip AS grand_total\nFROM order_tips;',examples:[
+  {label:'Bill + tip',sql:'SELECT order_id, total_amount, tip,\n       total_amount + tip AS grand_total\nFROM order_tips;'},
+  {label:'NULL maths',sql:'SELECT NULL + 100 AS plus, NULL * 0 AS times_zero, NULL / 2 AS divided;'},
+  {label:'Join text',sql:"SELECT customer_name,\n       customer_name || ' <' || email || '>' AS contact\nFROM customers;"},
+  {label:'CONCAT',sql:"SELECT customer_name,\n       CONCAT(customer_name, ' <', email, '>') AS contact\nFROM customers;"}]});
+
+/* ---------- Step 5a: COALESCE chain ---------- */
+{
+  const el=$('#fig5'),vals=['first','second','third'],isNull=[true,true,false];let busy=false;
+  el.innerHTML=`<div class=chain>COALESCE( ${vals.map((v,i)=>`<button type=button class=arg data-i="${i}"></button>${i<2?',':''}`).join(' ')} )</div><div class=row style="margin-top:12px"><button type=button class="btn pri go">Run COALESCE</button><span>result: <span class=res aria-live=polite>?</span></span></div><div class=say aria-live=polite><p>Two NULLs, then 'third'. Press Run COALESCE.</p></div>`;
+  const args=[...el.querySelectorAll('.arg')],res=el.querySelector('.res'),say=el.querySelector('.say');
+  const draw=()=>args.forEach((a,i)=>{a.className='arg'+(isNull[i]?' n':'');a.textContent=isNull[i]?'NULL':`'${vals[i]}'`;a.setAttribute('aria-label',`Argument ${i+1}: ${isNull[i]?'NULL':vals[i]}. Press to switch.`)});
+  el.querySelector('.chain').addEventListener('click',e=>{const a=e.target.closest('.arg');if(!a||busy)return;const i=+a.dataset.i;isNull[i]=!isNull[i];draw();res.textContent='?';say.innerHTML='<p>Press Run COALESCE.</p>'});
+  el.querySelector('.go').onclick=async()=>{
+    if(busy)return;busy=true;draw();res.textContent='?';
+    let win=-1;
+    for(let i=0;i<3;i++){args[i].classList.add('look');await wait(450);args[i].classList.remove('look');if(isNull[i]){args[i].classList.add('skip')}else{args[i].classList.add('win');win=i;break}}
+    res.textContent=win<0?'NULL':`'${vals[win]}'`;
+    say.innerHTML=win<0?'<p>Every argument was NULL, so COALESCE returns NULL. That is why the last argument is usually a fixed value, like <code>\'not provided\'</code> or <code>0</code>.</p>':`<p>Argument ${win+1} is the first one that is not NULL, so COALESCE returns it${win<2?' and never looks at the rest':''}.</p>`;
+    busy=false;
+  };
+  draw();
+}
+/* ---------- Step 5b: NULLIF guard ---------- */
+{
+  const el=$('#fig5b');
+  const M=[
+    {l:'revenue / deliveries',f:r=>r[1]===0?'ERR':r[2]/r[1],say:'In PostgreSQL, SQL Server, Oracle, Snowflake and BigQuery, Imran\'s 0 stops the <b>whole query</b> with "division by zero". You get no rows at all, not just a bad one.'},
+    {l:'revenue / NULLIF(deliveries, 0)',f:r=>r[1]===0?null:r[2]/r[1],say:'NULLIF turned Imran\'s 0 into NULL. ₹0 / NULL is NULL, so his row says "unknown" and the query finishes.'},
+    {l:'COALESCE(revenue / NULLIF(deliveries, 0), 0)',f:r=>r[1]===0?0:r[2]/r[1],say:'Wrap it in COALESCE if the report should show 0 instead of NULL. Decide which one is honest for your readers.'}
+  ];
+  el.innerHTML=segs(M.map(m=>`<code>${esc(m.l)}</code>`),1,'Expression')+'<div class=out></div><div class=say aria-live=polite><p></p></div>';
+  const pick=i=>{
+    press(el,i);const m=M[i];
+    el.querySelector('.out').innerHTML=`<div class=tbl-wrap><table class=tbl><thead><tr><th>partner_name</th><th>deliveries</th><th>revenue</th><th>per_delivery</th></tr></thead><tbody>${RIDERS.map(r=>{const v=m.f(r);return `<tr><td>${esc(r[0])}</td><td class=n>${r[1]}</td><td class=n>${r[2]}</td><td class="n${v===null?' nulhit':''}">${v==='ERR'?'<span class=err>ERROR</span>':show(v)}</td></tr>`}).join('')}</tbody></table></div>`;
+    el.querySelector('.say').innerHTML='<p>'+m.say+'</p>';
+  };
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(+b.dataset.s)});
+  pick(1);
+}
+FR.mount($('#try5'),{id:'l05-try5',rows:4,highlight:hasNull,sql:"SELECT customer_name,\n       COALESCE(email, 'not provided') AS email\nFROM customers;",examples:[
+  {label:'Email or fallback',sql:"SELECT customer_name,\n       COALESCE(email, 'not provided') AS email\nFROM customers;"},
+  {label:'Fix the bill',sql:'SELECT order_id, total_amount, tip,\n       total_amount + COALESCE(tip, 0) AS grand_total\nFROM order_tips;'},
+  {label:'First non-NULL',sql:"SELECT COALESCE(NULL, NULL, 'third', 'fourth') AS picked,\n       IFNULL(NULL, 'backup') AS ifnull_result;"},
+  {label:'No rider as text',sql:"SELECT order_id, status,\n       COALESCE(CAST(partner_id AS VARCHAR(10)), 'NO RIDER') AS rider\nFROM orders;"},
+  {label:'NULLIF basics',sql:"SELECT NULLIF(10, 10) AS same, NULLIF(10, 5) AS different,\n       NULLIF(TRIM('   '), '') AS blank_to_null;"},
+  {label:'Per delivery',sql:'SELECT partner_name, deliveries, revenue,\n       revenue / NULLIF(deliveries, 0) AS per_delivery\nFROM rider_stats;'}]});
+
+/* ---------- Step 6a: counting ---------- */
+{
+  const el=$('#fig6');let busy=false;
+  const C=[
+    {l:'COUNT(*)',say:'COUNT(*) counts rows. All 12 count, NULL or not.'},
+    {l:'COUNT(partner_id)',say:'COUNT(partner_id) skips the 2 NULLs: orders 105 and 111.'},
+    {l:'COUNT(DISTINCT partner_id)',say:'Only different values count: 1, 2, 3, 4. Repeats and NULLs are skipped.'}
+  ];
+  el.innerHTML=segs(C.map(c=>`<code>${esc(c.l)}</code>`),0,'Count')+`<div class=toks>${ORD.map(o=>`<div class="tk${o.partner_id===null?' n':''}"><b>${o.partner_id===null?'NULL':o.partner_id}</b>${o.order_id}</div>`).join('')}</div><div class=row><button type=button class="btn pri go">Count</button><span class=big aria-live=polite>–</span></div><div class=say aria-live=polite><p>Pick a count, then press Count. Small numbers are order ids.</p></div>`;
+  const tks=[...el.querySelectorAll('.tk')],big=el.querySelector('.big'),say=el.querySelector('.say');let ci=0;
+  const clear=()=>{tks.forEach(t=>t.classList.remove('c','s'));big.textContent='–'};
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;ci=+b.dataset.s;press(el,ci);clear();say.innerHTML='<p>Press Count.</p>'});
+  el.querySelector('.go').onclick=async()=>{
+    if(busy)return;busy=true;clear();let n=0;const seen=new Set();
+    for(let i=0;i<ORD.length;i++){
+      const p=ORD[i].partner_id;let ok=true;
+      if(ci>0&&p===null)ok=false;
+      if(ci===2&&p!==null){if(seen.has(p))ok=false;seen.add(p)}
+      tks[i].classList.add(ok?'c':'s');if(ok)n++;big.textContent=n;await wait(150);
+    }
+    say.innerHTML='<p>'+esc(C[ci].say)+'</p>';busy=false;
+  };
+}
+/* ---------- Step 6b: AVG trap ---------- */
+{
+  const el=$('#fig6b');
+  el.innerHTML=segs(['NULL means unknown: <code>AVG(tip)</code>','NULL means ₹0: <code>AVG(COALESCE(tip, 0))</code>'],0,'Meaning of NULL')+'<div class=tips></div><div class=say aria-live=polite></div>';
+  const pick=i=>{
+    press(el,i);
+    el.querySelector('.tips').innerHTML=TIPS.map(t=>t[2]===null?(i?'<span class="tip z">0</span>':'<span class="tip n out">NULL</span>'):`<span class=tip>${t[2]}</span>`).join('');
+    const vals=TIPS.map(t=>t[2]).filter(v=>i||v!==null).map(v=>v===null?0:v),s=vals.reduce((a,b)=>a+b,0);
+    el.querySelector('.say').innerHTML=`<p><code>(${vals.join(' + ')}) / ${vals.length}</code> = <b>₹${Math.round(s/vals.length*100)/100}</b>. ${i?'The two missing tips count as ₹0, so you divide by all 5 orders.':'The two NULL tips are left out completely: out of the sum <b>and</b> out of the count.'}</p>`;
+  };
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(+b.dataset.s)});
+  pick(0);
+}
+FR.mount($('#try6'),{id:'l05-try6',rows:4,sql:'SELECT COUNT(*)                   AS all_rows,\n       COUNT(partner_id)          AS with_rider,\n       COUNT(DISTINCT partner_id) AS riders\nFROM orders;',examples:[
+  {label:'Count orders',sql:'SELECT COUNT(*)                   AS all_rows,\n       COUNT(partner_id)          AS with_rider,\n       COUNT(DISTINCT partner_id) AS riders\nFROM orders;'},
+  {label:'Count emails',sql:'SELECT COUNT(*) AS customers,\n       COUNT(email) AS with_email,\n       COUNT(*) - COUNT(email) AS without_email\nFROM customers;'},
+  {label:'AVG trap',sql:'SELECT AVG(tip)              AS avg_ignoring_null,\n       SUM(tip) * 1.0 / COUNT(*) AS sum_over_rows,\n       AVG(COALESCE(tip, 0)) AS avg_null_as_zero\nFROM order_tips;'},
+  {label:'Farhan\'s total',sql:'SELECT SUM(total_amount)              AS raw_sum,\n       COALESCE(SUM(total_amount), 0) AS safe_sum\nFROM orders\nWHERE customer_id = 5;'}]});
+
+/* ---------- Step 7: sorting ---------- */
+{
+  const el=$('#fig7');let fam=0,mode=0;
+  const MODES=['ORDER BY email','ORDER BY email DESC','ORDER BY email NULLS LAST','ORDER BY email DESC NULLS FIRST'];
+  el.innerHTML=`<p class=fine style="margin:0 0 6px">Default NULL position as in:</p><div class=segs role=group aria-label="Database family" data-g=f><button type=button data-f=0 aria-pressed=true>SQLite, MySQL, SQL Server</button><button type=button data-f=1 aria-pressed=false>PostgreSQL, Oracle, Snowflake</button></div>`+segs(MODES.map(m=>`<code>${m}</code>`),0,'Sort')+'<div class=sortbox></div><div class=say aria-live=polite><p></p></div>';
+  const box=el.querySelector('.sortbox'),H=46;
+  box.style.height=CUST.length*H+'px';
+  box.innerHTML=CUST.map(c=>`<div class="srow${c.email===null?' isnull':''}"><span class=k>${c.customer_id}</span><span>${esc(c.customer_name)}</span><span>${show(c.email)}</span></div>`).join('');
+  const rows=[...box.children];
+  const draw=()=>{
+    const desc=mode===1||mode===3;
+    let nullsFirst=mode===2?false:mode===3?true:(fam===0?!desc:desc);
+    const idx=CUST.map((c,i)=>i).sort((a,b)=>{
+      const x=CUST[a].email,y=CUST[b].email;
+      if(x===null&&y===null)return a-b;
+      if(x===null)return nullsFirst?-1:1;
+      if(y===null)return nullsFirst?1:-1;
+      return desc?(x<y?1:-1):(x<y?-1:1);
+    });
+    idx.forEach((ci,pos)=>{rows[ci].style.transform=`translateY(${pos*H}px)`});
+    const explicit=mode>=2;
+    el.querySelector('.say').innerHTML=`<p>${explicit?`You chose where NULLs go, so every database gives this order${fam===0?' (except MySQL and SQL Server, which need the CASE trick below)':''}.`:`Default: NULLs ${nullsFirst?'first':'last'} in ${desc?'DESC':'ASC'} order${fam===0?', because these databases treat NULL as smaller than any value.':', because these databases treat NULL as larger than any value.'}`}</p>`;
+  };
+  el.addEventListener('click',e=>{
+    const f=e.target.closest('[data-f]');if(f){fam=+f.dataset.f;el.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));draw();return}
+    const b=e.target.closest('[data-s]');if(b){mode=+b.dataset.s;press(el,mode);draw()}
+  });
+  draw();
+}
+FR.mount($('#try7'),{id:'l05-try7',rows:4,highlight:hasNull,sql:'SELECT customer_name, email\nFROM customers\nORDER BY email;',examples:[
+  {label:'ASC (default)',sql:'SELECT customer_name, email\nFROM customers\nORDER BY email;'},
+  {label:'NULLS LAST',sql:'SELECT customer_name, email\nFROM customers\nORDER BY email ASC NULLS LAST;'},
+  {label:'CASE trick',sql:'SELECT customer_name, email\nFROM customers\nORDER BY CASE WHEN email IS NULL THEN 1 ELSE 0 END, email;'},
+  {label:'Orders by rider',sql:'SELECT order_id, partner_id, status\nFROM orders\nORDER BY partner_id DESC NULLS FIRST, order_id;'}]});
+
+/* ---------- Step 8: NOT IN ---------- */
+{
+  const el=$('#fig8');let st=0,fix=false;
+  const SUB=ORD.map(o=>o.partner_id);
+  const list=()=>{const d=[];SUB.forEach(v=>{if(fix&&v===null)return;if(!d.includes(v))d.push(v)});return d.sort((a,b)=>a===null?1:b===null?-1:a-b)};
+  const judge=x=>{const c=list().map(v=>v===null?'U':x!==v?'T':'F');return {c,r:c.reduce(AND,'T')}};
+  const cmpLine=(p)=>{const L=list(),j=judge(p.partner_id);return `<p style="margin:10px 0 0"><b>${esc(p.partner_name)}</b> (partner ${p.partner_id}): ${p.partner_id} NOT IN (${L.map(v=>v===null?'NULL':v).join(', ')}) means</p><div class=cmps>${L.map((v,i)=>`<span class=cmp>${p.partner_id} &lt;&gt; ${v===null?'NULL':v} ${chip(j.c[i],1)}</span>${i<L.length-1?'<span class=fine>AND</span>':''}`).join('')}<span class=fine>→</span> ${chip(j.r,1)}</div>`};
+  const TEXT=[
+    ()=>'The database runs the inner query first. Press Next step.',
+    ()=>fix?'The inner query hands back 10 values. The two NULLs were filtered out by WHERE partner_id IS NOT NULL.':'The inner query hands back 12 values, one per order. Two are NULL: orders 105 and 111 have no rider.',
+    ()=>'Ramesh is in the list, so one comparison is FALSE and the whole AND is FALSE. Dropped, correctly: he has orders.',
+    ()=>fix?'No NULL in the list now: four TRUEs make TRUE. Imran is kept.':'Four TRUEs and one UNKNOWN make UNKNOWN. WHERE keeps only TRUE, so Imran is dropped too.',
+    ()=>fix?'Result: 1 row, Imran. The fix works.':'Result: 0 rows. Every rider is either FALSE (has orders) or UNKNOWN (because of the NULL). Tick the fix and run it again.'
+  ];
+  el.innerHTML=`<pre class=qsql></pre><label class=chk><input type=checkbox class=fx> Fix: filter NULLs out of the subquery</label><div class=stage></div><div class=say aria-live=polite><p></p></div><div class=row style="margin-top:10px"><button type=button class="btn rs">Restart</button><button type=button class="btn bk">Back</button><button type=button class="btn pri nx">Next step</button><span class=fine></span></div>`;
+  const draw=()=>{
+    el.querySelector('.qsql').innerHTML=`SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (\n  SELECT partner_id FROM orders${fix?'\n  <mark>WHERE partner_id IS NOT NULL</mark>':''}\n);`;
+    let h='';
+    if(st>=1)h+=`<p class=fine style="margin:0 0 4px">Inner query result</p><div class=lst>${SUB.map(v=>`<span class="lv${v===null?' n':''}${fix&&v===null?' gone':''}">${v===null?'NULL':v}</span>`).join('')}</div>`;
+    if(st===2)h+=cmpLine(PARTNERS[0]);
+    if(st===3)h+=cmpLine(PARTNERS[4]);
+    if(st>=4)h+=`<div class=riders>${PARTNERS.map(p=>{const r=judge(p.partner_id).r;return `<div class="rd ${r==='T'?'keep':'drop'}"><span>${esc(p.partner_name)} <span class=fine>(${p.partner_id})</span></span>${chip(r)}</div>`}).join('')}</div>`;
+    el.querySelector('.stage').innerHTML=h;
+    el.querySelector('.say').innerHTML='<p>'+esc(TEXT[st]())+'</p>';
+    el.querySelector('.row .fine').textContent=`Step ${st} of 4`;
+    el.querySelector('.bk').disabled=st===0;el.querySelector('.nx').disabled=st===4;
+  };
+  el.querySelector('.fx').onchange=e=>{fix=e.target.checked;draw()};
+  el.querySelector('.nx').onclick=()=>{if(st<4){st++;draw()}};
+  el.querySelector('.bk').onclick=()=>{if(st>0){st--;draw()}};
+  el.querySelector('.rs').onclick=()=>{st=0;draw()};
+  draw();
+}
+FR.mount($('#try8'),{id:'l05-try8',rows:5,sql:'SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);',examples:[
+  {label:'The trap',sql:'SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);'},
+  {label:'Filter the NULLs',sql:'SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders\n                         WHERE partner_id IS NOT NULL);'},
+  {label:'NOT EXISTS',sql:'SELECT p.partner_name\nFROM delivery_partners p\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.partner_id = p.partner_id);'},
+  {label:'IN with NULL',sql:'SELECT 2 IN (1, NULL)     AS in_list,\n       2 NOT IN (1, NULL) AS not_in_list,\n       1 IN (1, NULL)     AS found;'},
+  {label:'NOT IN (1, 2)',sql:'SELECT order_id, partner_id\nFROM orders\nWHERE partner_id NOT IN (1, 2);'}]});
+
+/* ---------- Step 9: NULL in other places ---------- */
+{
+  const el=$('#fig9');
+  const P=[
+    {l:'DISTINCT',sql:'SELECT DISTINCT partner_id\nFROM orders;',hi:0,say:'Two orders have no rider, but NULL appears only once. For DISTINCT, all NULLs are one value.'},
+    {l:'GROUP BY (preview)',sql:'SELECT partner_id, COUNT(*) AS orders\nFROM orders\nGROUP BY partner_id;',hi:0,say:'GROUP BY makes one row per value. All NULLs land in one group: the 2 orders with no rider. Lesson 06 teaches GROUP BY.'},
+    {l:'UNIQUE',sql:"DROP TABLE IF EXISTS temp.signup;\nCREATE TEMP TABLE signup (email TEXT UNIQUE);\nINSERT INTO signup VALUES (NULL), (NULL), ('anil@mail.com');\nSELECT COUNT(*) AS rows_saved, COUNT(email) AS emails\nFROM signup;",say:'Two NULL emails were both accepted: SQLite, PostgreSQL, Oracle and MySQL do not treat NULLs as duplicates. SQL Server would reject the second NULL.'},
+    {l:'CHECK',sql:"DROP TABLE IF EXISTS temp.tip_rule;\nCREATE TEMP TABLE tip_rule (tip INT CHECK (tip >= 0));\nINSERT INTO tip_rule VALUES (NULL), (20);\nSELECT COUNT(*) AS rows_saved, COUNT(tip) AS tips\nFROM tip_rule;",say:'NULL >= 0 is UNKNOWN, and a CHECK only rejects FALSE, so the NULL slipped in. Add NOT NULL to the column if blanks are not allowed.'},
+    {l:'JOIN (preview)',sql:'SELECT o.order_id, p.partner_name\nFROM orders o\nJOIN delivery_partners p ON p.partner_id = o.partner_id;',say:'Only 10 of 12 orders come back. Orders 105 and 111 have partner_id NULL, and NULL = anything is UNKNOWN, so they match no rider. Lesson 08 teaches joins and how LEFT JOIN keeps them.'}
+  ];
+  el.innerHTML=segs(P.map(p=>esc(p.l)),0,'Place')+'<pre class=qsql></pre><div class=out></div><div class=say aria-live=polite><p></p></div>';
+  const pick=i=>{
+    press(el,i);const p=P[i];el.querySelector('.qsql').textContent=p.sql;
+    FR.query(p.sql).then(r=>{el.querySelector('.out').innerHTML=rtable(r,p.hi);el.querySelector('.say').innerHTML='<p>'+esc(p.say)+'</p>'}).catch(x=>{el.querySelector('.out').innerHTML=`<p class=err>${esc(x.message)}</p>`});
+  };
+  el.querySelector('.segs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pick(+b.dataset.s)});
+  pick(0);
+}
+FR.mount($('#try9'),{id:'l05-try9',rows:5,highlight:hasNull,sql:'SELECT DISTINCT partner_id\nFROM orders;',examples:[
+  {label:'DISTINCT',sql:'SELECT DISTINCT partner_id\nFROM orders;'},
+  {label:'GROUP BY (preview)',sql:'SELECT partner_id, COUNT(*) AS orders\nFROM orders\nGROUP BY partner_id\nORDER BY partner_id;'},
+  {label:'UNIQUE with NULLs',sql:"DROP TABLE IF EXISTS temp.signup;\nCREATE TEMP TABLE signup (email TEXT UNIQUE);\nINSERT INTO signup VALUES (NULL), (NULL), ('anil@mail.com');\nSELECT * FROM signup;"},
+  {label:'NOT NULL blocks it',sql:"DROP TABLE IF EXISTS temp.strict_tips;\nCREATE TEMP TABLE strict_tips (tip INT NOT NULL CHECK (tip >= 0));\nINSERT INTO strict_tips VALUES (NULL);"}]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'What does this return?',code:'SELECT customer_name\nFROM customers\nWHERE email = NULL;',opts:['Gita and Harish','No rows','All 7 customers','An error'],a:1,why:'email = NULL is UNKNOWN for every row, and WHERE keeps only TRUE. Use IS NULL to get Gita and Harish.'},
+  {q:'What is TRUE OR UNKNOWN?',opts:['TRUE','FALSE','UNKNOWN'],a:0,why:'One TRUE is enough for OR. Whatever the unknown turns out to be, the answer is TRUE.'},
+  {q:'What does this return on FoodRun?',code:'SELECT COUNT(*), COUNT(partner_id)\nFROM orders;',opts:['12 and 12','12 and 10','10 and 10','12 and 2'],a:1,why:'COUNT(*) counts all 12 rows. COUNT(partner_id) skips the two NULLs (orders 105 and 111).'},
+  {q:'Order 102 has total_amount 778 and tip NULL. What is total_amount + tip?',opts:['778','NULL','0','An error'],a:1,why:'Any arithmetic with NULL gives NULL. Use total_amount + COALESCE(tip, 0) to get 778.'},
+  {q:'What does this return?',code:'SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);',opts:['Imran','No rows','All five riders','Ramesh, Sana, Vijay, Kiran'],a:1,why:'The subquery contains NULLs, so for Imran the check is TRUE AND ... AND UNKNOWN = UNKNOWN. Use NOT EXISTS, or filter NULLs out of the subquery.'},
+  {q:'In SQLite, where do Gita and Harish appear with ORDER BY email (ascending)?',opts:['At the top','At the bottom','They are left out'],a:0,why:'SQLite, MySQL and SQL Server treat NULL as the smallest value, so NULLs come first in ascending order. PostgreSQL and Oracle put them last. Add NULLS LAST to choose.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l05',tasks:[
+  {q:'Show customer_name for customers who have no email.',sol:'SELECT customer_name FROM customers WHERE email IS NULL;',h:'Use IS NULL, not = NULL.'},
+  {q:'Show order_id and partner_id for orders that have a rider assigned.',sol:'SELECT order_id, partner_id FROM orders WHERE partner_id IS NOT NULL;',h:'IS NOT NULL keeps rows where the column has a value. Expect 10 rows.'},
+  {q:"Show customer_name and a column contact that holds the email, or 'not provided' when the email is missing.",sol:"SELECT customer_name, COALESCE(email, 'not provided') AS contact FROM customers;",h:"COALESCE(email, 'not provided')"},
+  {q:'Show order_id for every order not delivered by rider 1, including orders that have no rider at all.',sol:'SELECT order_id FROM orders WHERE partner_id <> 1 OR partner_id IS NULL;',h:'partner_id <> 1 drops the NULL rows. Add OR partner_id IS NULL (or use IS DISTINCT FROM 1). Expect 9 rows.'},
+  {q:"Show order_id and a column rider: partner_id as text, or 'NO RIDER' when it is NULL. Use CAST(partner_id AS VARCHAR(10)) so both parts are text, as PostgreSQL requires.",sol:"SELECT order_id, COALESCE(CAST(partner_id AS VARCHAR(10)), 'NO RIDER') AS rider FROM orders;",h:"COALESCE(CAST(partner_id AS VARCHAR(10)), 'NO RIDER')"},
+  {q:'In one row, show with_email (customers who have an email) and without_email (customers who do not).',sol:'SELECT COUNT(email) AS with_email, COUNT(*) - COUNT(email) AS without_email FROM customers;',h:'COUNT(email) skips NULLs; COUNT(*) does not. Subtract one from the other.'},
+  {q:'Show total: the sum of total_amount for Farhan (customer_id 5), returning 0 rather than NULL.',sol:'SELECT COALESCE(SUM(total_amount), 0) AS total FROM orders WHERE customer_id = 5;',h:'Farhan has no orders, so SUM gives NULL. Wrap it: COALESCE(SUM(...), 0).'},
+  {q:'From order_tips, show avg_tip: the average tip where a missing tip counts as 0.',sol:'SELECT AVG(COALESCE(tip, 0)) AS avg_tip FROM order_tips;',h:'AVG(tip) skips NULLs and gives 40. Turn NULL into 0 first. Expect 24.'},
+  {q:'Show customer_name and email sorted by email A to Z, with missing emails at the end; break ties by customer_name.',sol:'SELECT customer_name, email FROM customers ORDER BY email NULLS LAST, customer_name;',ordered:true,h:'ORDER BY email NULLS LAST, customer_name'},
+  {q:'Show partner_name of riders who have never been assigned any order. Your query must work even though orders.partner_id has NULLs.',sol:'SELECT p.partner_name FROM delivery_partners p WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.partner_id = p.partner_id);',h:'NOT IN (SELECT partner_id FROM orders) returns nothing. Use NOT EXISTS, or add WHERE partner_id IS NOT NULL inside the subquery.'}
+]});
+}
+</script>
+</body>
+</html>

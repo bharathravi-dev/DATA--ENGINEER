@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 08: Errors and Logging</title>
+<meta name="claude:search" content="An interactive Python lesson on exceptions and logging for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to read tracebacks, catch and raise errors, keep bad rows on a reject list, retry a flaky service, and set up the logging module, with step-through visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--lv0:light-dark(#8a8f96,#8d929a);--lv1:light-dark(#3f6fd8,#86a6f0);--lv2:light-dark(#c27a12,#e5a15a);--lv3:light-dark(#b42318,#f28b82);--lv4:light-dark(#8e3fb0,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,.parts,.parts *,.cheat,.cheat *,pre,code{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cheat code{white-space:pre;overflow-x:auto}
+.in p a{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.mut{color:var(--mut)}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,.tbl-wrap+p,pre+.tbl-wrap{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--ink)}
+pre.err::before{content:"What you see";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--bad);margin-bottom:2px}
+pre.term{background:var(--pan)}
+pre.term .p{color:var(--mut);user-select:none}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.figure>.lbl{margin-bottom:-6px}
+.figure>.lbl+pre{margin-top:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.result{min-height:52px;border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;font-size:15px;overflow-wrap:anywhere}
+.result.on{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.result.no{border:1px solid color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.result.no b{color:var(--bad)}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.ran{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.code .ln.skip{opacity:.4}
+.code .ln.err{background:color-mix(in srgb,var(--bad) 14%,transparent);border-left-color:var(--bad)}
+.code.sm{font-size:13px}
+/* stepper (house style from lesson 03) */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.sl{padding:1px 7px;border:1px solid var(--line2);border-radius:6px;font-size:13px;background:var(--card)}
+.sl.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.sl.past{opacity:.5}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.say.bad{background:color-mix(in srgb,var(--bad) 7%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:640px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* traceback reader */
+.tb{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:13px/1.55 "JetBrains Mono",monospace;overflow-x:auto}
+.tb .tl{display:block;white-space:pre;padding:0 12px;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.tb .tl.dim{opacity:.4}
+.tb .tl.on{background:color-mix(in srgb,var(--acc) 26%,transparent);border-left-color:var(--acc-ink)}
+.tb .tl.last.on{background:color-mix(in srgb,var(--bad) 14%,transparent);border-left-color:var(--bad)}
+.tb .tl.link{color:var(--acc-ink);font-weight:600}
+/* try/except/else/finally flow */
+.flow{display:grid;gap:6px}
+.blk{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 10px 6px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start;transition:opacity .3s,background .3s,border-color .3s}
+.blk pre{grid-column:1;background:none;border:0;padding:0;font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto;border-radius:0}
+.blk .tag{grid-column:2;grid-row:1;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);white-space:nowrap;align-self:center}
+.blk .why{grid-column:1/-1;font:13px "Inter",system-ui,sans-serif;color:var(--mut);min-height:0}
+.blk .why:empty{display:none}
+.blk .no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;background:var(--acc);color:#1f1a12;font:700 13px "Inter",system-ui,sans-serif}
+.blk.run{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.blk.boom{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.blk.boom .no{background:var(--bad);color:var(--card)}
+.blk.skip{opacity:.45;border-style:dashed}
+/* catch nets */
+.nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.net{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:2px;transition:background .3s,border-color .3s}
+.net code{font-size:13px}
+.net small{color:var(--mut);font-size:13px}
+.net b{font-size:13px}
+.net.good{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.net.hide{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.net.hide b{color:var(--bad)}
+.net.up{border-style:dashed}
+/* exception tree */
+.tree{display:grid;gap:3px}
+.tree button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:13px "JetBrains Mono",monospace;cursor:pointer;text-align:left;transition:background .25s,border-color .25s,opacity .25s;position:relative}
+.tree button small{margin-left:auto;font:500 12px "Inter",system-ui,sans-serif;color:var(--mut);white-space:nowrap}
+.tree button:hover{border-color:var(--mut)}
+.tree button.sel{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 34%,var(--card));font-weight:600}
+.tree button.sub{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.tree button.anc{border-style:dashed;border-color:var(--mut)}
+.tree button.warn{color:var(--bad)}
+/* call stack bubbling */
+.frames{display:flex;flex-direction:column-reverse;gap:8px}
+.frm{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 10px;display:grid;gap:4px;transition:background .3s,border-color .3s}
+.frm>header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
+.frm .fv{font:12px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.frm .badge{margin-left:auto;font:600 12px "Inter",system-ui,sans-serif;padding:2px 8px;border-radius:99px;border:1px solid var(--line2)}
+.frm.err{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.frm.err .badge{border-color:var(--bad);color:var(--bad)}
+.frm.catch{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.frm.catch .badge{border-color:var(--acc-ink);color:var(--acc-ink)}
+.frm.enter{animation:fin .4s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(-12px)}}
+.frm.leave{animation:fout .5s ease-in forwards}
+@keyframes fout{to{opacity:0;transform:translateX(36px)}}
+/* EAFP vs LBYL */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.side{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;gap:6px;align-content:start;transition:background .3s,border-color .3s}
+.side>small{font-weight:600;color:var(--mut);font-size:13px}
+.side pre{font-size:13px;padding:8px 10px}
+.side .r{font-size:15px;overflow-wrap:anywhere}
+.side.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.side.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.side.bad .r b{color:var(--bad)}
+/* quarantine conveyor */
+.incoming{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--pan);font:13px/1.5 "JetBrains Mono",monospace;min-height:44px;overflow-wrap:anywhere}
+.bins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.bin{border:1px dashed var(--line2);border-radius:12px;padding:8px 10px;min-height:120px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.bin>p{flex-basis:100%;margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.chipo{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card));font:600 13px "JetBrains Mono",monospace;animation:pop .4s ease-out}
+.rej{flex-basis:100%;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--bad) 6%,var(--card));font:12px/1.45 "JetBrains Mono",monospace;overflow-wrap:anywhere;animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@media(max-width:520px){.bins{grid-template-columns:minmax(0,1fr)}}
+/* sliders */
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 160px;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:3ch}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+/* retry timeline */
+.tline{display:grid;gap:6px}
+.tev{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;animation:pop .35s ease-out}
+.tev>span:first-child{font:600 13px "JetBrains Mono",monospace;color:var(--mut)}
+.call{justify-self:start;padding:3px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font:600 13px "JetBrains Mono",monospace}
+.call.fail{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.call.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.wait{display:flex;align-items:center;gap:8px}
+.wait i{display:block;height:14px;border-radius:99px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent) 0 8px,color-mix(in srgb,var(--acc) 25%,transparent) 8px 12px);min-width:6px}
+.wait b{font:600 13px "JetBrains Mono",monospace;white-space:nowrap}
+/* log level filter */
+.loglines{display:grid;gap:3px;font:13px/1.45 "JetBrains Mono",monospace}
+.lg{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);transition:opacity .3s,background .3s}
+.lg>b{font-weight:600}
+.lg>span{overflow-wrap:anywhere}
+.lg.hid{opacity:.3;background:none;border-style:dashed}
+.lg.hid>span{text-decoration:line-through}
+.lv0{color:var(--lv0)}.lv1{color:var(--lv1)}.lv2{color:var(--lv2)}.lv3{color:var(--lv3)}.lv4{color:var(--lv4)}
+.lvl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font:600 12px "JetBrains Mono",monospace;text-align:center}
+.lvl span{padding:4px 0;border-radius:6px;border:1px solid var(--line);transition:background .25s,opacity .25s}
+.lvl span.keep{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.lvl span.drop{opacity:.45}
+/* handlers */
+.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.pane{border:1px solid var(--line2);border-radius:12px;padding:8px 10px;background:var(--card);display:grid;gap:6px;align-content:start}
+.pane>p{margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.pane .loglines{min-height:80px}
+.pane .lg{grid-template-columns:4.8em minmax(0,1fr);font-size:12px}
+/* toggles */
+.tog{display:flex;flex-wrap:wrap;gap:6px}
+.tog label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font:600 13px "JetBrains Mono",monospace;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc-ink)}
+.tog label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.fmtout{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks span{padding:3px 10px;border-radius:99px;border:1px solid var(--line2);font-size:13px;font-weight:600}
+.checks span.y{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.checks span.n{color:var(--mut);border-style:dashed}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>When things go wrong: errors and logging</h1>
+      <p>Lesson 08 of the Python chapter. After this page your FoodRun load job will survive bad rows, retry a busy service, fail loudly when it must, and leave a clear log of what happened.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Read a traceback and find the real problem in seconds</li>
+        <li>Catch errors with <code>try</code>, <code>except</code>, <code>else</code> and <code>finally</code>, and catch only the ones you expect</li>
+        <li>Raise your own errors with clear messages, pass them on, link them with <code>from</code>, and make your own error types</li>
+        <li>Keep bad rows on a reject list instead of crashing or quietly dropping them</li>
+        <li>Retry a flaky service with growing waits (backoff)</li>
+        <li>Swap <code>print</code> for <code>logging</code>: levels, formats, named loggers, log files and full tracebacks</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02 to 07 (values and types, <code>if</code> and <code>for</code>, lists and dicts, functions and the call stack, string methods, and reading files with <code>open</code>, <code>csv.DictReader</code> and <code>json</code>). <b>New words here:</b> exception, traceback, raise, catch, exception hierarchy, subclass, re-raise, chaining, custom exception, EAFP, LBYL, quarantine, transient error, backoff, jitter, logger, log level, handler, formatter, assertion. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 17</span>
+    <h2>What happens when Python hits a bad value?</h2>
+    <p class="plain"><b>In plain words:</b> order 110's amount was typed <code>32O</code>, with a capital letter O instead of a zero. When the load job asks Python to turn it into a number, Python can't. It stops and writes a report saying what went wrong and where.</p>
+    <div class="split">
+      <div>
+        <p>All page long you will protect one job: the nightly FoodRun script that loads <code>data/orders.csv</code>. The file has landmines: amount <code>32O</code> (order 110), a blank amount (111), an unknown customer <code>99</code> (113), and in <code>data/events.jsonl</code> line 8 is cut off halfway.</p>
+<pre>amount = int("32O")</pre>
+<pre class="err">Traceback (most recent call last):
+  File "load_orders.py", line 1, in &lt;module&gt;
+    amount = int("32O")
+             ^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '32O'</pre>
+        <p style="margin-top:12px">When something goes wrong while code runs, Python creates an <b>exception</b>: an object that describes the problem. Python <b>raises</b> it, which means it stops the normal flow and hands the exception up. If no code deals with it, the program stops and prints a <b>traceback</b>: the report above.</p>
+        <p>Read a traceback <b>from the bottom up</b>:</p>
+        <ul>
+          <li><b>The last line</b> is the error type and the message: <code>ValueError</code>, then what exactly was wrong. Read this first.</li>
+          <li><b>The lines above it</b> say where: the file, the line number, the function (<code>&lt;module&gt;</code> means "the top level of the file, not inside a function"), and the code on that line. The <code>^^^^</code> marks point at the exact part that failed.</li>
+          <li><b>"most recent call last"</b> means the list goes from the oldest call at the top to the line that failed at the bottom.</li>
+        </ul>
+        <p>The error types you will meet most in data work:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Type</th><th>Means</th><th>FoodRun example</th></tr></thead>
+          <tbody>
+            <tr><td><code>ValueError</code></td><td>right type, bad value</td><td><code>int("32O")</code></td></tr>
+            <tr><td><code>TypeError</code></td><td>wrong type for this operation</td><td><code>None + 30</code></td></tr>
+            <tr><td><code>KeyError</code></td><td>key not in the dict</td><td><code>customers[99]</code></td></tr>
+            <tr><td><code>IndexError</code></td><td>no item at that position</td><td><code>rows[20]</code> on 14 rows</td></tr>
+            <tr><td><code>FileNotFoundError</code></td><td>no file at that path</td><td><code>open("data/nope.csv")</code></td></tr>
+            <tr><td><code>ZeroDivisionError</code></td><td>divided by zero</td><td>average of 0 delivered orders</td></tr>
+            <tr><td><code>json.JSONDecodeError</code></td><td>text isn't valid JSON</td><td>line 8 of <code>events.jsonl</code></td></tr>
+            <tr><td><code>NameError</code></td><td>a name Python doesn't know</td><td>a typo: <code>amout</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="Which mistake"></div>
+        <p class="lbl" id="f1file">load_orders.py</p>
+        <div class="code sm" id="f1code"></div>
+        <p class="lbl">The traceback</p>
+        <div class="tb" id="f1tb"></div>
+        <p class="say" id="f1say" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn" id="f1back">Back</button><button type="button" class="btn pri" id="f1next">Read the next part</button><span class="stepn" id="f1n"></span></div>
+        <p class="cap">Pick a landmine, then read its traceback the way experienced engineers do: bottom line first, then where, then how the code got there.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: reading from the top</h4><p>Beginners read the first line, see <code>File "..."</code> and panic. The answer is on the <b>last</b> line. When the traceback runs through Python's own files (like <code>json/decoder.py</code> in the broken-JSON example), skip them: your bug is in the <b>lowest frame that is in your own file</b>.</p></div>
+    <details class="deeper"><summary>Go deeper: syntax errors, carets, and tracebacks on this page and in Spark</summary><div>
+      <p><b>Two kinds of error.</b> A <code>SyntaxError</code> or <code>IndentationError</code> means Python couldn't even read the file, so nothing ran. Everything else on this page is a runtime exception: the code started, then hit a problem on one line.</p>
+      <p><b>Version notes.</b> The <code>^^^^</code> and <code>~~~^~~~</code> marks under the failing part arrived in Python 3.11. Python 3.12 adds "Did you mean" suggestions to <code>NameError</code> (for example <code>name 'amout' is not defined. Did you mean: 'amount'?</code>). Python 3.13 colours tracebacks in the terminal.</p>
+      <p><b>On this page</b> the code boxes call your code <code>"&lt;your code&gt;"</code> and leave out the code line under each <code>File</code> line, because the code isn't saved as a file. The box shows the error type, the message, the line number and a hint, and folds the full traceback away. On your computer you get the full version shown above.</p>
+      <p><b>In PySpark / Databricks.</b> Errors on the driver (a wrong path, bad SQL) raise exceptions such as <code>AnalysisException</code> in your notebook. Errors inside executors arrive wrapped in a long Java stack trace. Scroll down to the <b>"Caused by:"</b> line, or to the part that looks like a Python traceback; the top is mostly Spark's own machinery.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p>Run it and read the error the box shows. The chips load the other landmines.</p><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 17</span>
+    <h2>How do you catch an error so the job keeps going?</h2>
+    <p class="plain"><b>In plain words:</b> instead of crashing on <code>32O</code>, the job should note the bad amount and move on to the next order. You put the risky line inside <code>try</code>, and say what to do when it fails inside <code>except</code>.</p>
+    <div class="split">
+      <div>
+<pre class="py">raw = "32O"
+try:
+    amount = int(raw)
+    print("amount:", amount)
+except ValueError:
+    print("not a number:", raw)
+print("job continues")</pre>
+<pre class="out">not a number: 32O
+job continues</pre>
+        <p style="margin-top:12px">How it runs:</p>
+        <ul>
+          <li>Python runs the <code>try</code> block line by line.</li>
+          <li>The moment a line raises an exception, the rest of the <code>try</code> block is <b>skipped</b>. Here <code>print("amount:", amount)</code> never runs.</li>
+          <li>Python looks for an <code>except</code> whose type matches. <code>except ValueError:</code> matches, so its block runs. Dealing with an exception like this is called <b>catching</b> (or handling) it.</li>
+          <li>After that, the program carries on below, as if nothing had happened. With a good amount such as <code>"260"</code>, the whole <code>try</code> runs and the <code>except</code> block is skipped.</li>
+        </ul>
+        <p>Write <code>except ValueError as e:</code> to keep the exception object in the name <code>e</code>. <code>print(e)</code> shows its message, and <code>type(e).__name__</code> its type name. Inside a function, the same idea gives the classic "parse or give back <code>None</code>" helper:</p>
+<pre class="py">def parse_amount(raw):
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+print(parse_amount("260"), parse_amount("32O"), parse_amount(""))</pre>
+<pre class="out">260 None None</pre>
+      </div>
+      <div class="figure">
+        <div id="f2"></div>
+        <p class="cap">Press Next step. Watch what happens at <code>"32O"</code>: the failing line turns red, the line below it is skipped, and Python jumps straight to <code>except</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a try around everything</h4><p>Wrapping 30 lines in one <code>try</code> hides <em>which</em> line failed, and catches errors you never meant to catch. Keep the <code>try</code> block to the line or two that can fail in the way you expect. The next step shows where the rest of the code goes.</p></div>
+    <details class="deeper"><summary>Go deeper: what's inside an exception, and is try slow?</summary><div>
+      <p><b>The exception object.</b> <code>e.args</code> is the tuple of values it was created with; <code>str(e)</code> is the message; <code>repr(e)</code> gives <code>ValueError("invalid literal for int() with base 10: '32O'")</code>. A <code>FileNotFoundError</code> also has <code>e.filename</code>; a <code>json.JSONDecodeError</code> has <code>e.lineno</code> and <code>e.colno</code>.</p>
+      <p><b>Speed.</b> Since Python 3.11, entering a <code>try</code> block costs nothing when no error happens ("zero-cost exceptions"). Raising and catching does cost something, so a loop where most rows fail is slower than one where few do. Step 10 comes back to this.</p>
+      <p><b>The name <code>e</code> is deleted</b> at the end of the <code>except</code> block. If you need the exception later, copy it: <code>last_error = e</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 17</span>
+    <h2>try, except, else, finally: which blocks run?</h2>
+    <p class="plain"><b>In plain words:</b> a <code>try</code> statement can have four parts. <code>try</code> holds the risky line. <code>except</code> runs when it fails. <code>else</code> runs only when it worked. <code>finally</code> runs every time, whatever happened, so it is where you write "checked order 110" or close things.</p>
+    <div class="split">
+      <div>
+<pre class="py">row = {"order_id": "101", "amount": "260"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    print("bad amount:", row["amount"])
+else:
+    print("amount ok:", amount)
+finally:
+    print("checked order", row["order_id"])
+print("next row")</pre>
+<pre class="out">amount ok: 260
+checked order 101
+next row</pre>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Block</th><th>Runs when</th></tr></thead>
+          <tbody>
+            <tr><td><code>try</code></td><td>Always: it holds the risky code</td></tr>
+            <tr><td><code>except X</code></td><td>An exception of type X (or a more specific kind of X, step 5) was raised in <code>try</code></td></tr>
+            <tr><td><code>else</code></td><td>The <code>try</code> block finished with no exception</td></tr>
+            <tr><td><code>finally</code></td><td>Always, even after <code>return</code>, and even when the exception isn't caught</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Why <code>else</code>, when you could put the "ok" line at the end of <code>try</code>? Because then an error in the "ok" code would be caught by an <code>except</code> meant only for the risky line. <code>else</code> keeps <code>try</code> small.</p>
+        <p>A function version, checking how many lines a file has. <code>finally</code> runs even though both branches <code>return</code>: it runs just before the function hands back its value.</p>
+<pre class="py">def read_count(path):
+    try:
+        f = open(path, encoding="utf-8")
+    except FileNotFoundError as e:
+        print(f"missing file: {e.filename}")
+        return -1
+    else:
+        with f:
+            return sum(1 for _ in f)
+    finally:
+        print("checked", path)
+
+print(read_count("data/orders.csv"))
+print(read_count("data/nope.csv"))</pre>
+<pre class="out">checked data/orders.csv
+15
+missing file: data/nope.csv
+checked data/nope.csv
+-1</pre>
+        <p style="margin-top:12px">15 lines: the header plus 14 order rows.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f3pick" role="group" aria-label="What happens in try"></div>
+        <div class="flow" id="f3flow"></div>
+        <p class="lbl">Printed</p>
+        <pre class="sout" id="f3out"></pre>
+        <div class="result" id="f3res" aria-live="polite"><span class="mut">Pick a case to see which blocks run, in order.</span></div>
+        <p class="cap">The numbers show the order the blocks run in. Faded blocks are skipped. In the KeyError case the column is named <code>amt</code> instead of <code>amount</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: thinking except catches every error</h4><p><code>except ValueError:</code> catches only <code>ValueError</code>. In the KeyError case, <code>finally</code> still prints <code>checked order 113</code>, but then the <code>KeyError: 'amount'</code> carries on and stops the program, and <code>next row</code> never prints. That's often what you want: an unexpected problem should be loud.</p></div>
+    <details class="deeper"><summary>Go deeper: return inside finally, and finally vs with</summary><div>
+      <p><b>Never <code>return</code> inside <code>finally</code>.</b> A <code>return</code> there replaces whatever the function was doing, including an exception on its way out, which silently disappears. Python 3.14 warns about it (PEP 765).</p>
+      <p><b>finally vs with.</b> <code>with open(...) as f:</code> (lesson 07) is a ready-made try/finally that always closes the file. Prefer <code>with</code> for files, database connections and locks; use <code>finally</code> for other "always do this" work, such as recording how long a step took. Lesson 10 shows how to write your own <code>with</code> helpers.</p>
+      <p><b>Order is fixed:</b> <code>try</code>, then any number of <code>except</code>, then at most one <code>else</code>, then at most one <code>finally</code>. You can have <code>try</code> + <code>finally</code> with no <code>except</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 17</span>
+    <h2>Which errors should you catch?</h2>
+    <p class="plain"><b>In plain words:</b> catch only the errors you expect and know what to do with. A net that catches everything also catches your typos, and the job "succeeds" with missing data. Nobody notices until a dashboard is wrong.</p>
+    <div class="split">
+      <div>
+        <p><b>Several types, one action:</b> list them in brackets (a tuple).</p>
+<pre class="py">def to_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+print(to_number("19.5"), to_number(None), to_number("32O"))</pre>
+<pre class="out">19.5 None None</pre>
+        <p style="margin-top:12px"><code>float(None)</code> raises <code>TypeError</code> and <code>float("32O")</code> raises <code>ValueError</code>; both are handled the same way.</p>
+        <p><b>Different types, different actions:</b> one <code>except</code> each. Python uses the first one that matches.</p>
+<pre class="py">customers = {1: "Anil", 2: "Bhavna", 3: "Chetan"}
+row = {"order_id": "113", "customer_id": "99", "amount": "150"}
+try:
+    name = customers[int(row["customer_id"])]
+    amount = int(row["amount"])
+except KeyError as e:
+    print("unknown customer:", e)
+except ValueError as e:
+    print("bad number:", e)</pre>
+<pre class="out">unknown customer: 99</pre>
+        <p style="margin-top:12px"><b>Never swallow errors.</b> These two look harmless and are the most common bugs in data pipelines:</p>
+<pre><span class="c"># Terrible: hides every bug, even typos and Ctrl+C</span>
+<span class="k">try</span>:
+    load_orders()
+<span class="k">except</span>:
+    <span class="k">pass</span>
+
+<span class="c"># Still bad: catches everything and throws the details away</span>
+<span class="k">try</span>:
+    load_orders()
+<span class="k">except</span> Exception:
+    print("error")</pre>
+        <p style="margin-top:10px">A bare <code>except:</code> (with no type) catches everything. The good version catches what you expect, handles it, and lets anything else stop the job:</p>
+<pre><span class="k">try</span>:
+    load_orders()
+<span class="k">except</span> FileNotFoundError:
+    print("No orders file today; skipping the run")</pre>
+        <p style="margin-top:10px">Step 8 adds <code>raise</code> to pass on what you can't handle, and step 16 swaps the <code>print</code> for a log line with the full traceback. <b>A pipeline that fails loudly is better than one that quietly loads part of the data.</b></p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a net</p>
+        <div class="pick" id="f4pick" role="group" aria-label="except clause"></div>
+        <p class="lbl">Six things that can go wrong in the load job</p>
+        <div class="nets" id="f4nets"></div>
+        <div class="result" id="f4res" aria-live="polite"><span class="mut">Pick an <code>except</code> to see what it catches.</span></div>
+        <p class="cap">Shaded: caught on purpose. Red: caught and hidden, so a bug or a stop request disappears. Dashed: not caught, so it travels on and you hear about it.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the silent typo</h4><p>The variable below is misspelt (<code>amout</code>). Without the bare <code>except</code> you'd get <code>NameError</code> at once. With it, every row "fails", the error is thrown away, and the job reports a total of 0 as if that were true.</p>
+<pre class="py">amounts = ["260", "778"]
+total = 0
+for raw in amounts:
+    try:
+        total += int(amout)
+    except:
+        pass
+print("total:", total)</pre>
+<pre class="out">total: 0</pre>
+    </div>
+    <details class="deeper"><summary>Go deeper: when catching everything is right, and exception groups</summary><div>
+      <p><b>One place may catch <code>Exception</code>:</b> the very top of a program or task, to log the failure with its traceback and then re-raise it (step 16 shows the pattern), so the scheduler (Airflow, a cron job) still marks the run as failed.</p>
+      <p><b>Ctrl+C and exits.</b> Pressing Ctrl+C raises <code>KeyboardInterrupt</code>, and <code>sys.exit()</code> raises <code>SystemExit</code>. Neither is an <code>Exception</code> (step 5), so <code>except Exception</code> lets them through. A bare <code>except:</code> doesn't, so your job can't even be stopped.</p>
+      <p><b>Python 3.11: <code>except*</code>.</b> Code that runs many tasks at once (for example <code>asyncio.TaskGroup</code>, lesson 17) can fail with several errors together, wrapped in an <code>ExceptionGroup</code>. <code>except* ValueError:</code> handles the <code>ValueError</code>s inside the group. You won't need it until then.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><p>Run the silent-typo job, then fix the bare <code>except:</code> to <code>except ValueError:</code> and run it again: now the typo shows up straight away.</p><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 17</span>
+    <h2>How are error types related?</h2>
+    <p class="plain"><b>In plain words:</b> error types form a family tree. A <code>KeyError</code> is a kind of <code>LookupError</code>, and a broken-JSON error is a kind of <code>ValueError</code>. When you catch a type, you also catch every kind of it below it in the tree.</p>
+    <div class="split">
+      <div>
+<pre>BaseException
+ ├── KeyboardInterrupt, SystemExit      <span class="c">← don't catch these</span>
+ └── Exception                          <span class="c">← catch from here down</span>
+      ├── ValueError        <span class="c">right type, bad value: int("32O")</span>
+      │    └── json.JSONDecodeError
+      ├── TypeError         <span class="c">wrong type: None + 30</span>
+      ├── LookupError
+      │    ├── KeyError     <span class="c">customers[99]</span>
+      │    └── IndexError   <span class="c">rows[20]</span>
+      ├── OSError
+      │    ├── FileNotFoundError
+      │    └── PermissionError
+      ├── ArithmeticError
+      │    └── ZeroDivisionError
+      └── requests.exceptions.RequestException
+           └── Timeout, ConnectionError, HTTPError</pre>
+        <p style="margin-top:12px">A type lower in the tree is a <b>subclass</b> of the one above it: a more specific kind of it. <code>except LookupError:</code> catches both <code>KeyError</code> and <code>IndexError</code>. <code>issubclass(a, b)</code> asks "is a a kind of b?":</p>
+<pre class="py">import json
+print(issubclass(json.JSONDecodeError, ValueError))
+print(issubclass(KeyError, LookupError))
+print(issubclass(KeyboardInterrupt, Exception))</pre>
+<pre class="out">True
+True
+False</pre>
+        <p style="margin-top:12px">Because Python uses the <b>first</b> <code>except</code> that matches, put the specific type before the general one:</p>
+<pre class="py">import json
+line = '{"user_id": 3, "event": "app_open", "ts":'
+try:
+    json.loads(line)
+except json.JSONDecodeError:
+    print("broken JSON line")
+except ValueError:
+    print("some other bad value")</pre>
+<pre class="out">broken JSON line</pre>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f5tree" role="group" aria-label="Exception family tree"></div>
+        <div class="result" id="f5res" aria-live="polite"><span class="mut">Click a type to see what <code>except</code> of that type catches.</span></div>
+        <p class="cap">Shaded rows are caught by <code>except</code> of the type you clicked. Dashed rows are the types above it: it is a kind of each of them.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the wide except first</h4><p>Swap the two <code>except</code> blocks above and the broken line prints <code>some other bad value</code>: <code>except ValueError</code> matches first because <code>JSONDecodeError</code> is a kind of <code>ValueError</code>, so the specific block never runs. Python gives no warning.</p></div>
+    <details class="deeper"><summary>Go deeper: the full tree, OSError, and Spark's errors</summary><div>
+      <p><b>The whole tree</b> is in the Python docs under "Built-in Exceptions: Exception hierarchy". Every type's family line is in <code>TypeName.__mro__</code> ("method resolution order"); the "Family line of each type" chip in the Try-it box prints a few. The line ends at <code>object</code>, the root of every Python type (lesson 09).</p>
+      <p><b>OSError</b> covers everything the operating system can refuse: <code>FileNotFoundError</code>, <code>PermissionError</code>, <code>IsADirectoryError</code>, <code>TimeoutError</code>, <code>ConnectionError</code> (the built-in one). Its <code>e.errno</code> holds the system's error number.</p>
+      <p><b>Libraries add branches.</b> <code>requests</code> errors all inherit from <code>RequestException</code> (lesson 13). PySpark's live in <code>pyspark.errors</code>: catch <code>AnalysisException</code> for a missing table or column, rather than <code>Exception</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 17</span>
+    <h2>Where does an error go if nobody catches it?</h2>
+    <p class="plain"><b>In plain words:</b> an error starts in the function where it happened. If that function doesn't catch it, the error is passed up to the function that called it, then to that one's caller, and so on, until some <code>try</code> catches it or it reaches the top and stops the program. People say the exception <b>bubbles up</b>.</p>
+    <div class="split">
+      <div>
+        <p>A real job is several functions calling each other. Here <code>load_orders</code> calls <code>clean_row</code>, which calls <code>parse_amount</code>:</p>
+<pre><span class="k">def</span> parse_amount(raw):
+    <span class="k">return</span> int(raw)
+
+<span class="k">def</span> clean_row(row):
+    amount = parse_amount(row["amount"])
+    <span class="k">return</span> {"order_id": int(row["order_id"]), "amount": amount}
+
+<span class="k">def</span> load_orders(rows):
+    good = []
+    <span class="k">for</span> row <span class="k">in</span> rows:
+        good.append(clean_row(row))
+    <span class="k">return</span> good
+
+rows = [{"order_id": "110", "amount": "32O"},
+        {"order_id": "112", "amount": "348"}]
+print(load_orders(rows))</pre>
+<pre class="err">Traceback (most recent call last):
+  File "load_orders.py", line 16, in &lt;module&gt;
+    print(load_orders(rows))
+          ^^^^^^^^^^^^^^^^^
+  File "load_orders.py", line 11, in load_orders
+    good.append(clean_row(row))
+                ^^^^^^^^^^^^^^
+  File "load_orders.py", line 5, in clean_row
+    amount = parse_amount(row["amount"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "load_orders.py", line 2, in parse_amount
+    return int(raw)
+           ^^^^^^^^
+ValueError: invalid literal for int() with base 10: '32O'</pre>
+        <p style="margin-top:12px">Now the traceback makes sense: it is the <b>call stack</b> from lesson 05, the pile of function calls that were running, listed oldest first. Each <code>File</code> line is one frame the error passed through on its way up.</p>
+        <p>The question is not "should I catch it?" but <b>"which function knows what to do?"</b> <code>parse_amount</code> only sees a string; it can't know which order it belongs to. <code>load_orders</code> sees the whole row and can put it on a reject list and carry on. Use the figure to try the try in different places.</p>
+      </div>
+      <div class="figure">
+        <div id="f6"></div>
+        <p class="cap">Pick where the <code>try</code> lives, then step. The red frame holds the error; frames without a matching <code>except</code> are thrown away as the error moves up.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: catching too low</h4><p>Catching inside <code>parse_amount</code> and returning <code>None</code> keeps the job running, but order 110 is loaded with amount <code>None</code> and nobody is told. Catch where the code has enough context to decide: skip the row and record it, retry, or stop the job.</p></div>
+    <details class="deeper"><summary>Go deeper: tracebacks as data</summary><div>
+      <p>The traceback is stored on the exception as <code>e.__traceback__</code>. The <code>traceback</code> module turns it into text: <code>traceback.print_exc()</code> prints the current exception's traceback inside an <code>except</code> block, and <code>traceback.format_exc()</code> returns it as a string, handy for putting it in a reject file. In step 16 the logging module does this for you.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 17</span>
+    <h2>How do you raise an error yourself?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes Python is perfectly happy but the data is wrong. A blank amount is a valid string; customer 99 is a valid number. Your code has to notice and say so. <code>raise</code> creates the error yourself, with a message that says exactly what is wrong.</p>
+    <div class="split">
+      <div>
+<pre class="py">known_customers = {1, 2, 3, 4, 5, 6, 7}
+
+def validate(row):
+    oid = row["order_id"]
+    amount = row["amount"].strip()
+    if not amount:
+        raise ValueError(f"order {oid}: amount is blank")
+    if not amount.isdigit():
+        raise ValueError(f"order {oid}: amount '{amount}' is not a whole number")
+    if int(row["customer_id"]) not in known_customers:
+        raise ValueError(f"order {oid}: unknown customer {row['customer_id']}")
+    return int(amount)
+
+rows = [
+    {"order_id": "101", "customer_id": "1", "amount": "260"},
+    {"order_id": "110", "customer_id": "3", "amount": "32O"},
+    {"order_id": "111", "customer_id": "1", "amount": ""},
+    {"order_id": "113", "customer_id": "99", "amount": "150"},
+]
+for row in rows:
+    try:
+        print("ok", validate(row))
+    except ValueError as e:
+        print("rejected:", e)</pre>
+<pre class="out">ok 260
+rejected: order 110: amount '32O' is not a whole number
+rejected: order 111: amount is blank
+rejected: order 113: unknown customer 99</pre>
+        <p style="margin-top:12px"><code>raise ValueError("...")</code> makes a new <code>ValueError</code> with your message and raises it. It behaves exactly like one Python raised: it stops the function, bubbles up, and can be caught.</p>
+        <p><b>Write messages that help at 3 a.m.</b> Say which record, which field, what value, and what was expected.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Unhelpful</th><th>Helpful</th></tr></thead>
+          <tbody>
+            <tr><td><code>error occurred</code></td><td><code>order 110: amount '32O' is not a whole number</code></td></tr>
+            <tr><td><code>bad data</code></td><td><code>order 113: unknown customer 99</code></td></tr>
+            <tr><td><code>invalid</code></td><td><code>order 111: amount is blank</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f7pick" role="group" aria-label="Order row"></div>
+        <div class="code sm" id="f7code"></div>
+        <div class="result" id="f7res" aria-live="polite"><span class="mut">Pick a row to see which check raises.</span></div>
+        <p class="cap">Checks run top to bottom. The first one that fails raises, and the lines below it never run.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: raising a string</h4><p>Only exception objects can be raised. <code>raise "bad row"</code> fails with <code>TypeError: exceptions must derive from BaseException</code>. Raise a type with a message: <code>raise ValueError("bad row")</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: which type to raise</summary><div>
+      <p>Pick the built-in type that fits, so callers can catch it sensibly: <code>ValueError</code> for a bad value, <code>TypeError</code> for a value of the wrong type (a list where a string was expected), <code>KeyError</code> for a missing key, <code>FileNotFoundError</code> for a missing input, <code>NotImplementedError</code> for "not written yet". When none fits your job's problem, make your own type (step 9).</p>
+      <p><b>Exit codes.</b> When an uncaught exception stops a script, Python exits with code 1, which tells schedulers like Airflow and cron that the run failed. <code>sys.exit(2)</code> raises <code>SystemExit</code> to exit with another code on purpose.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 17</span>
+    <h2>How do you pass an error on, or wrap it in a clearer one?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes you catch an error only to note something, then let it carry on up: a bare <code>raise</code> does that. Other times you swap a low-level message ("invalid literal for int()") for one that says what it means for the job, and keep the original attached: <code>raise NewError(...) from e</code>.</p>
+    <div class="split">
+      <div>
+        <p><b>Re-raise.</b> A <code>raise</code> on its own, inside an <code>except</code> block, raises the same exception again, unchanged, with its original traceback:</p>
+<pre class="py">def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError:
+        print("failed on order", row["order_id"])
+        raise
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError as e:
+    print("caller saw:", e)</pre>
+<pre class="out">failed on order 110
+caller saw: invalid literal for int() with base 10: '32O'</pre>
+        <p style="margin-top:12px"><b>Chain with <code>from</code>.</b> Raise a clearer error and link the original as its <b>cause</b>. This is called exception <b>chaining</b>:</p>
+<pre class="py">def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError as e:
+        raise ValueError(f"order {row['order_id']}: amount '{row['amount']}' is not a number") from e
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError as e:
+    print(e)
+    print("cause:", repr(e.__cause__))</pre>
+<pre class="out">order 110: amount '32O' is not a number
+cause: ValueError("invalid literal for int() with base 10: '32O'")</pre>
+        <p style="margin-top:12px">The caller gets a message with the order id, and the original error is still there in <code>e.__cause__</code> and in the traceback. (<code>repr()</code> shows a value the way you would type it in code, so you see the error's type as well as its message.) Pick the variants in the figure to see how the traceback reads for each.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f8pick" role="group" aria-label="Variant"></div>
+        <div class="code sm" id="f8code"></div>
+        <p class="lbl">Traceback when nobody catches it</p>
+        <div class="tb" id="f8tb"></div>
+        <div class="result on" id="f8res" aria-live="polite"></div>
+        <p class="cap">The linking sentence between two tracebacks tells you how they are related. With <code>from e</code> it says "direct cause".</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: raising a new error without from</h4><p>If you raise inside an <code>except</code> block without <code>from</code>, Python still shows both errors, joined by "During handling of the above exception, another exception occurred". That reads like your handler itself crashed. Write <code>from e</code> when the new error is a translation of the old one.</p></div>
+    <details class="deeper"><summary>Go deeper: from None, __context__ and notes</summary><div>
+      <p><b><code>raise ... from None</code></b> hides the original. Use it only when the low-level error adds nothing, for example a lookup helper that turns <code>KeyError</code> into a clearer <code>ValueError("unknown status 'SHIPED'")</code>.</p>
+      <p><b>Two links.</b> <code>e.__cause__</code> is set by <code>from</code>. <code>e.__context__</code> is set automatically whenever an exception is raised while another is being handled; that's what produces the "During handling" text.</p>
+      <p><b>Python 3.11: <code>e.add_note("...")</code></b> adds a line to the traceback without changing the type, for example <code>e.add_note(f"while loading line {line_no}")</code> followed by <code>raise</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 17</span>
+    <h2>How do you make your own error types?</h2>
+    <p class="plain"><b>In plain words:</b> a <code>BadRowError</code> says more than a <code>ValueError</code>. Your own error type lets the rest of the job catch exactly your job's problems, and nothing else.</p>
+    <div class="split">
+      <div>
+<pre class="py">class BadRowError(Exception):
+    pass
+
+try:
+    raise BadRowError("order 113: unknown customer 99")
+except BadRowError as e:
+    print("rejected:", e)</pre>
+<pre class="out">rejected: order 113: unknown customer 99</pre>
+        <p style="margin-top:12px">That one line is all you need for now. <code>class BadRowError(Exception):</code> makes a new type, and <code>(Exception)</code> means "a kind of Exception", so it works like every other error; <code>pass</code> says it adds nothing else. Lesson 09 teaches classes properly. By convention the name ends in <code>Error</code>.</p>
+        <p>Custom types can form their own branch of the tree. Give the job one base type, and every specific error under it:</p>
+<pre class="py">class PipelineError(Exception):
+    pass
+
+class BadRowError(PipelineError):
+    pass
+
+class DataQualityError(PipelineError):
+    pass
+
+for err in [BadRowError("order 113: unknown customer 99"),
+            DataQualityError("reject rate 21.4% is above 5%")]:
+    try:
+        raise err
+    except PipelineError as e:
+        print(type(e).__name__, "-", e)</pre>
+<pre class="out">BadRowError - order 113: unknown customer 99
+DataQualityError - reject rate 21.4% is above 5%</pre>
+        <p style="margin-top:12px">Catching the base type <code>PipelineError</code> catches both. A <code>ValueError</code> from a bug elsewhere is <em>not</em> caught, which is exactly what you want.</p>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f9tree" role="group" aria-label="Custom exception tree"></div>
+        <div class="result" id="f9res" aria-live="polite"><span class="mut">Click a type to see what <code>except</code> of that type catches.</span></div>
+        <p class="cap">Your types hang off <code>Exception</code> like the built-in ones. <code>except PipelineError</code> catches your job's errors and lets everything else through.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: inheriting from BaseException</h4><p>Write <code>class BadRowError(Exception)</code>, not <code>(BaseException)</code>. A <code>BaseException</code> child slips past <code>except Exception</code>, like Ctrl+C does, so the top-level "log and re-raise" handler never sees it.</p></div>
+    <details class="deeper"><summary>Go deeper: an error type that carries data (needs lesson 09)</summary><div>
+      <p>An exception can carry extra values, such as how many rows were bad. This needs <code>__init__</code> and <code>super()</code>, which lesson 09 explains; here is the shape you'll write then:</p>
+<pre><span class="k">class</span> DataQualityError(PipelineError):
+    <span class="k">def</span> __init__(self, message, bad_rows=0):
+        super().__init__(message)
+        self.bad_rows = bad_rows
+
+<span class="k">try</span>:
+    <span class="k">raise</span> DataQualityError("too many rejected rows", bad_rows=3)
+<span class="k">except</span> PipelineError <span class="k">as</span> e:
+    print(type(e).__name__, "-", e, "- bad rows:", e.bad_rows)
+<span class="c"># DataQualityError - too many rejected rows - bad rows: 3</span></pre>
+      <p style="margin-top:10px"><b>In a package</b>, put all your error types in one module (often <code>errors.py</code> or <code>exceptions.py</code>) with one base class, so users can write <code>except yourpackage.PipelineError</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 17</span>
+    <h2>Check first, or just try? (EAFP and LBYL)</h2>
+    <p class="plain"><b>In plain words:</b> there are two ways to deal with a value that might be bad. Check everything before you act ("is the amount all digits?"), or simply try the action and catch the error if it fails. Python code usually prefers the second.</p>
+    <div class="split">
+      <div>
+        <p><b>LBYL</b>, "look before you leap": test first with <code>if</code>. <b>EAFP</b>, "it's easier to ask forgiveness than permission": just do it, inside <code>try</code>.</p>
+<pre class="py">raw = " 42 "
+# LBYL: check first
+if raw.isdigit():
+    print("LBYL:", int(raw))
+else:
+    print(f"LBYL: rejected '{raw}'")
+# EAFP: try it
+try:
+    print("EAFP:", int(raw))
+except ValueError:
+    print(f"EAFP: rejected '{raw}'")</pre>
+<pre class="out">LBYL: rejected ' 42 '
+EAFP: 42</pre>
+        <p style="margin-top:12px">The check and the action disagree: <code>.isdigit()</code> says no to spaces and minus signs, while <code>int()</code> happily accepts <code>" 42 "</code> and <code>"-5"</code>. Worse, <code>"²"</code> (a superscript two) <em>is</em> a digit to <code>.isdigit()</code>, but <code>int("²")</code> raises. With EAFP the action itself is the check, so they can never disagree.</p>
+        <p>The same choice for a dict key. Both work; the second asks once instead of twice. For a simple default, <code>customers.get(99)</code> (lesson 04) is clearest of all.</p>
+<pre class="py">customers = {1: "Anil", 2: "Bhavna"}
+if 99 in customers:
+    print(customers[99])
+else:
+    print("LBYL: unknown customer 99")
+try:
+    print(customers[99])
+except KeyError:
+    print("EAFP: unknown customer 99")</pre>
+<pre class="out">LBYL: unknown customer 99
+EAFP: unknown customer 99</pre>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Raw amount"></div>
+        <div class="two" id="f10two"></div>
+        <div class="result" id="f10res" aria-live="polite"><span class="mut">Pick a raw amount from the CSV.</span></div>
+        <p class="cap">Left: check first with <code>.isdigit()</code>. Right: try <code>int()</code> and catch <code>ValueError</code>. Watch for the cases where they disagree.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>When checking first is right</h4><p>Use <code>if</code> for business rules that aren't Python errors at all (an amount below zero, a status that isn't allowed), and when the check is simple and reads more clearly than a <code>try</code>. Use EAFP when the action can fail in ways that are hard to check fully: converting text, opening files, calling a service.</p></div>
+    <details class="deeper"><summary>Go deeper: speed and the file race</summary><div>
+      <p><b>Speed.</b> A <code>try</code> costs nothing when nothing fails, but raising and catching costs a few microseconds. If most rows are bad, an <code>if</code> may be faster. Measure before you care (lesson 17).</p>
+      <p><b>The race.</b> <code>if os.path.exists(path): open(path)</code> can still fail: another program may delete the file between the check and the open. This is called a "time of check to time of use" bug. Just <code>open</code> it and catch <code>FileNotFoundError</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 17</span>
+    <h2>How do you keep bad rows without stopping the job?</h2>
+    <p class="plain"><b>In plain words:</b> don't let one bad row kill a million-row load, and don't quietly drop it either. Put it on a reject list with its line number and the reason, load the rest, and stop the job only when too many rows are bad. This is the <b>quarantine</b> (or dead-letter) pattern.</p>
+    <div class="split">
+      <div>
+<pre class="py">import csv
+
+class BadRowError(Exception):
+    pass
+
+customers = {1, 2, 3, 4, 5, 6, 7}
+
+def clean_row(row):
+    amount = row["amount"].strip()
+    if not amount:
+        raise BadRowError("amount is empty")
+    customer_id = int(row["customer_id"])
+    if customer_id not in customers:
+        raise BadRowError(f"unknown customer {customer_id}")
+    return {"order_id": int(row["order_id"]), "customer_id": customer_id,
+            "amount": int(amount), "status": row["status"].strip().upper()}
+
+good, rejects = [], []
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for line_no, row in enumerate(csv.DictReader(f), start=2):
+        try:
+            good.append(clean_row(row))
+        except (BadRowError, ValueError) as e:
+            rejects.append({"line": line_no, "order_id": row["order_id"], "error": str(e)})
+
+print(len(good), "good rows")
+for r in rejects:
+    print(r)</pre>
+<pre class="out">11 good rows
+{'line': 12, 'order_id': '110', 'error': "invalid literal for int() with base 10: '32O'"}
+{'line': 13, 'order_id': '111', 'error': 'amount is empty'}
+{'line': 15, 'order_id': '113', 'error': 'unknown customer 99'}</pre>
+        <p style="margin-top:12px"><code>start=2</code> because line 1 is the header, so the line numbers match what you'd see in an editor. The <code>except</code> catches both your own <code>BadRowError</code> and the <code>ValueError</code> from <code>int("32O")</code>. The bad date in order 107 and the duplicate order 108 aren't caught yet, because nothing checks dates or duplicates; lesson 12 handles dates and lesson 18 adds both.</p>
+        <p><b>Then decide with a threshold.</b> A few bad rows are normal. Many bad rows mean something is broken upstream, so stop:</p>
+<pre>reject_rate = len(rejects) / (len(good) + len(rejects))
+<span class="k">if</span> reject_rate &gt; 0.05:        <span class="c"># more than 5% bad: stop</span>
+    <span class="k">raise</span> DataQualityError(f"reject rate {reject_rate:.1%} is above 5%")</pre>
+        <p style="margin-top:10px">The same pattern works for <code>data/events.jsonl</code>: try <code>json.loads</code> on each line and quarantine the lines that raise <code>json.JSONDecodeError</code> (a chip in the Try-it box does it).</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Incoming row from data/orders.csv</p>
+        <div class="incoming" id="f11in">Press Next row.</div>
+        <div class="bins"><div class="bin" id="f11good"><p>Good rows</p></div><div class="bin" id="f11bad"><p>Rejects (line, order, reason)</p></div></div>
+        <div class="ctl"><label for="f11t">Stop the job if more than <output id="f11to">5%</output> of rows are rejected <input type="range" id="f11t" min="0" max="50" step="5" value="5"></label></div>
+        <div class="result" id="f11res" aria-live="polite"><span class="mut">The decision appears after the last row.</span></div>
+        <div class="row"><button type="button" class="btn" id="f11back">Back</button><button type="button" class="btn pri" id="f11next">Next row</button><button type="button" class="btn" id="f11play">Play</button><button type="button" class="btn" id="f11reset">Start again</button><span class="stepn" id="f11n"></span></div>
+        <p class="cap">Each row goes through <code>clean_row</code>. Rows that raise land in Rejects with the line number and the message. Drag the threshold to change the end-of-run decision.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>except Exception: continue</code></h4><p>Skipping bad rows without recording them is silent data loss. Yesterday 3 rows were skipped; today 3,000 are, and the numbers still "look fine". Always keep the line, the key and the reason, and count them.</p></div>
+    <details class="deeper"><summary>Go deeper: reject files, and the same idea in Spark and Kafka</summary><div>
+      <p><b>Save the rejects</b> to a file (for example <code>data/rejects.csv</code> with <code>csv.DictWriter</code>, lesson 07) with the raw line, so someone can fix and re-load them. A chip in the Try-it box writes one.</p>
+      <p><b>Spark</b> has this built in: <code>mode="PERMISSIVE"</code> with a <code>_corrupt_record</code> column keeps unparsable rows, <code>badRecordsPath</code> (Databricks) writes them to a folder, and Delta Live Tables "expectations" drop or quarantine rows that break a rule. In streaming systems like Kafka the reject list is a separate topic called a <b>dead-letter queue</b>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 17</span>
+    <h2>How do you retry a flaky service?</h2>
+    <p class="plain"><b>In plain words:</b> sometimes the problem isn't your data. The payments service is busy and answers "503, try again later". Waiting a moment and trying again usually works. Wait a little longer each time (1 s, 2 s, 4 s), so you don't hammer a service that is already struggling. And never retry bad input: <code>32O</code> will be wrong every time.</p>
+    <div class="split">
+      <div>
+        <p>An error that may go away by itself is <b>transient</b>; one that will happen every time is <b>permanent</b>.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Retry (transient)</th><th>Don't retry (permanent)</th></tr></thead>
+          <tbody>
+            <tr><td>Timeouts, dropped connections</td><td><code>ValueError</code> for amount <code>32O</code></td></tr>
+            <tr><td>HTTP 503 Service Unavailable</td><td>HTTP 400 Bad Request</td></tr>
+            <tr><td>HTTP 429 Too Many Requests</td><td>HTTP 401 / 403: wrong or missing token</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">A retry helper is a loop around <code>try</code>. Here a made-up <code>fetch_payments</code> fails twice, then works:</p>
+<pre class="py">import random, time
+
+class TransientError(Exception):
+    pass
+
+def retry(func, attempts=4, base_delay=0.1, retry_on=(TransientError,)):
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except retry_on as e:
+            if attempt == attempts:
+                raise
+            delay = base_delay * 2 ** (attempt - 1) + random.uniform(0, base_delay)
+            print(f"attempt {attempt} failed ({e}); retrying")
+            time.sleep(delay)
+
+calls = {"n": 0}
+def fetch_payments():
+    calls["n"] += 1
+    if calls["n"] &lt; 3:
+        raise TransientError("503 Service Unavailable")
+    return {"status": "ok", "paid_orders": 11}
+
+print(retry(fetch_payments))</pre>
+<pre class="out">attempt 1 failed (503 Service Unavailable); retrying
+attempt 2 failed (503 Service Unavailable); retrying
+{'status': 'ok', 'paid_orders': 11}</pre>
+        <ul style="margin-top:12px">
+          <li><code>except retry_on as e:</code> catches only the types in the tuple. Anything else (a bug, bad input) goes straight up.</li>
+          <li><code>base_delay * 2 ** (attempt - 1)</code> doubles the wait each time: with a 1-second base, 1 s, 2 s, 4 s, 8 s. This is <b>exponential backoff</b>.</li>
+          <li><code>random.uniform(0, base_delay)</code> (from the <code>random</code> module) gives a random decimal between 0 and <code>base_delay</code>. Adding it makes each wait a little different. This small random extra is called <b>jitter</b>, so a thousand clients that failed together don't all retry at the same instant.</li>
+          <li><code>time.sleep(delay)</code> pauses the program for that many seconds before the next attempt.</li>
+          <li>After the last attempt, the bare <code>raise</code> passes the last error on. Retrying forever only hides an outage.</li>
+        </ul>
+        <p>The demo uses a 0.1-second base so it runs quickly. FoodRun's practice API also has a <code>/flaky</code> address that answers 503 twice, then works; a chip in the Try-it box retries it with <code>requests.get(url)</code>, which fetches a web address (lesson 13 covers <code>requests</code> properly).</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f12f">The service fails the first <output id="f12fo">2</output> calls <input type="range" id="f12f" min="0" max="6" value="2"></label>
+          <label for="f12a">Give up after <output id="f12ao">4</output> attempts <input type="range" id="f12a" min="1" max="6" value="4"></label>
+        </div>
+        <div class="pick" id="f12pick" role="group" aria-label="Wait strategy"></div>
+        <div class="tog"><label><input type="checkbox" id="f12j"> add jitter</label></div>
+        <div class="tline" id="f12line"></div>
+        <div class="result" id="f12res" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f12play">Play</button><button type="button" class="btn" id="f12all">Show all</button></div>
+        <p class="cap">Each bar is a wait, with a 1-second base; the bars in one run are drawn to the same scale. Doubling waits give the service time to recover; a fixed short wait keeps hitting it.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes with retries</h4><p>Retrying every error, including bad input or a wrong password (it fails the same way four times, just slower). Retrying with no wait, which hammers the struggling service. Retrying forever, which turns an outage into a job that never ends.</p></div>
+    <details class="deeper"><summary>Go deeper: tenacity, Retry-After, idempotency and Airflow</summary><div>
+      <p><b>Don't write this by hand in real projects.</b> The <code>tenacity</code> library does it with options for waits, stop rules and which errors to retry. For HTTP, <code>requests</code> can retry by itself through <code>urllib3</code>'s <code>Retry</code> (lesson 13). Lesson 10 turns this function into a reusable <code>@retry</code> decorator.</p>
+      <p><b>HTTP 429</b> often comes with a <code>Retry-After</code> header saying how many seconds to wait. Respect it instead of your own backoff.</p>
+      <p><b>Is it safe to repeat?</b> Retrying a read is safe. Retrying a write (such as "create this payment") may do it twice if the first attempt actually worked but the answer got lost. Operations that are safe to repeat are called <b>idempotent</b>; for the others, send a unique request id so the server can ignore duplicates.</p>
+      <p><b>Airflow</b> retries whole tasks: <code>retries=3</code>, <code>retry_delay=timedelta(minutes=5)</code> and <code>retry_exponential_backoff=True</code> on the task.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 17</span>
+    <h2>Why log instead of print?</h2>
+    <p class="plain"><b>In plain words:</b> at 2 a.m. the load job runs without you. <code>print</code> writes plain lines with no time, no sense of how serious they are, and no way to turn them down. The <code>logging</code> module writes lines with a <b>level</b> (how serious), and one setting decides which levels are kept.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th><code>print</code></th><th><code>logging</code></th></tr></thead>
+          <tbody>
+            <tr><td>Levels (how serious)</td><td>no</td><td>DEBUG, INFO, WARNING, ERROR, CRITICAL</td></tr>
+            <tr><td>Time, module, line number</td><td>no</td><td>yes</td></tr>
+            <tr><td>Turn detail up or down without editing code</td><td>no</td><td>yes</td></tr>
+            <tr><td>Send to the screen, a file, cloud log tools</td><td>no</td><td>yes (handlers)</td></tr>
+            <tr><td>Tracebacks</td><td>by hand</td><td><code>logger.exception()</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+          <thead><tr><th>Level</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>DEBUG</code></td><td>Details for developers: row-level values</td></tr>
+            <tr><td><code>INFO</code></td><td>Normal milestones: "extracted 14 rows", "loaded 11 rows"</td></tr>
+            <tr><td><code>WARNING</code></td><td>Unexpected but handled: "3 rows rejected", "retrying"</td></tr>
+            <tr><td><code>ERROR</code></td><td>A step failed</td></tr>
+            <tr><td><code>CRITICAL</code></td><td>The whole program can't continue</td></tr>
+          </tbody>
+        </table></div>
+<pre class="py" style="margin-top:12px">import logging
+logging.basicConfig(level=logging.INFO)
+logging.debug("row 101 parsed")
+logging.info("extracted %d rows from %s", 14, "data/orders.csv")
+logging.warning("rejected %d rows", 3)
+logging.error("could not reach the payments service")</pre>
+<pre class="out">INFO:root:extracted 14 rows from data/orders.csv
+WARNING:root:rejected 3 rows
+ERROR:root:could not reach the payments service</pre>
+        <ul style="margin-top:12px">
+          <li><code>logging.basicConfig(level=logging.INFO)</code> sets up logging once: keep INFO and everything more serious. The DEBUG line is dropped.</li>
+          <li>Each line shows <code>LEVEL:logger name:message</code>. <code>root</code> is the default logger; step 14 gives yours a name.</li>
+          <li><code>"extracted %d rows from %s", 14, "data/orders.csv"</code>: the values are passed separately and filled into <code>%d</code> (a whole number) and <code>%s</code> (any value) only if the line is kept. That saves work for hidden DEBUG lines.</li>
+          <li>Log lines go to the error stream (stderr), not to normal output. The boxes on this page show it in grey.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f13l">level = <output id="f13o">INFO</output><input type="range" id="f13l" min="0" max="4" value="1"></label></div>
+        <div class="lvl" id="f13lvl"></div>
+        <pre id="f13call"></pre>
+        <div class="loglines" id="f13log"></div>
+        <div class="result on" id="f13res" aria-live="polite"></div>
+        <p class="cap">One night of the load job. Drag the level: lines below it are dropped, lines at it or above are kept. No code changes, only the setting.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting basicConfig</h4><p>With no setup, logging keeps only WARNING and above and prints just the message: <code>logging.info("extracted 14 rows")</code> shows nothing, and a warning shows as a bare <code>rejected 3 rows</code>. Call <code>basicConfig</code> once at the start of the program.</p></div>
+    <details class="deeper"><summary>Go deeper: level numbers, force=True and a configurable level</summary><div>
+      <p><b>Levels are numbers:</b> DEBUG 10, INFO 20, WARNING 30, ERROR 40, CRITICAL 50. "Keep INFO" means "keep 20 and up". <code>basicConfig(level="DEBUG")</code> also accepts the name as text.</p>
+      <p><b><code>basicConfig</code> runs only once.</b> If logging is already set up (a library or a notebook did it), later calls do nothing. Pass <code>force=True</code> to replace the old setup. Pass <code>stream=sys.stdout</code> to write to normal output instead of stderr.</p>
+      <p><b>Make the level configurable</b> so you can turn on DEBUG for one run without editing code: <code>level = os.environ.get("LOG_LEVEL", "INFO")</code> (an environment variable) or a <code>--log-level</code> command-line flag (lesson 11).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 17</span>
+    <h2>How do you make each log line say when and where?</h2>
+    <p class="plain"><b>In plain words:</b> a useful log line answers four questions: when, how serious, which part of the job, and what happened. A <b>format</b> string picks those fields, and a <b>named logger</b> stamps each line with the part of the job it came from.</p>
+    <div class="split">
+      <div>
+<pre class="py">import logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(levelname)-8s %(name)s: %(message)s")
+extract_log = logging.getLogger("load_orders.extract")
+load_log = logging.getLogger("load_orders.load")
+
+extract_log.info("read %d rows", 14)
+load_log.info("wrote %d rows to orders", 11)
+load_log.warning("skipped %d rejected rows", 3)</pre>
+<pre class="out">INFO     load_orders.extract: read 14 rows
+INFO     load_orders.load: wrote 11 rows to orders
+WARNING  load_orders.load: skipped 3 rejected rows</pre>
+        <p style="margin-top:12px"><code>logging.getLogger(name)</code> gives you a <b>logger</b>: the object you call <code>.info()</code>, <code>.warning()</code> and so on, on. Asking twice for the same name gives the same logger. Dots make a family: <code>load_orders.extract</code> belongs to <code>load_orders</code>, so you can turn a whole part of the job up or down at once.</p>
+        <p>In a real project each file starts with <code>logger = logging.getLogger(__name__)</code>. <code>__name__</code> is the module's own name (lesson 11), so every line says which file wrote it.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Field</th><th>Gives</th></tr></thead>
+          <tbody>
+            <tr><td><code>%(asctime)s</code></td><td>date and time, like <code>2026-03-10 02:00:02,417</code></td></tr>
+            <tr><td><code>%(levelname)s</code></td><td><code>INFO</code>, <code>WARNING</code>…; <code>%(levelname)-8s</code> pads it to 8 characters so messages line up</td></tr>
+            <tr><td><code>%(name)s</code></td><td>the logger's name</td></tr>
+            <tr><td><code>%(funcName)s</code>, <code>%(lineno)d</code></td><td>the function and the line that logged</td></tr>
+            <tr><td><code>%(message)s</code></td><td>your message, with the values filled in</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">With a timestamp. Your time will differ:</p>
+<pre><span class="k">import</span> logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s %(levelname)-8s %(name)s:%(lineno)d  %(message)s",
+                    datefmt="%Y-%m-%d %H:%M:%S")
+logging.getLogger("load_orders").info("pipeline started run_id=%s", "r42")
+<span class="c"># 2026-03-10 02:00:01 INFO     load_orders:5  pipeline started run_id=r42</span></pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Fields in the format</p>
+        <div class="tog" id="f14tog"></div>
+        <pre id="f14fmt"></pre>
+        <p class="lbl">The same log call, formatted</p>
+        <pre class="fmtout" id="f14out"></pre>
+        <p class="cap">The call is <code>log.warning("bad amount order_id=%s value=%s", 110, "32O")</code> from line 27 of <code>clean_row</code>, on the logger <code>load_orders.extract</code>. Tick fields to add them to the line.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a comma instead of a placeholder</h4><p><code>log.info("read", 14)</code> has a value but no <code>%d</code> to put it in. Logging doesn't crash your job; it prints a <code>--- Logging error ---</code> block with <code>TypeError: not all arguments converted during string formatting</code>, and your message is lost. Write <code>log.info("read %d rows", 14)</code>. An f-string, <code>log.info(f"read {n} rows")</code>, also works; it just builds the text even when the line is hidden.</p></div>
+    <details class="deeper"><summary>Go deeper: levels per logger, quiet libraries, and other styles</summary><div>
+      <p><b>Each logger can have its own level.</b> <code>logging.getLogger("load_orders.extract").setLevel(logging.DEBUG)</code> turns on detail for one part only. A common one: <code>logging.getLogger("urllib3").setLevel(logging.WARNING)</code> quiets a chatty library.</p>
+      <p><b>Propagation.</b> A logger passes its lines up to its parent, and finally to the root logger, whose handlers (step 15) write them out. That's why you configure only the root, once.</p>
+      <p><b>Other styles.</b> <code>basicConfig(style="{", format="{levelname} {name}: {message}")</code> uses <code>str.format</code> fields instead of <code>%</code>. To add the same field to every line (a run id), use <code>logging.LoggerAdapter</code> or the <code>extra=</code> argument.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 17</span>
+    <h2>How do you keep the log in a file?</h2>
+    <p class="plain"><b>In plain words:</b> lines on the screen scroll away. A log file keeps the night's story for the morning. A <b>handler</b> decides where log lines go; you can have one for the screen and one for a file, each with its own level.</p>
+    <div class="split">
+      <div>
+        <p>The simplest way: give <code>basicConfig</code> a file name.</p>
+<pre class="py">import logging
+logging.basicConfig(filename="data/load_orders.log", filemode="w", level=logging.INFO,
+                    format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+log.info("pipeline started run_id=%s", "r43")
+log.warning("rejected %d rows", 3)
+log.info("pipeline finished")
+
+print(open("data/load_orders.log", encoding="utf-8").read())</pre>
+<pre class="out">INFO load_orders: pipeline started run_id=r43
+WARNING load_orders: rejected 3 rows
+INFO load_orders: pipeline finished</pre>
+        <p style="margin-top:12px">Nothing appears on the screen while logging; the <code>print</code> at the end reads the file back. <code>filemode="w"</code> starts a fresh file each run; the default, <code>"a"</code>, adds to the end, which is what a real nightly job wants.</p>
+        <p><b>Screen and file together.</b> Build the handlers yourself: a <code>StreamHandler</code> for the screen and a <code>FileHandler</code> for the file. A <b>formatter</b> holds the format string. Here the screen shows only WARNING and above, while the file keeps everything from INFO up:</p>
+<pre class="py">import logging, sys
+
+def setup_logging(level="INFO", log_file="data/pipeline.log"):
+    fmt = logging.Formatter("%(levelname)-8s %(name)s: %(message)s")
+    console = logging.StreamHandler(sys.stdout)
+    console.setLevel(logging.WARNING)
+    console.setFormatter(fmt)
+    file = logging.FileHandler(log_file, mode="w", encoding="utf-8")
+    file.setFormatter(fmt)
+    root = logging.getLogger()
+    root.setLevel(level)
+    root.handlers = [console, file]
+
+setup_logging()
+log = logging.getLogger("load_orders")
+log.info("extracted 14 rows")
+log.warning("rejected 3 rows")
+print("--- file ---")
+print(open("data/pipeline.log", encoding="utf-8").read())</pre>
+<pre class="out">WARNING  load_orders: rejected 3 rows
+--- file ---
+INFO     load_orders: extracted 14 rows
+WARNING  load_orders: rejected 3 rows</pre>
+        <p style="margin-top:12px"><code>logging.getLogger()</code> with no name is the root logger. Call <code>setup_logging()</code> <b>once</b>, at the program's starting point. Every other file only does <code>logger = logging.getLogger(__name__)</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label for="f15r">logger level <output id="f15ro">INFO</output><input type="range" id="f15r" min="0" max="4" value="1"></label>
+          <label for="f15c">screen handler level <output id="f15co">WARNING</output><input type="range" id="f15c" min="0" max="4" value="2"></label>
+          <label for="f15f">file handler level <output id="f15fo">DEBUG</output><input type="range" id="f15f" min="0" max="4" value="0"></label>
+        </div>
+        <div class="panes"><div class="pane"><p>Screen</p><div class="loglines" id="f15con"></div></div><div class="pane"><p>data/pipeline.log</p><div class="loglines" id="f15file"></div></div></div>
+        <p class="cap" id="f15cap" aria-live="polite">A line must pass the logger's level first, then each handler's own level.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: every line printed twice</h4><p>Setting up handlers in several files, or calling the setup twice, adds a second handler, and every line appears twice. Configure logging in one place. If it's already set up, <code>root.handlers = [...]</code> replaces the handlers instead of adding more.</p></div>
+    <details class="deeper"><summary>Go deeper: rotating files, dictConfig, where logs go in the cloud, and secrets</summary><div>
+      <p><b>Rotating files.</b> A nightly job's log grows forever. <code>RotatingFileHandler</code> starts a new file at a size limit and keeps a few old ones; <code>TimedRotatingFileHandler</code> starts one per day:</p>
+<pre><span class="k">from</span> logging.handlers <span class="k">import</span> RotatingFileHandler
+file = RotatingFileHandler("pipeline.log", maxBytes=5_000_000, backupCount=3)   <span class="c"># 5 MB, keep 3 old files</span></pre>
+      <p style="margin-top:10px"><b>Config as data.</b> Bigger projects describe loggers, handlers and formatters in a dict or YAML file and load it with <code>logging.config.dictConfig(config)</code>.</p>
+      <p><b>In the cloud</b>, containers, Airflow and Databricks collect whatever goes to stdout and stderr, so a single console handler is often enough. Databricks job logs capture both <code>print</code> and logging output.</p>
+      <p><b>Never log secrets:</b> passwords, tokens, full card numbers. Avoid personal data you don't need (full names, phone numbers, addresses). Log files are copied, shipped and kept for months.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 17</span>
+    <h2>How do you log the full traceback?</h2>
+    <p class="plain"><b>In plain words:</b> when a step fails, the log must say what failed and where. <code>logger.exception("...")</code>, called inside an <code>except</code> block, writes your message at ERROR level <em>plus</em> the full traceback.</p>
+    <div class="split">
+      <div>
+<pre class="py">import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+
+row = {"order_id": "110", "amount": "32O"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    log.exception("could not parse order %s", row["order_id"])
+log.info("moving on")</pre>
+<pre class="out">ERROR load_orders: could not parse order 110
+Traceback (most recent call last):
+  File "&lt;your code&gt;", line 7, in &lt;module&gt;
+ValueError: invalid literal for int() with base 10: '32O'
+INFO load_orders: moving on</pre>
+        <p style="margin-top:12px">(On this page the file is called <code>&lt;your code&gt;</code>; on your computer you see the file name and the code line, as in step 1.) Now the "don't swallow errors" pattern from step 4 is complete. Handle what you expect, and for anything else log it with its traceback and re-raise, so the scheduler marks the run as failed:</p>
+<pre><span class="k">try</span>:
+    load_orders()
+<span class="k">except</span> FileNotFoundError:
+    log.warning("no orders file today; skipping the run")
+<span class="k">except</span> Exception:
+    log.exception("load failed")     <span class="c"># message + full traceback</span>
+    <span class="k">raise</span>                            <span class="c"># Airflow marks the task as failed</span></pre>
+        <p style="margin-top:12px"><b>What to log in a pipeline run.</b> These lines are what you'll read when someone says "yesterday's numbers look wrong":</p>
+        <ul>
+          <li>run start and end, with a <b>run id</b> and the parameters (date, file);</li>
+          <li>rows read, rejected and written for each step;</li>
+          <li>how long each step took;</li>
+          <li>retries and warnings;</li>
+          <li>failures, with the traceback.</li>
+        </ul>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f16pick" role="group" aria-label="How to report the error"></div>
+        <div class="code sm" id="f16code"></div>
+        <p class="lbl">What ends up in the output</p>
+        <pre class="sout" id="f16out"></pre>
+        <div class="checks" id="f16chk"></div>
+        <p class="cap">The same failure on order 110, reported three ways. Only <code>log.exception</code> keeps the level, the logger name and the traceback.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: logging and swallowing</h4><p><code>except Exception: log.exception("load failed")</code> with no <code>raise</code> writes a perfect log line, then reports success. The scheduler shows green, and nobody reads the log. If the job can't do its work, re-raise.</p></div>
+    <details class="deeper"><summary>Go deeper: exc_info, and JSON logs for cloud tools (needs lesson 09)</summary><div>
+      <p><b><code>exc_info=True</code></b> adds the traceback to any level: <code>log.warning("order %s skipped", oid, exc_info=True)</code>. <code>log.exception(...)</code> is the same as <code>log.error(..., exc_info=True)</code>.</p>
+      <p><b>Structured (JSON) logs.</b> Cloud log tools (CloudWatch, Azure Monitor, Datadog) can search fields in JSON lines. A custom formatter turns each record into JSON. It is a class, which lesson 09 teaches; the shape is:</p>
+<pre><span class="k">import</span> json, logging
+<span class="k">class</span> JsonFormatter(logging.Formatter):
+    <span class="k">def</span> format(self, record):
+        <span class="k">return</span> json.dumps({"ts": self.formatTime(record), "level": record.levelname,
+                           "logger": record.name, "msg": record.getMessage(),
+                           **getattr(record, "ctx", {})})
+
+log.info("loaded", extra={"ctx": {"rows": 11, "table": "orders", "run_id": "r42"}})
+<span class="c"># {"ts": "...", "level": "INFO", "logger": "load_orders", "msg": "loaded", "rows": 11, "table": "orders", "run_id": "r42"}</span></pre>
+      <p style="margin-top:10px"><b>Databricks.</b> At the end of a notebook job, <code>dbutils.notebook.exit(json.dumps(summary))</code> hands the run's numbers (rows read, rejected, loaded) back to the job or orchestrator that called it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- STEP 17 -->
+<section class="band alt" id="step-17">
+  <div class="in">
+    <span class="step-no">Step 17 of 17</span>
+    <h2>When should you use assert?</h2>
+    <p class="plain"><b>In plain words:</b> <code>assert</code> is a quick "this must be true" note to yourself, used inside code and in tests. Python can be told to skip every <code>assert</code>, so never use it to check data.</p>
+    <div class="split">
+      <div>
+<pre><span class="k">def</span> average(amounts):
+    <span class="k">assert</span> len(amounts) &gt; 0, "amounts must not be empty"
+    <span class="k">return</span> sum(amounts) / len(amounts)
+
+print(average([]))</pre>
+<pre class="err">Traceback (most recent call last):
+  File "load_orders.py", line 5, in &lt;module&gt;
+    print(average([]))
+          ^^^^^^^^^^^
+  File "load_orders.py", line 2, in average
+    assert len(amounts) &gt; 0, "amounts must not be empty"
+AssertionError: amounts must not be empty</pre>
+        <p style="margin-top:12px"><code>assert condition, "message"</code> does nothing when the condition is true, and raises <code>AssertionError</code> with the message when it is false.</p>
+        <p>The catch: running Python with the <code>-O</code> ("optimise") flag removes every <code>assert</code> from the program:</p>
+<pre class="term"><span class="p">$ </span>python -O load_orders.py</pre>
+        <p style="margin-top:10px">Some servers and Docker images run Python this way. A data check written as <code>assert</code> silently disappears there, and the bad rows load. For data, <code>raise</code> a real exception (step 7). Keep <code>assert</code> for "this can't happen unless my own code is wrong" checks, and for tests (lesson 16), where <code>pytest</code> relies on it.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f17pick" role="group" aria-label="How Python is started"></div>
+        <div class="two" id="f17two"></div>
+        <div class="result" id="f17res" aria-live="polite"></div>
+        <p class="cap">Order 111 has a blank amount. Both functions check it; only the <code>raise</code> check survives <code>-O</code>.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: brackets around assert</h4><p><code>assert (amount != "", "amount is blank")</code> asserts a tuple, and a non-empty tuple is always true, so it never fails. Python warns: <code>SyntaxWarning: assertion is always true, perhaps remove parentheses?</code>. <code>assert</code> is a statement, not a function: no brackets.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try17"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together: a load job that fails safely</h2>
+    <p class="plain"><b>In plain words:</b> everything on this page in one script. Bad rows go to a reject list with a warning, the run stops loudly if too many rows are bad, and every step leaves a log line.</p>
+    <p>It uses custom error types (step 9), chaining with <code>from</code> (step 8), quarantine with a threshold (step 11), named-logger logging (steps 13 and 14), and the top-level "handle what you expect, log and re-raise the rest" pattern (step 16), with <code>else</code> and <code>finally</code> (step 3). Change <code>MAX_REJECT_RATE</code> to <code>0.05</code> and run it again: the job fails with a <code>DataQualityError</code>. You will build the full version, with dates, duplicates and a database, in <a id="l18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+    <details class="deeper"><summary>In PySpark and Databricks</summary><div>
+      <ul>
+        <li>Driver-side errors (a wrong path, bad SQL) raise exceptions like <code>AnalysisException</code> in your notebook. Catch them as specifically as you can (<code>pyspark.errors</code>).</li>
+        <li>Executor errors appear wrapped in a long Java stack trace. Scroll to the <b>"Caused by:"</b> line, or to the Python traceback part.</li>
+        <li>Databricks job logs capture stdout, stderr and the <code>logging</code> output. Log with a run id so you can find one run's lines.</li>
+        <li><code>dbutils.notebook.exit(json.dumps(summary))</code> returns run metrics to the caller or orchestrator.</li>
+        <li>For bad rows, use Spark's own quarantine options (<code>PERMISSIVE</code> mode with <code>_corrupt_record</code>, <code>badRecordsPath</code>, DLT expectations) rather than a Python loop.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own, and tasks that read files use the practice files in <code>data/</code>.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Catch</b><code>try:
+    amount = int(raw)
+except ValueError as e:
+    print("bad:", e)</code></div>
+      <div><b>All four blocks</b><code>try:      # risky line
+except X:  # it failed with X
+else:      # it worked
+finally:   # always</code></div>
+      <div><b>Several types</b><code>except (TypeError, ValueError):
+except KeyError: ...
+except ValueError: ...</code></div>
+      <div><b>Never</b><code>except:
+    pass
+except Exception:
+    pass</code></div>
+      <div><b>Specific first</b><code>except json.JSONDecodeError:
+except ValueError:   # after</code></div>
+      <div><b>Raise</b><code>raise ValueError(
+    f"order {oid}: amount is blank")</code></div>
+      <div><b>Pass on, or wrap</b><code>except ValueError:
+    log.warning("...")
+    raise                  # same error
+except ValueError as e:
+    raise BadRowError("...") from e</code></div>
+      <div><b>Own types</b><code>class PipelineError(Exception):
+    pass
+class BadRowError(PipelineError):
+    pass</code></div>
+      <div><b>Quarantine</b><code>try:
+    good.append(clean_row(row))
+except BadRowError as e:
+    rejects.append({"line": n,
+                    "error": str(e)})</code></div>
+      <div><b>Backoff</b><code>delay = base * 2 ** (attempt - 1)
+delay += random.uniform(0, base)
+time.sleep(delay)</code></div>
+      <div><b>Logging setup (once)</b><code>logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s "
+           "%(name)s: %(message)s")
+log = logging.getLogger(__name__)</code></div>
+      <div><b>Log calls</b><code>log.debug / info / warning / error
+log.info("read %d rows", n)
+log.exception("load failed")  # in except</code></div>
+    </div>
+    <h3 style="margin-top:22px">Eight common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>A bare <code>except:</code></b> or <code>except Exception: pass</code>. It hides typos, bugs and Ctrl+C.</li>
+      <li><b>Catching and carrying on silently</b>, so rows disappear with no record. Quarantine them instead.</li>
+      <li><b>Retrying permanent errors</b>: bad input, a 400 Bad Request, wrong credentials.</li>
+      <li><b>Retrying without backoff</b>, which hammers a service that is already struggling.</li>
+      <li><b><code>print</code> instead of <code>logging</code></b> in production code.</li>
+      <li><b>Logging secrets</b>: passwords, tokens, card numbers.</li>
+      <li><b>Using <code>assert</code> for data validation.</b> <code>python -O</code> removes it.</li>
+      <li><b>Vague error messages</b> like "error occurred". Say which record, which field, what value, what was expected.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Explain try / except / else / finally.</b><br><code>try</code> holds the code that may fail. <code>except X</code> runs if an exception of type X (or a subclass) is raised there. <code>else</code> runs only if <code>try</code> finished without an exception, which keeps the "success" code out of the <code>try</code>. <code>finally</code> always runs, for cleanup and metrics.</p>
+      <p><b>Q. Why is a bare <code>except:</code> bad?</b><br>It catches everything, including <code>NameError</code> from typos, <code>KeyboardInterrupt</code> (Ctrl+C) and <code>SystemExit</code>. Bugs become silent wrong results, and the job can't even be stopped. Catch the specific types you can handle; at the top level, <code>except Exception</code> plus logging and re-raise.</p>
+      <p><b>Q. How do you create a custom exception?</b><br>Subclass <code>Exception</code>: <code>class BadRowError(Exception): pass</code>. Give a package one base error class and specific subclasses, so callers can catch all of them or one. Add <code>__init__</code> to carry extra data, such as the number of bad rows.</p>
+      <p><b>Q. How would you handle bad records in a file without failing the whole job?</b><br>Validate each row inside a <code>try</code>; send failures to a reject list or file with the line number, key and reason; load the good rows; log the counts; and fail the job if the reject rate passes a threshold, because many bad rows mean an upstream problem. In Spark: <code>PERMISSIVE</code> mode with <code>_corrupt_record</code>, <code>badRecordsPath</code>, or DLT expectations.</p>
+      <p><b>Q. How do you implement retries? What is exponential backoff with jitter?</b><br>A loop of attempts around a <code>try</code> that catches only transient errors (timeouts, 429, 503), sleeps, and re-raises after the last attempt. Backoff doubles the wait each time (1, 2, 4, 8 s) so the service can recover; jitter adds a random extra so many clients don't retry in sync. Never retry permanent errors. In practice, use <code>tenacity</code> or <code>urllib3</code>'s <code>Retry</code>.</p>
+      <p><b>Q. Why use logging instead of print? What are the levels?</b><br>Logging has levels (DEBUG, INFO, WARNING, ERROR, CRITICAL) you can filter without editing code, timestamps and logger names, handlers to send lines to files or cloud tools, and <code>logger.exception</code> for tracebacks. Configure it once at the entry point; modules use <code>logging.getLogger(__name__)</code>.</p>
+      <p><b>Q. When does <code>finally</code> run?</b><br>Always: after a normal finish, after an exception is caught, when an exception is not caught (before it carries on up), and even after a <code>return</code>, <code>break</code> or <code>continue</code> inside <code>try</code>.</p>
+      <p><b>Q. What's the difference between <code>raise</code> and <code>raise ... from e</code>?</b><br>A bare <code>raise</code> in an <code>except</code> block re-raises the same exception unchanged. <code>raise New(...) from e</code> raises a new exception and records <code>e</code> as its <code>__cause__</code>; the traceback shows both, joined by "The above exception was the direct cause of the following exception". <code>from None</code> hides the original.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'08');
+{const l18=PY.LESSONS.find(l=>l[0]==='18'),h=PY.lessonHref(l18);if(h)$('#l18').href=h;else $('#l18').removeAttribute('href');}
+
+/* ---------- small helpers ---------- */
+const KW='try|except|else|finally|raise|from|as|def|return|for|in|if|not|and|or|class|pass|with|import|is|None|True|False|assert|while|break|continue';
+const hl=line=>{let out='',last=0,m;const re=new RegExp(`(#.*$)|("[^"]*"|'[^']*')|\\b(${KW})\\b`,'g');
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const rep=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(rep).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>rep(k)+': '+rep(x)).join(', ')+'}':String(v);
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const lines=el=>[...el.querySelectorAll('.ln')];
+const LV=['DEBUG','INFO','WARNING','ERROR','CRITICAL'];
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v,cur){vars[n]={v:Array.isArray(v)?v.slice():v,cur};if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t){out.push(t)},
+    at(l,c,o){steps.push({l,c,err:!!(o&&o.err),vars:JSON.parse(JSON.stringify(vars)),order:order.slice(),chg,out:out.slice()});chg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick" role="group" aria-label="Program"></div>':''}<div class="stp"><div class="code"></div><div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const code=el.querySelector('.code'),vars=el.querySelector('.vars'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),sn=el.querySelector('.stepn'),pk=el.querySelector('.pick');
+  const B=a=>el.querySelector(`[data-a=${a}]`);
+  let P,steps,i,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const draw=()=>{
+    const s=steps[i];
+    lines(code).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l&&!s.err);ln.classList.toggle('err',!!s&&j===s.l&&s.err)});
+    say.classList.toggle('bad',!!s&&s.err);
+    if(!s){vars.innerHTML='<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';sout.textContent='';say.textContent='Press Next step to run the first line.';}
+    else{
+      vars.innerHTML=s.order.map(n=>{const x=s.vars[n];const val=Array.isArray(x.v)&&x.cur!=null?`<span class="slots">${x.v.map((v,k)=>`<span class="sl${k===x.cur?' cur':k<x.cur?' past':''}">${esc(rep(v))}</span>`).join('')}</span>`:`<span>${esc(rep(x.v))}</span>`;return `<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b>${val}</div>`}).join('');
+      sout.textContent=s.out.join('\n');say.textContent=s.c;
+    }
+    sn.textContent=`step ${i+1} of ${steps.length}`;
+    B('back').disabled=i<0;B('next').disabled=i>=steps.length-1;B('reset').disabled=i<0;
+    if(i>=steps.length-1)stopPlay();
+  };
+  const load=k=>{stopPlay();P=progs[k];code.innerHTML=codeHTML(P.code);steps=trace(P.run);i=-1;if(pk)press(pk,k);draw()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  B('next').onclick=()=>{if(i<steps.length-1){i++;draw()}};
+  B('back').onclick=()=>{stopPlay();if(i>=0){i--;draw()}};
+  B('reset').onclick=()=>{stopPlay();i=-1;draw()};
+  B('play').onclick=()=>{if(timer){stopPlay();return}if(i>=steps.length-1)i=-1;B('play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<steps.length-1){i++;draw()}else stopPlay()},1200)};
+  load(0);
+};
+
+/* ---------- Step 1: read a traceback, bottom up ---------- */
+{
+  const H='Traceback (most recent call last):';
+  const HEADSAY='The header. "most recent call last" means the oldest call is at the top and the line that failed is at the bottom. That is why you read upward.';
+  const cases=[
+    {label:'amount 32O',file:'load_orders.py',code:`def parse_amount(raw):
+    return int(raw)
+
+row = {"order_id": "110", "amount": "32O"}
+total = 0
+total += parse_amount(row["amount"])`,tb:[H,
+'  File "load_orders.py", line 6, in <module>','    total += parse_amount(row["amount"])','             ^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+'  File "load_orders.py", line 2, in parse_amount','    return int(raw)','           ^^^^^^^^',
+"ValueError: invalid literal for int() with base 10: '32O'"],steps:[
+      {hl:[7],say:"Start at the bottom. The type is ValueError: the value has the right type (text) but can't become a number. The message quotes the bad value: '32O', with a letter O."},
+      {hl:[4,5,6],code:1,say:'Just above it: where it broke. Line 2 of load_orders.py, inside the function parse_amount, at int(raw). The ^ marks underline the call that failed.'},
+      {hl:[1,2,3],code:5,say:'One frame up: how the code got there. Line 6, at the top level of the file (<module>), called parse_amount(row["amount"]).'},
+      {hl:[0],say:HEADSAY}]},
+    {label:'blank amount',file:'load_orders.py',code:`row = {"order_id": "111", "amount": ""}
+amount = int(row["amount"])`,tb:[H,
+'  File "load_orders.py", line 2, in <module>','    amount = int(row["amount"])','             ^^^^^^^^^^^^^^^^^^',
+"ValueError: invalid literal for int() with base 10: ''"],steps:[
+      {hl:[4],say:"The same type, ValueError, but the quotes at the end are empty: ''. Order 111's amount is blank, not mistyped. The message tells the two problems apart."},
+      {hl:[1,2,3],code:1,say:'Line 2, at the top level of the file: int(row["amount"]) was given an empty string.'},
+      {hl:[0],say:HEADSAY}]},
+    {label:'customer 99',file:'load_orders.py',code:`customers = {1: "Anil", 2: "Bhavna", 3: "Chetan"}
+row = {"order_id": "113", "customer_id": 99}
+name = customers[row["customer_id"]]`,tb:[H,
+'  File "load_orders.py", line 3, in <module>','    name = customers[row["customer_id"]]','           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^',
+'KeyError: 99'],steps:[
+      {hl:[4],say:"KeyError: the dict has no such key. For a KeyError the message is just the missing key: 99. Order 113 points at a customer FoodRun doesn't know."},
+      {hl:[1,2,3],code:2,say:'Line 3. The ~ marks show the dict (customers); the ^ marks show the key that was looked up.'},
+      {hl:[0],say:HEADSAY}]},
+    {label:'broken JSON line',file:'load_events.py',code:`import json
+line = '{"user_id": 3, "event": "app_open", "screen": "home", "ts":'
+event = json.loads(line)`,tb:[H,
+'  File "load_events.py", line 3, in <module>','    event = json.loads(line)','            ^^^^^^^^^^^^^^^^',
+'  File ".../python3.12/json/__init__.py", line 346, in loads','    return _default_decoder.decode(s)','           ^^^^^^^^^^^^^^^^^^^^^^^^^^',
+'  File ".../python3.12/json/decoder.py", line 337, in decode','    obj, end = self.raw_decode(s, idx=_w(s, 0).end())','               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+'  File ".../python3.12/json/decoder.py", line 355, in raw_decode','    raise JSONDecodeError("Expecting value", s, err.value) from None',
+'json.decoder.JSONDecodeError: Expecting value: line 1 column 60 (char 59)'],lib:[4,5,6,7,8,9,10,11],steps:[
+      {hl:[12],say:'json.decoder.JSONDecodeError: the text is not valid JSON. "Expecting value" at column 60: the line ends right after "ts":, where a value should be. Line 8 of events.jsonl was cut off.'},
+      {hl:[4,5,6,7,8,9,10,11],say:"These three frames are inside Python's own json module. The error was raised there, but the bug isn't there. Skip them."},
+      {hl:[1,2,3],code:2,say:'The lowest frame in your own file: line 3, json.loads(line). This is where to look, and where to catch json.JSONDecodeError.'},
+      {hl:[0],say:HEADSAY}]},
+    {label:'None + 30',file:'load_orders.py',code:`amount = None
+total = amount + 30`,tb:[H,
+'  File "load_orders.py", line 2, in <module>','    total = amount + 30','            ~~~~~~~^~~~',
+"TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"],steps:[
+      {hl:[4],say:"TypeError: the operation doesn't work for these types. + can't add None (its type is NoneType) and a whole number (int). Usually a value that should have been filled in wasn't, such as a parse function that returned None."},
+      {hl:[1,2,3],code:1,say:'Line 2. The ^ points at the + sign; the ~ marks show the two values it tried to combine.'},
+      {hl:[0],say:HEADSAY}]}
+  ];
+  let C,k=0;
+  const draw=()=>{
+    const s=C.steps[k];
+    [...$('#f1tb').children].forEach((el,j)=>{el.classList.toggle('on',s.hl.includes(j));el.classList.toggle('dim',!s.hl.includes(j)&&(C.lib||[]).includes(j))});
+    lines($('#f1code')).forEach((el,j)=>el.classList.toggle('on',s.code===j));
+    $('#f1say').textContent=s.say;$('#f1n').textContent=`part ${k+1} of ${C.steps.length}`;
+    $('#f1back').disabled=k===0;$('#f1next').disabled=k===C.steps.length-1;
+  };
+  const load=i=>{C=cases[i];k=0;$('#f1file').textContent=C.file;$('#f1code').innerHTML=codeHTML(C.code);
+    $('#f1tb').innerHTML=C.tb.map((t,j)=>`<span class="tl${j===C.tb.length-1?' last':''}">${esc(t)}</span>`).join('');draw()};
+  pickRow($('#f1pick'),cases.map(c=>c.label),load);press($('#f1pick'),0);load(0);
+  $('#f1next').onclick=()=>{if(k<C.steps.length-1){k++;draw()}};
+  $('#f1back').onclick=()=>{if(k>0){k--;draw()}};
+}
+PY.mount($('#try1'),{id:'p08-try1',rows:4,code:`row = {"order_id": "110", "amount": "32O"}
+amount = int(row["amount"])
+print("never printed: the line above stopped the program")`,examples:[
+  {label:'Blank amount (111)',code:`row = {"order_id": "111", "amount": ""}
+amount = int(row["amount"])`},
+  {label:'Unknown customer 99',code:`customers = {1: "Anil", 2: "Bhavna", 3: "Chetan"}
+row = {"order_id": "113", "customer_id": 99}
+name = customers[row["customer_id"]]`},
+  {label:'Broken JSON line 8',code:`import json
+with open("data/events.jsonl", encoding="utf-8") as f:
+    lines = f.read().splitlines()
+print(len(lines), "lines; line 8 is:", lines[7])
+event = json.loads(lines[7])`},
+  {label:'None + 30',code:`amount = None
+total = amount + 30`},
+  {label:'A typo',code:`amount = 260
+total = amout + 30`}
+]});
+
+/* ---------- Step 2: try / except stepper ---------- */
+const TRY2=`amounts = ["260", "32O", ""]
+total = 0
+for raw in amounts:
+    try:
+        total += int(raw)
+        print("added", raw)
+    except ValueError:
+        print(f"skipped '{raw}'")
+print("total:", total)`;
+stepper($('#f2'),[{label:'Add the good amounts',code:TRY2,run:S=>{
+  const A=['260','32O',''];S.set('amounts',A);S.at(0,'A list of three raw amounts, as text, straight from the CSV.');
+  let t=0;S.set('total',0);S.at(1,'total starts at 0.');
+  A.forEach((a,k)=>{
+    S.set('amounts',A,k);S.set('raw',a);S.at(2,`Pass ${k+1}: raw is ${rep(a)}${a===''?' (blank)':''}.`);
+    S.at(3,'Enter the try block. Python notes: if anything in here fails, look for a matching except.');
+    if(a==='260'){t+=260;S.set('total',t);S.at(4,'int("260") is 260, so total is now 260.');S.out('added 260');S.at(5,'No error, so the rest of the try block runs. The except block will be skipped.')}
+    else{S.at(4,`int(${rep(a)}) raises ValueError. total is not changed, and the print below it is skipped.`,{err:true});
+      S.at(6,'Python jumps to except ValueError. The type matches, so this block catches the error.');
+      S.out(`skipped '${a}'`);S.at(7,'The except block runs, and the loop carries on. No crash.')}
+  });
+  S.set('amounts',A);S.at(2,'No items left, so the loop ends.');
+  S.out('total: 260');S.at(8,'Only the good amount was added: total: 260.')}}]);
+PY.mount($('#try2'),{id:'p08-try2',rows:9,code:TRY2,examples:[
+  {label:'Keep the message with as e',code:`amounts = ["260", "32O", ""]
+for raw in amounts:
+    try:
+        print("amount:", int(raw))
+    except ValueError as e:
+        print("skipped:", e)
+        print("  type:", type(e).__name__)`},
+  {label:'Without try (crash)',code:`amounts = ["260", "32O", ""]
+total = 0
+for raw in amounts:
+    total += int(raw)
+    print("added", raw)
+print("total:", total)`},
+  {label:'parse_amount helper',code:`def parse_amount(raw):
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+print(parse_amount("260"), parse_amount("32O"), parse_amount(""))`}
+]});
+
+/* ---------- Step 3: try / except / else / finally flow ---------- */
+{
+  const rows=[`row = {"order_id": "101", "amount": "260"}`,`row = {"order_id": "110", "amount": "32O"}`,`row = {"order_id": "113", "amt": "150"}`];
+  const B=[{k:'setup'},{k:'try',src:`try:
+    amount = int(row["amount"])`},{k:'except',src:`except ValueError:
+    print("bad amount:", row["amount"])`},{k:'else',src:`else:
+    print("amount ok:", amount)`},{k:'finally',src:`finally:
+    print("checked order", row["order_id"])`},{k:'after',src:`print("next row")`}];
+  const plans=[
+    {seq:[['setup','run',''],['try','run','no error: amount is 260'],['except','skip','skipped: nothing was raised'],['else','run','runs because try worked','amount ok: 260'],['finally','run','always runs','checked order 101'],['after','run','the program carries on','next row']],
+      res:'No error: <b>try</b>, then <b>else</b>, then <b>finally</b>, then the code below. except is skipped.',cls:'on'},
+    {seq:[['setup','run',''],['try','boom','int("32O") raises ValueError'],['except','run','ValueError matches, so it is caught','bad amount: 32O'],['else','skip','skipped: try failed'],['finally','run','always runs','checked order 110'],['after','run','the error was handled, so the program carries on','next row']],
+      res:'ValueError: <b>try</b> fails, <b>except</b> catches it, <b>else</b> is skipped, <b>finally</b> runs, and the program carries on.',cls:'on'},
+    {seq:[['setup','run',''],['try','boom',"row[\"amount\"] raises KeyError: 'amount'"],['except','skip','skipped: a KeyError is not a ValueError'],['else','skip','skipped: try failed'],['finally','run','runs anyway, before the error moves on','checked order 113'],['after','skip',"never runs: the KeyError stops the program"]],
+      res:"<b>KeyError</b>: nothing catches it. <b>finally</b> still runs, then the error carries on up and stops the program with <code>KeyError: 'amount'</code>.",cls:'no',tail:"KeyError: 'amount'"}
+  ];
+  const flow=$('#f3flow');let timers=[];
+  const build=r=>{flow.innerHTML=B.map(b=>`<div class="blk" data-k="${b.k}"><pre>${codeHTML(b.k==='setup'?rows[r]:b.src).replace(/<span class="ln">/g,'<span>').replace(/<\/span>(?=<span>|$)/g,'</span>\n').trim()}</pre><span class="tag"></span><span class="why"></span></div>`).join('')};
+  const blk=k=>flow.querySelector(`[data-k="${k}"]`);
+  build(0);
+  pickRow($('#f3pick'),['No error (amount "260")','ValueError (amount "32O")','KeyError (no amount column)'],r=>{
+    timers.forEach(clearTimeout);timers=[];build(r);
+    const P=plans[r],out=[];$('#f3out').textContent='';$('#f3res').className='result';$('#f3res').innerHTML='<span class="mut">Running…</span>';
+    let n=0;
+    const show=(j)=>{const [k,st,why,pr]=P.seq[j],el=blk(k);
+      el.classList.add(st);
+      if(st!=='skip'&&k!=='setup'){n++;el.querySelector('.tag').innerHTML=`<span class="no">${n}</span>`}
+      else if(st==='skip')el.querySelector('.tag').textContent='skipped';
+      el.querySelector('.why').textContent=st==='skip'?why.replace(/^skipped: /,''):why;
+      if(pr){out.push(pr);$('#f3out').textContent=out.join('\n')}
+      if(j===P.seq.length-1){if(P.tail){out.push('Traceback (most recent call last): ...');out.push(P.tail);$('#f3out').textContent=out.join('\n')}
+        $('#f3res').className='result '+P.cls;$('#f3res').innerHTML=P.res}};
+    P.seq.forEach((_,j)=>{if(calm())show(j);else timers.push(setTimeout(()=>show(j),j*550))});
+  });
+}
+PY.mount($('#try3'),{id:'p08-try3',rows:10,autorun:false,code:`row = {"order_id": "101", "amount": "260"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    print("bad amount:", row["amount"])
+else:
+    print("amount ok:", amount)
+finally:
+    print("checked order", row["order_id"])
+print("next row")`,examples:[
+  {label:'ValueError row (110)',code:`row = {"order_id": "110", "amount": "32O"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    print("bad amount:", row["amount"])
+else:
+    print("amount ok:", amount)
+finally:
+    print("checked order", row["order_id"])
+print("next row")`},
+  {label:'KeyError row (113)',code:`row = {"order_id": "113", "amt": "150"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    print("bad amount:", row["amount"])
+else:
+    print("amount ok:", amount)
+finally:
+    print("checked order", row["order_id"])
+print("next row")`},
+  {label:'read_count with finally',code:`def read_count(path):
+    try:
+        f = open(path, encoding="utf-8")
+    except FileNotFoundError as e:
+        print(f"missing file: {e.filename}")
+        return -1
+    else:
+        with f:
+            return sum(1 for _ in f)
+    finally:
+        print("checked", path)
+
+print(read_count("data/orders.csv"))
+print(read_count("data/nope.csv"))`}
+]});
+
+/* ---------- Step 4: which net catches what ---------- */
+{
+  const nets=[
+    {label:'except ValueError:',catches:t=>t==='ValueError',say:'Only the error you planned for is caught. Everything else stops the job with a traceback, which is exactly what you want for bugs.'},
+    {label:'except (ValueError, KeyError):',catches:t=>t==='ValueError'||t==='KeyError',say:'Both expected data problems are handled. Bugs and stop requests still get through and are seen at once.'},
+    {label:'except Exception:',catches:t=>t!=='KeyboardInterrupt'&&t!=='SystemExit',say:'Every ordinary error is caught, including the typo and the surprise None. Use this only at the very top of a program, to log the error and re-raise it.'},
+    {label:'except:',catches:()=>true,say:'Everything is caught, even Ctrl+C and sys.exit(). Bugs vanish, and the job cannot even be stopped. Never write this.'}];
+  const errs=[
+    {code:'int("32O")',t:'ValueError',exp:true,what:'bad amount, order 110'},
+    {code:'customers[99]',t:'KeyError',exp:true,what:'unknown customer, order 113'},
+    {code:'total += amout',t:'NameError',exp:false,what:'a typo in your code'},
+    {code:'None + 30',t:'TypeError',exp:false,what:"a missing value you didn't expect"},
+    {code:'Ctrl+C',t:'KeyboardInterrupt',exp:false,what:'you try to stop the job'},
+    {code:'sys.exit(1)',t:'SystemExit',exp:false,what:'the program asks to quit'}];
+  const box=$('#f4nets');
+  const draw=h=>{box.innerHTML=errs.map(e=>{
+    let cls='',v='';
+    if(h<0){v='<small>pick a net</small>'}
+    else{const c=nets[h].catches(e.t);
+      if(c&&e.exp){cls='good';v='<b>caught: handled on purpose</b>'}
+      else if(c){cls='hide';v='<b>caught and hidden</b>'}
+      else if(e.exp){cls='up';v='<b>not caught: stops the job</b>'}
+      else{cls='up';v='<b>not caught: you see it at once</b>'}}
+    return `<div class="net ${cls}"><code>${esc(e.code)}</code><small>${esc(e.t)}: ${esc(e.what)}</small>${v}</div>`}).join('')};
+  draw(-1);
+  pickRow($('#f4pick'),nets.map(n=>n.label),h=>{draw(h);const r=$('#f4res');r.className='result '+(h>=2?'no':'on');r.innerHTML=(h>=2?'<b>Too wide.</b> ':'')+esc(nets[h].say)});
+}
+PY.mount($('#try4'),{id:'p08-try4',rows:8,autorun:false,code:`amounts = ["260", "778"]
+total = 0
+for raw in amounts:
+    try:
+        total += int(amout)
+    except:
+        pass
+print("total:", total)`,examples:[
+  {label:'Catch only ValueError',code:`amounts = ["260", "778"]
+total = 0
+for raw in amounts:
+    try:
+        total += int(amout)
+    except ValueError:
+        pass
+print("total:", total)`},
+  {label:'Typo fixed',code:`amounts = ["260", "778", "32O"]
+total = 0
+for raw in amounts:
+    try:
+        total += int(raw)
+    except ValueError:
+        print("skipped", raw)
+print("total:", total)`},
+  {label:'Two except blocks',code:`customers = {1: "Anil", 2: "Bhavna", 3: "Chetan"}
+rows = [{"order_id": "101", "customer_id": "1", "amount": "260"},
+        {"order_id": "110", "customer_id": "3", "amount": "32O"},
+        {"order_id": "113", "customer_id": "99", "amount": "150"}]
+for row in rows:
+    try:
+        name = customers[int(row["customer_id"])]
+        amount = int(row["amount"])
+        print(row["order_id"], name, amount)
+    except KeyError as e:
+        print(row["order_id"], "unknown customer:", e)
+    except ValueError as e:
+        print(row["order_id"], "bad number:", e)`},
+  {label:'A tuple of types',code:`def to_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+print(to_number("19.5"), to_number(None), to_number("32O"))`}
+]});
+
+/* ---------- Steps 5 and 9: exception family tree ---------- */
+const tree=(el,res,nodes,notes)=>{
+  el.innerHTML=nodes.map((n,i)=>`<button type="button" data-i="${i}" style="margin-left:${n[1]*18}px;width:calc(100% - ${n[1]*18}px)">${esc(n[0])}${n[2]?`<small>${esc(n[2])}</small>`:''}</button>`).join('');
+  const bs=[...el.children];
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,d=nodes[i][1];
+    const sub=[];for(let j=i+1;j<nodes.length&&nodes[j][1]>d;j++)sub.push(j);
+    const anc=[];let need=d;for(let j=i-1;j>=0;j--)if(nodes[j][1]<need){anc.unshift(j);need=nodes[j][1]}
+    bs.forEach((x,j)=>{x.className=j===i?'sel':sub.includes(j)?'sub':anc.includes(j)?'anc':'';x.setAttribute('aria-pressed',String(j===i))});
+    const name=nodes[i][0],caught=[name].concat(sub.map(j=>nodes[j][0]));
+    res.className='result on';
+    res.innerHTML=`<code>except ${esc(name)}:</code> catches ${caught.map(c=>`<code>${esc(c)}</code>`).join(', ')}.`+(anc.length?` <span class="mut">${esc(name)} is a kind of ${anc.slice().reverse().map(j=>`<code>${esc(nodes[j][0])}</code>`).join(', which is a kind of ')}.</span>`:'')+(notes[name]?` ${notes[name]}`:'');
+  });
+};
+tree($('#f5tree'),$('#f5res'),[
+  ['BaseException',0,'the root'],['KeyboardInterrupt',1,'Ctrl+C'],['SystemExit',1,'sys.exit()'],['Exception',1,'catch from here'],
+  ['ValueError',2,'int("32O")'],['json.JSONDecodeError',3,'events.jsonl line 8'],['TypeError',2,'None + 30'],
+  ['LookupError',2,''],['KeyError',3,'customers[99]'],['IndexError',3,'rows[20]'],
+  ['OSError',2,''],['FileNotFoundError',3,'data/nope.csv'],['PermissionError',3,''],
+  ['ArithmeticError',2,''],['ZeroDivisionError',3,'260 / 0'],
+  ['RequestException',2,'requests'],['Timeout',3,''],['ConnectionError',3,''],['HTTPError',3,'']
+],{'BaseException':'<b>Too wide:</b> this is what a bare <code>except:</code> catches, including Ctrl+C.','Exception':'Every ordinary error, but not Ctrl+C or <code>sys.exit()</code>. Use it only at the top level, to log and re-raise.','KeyboardInterrupt':'Leave this to Python, so Ctrl+C can stop your job.','RequestException':'Every error from the <code>requests</code> library (lesson 13).'});
+
+PY.mount($('#try5'),{id:'p08-try5',rows:9,autorun:false,code:`import json
+print(issubclass(json.JSONDecodeError, ValueError))
+
+line = '{"user_id": 3, "event": "app_open", "ts":'
+try:
+    json.loads(line)
+except json.JSONDecodeError:
+    print("broken JSON line")
+except ValueError:
+    print("some other bad value")`,examples:[
+  {label:'Wide except first (bug)',code:`import json
+line = '{"user_id": 3, "event": "app_open", "ts":'
+try:
+    json.loads(line)
+except ValueError:
+    print("some other bad value")
+except json.JSONDecodeError:
+    print("broken JSON line")`},
+  {label:'except LookupError',code:`customers = {1: "Anil", 2: "Bhavna"}
+rows = ["101,260", "102,778"]
+for action in ["dict", "list"]:
+    try:
+        if action == "dict":
+            customers[99]
+        else:
+            rows[20]
+    except LookupError as e:
+        print("caught", type(e).__name__, "-", e)`},
+  {label:'isinstance on the object',code:`try:
+    int("32O")
+except Exception as e:
+    print(type(e).__name__)
+    print(isinstance(e, ValueError), isinstance(e, Exception), isinstance(e, LookupError))`},
+  {label:'Family line of each type',code:`import json
+# __mro__ lists a type, then its parent, then the parent's parent, up to object
+for t in [json.JSONDecodeError, KeyError, FileNotFoundError, ZeroDivisionError, KeyboardInterrupt]:
+    print(t.__name__, "->", [c.__name__ for c in t.__mro__])`}
+]});
+
+/* ---------- Step 6: an error bubbling up the call stack ---------- */
+{
+  const codeA=`def parse_amount(raw):
+    return int(raw)
+
+def clean_row(row):
+    amount = parse_amount(row["amount"])
+    return {"order_id": int(row["order_id"]), "amount": amount}
+
+def load_orders(rows):
+    good = []
+    for row in rows:
+        good.append(clean_row(row))
+    return good
+
+rows = [{"order_id": "110", "amount": "32O"},
+        {"order_id": "112", "amount": "348"}]
+print(load_orders(rows))`;
+  const codeB=`def parse_amount(raw):
+    return int(raw)
+
+def clean_row(row):
+    amount = parse_amount(row["amount"])
+    return {"order_id": int(row["order_id"]), "amount": amount}
+
+def load_orders(rows):
+    good = []
+    for row in rows:
+        try:
+            good.append(clean_row(row))
+        except ValueError as e:
+            print("skip order", row["order_id"], "-", e)
+    return good
+
+rows = [{"order_id": "110", "amount": "32O"},
+        {"order_id": "112", "amount": "348"}]
+print(load_orders(rows))`;
+  const codeC=`def parse_amount(raw):
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+def clean_row(row):
+    amount = parse_amount(row["amount"])
+    return {"order_id": int(row["order_id"]), "amount": amount}
+
+def load_orders(rows):
+    good = []
+    for row in rows:
+        good.append(clean_row(row))
+    return good
+
+rows = [{"order_id": "110", "amount": "32O"},
+        {"order_id": "112", "amount": "348"}]
+print(load_orders(rows))`;
+  const M={n:'<module>',v:'rows = 2 raw rows'};
+  const LO=(v)=>({n:'load_orders(rows)',v});
+  const CR=(v)=>({n:'clean_row(row)',v});
+  const PA=(v)=>({n:'parse_amount(raw)',v});
+  const r110="row = {'order_id': '110', 'amount': '32O'}",r112="row = {'order_id': '112', 'amount': '348'}";
+  const st=(f,s,badge)=>Object.assign({},f,{s,badge});
+  const ERR="ValueError: invalid literal for int() with base 10: '32O'";
+  const progs=[
+    {label:'Nobody catches it',code:codeA,steps:[
+      {l:13,fr:[M],say:"rows holds two raw rows. Order 110's amount is '32O'."},
+      {l:15,fr:[M,LO('good = []')],say:'load_orders(rows) is called. A new frame goes on top of the call stack.'},
+      {l:10,fr:[M,LO('good = [] · row = order 110'),CR(r110)],say:'The loop takes order 110 and calls clean_row(row): another frame.'},
+      {l:4,fr:[M,LO('good = [] · row = order 110'),CR(r110),PA("raw = '32O'")],say:"clean_row calls parse_amount('32O'): a fourth frame."},
+      {l:1,fr:[M,LO('good = [] · row = order 110'),CR(r110),st(PA("raw = '32O'"),'err','ValueError raised')],bad:1,say:"int('32O') fails. Python raises ValueError inside parse_amount."},
+      {l:4,fr:[M,LO('good = [] · row = order 110'),st(CR(r110),'err','ValueError arrives')],bad:1,say:'parse_amount has no try, so its frame is thrown away and the error arrives at the line that called it, in clean_row.'},
+      {l:10,fr:[M,st(LO('good = [] · row = order 110'),'err','ValueError arrives')],bad:1,say:'clean_row has no try either. Its frame goes too, and the error arrives at good.append(clean_row(row)) in load_orders.'},
+      {l:15,fr:[st(M,'err','ValueError arrives')],bad:1,say:'load_orders has no try. The error reaches the top level of the file.'},
+      {l:15,fr:[],bad:1,out:`Traceback (most recent call last):\n  line 16, in <module>\n  line 11, in load_orders\n  line 5, in clean_row\n  line 2, in parse_amount\n${ERR}`,say:'Nobody caught it, so the program stops and prints the traceback: the four frames the error passed through, oldest first. Order 112 is never loaded.'}]},
+    {label:'load_orders catches it',code:codeB,steps:[
+      {l:16,fr:[M],say:"rows holds two raw rows. Order 110's amount is '32O'."},
+      {l:18,fr:[M,LO('good = []')],say:'load_orders(rows) is called.'},
+      {l:11,fr:[M,LO('good = [] · row = order 110'),CR(r110)],say:'Order 110: inside the try, clean_row(row) is called.'},
+      {l:4,fr:[M,LO('good = [] · row = order 110'),CR(r110),PA("raw = '32O'")],say:"clean_row calls parse_amount('32O')."},
+      {l:1,fr:[M,LO('good = [] · row = order 110'),CR(r110),st(PA("raw = '32O'"),'err','ValueError raised')],bad:1,say:"int('32O') raises ValueError."},
+      {l:4,fr:[M,LO('good = [] · row = order 110'),st(CR(r110),'err','ValueError arrives')],bad:1,say:'No try in parse_amount: its frame is thrown away, and the error moves up to clean_row.'},
+      {l:12,fr:[M,st(LO('good = [] · row = order 110'),'catch','caught here')],say:'No try in clean_row either. The error reaches load_orders, where the call was inside try. except ValueError matches, so it is caught here.'},
+      {l:13,fr:[M,st(LO('good = [] · row = order 110'),'catch','caught here')],out:"skip order 110 - invalid literal for int() with base 10: '32O'",say:'The except block prints which order was skipped and why. The loop carries on with the next row.'},
+      {l:11,fr:[M,LO('good = [] · row = order 112'),CR(r112)],out:"skip order 110 - invalid literal for int() with base 10: '32O'",say:'Order 112: clean_row(row) again.'},
+      {l:1,fr:[M,LO('good = [] · row = order 112'),CR(r112),st(PA("raw = '348'"),'','returns 348')],out:"skip order 110 - invalid literal for int() with base 10: '32O'",say:"parse_amount('348') works and returns 348. No error this time."},
+      {l:11,fr:[M,LO('good = [order 112] · row = order 112')],out:"skip order 110 - invalid literal for int() with base 10: '32O'",say:'clean_row returns the clean row, and it is appended to good.'},
+      {l:18,fr:[M],out:"skip order 110 - invalid literal for int() with base 10: '32O'\n[{'order_id': 112, 'amount': 348}]",say:'load_orders returns good, and print shows the one good row. One bad row was reported and skipped; the job finished.'}]},
+    {label:'parse_amount catches it',code:codeC,steps:[
+      {l:16,fr:[M],say:"rows holds two raw rows. Order 110's amount is '32O'."},
+      {l:18,fr:[M,LO('good = []')],say:'load_orders(rows) is called.'},
+      {l:13,fr:[M,LO('good = [] · row = order 110'),CR(r110)],say:'Order 110: clean_row(row) is called.'},
+      {l:7,fr:[M,LO('good = [] · row = order 110'),CR(r110),PA("raw = '32O'")],say:"clean_row calls parse_amount('32O')."},
+      {l:2,fr:[M,LO('good = [] · row = order 110'),CR(r110),st(PA("raw = '32O'"),'err','ValueError raised')],bad:1,say:"int('32O') raises ValueError, inside parse_amount's own try."},
+      {l:3,fr:[M,LO('good = [] · row = order 110'),CR(r110),st(PA("raw = '32O'"),'catch','caught here')],say:'parse_amount catches it at once: except ValueError matches.'},
+      {l:4,fr:[M,LO('good = [] · row = order 110'),CR(r110),st(PA("raw = '32O'"),'catch','returns None')],say:'It returns None. The error never leaves parse_amount, so nobody above knows anything went wrong.'},
+      {l:13,fr:[M,LO('good = [order 110] · row = order 110')],say:'clean_row builds the row with amount None, and it goes into good as if nothing happened.'},
+      {l:13,fr:[M,LO('good = [order 110, order 112] · row = order 112')],say:'Order 112 goes through the same calls and gets amount 348.'},
+      {l:18,fr:[M],out:"[{'order_id': 110, 'amount': None}, {'order_id': 112, 'amount': 348}]",say:'Both rows are "loaded". Order 110 has amount None, and no warning was written anywhere: quiet bad data.'}]}
+  ];
+  const el=$('#f6');
+  el.classList.add('stpw');
+  el.innerHTML=`<div class="pick" role="group" aria-label="Where the try lives"></div><div class="stp"><div class="code sm"></div><div><p class="lbl">Call stack (newest frame on top)</p><div class="frames"></div><p class="lbl" style="margin-top:10px">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span></div>`;
+  const q=s=>el.querySelector(s),code=q('.code'),fr=q('.frames'),sout=q('.sout'),say=q('.say'),sn=q('.stepn'),pk=q('.pick');
+  const Bt=a=>el.querySelector(`[data-a=${a}]`);
+  let P,i=-1,tm=[];
+  const frameHTML=(f,cls)=>`<div class="frm${f.s?' '+f.s:''}${cls}"><header>${esc(f.n)}${f.badge?`<span class="badge">${esc(f.badge)}</span>`:''}</header><div class="fv">${esc(f.v)}</div></div>`;
+  const draw=dir=>{
+    tm.forEach(clearTimeout);tm=[];
+    const s=P.steps[i],p=dir>0&&i>0?P.steps[i-1]:null;
+    lines(code).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l&&!s.bad);ln.classList.toggle('err',!!s&&j===s.l&&!!s.bad)});
+    if(!s){fr.innerHTML='<span class="mut" style="font-size:13px">empty: nothing has run yet</span>';sout.textContent='';say.textContent='Press Next step to start.';say.classList.remove('bad')}
+    else{
+      let h=s.fr.map((f,k)=>frameHTML(f,dir>0&&p&&!p.fr[k]&&!calm()?' enter':'')).join('');
+      if(p&&p.fr.length>s.fr.length&&!calm())h+=p.fr.slice(s.fr.length).map(f=>frameHTML(f,' leave')).join('');
+      fr.innerHTML=h||'<span class="mut" style="font-size:13px">empty: the program has stopped</span>';
+      tm.push(setTimeout(()=>fr.querySelectorAll('.leave').forEach(e=>e.remove()),600));
+      sout.textContent=s.out||'';say.textContent=s.say;say.classList.toggle('bad',!!s.bad);
+    }
+    sn.textContent=`step ${i+1} of ${P.steps.length}`;
+    Bt('back').disabled=i<0;Bt('next').disabled=i>=P.steps.length-1;Bt('reset').disabled=i<0;
+  };
+  const load=k=>{P=progs[k];code.innerHTML=codeHTML(P.code);i=-1;press(pk,k);draw(0)};
+  pickRow(pk,progs.map(p=>p.label),load);
+  Bt('next').onclick=()=>{if(i<P.steps.length-1){i++;draw(1)}};
+  Bt('back').onclick=()=>{if(i>=0){i--;draw(-1)}};
+  Bt('reset').onclick=()=>{i=-1;draw(0)};
+  load(0);
+  PY.mount($('#try6'),{id:'p08-try6',rows:12,autorun:false,code:codeB,examples:[
+    {label:'Nobody catches it',code:codeA},{label:'parse_amount catches it',code:codeC}]});
+}
+
+/* ---------- Step 7: raise ---------- */
+{
+  const code=`def validate(row):
+    oid = row["order_id"]
+    amount = row["amount"].strip()
+    if not amount:
+        raise ValueError(f"order {oid}: amount is blank")
+    if not amount.isdigit():
+        raise ValueError(f"order {oid}: amount '{amount}' is not a whole number")
+    if int(row["customer_id"]) not in known_customers:
+        raise ValueError(f"order {oid}: unknown customer {row['customer_id']}")
+    return int(amount)`;
+  const rows=[{id:'101',c:'1',a:'260'},{id:'110',c:'3',a:'32O'},{id:'111',c:'1',a:''},{id:'113',c:'99',a:'150'}];
+  const box=$('#f7code');box.innerHTML=codeHTML(code);
+  pickRow($('#f7pick'),rows.map(r=>`order ${r.id}: "${r.a}"`),k=>{
+    const r=rows[k],L=lines(box);L.forEach(l=>l.className='ln');
+    [0,1,2].forEach(j=>L[j].classList.add('ran'));
+    const checks=[{line:3,fail:!r.a,raise:4,msg:`order ${r.id}: amount is blank`},{line:5,fail:!/^\d+$/.test(r.a),raise:6,msg:`order ${r.id}: amount '${r.a}' is not a whole number`},{line:7,fail:!['1','2','3','4','5','6','7'].includes(r.c),raise:8,msg:`order ${r.id}: unknown customer ${r.c}`}];
+    let hit=null;
+    for(const c of checks){if(hit){L[c.line].classList.add('skip');L[c.raise].classList.add('skip');continue}
+      L[c.line].classList.add('ran');
+      if(c.fail){hit=c;L[c.raise].classList.add('err')}else L[c.raise].classList.add('skip')}
+    const res=$('#f7res');
+    if(hit){L[9].classList.add('skip');res.className='result no';res.innerHTML=`<b>raises ValueError:</b> <code>${esc(hit.msg)}</code><br><span class="mut">The function stops at line ${hit.raise+1}; the checks below never run.</span>`}
+    else{L[9].classList.add('on');res.className='result on';res.innerHTML=`All three checks pass, so <code>validate</code> returns <b>${esc(r.a)}</b>.`}
+  });
+}
+PY.mount($('#try7'),{id:'p08-try7',rows:14,autorun:false,code:`known_customers = {1, 2, 3, 4, 5, 6, 7}
+
+def validate(row):
+    oid = row["order_id"]
+    amount = row["amount"].strip()
+    if not amount:
+        raise ValueError(f"order {oid}: amount is blank")
+    if not amount.isdigit():
+        raise ValueError(f"order {oid}: amount '{amount}' is not a whole number")
+    if int(row["customer_id"]) not in known_customers:
+        raise ValueError(f"order {oid}: unknown customer {row['customer_id']}")
+    return int(amount)
+
+rows = [
+    {"order_id": "101", "customer_id": "1", "amount": "260"},
+    {"order_id": "110", "customer_id": "3", "amount": "32O"},
+    {"order_id": "111", "customer_id": "1", "amount": ""},
+    {"order_id": "113", "customer_id": "99", "amount": "150"},
+]
+for row in rows:
+    try:
+        print("ok", validate(row))
+    except ValueError as e:
+        print("rejected:", e)`,examples:[
+  {label:'Nobody catches the raise',code:`def validate(row):
+    if not row["amount"].strip():
+        raise ValueError(f"order {row['order_id']}: amount is blank")
+    return int(row["amount"])
+
+print(validate({"order_id": "101", "amount": "260"}))
+print(validate({"order_id": "111", "amount": ""}))`},
+  {label:'Raising a string (mistake)',code:`raise "bad row"`}
+]});
+
+/* ---------- Step 8: re-raise and raise from ---------- */
+{
+  const call='\nparse_amount({"order_id": "110", "amount": "32O"})';
+  const head=`def parse_amount(row):
+    try:
+        return int(row["amount"])
+`;
+  const T0=['Traceback (most recent call last):'];
+  const orig=['  File "load_orders.py", line 3, in parse_amount','    return int(row["amount"])','           ^^^^^^^^^^^^^^^^^^',"ValueError: invalid literal for int() with base 10: '32O'"];
+  const newer=r=>['  File "load_orders.py", line 7, in <module>','    parse_amount({"order_id": "110", "amount": "32O"})','  File "load_orders.py", line 5, in parse_amount','    '+r,"ValueError: order 110: amount '32O' is not a number"];
+  const R='raise ValueError(f"order {row[\'order_id\']}: amount \'{row[\'amount\']}\' is not a number")';
+  const vs=[
+    {label:'raise (re-raise)',code:head+`    except ValueError:
+        print("failed on order", row["order_id"])
+        raise
+`+call,tb:T0.concat(['  File "load_orders.py", line 8, in <module>','    parse_amount({"order_id": "110", "amount": "32O"})'],orig),
+      say:'The same ValueError, with its original traceback: it still points at int(...) on line 3. The handler only printed a note on the way through (failed on order 110).'},
+    {label:'raise ... from e',code:head+`    except ValueError as e:
+        ${R} from e
+`+call,tb:T0.concat(orig,['','The above exception was the direct cause of the following exception:',''],T0,newer(R+' from e')),link:true,
+      say:'Two tracebacks. The bottom one is your clear error, with the order id. The top one is the original, and the sentence between them says it was the direct cause. Nothing is lost.'},
+    {label:'raise without from',code:head+`    except ValueError:
+        ${R}
+`+call,tb:T0.concat(orig,['','During handling of the above exception, another exception occurred:',''],T0,newer(R)),link:true,
+      say:'Both errors are shown, but "During handling of the above exception, another exception occurred" suggests your except block crashed by accident. Add from e to say it was on purpose.'},
+    {label:'raise ... from None',code:head+`    except ValueError:
+        ${R} from None
+`+call,tb:T0.concat(newer(R+' from None')),
+      say:'Only the new error. The original is hidden. Use it when the low-level error adds nothing; here it throws away useful detail.'}
+  ];
+  pickRow($('#f8pick'),vs.map(v=>v.label),k=>{const v=vs[k];
+    $('#f8code').innerHTML=codeHTML(v.code);
+    $('#f8tb').innerHTML=v.tb.map((t,j)=>`<span class="tl${/^(The above|During handling)/.test(t)?' link':''}">${esc(t)||' '}</span>`).join('');
+    $('#f8res').textContent=v.say});
+  press($('#f8pick'),1);$('#f8pick').children[1].click();
+}
+PY.mount($('#try8'),{id:'p08-try8',rows:11,autorun:false,code:`def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError as e:
+        raise ValueError(f"order {row['order_id']}: amount '{row['amount']}' is not a number") from e
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError as e:
+    print(e)
+    print("cause:", repr(e.__cause__))`,examples:[
+  {label:'Re-raise',code:`def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError:
+        print("failed on order", row["order_id"])
+        raise
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError as e:
+    print("caller saw:", e)`},
+  {label:'Print the chained traceback',code:`import traceback
+
+def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError as e:
+        raise ValueError(f"order {row['order_id']}: amount '{row['amount']}' is not a number") from e
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError:
+    print(traceback.format_exc())`},
+  {label:'Without from',code:`import traceback
+
+def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError:
+        raise ValueError(f"order {row['order_id']}: amount '{row['amount']}' is not a number")
+
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except ValueError:
+    print(traceback.format_exc())`}
+]});
+
+/* ---------- Step 9: custom exceptions ---------- */
+tree($('#f9tree'),$('#f9res'),[
+  ['Exception',0,''],['ValueError',1,'int("32O")'],['json.JSONDecodeError',2,''],['TypeError',1,'None + 30'],
+  ['PipelineError',1,'your base type'],['BadRowError',2,'one bad row'],['DataQualityError',2,'too many bad rows']
+],{'PipelineError':'Exactly your job\u2019s errors, and nothing else.','Exception':'<b>Too wide:</b> this also catches bugs like a <code>TypeError</code>.'});
+PY.mount($('#try9'),{id:'p08-try9',rows:14,autorun:false,code:`class PipelineError(Exception):
+    pass
+
+class BadRowError(PipelineError):
+    pass
+
+class DataQualityError(PipelineError):
+    pass
+
+for err in [BadRowError("order 113: unknown customer 99"),
+            DataQualityError("reject rate 21.4% is above 5%")]:
+    try:
+        raise err
+    except PipelineError as e:
+        print(type(e).__name__, "-", e)`,examples:[
+  {label:'A ValueError gets through',code:`class PipelineError(Exception):
+    pass
+
+try:
+    int("32O")
+except PipelineError as e:
+    print("caught by PipelineError:", e)`},
+  {label:'Wrap a ValueError in BadRowError',code:`class BadRowError(Exception):
+    pass
+
+def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError as e:
+        raise BadRowError(f"order {row['order_id']}: amount '{row['amount']}' is not a number") from e
+
+for row in [{"order_id": "101", "amount": "260"}, {"order_id": "110", "amount": "32O"}]:
+    try:
+        print("ok", parse_amount(row))
+    except BadRowError as e:
+        print("rejected:", e, "| cause:", type(e.__cause__).__name__)`}
+]});
+
+/* ---------- Step 10: EAFP vs LBYL ---------- */
+{
+  const ins=['260',' 42 ','-5','32O','','²'];
+  const L={'260':[true,'260'],' 42 ':[false],'-5':[false],'32O':[false],'':[false],'²':[true,null]};
+  const E={'260':'260',' 42 ':'42','-5':'-5','32O':null,'':null,'²':null};
+  const say={'260':'Both agree: 260.',' 42 ':"They disagree. The spaces make .isdigit() say no, but int() ignores spaces at the ends. LBYL throws away a good amount.",'-5':"They disagree. int() accepts the minus sign. Whether a negative amount is allowed is a business rule: check it with if, after converting.",'32O':'Both reject it, and EAFP also has the reason, in the ValueError message.','':'Both reject the blank amount.','²':"The check says yes, then the action fails: LBYL crashes with ValueError on a value it had approved. EAFP can't disagree with itself."};
+  pickRow($('#f10pick'),ins.map(v=>`'${v}'`),k=>{const v=ins[k],l=L[v],e=E[v];
+    const lCls=v==='²'?'bad':l[0]?'ok':v===' 42 '||v==='-5'?'bad':'ok';
+    const lRes=l[0]?(l[1]?`<code>isdigit()</code> is True, so <b>amount = ${l[1]}</b>`:`<code>isdigit()</code> is True, then <b>int('²') raises ValueError</b>: crash`):`<code>isdigit()</code> is False, so <b>rejected</b>`;
+    const eRes=e!==null?`<b>amount = ${e}</b>`:`ValueError caught, so <b>rejected</b>`;
+    $('#f10two').innerHTML=`<div class="side ${lCls}"><small>LBYL: check first</small><pre>${codeHTML(`if raw.isdigit():\n    amount = int(raw)`).replace(/<span class="ln">/g,'<span>').replace(/<\/span><span>/g,'</span>\n<span>')}</pre><div class="r">${lRes}</div></div><div class="side ok"><small>EAFP: just try</small><pre>${codeHTML(`try:\n    amount = int(raw)\nexcept ValueError: ...`).replace(/<span class="ln">/g,'<span>').replace(/<\/span><span>/g,'</span>\n<span>')}</pre><div class="r">${eRes}</div></div>`;
+    const r=$('#f10res');r.className='result '+(lCls==='bad'?'no':'on');r.textContent=say[v]});
+  press($('#f10pick'),1);$('#f10pick').children[1].click();
+}
+PY.mount($('#try10'),{id:'p08-try10',rows:8,autorun:false,code:`for raw in ["260", " 42 ", "-5", "32O", "", "²"]:
+    check = raw.isdigit()
+    try:
+        value = int(raw)
+    except ValueError:
+        value = "ValueError"
+    print(f"'{raw}': isdigit={check}, int gives {value}")`,examples:[
+  {label:'LBYL crashes on ²',code:`raw = "²"
+if raw.isdigit():
+    print("looks like a number")
+    amount = int(raw)
+    print(amount)`},
+  {label:'EAFP with a business rule',code:`for raw in ["260", " 42 ", "-5", "32O"]:
+    try:
+        amount = int(raw)
+    except ValueError:
+        print(f"'{raw}': not a number")
+        continue
+    if amount < 0:
+        print(f"'{raw}': negative amounts are not allowed")
+    else:
+        print(f"'{raw}': ok, {amount}")`},
+  {label:'Dict key both ways',code:`customers = {1: "Anil", 2: "Bhavna"}
+if 99 in customers:
+    print(customers[99])
+else:
+    print("LBYL: unknown customer 99")
+try:
+    print(customers[99])
+except KeyError:
+    print("EAFP: unknown customer 99")
+print("get:", customers.get(99, "unknown"))`}
+]});
+
+/* ---------- Step 11: quarantine conveyor ---------- */
+{
+  const raw=PY.FILES['data/orders.csv'].trim().split('\n'),hdr=raw[0].split(',');
+  const rows=raw.slice(1).map((ln,i)=>{const v=ln.split(','),r=Object.fromEntries(hdr.map((h,j)=>[h,v[j]]));return {line:i+2,raw:ln,r}});
+  const verdict=({r})=>{const a=r.amount.trim();if(!a)return 'amount is empty';const c=+r.customer_id;if(c<1||c>7)return `unknown customer ${c}`;if(!/^[+-]?\d+$/.test(a))return `invalid literal for int() with base 10: '${a}'`;return null};
+  const notes={8:'the date 05/03/2026 passes: nothing checks dates yet',10:'an exact copy of the line above passes: nothing checks duplicates yet',3:'status "delivered" is cleaned to DELIVERED',4:'status "DELIVERED " loses its trailing space'};
+  let n=0,timer=null;
+  const stopPlay=()=>{clearInterval(timer);timer=null;$('#f11play').textContent='Play'};
+  const draw=()=>{
+    const done=rows.slice(0,n),good=done.filter(x=>!verdict(x)),bad=done.filter(x=>verdict(x));
+    const cur=n?rows[n-1]:null;
+    $('#f11in').innerHTML=cur?`<b>line ${cur.line}:</b> ${esc(cur.raw)}<br><span class="mut">${verdict(cur)?'raises: '+esc(verdict(cur)):'clean_row returns a clean dict'+(notes[cur.line]?' ('+esc(notes[cur.line])+')':'')}</span>`:'Press Next row. Line 1 is the header, so the first order is line 2.';
+    $('#f11good').innerHTML='<p>Good rows ('+good.length+')</p>'+good.map(x=>`<span class="chipo">${esc(x.r.order_id)}</span>`).join('');
+    $('#f11bad').innerHTML='<p>Rejects ('+bad.length+')</p>'+bad.map(x=>`<span class="rej">line ${x.line} · ${esc(x.r.order_id)} · ${esc(verdict(x))}</span>`).join('');
+    const t=+$('#f11t').value;$('#f11to').textContent=t+'%';
+    const res=$('#f11res');
+    if(n<rows.length){res.className='result';res.innerHTML=`<span class="mut">${n} of ${rows.length} rows read: ${good.length} good, ${bad.length} rejected.</span>`}
+    else{const rate=bad.length/rows.length,pct=(rate*100).toFixed(1);
+      if(rate*100>t){res.className='result no';res.innerHTML=`<b>Reject rate ${pct}% is above ${t}%: raise DataQualityError.</b> The job fails loudly and loads nothing, so someone checks the source file.`}
+      else{res.className='result on';res.innerHTML=`Reject rate ${pct}% is within ${t}%: <b>load ${good.length} good rows</b> and save the ${bad.length} rejects for review.`}}
+    $('#f11n').textContent=`row ${n} of ${rows.length}`;
+    $('#f11back').disabled=n===0;$('#f11next').disabled=n>=rows.length;$('#f11reset').disabled=n===0;
+    if(n>=rows.length)stopPlay();
+  };
+  $('#f11next').onclick=()=>{if(n<rows.length){n++;draw()}};
+  $('#f11back').onclick=()=>{stopPlay();if(n>0){n--;draw()}};
+  $('#f11reset').onclick=()=>{stopPlay();n=0;draw()};
+  $('#f11play').onclick=()=>{if(timer){stopPlay();return}if(n>=rows.length)n=0;$('#f11play').textContent='Pause';n++;draw();timer=setInterval(()=>{if(n<rows.length){n++;draw()}else stopPlay()},calm()?300:700)};
+  $('#f11t').addEventListener('input',draw);
+  draw();
+}
+const QUAR=`import csv
+
+class BadRowError(Exception):
+    pass
+
+class DataQualityError(Exception):
+    pass
+
+customers = {1, 2, 3, 4, 5, 6, 7}
+
+def clean_row(row):
+    amount = row["amount"].strip()
+    if not amount:
+        raise BadRowError("amount is empty")
+    customer_id = int(row["customer_id"])
+    if customer_id not in customers:
+        raise BadRowError(f"unknown customer {customer_id}")
+    return {"order_id": int(row["order_id"]), "customer_id": customer_id,
+            "amount": int(amount), "status": row["status"].strip().upper()}
+
+good, rejects = [], []
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for line_no, row in enumerate(csv.DictReader(f), start=2):
+        try:
+            good.append(clean_row(row))
+        except (BadRowError, ValueError) as e:
+            rejects.append({"line": line_no, "order_id": row["order_id"], "error": str(e)})
+
+print(len(good), "good rows")
+for r in rejects:
+    print(r)
+
+reject_rate = len(rejects) / (len(good) + len(rejects))
+print(f"reject rate {reject_rate:.1%}")
+if reject_rate > 0.25:
+    raise DataQualityError(f"reject rate {reject_rate:.1%} is above 25%")
+print("loading", len(good), "rows")`;
+PY.mount($('#try11'),{id:'p08-try11',rows:16,autorun:false,files:true,code:QUAR,examples:[
+  {label:'Stop at 5%',code:QUAR.replace('reject_rate > 0.25','reject_rate > 0.05').replace('is above 25%','is above 5%')},
+  {label:'Quarantine broken JSON lines',code:`import json
+
+events, bad_lines = [], []
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        line = line.strip()
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError as e:
+            bad_lines.append({"line": line_no, "error": str(e), "raw": line})
+
+print(len(events), "events read")
+for b in bad_lines:
+    print(b)`},
+  {label:'Save rejects to data/rejects.csv',code:`import csv
+
+rejects = [
+    {"line": 12, "order_id": "110", "error": "invalid literal for int() with base 10: '32O'"},
+    {"line": 13, "order_id": "111", "error": "amount is empty"},
+    {"line": 15, "order_id": "113", "error": "unknown customer 99"},
+]
+with open("data/rejects.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["line", "order_id", "error"])
+    writer.writeheader()
+    writer.writerows(rejects)
+
+print(open("data/rejects.csv", encoding="utf-8").read())`}
+]});
+
+/* ---------- Step 12: retry timeline ---------- */
+{
+  let strat=0,timers=[];
+  const strats=['doubling (1, 2, 4 s)','fixed 1 s','no wait'];
+  const plan=()=>{
+    const F=+$('#f12f').value,A=+$('#f12a').value,jit=$('#f12j').checked;$('#f12fo').textContent=F;$('#f12ao').textContent=A;
+    const ev=[];let waited=0,ok=false;
+    for(let a=1;a<=A;a++){
+      const fail=a<=F;ev.push({t:'call',a,fail});
+      if(!fail){ok=true;break}
+      if(a===A)break;
+      let w=strat===0?2**(a-1):strat===1?1:0;if(jit)w+=Math.random();
+      waited+=w;ev.push({t:'wait',w});
+    }
+    return {ev,ok,waited,A,F};
+  };
+  let P=null;
+  const rowHTML=e=>{if(e.t==='call')return `<div class="tev"><span>attempt ${e.a}</span><span class="call ${e.fail?'fail':'ok'}">${e.fail?'503 Service Unavailable':'200 OK'}</span></div>`;
+    const mx=Math.max(4,...P.ev.filter(x=>x.t==='wait').map(x=>x.w));
+    return `<div class="tev"><span></span><span class="wait"><i style="width:${Math.max(1.5,e.w/mx*70).toFixed(1)}%"></i><b>${e.w?'wait '+e.w.toFixed(1)+' s':'no wait'}</b></span></div>`};
+  const summary=()=>{const r=$('#f12res');
+    if(P.ok){const att=P.ev.filter(e=>e.t==='call').length;r.className='result on';r.innerHTML=`Worked on attempt ${att}${att>1?` after <b>${P.waited.toFixed(1)} s</b> of waiting in total`:', first time'}.`+(strat===2&&att>1?' <span class="mut">Here the service recovered anyway; a really struggling one gets no time to recover between calls.</span>':'')}
+    else{r.className='result no';r.innerHTML=`<b>Gave up after ${P.A} attempt${P.A>1?'s':''}</b>${P.waited?` and ${P.waited.toFixed(1)} s of waiting`:''}. The last error is re-raised, so the job fails loudly.`}};
+  const all=()=>{timers.forEach(clearTimeout);timers=[];$('#f12line').innerHTML=P.ev.map(rowHTML).join('');summary()};
+  const redo=()=>{P=plan();all()};
+  pickRow($('#f12pick'),strats,k=>{strat=k;redo()});press($('#f12pick'),0);
+  ['#f12f','#f12a','#f12j'].forEach(s=>$(s).addEventListener('input',redo));
+  $('#f12all').onclick=all;
+  $('#f12play').onclick=()=>{P=plan();timers.forEach(clearTimeout);timers=[];const box=$('#f12line');box.innerHTML='';$('#f12res').className='result';$('#f12res').innerHTML='<span class="mut">Running…</span>';
+    if(calm()){all();return}
+    let t=0;P.ev.forEach((e,j)=>{timers.push(setTimeout(()=>{box.insertAdjacentHTML('beforeend',rowHTML(e));if(j===P.ev.length-1)summary()},t));t+=e.t==='wait'?300+e.w*250:450})};
+  redo();
+}
+const RETRY=`import random, time
+
+class TransientError(Exception):
+    pass
+
+def retry(func, attempts=4, base_delay=0.1, retry_on=(TransientError,)):
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except retry_on as e:
+            if attempt == attempts:
+                raise
+            delay = base_delay * 2 ** (attempt - 1) + random.uniform(0, base_delay)
+            print(f"attempt {attempt} failed ({e}); waiting {delay:.2f} s")
+            time.sleep(delay)
+
+calls = {"n": 0}
+def fetch_payments():
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise TransientError("503 Service Unavailable")
+    return {"status": "ok", "paid_orders": 11}
+
+print(retry(fetch_payments))`;
+PY.mount($('#try12'),{id:'p08-try12',rows:16,autorun:false,code:RETRY,examples:[
+  {label:'Give up after 2 attempts',code:RETRY.replace('print(retry(fetch_payments))','print(retry(fetch_payments, attempts=2))')},
+  {label:"Don't retry bad input",code:RETRY.replace(`calls = {"n": 0}
+def fetch_payments():
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise TransientError("503 Service Unavailable")
+    return {"status": "ok", "paid_orders": 11}
+
+print(retry(fetch_payments))`,`calls = {"n": 0}
+def parse_bad_amount():
+    calls["n"] += 1
+    return int("32O")
+
+try:
+    retry(parse_bad_amount)
+except ValueError as e:
+    print("not retried:", e)
+print("calls made:", calls["n"])`)},
+  {label:"Retry FoodRun's /flaky API",code:`import time
+import requests   # the practice stand-in; the same code works against real APIs
+
+url = "https://api.foodrun.test/v1/flaky/orders"
+for attempt in range(1, 5):
+    r = requests.get(url)
+    print("attempt", attempt, "->", r.status_code)
+    if r.status_code != 503:
+        break
+    time.sleep(0.1 * 2 ** (attempt - 1))
+print("got", len(r.json()["data"]), "orders")`}
+]});
+
+/* ---------- Steps 13 and 15: the night's log ---------- */
+const NIGHT=[[0,'row 101 parsed amount=260'],[1,'pipeline started run_id=r42'],[1,'extracted rows=14 source=data/orders.csv'],[0,'row 110 raw amount=32O'],[2,'bad amount order_id=110 value=32O'],[2,'unknown customer order_id=113 customer_id=99'],[3,'payments API failed attempt=1'],[1,'payments API ok attempt=2'],[1,'loaded rows=11 target=orders'],[1,'pipeline finished run_id=r42 seconds=5.1']];
+const lgHTML=(x,hid)=>`<div class="lg${hid?' hid':''}"><b class="lv${x[0]}">${LV[x[0]]}</b><span>load_orders: ${esc(x[1])}</span></div>`;
+{
+  const says=['Everything, including row-level detail. Good for finding a bug; too noisy for every night.','The usual setting for a nightly job: milestones and problems.','Only problems. Quiet, but you lose the "how many rows" milestones.','Only failures.','Nothing from tonight: no line was that serious. CRITICAL is for "the program cannot continue".'];
+  const draw=()=>{const l=+$('#f13l').value;$('#f13o').textContent=LV[l];
+    $('#f13lvl').innerHTML=LV.map((n,i)=>`<span class="${i>=l?'keep':'drop'}">${n}</span>`).join('');
+    $('#f13call').innerHTML=`logging.basicConfig(level=logging.<span class="k">${LV[l]}</span>)`;
+    $('#f13log').innerHTML=NIGHT.map(x=>lgHTML(x,x[0]<l)).join('');
+    const kept=NIGHT.filter(x=>x[0]>=l).length;$('#f13res').innerHTML=`<b>${kept} of ${NIGHT.length} lines kept.</b> ${esc(says[l])}`};
+  $('#f13l').addEventListener('input',draw);draw();
+}
+PY.mount($('#try13'),{id:'p08-try13',rows:6,autorun:false,code:`import logging
+logging.basicConfig(level=logging.INFO)
+logging.debug("row 101 parsed")
+logging.info("extracted %d rows from %s", 14, "data/orders.csv")
+logging.warning("rejected %d rows", 3)
+logging.error("could not reach the payments service")`,examples:[
+  {label:'Show DEBUG too',code:`import logging
+logging.basicConfig(level=logging.DEBUG)
+logging.debug("row 101 parsed")
+logging.info("extracted %d rows from %s", 14, "data/orders.csv")
+logging.warning("rejected %d rows", 3)`},
+  {label:'Forgot basicConfig',code:`import logging
+logging.info("extracted 14 rows")
+logging.warning("rejected 3 rows")
+logging.error("could not reach the payments service")`},
+  {label:'To normal output (stdout)',code:`import logging, sys
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logging.info("extracted %d rows", 14)
+print("a print line, for comparison")`},
+  {label:'Level from a setting',code:`import logging, os
+os.environ["LOG_LEVEL"] = "WARNING"     # normally set outside the program
+logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
+logging.info("extracted 14 rows")
+logging.warning("rejected 3 rows")`}
+]});
+
+/* ---------- Step 14: format builder ---------- */
+{
+  const F=[['asctime','%(asctime)s','2026-03-10 02:00:02,417',false],['levelname','%(levelname)-8s','WARNING ',true],['name','%(name)s','load_orders.extract',true],['funcName','%(funcName)s','clean_row',false],['lineno','%(lineno)d','27',false]];
+  const tog=$('#f14tog');
+  tog.innerHTML=F.map((f,i)=>`<label><input type="checkbox" data-i="${i}"${f[3]?' checked':''}> ${f[0]}</label>`).join('')+'<label><input type="checkbox" checked disabled> message</label>';
+  const draw=()=>{const on=F.map((f,i)=>tog.querySelector(`[data-i="${i}"]`).checked);
+    const fs=[],os=[];
+    if(on[0]){fs.push(F[0][1]);os.push(F[0][2])}
+    if(on[1]){fs.push(F[1][1]);os.push(F[1][2])}
+    const loc=[2,3,4].filter(i=>on[i]);
+    const msg='bad amount order_id=110 value=32O';
+    let fmt=fs.join(' '),out=os.join(' ');
+    if(loc.length){fmt+=(fmt?' ':'')+loc.map(i=>F[i][1]).join(':')+': %(message)s';out+=(out?' ':'')+loc.map(i=>F[i][2]).join(':')+': '+msg}
+    else{fmt+=(fmt?' ':'')+'%(message)s';out+=(out?' ':'')+msg}
+    $('#f14fmt').textContent=`format="${fmt}"`;$('#f14out').textContent=out};
+  tog.addEventListener('change',draw);draw();
+}
+PY.mount($('#try14'),{id:'p08-try14',rows:9,autorun:false,code:`import logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(levelname)-8s %(name)s: %(message)s")
+extract_log = logging.getLogger("load_orders.extract")
+load_log = logging.getLogger("load_orders.load")
+
+extract_log.info("read %d rows", 14)
+load_log.info("wrote %d rows to orders", 11)
+load_log.warning("skipped %d rejected rows", 3)`,examples:[
+  {label:'With time, function and line',code:`import logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s %(levelname)-8s %(name)s:%(funcName)s:%(lineno)d  %(message)s",
+                    datefmt="%Y-%m-%d %H:%M:%S")
+log = logging.getLogger("load_orders")
+
+def clean_row(row):
+    log.warning("bad amount order_id=%s value=%s", row["order_id"], row["amount"])
+
+log.info("pipeline started run_id=%s", "r42")
+clean_row({"order_id": "110", "amount": "32O"})`},
+  {label:'Comma mistake',code:`import logging
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("load_orders")
+log.info("read", 14)
+print("the job carried on, but the log line was lost")`},
+  {label:'Same name, same logger',code:`import logging
+a = logging.getLogger("load_orders.extract")
+b = logging.getLogger("load_orders.extract")
+print(a is b)
+print(a.parent.name, "->", a.parent.parent.name)`}
+]});
+
+/* ---------- Step 15: handlers ---------- */
+{
+  const draw=()=>{const R=+$('#f15r').value,C=+$('#f15c').value,F=+$('#f15f').value;
+    $('#f15ro').textContent=LV[R];$('#f15co').textContent=LV[C];$('#f15fo').textContent=LV[F];
+    const thru=NIGHT.filter(x=>x[0]>=R),con=thru.filter(x=>x[0]>=C),fil=thru.filter(x=>x[0]>=F);
+    $('#f15con').innerHTML=con.map(x=>lgHTML(x)).join('')||'<span class="mut">(nothing)</span>';
+    $('#f15file').innerHTML=fil.map(x=>lgHTML(x)).join('')||'<span class="mut">(nothing)</span>';
+    let c=`The logger keeps ${LV[R]} and up: ${thru.length} of ${NIGHT.length} lines. The screen then keeps ${con.length}, the file ${fil.length}.`;
+    if(C<R||F<R)c+=` A handler set lower than the logger can\u2019t get back lines the logger already dropped.`;
+    $('#f15cap').textContent=c};
+  ['#f15r','#f15c','#f15f'].forEach(s=>$(s).addEventListener('input',draw));draw();
+}
+PY.mount($('#try15'),{id:'p08-try15',rows:9,autorun:false,files:true,code:`import logging
+logging.basicConfig(filename="data/load_orders.log", filemode="w", level=logging.INFO,
+                    format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+log.info("pipeline started run_id=%s", "r43")
+log.warning("rejected %d rows", 3)
+log.info("pipeline finished")
+
+print(open("data/load_orders.log", encoding="utf-8").read())`,examples:[
+  {label:'Screen and file',code:`import logging, sys
+
+def setup_logging(level="INFO", log_file="data/pipeline.log"):
+    fmt = logging.Formatter("%(levelname)-8s %(name)s: %(message)s")
+    console = logging.StreamHandler(sys.stdout)
+    console.setLevel(logging.WARNING)
+    console.setFormatter(fmt)
+    file = logging.FileHandler(log_file, mode="w", encoding="utf-8")
+    file.setFormatter(fmt)
+    root = logging.getLogger()
+    root.setLevel(level)
+    root.handlers = [console, file]
+
+setup_logging()
+log = logging.getLogger("load_orders")
+log.info("extracted 14 rows")
+log.warning("rejected 3 rows")
+print("--- file ---")
+print(open("data/pipeline.log", encoding="utf-8").read())`},
+  {label:'Append mode: the file grows',code:`import logging
+logging.basicConfig(filename="data/nightly.log", level=logging.INFO,
+                    format="%(levelname)s %(message)s")
+logging.info("run finished")
+
+print(open("data/nightly.log", encoding="utf-8").read())
+print("Run this again: one more line each time. Reset files empties it.")`},
+  {label:'Rotating file',code:`import logging
+from logging.handlers import RotatingFileHandler
+
+handler = RotatingFileHandler("data/rot.log", maxBytes=200, backupCount=2)
+logging.basicConfig(level=logging.INFO, handlers=[handler], format="%(message)s")
+for n in range(1, 13):
+    logging.info("loaded batch %d of 12 for run r42", n)
+
+import os
+print(sorted(f for f in os.listdir("data") if f.startswith("rot")))
+print(open("data/rot.log").read())`}
+]});
+
+/* ---------- Step 16: three ways to report a failure ---------- */
+{
+  const TB=`Traceback (most recent call last):\n  File "load_orders.py", line 7, in <module>\n    amount = int(row["amount"])\n             ^^^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: '32O'`;
+  const opts=[
+    {label:'print(e)',code:`except ValueError as e:\n    print(e)`,out:"invalid literal for int() with base 10: '32O'",chk:[0,0,0,0,0]},
+    {label:'log.error(...)',code:`except ValueError:\n    log.error("could not parse order %s", row["order_id"])`,out:'ERROR load_orders: could not parse order 110',chk:[1,1,1,0,1]},
+    {label:'log.exception(...)',code:`except ValueError:\n    log.exception("could not parse order %s", row["order_id"])`,out:'ERROR load_orders: could not parse order 110\n'+TB,chk:[1,1,1,1,1]}];
+  const names=[['level','no level'],['logger name','no logger name'],['order id','no order id'],['traceback','no traceback'],['goes to log files','screen only']];
+  pickRow($('#f16pick'),opts.map(o=>o.label),k=>{const o=opts[k];$('#f16code').innerHTML=codeHTML(o.code);$('#f16out').textContent=o.out;
+    $('#f16chk').innerHTML=o.chk.map((y,i)=>`<span class="${y?'y':'n'}">${names[i][y?0:1]}</span>`).join('')});
+  press($('#f16pick'),2);$('#f16pick').children[2].click();
+}
+PY.mount($('#try16'),{id:'p08-try16',rows:10,autorun:false,code:`import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+
+row = {"order_id": "110", "amount": "32O"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    log.exception("could not parse order %s", row["order_id"])
+log.info("moving on")`,examples:[
+  {label:'log.error: no traceback',code:`import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+
+row = {"order_id": "110", "amount": "32O"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    log.error("could not parse order %s", row["order_id"])`},
+  {label:'Log and re-raise',code:`import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+
+def load_orders():
+    with open("data/orders.csv", encoding="utf-8") as f:
+        rows = f.read().splitlines()[1:]
+    return sum(int(r.split(",")[4]) for r in rows)
+
+try:
+    total = load_orders()
+except FileNotFoundError:
+    log.warning("no orders file today; skipping the run")
+except Exception:
+    log.exception("load failed")
+    raise`},
+  {label:'exc_info on a warning',code:`import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+try:
+    {"1": "Anil"}["99"]
+except KeyError:
+    log.warning("order 113 skipped: unknown customer", exc_info=True)`}
+]});
+
+/* ---------- Step 17: assert vs raise under -O ---------- */
+{
+  const A=`def check(row):\n    assert row["amount"].strip(), f"order {row['order_id']}: amount is blank"\n    return row`;
+  const R=`def check(row):\n    if not row["amount"].strip():\n        raise ValueError(f"order {row['order_id']}: amount is blank")\n    return row`;
+  const pre=s=>`<pre>${codeHTML(s).replace(/<span class="ln">/g,'<span>').replace(/<\/span><span>/g,'</span>\n<span>')}</pre>`;
+  pickRow($('#f17pick'),['python load_orders.py','python -O load_orders.py'],k=>{
+    $('#f17two').innerHTML=`<div class="side ${k?'bad':'ok'}"><small>Checked with assert</small>${pre(A)}<div class="r">${k?'<b>The assert line is removed.</b> Order 111 passes and loads with a blank amount.':'<b>AssertionError:</b> order 111: amount is blank'}</div></div><div class="side ok"><small>Checked with raise</small>${pre(R)}<div class="r"><b>ValueError:</b> order 111: amount is blank</div></div>`;
+    const r=$('#f17res');r.className='result '+(k?'no':'on');r.innerHTML=k?'<b>With -O the assert check vanished.</b> The raise check still works. That is why data checks use raise.':'Run normally, both checks catch the blank amount.'});
+  press($('#f17pick'),0);$('#f17pick').children[0].click();
+}
+PY.mount($('#try17'),{id:'p08-try17',rows:6,autorun:false,code:`def average(amounts):
+    assert len(amounts) > 0, "amounts must not be empty"
+    return sum(amounts) / len(amounts)
+
+print(average([260, 778, 448]))
+print(average([]))`,examples:[
+  {label:'Brackets mistake',code:`amount = ""
+assert (amount != "", "amount is blank")
+print("passed, even though the amount is blank")`},
+  {label:'Use raise for data',code:`def check(row):
+    if not row["amount"].strip():
+        raise ValueError(f"order {row['order_id']}: amount is blank")
+    return row
+
+print(check({"order_id": "101", "amount": "260"}))
+print(check({"order_id": "111", "amount": ""}))`}
+]});
+
+/* ---------- Put it together ---------- */
+const JOB=`import csv, logging
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)-8s %(name)s: %(message)s")
+log = logging.getLogger("load_orders")
+
+class PipelineError(Exception):
+    pass
+
+class BadRowError(PipelineError):
+    pass
+
+class DataQualityError(PipelineError):
+    pass
+
+KNOWN_CUSTOMERS = {1, 2, 3, 4, 5, 6, 7}
+MAX_REJECT_RATE = 0.25
+
+def clean_row(row):
+    amount = row["amount"].strip()
+    if not amount:
+        raise BadRowError("amount is empty")
+    try:
+        amount = int(amount)
+    except ValueError as e:
+        raise BadRowError(f"amount '{amount}' is not a number") from e
+    customer_id = int(row["customer_id"])
+    if customer_id not in KNOWN_CUSTOMERS:
+        raise BadRowError(f"unknown customer {customer_id}")
+    return {"order_id": int(row["order_id"]), "customer_id": customer_id,
+            "amount": amount, "status": row["status"].strip().upper()}
+
+def load_orders(path):
+    good, rejects = [], []
+    with open(path, newline="", encoding="utf-8") as f:
+        for line_no, row in enumerate(csv.DictReader(f), start=2):
+            try:
+                good.append(clean_row(row))
+            except BadRowError as e:
+                log.warning("line %d, order %s: %s", line_no, row["order_id"], e)
+                rejects.append({"line": line_no, "order_id": row["order_id"], "error": str(e)})
+    rate = len(rejects) / (len(good) + len(rejects))
+    log.info("read %d rows: %d good, %d rejected (%.1f%%)",
+             len(good) + len(rejects), len(good), len(rejects), rate * 100)
+    if rate > MAX_REJECT_RATE:
+        raise DataQualityError(f"reject rate {rate:.1%} is above {MAX_REJECT_RATE:.0%}")
+    return good, rejects
+
+log.info("run started run_id=%s", "r43")
+try:
+    good, rejects = load_orders("data/orders.csv")
+except FileNotFoundError:
+    log.warning("no orders file today; skipping the run")
+except Exception:
+    log.exception("load failed")
+    raise
+else:
+    log.info("loaded %d orders worth ₹%d", len(good), sum(r["amount"] for r in good))
+finally:
+    log.info("run finished run_id=%s", "r43")`;
+PY.mount($('#together-box'),{id:'p08-together',rows:22,autorun:false,code:JOB,examples:[
+  {label:'Stop at 5%',code:JOB.replace('MAX_REJECT_RATE = 0.25','MAX_REJECT_RATE = 0.05')},
+  {label:'Missing file',code:JOB.replace('load_orders("data/orders.csv")','load_orders("data/orders_2026-03-11.csv")')}
+]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:`row = {"order_id": "110", "amount": "32O"}
+try:
+    amount = int(row["amount"])
+except ValueError:
+    print("bad")
+else:
+    print("ok")
+finally:
+    print("done")`,opts:['bad, then done','bad, then ok, then done','only bad'],a:0,why:'int("32O") raises ValueError, so except runs and else is skipped (else runs only when try worked). finally always runs.'},
+  {q:'What does this print?',code:`def f():
+    try:
+        return "from try"
+    finally:
+        print("finally runs")
+
+print(f())`,opts:['finally runs, then from try','only from try','from try, then finally runs'],a:0,why:'finally runs just before the function hands back its value, so its print comes first. Then the outer print shows the returned text.'},
+  {q:'What does this print?',code:`import json
+try:
+    json.loads('{"ts":')
+except ValueError:
+    print("some other bad value")
+except json.JSONDecodeError:
+    print("broken JSON line")`,opts:['some other bad value','broken JSON line','both lines'],a:0,why:'JSONDecodeError is a kind of ValueError, and Python uses the first except that matches. Put the specific type first.'},
+  {q:'What does this print?',code:`total = 0
+for raw in ["260", "778"]:
+    try:
+        total += int(amout)
+    except:
+        pass
+print("total:", total)`,opts:['total: 0','total: 1038',"NameError: name 'amout' is not defined"],a:0,why:'The typo raises NameError on every pass, and the bare except throws it away. The job "succeeds" with a wrong total: that is why bare except is dangerous.'},
+  {q:'Which lines appear?',code:`import logging
+logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+logging.info("read 14 rows")
+logging.warning("rejected 3 rows")
+logging.error("payments API down")`,opts:['WARNING rejected 3 rows and ERROR payments API down','All three lines','Only ERROR payments API down'],a:0,why:'The level is WARNING, so INFO is dropped. WARNING and everything more serious (ERROR, CRITICAL) is kept.'},
+  {q:'Your retry helper should retry which of these?',opts:['503 Service Unavailable from the payments API',"ValueError for amount '32O'",'401 Unauthorized: wrong token'],a:0,why:'503 is transient: the service may recover in a moment. Bad input and a wrong token fail the same way every time, so retrying only wastes time.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p08',files:true,tasks:[
+  {q:'Write safe_int(value, default=None) that returns int(value), or default when the conversion fails. It must handle None, "", "32O" and " 42 ".',starter:`def safe_int(value, default=None):
+    # try the conversion; catch the error types you expect
+    pass
+`,sol:`def safe_int(value, default=None):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default`,test:`assert safe_int("260") == 260, 'safe_int("260") should be 260'
+assert safe_int(" 42 ") == 42, 'safe_int(" 42 ") should be 42: int() ignores spaces at the ends'
+assert safe_int("32O") is None, 'safe_int("32O") should be None'
+assert safe_int("") is None, 'safe_int("") should be None'
+assert safe_int(None) is None, 'safe_int(None) should be None: int(None) raises TypeError, not ValueError'
+assert safe_int("x", 0) == 0, 'safe_int("x", 0) should give the default 0'`,h:'try: return int(value), then except (TypeError, ValueError): return default.'},
+  {q:'Add up the amounts that are valid numbers into total, and put the ones that are not into the list bad (as the original strings, in order). Use try/except, not .isdigit().',starter:`amounts = ["260", "778", "32O", "", "448", "n/a"]
+total = 0
+bad = []
+# loop here
+`,sol:`amounts = ["260", "778", "32O", "", "448", "n/a"]
+total = 0
+bad = []
+for raw in amounts:
+    try:
+        total += int(raw)
+    except ValueError:
+        bad.append(raw)`,test:`assert total == 1486, f'total should be 1486 (260 + 778 + 448), you have {total}'
+assert bad == ["32O", "", "n/a"], f'bad should be ["32O", "", "n/a"], you have {bad}'`,h:'for raw in amounts: then try: total += int(raw), and except ValueError: bad.append(raw).'},
+  {q:'Write read_count(path): return the number of lines in the file, or -1 if it does not exist. Whatever happens, print "checked " followed by the path, from a finally block.',starter:`def read_count(path):
+    # try to open; except FileNotFoundError; else count; finally print
+    pass
+`,sol:`def read_count(path):
+    try:
+        f = open(path, encoding="utf-8")
+    except FileNotFoundError:
+        return -1
+    else:
+        with f:
+            return sum(1 for _ in f)
+    finally:
+        print("checked", path)`,test:`import io, contextlib
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    a = read_count("data/orders.csv")
+    b = read_count("data/nope.csv")
+assert a == 15, f'data/orders.csv has 15 lines (header + 14 rows); you returned {a}'
+assert b == -1, f'a missing file should give -1; you returned {b}'
+assert "checked data/nope.csv" in buf.getvalue(), 'the finally block should print: checked data/nope.csv'
+assert "checked data/orders.csv" in buf.getvalue(), 'the finally block should also run when the file exists'`,h:'Copy the shape from step 3: open in try, return -1 in except FileNotFoundError, count in else, print in finally.'},
+  {q:'Write validate_amount(order_id, raw). Strip raw. If it is empty, raise ValueError("order 111: amount is blank") (with the real order id). If it is not all digits, raise ValueError("order 110: amount \'32O\' is not a whole number"). Otherwise return it as an int.',starter:`def validate_amount(order_id, raw):
+    amount = raw.strip()
+    # raise ValueError with a clear message for each problem
+    return int(amount)
+`,sol:`def validate_amount(order_id, raw):
+    amount = raw.strip()
+    if not amount:
+        raise ValueError(f"order {order_id}: amount is blank")
+    if not amount.isdigit():
+        raise ValueError(f"order {order_id}: amount '{amount}' is not a whole number")
+    return int(amount)`,test:`assert validate_amount("101", " 260 ") == 260, 'validate_amount("101", " 260 ") should return 260'
+for oid, raw, want in [("111", "", "order 111: amount is blank"), ("110", "32O", "order 110: amount '32O' is not a whole number")]:
+    try:
+        validate_amount(oid, raw)
+    except ValueError as e:
+        assert str(e) == want, f'the message should be: {want}  (you have: {e})'
+    else:
+        raise AssertionError(f'validate_amount({oid!r}, {raw!r}) should raise ValueError')`,h:'if not amount: raise ValueError(f"order {order_id}: amount is blank"); then the same for not amount.isdigit().'},
+  {q:'Make a custom error type BadRowError. Then write parse_amount(row): return int(row["amount"]), but if that raises ValueError, raise BadRowError("order 110: amount \'32O\' is not a number") instead (with the real values), chained to the original with from.',starter:`# make BadRowError here
+
+def parse_amount(row):
+    return int(row["amount"])
+`,sol:`class BadRowError(Exception):
+    pass
+
+def parse_amount(row):
+    try:
+        return int(row["amount"])
+    except ValueError as e:
+        raise BadRowError(f"order {row['order_id']}: amount '{row['amount']}' is not a number") from e`,test:`assert issubclass(BadRowError, Exception), 'BadRowError should be a kind of Exception: class BadRowError(Exception): pass'
+assert parse_amount({"order_id": "101", "amount": "260"}) == 260, 'a good row should return its amount'
+try:
+    parse_amount({"order_id": "110", "amount": "32O"})
+except BadRowError as e:
+    assert str(e) == "order 110: amount '32O' is not a number", f'message should be: order 110: amount \\'32O\\' is not a number  (you have: {e})'
+    assert isinstance(e.__cause__, ValueError), 'chain it: raise BadRowError(...) from e'
+else:
+    raise AssertionError('parse_amount should raise BadRowError for amount 32O')`,h:'class BadRowError(Exception): pass. In parse_amount: try / except ValueError as e: raise BadRowError(...) from e.'},
+  {q:'Write load_json(path) that returns json.load of the file. Make a ConfigError type. For a missing file or invalid JSON, raise ConfigError with a clear message that includes the path, chained to the original error.',starter:`import json
+
+# make ConfigError here
+
+def load_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+`,sol:`import json
+
+class ConfigError(Exception):
+    pass
+
+def load_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError as e:
+        raise ConfigError(f"{path}: file not found") from e
+    except json.JSONDecodeError as e:
+        raise ConfigError(f"{path}: not valid JSON ({e})") from e`,test:`import json
+assert len(load_json("data/customers.json")) == 7, 'data/customers.json holds 7 customers'
+for path, cause in [("data/nope.json", FileNotFoundError), ("data/events.jsonl", json.JSONDecodeError)]:
+    try:
+        load_json(path)
+    except ConfigError as e:
+        assert path in str(e), f'the message should include the path {path}; you have: {e}'
+        assert isinstance(e.__cause__, cause), f'for {path} the cause should be a {cause.__name__}: use from e'
+    else:
+        raise AssertionError(f'load_json("{path}") should raise ConfigError')`,h:'Wrap the with-block in try. except FileNotFoundError as e: raise ConfigError(...) from e, and the same for json.JSONDecodeError. events.jsonl is many JSON objects, so json.load fails on it.'},
+  {q:'Read data/app.log. The level is the third word on each line. Print one line per level with its count, in the order the levels first appear (like INFO 5), then print every ERROR line exactly as it is in the file.',starter:`counts = {}
+error_lines = []
+with open("data/app.log", encoding="utf-8") as f:
+    for line in f:
+        line = line.rstrip()
+        # count the level, keep ERROR lines
+        pass
+
+# print the counts, then the ERROR lines
+`,sol:`counts = {}
+error_lines = []
+with open("data/app.log", encoding="utf-8") as f:
+    for line in f:
+        line = line.rstrip()
+        level = line.split()[2]
+        counts[level] = counts.get(level, 0) + 1
+        if level == "ERROR":
+            error_lines.append(line)
+
+for level, n in counts.items():
+    print(level, n)
+for line in error_lines:
+    print(line)`,h:'line.split()[2] is the level. counts[level] = counts.get(level, 0) + 1. A dict keeps the order keys were first added.'},
+  {q:'Set up logging so lines go to normal output (stream=sys.stdout) at INFO level, with the format "%(levelname)s %(name)s: %(message)s". Use a logger named load_orders to log: debug "row 101 parsed", info "read 14 rows", warning "rejected 3 rows", error "payments API failed". (The checker compares normal output, so stream=sys.stdout matters.)',starter:`import logging, sys
+# basicConfig here
+
+log = logging.getLogger("load_orders")
+# four log calls here
+`,sol:`import logging, sys
+logging.basicConfig(level=logging.INFO, stream=sys.stdout,
+                    format="%(levelname)s %(name)s: %(message)s")
+
+log = logging.getLogger("load_orders")
+log.debug("row 101 parsed")
+log.info("read 14 rows")
+log.warning("rejected 3 rows")
+log.error("payments API failed")`,h:'logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="..."). The DEBUG line should not appear.'},
+  {q:'Write retry(func, attempts=3) that calls func() and returns its result. On ConnectionError, log a warning and try again; after the last attempt, re-raise. Any other error must not be retried.',starter:`import logging
+log = logging.getLogger("retry")
+
+def retry(func, attempts=3):
+    # loop over the attempts; try func(); except ConnectionError ...
+    pass
+`,sol:`import logging, time
+log = logging.getLogger("retry")
+
+def retry(func, attempts=3):
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except ConnectionError as e:
+            if attempt == attempts:
+                raise
+            log.warning("attempt %d failed (%s); retrying", attempt, e)
+            time.sleep(0.01 * 2 ** (attempt - 1))`,test:`calls = {"n": 0}
+def flaky():
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise ConnectionError("payments API unreachable")
+    return "ok"
+assert retry(flaky) == "ok", 'a function that fails twice then works should return "ok"'
+assert calls["n"] == 3, f'flaky should be called 3 times, it was called {calls["n"]}'
+calls["n"] = 0
+def bad_input():
+    calls["n"] += 1
+    raise ValueError("amount 32O")
+try:
+    retry(bad_input)
+except ValueError:
+    pass
+else:
+    raise AssertionError('a ValueError should be raised, not swallowed')
+assert calls["n"] == 1, f'a ValueError must not be retried; bad_input was called {calls["n"]} times'
+calls["n"] = 0
+def down():
+    calls["n"] += 1
+    raise ConnectionError("still down")
+try:
+    retry(down)
+except ConnectionError:
+    pass
+else:
+    raise AssertionError('after the last attempt, re-raise the ConnectionError')
+assert calls["n"] == 3, f'with attempts=3, down should be called 3 times, not {calls["n"]}'`,h:'for attempt in range(1, attempts + 1): try: return func() / except ConnectionError as e: if attempt == attempts: raise; else log.warning(...) and loop again.'},
+  {q:'Write load(path, max_rate) for data/orders.csv. Reject a row if its amount is not a whole number, its customer is not in 1–7, or its status (stripped and upper-cased) is not DELIVERED, CANCELLED or PREPARING. Each reject is {"line": ..., "order_id": ..., "error": ...}. Return (good, rejects), but raise DataQualityError if the share of rejected rows is above max_rate.',starter:`import csv
+
+class DataQualityError(Exception):
+    pass
+
+ALLOWED = {"DELIVERED", "CANCELLED", "PREPARING"}
+
+def load(path, max_rate):
+    good, rejects = [], []
+    # read with csv.DictReader and enumerate(..., start=2)
+    return good, rejects
+`,sol:`import csv
+
+class DataQualityError(Exception):
+    pass
+
+ALLOWED = {"DELIVERED", "CANCELLED", "PREPARING"}
+
+def clean_row(row):
+    amount = int(row["amount"])
+    customer_id = int(row["customer_id"])
+    if customer_id not in range(1, 8):
+        raise ValueError(f"unknown customer {customer_id}")
+    status = row["status"].strip().upper()
+    if status not in ALLOWED:
+        raise ValueError(f"unknown status {status}")
+    return {"order_id": int(row["order_id"]), "amount": amount, "status": status}
+
+def load(path, max_rate):
+    good, rejects = [], []
+    with open(path, newline="", encoding="utf-8") as f:
+        for line_no, row in enumerate(csv.DictReader(f), start=2):
+            try:
+                good.append(clean_row(row))
+            except ValueError as e:
+                rejects.append({"line": line_no, "order_id": row["order_id"], "error": str(e)})
+    rate = len(rejects) / (len(good) + len(rejects))
+    if rate > max_rate:
+        raise DataQualityError(f"reject rate {rate:.1%} is above {max_rate:.0%}")
+    return good, rejects`,test:`res = load("data/orders.csv", 0.5)
+assert isinstance(res, tuple) and len(res) == 2, 'load should return (good, rejects)'
+good, rejects = res
+assert [r["line"] for r in rejects] == [12, 13, 14, 15], f'rejects should be lines 12, 13, 14, 15 (orders 110, 111, 112, 113); you have {[r["line"] for r in rejects]}'
+assert all("error" in r and "order_id" in r for r in rejects), 'each reject needs line, order_id and error'
+assert len(good) == 10, f'10 rows should be good; you have {len(good)}'
+try:
+    load("data/orders.csv", 0.25)
+except DataQualityError:
+    pass
+else:
+    raise AssertionError('4 of 14 rows (28.6%) is above 25%: load(path, 0.25) should raise DataQualityError')`,h:'int("") and int("32O") raise ValueError by themselves. Raise ValueError for the customer and status rules too, catch ValueError around each row, then compare len(rejects) / total with max_rate.'}
+]});
+}
+</script>
+</body>
+</html>
