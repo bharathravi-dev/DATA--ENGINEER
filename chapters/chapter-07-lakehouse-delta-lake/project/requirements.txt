@@ -1,0 +1,7 @@
+# Chapter 7 labs and mini project. Python 3.9+ and Java 17 (or 21) needed.
+# pip install -r requirements.txt
+pyspark==4.0.*
+delta-spark==4.0.*        # must match the Spark version: delta-spark 4.0.x <-> Spark 4.0.x
+pyarrow>=15               # Parquet / ORC / CSV / JSON readers and writers (labs 01, 03, 04)
+fastavro>=1.9             # Avro files (lab 01)
+pyiceberg[sql-sqlite,pyiceberg-core]>=0.9  # Apache Iceberg + local SQLite catalog; pyiceberg-core is needed for day() partitions (lab 14)

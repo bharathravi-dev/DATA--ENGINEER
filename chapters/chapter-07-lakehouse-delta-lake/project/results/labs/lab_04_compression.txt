@@ -1,0 +1,15 @@
+== Parquet, 1,000,000 orders, one file per codec ==
+(times are best of 3 on this machine; yours will differ)
+codec          size  vs none    write s     read s
+none        14.4 MB     100%      0.141      0.017
+snappy      10.5 MB      73%      0.151      0.015
+lz4         10.5 MB      73%      0.150      0.015
+gzip         7.8 MB      54%      0.877      0.017
+zstd         7.4 MB      51%      0.155      0.015
+
+== zstd has levels: higher = smaller but slower to write ==
+level          size    write s
+1            7.4 MB      0.156
+3            7.4 MB      0.161
+9            7.3 MB      0.243
+19           7.2 MB      3.370

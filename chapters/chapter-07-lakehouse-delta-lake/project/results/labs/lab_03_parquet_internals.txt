@@ -1,0 +1,49 @@
+== 1. The footer (metadata at the END of the file) ==
+file size        : 3.3 MB
+rows             : 200,000
+row groups       : 4
+columns          : 10
+footer size      : 5.5 KB
+created by       : parquet-cpp-arrow version 21.0.0
+
+row group        rows     compressed
+0              50,000       833.6 KB
+1              50,000       833.4 KB
+2              50,000       832.9 KB
+3              50,000       833.3 KB
+
+== 2. Column chunks in row group 0 ==
+column          type       codec          raw    on disk  encodings                  min .. max
+order_id        INT64      SNAPPY    488.5 KB   293.3 KB  PLAIN,RLE,RLE_DICTIONARY   1 .. 50000
+order_ts        INT64      SNAPPY    346.5 KB   304.6 KB  PLAIN,RLE,RLE_DICTIONARY   2026-03-01 08:00:00 .. 2026-03-01 22:59:58
+order_date      INT32      SNAPPY        78 B       82 B  PLAIN,RLE,RLE_DICTIONARY   2026-03-01 .. 2026-03-01
+city            BYTE_ARRAY SNAPPY     12.4 KB    12.4 KB  PLAIN,RLE,RLE_DICTIONARY   Bangalore .. Mumbai
+restaurant_id   INT64      SNAPPY     18.5 KB    18.5 KB  PLAIN,RLE,RLE_DICTIONARY   1 .. 6
+customer_id     INT64      SNAPPY    118.6 KB    99.0 KB  PLAIN,RLE,RLE_DICTIONARY   1 .. 5000
+status          BYTE_ARRAY SNAPPY     11.2 KB     9.4 KB  PLAIN,RLE,RLE_DICTIONARY   CANCELLED .. OUT_FOR_DELIVERY
+payment_method  BYTE_ARRAY SNAPPY     12.4 KB    12.4 KB  PLAIN,RLE,RLE_DICTIONARY   CARD .. UPI
+items           INT64      SNAPPY     18.5 KB    18.5 KB  PLAIN,RLE,RLE_DICTIONARY   1 .. 6
+total_amount    INT64      SNAPPY     69.2 KB    65.2 KB  PLAIN,RLE,RLE_DICTIONARY   80 .. 1100
+
+== 3. Dictionary encoding: few distinct values vs many ==
+city         distinct=4        dictionary page=True  raw=49.7 KB   on disk=49.7 KB
+status       distinct=3        dictionary page=True  raw=45.0 KB   on disk=37.7 KB
+customer_id  distinct=5,000    dictionary page=True  raw=474.4 KB  on disk=396.2 KB
+order_id     distinct=200,000  dictionary page=True  raw=1.9 MB    on disk=1.1 MB
+city column alone, no compression: plain=2.3 MB  with dictionary=49.7 KB
+
+== 4. Min/max stats: unsorted vs sorted, for WHERE total_amount > 1000 ==
+rows that really match: 4,504 of 200,000
+  UNSORTED file (orders in time order):
+    row group 0: min=80     max=1100   -> must read
+    row group 1: min=80     max=1100   -> must read
+    row group 2: min=80     max=1100   -> must read
+    row group 3: min=80     max=1100   -> must read
+    => 0 of 4 row groups skipped
+  SORTED by total_amount:
+    row group 0: min=80     max=263    -> SKIP (no row can match)
+    row group 1: min=263    max=381    -> SKIP (no row can match)
+    row group 2: min=381    max=606    -> SKIP (no row can match)
+    row group 3: min=606    max=1100   -> must read
+    => 3 of 4 row groups skipped
+  pyarrow read with filter -> 4,504 rows (same answer, fewer bytes read)

@@ -1,0 +1,24 @@
+== 1. UPDATE and DELETE ==
+    UPDATE 1 row   : numUpdatedRows=1, numCopiedRows=249, numRemovedFiles=1, numAddedFiles=1
+    DELETE by value: numDeletedRows=69, numCopiedRows=931, numRemovedFiles=4, numAddedFiles=2
+    rows now       : 931
+
+== 2. MERGE: an upsert ==
+    metrics: numSourceRows=5, numTargetRowsUpdated=3, numTargetRowsInserted=2, numTargetRowsDeleted=0, numTargetFilesRemoved=2, numTargetFilesAdded=1
++--------+----------------+
+|order_id|          status|
++--------+----------------+
+|       1|OUT_FOR_DELIVERY|
+|       2|OUT_FOR_DELIVERY|
+|       3|OUT_FOR_DELIVERY|
+|    5001|       DELIVERED|
+|    5002|       DELIVERED|
++--------+----------------+
+
+== 3. MERGE ... WHEN NOT MATCHED BY SOURCE THEN DELETE ==
+    updated=1 inserted=1 deleted=2
+    table now: [(1, 'Biryani Junction'), (2, 'Udupi Upahar Express'), (5, 'Chennai Tiffins')]
+
+== 4. Two source rows for the same order ==
+    MERGE FAILED: [DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE] Cannot perform Merge as multiple source rows matched and attempted to modify the same
+    after de-duplicating: {'order_id': 10, 'status': 'DELIVERED'}

@@ -1,0 +1,45 @@
+== 1. Three commits: write, append, delete ==
+    _delta_log now holds:
+      00000000000000000000.crc
+      00000000000000000000.json
+      00000000000000000001.crc
+      00000000000000000001.json
+      00000000000000000002.crc
+      00000000000000000002.json
+      _staged_commits
+
+== 2. What is inside each commit file ==
+    version 0:
+      commitInfo : operation=WRITE
+      metaData   : 10 columns (order_id, order_ts, order_date ...)
+      protocol   : minReader=1 minWriter=2
+      add        : part-00000-88e1050c-ba...  rows=500  14239 bytes
+      add        : part-00001-7f565712-d6...  rows=500  13889 bytes
+    version 1:
+      commitInfo : operation=WRITE
+      add        : part-00000-423fe292-2f...  rows=200  7595 bytes
+    version 2:
+      commitInfo : operation=DELETE
+      remove     : part-00000-88e1050c-ba...  dataChange=True
+      remove     : part-00001-7f565712-d6...  dataChange=True
+      remove     : part-00000-423fe292-2f...  dataChange=True
+      add        : part-00000-edc80c63-24...  rows=882  22511 bytes
+      add        : part-00001-dcc9c000-55...  rows=168  6922 bytes
+    rows now: 1050
+    parquet files on disk: 5 | files the log uses: 2
+
+== 3. Keep appending until version 10: a checkpoint appears ==
+      00000000000000000010.checkpoint.parquet
+      _last_checkpoint
+    _last_checkpoint says: {"version":10,"size":15,"sizeInBytes":22874,"numOfAddFiles":10,"checkpointSchema":{"type":
+    rows in the checkpoint file, by action type:
+      protocol  1
+      metaData  1
+      add       10
+      remove    3
+
+== 4. Two writers at the same time on the same rows ==
+    B (quick DELETE) : committed
+    A (slow UPDATE)  : FAILED [DELTA_CONCURRENT_APPEND] ConcurrentAppendException: Files were added to the root of the table by a concurrent update. Please try the operation again.
+    v0 WRITE
+    v1 DELETE
