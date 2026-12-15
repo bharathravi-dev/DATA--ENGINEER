@@ -1,0 +1,95 @@
+== Step 0: start fresh ==
+    deleted data/landing and lake
+== Step 1: day 1 lands, then bronze -> silver -> gold ==
+    landed events_2026-03-01.json: 2020 events (1000 new orders, 0 late DELIVERED for yesterday, 0 refunds, 20 duplicates)
+    landing files: 1, already in bronze: 0, new: 1
+    events_2026-03-01.json -> bronze v0 WRITE (numOutputRows=2020)
+    bronze now has 2020 rows
+    created silver with delta.enableChangeDataFeed = true
+    bronze events: 2020, after dropping duplicate event_ids: 2000
+    orders (latest event each): 1000
+    silver v1 MERGE: numTargetRowsInserted=1000, numTargetRowsUpdated=0, numTargetRowsCopied=0
+    silver by status: {'CANCELLED': 87, 'DELIVERED': 874, 'OUT_FOR_DELIVERY': 39}
+    first run: built gold from all of silver (silver v1)
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        874         0     385870
+== Step 2: run everything AGAIN with no new data (expect nothing to change) ==
+    landing files: 1, already in bronze: 1, new: 0
+    bronze now has 2020 rows
+    bronze events: 2020, after dropping duplicate event_ids: 2000
+    orders (latest event each): 1000
+    silver v2 MERGE: numTargetRowsInserted=0, numTargetRowsUpdated=0, numTargetRowsCopied=1000
+    silver by status: {'CANCELLED': 87, 'DELIVERED': 874, 'OUT_FOR_DELIVERY': 39}
+    silver v2 -> v2 changes: {}
+    no rows changed: gold untouched
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        874         0     385870
+== Step 3: day 2 lands (with late events and refunds for day 1) ==
+    landed events_2026-03-02.json: 2078 events (1000 new orders, 39 late DELIVERED for yesterday, 19 refunds, 20 duplicates)
+    landing files: 2, already in bronze: 1, new: 1
+    events_2026-03-02.json -> bronze v1 WRITE (numOutputRows=2078)
+    bronze now has 4098 rows
+    bronze events: 4098, after dropping duplicate event_ids: 4058
+    orders (latest event each): 2000
+    silver v3 MERGE: numTargetRowsInserted=1000, numTargetRowsUpdated=58, numTargetRowsCopied=942
+    silver by status: {'CANCELLED': 179, 'DELIVERED': 1765, 'OUT_FOR_DELIVERY': 37, 'REFUNDED': 19}
+    silver v3 -> v3 changes: {'insert': 1000, 'update_postimage': 58, 'update_preimage': 58}
+    rebuilt gold for 2 date(s): 2026-03-01, 2026-03-02
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        894        19     394508
+    2026-03-02      1000        871         0     389568
+== Step 4: day 3 lands ==
+    landed events_2026-03-03.json: 2070 events (1000 new orders, 37 late DELIVERED for yesterday, 13 refunds, 20 duplicates)
+    landing files: 3, already in bronze: 2, new: 1
+    events_2026-03-03.json -> bronze v2 WRITE (numOutputRows=2070)
+    bronze now has 6168 rows
+    bronze events: 6168, after dropping duplicate event_ids: 6108
+    orders (latest event each): 3000
+    silver v4 MERGE: numTargetRowsInserted=1000, numTargetRowsUpdated=50, numTargetRowsCopied=1950
+    silver by status: {'CANCELLED': 258, 'DELIVERED': 2675, 'OUT_FOR_DELIVERY': 35, 'REFUNDED': 32}
+    silver v4 -> v4 changes: {'insert': 1000, 'update_postimage': 50, 'update_preimage': 50}
+    rebuilt gold for 2 date(s): 2026-03-02, 2026-03-03
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        894        19     394508
+    2026-03-02      1000        895        13     401124
+    2026-03-03      1000        886         0     397159
+== Step 5: a buggy job breaks silver; RESTORE fixes it ==
+    last good silver version: v4
+    buggy job ran: UPDATE ... SET total_amount = total_amount * 100 WHERE order_date = 2026-03-03
+    silver v5 -> v5 changes: {'update_postimage': 1000, 'update_preimage': 1000}
+    rebuilt gold for 1 date(s): 2026-03-03
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        894        19     394508
+    2026-03-02      1000        895        13     401124
+    2026-03-03      1000        886         0   39715900
+    silver history (last 3):
+      v5 UPDATE   numUpdatedRows=1000
+      v4 MERGE    numUpdatedRows=-
+      v3 MERGE    numUpdatedRows=-
+    RESTORE -> silver v6 (num_removed_file_count=1, num_restored_file_count=1)
+    what RESTORE wrote to the change feed: {'delete': 3000, 'insert': 3000}
+    revenue for 2026-03-03 in silver now: 397159
+    silver v6 -> v6 changes: {'delete': 3000, 'insert': 3000}
+    rebuilt gold for 3 date(s): 2026-03-01, 2026-03-02, 2026-03-03
+    order_date    orders  delivered  refunded    revenue
+    2026-03-01      1000        894        19     394508
+    2026-03-02      1000        895        13     401124
+    2026-03-03      1000        886         0     397159
+== Step 6: maintenance (OPTIMIZE, VACUUM DRY RUN) ==
+    bronze OPTIMIZE: files 3 -> 1 (removed 3, added 1)
+    silver OPTIMIZE ZORDER BY (customer_id): files 1 -> 1 (removed 1, added 1)
+    gold   OPTIMIZE: files 1 -> 1 (removed 0, added 0)
+    bronze VACUUM DRY RUN (default 7 days): would delete 0 path(s)
+    silver VACUUM DRY RUN (default 7 days): would delete 1 path(s)
+            _change_data
+    gold   VACUUM DRY RUN (default 7 days): would delete 0 path(s)
+    silver history:
+      v0  CREATE TABLE
+      v1  MERGE
+      v2  MERGE
+      v3  MERGE
+      v4  MERGE
+      v5  UPDATE
+      v6  RESTORE
+      v7  OPTIMIZE
+Done. Tables are in lake/. Delete lake/ and data/landing/ to start again.

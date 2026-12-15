@@ -1,0 +1,36 @@
+== 1. Liquid clustering ==
+    clusteringColumns: ['city'] | numFiles before OPTIMIZE: 8
+    numFiles after OPTIMIZE: 1
+    table features: ['appendOnly', 'clustering', 'domainMetadata', 'invariants']
+    after ALTER ... CLUSTER BY (city, order_date): ['city', 'order_date']
+    PARTITIONED BY + CLUSTER BY -> Operation not allowed: Clustering and partitioning cannot both be specified. Please remove PARTITIONED BY if you want to ...
+
+== 2. Change Data Feed ==
+    extra columns: ['_change_type', '_commit_version', '_commit_timestamp']
++---------------+----------------+-----+
+|_commit_version|_change_type    |count|
++---------------+----------------+-----+
+|1              |insert          |10   |
+|2              |update_postimage|1    |
+|2              |update_preimage |1    |
+|3              |delete          |1    |
++---------------+----------------+-----+
+
+    the UPDATE as two rows (old image, new image):
++--------+---------+----------------+
+|order_id|   status|    _change_type|
++--------+---------+----------------+
+|       3|DELIVERED| update_preimage|
+|       3| REFUNDED|update_postimage|
++--------+---------+----------------+
+
+    _change_data folder: ['cdc-00000-452dc1a8-cc85-4de7-a7d0-2f1bf1fa9fc9.c000.snappy.parquet', 'cdc-00000-b01353a0-b06a-4df7-ad53-1b6b3b7d67f5.c000.snappy.parquet']
+    reading from version 2 only: 3 change rows
+
+== 3. Deletion vectors ==
+    deletion vectors false: numDeletedRows=1 numCopiedRows=99999 numRemovedFiles=1 numAddedFiles=1 numDeletionVectorsAdded=0
+        rows now: 99999 | parquet files: 2 | .bin files: []
+    deletion vectors true : numDeletedRows=1 numCopiedRows=0 numRemovedFiles=0 numAddedFiles=0 numDeletionVectorsAdded=1
+        rows now: 99999 | parquet files: 1 | .bin files: ['deletion_vector_8eeee04f-b22b-4ed3-a070-dd3e3f6bf024.bin']
+    REORG ... APPLY (PURGE): numRemovedFiles=1 numAddedFiles=1 numDeletionVectorsRemoved=1
+        rows now: 99999 | order 42 present: 0

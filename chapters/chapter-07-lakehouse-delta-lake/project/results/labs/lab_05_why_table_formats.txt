@@ -1,0 +1,16 @@
+== 1. PARQUET: write 1,000 good orders, then a crashing overwrite ==
+    rows before          : 1000
+    overwrite FAILED     : [USER_RAISED_EXCEPTION] bug in row 900 SQLSTATE: P0001
+    reading after crash  : ERROR [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. SQLSTATE: 42KD9
+    parquet files on disk: 0
+
+== 1. DELTA: write 1,000 good orders, then a crashing overwrite ==
+    rows before          : 1000
+    overwrite FAILED     : [TASK_WRITE_FAILED] Task failed while writing rows to file:/Users/bharathkumarr/self/learning/notes/DATA-ENGINEERING/cha ...
+    rows after the crash : 1000
+    parquet files on disk: 6
+    files the log uses   : 4 (the rest are leftovers of the failed job)
+
+== 2. UPDATE orders SET status = 'REFUNDED' WHERE order_id = 1 ==
+    parquet: ERROR UPDATE TABLE is not supported temporarily.
+    delta  : worked -> {'order_id': 1, 'status': 'REFUNDED'}

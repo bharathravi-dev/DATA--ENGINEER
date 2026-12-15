@@ -1,0 +1,30 @@
+== 1. Hidden partitioning: day(order_ts) ==
+    partition spec: [
+  1000: order_day: day(2)
+]
+    filter on order_ts for 1 March -> data files to read: 1 of 2
+    rows: 1000
+
+== 2. The files on disk ==
+    data/order_day=2026-03-01/00000-0-d58399bf-e474-4e94-9fe5-468862994c8f 13.3 KB
+    data/order_day=2026-03-02/00000-0-273af626-b794-4983-999e-0f23ebb45b39 13.0 KB
+    metadata/00000-75491343-fccd-416f-9ee1-a8b94b5d5914.metadata.json      1.0 KB
+    metadata/00001-a6ef1bc6-5692-40e0-9ae9-66434e726455.metadata.json      2.1 KB
+    metadata/00002-0261d56d-0e8c-4fa7-9655-279cd08005d6.metadata.json      3.0 KB
+    metadata/273af626-b794-4983-999e-0f23ebb45b39-m0.avro                  4.7 KB
+    metadata/d58399bf-e474-4e94-9fe5-468862994c8f-m0.avro                  4.7 KB
+    metadata/snap-1219468228982664676-0-d58399bf-e474-4e94-9fe5-468862994c 1.8 KB
+    metadata/snap-7374537932783564538-0-273af626-b794-4983-999e-0f23ebb45b 1.9 KB
+    metadata.json keys: ['current-schema-id', 'current-snapshot-id', 'default-sort-order-id', 'default-spec-id', 'format-version', 'last-column-id', 'last-partition-id', 'last-sequence-number', 'last-updated-ms', 'location', 'metadata-log', 'partition-specs'] ...
+    format-version: 2 | current-snapshot-id: 7374537932783564538
+
+== 3. Snapshots and time travel ==
+    snapshot 1219468228982664676  op=append  added-records=1000  total-records=1000  manifest-list=snap-1219468228982664676-0-d58399bf-e474-4e94-9fe5-468862994c8f.avro
+    snapshot 7374537932783564538  op=append  added-records=1000  total-records=2000  manifest-list=snap-7374537932783564538-0-273af626-b794-4983-999e-0f23ebb45b39.avro
+    rows now: 2000 | rows at first snapshot: 1000
+
+== 4. Schema evolution: add a column ==
+    schema now: ['order_id', 'order_ts', 'city', 'status', 'total_amount', 'tip_amount']
+    old row reads tip_amount as: None
+    parquet files rewritten by ADD COLUMN: 0
+    snapshots after schema change: 2 (schema changes make new metadata, not new data)

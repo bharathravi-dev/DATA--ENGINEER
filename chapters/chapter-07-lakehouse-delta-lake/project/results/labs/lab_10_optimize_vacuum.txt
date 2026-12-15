@@ -1,0 +1,24 @@
+== 1. Small files, then OPTIMIZE ==
+    after 40 appends : 40 files, average 53.1 KB
+    OPTIMIZE metrics : numFilesRemoved=40 numFilesAdded=1
+    after OPTIMIZE   : 1 file(s), average 1.3 MB
+    files still on disk (old ones wait for VACUUM): 41
+
+== 2. Data skipping with min/max stats ==
+    random order     files=8    WHERE customer_id = 4321 -> must read 8, skip 0
+    after ZORDER     files=4    WHERE customer_id = 4321 -> must read 1, skip 3
+      file part-00000-098  customer_id    1 .. 1251
+      file part-00001-7dc  customer_id 1247 .. 2544
+      file part-00002-e9a  customer_id 2540 .. 3698
+      file part-00003-220  customer_id 3694 .. 5000
+
+== 3. VACUUM ==
+    parquet files on disk: 53 | used by the current version: 4
+    VACUUM RETAIN 0 HOURS -> requirement failed: Are you sure you would like to vacuum files with such a low retention period? If you have
+    VACUUM DRY RUN (default 7 days) would delete: 0 files
+    VACUUM RETAIN 0 HOURS DRY RUN would delete: 49 files
+Deleted 49 files and directories in a total of 1 directories.
+    after VACUUM: parquet files on disk: 4
+    current version still reads: 100000 rows
+    versionAsOf 0, count(*) : 2500 rows  <- answered from log stats, no data file opened!
+    versionAsOf 0, SUM(total_amount) -> [FAILED_READ_FILE.FILE_NOT_EXIST] Encountered error while reading file file:/Users/bharathkumarr/self/learning/notes/DATA-ENGINEERING/chapters/chapter ...

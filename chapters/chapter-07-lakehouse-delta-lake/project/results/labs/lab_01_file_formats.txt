@@ -1,0 +1,27 @@
+== 1. Row layout vs column layout (first 3 orders, 4 columns) ==
+ROW-oriented (CSV, JSON, Avro): one order after another
+    1 | Bangalore | DELIVERED | 138
+    2 | Bangalore | DELIVERED | 125
+    3 | Bangalore | DELIVERED | 388
+COLUMN-oriented (Parquet, ORC): one column after another
+    order_id      1 | 2 | 3
+    city          Bangalore | Bangalore | Bangalore
+    status        DELIVERED | DELIVERED | DELIVERED
+    total_amount  138 | 125 | 388
+
+== 2. File size for 200,000 orders ==
+format                     size     vs CSV
+CSV                     16.6 MB       100%
+JSON (lines)            43.1 MB       260%
+Avro                     7.9 MB        48%
+Avro + deflate           2.7 MB        16%
+ORC (zstd)               1.8 MB        11%
+Parquet (snappy)         2.6 MB        16%
+
+== 3. SELECT SUM(total_amount): needs 1 of 10 columns ==
+format                       answer   bytes the reader must go through
+CSV                      88,857,371   the whole file: 16.6 MB
+JSON (lines)             88,857,371   the whole file: 43.1 MB
+Avro                     88,857,371   the whole file: 7.9 MB
+ORC (zstd)               88,857,371   only the total_amount streams
+Parquet (snappy)         88,857,371   only the total_amount column: 248.6 KB (9% of the file)

@@ -1,0 +1,54 @@
+== 1. Schema enforcement ==
+    append with an extra column            REFUSED [_LEGACY_ERROR_TEMP_DELTA_0007] A schema mismatch detected when writing to the Delta table (Table ID: 3d11d1f2-f7dd-474d ...
+    append total_amount as STRING          REFUSED [DELTA_FAILED_TO_MERGE_FIELDS] Failed to merge fields 'total_amount' and 'total_amount'
+    rows still: 100
+
+== 2. Schema evolution with mergeSchema ==
+    append extra column + mergeSchema      OK
+    last 3 columns now: items:int, total_amount:int, tip_amount:int
++-----------+---+
+|tip_is_null|  n|
++-----------+---+
+|      false|  5|
+|       true|100|
++-----------+---+
+
+    append WITHOUT payment_method          OK
+    rows with NULL payment_method: 5
+
+== 3. Change a type: overwriteSchema ==
+    mergeSchema, total_amount INT->STRING  REFUSED [DELTA_FAILED_TO_MERGE_FIELDS] Failed to merge fields 'total_amount' and 'total_amount'
+    overwrite + overwriteSchema            OK
+    total_amount is now: ['decimal(10,2)']
+
+== 4. Schema evolution in MERGE ==
+    MERGE, new rating column, autoMerge off OK
+    last 3 columns: items:int, total_amount:decimal(10,2), tip_amount:int
+    same MERGE with autoMerge on           OK
+    last 3 columns: total_amount:decimal(10,2), tip_amount:int, rating:int
++------+---+
+|rating|  n|
++------+---+
+|  NULL|107|
+|     5|  3|
++------+---+
+
+== 5. ALTER TABLE ==
+    ADD COLUMNS (coupon STRING)            OK
+    RENAME COLUMN items TO item_count      REFUSED [DELTA_UNSUPPORTED_RENAME_COLUMN] Column rename is not supported for your Delta table.
+    RENAME after column mapping on         OK
+    columns now: ['customer_id', 'status', 'payment_method', 'item_count', 'total_amount', 'tip_amount', 'rating', 'coupon']
++-------+-----------------+
+|version|operation        |
++-------+-----------------+
+|0      |WRITE            |
+|1      |WRITE            |
+|2      |WRITE            |
+|3      |WRITE            |
+|4      |MERGE            |
+|5      |MERGE            |
+|6      |ADD COLUMNS      |
+|7      |SET TBLPROPERTIES|
+|8      |RENAME COLUMN    |
++-------+-----------------+
+

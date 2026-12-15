@@ -1,0 +1,34 @@
+== 1. DESCRIBE HISTORY ==
+    v0   WRITE                  numOutputRows=1000
+    v1   WRITE                  numOutputRows=500
+    v2   UPDATE                 numUpdatedRows=113
+    v3   DELETE                 numDeletedRows=186
+
+== 2. Read old versions ==
+    versionAsOf 0   : rows=1000  revenue=443286   refunded=0
+    versionAsOf 1   : rows=1500  revenue=664870   refunded=0
+    versionAsOf 2   : rows=1500  revenue=664870   refunded=113
+    versionAsOf 3   : rows=1314  revenue=623410   refunded=99
+    SQL VERSION AS OF 1 : rows=1500  revenue=664870   refunded=0
+    timestampAsOf '2026-12-13 09:56:51.778' (the time of v1):
+                        rows=1500  revenue=664870   refunded=0
+    timestampAsOf 2020-01-01 (before the table existed):
+      The provided timestamp (2020-01-01 05:30:00.0) is before the earliest version available to this
+
+== 3. What changed between v1 and v3? ==
+    rows in v1 but not in v3 : 285
+    rows in v3 but not in v1 : 99
+    removed by city          : {'Bangalore': 37, 'Hyderabad': 24, 'Chennai': 186, 'Mumbai': 38}
+
+== 4. A bad write, then RESTORE ==
+    after the bug (v4)       : rows=1314  revenue=62341000 refunded=99
+    RESTORE metrics          : {'table_size_after_restore': 35345, 'num_of_files_after_restore': 2, 'num_removed_files': 2, 'num_restored_files': 2, 'removed_files_size': 35495, 'restored_files_size': 35345}
+    after RESTORE            : rows=1314  revenue=623410   refunded=99
+    history now:
+    v0   WRITE                  
+    v1   WRITE                  
+    v2   UPDATE                 
+    v3   DELETE                 
+    v4   UPDATE                 
+    v5   RESTORE                
+    the bug is still readable: rows=1314  revenue=62341000 refunded=99

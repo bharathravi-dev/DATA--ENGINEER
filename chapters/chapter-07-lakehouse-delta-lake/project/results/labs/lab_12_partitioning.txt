@@ -1,0 +1,21 @@
+== 1. PARTITIONED BY (order_date) ==
+    folders=30 files=31 average file=41.9 KB
+    first folders: ['order_date=2026-03-01', 'order_date=2026-03-02', 'order_date=2026-03-03']
+    PartitionFilters: [isnotnull(order_date), (order_date = 2026-03-15)]
+    rows=2000, files read rows from: 2 of 31
+    WHERE city = 'Mumbai' -> PartitionFilters: [] (not a partition column)
+
+== 2. PARTITIONED BY (customer_id): too many partitions ==
+    write took 85.8 s
+    folders=5000 files=9978 average file=2.9 KB
+    same data, not partitioned: write took 1.0 s, files=1, size=1.0 MB
+    total bytes: by_customer=28.1 MB vs flat=1.0 MB
+
+== 3. Revenue by city (best of 3 runs) ==
+    flat (1 file)  0.17 s
+    by_date        0.17 s
+    by_customer    5.61 s
+
+== 4. OPTIMIZE the over-partitioned table ==
+    numFilesRemoved=9956 numFilesAdded=4978
+    files in the current version now: 5000 (still about one per customer)
