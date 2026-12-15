@@ -1,0 +1,86 @@
+/* Calm reading theme shared by every FoodRun lesson page.
+   Loaded after each page's own <style>, so these values win.
+   Soft grounds, softened ink, one warm accent used only for gentle highlights. */
+:root{
+  --bg:light-dark(#fbfaf7,#17191d);
+  --ink:light-dark(#2a2d33,#e4e1db);
+  --mut:light-dark(#646a73,#9ca1a9);
+  --line:light-dark(#e8e4dd,#2c2f35);
+  --line2:light-dark(#d7d2c8,#3b3f46);
+  --pan:light-dark(#f4f1ea,#1e2025);
+  --card:light-dark(#ffffff,#23262b);
+  --hero:light-dark(#f5efe3,#1d1f24);
+  --acc:light-dark(#f0b257,#e2ad60);
+  --acc-ink:light-dark(#95580a,#f0c27e);
+  --bad:light-dark(#b42318,#f28b82);
+}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+h1{font-size:clamp(30px,3.8vw,42px)}
+h2{font-size:clamp(23px,2.6vw,29px)}
+h3{font-size:19px}
+p{line-height:1.7}
+.top{background:var(--hero);color:var(--ink);border-bottom:1px solid var(--line)}
+.top p{color:var(--mut)}
+.top a{color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.top .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px}
+code,pre,.frp-ed{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+
+/* softer controls: thin light edges instead of heavy black outlines */
+.btn,.frp-b,.mini,.chip,.seg,.tab,.ex,.ch,.tb,.op,.slot{border-width:1px}
+.btn,.frp-b,.mini,.chip,.seg{border-color:var(--line2);background:var(--card);color:var(--ink);font-weight:600}
+.btn:hover,.frp-b:hover,.mini:hover,.chip:hover{background:var(--pan);border-color:var(--mut)}
+.btn.pri,.frp-b.run{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.btn.pri:hover,.frp-b.run:hover{background:color-mix(in srgb,var(--acc) 85%,#000);border-color:transparent}
+.op{border-color:var(--line2)}
+.frp-ed{background:var(--card);border-color:var(--line2);font-size:15px}
+.frp-out{border-width:1px}
+.frp-t th{border-bottom:1px solid var(--line2);color:var(--mut);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
+select{border-width:1px;border-color:var(--line2)}
+
+/* theme switch */
+.themesw{display:inline-flex;gap:2px;padding:3px;border-radius:99px;border:1px solid var(--line2);background:var(--pan);margin-left:auto;flex:none}
+.themesw button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--mut);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.themesw button:hover{color:var(--ink)}
+.themesw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* ---------- shared lesson building blocks (use these class names in every lesson) ---------- */
+.lesson-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.learn{margin:0;padding-left:20px}
+.learn li{margin-bottom:4px}
+.before{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--mut)}
+.before b{color:var(--ink)}
+.step-no{display:inline-block;font-size:14px;font-weight:600;color:var(--acc-ink);margin-bottom:6px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 36px;align-items:start}
+.figure{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.figure .cap{font-size:14px;color:var(--mut);margin:10px 0 0}
+.plain{background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.plain b{color:var(--acc-ink)}
+.callout{border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card));border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}
+.callout.tip{border-left-color:var(--acc)}
+.callout h4{margin:0 0 4px;font-size:16px}
+.callout p:last-child{margin-bottom:0}
+details.deeper{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:14px 0}
+details.deeper>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;min-height:44px}
+details.deeper>summary::before{content:"+ ";color:var(--acc-ink)}
+details.deeper[open]>summary::before{content:"− "}
+details.deeper>div{padding:0 16px 14px}
+.try{margin-top:14px}
+.try>h3{font-size:17px;margin:0 0 8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.tbl{border-collapse:collapse;width:100%;font-size:15px}
+table.tbl th{text-align:left;font-weight:600;color:var(--mut);padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.cheat>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px}
+.cheat code{display:block;margin-top:4px;font-size:14px;white-space:pre-wrap}
+.kw{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--acc-ink)}
+.band.alt{background:var(--pan)}
+.lesson-foot{padding-top:8px}
+@media(max-width:860px){.lesson-intro,.split{grid-template-columns:minmax(0,1fr)}}
+.callout.tip{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+/* show <> != >= <= as typed: no font ligatures in code */
+code,pre,kbd,textarea,.frp-ed,.frq-code,.kw{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}

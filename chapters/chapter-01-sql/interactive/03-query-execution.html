@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a SQL Query Runs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g5:light-dark(#c4577a,#e597b0);--g0:light-dark(#8a8f96,#8d929a)}
+html{scroll-padding-top:20px}
+.mut{color:var(--mut)}
+.fine{font-size:14px;color:var(--mut)}
+.chg{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:12px 0}
+/* question vs SQL (step 1) */
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+.qcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.qcard .lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.eng{font-size:21px;line-height:2;margin:0}
+.ph{font:inherit;color:inherit;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px dashed var(--line2);border-radius:8px;padding:2px 6px;cursor:pointer;min-height:40px}
+.ql{display:block;width:100%;text-align:left;font:15px/1.5 "JetBrains Mono",monospace;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer;min-height:44px;align-items:center;white-space:pre-wrap}
+.ql b,.sqlbox b{color:var(--acc-ink);font-weight:600}
+.ph.on,.ql.on{background:color-mix(in srgb,var(--acc) 32%,transparent);border-color:var(--acc);border-style:solid}
+.qexp{min-height:56px;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--pan);border:1px solid var(--line)}
+/* growing SQL with run numbers */
+.sqlbox{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 12px;overflow-x:auto}
+.ln{display:flex;gap:10px;align-items:baseline;padding:4px 8px;border-radius:7px;white-space:pre;transition:background .3s}
+.ln .no{font-weight:700;font-size:19px;color:var(--mut);width:1.2em;flex:none}
+.ln code{font-size:14px;overflow-wrap:normal}
+.ln small{font-size:12px;color:var(--mut);font-family:"Inter",sans-serif}
+.ln.on{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.ln.on .no{color:var(--acc-ink)}
+.ln.ph code{color:var(--mut)}
+.ln.ph b{color:var(--mut)}
+.ln.done .no{color:var(--ink)}
+/* stages */
+.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.cnt{font-size:14px;font-weight:600;color:var(--ink)}
+.stage{position:relative;min-height:40px;transition:height .5s;overflow:hidden}
+.el{position:absolute;left:0;top:0;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap;overflow:hidden;transition:transform .7s cubic-bezier(.2,.7,.2,1) var(--dt,0ms),width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1),opacity .45s ease var(--do,0ms),background-color .3s,border-color .3s}
+.figure .el{background:var(--bg)}
+.el b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.el .v{font-variant-numeric:tabular-nums}
+.el .m{color:var(--mut);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+.el .c{font-size:13px;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--gc) 14%,transparent);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);overflow:hidden;text-overflow:ellipsis}
+.el.inb .c{display:none}
+.el.g{border-color:color-mix(in srgb,var(--gc) 45%,var(--line))}
+.el.res{background:color-mix(in srgb,var(--gc) 9%,var(--card));font-size:15px}
+.el.out{border-color:color-mix(in srgb,var(--bad) 60%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.el.out b{text-decoration:line-through;color:var(--mut)}
+.el i{color:var(--bad);font-style:normal;font-size:13px;font-weight:600}
+.el.lab{background:none;border:0;padding:0;height:24px;color:var(--mut);font-weight:600;text-overflow:ellipsis}
+.el.hd{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;height:28px;font-size:13px;color:var(--mut)}
+.el.hd b{color:var(--mut)}
+.el.hd em{font-style:normal;background:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--ink);padding:0 6px;border-radius:4px;font-weight:600;margin-left:6px}
+.el.bk{display:block;padding:0;background:color-mix(in srgb,var(--gc) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-radius:12px}
+.el.bk header{padding:6px 10px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.el.bk footer{position:absolute;left:0;right:0;bottom:0;padding:2px 10px 6px;font-size:13px;line-height:1.35;white-space:normal;color:var(--mut)}
+.el.bk.out{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.el.bk.out footer{color:var(--bad);font-weight:600}
+.el.bk.pass footer{color:var(--ink);font-weight:600}
+/* order rows with collapsible columns */
+.el.row,.el.th{gap:0}
+.k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;transition:flex-grow .6s,flex-basis .6s,opacity .4s,padding .6s}
+.k-id{flex:0 0 3.3em;font-weight:600;font-variant-numeric:tabular-nums}
+.k-st{flex:1.5 1 0}
+.k-pay{flex:1 1 0}
+.k-amt{flex:0 0 4.6em;text-align:right;padding-right:0;margin-left:auto;font-variant-numeric:tabular-nums}
+.el.th{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;font-size:12px;font-weight:600;color:var(--mut);align-items:flex-end;padding-bottom:4px}
+.el.th .k{white-space:normal;line-height:1.15;font-weight:600;overflow:visible;text-overflow:clip}
+.callout.tip{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.hc .k-st,.hc .k-pay{flex-grow:0;flex-basis:0;opacity:0;padding:0}
+.mk .k-st,.mk .k-pay{opacity:.4;text-decoration:line-through}
+.el .note{display:none;margin-left:auto;white-space:nowrap}
+.el.out .note{display:block}
+.el.out .k-amt{display:none}
+.el.out .k-id,.el.out .k-st{text-decoration:line-through;color:var(--mut)}
+/* written vs run order */
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.xfig{position:relative;height:230px}
+.xfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.xfig text{font:600 14px "Inter",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.xfig .rowlab{font:500 13px "Inter",sans-serif;fill:var(--mut)}
+.recipe{margin:0;padding-left:22px}
+.recipe li{margin-bottom:6px}
+.say{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:76px;margin:0 0 12px}
+.say p{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.ctl .grow{flex:1}
+.stepno{font-size:14px;color:var(--mut);white-space:nowrap}
+.line7{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 12px;padding:0}
+.line7 li{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;white-space:nowrap}
+.line7 li.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.line7 li.skip{color:var(--mut);font-weight:500;border-style:dashed}
+/* ladder */
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:760px}
+.rung{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:52px;padding:8px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 16px "Inter",sans-serif;cursor:pointer}
+.rung:hover{border-color:var(--mut)}
+.rung .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pan);border:1px solid var(--line2);font-size:14px}
+.rung .t{flex:1}
+.rung .tag{font-size:13px;font-weight:500;color:var(--mut);text-align:right}
+.rung.later{border-style:dashed}
+.rung[aria-expanded=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.rung[aria-expanded=true] .n{background:var(--acc);border-color:var(--acc);color:#1f1a12}
+.rbody{padding:8px 14px 4px 56px;font-size:16px}
+.rbody p{margin:0 0 6px}
+/* ordering game */
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.chip.no{border-color:var(--bad);color:var(--bad);animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.slot{min-height:44px;border:1px dashed var(--line2);border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 10px;font:600 15px "Inter",sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden}
+.slot.ok{border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 18%,var(--card));color:var(--ink)}
+.slot.ok b{color:var(--acc-ink)}
+.msg{font-weight:600;min-height:26px}
+/* error lab */
+.lab2{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:24px;align-items:start}
+.tabs{display:grid;gap:8px}
+.tab{text-align:left;min-height:52px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.labmain{display:grid;gap:12px;min-width:0}
+pre .bad{background:color-mix(in srgb,var(--bad) 14%,transparent);outline:1px solid color-mix(in srgb,var(--bad) 60%,transparent);border-radius:4px}
+pre .good{background:color-mix(in srgb,var(--acc) 26%,transparent);border-radius:4px}
+.scroll{overflow-x:auto}
+.strip{display:flex;list-style:none;margin:0;padding:4px 0 0;min-width:800px}
+.strip li{flex:1;text-align:center;position:relative;display:grid;justify-items:center;gap:2px}
+.strip li::before{content:"";position:absolute;top:14px;left:-50%;right:50%;height:2px;background:var(--line2);z-index:0}
+.strip li:first-child::before{display:none}
+.strip .n{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);background:var(--card);font:700 14px "Inter",sans-serif;transition:background .3s,color .3s,transform .3s}
+.strip .t{font:600 14px "Inter",sans-serif;white-space:nowrap}
+.strip .ct{font-size:13px;color:var(--mut);white-space:nowrap}
+.strip li.done .n{background:var(--mut);border-color:var(--mut);color:var(--bg)}
+.strip li.done::before,.strip li.on::before{background:var(--mut)}
+.strip li.on .n{background:var(--acc);color:#1f1a12;border-color:var(--acc);transform:scale(1.12)}
+.strip li.on .ct{color:var(--ink);font-weight:600}
+.strip li.off .n{border-style:dashed;color:var(--mut)}
+.strip li.off .t{color:var(--mut);font-weight:500}
+.mini{position:relative;padding:18px 0 6px;min-width:720px}
+.mini .strip{min-width:0}
+.mini li.bad .n{background:var(--bad);border-color:var(--bad);color:var(--bg);animation:sh .4s}
+.tok{position:absolute;top:10px;left:0;width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent);transition:left .35s ease;z-index:3;opacity:0}
+.err{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--bad);font-weight:600;overflow-wrap:anywhere}
+.emsg p{margin:0 0 8px}
+/* optimizer */
+.track{display:flex;flex-wrap:wrap;gap:14px 34px;margin:16px 0}
+.op{position:relative;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card);min-width:150px;max-width:240px}
+.op b{display:block;font-weight:600}
+.op span{font-size:14px;color:var(--mut)}
+.op.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.op:not(:last-child)::after{content:"→";position:absolute;right:-26px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--mut)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+/* sandbox */
+.mach{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+.side{display:grid;gap:16px}
+.panel{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.bld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bld label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.bld .wide{grid-column:1/-1}
+select{font:16px "Inter",sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);width:100%}
+.bld label.hv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.hv input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc-ink)}
+.hv output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc-ink);height:28px}
+.bld .off{opacity:.4}
+.xmain{display:grid;gap:12px;min-width:0}
+.stagewrap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--gc)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px dashed var(--line2);color:var(--mut);margin-bottom:8px}
+@media(max-width:980px){.mach,.lab2{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.qa,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.op{max-width:none;flex:1 1 100%}.op:not(:last-child)::after{content:"↓";right:auto;left:20px;top:auto;bottom:-24px;transform:none}.rbody{padding-left:14px}.eng{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.chip.no,.mini li.bad .n{animation:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>How a SQL query runs</h1>
+      <p>Lesson 03 of the SQL chapter. You will build one small query on FoodRun's 12 orders, one clause at a time, watch the database run it, and learn the order it really runs in. That order explains many confusing SQL errors.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Read a query as a question, where each clause does one job</li>
+        <li>Watch FROM, WHERE, SELECT, ORDER BY and LIMIT change the rows, one at a time</li>
+        <li>Know the order the database runs clauses in, and why SELECT is not first</li>
+        <li>Explain errors like "column does not exist" from that order</li>
+        <li>Tell the logical order apart from what the database physically does</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lesson 01 (tables, rows and columns) and lesson 02 (FoodRun's six tables and how to run a query). <b>New words here:</b> clause, query, logical order, alias. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 11</span>
+    <h2>A query is a question</h2>
+    <p class="plain"><b>In plain words:</b> a <b>query</b> is a question you ask the database, written in SQL. You'd ask a colleague "show me the 3 biggest delivered orders"; SQL says the same thing in a fixed pattern of parts.</p>
+    <div class="qa" id="qa">
+      <div class="qcard">
+        <p class="lbl">The question, in English</p>
+        <p class="eng"><button type="button" class="ph" data-k="sel">Show the order id and amount</button> of the <button type="button" class="ph" data-k="lim">3</button> <button type="button" class="ph" data-k="ord">biggest</button> <button type="button" class="ph" data-k="whe">delivered</button> <button type="button" class="ph" data-k="fro">orders</button>.</p>
+      </div>
+      <div class="qcard">
+        <p class="lbl">The same question, in SQL</p>
+        <button type="button" class="ql" data-k="sel"><b>SELECT</b>&nbsp;  order_id, total_amount</button>
+        <button type="button" class="ql" data-k="fro"><b>FROM</b>&nbsp;    orders</button>
+        <button type="button" class="ql" data-k="whe"><b>WHERE</b>&nbsp;   status = 'DELIVERED'</button>
+        <button type="button" class="ql" data-k="ord"><b>ORDER BY</b> total_amount DESC</button>
+        <button type="button" class="ql" data-k="lim"><b>LIMIT</b>&nbsp;   3;</button>
+      </div>
+    </div>
+    <p class="qexp" id="qexp" aria-live="polite">Point at, or tap, a phrase or a line. Its partner lights up.</p>
+    <p>Each line of that SQL is a <b>clause</b>: a keyword such as <span class="kw">SELECT</span> or <span class="kw">WHERE</span>, plus the words after it. Each clause does one job. All the clauses together, ending with a semicolon, make one query.</p>
+    <div class="callout"><h4>Common mistake</h4><p>Clauses must be written in a fixed order: SELECT, FROM, WHERE, ORDER BY, LIMIT. Put WHERE before FROM and you get a syntax error. (Capital letters are only a habit: <code>select</code> works too.)</p></div>
+    <div class="try"><h3>Try it</h3><div id="t-ask"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 11</span>
+    <h2>FROM: which table?</h2>
+    <p class="plain"><b>In plain words:</b> before anything else, the database must know where to look. FROM names the table. FoodRun keeps its orders in a table called <code>orders</code>, so the database starts there.</p>
+    <div class="split">
+      <div>
+        <div id="g1"></div>
+        <p>Now we build the question from Step 1 again, one clause at a time, in the order the database runs them. The circled number on each line is its place in that run order.</p>
+        <p>SQL can't run FROM on its own: every query needs a SELECT. For now we write <code>SELECT *</code>, where <code>*</code> means "every column". Step 4 replaces it.</p>
+        <p class="chg"><b>What changed:</b> nothing is filtered yet. All 12 orders come back.</p>
+      </div>
+      <div class="figure"><div id="f1"></div><p class="cap">Press Run this step: the database reads the whole orders table. It has 8 columns; 4 are shown to keep it small.</p></div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="t1"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 11</span>
+    <h2>WHERE: keep only the rows you want</h2>
+    <p class="plain"><b>In plain words:</b> WHERE is a filter. It checks each row against a condition and keeps the rows where the condition is true, like a guard at a gate asking every order "were you delivered?"</p>
+    <div class="split">
+      <div>
+        <div id="g2"></div>
+        <p><code>status = 'DELIVERED'</code> is the condition. Text values go in single quotes. Rows where it is false leave, and they never come back for the later clauses.</p>
+        <p class="chg"><b>What changed:</b> 12 rows became 9. Orders 105 (CANCELLED), 111 (PREPARING) and 112 (OUT_FOR_DELIVERY) are removed.</p>
+      </div>
+      <div class="figure"><div id="f2"></div><p class="cap">Each row is checked on its own. Rows that fail are struck out, then leave.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Writing <code>"DELIVERED"</code> in double quotes. In most databases double quotes mean a column name, so PostgreSQL looks for a column called DELIVERED. Use single quotes for text.</p></div>
+    <div class="try"><h3>Try it</h3><div id="t2"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 11</span>
+    <h2>SELECT: choose what to show</h2>
+    <p class="plain"><b>In plain words:</b> SELECT picks which columns appear in the answer, like deciding what goes on the plate. It doesn't remove rows. It only decides what you see.</p>
+    <div class="split">
+      <div>
+        <div id="g3"></div>
+        <p>Look at the run number: SELECT is written on the first line, but it runs third. Keep that in mind; Step 7 is about it.</p>
+        <p>WHERE used <code>status</code>, yet status is not in the answer. That works because WHERE ran first, while every column was still there.</p>
+        <p class="chg"><b>What changed:</b> still 9 rows, now only 2 columns: order_id and total_amount.</p>
+      </div>
+      <div class="figure"><div id="f3"></div><p class="cap">The columns SELECT does not name fade away. The rows stay.</p></div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="t3"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 11</span>
+    <h2>ORDER BY: sort the rows</h2>
+    <p class="plain"><b>In plain words:</b> ORDER BY sorts the answer. <code>DESC</code> means descending, biggest first. <code>ASC</code>, the default, means smallest first.</p>
+    <div class="split">
+      <div>
+        <div id="g4"></div>
+        <p>"Biggest" in the English question becomes <code>ORDER BY total_amount DESC</code>.</p>
+        <p class="chg"><b>What changed:</b> the same 9 rows, in a new order: ₹1046, ₹898, ₹796 and so on down to ₹200.</p>
+      </div>
+      <div class="figure"><div id="f4"></div><p class="cap">The rows slide into place, biggest total_amount at the top.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Trusting the order without ORDER BY. Without it, row order is never guaranteed, even if the rows look sorted today.</p></div>
+    <div class="try"><h3>Try it</h3><div id="t4"></div></div>
+  </div>
+</section>
+
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 11</span>
+    <h2>LIMIT: keep the first few</h2>
+    <p class="plain"><b>In plain words:</b> LIMIT keeps only the first few rows of the answer. It runs last, so "first" means first after sorting.</p>
+    <div class="split">
+      <div>
+        <div id="g5"></div>
+        <p>The query is complete, and it answers the question from Step 1.</p>
+        <p class="chg"><b>What changed:</b> 9 rows became 3: orders 108 (₹1046), 107 (₹898) and 106 (₹796).</p>
+      </div>
+      <div class="figure"><div id="f5"></div><p class="cap">Rows after the third are cut.</p></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: LIMIT in other databases</summary><div>
+      <p>LIMIT is PostgreSQL, MySQL, SQLite, Spark, Snowflake and BigQuery. SQL Server writes <code>SELECT TOP 3 ...</code>. Oracle and the SQL standard write <code>FETCH FIRST 3 ROWS ONLY</code> after ORDER BY. <code>OFFSET 3</code> skips rows first, for paging. Whatever the spelling, it runs last.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t5"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 11</span>
+    <h2>The surprise: written order is not run order</h2>
+    <p class="plain"><b>In plain words:</b> you write SELECT first, but the database runs it third. It reads the table, throws out rows, and only then picks the columns. The order the database runs the clauses in is called the <b>logical order</b>. It decides what the answer means.</p>
+    <div class="two">
+      <div class="figure">
+        <div class="xfig"><svg id="crossv" role="img" aria-label="Written order: SELECT, FROM, WHERE, ORDER BY, LIMIT. Run order: FROM, WHERE, SELECT, ORDER BY, LIMIT."></svg></div>
+        <p class="cap">Each line joins a clause where you write it (top) to where it runs (bottom). Only SELECT moves.</p>
+      </div>
+      <div>
+        <h3>Like cooking from a recipe</h3>
+        <p>A menu shows the dish name first, but the kitchen starts at the fridge.</p>
+        <ol class="recipe">
+          <li><b>FROM:</b> take the ingredients out of the fridge.</li>
+          <li><b>WHERE:</b> throw away the spoiled ones.</li>
+          <li><b>SELECT:</b> decide what goes on the plate.</li>
+          <li><b>ORDER BY:</b> arrange the plates.</li>
+          <li><b>LIMIT:</b> serve only the first few.</li>
+        </ol>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Replay the query in run order</h3>
+    <div class="split">
+      <div>
+        <div class="ctl"><button type="button" class="btn" id="rBack">Back</button><button type="button" class="btn pri" id="rNext">Next step</button><button type="button" class="btn" id="rRestart">Restart</button><span class="grow"></span><span class="stepno" id="rNo"></span></div>
+        <div class="say" id="rSay" aria-live="polite"></div>
+        <div id="rSql"></div>
+      </div>
+      <div class="figure"><div class="stage" id="rStage" aria-hidden="true"></div><p class="cap">The highlighted line on the left is the clause running now. Watch it jump around the written query.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 11</span>
+    <h2>Groups, gently: GROUP BY and HAVING</h2>
+    <p class="plain"><b>In plain words:</b> some questions are about groups, not single rows: "how many orders were paid by UPI, by card and by cash?" GROUP BY sorts the rows into buckets, one bucket per value. HAVING then throws away whole buckets.</p>
+    <p><b>This is a preview.</b> Lesson 06 teaches GROUP BY, COUNT and HAVING fully. Here you only need to see where they sit in the run order.</p>
+    <div class="split">
+      <div>
+        <div class="ctl"><button type="button" class="btn" id="gBack">Back</button><button type="button" class="btn pri" id="gNext">Next step</button><button type="button" class="btn" id="gRestart">Restart</button><span class="grow"></span><span class="stepno" id="gNo"></span></div>
+        <div class="say" id="gSay" aria-live="polite"></div>
+        <div id="gSql"></div>
+        <p><code>COUNT(*)</code> counts the rows in each bucket. <code>AS order_count</code> gives that column a nickname. A nickname like this is called an <b>alias</b>. It is created by SELECT, so it only exists from SELECT onward.</p>
+        <p>Where the two new clauses go in the run order:</p>
+        <ol class="line7" id="line7"></ol>
+      </div>
+      <div class="figure"><div class="stage" id="gStage" aria-hidden="true"></div><p class="cap">Rows drop into a bucket for their payment_method. The count is shown under each bucket.</p></div>
+    </div>
+    <div class="callout"><h4>Common mistake</h4><p>Writing <code>WHERE COUNT(*) &gt; 2</code>. WHERE runs before GROUP BY, when the buckets don't exist yet, so there is nothing to count. Filter rows with WHERE; filter groups with HAVING.</p></div>
+    <p class="fine">SQLite happens to list the groups alphabetically (CARD, CASH, UPI). Without ORDER BY, that order is not guaranteed.</p>
+    <div class="try"><h3>Try it</h3><div id="t-group"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 11</span>
+    <h2>The full run order</h2>
+    <p class="plain"><b>In plain words:</b> here is the whole line. Every query runs in this order and skips the clauses it doesn't use. Two new ones, window functions and DISTINCT, join the line, so in the full list SELECT is ⑥.</p>
+    <p>Tap a rung to open it. Dashed rungs come in later lessons; for now you only need to know where they sit.</p>
+    <ol class="ladder" id="ladder"></ol>
+    <div class="try"><h3>Try it</h3><p>Say the run order out loud before you press Run: FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT. Then predict the answer.</p><div id="t-full"></div></div>
+    <h3 style="margin-top:22px">Test yourself</h3>
+    <p>Tap the clauses in the order the database runs them.</p>
+    <div class="chips" id="gpool"></div>
+    <div class="slots" id="gans"></div>
+    <p class="msg" id="gmsg" aria-live="polite"></p>
+    <button type="button" class="btn" id="greset">Shuffle again</button>
+  </div>
+</section>
+
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 11</span>
+    <h2>Why it matters: errors the run order explains</h2>
+    <p class="plain"><b>In plain words:</b> a clause can only use what earlier clauses have already made. Ask for something too early and the database says it doesn't exist. Each error below comes from that one rule.</p>
+    <p>Pick an error, press Run it and watch where it stops. The error text is PostgreSQL's. Then press Try it in SQLite to see what this page's database does: SQLite is more lenient about some of them.</p>
+    <div class="lab2">
+      <div class="tabs" id="etabs" role="tablist" aria-label="Errors"></div>
+      <div class="labmain">
+        <pre id="ecode"></pre>
+        <div class="scroll"><div class="mini"><ol class="strip" id="estrip"></ol><span class="tok" id="tok"></span></div></div>
+        <div class="emsg" id="emsg" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="erun">Run it</button><button type="button" class="btn" id="efix">Show the fix</button><button type="button" class="btn" id="elite">Try it in SQLite</button></div>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="t-err"></div></div>
+    <details class="deeper"><summary>Go deeper: how other databases bend these rules</summary><div>
+      <p><b>Aliases.</b> PostgreSQL, SQL Server and Oracle reject a SELECT alias in WHERE. SQLite accepts it, and also in HAVING. MySQL allows aliases in HAVING. Spark SQL, Snowflake and BigQuery allow some alias reuse. Don't rely on it in interviews; write portable SQL.</p>
+      <p><b>Non-grouped columns.</b> Older MySQL versions, with <code>ONLY_FULL_GROUP_BY</code> turned off, quietly return a random value for a column that is not grouped. SQLite does the same. That is a hidden bug. PostgreSQL, SQL Server, Oracle and modern MySQL reject the query.</p>
+      <p><b>Filtering on a window function.</b> The CTE wrapper works everywhere. Databricks, Snowflake, BigQuery and Teradata also have <code>QUALIFY</code>, a clause that runs after window functions:</p>
+      <pre>SELECT order_id
+FROM orders
+QUALIFY ROW_NUMBER() OVER (ORDER BY total_amount DESC) = 1;</pre>
+      <p>SQLite and PostgreSQL don't have QUALIFY, so the playground can't run this one. Use the CTE version.</p>
+    </div></details>
+    <h3 style="margin-top:22px">WHERE or HAVING? Filter rows early</h3>
+    <div class="split">
+      <div>
+        <pre>-- Faster: drop rows first, then group
+SELECT payment_method, COUNT(*)
+FROM orders
+WHERE payment_method = 'UPI'
+GROUP BY payment_method;
+
+-- Slower: group all 12 rows, then drop groups
+SELECT payment_method, COUNT(*)
+FROM orders
+GROUP BY payment_method
+HAVING payment_method = 'UPI';</pre>
+      </div>
+      <div>
+        <p>Both return UPI with 7 orders. The first throws rows away at ②, so GROUP BY has less to sort. The second builds every bucket at ③ and throws two away at ④.</p>
+        <div class="callout tip"><h4>Rule</h4><p>Filter rows in WHERE. Use HAVING only for conditions on aggregates such as COUNT(*). Modern optimizers often rewrite the slow form for you, but don't rely on that.</p></div>
+        <p><b>Other common mistakes:</b> using an alias in WHERE or GROUP BY in a database that doesn't allow it; filtering on a window function without a CTE or QUALIFY; assuming a row order without ORDER BY.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 11</span>
+    <h2>Logical order vs what the database really does</h2>
+    <p class="plain"><b>In plain words:</b> the logical order says what the answer means. The database is free to do the work in a smarter order, as long as the answer comes out the same. The part that plans this is called the optimizer.</p>
+    <p>A common trick is <b>predicate pushdown</b>: apply the WHERE filter while reading the table, before joining it to another one. JOIN glues each order to its rider; lesson 08 teaches it.</p>
+    <div class="seg" role="group" aria-label="Plan view"><button type="button" id="olog" aria-pressed="true">Logical order</button><button type="button" id="oopt" aria-pressed="false">What the optimizer may do</button></div>
+    <div class="track" id="otrack">
+      <div class="op" id="oa"><b>Read orders</b><span>12 rows</span></div>
+      <div class="op" id="ob2"><b>Read delivery_partners</b><span>5 rows</span></div>
+      <div class="op" id="oc"><b>JOIN</b><span>10 rows</span></div>
+      <div class="op" id="od"><b>WHERE status = 'DELIVERED'</b><span>9 rows</span></div>
+    </div>
+    <p id="otext" aria-live="polite"></p>
+    <p>You can see the plan the database picked with <code>EXPLAIN</code>. In SQLite it is <code>EXPLAIN QUERY PLAN</code>. Lesson 14 reads plans properly; here, notice that it says SCAN orders (read every row) and that it uses a temporary B-tree, a sorting structure, for ORDER BY.</p>
+    <details class="deeper"><summary>Go deeper: what optimizers do, and EXPLAIN in each database</summary><div>
+      <ul>
+        <li><b>Predicate pushdown:</b> apply WHERE filters before or while reading the data, even before joins.</li>
+        <li><b>Join reordering:</b> join the small tables first.</li>
+        <li><b>Choosing the access path:</b> use an index instead of reading the whole table.</li>
+        <li><b>Partition pruning:</b> skip whole files or partitions (Spark, Delta, Hive, Snowflake, BigQuery).</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Database</th><th>Show the plan</th></tr></thead><tbody>
+        <tr><td>PostgreSQL</td><td><code>EXPLAIN ANALYZE SELECT ...</code></td></tr>
+        <tr><td>MySQL</td><td><code>EXPLAIN SELECT ...</code> / <code>EXPLAIN ANALYZE SELECT ...</code> (8.0.18+)</td></tr>
+        <tr><td>SQL Server</td><td><code>SET SHOWPLAN_TEXT ON;</code> or "Display Estimated Execution Plan" in SSMS</td></tr>
+        <tr><td>Oracle</td><td><code>EXPLAIN PLAN FOR SELECT ...;</code> then <code>SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);</code></td></tr>
+        <tr><td>Spark / Databricks</td><td><code>EXPLAIN FORMATTED SELECT ...</code> or <code>df.explain()</code></td></tr>
+        <tr><td>Snowflake</td><td><code>EXPLAIN SELECT ...</code> and the Query Profile in the UI</td></tr>
+        <tr><td>BigQuery</td><td>The "Execution details" tab after running</td></tr>
+        <tr><td>SQLite (this page)</td><td><code>EXPLAIN QUERY PLAN SELECT ...</code></td></tr>
+      </tbody></table></div>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t-plan"></div></div>
+  </div>
+</section>
+
+<section class="band" id="together">
+  <div class="in">
+    <span class="badge">Optional sandbox: uses JOIN (lesson 08) and GROUP BY (lesson 06)</span>
+    <h2>Put it all together</h2>
+    <p>Skip this if it feels like too much; come back after lessons 06 and 08. It is FoodRun's version of the walkthrough in the notes: which riders carry the biggest delivered orders on average? Change the query on the left, then step through all the clauses on the right.</p>
+    <div class="mach">
+      <div class="side">
+        <div class="panel"><h3>The query</h3><div class="sqlbox" id="xsql"></div><p class="fine">Circled numbers are the run order. The highlighted line is running now.</p></div>
+        <div class="panel">
+          <h3>Change the query</h3>
+          <div class="bld">
+            <label>Join type<select id="xjn"><option value="INNER">INNER JOIN</option><option value="LEFT">LEFT JOIN</option></select></label>
+            <label>Group by<select id="xgb"><option value="1">partner_name</option><option value="0">no grouping</option></select></label>
+            <label class="wide">Where<select id="xwh"><option value="none">no WHERE</option><option value="del" selected>o.status = 'DELIVERED'</option><option value="bike">p.vehicle = 'Bike'</option><option value="big">o.total_amount &gt; 300</option></select></label>
+            <label id="xagw">Aggregate<select id="xag"><option>AVG</option><option>COUNT</option><option>MAX</option><option>SUM</option></select></label>
+            <label>Order by<select id="xob"><option value="desc">highest first</option><option value="asc">lowest first</option><option value="none">no ORDER BY</option></select></label>
+            <div class="wide" id="xhvw">
+              <label class="hv"><input type="checkbox" id="xhv" checked> HAVING <span id="xagl">AVG(o.total_amount)</span> &gt; <output id="xhtv">400</output></label>
+              <input type="range" id="xht" min="0" max="1100" step="50" value="400" aria-label="HAVING threshold">
+            </div>
+            <label class="wide">Limit<select id="xlm"><option value="0">no LIMIT</option><option>1</option><option value="2" selected>2</option><option>3</option><option>5</option></select></label>
+          </div>
+        </div>
+      </div>
+      <div class="xmain">
+        <div class="scroll" id="xstripbox"><ol class="strip" id="xstrip"></ol></div>
+        <div class="ctl"><button type="button" class="btn" id="xreset">Restart</button><button type="button" class="btn" id="xback">Back</button><button type="button" class="btn pri" id="xnext">Next step</button><span class="grow"></span><span class="stepno" id="xstepno"></span></div>
+        <div class="say" id="xsay" aria-live="polite"></div>
+        <div class="stagewrap"><div class="stage" id="xstage" aria-hidden="true"></div>
+          <div class="legend"><span style="--gc:var(--g1)"><i></i>Ramesh</span><span style="--gc:var(--g2)"><i></i>Sana</span><span style="--gc:var(--g3)"><i></i>Vijay</span><span style="--gc:var(--g4)"><i></i>Kiran</span><span style="--gc:var(--g5)"><i></i>Imran</span><span style="--gc:var(--g0)"><i></i>no rider (NULL)</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="try"><h3>Check it against the real database</h3><p>The animation is a model. Load the query and run it in SQLite: the result should match the last step. Groups appear here in first-seen order; a real database may list them in any order.</p><div class="row" style="margin-bottom:10px"><button type="button" class="btn" id="xload">Load the query above</button></div><div id="t-box"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>You write</b><code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT</code></div>
+      <div><b>It runs (logical order)</b><code>① FROM / JOIN  ② WHERE  ③ GROUP BY  ④ HAVING  ⑤ window  ⑥ SELECT  ⑦ DISTINCT  ⑧ ORDER BY  ⑨ LIMIT</code></div>
+      <div><b>Alias in WHERE: repeat the expression</b><code>WHERE total_amount + 40 &gt; 800</code></div>
+      <div><b>Filter rows / filter groups</b><code>WHERE status = 'DELIVERED'
+HAVING COUNT(*) &gt; 2</code></div>
+      <div><b>Filter on a window function</b><code>WITH r AS (SELECT order_id, ROW_NUMBER() OVER (ORDER BY total_amount DESC) AS rn FROM orders)
+SELECT order_id FROM r WHERE rn = 1;</code></div>
+      <div><b>Order is only guaranteed with</b><code>ORDER BY total_amount DESC</code></div>
+      <div><b>Top N</b><code>ORDER BY … LIMIT 3   -- SQL Server: TOP 3; Oracle: FETCH FIRST 3 ROWS ONLY</code></div>
+      <div><b>See the physical plan</b><code>EXPLAIN QUERY PLAN SELECT …   -- PostgreSQL: EXPLAIN ANALYZE</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. What is the logical order of execution of a SQL query?</b><br>FROM / JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT / OFFSET / TOP.</p>
+      <p><b>Q. Why can't you use a column alias in WHERE?</b><br>The alias is created at SELECT (⑥), and WHERE runs at ②, so the alias doesn't exist yet. Repeat the expression, or compute it in a CTE and filter that.</p>
+      <p><b>Q. WHERE vs HAVING: what's the difference, and can HAVING be used without GROUP BY?</b><br>WHERE filters rows before grouping; HAVING filters groups after it, and can use aggregates. Yes: without GROUP BY the whole table is one group, e.g. <code>SELECT COUNT(*) FROM orders HAVING COUNT(*) &gt; 5</code> returns 12.</p>
+      <p><b>Q. When are window functions evaluated?</b><br>After WHERE, GROUP BY and HAVING, just before SELECT. So WHERE can't filter on them; wrap them in a CTE or use QUALIFY.</p>
+      <p><b>Q. Is a result's order guaranteed without ORDER BY?</b><br>No, never, even if it looks sorted.</p>
+      <p><b>Q. Why does <code>SELECT payment_method, COUNT(*) AS c FROM orders GROUP BY payment_method HAVING c &gt; 2</code> work in MySQL but fail in PostgreSQL?</b><br>HAVING (④) runs before SELECT (⑥), so by the standard <code>c</code> doesn't exist yet. MySQL (and SQLite) allow SELECT aliases in HAVING as an extension; PostgreSQL follows the standard. Portable fix: <code>HAVING COUNT(*) &gt; 2</code>.</p>
+      <p><b>Q. If the order is fixed, how can the optimizer filter before a join?</b><br>The logical order defines the meaning of the result, not the physical steps. The optimizer may push filters down, reorder joins, use indexes or prune partitions, as long as the result is the same.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CIRC='①②③④⑤⑥⑦⑧⑨';
+const RH=34,P=40;
+const CUST=Object.fromEntries(FR.T.customers.rows.map(r=>[r[0],r[1]]));
+const ORD=FR.rowsOf('orders').map(o=>({id:o.order_id,st:o.status,pay:o.payment_method,amt:o.total_amount,pid:o.partner_id,cust:CUST[o.customer_id]}));
+const BY=Object.fromEntries(ORD.map(o=>[o.id,o]));
+const ALL=ORD.map(o=>o.id),DEL=ORD.filter(o=>o.st==='DELIVERED').map(o=>o.id);
+const SORTED=DEL.slice().sort((a,b)=>BY[b].amt-BY[a].amt),TOP=SORTED.slice(0,3);
+
+/* ---------- a stage: absolutely placed cards that move between layouts ---------- */
+const stageRO=new ResizeObserver(es=>es.forEach(e=>e.target._st&&e.target._st.repaint()));
+const mkStage=el=>{
+  const nodes={};let cur=null,lastW=0;
+  const paint=L=>{
+    let H=0;
+    for(const k in L){
+      const s=L[k];let n=nodes[k],fresh=false;
+      if(!n){n=nodes[k]=document.createElement('div');el.appendChild(n);fresh=true}
+      n.className='el '+(s.cls||'');
+      if(s.html!==undefined&&n._h!==s.html){n.innerHTML=s.html;n._h=s.html}
+      if(s.note!==undefined){const t=n.querySelector('.note');if(t)t.textContent=s.note}
+      if(s.gc)n.style.setProperty('--gc',s.gc);
+      const t=`translate(${s.x}px,${s.y}px)`,h=(s.h||RH)+'px';
+      if(fresh){n.style.transition='none';n.style.transform=t;n.style.width=s.w+'px';n.style.height=h;n.style.opacity=0;void n.offsetWidth;n.style.transition=''}
+      n.style.setProperty('--do',(s.do||0)+'ms');
+      n.style.transform=t;n.style.width=s.w+'px';n.style.height=h;n.style.opacity=s.o??1;n.style.zIndex=s.z||2;
+      n._x=s.x;n._y=s.y;
+      H=Math.max(H,s.y+(s.h||RH));
+    }
+    for(const k in nodes)if(!L[k]){const n=nodes[k];n.style.setProperty('--do','0ms');n.style.opacity=0;n.style.transform=`translate(${(n._x||0)+28}px,${n._y||0}px)`}
+    el.style.height=(H+6)+'px';
+  };
+  const api={el,tok:0,show(f){cur=f;lastW=el.clientWidth;paint(f(lastW))},repaint(){const w=el.clientWidth;if(cur&&w&&w!==lastW){lastW=w;paint(cur(w))}}};
+  el._st=api;stageRO.observe(el);
+  return api;
+};
+const playBeats=(st,beats,gap,done)=>{const id=++st.tok;beats.forEach((b,i)=>setTimeout(()=>{if(id!==st.tok)return;st.show(b);if(i===beats.length-1&&done)done()},RM?0:i*gap))};
+
+/* ---------- the order rows: order_id, status, payment_method, total_amount ---------- */
+const HDR='<span class="k k-id">order_<wbr>id</span><span class="k k-st">status</span><span class="k k-pay">payment_<wbr>method</span><span class="k k-amt">total_<wbr>amount</span>';
+const rowH=o=>`<span class="k k-id">${o.id}</span><span class="k k-st" title="${o.st}">${o.st}</span><span class="k k-pay">${o.pay}</span><span class="k k-amt">₹${o.amt}</span><i class=note></i>`;
+const tLayout=s=>W=>{
+  const L={lab:{x:0,y:0,w:W,h:24,cls:'lab',html:s.lab}};
+  if(!s.ids.length)return L;
+  const cc=s.cols==='sel'?' hc':s.cols==='mk'?' mk':'',w=s.cols==='sel'?Math.min(W,260):W;
+  L.hd={x:0,y:30,w,h:34,cls:'th'+cc,html:HDR};
+  s.ids.forEach((id,i)=>{const out=!!(s.out&&s.out[id]);L['r'+id]={x:out?12:0,y:72+i*P,w:w-(out?12:0),cls:'row'+cc+(out?' out':''),html:rowH(BY[id]),note:out?s.out[id]:'',do:s.stagger?i*45:0}});
+  return L;
+};
+const outOf=(ids,keep,note)=>Object.fromEntries(ids.filter(i=>!keep.includes(i)).map(i=>[i,note]));
+const nFail=ALL.length-DEL.length,nCut=SORTED.length-TOP.length;
+const S={
+  empty:tLayout({ids:[],lab:'The orders table on disk. Nothing read yet.'}),
+  from:tLayout({ids:ALL,stagger:1,lab:`FROM orders: all ${ALL.length} rows`}),
+  whereMark:tLayout({ids:ALL,out:outOf(ALL,DEL,'removed'),lab:`WHERE: ${nFail} rows fail the test`}),
+  where:tLayout({ids:DEL,lab:`${DEL.length} rows pass WHERE`}),
+  selMark:tLayout({ids:DEL,cols:'mk',lab:'SELECT keeps 2 columns'}),
+  sel:tLayout({ids:DEL,cols:'sel',lab:`${DEL.length} rows, 2 columns`}),
+  ord:tLayout({ids:SORTED,cols:'sel',lab:'ORDER BY: biggest first'}),
+  limMark:tLayout({ids:SORTED,cols:'sel',out:outOf(SORTED,TOP,'cut by LIMIT'),lab:`LIMIT 3: ${nCut} rows are cut`}),
+  lim:tLayout({ids:TOP,cols:'sel',lab:`Result: ${TOP.length} rows`})
+};
+const BEATS=[[S.empty],[S.from],[S.whereMark,S.where],[S.selMark,S.sel],[S.ord],[S.limMark,S.lim]];
+
+/* ---------- the growing query ---------- */
+const GL=[{r:3,k:'SELECT',t:'order_id, total_amount',ph:'*'},{r:1,k:'FROM',t:'orders'},{r:2,k:'WHERE',t:"status = 'DELIVERED'"},{r:4,k:'ORDER BY',t:'total_amount DESC'},{r:5,k:'LIMIT',t:'3'}];
+const glines=n=>GL.filter(l=>l.r<=n||l.r===3);
+const growHTML=(n,on,done)=>{const ls=glines(n);return '<div class=sqlbox>'+ls.map((l,i)=>{const ph=l.r>n,cls=l.r===on?' on':done&&done(l.r)?' done':'';return `<div class="ln${cls}${ph?' ph':''}"><span class=no>${ph?'':CIRC[l.r-1]}</span><code><b>${l.k.padEnd(8)}</b> ${esc(ph?l.ph:l.t)}${i===ls.length-1?';':''}</code>${ph?'<small>for now</small>':''}</div>`}).join('')+'</div>'};
+const growText=n=>glines(n).map(l=>`${l.k} ${l.r>n?l.ph:l.t}`).join('\n')+';';
+
+/* ---------- step 1: question vs SQL ---------- */
+const QX={sel:'<b>SELECT</b> says which columns to show: order_id and total_amount ("the order id and amount").',fro:'<b>FROM</b> says which table to look in: orders.',whe:"<b>WHERE</b> keeps only rows that match: status = 'DELIVERED'.",ord:'<b>ORDER BY</b> sorts the rows: total_amount DESC means biggest first.',lim:'<b>LIMIT 3</b> keeps only the first 3 rows.'};
+const qa=$('#qa');
+const qhi=k=>{if(!QX[k])return;qa.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===k));$('#qexp').innerHTML=QX[k]};
+['mouseover','focusin','click'].forEach(ev=>qa.addEventListener(ev,e=>{const t=e.target.closest('[data-k]');if(t)qhi(t.dataset.k)}));
+FR.mount($('#t-ask'),{id:'l03-ask',rows:5,sql:"SELECT order_id, total_amount\nFROM orders\nWHERE status = 'DELIVERED'\nORDER BY total_amount DESC\nLIMIT 3;"});
+
+/* ---------- steps 2-6: one clause at a time ---------- */
+const TXT=[[`Before: nothing read`,`Read: ${ALL.length} rows`],[`Before: ${ALL.length} rows`,`${ALL.length} rows → ${DEL.length} rows`],[`Before: ${DEL.length} rows, 4 columns`,`${DEL.length} rows, 2 columns`],[`Before: ${DEL.length} rows, unsorted`,`${DEL.length} rows, biggest first`],[`Before: ${SORTED.length} rows`,`${SORTED.length} rows → ${TOP.length} rows`]];
+const stepFig=(el,n)=>{
+  el.innerHTML=`<div class=fctl><button type=button class="btn pri">Run this step</button><button type=button class=btn>Reset</button><span class=cnt aria-live=polite></span></div><div class=stage aria-hidden=true></div>`;
+  const [run,rs]=el.querySelectorAll('button'),cnt=el.querySelector('.cnt'),st=mkStage(el.querySelector('.stage'));
+  const before=BEATS[n-1][BEATS[n-1].length-1];let ran=false;
+  const reset=()=>{st.tok++;st.show(before);cnt.textContent=TXT[n-1][0];run.textContent='Run this step';ran=false};
+  const play=()=>{cnt.textContent='Running…';playBeats(st,BEATS[n],950,()=>{cnt.textContent=TXT[n-1][1];run.textContent='Run again';ran=true})};
+  run.onclick=()=>{if(ran){reset();setTimeout(play,RM?0:450)}else play()};
+  rs.onclick=reset;reset();
+};
+for(let n=1;n<=5;n++){
+  $('#g'+n).innerHTML=growHTML(n,n);
+  stepFig($('#f'+n),n);
+  FR.mount($('#t'+n),{id:'l03-s'+n,rows:Math.max(3,glines(n).length+1),sql:growText(n)});
+}
+
+/* ---------- step 7: written vs run order, and the replay ---------- */
+const WR=['SELECT','FROM','WHERE','ORDER BY','LIMIT'],RU=['FROM','WHERE','SELECT','ORDER BY','LIMIT'];
+const cv=$('#crossv');let crossOn=null;
+const drawCross=()=>{
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  const cw=W/5,sh=W<470,y1=46,y2=H-54,act=crossOn||'SELECT';
+  const lb=s=>sh?s.replace(' BY',''):s;
+  let o=`<text class=rowlab x="0" y="14">You write</text><text class=rowlab x="0" y="${H-4}">It runs</text>`;
+  WR.forEach((c,i)=>{const j=RU.indexOf(c),xa=cw*(i+.5),xb=cw*(j+.5),hot=c===act;
+    o+=`<path d="M${xa},${y1} C${xa},${(y1+y2)/2} ${xb},${(y1+y2)/2} ${xb},${y2}" fill="none" stroke="${hot?'var(--acc)':c==='SELECT'?'var(--acc-ink)':'var(--mut)'}" stroke-width="${hot?5:c==='SELECT'?2.5:1.5}" stroke-opacity="${hot?1:.55}"${!hot&&c==='SELECT'?' stroke-dasharray="6 5"':''} stroke-linecap="round"/>`});
+  WR.forEach((c,i)=>o+=`<text x="${cw*(i+.5)}" y="${y1-12}" text-anchor="middle"${c===act?' style="fill:var(--acc-ink)"':''}>${lb(c)}</text>`);
+  RU.forEach((c,j)=>o+=`<text x="${cw*(j+.5)}" y="${y2+22}" text-anchor="middle"${c===act?' style="fill:var(--acc-ink)"':''}>${CIRC[j]} ${lb(c)}</text>`);
+  cv.innerHTML=o;
+};
+const crossRO=new ResizeObserver(drawCross);crossRO.observe(cv);
+const RSAY=['Press <b>Next step</b> to run the finished query the way the database does. Watch which written line lights up.',
+  `<b>① FROM runs first</b>, though it is written second. The database reads orders: ${ALL.length} rows.`,
+  `<b>② WHERE runs next</b> and removes the ${nFail} rows that are not DELIVERED. ${DEL.length} are left.`,
+  '<b>③ SELECT runs now</b>, third, though it is written first. It keeps order_id and total_amount.',
+  '<b>④ ORDER BY</b> sorts what SELECT produced, biggest first.',
+  `<b>⑤ LIMIT runs last</b> and keeps the first 3. Done: orders ${TOP.join(', ')}.`];
+const rst=mkStage($('#rStage'));let rc=0;
+const rGo=(i,animate)=>{
+  rc=Math.max(0,Math.min(5,i));
+  $('#rSql').innerHTML=growHTML(5,rc,r=>r<rc);
+  $('#rSay').innerHTML=`<p>${RSAY[rc]}</p>`;
+  $('#rNo').textContent=`Step ${rc} of 5`;
+  $('#rBack').disabled=rc===0;$('#rNext').disabled=rc===5;
+  crossOn=rc?RU[rc-1]:null;drawCross();
+  if(animate)playBeats(rst,BEATS[rc],950);else{rst.tok++;rst.show(BEATS[rc][BEATS[rc].length-1])}
+};
+$('#rNext').onclick=()=>rGo(rc+1,true);$('#rBack').onclick=()=>rGo(rc-1,false);$('#rRestart').onclick=()=>rGo(0,false);
+rGo(0,false);
+
+/* ---------- step 8: groups ---------- */
+const PAYS=['UPI','CARD','CASH'],PC={UPI:'var(--g2)',CARD:'var(--g1)',CASH:'var(--g3)'};
+const CNT=Object.fromEntries(PAYS.map(p=>[p,ORD.filter(o=>o.pay===p).length]));
+const KEEP=PAYS.filter(p=>CNT[p]>2),DROP=PAYS.filter(p=>CNT[p]<=2);
+const gcard=o=>`<b>${o.id}</b><span class=c>${o.pay}</span>`;
+const gLayout=st=>W=>{
+  const L={};const lab=t=>L.lab={x:0,y:0,w:W,h:24,cls:'lab',html:t};
+  if(st===0){lab(`orders: ${ORD.length} rows`);ORD.forEach((o,i)=>L['e'+o.id]={x:0,y:30+i*P,w:Math.min(W,240),gc:PC[o.pay],cls:'g',html:gcard(o)});return L}
+  if(st<3){
+    lab(st===1?`GROUP BY payment_method: ${PAYS.length} buckets`:`HAVING COUNT(*) > 2: ${KEEP.length} of ${PAYS.length} kept`);
+    const bw=(W-20)/3,mx=Math.max(...PAYS.map(p=>CNT[p])),h=34+mx*P+48;
+    PAYS.forEach((p,c)=>{
+      const x=c*(bw+10),out=st===2&&CNT[p]<=2;
+      L['b'+p]={x,y:30,w:bw,h,gc:PC[p],cls:'bk'+(out?' out':st===2?' pass':''),z:1,o:out?.6:1,html:`<header>${p}</header><footer>COUNT(*) = ${CNT[p]}${st===2?(out?'<br>not &gt; 2: removed':'<br>&gt; 2: kept'):''}</footer>`};
+      ORD.filter(o=>o.pay===p).forEach((o,i)=>L['e'+o.id]={x:x+8,y:30+34+i*P,w:bw-16,gc:PC[p],cls:'g inb'+(out?' out':''),o:out?.6:1,html:gcard(o)});
+    });
+    return L;
+  }
+  lab(`SELECT: one row per bucket, ${KEEP.length} rows`);
+  const w=Math.min(W,300);
+  L.hdr={x:0,y:30,w,h:28,cls:'hd',html:'<b>payment_method</b><span>order_count<em>new here</em></span>'};
+  KEEP.forEach((p,i)=>{
+    L['r'+p]={x:0,y:66+i*P,w,gc:PC[p],cls:'g res',do:350,html:`<b>${p}</b><span class=v>${CNT[p]}</span>`};
+    ORD.filter(o=>o.pay===p).forEach(o=>L['e'+o.id]={x:0,y:66+i*P,w,o:0,gc:PC[p],cls:'g inb',html:gcard(o)});
+  });
+  return L;
+};
+const GSQL=[['SELECT  ','payment_method, COUNT(*) AS order_count'],['FROM    ','orders'],['GROUP BY ','payment_method'],['HAVING  ','COUNT(*) > 2']];
+const GON=[1,2,3,0];
+const GSAY=[`The ${ORD.length} orders, each with its payment_method. Question: how many orders per payment method? Press <b>Next step</b>.`,
+  `<b>GROUP BY payment_method</b> drops each row into the bucket for its value: ${PAYS.length} buckets. COUNT(*) counts each one: ${PAYS.map(p=>p+' '+CNT[p]).join(', ')}.`,
+  `<b>HAVING COUNT(*) &gt; 2</b> keeps only buckets with more than 2 rows. ${DROP.join(', ')} has ${DROP.map(p=>CNT[p]).join(', ')}, so it is removed. HAVING filters groups; WHERE filters rows.`,
+  `<b>SELECT</b> runs after HAVING and makes one result row per bucket: payment_method and COUNT(*) AS order_count. The alias order_count is born here.`];
+const gst=mkStage($('#gStage'));let gc=0;
+const gGo=i=>{
+  gc=Math.max(0,Math.min(3,i));
+  $('#gSql').innerHTML='<div class=sqlbox>'+GSQL.map((l,j)=>`<div class="ln${j===GON[gc]?' on':''}"><code><b>${esc(l[0])}</b>${esc(l[1])}${j===GSQL.length-1?';':''}</code></div>`).join('')+'</div>';
+  $('#gSay').innerHTML=`<p>${GSAY[gc]}</p>`;$('#gNo').textContent=`Step ${gc} of 3`;
+  $('#gBack').disabled=gc===0;$('#gNext').disabled=gc===3;
+  gst.show(gLayout(gc));
+};
+$('#gNext').onclick=()=>gGo(gc+1);$('#gBack').onclick=()=>gGo(gc-1);$('#gRestart').onclick=()=>gGo(0);
+gGo(0);
+$('#line7').innerHTML=[['FROM'],['WHERE','skip'],['GROUP BY','new'],['HAVING','new'],['SELECT'],['ORDER BY','skip'],['LIMIT','skip']].map((c,i)=>`<li class="${c[1]||''}">${CIRC[i]} ${c[0]}</li>`).join('');
+$('#line7').insertAdjacentHTML('afterend','<p class=fine>Dashed: in the line, but not used by this query. Highlighted: the two new clauses, after WHERE and before SELECT.</p>');
+FR.mount($('#t-group'),{id:'l03-group',rows:5,sql:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) > 2;',examples:[
+  {label:'Orders per method',sql:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nGROUP BY payment_method;'},
+  {label:'Add HAVING',sql:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) > 2;'},
+  {label:'WHERE first, then groups',sql:"SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nWHERE status = 'DELIVERED'\nGROUP BY payment_method;"}]});
+
+/* ---------- step 9: the ladder and the ordering game ---------- */
+const RUNG=[
+  ['FROM / JOIN','Pick the table to read. JOIN glues a second table on, for example each order with its rider; you meet JOIN in lesson 08.','Take the ingredients out of the fridge.','Step 2 · JOIN: lesson 08',0],
+  ['WHERE','Keep only the rows that pass a condition, checking one row at a time.','Throw away the spoiled ones.','Step 3',0],
+  ['GROUP BY','Sort the rows into buckets, one per value.','Sort them into bowls.','Step 8 · lesson 06',0],
+  ['HAVING','Keep only the buckets that pass a condition, such as COUNT(*) > 2.','Discard the bowls you don\'t need.','Step 8 · lesson 06',0],
+  ['Window functions','Compare each row with other rows without merging them, for example number the orders 1, 2, 3 by size. You meet these in lesson 10.','Compare items across bowls without mixing them.','lesson 10',1],
+  ['SELECT','Choose the columns to show, and give them names (aliases).','Decide what goes on the plate.','Step 4',0],
+  ['DISTINCT','Remove rows that are exact copies. SELECT DISTINCT payment_method gives 3 rows, not 12.','Remove identical plates.','lesson 04',1],
+  ['ORDER BY','Sort the result. It can use SELECT aliases, because SELECT already ran.','Arrange the plates.','Step 5',0],
+  ['LIMIT / OFFSET / TOP','Keep only the first few rows (OFFSET skips some first).','Serve only the first few.','Step 6',0]];
+const lad=$('#ladder');
+lad.innerHTML=RUNG.map((r,i)=>`<li><button type=button class="rung${r[4]?' later':''}" aria-expanded=false aria-controls="rb${i}"><span class=n>${i+1}</span><span class=t>${r[0]}</span><span class=tag>${r[3]}</span></button><div class=rbody id="rb${i}" hidden><p>${esc(r[1])}</p><p class=mut>In the kitchen: ${esc(r[2].charAt(0).toLowerCase()+r[2].slice(1))}</p></div></li>`).join('');
+lad.addEventListener('click',e=>{const b=e.target.closest('.rung');if(!b)return;const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);b.nextElementSibling.hidden=!open});
+FR.mount($('#t-full'),{id:'l03-full',rows:6,autorun:false,sql:'SELECT DISTINCT payment_method\nFROM orders\nWHERE total_amount > 300\nORDER BY payment_method\nLIMIT 2;'});
+const GORD=['FROM','WHERE','GROUP BY','HAVING','Window','SELECT','DISTINCT','ORDER BY','LIMIT'];
+let pool=[],got=0,miss=0;
+const gDraw=msg=>{
+  $('#gpool').innerHTML=pool.map(c=>`<button type=button class=chip data-c="${c}">${c}</button>`).join('');
+  $('#gans').innerHTML=GORD.map((c,i)=>`<span class="slot ${i<got?'ok':''}">${i<got?`<b>${i+1}</b>${c}`:i+1}</span>`).join('');
+  $('#gmsg').textContent=msg;
+};
+const gReset=()=>{pool=GORD.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}got=0;miss=0;gDraw('Which clause runs first?')};
+$('#gpool').addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+  if(c===GORD[got]){got++;pool=pool.filter(x=>x!==c);gDraw(got===GORD.length?(miss?`Done, with ${miss} wrong tap${miss>1?'s':''}. Shuffle and try for zero.`:`Perfect: all ${GORD.length} in order with no mistakes.`):'Yes. What runs next?')}
+  else{miss++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('#gmsg').textContent=`Not yet: ${c} runs at place ${GORD.indexOf(c)+1}. What runs at place ${got+1}?`}
+});
+$('#greset').onclick=gReset;gReset();
+
+/* ---------- step 10: error lab ---------- */
+const ST=['FROM','WHERE','GROUP BY','HAVING','Window','SELECT','DISTINCT','ORDER BY','LIMIT'];
+const CASES=[
+  {t:'Alias in WHERE',sql:'SELECT order_id, total_amount + 40 AS with_fee\nFROM orders\nWHERE with_fee > 800;',line:2,at:1,err:'ERROR:  column "with_fee" does not exist',
+    why:'WHERE runs at ②. The alias with_fee is only created at ⑥ SELECT, so at ② there is no such column.',lite:'SQLite is lenient here: it accepts aliases in WHERE, so this runs below. PostgreSQL, SQL Server and Oracle reject it, so write the fix.',
+    fix:'SELECT order_id, total_amount + 40 AS with_fee\nFROM orders\nWHERE total_amount + 40 > 800;',fl:2,fw:'Repeat the expression in WHERE. Or compute with_fee in a CTE first (lesson 09) and filter that.'},
+  {t:'Aggregate in WHERE',sql:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nWHERE COUNT(*) > 2\nGROUP BY payment_method;',line:2,at:1,err:'ERROR:  aggregate functions are not allowed in WHERE',
+    why:'COUNT(*) counts the rows in a bucket, and the buckets are only made at ③ GROUP BY. At ② WHERE each order is still on its own.',lite:'SQLite rejects it too, with "misuse of aggregate: COUNT()".',
+    fix:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) > 2;',fl:3,fw:'HAVING runs at ④, after the buckets exist.'},
+  {t:'Window function in WHERE',sql:'SELECT order_id\nFROM orders\nWHERE ROW_NUMBER() OVER (ORDER BY total_amount DESC) = 1;',line:2,at:1,err:'ERROR:  window functions are not allowed in WHERE',
+    why:'ROW_NUMBER() numbers the rows 1, 2, 3 in a chosen order. It is a window function (lesson 10), and window functions run at ⑤, after WHERE has finished.',lite:'SQLite rejects it too, with "misuse of window function ROW_NUMBER()".',
+    fix:'WITH r AS (\n  SELECT order_id,\n         ROW_NUMBER() OVER (ORDER BY total_amount DESC) AS rn\n  FROM orders\n)\nSELECT order_id FROM r WHERE rn = 1;',fl:5,fw:'Number the rows in a CTE, a named step that runs first (lesson 09), then filter in the outer query. Snowflake, BigQuery and Databricks also offer QUALIFY.'},
+  {t:'Column not in GROUP BY',sql:'SELECT payment_method, order_id, COUNT(*)\nFROM orders\nGROUP BY payment_method;',line:0,at:5,err:'ERROR:  column "orders.order_id" must appear in the GROUP BY clause or be used in an aggregate function',
+    why:'After ③ GROUP BY, the UPI bucket holds 7 order_ids. At ⑥ SELECT there is one output row per bucket, so which order_id should it show?',lite:'SQLite is lenient here: it runs and quietly shows one order_id per bucket, as old MySQL did. That is a hidden bug, not an answer.',
+    fix:'SELECT payment_method, COUNT(*) AS order_count\nFROM orders\nGROUP BY payment_method;',fl:0,fw:'Show only grouped columns and aggregates. To see the biggest order in each group, you will use a window function in lesson 10.'}];
+let ec=0,rid=0,eShown='bad';
+const tok=$('#tok');
+$('#estrip').innerHTML=ST.map((s,i)=>`<li><span class=n>${i+1}</span><span class=t>${s}</span></li>`).join('');
+const eLis=()=>[...$('#estrip').children];
+const code=(src,ln,cls)=>src.split('\n').map((l,i)=>i===ln?`<span class=${cls}>${esc(l)}</span>`:esc(l)).join('\n');
+const posTok=i=>{const li=eLis()[i];tok.style.left=(li.offsetLeft+li.offsetWidth/2-7)+'px'};
+const eShow=i=>{
+  ec=i;rid++;eShown='bad';
+  $('#etabs').innerHTML=CASES.map((c,j)=>`<button type=button class=tab role=tab aria-selected="${j===i}" data-e="${j}">${c.t}</button>`).join('');
+  $('#ecode').innerHTML=code(CASES[i].sql,-1,'');
+  eLis().forEach(l=>l.className='');tok.style.opacity=0;
+  $('#emsg').innerHTML='<p>Press <b>Run it</b> to send this query through the run order.</p>';
+};
+const eWalk=(to,end)=>{
+  const id=++rid;tok.style.transition='none';posTok(0);void tok.offsetWidth;tok.style.transition='';tok.style.opacity=1;
+  eLis().forEach(l=>l.className='');
+  let i=0;
+  const step=()=>{if(id!==rid)return;posTok(i);eLis()[i].className=i===to&&!end?'':'done';if(i===to){if(end)end();return}i++;setTimeout(step,RM?0:380)};
+  step();
+};
+$('#etabs').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)eShow(+b.dataset.e)});
+$('#erun').onclick=()=>{
+  const c=CASES[ec];eShown='bad';$('#ecode').innerHTML=code(c.sql,-1,'');$('#emsg').innerHTML='<p>Running…</p>';
+  const id=rid+1;eWalk(c.at,null);
+  setTimeout(()=>{if(id!==rid)return;eLis()[c.at].className='bad';$('#ecode').innerHTML=code(c.sql,c.line,'bad');$('#emsg').innerHTML=`<p class=err>${esc(c.err)}</p><p>${c.why}</p><p class=mut>${c.lite}</p>`},RM?0:380*c.at+340);
+};
+$('#efix').onclick=()=>{
+  const c=CASES[ec];eShown='fix';$('#ecode').innerHTML=code(c.fix,c.fl,'good');$('#emsg').innerHTML='<p>Running the fixed query…</p>';
+  const id=rid+1;eWalk(8,()=>{if(id===rid)$('#emsg').innerHTML=`<p><b>It runs.</b> ${c.fw}</p>`});
+};
+const errApi=FR.mount($('#t-err'),{id:'l03-err',rows:6,keep:false,autorun:false,sql:CASES[0].sql});
+$('#elite').onclick=()=>{const c=CASES[ec];errApi.set(eShown==='fix'?c.fix:c.sql,true);$('#t-err').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})};
+eShow(0);
+
+/* ---------- step 11: optimizer ---------- */
+const OT={log:{ids:['oa','ob2','oc','od'],a:'12 rows',c:'10 rows',d:["WHERE status = 'DELIVERED'",'9 rows'],t:'Logically, both tables are read in full, joined into 10 rows (orders 105 and 111 have no rider yet), and only then filtered down to the 9 delivered ones.'},
+  opt:{ids:['od','oa','ob2','oc'],a:'9 rows',c:'9 rows',d:['WHERE pushed into the read','only delivered orders'],t:'The optimizer can apply the status filter while reading orders, so only 9 orders reach the join. The join then gives the same 9 rows with less work. On big tables, partition pruning goes further and skips whole files.'}};
+const setOpt=m=>{
+  const box=$('#otrack'),els=[...box.children],first=new Map(els.map(e=>[e,e.getBoundingClientRect()])),o=OT[m];
+  o.ids.forEach(id=>box.appendChild(document.getElementById(id)));
+  $('#oa span').textContent=o.a;$('#oc span').textContent=o.c;$('#od b').textContent=o.d[0];$('#od span').textContent=o.d[1];
+  $('#od').classList.toggle('hot',m==='opt');$('#otext').textContent=o.t;
+  $('#olog').setAttribute('aria-pressed',m==='log');$('#oopt').setAttribute('aria-pressed',m==='opt');
+  if(!RM)els.forEach(e=>{const a=first.get(e),b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.7,.2,1)'})});
+};
+$('#olog').onclick=()=>setOpt('log');$('#oopt').onclick=()=>setOpt('opt');setOpt('log');
+FR.mount($('#t-plan'),{id:'l03-plan',rows:6,sql:"EXPLAIN QUERY PLAN\nSELECT order_id, total_amount\nFROM orders\nWHERE status = 'DELIVERED'\nORDER BY total_amount DESC\nLIMIT 3;"});
+
+/* ---------- optional sandbox: the full query with a join and groups ---------- */
+const PART=Object.fromEntries(FR.rowsOf('delivery_partners').map(p=>[p.partner_id,p]));
+const GC={Ramesh:'var(--g1)',Sana:'var(--g2)',Vijay:'var(--g3)',Kiran:'var(--g4)',Imran:'var(--g5)',NULL:'var(--g0)'};
+const XST=[{k:'from',n:1,t:'FROM / JOIN'},{k:'where',n:2,t:'WHERE'},{k:'group',n:3,t:'GROUP BY'},{k:'having',n:4,t:'HAVING'},{k:'window',n:5,t:'Window'},{k:'select',n:6,t:'SELECT'},{k:'distinct',n:7,t:'DISTINCT'},{k:'order',n:8,t:'ORDER BY'},{k:'limit',n:9,t:'LIMIT'}];
+const NUM={start:0,from:1,where:2,group:3,having:4,select:6,order:8,limit:9};
+const WH={del:{sql:"o.status = 'DELIVERED'",f:r=>r.status==='DELIVERED'},bike:{sql:"p.vehicle = 'Bike'",f:r=>r.pn===null?null:r.veh==='Bike'},big:{sql:'o.total_amount > 300',f:r=>r.amt>300}};
+const AG={AVG:{sql:'AVG(o.total_amount)',a:'avg_order',f:v=>v.reduce((a,b)=>a+b,0)/v.length,max:1100,step:50,def:400},COUNT:{sql:'COUNT(*)',a:'orders',f:v=>v.length,max:4,step:1,def:1},MAX:{sql:'MAX(o.total_amount)',a:'max_order',f:v=>Math.max(...v),max:1100,step:50,def:500},SUM:{sql:'SUM(o.total_amount)',a:'total_value',f:v=>v.reduce((a,b)=>a+b,0),max:2500,step:100,def:1000}};
+const rs=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const fv=v=>Q.ag==='COUNT'?String(v):rs(v);
+const names=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const chip=pn=>`<span class=c>${pn??'NULL'}</span>`;
+const card=(name,mid,val)=>`<b>${name}</b>${mid}<span class=v>${val}</span>`;
+const LH=30;
+let Q,R,steps,cur=0;
+const readQ=()=>({jn:$('#xjn').value,wh:$('#xwh').value,gb:$('#xgb').value==='1',ag:$('#xag').value,hv:$('#xhv').checked,ht:+$('#xht').value,ob:$('#xob').value,lm:+$('#xlm').value});
+const run=q=>{
+  const joined=ORD.map(o=>{const p=o.pid==null?null:PART[o.pid];return {id:o.id,pid:o.pid,status:o.st,amt:o.amt,cust:o.cust,pn:p?p.partner_name:null,veh:p?p.vehicle:null}});
+  const afterJoin=joined.filter(r=>q.jn==='LEFT'||r.pn!==null);
+  const w=WH[q.wh];
+  const afterWhere=afterJoin.filter(r=>!w||w.f(r)===true);
+  let groups=null,afterHaving=null,sel;
+  if(q.gb){
+    const m=new Map();
+    afterWhere.forEach(r=>{const k=r.pn??'NULL';if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+    groups=[...m].map(([k,rows])=>({k,rows,v:AG[q.ag].f(rows.map(r=>r.amt))}));
+    groups.forEach(g=>g.ok=!q.hv||g.v>q.ht);
+    afterHaving=groups.filter(g=>g.ok);
+    sel=afterHaving.map(g=>({key:'g'+g.k,k:g.k,label:g.k,v:g.v,members:g.rows.map(r=>r.id)}));
+  }else sel=afterWhere.map(r=>({key:'o'+r.id,k:r.pn??'NULL',label:String(r.id),v:r.amt,members:[r.id]}));
+  const ord=q.ob==='none'?sel.slice():sel.slice().sort((a,b)=>q.ob==='desc'?b.v-a.v:a.v-b.v);
+  const lim=q.lm?ord.slice(0,q.lm):ord;
+  return {joined,afterJoin,afterWhere,groups,afterHaving,sel,ord,lim};
+};
+const mkSteps=q=>['start','from',q.wh!=='none'&&'where',q.gb&&'group',q.gb&&q.hv&&'having','select',q.ob!=='none'&&'order',q.lm&&'limit'].filter(Boolean);
+const count=k=>({from:R.afterJoin.length+' rows',where:R.afterWhere.length+' rows',group:R.groups&&R.groups.length+' groups',having:R.afterHaving&&R.afterHaving.length+' groups',select:R.sel.length+' rows',order:R.ord.length+' rows',limit:R.lim.length+' rows'}[k]);
+const layout=(st,W)=>{
+  const L={};
+  const lab=(k,txt,x=0,w=W)=>L[k]={x,y:0,w,h:24,cls:'lab',html:txt};
+  const resRows=(list,mode)=>{
+    const A=AG[Q.ag];
+    L.hdr={x:0,y:LH,w:W,h:28,cls:'hd',html:Q.gb?`<b>partner_name</b><span>${A.a}${mode==='select'?'<em>new here</em>':''}</span>`:'<b>order_id</b><span>partner_name · total_amount</span>'};
+    list.forEach((r,i)=>{
+      const out=mode==='limit'&&i>=Q.lm,val=out?'<i>cut by LIMIT</i>':fv(r.v);
+      L['r'+r.key]={x:out?14:0,y:LH+36+i*P,w:W-(out?14:0),gc:GC[r.k],cls:'g res'+(out?' out':''),do:mode==='select'?(Q.gb?450:0):0,html:Q.gb?card(r.k,'',val):card(r.label,chip(r.k==='NULL'?null:r.k),val)};
+    });
+  };
+  if(st==='start'){
+    const cw=Math.round(W*0.6);
+    lab('L1','orders · 12 rows',0,cw);lab('L2',W<520?'riders · 5':'delivery_partners · 5 rows',cw+10,W-cw-10);
+    ORD.forEach((o,i)=>L['e'+o.id]={x:0,y:LH+i*P,w:cw,html:card(String(o.id),`<span class=m>${o.pid??'NULL'}</span>`,rs(o.amt))});
+    Object.values(PART).forEach((p,j)=>L['d'+p.partner_id]={x:cw+10,y:LH+j*P,w:W-cw-10,gc:GC[p.partner_name],cls:'g',html:`<span class=m>${p.partner_id}</span><b>${p.partner_name}</b>`});
+    return L;
+  }
+  if(st==='from'){
+    const inJ=new Set(R.afterJoin.map(r=>r.id));
+    lab('L1',`${Q.jn} JOIN on partner_id → ${R.afterJoin.length} rows`);
+    R.joined.forEach((r,i)=>{const out=!inJ.has(r.id);L['e'+r.id]={x:out?14:0,y:LH+i*P,w:W-(out?14:0),gc:GC[r.pn??'NULL'],cls:'g'+(out?' out':''),html:card(String(r.id),chip(r.pn),out?'<i>no rider, dropped</i>':rs(r.amt))}});
+    Object.values(PART).forEach(p=>{const i=R.joined.findIndex(r=>r.pid===p.partner_id);L['d'+p.partner_id]={x:Math.round(W*0.55),y:LH+(i<0?R.joined.length:i)*P,w:Math.round(W*0.45),o:0,do:380,gc:GC[p.partner_name],cls:'g'}});
+    return L;
+  }
+  if(st==='where'){
+    const w=WH[Q.wh];
+    lab('L1',`${R.afterWhere.length} of ${R.afterJoin.length} rows pass WHERE`);
+    R.afterJoin.forEach((r,i)=>{const t=w.f(r),ok=t===true;L['e'+r.id]={x:ok?0:14,y:LH+i*P,w:W-(ok?0:14),gc:GC[r.pn??'NULL'],cls:'g'+(ok?'':' out'),html:card(String(r.id),chip(r.pn),ok?rs(r.amt):t===null?'<i>unknown, removed</i>':'<i>false, removed</i>')}});
+    return L;
+  }
+  if(st==='group'||st==='having'){
+    const gs=R.groups,n=gs.length,hv=st==='having';
+    lab('L1',hv?`${R.afterHaving.length} of ${n} groups pass HAVING`:`GROUP BY partner_name → ${n} group${n===1?'':'s'}`);
+    const cols=Math.max(1,W<520?Math.min(n,2):Math.min(n,4)),bw=(W-(cols-1)*10)/cols;
+    let y=LH;
+    for(let r0=0;r0<n;r0+=cols){
+      const row=gs.slice(r0,r0+cols),h=34+Math.max(...row.map(g=>g.rows.length))*P+40;
+      row.forEach((g,c)=>{
+        const x=c*(bw+10),out=hv&&!g.ok,th=fv(Q.ht);
+        const ft=hv?`${Q.ag} = ${fv(g.v)}<br>${g.ok?'&gt; '+th+', kept':'not &gt; '+th+', dropped'}`:`${g.rows.length} order${g.rows.length===1?'':'s'}`;
+        L['b'+g.k]={x,y,w:bw,h,gc:GC[g.k],cls:'bk'+(out?' out':hv?' pass':''),o:out?.6:1,z:1,html:`<header>${g.k}</header><footer>${ft}</footer>`};
+        g.rows.forEach((r,i)=>L['e'+r.id]={x:x+8,y:y+34+i*P,w:bw-16,gc:GC[g.k],cls:'g'+(out?' out':''),o:out?.6:1,html:card(String(r.id),'',rs(r.amt))});
+      });
+      y+=h+10;
+    }
+    return L;
+  }
+  const list=st==='select'?R.sel:R.ord;
+  lab('L1',st==='select'?`SELECT → ${R.sel.length} row${R.sel.length===1?'':'s'}`:st==='order'?`ORDER BY ${Q.gb?AG[Q.ag].a:'o.total_amount'} ${Q.ob.toUpperCase()}`:`LIMIT ${Q.lm} → ${R.lim.length} row${R.lim.length===1?'':'s'}`);
+  if(st==='select')R.sel.forEach((r,i)=>r.members.forEach(id=>L['e'+id]={x:0,y:LH+36+i*P,w:W,o:0,do:Q.gb?350:0,gc:GC[r.k],cls:'g'}));
+  resRows(list,st);
+  return L;
+};
+const story=st=>{
+  const q=Q,A=AG[q.ag];
+  if(st==='start')return 'Two FoodRun tables: <b>orders</b> (12 rows) and <b>delivery_partners</b> (5 riders). The middle number on each order is its partner_id. Press <b>Next step</b>.';
+  if(st==='from'){
+    const lost=R.joined.filter(r=>!R.afterJoin.includes(r)).map(r=>String(r.id));
+    return q.jn==='INNER'?`<b>① FROM and JOIN run first.</b> Each order is matched to its rider through partner_id. ${lost.length?`Orders ${names(lost)} have no rider yet (partner_id is NULL), so INNER JOIN drops them. `:''}Imran has no orders, so he never appears. <b>${R.afterJoin.length} rows</b> move on.`
+      :`<b>① FROM and LEFT JOIN run first.</b> LEFT JOIN keeps every order, even with no match: 105 and 111 stay, with partner_name NULL. Imran still doesn't appear, because the kept side is orders. <b>${R.afterJoin.length} rows</b> move on.`;
+  }
+  if(st==='where'){
+    const w=WH[q.wh],drop=R.afterJoin.filter(r=>!R.afterWhere.includes(r));
+    const fal=drop.filter(r=>w.f(r)===false).map(r=>String(r.id)),nul=drop.filter(r=>w.f(r)===null).map(r=>String(r.id));
+    return `<b>② WHERE checks every row on its own.</b> <code>${esc(w.sql)}</code> ${fal.length?'is false for '+names(fal)+'.':'is never false here.'} ${nul.length?`${names(nul)} ${nul.length>1?'have':'has'} no rider, so vehicle is NULL, and NULL = 'Bike' is <i>unknown</i>, not true, so WHERE drops ${nul.length>1?'them':'it'} too (lesson 05). `:''}<b>${R.afterWhere.length} rows</b> pass.`;
+  }
+  if(st==='group'){const n=R.groups.length;return `<b>③ GROUP BY</b> puts each rider's orders into one bucket: <b>${n} group${n===1?'':'s'}</b>. ${R.groups.some(g=>g.k==='NULL')?'All orders with no rider share one NULL bucket. ':''}From here on the query works with buckets, not single rows.`}
+  if(st==='having'){
+    const kept=R.afterHaving.map(g=>g.k),drop=R.groups.filter(g=>!g.ok).map(g=>g.k);
+    return `<b>④ HAVING filters whole buckets</b> using ${A.sql} of each one. ${kept.length?names(kept)+(kept.length>1?' pass':' passes'):'No group passes'} <code>${A.sql} &gt; ${q.ht}</code>${drop.length?'; '+names(drop)+(drop.length>1?' are':' is')+' dropped':''}. Drag the HAVING slider and watch.`;
+  }
+  if(st==='select')return q.gb?`<b>⑥ SELECT runs now, near the end.</b> Each bucket collapses into one row: partner_name and ${A.sql} AS <b>${A.a}</b>. The alias ${A.a} is born here, which is why WHERE (②) could never use it.`
+    :'<b>⑥ SELECT picks the columns:</b> order_id, partner_name, total_amount. The other columns are left behind.';
+  if(st==='order')return `<b>⑧ ORDER BY sorts the result</b>, ${q.ob==='desc'?'highest':'lowest'} first. It runs after SELECT, so it may use ${q.gb?'the alias <b>'+A.a+'</b>':'any selected column'}.`;
+  const cut=R.ord.length-R.lim.length;
+  return `<b>⑨ LIMIT ${q.lm} runs last</b> and keeps the first ${q.lm} row${q.lm>1?'s':''}. ${cut?cut+(cut>1?' rows are':' row is')+' cut.':'Only '+R.ord.length+' row'+(R.ord.length===1?'':'s')+' reached this step, so nothing is cut.'} ${q.ob==='none'?'With no ORDER BY, which rows count as "first" is up to the database.':'That is the final result.'}`;
+};
+const sqlLines=q=>{
+  const A=AG[q.ag],L=[];
+  L.push(['select','SELECT  ',q.gb?`p.partner_name, ${A.sql} AS ${A.a}`:'o.order_id, p.partner_name, o.total_amount']);
+  L.push(['from','FROM    ','orders o']);
+  L.push(['from',q.jn==='LEFT'?'LEFT JOIN ':'JOIN    ','delivery_partners p ON o.partner_id = p.partner_id']);
+  if(q.wh!=='none')L.push(['where','WHERE   ',WH[q.wh].sql]);
+  if(q.gb)L.push(['group','GROUP BY ','p.partner_name']);
+  if(q.gb&&q.hv)L.push(['having','HAVING  ',`${A.sql} > ${q.ht}`]);
+  if(q.ob!=='none')L.push(['order','ORDER BY ',`${q.gb?A.a:'o.total_amount'} ${q.ob.toUpperCase()}`]);
+  if(q.lm)L.push(['limit','LIMIT   ',String(q.lm)]);
+  return L;
+};
+const sqlText=()=>sqlLines(Q).map(l=>l[1]+l[2]).join('\n')+';';
+const xst=mkStage($('#xstage'));
+const update=()=>{
+  const st=steps[cur],ls=sqlLines(Q);
+  $('#xsql').innerHTML=ls.map((l,i)=>{const n=NUM[l[0]],ix=steps.indexOf(l[0]);return `<div class="ln ${l[0]===st?'on':ix>=0&&ix<cur?'done':''}"><span class=no>${CIRC[n-1]}</span><code><b>${esc(l[1])}</b>${esc(l[2])}${i===ls.length-1?';':''}</code></div>`}).join('');
+  $('#xstrip').innerHTML=XST.map(s=>{const i=steps.indexOf(s.k),cls=i<0?'off':i===cur?'on':i<cur?'done':'';return `<li class="${cls}"><span class=n>${s.n}</span><span class=t>${s.t}</span><span class=ct>${i<0?'not used':i<=cur?count(s.k):'·'}</span></li>`}).join('');
+  const on=$('#xstrip .on'),box=$('#xstripbox');
+  if(on&&box.scrollWidth>box.clientWidth)box.scrollTo({left:on.offsetLeft-box.clientWidth/2+on.offsetWidth/2,behavior:RM?'auto':'smooth'});
+  xst.show(W=>layout(steps[cur],W));
+  $('#xsay').innerHTML=`<p>${story(st)}</p>`;
+  $('#xstepno').textContent=`Step ${cur+1} of ${steps.length}`;
+  $('#xback').disabled=cur===0;$('#xnext').disabled=cur>=steps.length-1;
+};
+const go=i=>{cur=Math.max(0,Math.min(steps.length-1,i));update()};
+const rebuild=()=>{
+  const name=steps?steps[cur]:'start';
+  Q=readQ();R=run(Q);steps=mkSteps(Q);
+  let i=steps.indexOf(name);
+  if(i<0){i=0;steps.forEach((s,j)=>{if(NUM[s]<NUM[name])i=j})}
+  cur=i;update();
+};
+const syncAgg=reset=>{
+  const A=AG[$('#xag').value],r=$('#xht');
+  if(reset){r.max=A.max;r.step=A.step;r.value=A.def}
+  $('#xagl').textContent=A.sql;$('#xhtv').textContent=$('#xag').value==='COUNT'?r.value:rs(+r.value);
+  const g=$('#xgb').value==='1';$('#xagw').classList.toggle('off',!g);$('#xhvw').classList.toggle('off',!g);$('#xag').disabled=!g;$('#xhv').disabled=!g;r.disabled=!g||!$('#xhv').checked;
+};
+['xjn','xwh','xgb','xhv','xob','xlm'].forEach(id=>$('#'+id).addEventListener('change',()=>{syncAgg(false);rebuild()}));
+$('#xag').addEventListener('change',()=>{syncAgg(true);rebuild()});
+$('#xht').addEventListener('input',()=>{syncAgg(false);rebuild()});
+$('#xnext').onclick=()=>go(cur+1);$('#xback').onclick=()=>go(cur-1);$('#xreset').onclick=()=>go(0);
+syncAgg(false);rebuild();
+const box=FR.mount($('#t-box'),{id:'l03-box',rows:8,keep:false,autorun:false,sql:sqlText()});
+$('#xload').onclick=()=>box.set(sqlText(),true);
+
+/* ---------- close the loop ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'Which clause does the database run first?',opts:['SELECT','FROM','WHERE','ORDER BY'],a:1,why:'FROM runs first: the database must know which table to read before it can filter rows or pick columns.'},
+  {q:'Why does this query fail in PostgreSQL?',code:'SELECT order_id, total_amount + 40 AS with_fee\nFROM orders\nWHERE with_fee > 800;',opts:['The + sign is not allowed in SELECT','WHERE runs before SELECT, so with_fee does not exist yet','800 needs quotes'],a:1,why:'The alias is born at SELECT (⑥), after WHERE (②). Repeat the expression: WHERE total_amount + 40 > 800.'},
+  {q:'You want only the payment methods with more than 2 orders. Where does COUNT(*) > 2 go?',opts:['WHERE','HAVING','ORDER BY','SELECT'],a:1,why:'COUNT(*) needs the groups, and groups exist only after GROUP BY. HAVING runs after GROUP BY; WHERE runs before it.'},
+  {q:'Can HAVING be used without GROUP BY?',code:'SELECT COUNT(*) FROM orders HAVING COUNT(*) > 10;',opts:['No, it is always an error','Yes: the whole table becomes one group','Only in SQLite'],a:1,why:'With no GROUP BY, all rows form one group. COUNT(*) is 12, which is more than 10, so you get one row: 12.'},
+  {q:'When are window functions evaluated?',opts:['Before WHERE','After HAVING, just before SELECT','After LIMIT','Together with FROM'],a:1,why:'They run at ⑤, after WHERE, GROUP BY and HAVING. That is why WHERE cannot filter on them: use a CTE, or QUALIFY where it exists. Lesson 10 teaches them.'},
+  {q:'A query has no ORDER BY, and today the rows came back sorted by order_id. Is that order guaranteed tomorrow?',opts:['Yes, because order_id is the primary key','No, without ORDER BY row order is never guaranteed','Only on small tables'],a:1,why:'The database may return rows in whatever order is convenient. If order matters, write ORDER BY.'}]});
+FR.practice($('#practice-box'),{id:'l03',tasks:[
+  {q:'Show order_id and total_amount of every DELIVERED order.',sol:"SELECT order_id, total_amount FROM orders WHERE status = 'DELIVERED';",h:"SELECT the two columns FROM orders WHERE status = 'DELIVERED'."},
+  {q:'Show the 3 biggest DELIVERED orders: order_id and total_amount, biggest first.',sol:"SELECT order_id, total_amount FROM orders WHERE status = 'DELIVERED' ORDER BY total_amount DESC LIMIT 3;",ordered:true,h:'Add ORDER BY total_amount DESC, then LIMIT 3. WHERE runs before ORDER BY, which runs before LIMIT.'},
+  {q:'This query puts an alias in WHERE, which PostgreSQL rejects: SELECT order_id, total_amount + 40 AS with_fee FROM orders WHERE with_fee > 800; Rewrite it so it runs in every database. Return order_id and with_fee.',sol:'SELECT order_id, total_amount + 40 AS with_fee FROM orders WHERE total_amount + 40 > 800;',h:'WHERE runs before SELECT, so repeat the expression: WHERE total_amount + 40 > 800. SQLite would accept the alias, but write the portable version.'},
+  {q:'How many orders per payment method? Return payment_method and the count.',sol:'SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method;',h:'GROUP BY payment_method, and put COUNT(*) in SELECT.'},
+  {q:'Show the payment methods with more than 2 orders: payment_method and the count.',sol:'SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method HAVING COUNT(*) > 2;',h:'The condition is on a count, so it goes in HAVING, after GROUP BY.'},
+  {q:'First write down the order the database runs this query in, and predict the result. Then run it: SELECT DISTINCT payment_method FROM orders WHERE total_amount > 300 ORDER BY payment_method LIMIT 2;',sol:'SELECT DISTINCT payment_method FROM orders WHERE total_amount > 300 ORDER BY payment_method LIMIT 2;',ordered:true,h:'Run order: FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT. Orders over ₹300 used CARD, CASH and UPI; sorted A to Z and cut to 2, that leaves CARD and CASH.'},
+  {q:'Count DELIVERED orders per payment method, and keep only the methods with more than 2 delivered orders. Return payment_method and the count as order_count.',sol:"SELECT payment_method, COUNT(*) AS order_count FROM orders WHERE status = 'DELIVERED' GROUP BY payment_method HAVING COUNT(*) > 2;",h:'WHERE removes the rows that are not delivered first. Then GROUP BY, then HAVING for the count.'},
+  {q:'Use HAVING without GROUP BY: return the total number of orders as total_orders, but only if the table has more than 10 orders.',sol:'SELECT COUNT(*) AS total_orders FROM orders HAVING COUNT(*) > 10;',h:'With no GROUP BY, the whole table is one group: SELECT COUNT(*) AS total_orders FROM orders HAVING COUNT(*) > 10;'}]});
+FR.nav($('#nav'),'03');
+}
+</script>
+</body>
+</html>

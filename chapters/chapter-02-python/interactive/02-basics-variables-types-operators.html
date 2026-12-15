@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables, types and operators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+.figure{display:grid;gap:12px;align-content:start}
+.full{margin-top:16px}
+.mut{color:var(--mut)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.sans button{font-family:"Inter",system-ui,sans-serif}
+pre .k{color:var(--acc-ink)}
+pre .c{color:var(--mut)}
+pre.out{background:var(--card)}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",sans-serif;color:var(--mut);margin-bottom:2px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0}
+.tbl td code{overflow-wrap:normal;white-space:nowrap}
+.tbl.wrapc td code{white-space:normal;overflow-wrap:anywhere}
+/* tag stepper */
+.tsg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+@media(max-width:620px){.tsg{grid-template-columns:minmax(0,1fr)}}
+.cl{list-style:none;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--pan);counter-reset:ln;font:14px/1.5 "JetBrains Mono",monospace}
+.cl li{counter-increment:ln;display:flex;gap:10px;padding:4px 8px;border-radius:8px;border-left:3px solid transparent}
+.cl li::before{content:counter(ln);color:var(--mut);min-width:1.2em;text-align:right}
+.cl li code{font-size:14px;white-space:pre-wrap}
+.cl li.done{color:var(--mut)}
+.cl li.cur{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-left-color:var(--acc);color:var(--ink)}
+.mem{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;min-height:130px;padding:10px;border:1px dashed var(--line2);border-radius:12px}
+.mem>p{margin:auto;font-size:14px}
+.obj{display:grid;gap:4px;justify-items:start;min-width:92px;max-width:100%;transition:opacity .4s}
+.tags{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:end}
+.tag{position:relative;font:600 13px "JetBrains Mono",monospace;padding:2px 9px 2px 17px;border-radius:6px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card));color:var(--ink)}
+.tag::before{content:"";position:absolute;left:6px;top:50%;width:5px;height:5px;margin-top:-3px;border-radius:50%;border:1px solid var(--acc-ink)}
+.notag{font-size:12px;color:var(--mut);font-style:italic}
+.box{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:6px 12px;display:grid;max-width:100%}
+.box b{font:600 17px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.box small{font-size:12px;color:var(--mut)}
+.obj.gone{opacity:.45}
+.obj.gone .box{border-style:dashed}
+.obj.fresh .box{animation:pop .45s ease-out}
+.obj.changed .box{animation:glow 1.1s ease-out}
+.obj.none .box{border-style:dotted}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+@keyframes glow{from{background:color-mix(in srgb,var(--acc) 45%,var(--card))}}
+.tout{min-height:44px;white-space:pre-wrap}
+/* name checker */
+.nin{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:16px "JetBrains Mono",monospace}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.ok{border-color:color-mix(in srgb,var(--acc) 50%,transparent);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.verdict b{display:block}
+/* type cards */
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.tcards button{min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;padding:6px 8px;overflow-wrap:anywhere}
+.tcards button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.tcards button small{display:block;font:500 11px "Inter",sans-serif;color:var(--mut)}
+.readout{font:15px/1.6 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;overflow-wrap:anywhere}
+.readout b{color:var(--acc-ink)}
+/* trays */
+.ctl{display:grid;gap:6px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 160px;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums;min-width:2ch}
+.trays{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:flex-start}
+.tray{display:flex;flex-wrap:wrap;gap:3px;padding:5px;border:1px solid var(--line2);border-radius:8px;background:var(--pan)}
+.cup{width:14px;height:14px;border-radius:50%;background:var(--acc);border:1px solid color-mix(in srgb,var(--acc-ink) 50%,transparent)}
+.left{display:flex;flex-wrap:wrap;gap:3px;padding:5px;border:1px dashed var(--bad);border-radius:8px}
+.left .cup{background:color-mix(in srgb,var(--bad) 25%,var(--card));border-color:var(--bad)}
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:6px}
+.eqs div{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;font:14px "JetBrains Mono",monospace}
+.eqs b{display:block;font-size:20px;color:var(--acc-ink)}
+/* precedence stepper */
+.work{display:grid;gap:4px;font:16px/1.5 "JetBrains Mono",monospace;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:60px;overflow-x:auto}
+.work div{white-space:nowrap;color:var(--mut)}
+.work div.now{color:var(--ink)}
+.work mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px;outline:1px solid var(--acc)}
+.work div:not(.now) mark{background:none;outline:0;padding:0}
+.work .skip{opacity:.45;text-decoration:line-through}
+.work div.ans{color:var(--ink);font-weight:600}
+.prow{display:flex;flex-wrap:wrap;gap:8px}
+.prow .nin{flex:1 1 220px;width:auto}
+.ptbl{font-size:14px}
+/* floats */
+.fl{display:grid;gap:3px;font:14px "JetBrains Mono",monospace}
+.fl div{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,.7fr);gap:8px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.fl div.off{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.fl div.off span:nth-child(2){color:var(--bad)}
+.fl div.h{background:none;border:0;font:600 12px "Inter",sans-serif;color:var(--mut)}
+.fl span{overflow-wrap:anywhere}
+/* string slots */
+.slots{display:grid;gap:3px}
+.slot{border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);display:grid;justify-items:center;padding:2px 0;cursor:pointer;font:inherit;min-height:66px}
+.slot small{font:11px "JetBrains Mono",monospace;color:var(--mut)}
+.slot b{font:600 18px "JetBrains Mono",monospace;white-space:pre}
+.slot.in{background:color-mix(in srgb,var(--acc) 26%,var(--card));border-color:var(--acc)}
+.slot.pt{outline:2px solid var(--acc-ink);outline-offset:1px}
+/* format builder */
+.fparts{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--mut)}
+.fparts span b{font-family:"JetBrains Mono",monospace;color:var(--acc-ink)}
+.fres{font:600 18px "JetBrains Mono",monospace;white-space:pre}
+.fres span{background:color-mix(in srgb,var(--acc) 14%,transparent);border-bottom:2px dotted var(--acc-ink)}
+/* logic panel */
+.lrows{display:grid;gap:6px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:opacity .3s}
+.lrow b{font-size:15px}
+.lrow.t b{color:var(--acc-ink)}
+.lrow.f b{color:var(--bad)}
+.lrow.sk{opacity:.5;border-style:dashed}
+.lrow.all{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+/* truthiness */
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:44px}
+#f12pool:empty{display:none}
+.vchip{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.vchip small{font:500 11px "Inter",sans-serif;color:var(--mut);margin-left:4px}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bin{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;min-height:110px;background:var(--card)}
+.bin h4{margin:0;font-size:14px}
+.bin.f{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.bin.t{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+/* casting */
+.cres{font:15px/1.5 "JetBrains Mono",monospace;border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:var(--card);min-height:48px;overflow-wrap:anywhere}
+.cres.err{border-color:color-mix(in srgb,var(--bad) 50%,transparent);color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.cres b{color:var(--acc-ink)}
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+pre.term{background:var(--pan)}
+.lrow,.work,.readout,.cres,.pick button,.tcards button,.fl,.vchip,.slot,.fres,.cl,.eqs,.nin,.tag,.box{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Variables, types and operators</h1>
+      <p>Lesson 02 of the Python chapter. After this page you can store FoodRun values in named variables, tell numbers, text, True/False and None apart, do maths and comparisons on them, turn messy text like <code>"32O"</code> into numbers safely, and print neat ₹ amounts with f-strings.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Give a value a name, change it, and know what really happens</li>
+        <li>Name things the way Python programmers do</li>
+        <li>Work with whole numbers, decimals and text, and why 0.1 + 0.2 isn't 0.3</li>
+        <li>Use + − * / // % ** and know which one runs first</li>
+        <li>Print ₹1,046.00 and other neat output with f-strings</li>
+        <li>Compare values, combine checks with and / or / not, and test for None</li>
+        <li>Convert text to numbers, and read the error when it fails</li>
+        <li>Know what counts as True or False, and the difference between <code>is</code> and <code>==</code></li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lesson 01 (running Python, <code>print()</code>, the <code>&gt;&gt;&gt;</code> prompt and reading a traceback). <b>New words here:</b> variable, value, type, int, float, str, bool, None, operator, precedence, f-string, casting, truthy and falsy, mutable and immutable. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 13</span>
+    <h2>How do you give a value a name?</h2>
+    <p class="plain"><b>In plain words:</b> a variable is a <b>name tag</b> tied to a value. <code>amount = 260</code> makes the value 260 (order 101's total) and ties the tag <code>amount</code> to it. The tag is not the box: you can move it to another box at any time.</p>
+    <div class="split">
+      <div>
+        <p>A <b>variable</b> is a name that points to a <b>value</b>. The <code>=</code> sign means "tie this name to this value", not "is equal to". Python always works out the right side first, then ties the name on the left to the result.</p>
+        <pre>amount = 260
+status = <span class="c">"DELIVERED"</span>
+amount = amount + 100   <span class="c"># re-point the tag to a new value</span>
+print(amount)</pre>
+        <pre class="out" style="margin-top:8px">360</pre>
+        <p style="margin-top:12px">Line 3 looks odd in maths, but in Python it reads: "take what <code>amount</code> points to (260), add 100, and tie <code>amount</code> to the new value 360". The old 260 has no tag left, so Python throws it away.</p>
+        <p>When two names point at the <b>same</b> value, moving one tag never moves the other. Step through the code in the figure to see it.</p>
+        <h3>Several names in one line</h3>
+        <pre>order_id, amount, status = 107, 898, <span class="c">"DELIVERED"</span>
+lunch, dinner = 260, 778
+lunch, dinner = dinner, lunch   <span class="c"># swap, no temporary variable</span>
+print(lunch, dinner)</pre>
+        <pre class="out" style="margin-top:8px">778 260</pre>
+        <p style="margin-top:12px">The values on the right are matched to the names on the left, in order. For a swap, Python reads the whole right side first (778, 260), then re-ties both tags. Pick "Swap" in the figure.</p>
+      </div>
+      <div class="figure" id="f1"></div>
+    </div>
+    <div class="callout"><h4>Common mistake: a name that was never made</h4><p>Names are case-sensitive, so <code>Amount</code> and <code>amount</code> are two different names. Use one you never created and Python stops:</p>
+      <pre>NameError: name 'Amount' is not defined</pre>
+      <p style="margin-top:8px">In a terminal, Python 3.10 and newer also add a hint: <code>Did you mean: 'amount'?</code> The same happens if you use a name on a line <b>above</b> the line that creates it. Python runs top to bottom.</p></div>
+    <details class="deeper"><summary>Go deeper: what a variable really is</summary><div>
+      <p>Every value in Python is an <b>object</b> stored somewhere in memory. A variable is an entry in a table of names (a <i>namespace</i>) that refers to an object. <code>id(x)</code> gives a number that identifies the object a name points to, so after <code>paid = amount</code>, <code>id(paid) == id(amount)</code> is True.</p>
+      <p>Python counts how many names (and other things) refer to each object. When the count drops to zero, the memory is freed. That is the "no name: freed" box in the figure. (CPython, the normal Python, frees it at once; a separate garbage collector cleans up objects that only refer to each other.)</p>
+      <p>Unpacking needs the counts to match: <code>a, b = 1, 2, 3</code> raises <code>ValueError: too many values to unpack (expected 2)</code>. Lesson 04 shows <code>a, *rest = ...</code> for "the first one, then everything else".</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 13</span>
+    <h2>What can you call a variable?</h2>
+    <p class="plain"><b>In plain words:</b> a name can use letters, digits and underscores, and can't start with a digit. On top of those hard rules, Python programmers follow a style guide called <b>PEP 8</b> so code from different people looks the same: <code>customer_id</code>, not <code>CustomerID</code>.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl wrapc">
+          <thead><tr><th>Rule</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Letters, digits, underscore; can't start with a digit</td><td><code>order_2026</code> works, <code>2026_order</code> fails</td></tr>
+            <tr><td>Case-sensitive</td><td><code>Amount</code> and <code>amount</code> are different</td></tr>
+            <tr><td>Variables and functions: <code>snake_case</code></td><td><code>customer_id</code>, <code>load_orders()</code></td></tr>
+            <tr><td>Constants (values that never change): <code>UPPER_CASE</code></td><td><code>MAX_RETRIES = 3</code></td></tr>
+            <tr><td>Classes (lesson 09): <code>PascalCase</code></td><td><code>OrderValidator</code></td></tr>
+            <tr><td>Don't reuse a built-in name</td><td>not <code>list</code>, <code>id</code>, <code>type</code>, <code>str</code>, <code>sum</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">A <b>keyword</b> is a word Python keeps for itself, such as <code>class</code>, <code>for</code>, <code>if</code>, <code>None</code> and <code>True</code>. You can't use one as a name. Try names in the checker.</p>
+      </div>
+      <div class="figure">
+        <label class="lbl" for="f2in">Type a name</label>
+        <input id="f2in" class="nin" value="order_2026" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="pick" id="f2pick" role="group" aria-label="Example names"></div>
+        <div class="verdict" id="f2v" aria-live="polite"></div>
+        <p class="cap">The checker applies the hard rules first (Python refuses), then the PEP 8 style.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: shadowing a built-in</h4><p>Python lets you write <code>type = "UPI"</code>, but now the name <code>type</code> points to your text instead of Python's <code>type()</code> function. A few lines later, <code>type(898)</code> fails:</p>
+      <pre>TypeError: 'str' object is not callable</pre>
+      <p style="margin-top:8px">"Not callable" means "you put ( ) after something that isn't a function". Use <code>payment_type</code> instead. The same goes for <code>list</code>, <code>dict</code>, <code>str</code>, <code>id</code> and <code>sum</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: names in real projects</summary><div>
+      <p>A digit-first name fails before anything runs: <code>2026_order = 898</code> gives <code>SyntaxError: invalid decimal literal</code>. Python also allows letters from other alphabets in names, but teams stick to plain English letters.</p>
+      <p>A leading underscore (<code>_cache</code>) means "internal, don't use from outside" by convention. A single <code>_</code> is used for a value you don't need.</p>
+      <p>Tools enforce PEP 8 for you: <b>ruff</b> (fast linter and formatter) flags camelCase names and shadowed built-ins (rules N and A). Lesson 16 sets it up.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 13</span>
+    <h2>What kinds of values are there?</h2>
+    <p class="plain"><b>In plain words:</b> every value has a <b>type</b>: what kind of thing it is. 260 is a whole number, 4.6 (a rating) is a decimal, "Pune" is text. The type decides what you can do with it: you can multiply numbers, but not names of cities.</p>
+    <div class="split">
+      <div>
+        <p>Python has five basic types. This lesson covers each one.</p>
+        <div class="tbl-wrap"><table class="tbl wrapc">
+          <thead><tr><th>Type</th><th>Example</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>int</code></td><td><code>260</code>, <code>-7</code>, <code>1_000_000</code></td><td>Whole numbers of any size. The <code>_</code> is only for easy reading.</td></tr>
+            <tr><td><code>float</code></td><td><code>4.6</code>, <code>1e6</code></td><td>Numbers with a decimal point. Approximate (step 6).</td></tr>
+            <tr><td><code>str</code></td><td><code>"Anil"</code>, <code>'Pune'</code></td><td>Text, in single or double quotes (step 7).</td></tr>
+            <tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Yes or no (step 9).</td></tr>
+            <tr><td><code>NoneType</code></td><td><code>None</code></td><td>"No value", like SQL NULL (step 11).</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><code>type(x)</code> tells you the type of a value:</p>
+        <pre>print(type(260), type(4.6))
+print(1_000_000, 1e6)</pre>
+        <pre class="out" style="margin-top:8px">&lt;class 'int'&gt; &lt;class 'float'&gt;
+1000000 1000000.0</pre>
+        <p style="margin-top:12px"><code>1e6</code> means 1 × 10<sup>6</sup>. It is always a float, even when it's a whole number, so Python shows it with <code>.0</code>. Mixing the two gives a float: <code>249 * 2</code> is <code>498</code>, but <code>249 * 2.0</code> is <code>498.0</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="tcards" id="f3cards" role="group" aria-label="Values"></div>
+        <div class="readout" id="f3out" aria-live="polite">Pick a value.</div>
+        <p class="cap">Each card is a value written in code. Pick one to see its type and how Python shows it back.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: how big can numbers get?</summary><div>
+      <p><b>int</b> has no size limit: <code>2 ** 100</code> is <code>1267650600228229401496703205376</code>, exactly. Python grows the number as needed (it is slower than a fixed 64-bit integer, but never overflows). Since Python 3.11, turning a very long text into an int (more than 4300 digits) raises <code>ValueError</code> on purpose, to block a slow-down attack; <code>sys.set_int_max_str_digits()</code> changes the limit.</p>
+      <p><b>float</b> is a 64-bit IEEE 754 number, the same as <code>DOUBLE</code> in SQL and in Spark. It holds about 15 to 17 significant digits. The largest is about <code>1.8e308</code>; beyond that you get <code>inf</code>.</p>
+      <p><b>In PySpark</b> the types have their own names: <code>IntegerType</code> (32-bit), <code>LongType</code> (64-bit), <code>DoubleType</code>, <code>StringType</code>, <code>BooleanType</code>, <code>DecimalType(10, 2)</code>. A Python int too big for LongType fails when Spark reads it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 13</span>
+    <h2>How do you do maths in Python?</h2>
+    <p class="plain"><b>In plain words:</b> Udupi Upahar packs filter coffee cups into trays of 4. With 14 cups, how many full trays, and how many cups left over? Python has an <b>operator</b> (a symbol that does a job) for each question: <code>//</code> for full trays, <code>%</code> for what's left.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>+ - *</code></td><td>add, subtract, multiply</td><td><code>7 + 2, 7 - 2, 7 * 2</code></td><td class="n">9, 5, 14</td></tr>
+            <tr><td><code>/</code></td><td>divide: always gives a float</td><td><code>14 / 4</code></td><td class="n">3.5</td></tr>
+            <tr><td><code>//</code></td><td>floor division: divide, round down</td><td><code>14 // 4</code></td><td class="n">3</td></tr>
+            <tr><td><code>%</code></td><td>modulo: the remainder</td><td><code>14 % 4</code></td><td class="n">2</td></tr>
+            <tr><td><code>**</code></td><td>power</td><td><code>2 ** 10</code></td><td class="n">1024</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px"><code>/</code> gives a float even when the answer is whole: <code>8 / 4</code> is <code>2.0</code>. <code>%</code> is handy for even and odd: <code>order_id % 2</code> is 0 for even ids and 1 for odd ones, so <code>107 % 2</code> is 1.</p>
+        <h3>Changing a total as you go</h3>
+        <pre>total = 0
+total += 778    <span class="c"># same as total = total + 778</span>
+total -= 78     <span class="c"># a ₹78 coupon</span>
+print(total)</pre>
+        <pre class="out" style="margin-top:8px">700</pre>
+        <p style="margin-top:12px"><code>+=</code>, <code>-=</code>, <code>*=</code> and <code>/=</code> are <b>augmented assignment</b>: do the maths and re-tie the name in one go. Python has no <code>++</code> or <code>--</code>; <code>total++</code> is a <code>SyntaxError</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label>Cups <input type="range" id="f4n" min="0" max="24" value="14"><output id="f4no">14</output></label>
+          <label>Cups per tray <input type="range" id="f4k" min="1" max="6" value="4"><output id="f4ko">4</output></label>
+        </div>
+        <div class="trays" id="f4trays" aria-hidden="true"></div>
+        <div class="eqs" id="f4eq" aria-live="polite"></div>
+        <p class="cap" id="f4cap">Full trays are <code>//</code>, the loose cups are <code>%</code>, and <code>/</code> gives the exact share as a float.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Coming from SQL</h4><p>In PostgreSQL and SQL Server, <code>5 / 2</code> on whole numbers gives 2. In Python, <code>/</code> never cuts off: <code>5 / 2</code> is <code>2.5</code>. Write <code>//</code> when you want whole trays.</p></div>
+    <details class="deeper"><summary>Go deeper: negative numbers and divmod</summary><div>
+      <p><code>//</code> rounds <b>down</b>, toward negative infinity, not toward zero: <code>-7 // 2</code> is <code>-4</code>, not -3. And <code>%</code> follows the sign of the right side: <code>-7 % 2</code> is <code>1</code>. The rule that always holds is <code>a == (a // b) * b + a % b</code>. SQL's integer division and C/Java cut toward zero, so the same code can give different answers there.</p>
+      <p><code>divmod(14, 4)</code> gives both at once: <code>(3, 2)</code>. Dividing by zero, with <code>/</code>, <code>//</code> or <code>%</code>, raises <code>ZeroDivisionError</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 13</span>
+    <h2>Which operator runs first?</h2>
+    <p class="plain"><b>In plain words:</b> a Veg Biryani (₹249) plus two filter coffees (₹40 each) is <code>249 + 40 * 2</code>. Python multiplies first, so you get ₹329, not ₹578. The order operators run in is called <b>precedence</b>, the same idea as BODMAS in school maths.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl ptbl">
+          <thead><tr><th>Runs</th><th>Operators</th></tr></thead>
+          <tbody>
+            <tr><td>1st</td><td><code>( )</code> brackets</td></tr>
+            <tr><td>2nd</td><td><code>**</code> power (right to left)</td></tr>
+            <tr><td>3rd</td><td><code>-x</code> minus sign in front</td></tr>
+            <tr><td>4th</td><td><code>* / // %</code> (left to right)</td></tr>
+            <tr><td>5th</td><td><code>+ -</code> (left to right)</td></tr>
+            <tr><td>6th</td><td><code>&lt; &lt;= &gt; &gt;= == !=</code> comparisons (step 9)</td></tr>
+            <tr><td>7th</td><td><code>not</code></td></tr>
+            <tr><td>8th</td><td><code>and</code></td></tr>
+            <tr><td>9th</td><td><code>or</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">Two surprises: <code>2 ** 3 ** 2</code> is <code>2 ** 9</code> = 512, because power works from the right. And <code>-2 ** 2</code> is <code>-4</code>, because the power runs before the minus sign.</p>
+        <p>When in doubt, add brackets. <code>(249 + 40) * 2</code> says exactly what you mean, and the next reader doesn't have to remember the table.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f5pick" role="group" aria-label="Expressions"></div>
+        <div class="prow"><input class="nin" id="f5in" aria-label="Your own expression" value="249 + 40 * 2" spellcheck="false" autocomplete="off" autocapitalize="off"><button type="button" class="btn" id="f5go">Use mine</button></div>
+        <div class="work" id="f5work" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn" id="f5back">Back</button><button type="button" class="btn pri" id="f5next">Next step</button><button type="button" class="btn" id="f5all">Show all</button></div>
+        <p class="cap" id="f5cap">Each press works out one operator: the highlighted one.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: left to right, and when sides get worked out</summary><div>
+      <p>"Left to right" matters for <code>-</code> and <code>/</code>: <code>1046 - 200 - 90</code> is <code>(1046 - 200) - 90</code> = 756, not <code>1046 - (200 - 90)</code> = 936. Pick that chip in the figure.</p>
+      <p>Python also works out the left side of an operator before the right side. That is why <code>and</code> and <code>or</code> can stop early (step 9): try the <code>1 / 0</code> chip. The division by zero never runs.</p>
+      <p>The full table, including bitwise operators like <code>&amp;</code> and <code>|</code> (which PySpark uses, step 9), is in the Python docs under "Operator precedence".</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 13</span>
+    <h2>Why is 0.1 + 0.2 not 0.3?</h2>
+    <p class="plain"><b>In plain words:</b> a float is stored in binary, and most decimals, like 0.1, can't be written exactly in binary, just as 1/3 can't be written exactly as 0.333… So a float is a tiny bit off. For money, that tiny bit matters, so you use <code>Decimal</code>, which counts in tens like you do.</p>
+    <div class="split">
+      <div>
+        <pre>print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+print(round(0.1 + 0.2, 2) == 0.3)</pre>
+        <pre class="out" style="margin-top:8px">0.30000000000000004
+False
+True</pre>
+        <p style="margin-top:12px"><code>round(x, 2)</code> rounds to 2 decimal places, which hides the tiny error before comparing. For money, use exact decimals instead:</p>
+        <pre><span class="k">from</span> decimal <span class="k">import</span> Decimal
+print(Decimal(<span class="c">"0.1"</span>) + Decimal(<span class="c">"0.2"</span>))</pre>
+        <pre class="out" style="margin-top:8px">0.3</pre>
+        <p style="margin-top:12px">The first line, <code>from decimal import Decimal</code>, loads <code>Decimal</code> from Python's standard library (lesson 11 explains imports). Give it the number <b>as text</b>, in quotes. In the box below, a bare <code>Decimal(...)</code> on the last line shows as <code>Decimal('0.3')</code>: that's Python showing you the type too.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label>Add ₹0.10 cashback <input type="range" id="f6n" min="1" max="10" value="10"><output id="f6no">10</output> times</label></div>
+        <div class="fl" id="f6rows"></div>
+        <p class="cap" id="f6cap">The float total drifts. Decimal stays exact.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: comparing floats with ==</h4><p><code>total == 0.3</code> can be False even when the total "is" 0.3. Compare after rounding, use <code>math.isclose(a, b)</code>, or keep money in <code>Decimal</code> (or in whole paise as an int: ₹249.50 is 24950 paise).</p></div>
+    <details class="deeper"><summary>Go deeper: Decimal for money, and rounding</summary><div>
+      <p><b>Pass text, not a float.</b> <code>Decimal(0.1)</code> copies the float's error exactly: <code>Decimal('0.1000000000000000055511151231257827021181583404541015625')</code>. <code>Decimal("0.1")</code> is exactly 0.1.</p>
+      <p><b>Rounding.</b> <code>round()</code> uses "round half to even" (banker's rounding): <code>round(2.5)</code> is <code>2</code> and <code>round(3.5)</code> is <code>4</code>. Bills usually want half up: <code>Decimal("289.755").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code> gives <code>Decimal('289.76')</code> (import <code>ROUND_HALF_UP</code> from <code>decimal</code> too).</p>
+      <p><b>Data engineering note:</b> this is the same reason SQL money columns are <code>DECIMAL(10,2)</code>, not <code>FLOAT</code> (SQL lesson on data types). In PySpark use <code>DecimalType(10, 2)</code>; pandas has no decimal column type, so pipelines often keep paise as integers.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 13</span>
+    <h2>How do you work with text?</h2>
+    <p class="plain"><b>In plain words:</b> text in Python is a <b>string</b> (<code>str</code>): characters in a row, each in a numbered slot, like seats in a row. You can ask for one seat, a range of seats, or a cleaned-up copy of the whole row.</p>
+    <div class="split">
+      <div>
+        <pre>dish = <span class="c">"Masala Dosa"</span>
+print(len(dish))          <span class="c"># how many characters</span>
+print(dish[0], dish[-1])  <span class="c"># first and last</span>
+print(dish[0:6])          <span class="c"># slots 0 to 5</span></pre>
+        <pre class="out" style="margin-top:8px">11
+M a
+Masala</pre>
+        <p style="margin-top:12px"><b>Indexing:</b> slots are numbered from <b>0</b>. Negative numbers count from the end: <code>-1</code> is the last. <b>Slicing</b> <code>dish[start:stop]</code> takes slots from <code>start</code> up to, but <b>not</b> including, <code>stop</code>. Leave one out to go to the edge: <code>dish[:6]</code> and <code>dish[7:]</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f7pick" role="group" aria-label="Text"></div>
+        <div class="slots" id="f7slots"></div>
+        <div class="ctl">
+          <label>start <input type="range" id="f7a" min="0" max="11" value="0"><output id="f7ao">0</output></label>
+          <label>stop <input type="range" id="f7b" min="0" max="11" value="6"><output id="f7bo">6</output></label>
+        </div>
+        <div class="readout" id="f7out" aria-live="polite"></div>
+        <p class="cap">Top numbers count from the start, bottom ones from the end. Move start and stop, or tap a slot to read one character.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">String methods</h3>
+    <p>A <b>method</b> is a function that belongs to a value, called with a dot: <code>dish.upper()</code>. These are the ones you'll use daily for cleaning FoodRun data:</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Code</th><th>Gives</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td><code>"Masala Dosa".upper()</code></td><td><code>'MASALA DOSA'</code></td><td>also <code>.lower()</code></td></tr>
+        <tr><td><code>"  DELIVERED ".strip()</code></td><td><code>'DELIVERED'</code></td><td>removing spaces at both ends (order 103's status)</td></tr>
+        <tr><td><code>"1,046".replace(",", "")</code></td><td><code>'1046'</code></td><td>swapping every match for something else</td></tr>
+        <tr><td><code>"DELIVERED".startswith("DEL")</code></td><td><code>True</code></td><td>also <code>.endswith()</code></td></tr>
+        <tr><td><code>"Masala" + " Dosa"</code></td><td><code>'Masala Dosa'</code></td><td>joining text (concatenation)</td></tr>
+        <tr><td><code>"-" * 10</code></td><td><code>'----------'</code></td><td>repeating</td></tr>
+        <tr><td><code>"UPI,CARD,CASH".split(",")</code></td><td><code>['UPI', 'CARD', 'CASH']</code></td><td>cutting text into pieces</td></tr>
+        <tr><td><code>"-".join(["2026", "03", "01"])</code></td><td><code>'2026-03-01'</code></td><td>gluing pieces with a separator</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">The square brackets in the last two rows are a <b>list</b>, several values in order. Lesson 04 teaches lists; for now just read them. The quotes in the "Gives" column are how Python shows a string value; <code>print()</code> leaves them out.</p>
+    <div class="callout"><h4>Common mistake: trying to change a string in place</h4><p>Strings are <b>immutable</b>: they can't be changed after they're made. <code>dish[0] = "B"</code> fails with <code>TypeError: 'str' object does not support item assignment</code>. Methods never change the string either: <code>dish.upper()</code> builds a <b>new</b> string. To keep it, tie a name to it: <code>dish = dish.upper()</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: more slicing, and what comes in lesson 06</summary><div>
+      <p>A slice can take a step: <code>dish[::2]</code> is every second character (<code>'Msl oa'</code>) and <code>dish[::-1]</code> reverses (<code>'asoD alasaM'</code>). Slices never fail: <code>dish[5:100]</code> just stops at the end. A single index past the end does fail: <code>dish[20]</code> raises <code>IndexError: string index out of range</code>.</p>
+      <p>Python 3.9 added <code>.removeprefix()</code> and <code>.removesuffix()</code>. Lesson 06 covers the rest: <code>.find()</code>, <code>.count()</code>, <code>.title()</code>, <code>.zfill()</code> and regular expressions.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 13</span>
+    <h2>How do you print ₹1,046.00 neatly?</h2>
+    <p class="plain"><b>In plain words:</b> an <b>f-string</b> is text with holes in it. Put an <code>f</code> before the quotes and a variable in <code>{ }</code>, and Python fills the hole with its value. After a colon inside the braces you can say <i>how</i> to show it: with commas, with 2 decimals, padded to a width.</p>
+    <div class="split">
+      <div>
+        <pre>order_id, amount, status = 107, 898, <span class="c">"delivered"</span>
+print(f<span class="c">"Order {order_id} | ₹{amount:,.2f} | {status.upper()}"</span>)</pre>
+        <pre class="out" style="margin-top:8px">Order 107 | ₹898.00 | DELIVERED</pre>
+        <p style="margin-top:12px">Inside the braces you can write any expression: a name, a sum, or a method call like <code>status.upper()</code>. The <b>format spec</b> after the colon is a tiny language of its own:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Spec</th><th>Means</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>,</code></td><td>thousands separator</td><td><code>f"{1046:,}"</code> → 1,046</td></tr>
+            <tr><td><code>.2f</code></td><td>2 decimal places</td><td><code>f"{476.9166:.2f}"</code> → 476.92</td></tr>
+            <tr><td><code>.1%</code></td><td>as a percentage</td><td><code>f"{1/12:.1%}"</code> → 8.3%</td></tr>
+            <tr><td><code>&lt;8 &gt;8 ^8</code></td><td>left, right, centre in 8 characters</td><td><code>f"|{'Anil':^8}|"</code> → |&nbsp;&nbsp;Anil&nbsp;&nbsp;|</td></tr>
+            <tr><td><code>03d</code></td><td>pad with zeros to 3 digits</td><td><code>f"{7:03d}"</code> → 007</td></tr>
+            <tr><td><code>=</code></td><td>show the name too (for debugging)</td><td><code>f"{amount=}"</code> → amount=898</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <p class="lbl">Value</p>
+        <div class="pick" id="f8val" role="group" aria-label="Value"></div>
+        <p class="lbl">f-string</p>
+        <div class="pick" id="f8spec" role="group" aria-label="f-string"></div>
+        <div class="readout" id="f8code"></div>
+        <div class="fparts" id="f8parts"></div>
+        <p class="lbl">print() shows</p>
+        <div class="readout fres" id="f8res" aria-live="polite"></div>
+        <p class="cap">The shaded part is exactly what the braces turned into, spaces included.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: forgetting the f</h4><p><code>print("₹{amount}")</code> prints <code>₹{amount}</code>, braces and all. No error, just wrong output. And <code>"Total: " + 898</code> fails with <code>TypeError: can only concatenate str (not "int") to str</code>; an f-string avoids that, because it turns the number into text for you.</p></div>
+    <details class="deeper"><summary>Go deeper: lakhs, versions and logging</summary><div>
+      <p><b>Indian grouping.</b> <code>,</code> always groups in thousands: <code>f"{150000:,}"</code> is <code>150,000</code>, not 1,50,000. For lakh and crore grouping you need a locale or a library such as <code>babel</code>; many teams just show the plain number in data files and format only in reports.</p>
+      <p><b>Versions.</b> f-strings arrived in Python 3.6, the <code>{x=}</code> shortcut in 3.8. Since 3.12 you can reuse the same quote inside the braces (<code>f"{d["key"]}"</code>); before 3.12 you had to switch quote style.</p>
+      <p><b>Older styles</b> you'll see in old code: <code>"Order %d" % 107</code> and <code>"Order {}".format(107)</code>. In <code>logging</code> calls (lesson 08) people write <code>log.info("rows=%s", n)</code> so the text is only built if the message is shown.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 13</span>
+    <h2>How do you ask yes-or-no questions?</h2>
+    <p class="plain"><b>In plain words:</b> "Is this order over ₹300?" has a yes-or-no answer. Python's answer is a <b>bool</b>: <code>True</code> or <code>False</code>. You get one from a comparison, and you can join several questions with <code>and</code>, <code>or</code> and <code>not</code>.</p>
+    <div class="split">
+      <div>
+        <pre>amount = 448
+status = <span class="c">"DELIVERED"</span>
+print(amount &gt; 300, amount == 448.0, <span class="c">"a"</span> &lt; <span class="c">"b"</span>)
+print(300 &lt;= amount &lt;= 800)
+print(status == <span class="c">"DELIVERED"</span> <span class="k">or</span> status == <span class="c">"OUT_FOR_DELIVERY"</span>)
+print(status <span class="k">in</span> (<span class="c">"DELIVERED"</span>, <span class="c">"OUT_FOR_DELIVERY"</span>))
+print(<span class="c">"Pune"</span> <span class="k">in</span> <span class="c">"Pune, Maharashtra"</span>, <span class="k">not</span> True)</pre>
+        <pre class="out" style="margin-top:8px">True True True
+True
+True
+True
+True False</pre>
+        <p style="margin-top:12px"><b>Comparisons:</b> <code>== != &lt; &lt;= &gt; &gt;=</code>. Note the double <code>==</code> for "is equal to"; a single <code>=</code> ties a name. An int and a float compare by value, so <code>448 == 448.0</code> is True. Text compares in dictionary order.</p>
+        <p><b>Chained:</b> <code>300 &lt;= amount &lt;= 800</code> means <code>300 &lt;= amount and amount &lt;= 800</code>, like SQL's BETWEEN.</p>
+        <p><b>Membership:</b> <code>in</code> asks "is it one of these?" The round brackets with commas make a <b>tuple</b>, a fixed group of values (lesson 04). On text, <code>in</code> looks for a piece of the text.</p>
+        <p><b>Logic:</b> <code>a and b</code> is True only if both are; <code>a or b</code> if at least one is; <code>not a</code> flips it.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Order</p>
+        <div class="pick sans" id="f9ord" role="group" aria-label="Order"></div>
+        <div class="pick" id="f9op" role="group" aria-label="Join with"></div>
+        <div class="lrows" id="f9rows" aria-live="polite"></div>
+        <p class="cap" id="f9cap"></p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>and / or stop early (short-circuit)</h4><p>Python works out the left side first. If <code>and</code> sees False on the left, the answer is already False, so it never looks at the right side. <code>or</code> stops at the first True. That makes <code>email is not None and email.endswith(".com")</code> safe: when email is None, the method call never runs. Watch for the dashed "not checked" row in the figure.</p></div>
+    <details class="deeper"><summary>Go deeper: bool is a number, and In PySpark</summary><div>
+      <p><code>bool</code> is a kind of <code>int</code>: <code>True == 1</code>, <code>False == 0</code>, and <code>True + True</code> is <code>2</code>. Adding up True/False values counts how many are True, a trick you'll use in lesson 03.</p>
+      <p><code>and</code> and <code>or</code> return one of their sides, not always a bool: <code>0 or 10</code> is <code>10</code> and <code>"" and "x"</code> is <code>""</code>. That's the source of the trap in step 12.</p>
+      <p><b>In PySpark</b>, operators on a column build an <i>expression</i> that runs later on the cluster: <code>F.col("total_amount") &gt; 300</code>. To combine them use <code>&amp;</code>, <code>|</code> and <code>~</code>, never <code>and</code>/<code>or</code>/<code>not</code>, and wrap each part in brackets because <code>&amp;</code> binds tighter than <code>&gt;</code>:</p>
+      <pre>df.filter((F.col("total_amount") &gt; 300) &amp; (F.col("status") == "DELIVERED"))</pre>
+      <p style="margin-top:8px">Writing <code>and</code> there raises <code>ValueError: Cannot convert column into bool: please use '&amp;' for 'and', '|' for 'or', '~' for 'not' when building DataFrame boolean expressions.</code> This page can't run Spark; the line above is for reading.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 13</span>
+    <h2>How do you turn text into a number?</h2>
+    <p class="plain"><b>In plain words:</b> when Python reads a file like <code>orders.csv</code>, every value arrives as <b>text</b>, even 898. To do maths you convert it: <code>int("898")</code>. Converting a value to another type is called <b>casting</b>. Order 110's amount was typed as <code>32O</code> with a letter O, and casting that fails loudly.</p>
+    <div class="split">
+      <div>
+        <pre>raw = <span class="c">"898"</span>          <span class="c"># text, as read from orders.csv</span>
+print(raw + <span class="c">"1"</span>)      <span class="c"># joins text</span>
+amount = int(raw)
+print(amount + 1)    <span class="c"># adds numbers</span>
+print(float(<span class="c">"19.5"</span>), str(898), int(<span class="c">" 42 "</span>))
+print(int(19.99), round(19.99))</pre>
+        <pre class="out" style="margin-top:8px">8981
+899
+19.5 898 42
+19 20</pre>
+        <ul>
+          <li><code>int()</code>, <code>float()</code>, <code>str()</code> and <code>bool()</code> convert. Spaces around the digits are fine.</li>
+          <li><code>int(19.99)</code> <b>cuts off</b> the decimals (toward zero); it doesn't round. Use <code>round()</code> to round.</li>
+          <li><code>int("19.5")</code> fails: <code>int()</code> only reads whole-number text. Go through float: <code>int(float("19.5"))</code> is 19.</li>
+        </ul>
+        <p>Bad text raises a <code>ValueError</code>:</p>
+        <pre>ValueError: invalid literal for int() with base 10: '32O'</pre>
+        <p style="margin-top:12px">"Literal" means the text you gave; "base 10" means normal digits. This is exactly what dirty source data does to a pipeline. Lesson 08 shows how to catch the error and set the bad row aside instead of crashing.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">The amount column of data/orders.csv, as text</p>
+        <div class="pick" id="f10raw" role="group" aria-label="Raw value"></div>
+        <p class="lbl">Convert with</p>
+        <div class="pick" id="f10fn" role="group" aria-label="Function"></div>
+        <div class="cres" id="f10out" aria-live="polite"></div>
+        <p class="cap">Two rows break <code>int()</code>: 110's <code>32O</code> (the last character is the letter O, not zero) and 111's blank amount. The last three chips are not in the file; they are other text you meet in real data.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Checking types: type() and isinstance()</h3>
+    <div class="split">
+      <div>
+        <pre>amount = 898
+print(type(amount) == int)
+print(isinstance(amount, int))
+print(isinstance(True, int))   <span class="c"># surprise: bool is an int</span></pre>
+        <pre class="out" style="margin-top:8px">True
+True
+True</pre>
+        <p style="margin-top:12px">Prefer <code>isinstance(x, int)</code>: it also accepts types built on top of int. That's why it says True for <code>True</code>.</p>
+      </div>
+      <div>
+        <p><b>Dynamic typing.</b> Python checks types when a line <b>runs</b>, not when you write it. A name can point to any type, and can switch:</p>
+        <pre>x = 10
+x = <span class="c">"ten"</span>     <span class="c"># allowed: x now points to a str</span></pre>
+        <p style="margin-top:12px">That's flexible, but a type mistake only shows up when that exact line runs, perhaps at 2 a.m. in production. That's why real projects add <b>type hints</b> (lesson 05) and tests (lesson 16).</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: "5" + 5</h4><p>Text plus a number fails: <code>TypeError: can only concatenate str (not "int") to str</code>. Python won't guess whether you meant 10 or "55". Convert first: <code>int("5") + 5</code> is 10, <code>"5" + str(5)</code> is "55".</p></div>
+    <details class="deeper"><summary>Go deeper: other bases, and type hints</summary><div>
+      <p><code>int()</code> takes a base: <code>int("ff", 16)</code> is 255 and <code>int("1010", 2)</code> is 10. <code>float("nan")</code> and <code>float("inf")</code> are valid floats, which can sneak through a careless cleaning step.</p>
+      <p>A type hint looks like <code>amount: int = 898</code>. Python ignores it when running; a checker like <b>mypy</b> or <b>pyright</b> reads it and warns before you run (lesson 05).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 13</span>
+    <h2>How do you say "no value"?</h2>
+    <p class="plain"><b>In plain words:</b> Gita and Harish never gave FoodRun an email. That isn't an empty email, it's <b>no</b> email. Python writes "no value" as <code>None</code>, the same idea as NULL in SQL.</p>
+    <div class="split">
+      <div>
+        <pre>email = None            <span class="c"># Gita has no email</span>
+print(email <span class="k">is</span> None)
+result = print(<span class="c">"hi"</span>)    <span class="c"># print() gives back None</span>
+print(result)</pre>
+        <pre class="out" style="margin-top:8px">True
+hi
+None</pre>
+        <p style="margin-top:12px">Always test for None with <code>is None</code> or <code>is not None</code>, never <code>== None</code>. There is only one None in all of Python, and <code>is</code> asks "is this that exact object?" (step 13). A function that doesn't send anything back, like <code>print()</code>, returns None.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>SQL</th><th>Python</th></tr></thead>
+          <tbody>
+            <tr><td><code>NULL</code></td><td><code>None</code></td></tr>
+            <tr><td><code>email IS NULL</code></td><td><code>email is None</code></td></tr>
+            <tr><td><code>COALESCE(email, 'n/a')</code></td><td><code>email if email is not None else "n/a"</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:12px">The last row is a <b>one-line choice</b>: <code>A if condition else B</code> gives A when the condition is True, otherwise B. Lesson 03 covers it with <code>if</code>. You may also see <code>email or "n/a"</code>; step 12 shows when that goes wrong.</p>
+      </div>
+      <div class="figure" id="f11"></div>
+    </div>
+    <details class="deeper"><summary>Go deeper: None in data tools</summary><div>
+      <p><code>None + 1</code> raises <code>TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</code>. Unlike SQL, where <code>NULL + 1</code> is quietly NULL, Python stops you.</p>
+      <p><b>In PySpark</b>, Python's None becomes <code>null</code> in a DataFrame, and you test it with <code>F.col("email").isNull()</code>. <b>In pandas</b> (lesson 15) missing values usually appear as <code>NaN</code> or <code>None</code>, tested with <code>.isna()</code>. In JSON (lesson 07) it is <code>null</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 13</span>
+    <h2>What counts as True or False?</h2>
+    <p class="plain"><b>In plain words:</b> when Python needs a yes or no (in <code>if</code>, <code>while</code>, <code>and</code>, <code>or</code>, <code>not</code>), it accepts any value. "Empty" and "zero" things count as False. Everything else counts as True. Values that count as False are called <b>falsy</b>; the rest are <b>truthy</b>.</p>
+    <div class="split">
+      <div>
+        <p>The falsy values: <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>""</code> (empty text), and empty collections <code>[]</code>, <code>{}</code>, <code>set()</code>, <code>()</code> (lesson 04). Everything else is truthy, including <code>" "</code> (a space), <code>"0"</code> and <code>"False"</code>: they are text with something in it.</p>
+        <pre>print(bool(0), bool(""), bool(" "), bool(None))
+print(bool("False"))</pre>
+        <pre class="out" style="margin-top:8px">False False True False
+True</pre>
+        <p style="margin-top:12px"><code>bool(x)</code> shows how Python would judge x. So <code>not rows</code> means "rows is empty", a common way to check for no data.</p>
+      </div>
+      <div class="figure">
+        <div class="pool" id="f12pool"></div>
+        <div class="bins"><div class="bin f"><h4>Counts as False</h4><div class="pool" id="f12f"></div></div><div class="bin t"><h4>Counts as True</h4><div class="pool" id="f12t"></div></div></div>
+        <div class="row"><button type="button" class="btn pri" id="f12all">Sort all</button><button type="button" class="btn" id="f12reset">Put back</button></div>
+        <p class="cap" id="f12cap">Tap a value to drop it into its bin. Guess first.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the or-default trap</h4>
+      <pre>discount = 0
+print(discount <span class="k">or</span> 10)                              <span class="c"># 0 is falsy, so you get 10: a bug</span>
+print(discount <span class="k">if</span> discount <span class="k">is not</span> None <span class="k">else</span> 10)  <span class="c"># 0: correct</span></pre>
+      <pre class="out" style="margin-top:8px">10
+0</pre>
+      <p style="margin-top:8px"><code>value or default</code> replaces every falsy value, not only None. When 0 or "" is a real value (a ₹0 discount, an empty note), test <code>is not None</code> instead.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 13</span>
+    <h2>Same value, or the same object?</h2>
+    <p class="plain"><b>In plain words:</b> two ₹100 notes have the same <b>value</b>, but they are two different notes. <code>==</code> asks "same value?"; <code>is</code> asks "the very same object?" It matters most for values that can change in place.</p>
+    <div class="split">
+      <div>
+        <p>Some types are <b>immutable</b>: once made, the value never changes. Others are <b>mutable</b>: they can change in place.</p>
+        <div class="tbl-wrap"><table class="tbl wrapc">
+          <thead><tr><th>Immutable</th><th>Mutable</th></tr></thead>
+          <tbody><tr><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>None</code>, <code>tuple</code>, <code>frozenset</code></td><td><code>list</code>, <code>dict</code>, <code>set</code>, most objects you make yourself</td></tr></tbody>
+        </table></div>
+        <p style="margin-top:12px">With immutable values, two tags on one box are harmless: nothing can change the box, you can only move a tag (step 1). A <b>list</b> (lesson 04) is different. It holds several values in square brackets, and <code>.append(x)</code> adds one to the <b>same</b> box:</p>
+        <pre>cart = [249, 99]
+same = cart          <span class="c"># a second tag, NOT a copy</span>
+same.append(40)
+print(cart)
+copy = cart.copy()   <span class="c"># a new box with the same values</span>
+print(cart == copy, cart <span class="k">is</span> copy)</pre>
+        <pre class="out" style="margin-top:8px">[249, 99, 40]
+True False</pre>
+        <p style="margin-top:12px"><code>cart</code> changed although you only touched <code>same</code>. This "shared reference" causes real bugs: the mutable default argument trap (lesson 05) and nested copies (lesson 04).</p>
+      </div>
+      <div class="figure" id="f13"></div>
+    </div>
+    <div class="callout"><h4>Common mistake: using is to compare values</h4><p>Use <code>==</code> for values and keep <code>is</code> for None (and True/False). <code>x = 5; y = 5.0</code> gives <code>x == y</code> True but <code>x is y</code> False. Worse, <code>is</code> on numbers and strings sometimes "works" by accident, because Python reuses some small objects, and then fails on other values.</p></div>
+    <details class="deeper"><summary>Go deeper: id(), caching and copies</summary><div>
+      <p><code>a is b</code> is the same as <code>id(a) == id(b)</code>. CPython keeps one copy of each small int from -5 to 256 and of many short strings, so <code>is</code> can be True for them and False for 1000. That's an internal detail; don't rely on it. Python even warns when you try: <code>x is 5</code> gives <code>SyntaxWarning: "is" with 'int' literal. Did you mean "=="?</code> (3.12 wording; 3.8 to 3.11 say <code>"is" with a literal</code>).</p>
+      <p><code>cart.copy()</code> (or <code>cart[:]</code>, or <code>list(cart)</code>) makes a <b>shallow</b> copy: a new outer box, but any boxes inside are shared. <code>copy.deepcopy()</code> copies all the way down. Lesson 04 shows when that matters.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with everything from this page. Each chip is a small FoodRun job.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b><code>"5" + 5</code></b> raises <code>TypeError</code>. Convert first: <code>int("5") + 5</code>.</li>
+      <li><b>Comparing floats with <code>==</code>.</b> <code>0.1 + 0.2 == 0.3</code> is False. Round, use <code>math.isclose</code>, or use <code>Decimal</code> for money.</li>
+      <li><b><code>x == None</code></b> instead of <code>x is None</code>.</li>
+      <li><b><code>value or default</code></b> when 0 or <code>""</code> is a valid value. Use <code>value if value is not None else default</code>.</li>
+      <li><b>Naming variables <code>list</code>, <code>dict</code>, <code>str</code>, <code>id</code>, <code>type</code></b>, which hides the built-in.</li>
+      <li><b>Assuming <code>b = a</code> copies a list.</b> It adds a second name to the same list. Use <code>a.copy()</code>.</li>
+      <li><b><code>int("19.5")</code></b> fails; use <code>int(float("19.5"))</code>. And <code>int(19.99)</code> is 19, not 20.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Tasks go from easy to harder.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Variables</b><code>amount = 260
+amount += 100     # 360
+a, b = b, a       # swap</code></div>
+      <div><b>Names (PEP 8)</b><code>customer_id    variable
+MAX_RETRIES    constant
+OrderValidator class</code></div>
+      <div><b>Types</b><code>int 260   float 4.6
+str "Pune"  bool True
+None       type(x)</code></div>
+      <div><b>Maths</b><code>14 / 4   # 3.5
+14 // 4  # 3
+14 % 4   # 2
+2 ** 10  # 1024</code></div>
+      <div><b>Precedence</b><code>( ) → ** → -x
+→ * / // % → + -
+→ comparisons
+→ not → and → or</code></div>
+      <div><b>Money</b><code>from decimal import Decimal
+Decimal("0.1") + Decimal("0.2")
+round(x, 2)</code></div>
+      <div><b>Strings</b><code>s[0] s[-1] s[2:5] len(s)
+s.strip() s.upper()
+s.replace(",", "")</code></div>
+      <div><b>f-strings</b><code>f"₹{amount:,.2f}"  ₹1,046.00
+f"{rate:.1%}"      8.3%
+f"{name:&lt;8}"  f"{x=}"</code></div>
+      <div><b>Questions</b><code>== != &lt; &lt;= &gt; &gt;=
+300 &lt;= x &lt;= 800
+s in ("A", "B")
+and  or  not</code></div>
+      <div><b>Casting</b><code>int(" 42 ")   42
+int(19.99)    19
+int(float("19.5"))
+int("32O")    ValueError</code></div>
+      <div><b>None</b><code>x is None
+x is not None
+x if x is not None else "n/a"</code></div>
+      <div><b>Falsy</b><code>False None 0 0.0 ""
+[] {} set() ()
+is → same object
+== → same value</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Mutable vs immutable types, with examples?</b><br>Immutable objects can't change after creation: int, float, str, bool, tuple, frozenset, None. Mutable ones can change in place: list, dict, set. "Changing" a string really builds a new one and moves the name. Only immutable values can be dict keys or set members (lesson 04).</p>
+      <p><b>Q. <code>is</code> vs <code>==</code>?</b><br><code>==</code> compares values; <code>is</code> checks whether both names point to the same object (same <code>id()</code>). Use <code>is</code> for None, <code>==</code> for everything else.</p>
+      <p><b>Q. What does <code>7 // 2</code> return? <code>-7 // 2</code>?</b><br>3 and -4. Floor division rounds toward negative infinity, not toward zero.</p>
+      <p><b>Q. Why is <code>0.1 + 0.2 != 0.3</code>? How do you handle money?</b><br>Floats are binary, and 0.1 has no exact binary form, so the sum is 0.30000000000000004. For money use <code>Decimal</code> built from strings, or whole paise as int; in SQL and Spark use DECIMAL columns.</p>
+      <p><b>Q. What values are falsy in Python?</b><br>False, None, 0, 0.0, empty string, and empty collections ([], {}, set(), ()). Everything else is truthy, including "0" and "False".</p>
+      <p><b>Q. What is dynamic typing?</b><br>Types belong to values, not names, and are checked when code runs. A name can point to an int and later to a str. It's flexible but hides type bugs until runtime, so teams add type hints with mypy and tests.</p>
+      <p><b>Q. Why does <code>int("12a")</code> fail, and what does it mean for a pipeline?</b><br>int() only accepts whole-number text, so it raises ValueError. Real files contain such values (FoodRun's <code>32O</code>), so a pipeline must catch the error and quarantine the row instead of crashing (lesson 08).</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const pyq=s=>s.includes("'")&&!s.includes('"')?`"${s}"`:`'${s.replace(/'/g,"\\'")}'`;
+const fstr=n=>{if(!isFinite(n))return isNaN(n)?'nan':(n>0?'inf':'-inf');if(Object.is(n,-0))return '-0.0';if(Number.isInteger(n)&&Math.abs(n)<1e16)return n.toFixed(0)+'.0';const a=Math.abs(n);const s=a>=1e16||a<1e-4?n.toExponential():String(n);return s.replace(/e([+-])(\d)$/,'e$10$2')};
+const L=PY.lessonHref;
+PY.nav($('#nav'),'02');
+
+/* ---------- name tags on value boxes (steps 1, 11, 13) ---------- */
+const tagStepper=(root,progs)=>{
+  root.innerHTML=`<div class="pick" role="group" aria-label="Program"></div>
+  <div class="tsg"><ol class="cl"></ol><div class="figure" style="padding:0;border:0;background:none"><div class="mem" aria-live="polite"></div><pre class="out tout"></pre></div></div>
+  <div class="row"><button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next line</button><button type="button" class="btn" data-a="reset">Start again</button></div>
+  <p class="cap"></p>`;
+  const pk=root.querySelector('.pick'),cl=root.querySelector('.cl'),mem=root.querySelector('.mem'),out=root.querySelector('.tout'),cap=root.querySelector('.cap');
+  const bB=root.querySelector('[data-a=back]'),bN=root.querySelector('[data-a=next]');
+  const states=progs.map(p=>{const st=[{objs:[],out:[]}];let objs=[],o=[];
+    p.lines.forEach(l=>{
+      objs=objs.filter(x=>x.tags.length).map(x=>({...x,tags:[...x.tags],fresh:false,changed:false}));
+      l.ops.forEach(op=>{
+        if(op[0]==='new')objs.push({id:op[1],v:op[2],t:op[3],tags:[],fresh:true});
+        if(op[0]==='bind'){objs.forEach(x=>x.tags=x.tags.filter(n=>n!==op[1]));objs.find(x=>x.id===op[2]).tags.push(op[1])}
+        if(op[0]==='mut'){const x=objs.find(x=>x.id===op[1]);x.v=op[2];x.changed=true}
+        if(op[0]==='out')o=[...o,op[1]];
+      });
+      st.push({objs,out:o});
+    });return st});
+  let P=0,S=0;
+  const draw=()=>{
+    const p=progs[P],st=states[P][S];
+    cl.innerHTML=p.lines.map((l,i)=>`<li class="${i===S-1?'cur':i<S-1?'done':''}"><code>${esc(l.code)}</code></li>`).join('');
+    const before=new Map([...mem.querySelectorAll('.tag')].map(t=>[t.dataset.n,t.getBoundingClientRect()]));
+    mem.innerHTML=st.objs.length?st.objs.map(o=>`<div class="obj${o.tags.length?'':' gone'}${o.fresh?' fresh':''}${o.changed?' changed':''}${o.t==='NoneType'?' none':''}"><div class="tags">${o.tags.map(n=>`<span class="tag" data-n="${esc(n)}">${esc(n)}</span>`).join('')||'<span class="notag">no name: freed</span>'}</div><div class="box"><b>${esc(o.v)}</b><small>${esc(o.t)}</small></div></div>`).join(''):'<p class="mut">No names yet. Press Next line.</p>';
+    if(!calm())mem.querySelectorAll('.tag').forEach(t=>{const a=before.get(t.dataset.n);if(!a)return;const b=t.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(!dx&&!dy)return;t.style.transition='none';t.style.transform=`translate(${dx}px,${dy}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition='transform .55s cubic-bezier(.2,.7,.2,1)';t.style.transform=''}))});
+    out.textContent=st.out.join('\n');
+    cap.textContent=S?p.lines[S-1].cap:p.intro;
+    bB.disabled=S===0;bN.disabled=S===p.lines.length;
+  };
+  pickRow(pk,progs.map(p=>p.name),i=>{P=i;S=0;draw()});press(pk,0);
+  bB.onclick=()=>{if(S>0){S--;draw()}};bN.onclick=()=>{if(S<progs[P].lines.length){S++;draw()}};
+  root.querySelector('[data-a=reset]').onclick=()=>{S=0;draw()};
+  draw();
+};
+const PROG={
+  tags:{name:'Name tags',intro:'Press Next line to run the code one line at a time. Tags are names; boxes are values.',lines:[
+    {code:'amount = 260',ops:[['new',1,'260','int'],['bind','amount',1]],cap:'Python makes the value 260 (a box), then ties the tag amount to it.'},
+    {code:'status = "DELIVERED"',ops:[['new',2,'"DELIVERED"','str'],['bind','status',2]],cap:'A second tag on a second box. The quotes make it text (a str).'},
+    {code:'amount = amount + 100',ops:[['new',3,'360','int'],['bind','amount',3]],cap:'The right side runs first: 260 + 100 is 360, a new box. The amount tag moves to it. The 260 box has no tag left, so Python frees it.'},
+    {code:'paid = amount',ops:[['bind','paid',3]],cap:'No new box. paid is a second tag on the same 360. Two names, one value.'},
+    {code:'amount = 449',ops:[['new',4,'449','int'],['bind','amount',4]],cap:'amount moves to a new box. paid stays on 360: moving one tag never moves the other.'},
+    {code:'print(amount, paid)',ops:[['out','449 360']],cap:'print() reads each tag and shows the box it points to.'}]},
+  swap:{name:'Swap',intro:'Two names, swapped in one line. Press Next line.',lines:[
+    {code:'lunch, dinner = 260, 778',ops:[['new',1,'260','int'],['new',2,'778','int'],['bind','lunch',1],['bind','dinner',2]],cap:'One line, two tags: values on the right are matched to names on the left, in order.'},
+    {code:'lunch, dinner = dinner, lunch',ops:[['bind','lunch',2],['bind','dinner',1]],cap:'Python reads the whole right side first (778, 260), then re-ties both tags. The boxes never move; only the tags do.'},
+    {code:'print(lunch, dinner)',ops:[['out','778 260']],cap:'Swapped, with no temporary variable.'}]},
+  none:{name:'Missing emails',intro:'Gita and Harish have no email. Press Next line.',lines:[
+    {code:'gita_email = None',ops:[['new',1,'None','NoneType'],['bind','gita_email',1]],cap:'None is a real value: the one object that means "nothing here".'},
+    {code:'harish_email = None',ops:[['bind','harish_email',1]],cap:'No new box. There is only one None in Python, so every name set to None is a tag on that same box.'},
+    {code:'anil_email = "anil@mail.com"',ops:[['new',2,'"anil@mail.com"','str'],['bind','anil_email',2]],cap:'Anil has a real email: an ordinary str box.'},
+    {code:'print(gita_email is harish_email)',ops:[['out','True']],cap:'is asks: are both tags on the same box? Yes. That is why you test with "x is None".'},
+    {code:'print(anil_email is None)',ops:[['out','False']],cap:'anil_email points to a str box, not the None box.'}]},
+  str:{name:'Text can’t change',intro:'Strings are immutable. Press Next line.',lines:[
+    {code:'name = "anil"',ops:[['new',1,'"anil"','str'],['bind','name',1]],cap:'A str box with the tag name.'},
+    {code:'loud = name.upper()',ops:[['new',2,'"ANIL"','str'],['bind','loud',2]],cap:'upper() can’t change the box. It builds a new string, and loud is tied to it. name still says "anil".'},
+    {code:'name = name.upper()',ops:[['new',3,'"ANIL"','str'],['bind','name',3]],cap:'To "change" name, make another new string and move the tag. The old "anil" box is freed.'},
+    {code:'print(name == loud, name is loud)',ops:[['out','True False']],cap:'Same value, two different boxes: == is True, is is False.'}]},
+  list:{name:'A list can change',intro:'A list is mutable: the box itself can change. Press Next line.',lines:[
+    {code:'cart = [249, 99]',ops:[['new',1,'[249, 99]','list'],['bind','cart',1]],cap:'One list box holding two prices.'},
+    {code:'same = cart',ops:[['bind','same',1]],cap:'A second tag on the same box. Not a copy.'},
+    {code:'same.append(40)',ops:[['mut',1,'[249, 99, 40]']],cap:'append changes the box itself. There is only one box, so both tags see the change.'},
+    {code:'print(cart)',ops:[['out','[249, 99, 40]']],cap:'cart shows 40 too, although the code only touched same.'},
+    {code:'copy = cart.copy()',ops:[['new',2,'[249, 99, 40]','list'],['bind','copy',2]],cap:'copy() builds a new box with the same values.'},
+    {code:'print(cart == copy, cart is copy)',ops:[['out','True False']],cap:'Same values (==), different boxes (is).'},
+    {code:'copy.append(90)',ops:[['mut',2,'[249, 99, 40, 90]']],cap:'Only the copy changes now.'},
+    {code:'print(cart)',ops:[['out','[249, 99, 40]']],cap:'cart is untouched.'}]}
+};
+tagStepper($('#f1'),[PROG.tags,PROG.swap]);
+tagStepper($('#f11'),[PROG.none]);
+tagStepper($('#f13'),[PROG.list,PROG.str]);
+
+PY.mount($('#try1'),{id:'p02-try1',rows:8,code:`amount = 260
+status = "DELIVERED"
+amount = amount + 100
+paid = amount
+amount = 449
+print(amount, paid)
+print(status)`,examples:[
+  {label:'Swap two values',code:`lunch, dinner = 260, 778
+lunch, dinner = dinner, lunch
+print(lunch, dinner)`},
+  {label:'Several at once',code:`order_id, amount, status = 107, 898, "DELIVERED"
+print(order_id)
+print(amount)
+print(status)`},
+  {label:'Typo in a name',code:`amount = 260
+print(Amount)`}]});
+
+/* ---------- Step 2: name checker ---------- */
+const KW=['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'];
+const BI=['list','dict','str','int','float','bool','id','type','input','print','sum','max','min','len','set','tuple','range','open','round','format','map','filter','sorted','object','next','iter','hash','all','any','abs','dir','vars','zip','file'];
+const nameCheck=s=>{
+  if(!s)return ['','Type a name.'];
+  if(/^\d/.test(s))return ['no','Not allowed: starts with a digit.','Python stops with a SyntaxError before running anything.'];
+  if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))return ['no','Not allowed: only letters, digits and _.',/[-]/.test(s)?'A hyphen reads as minus: order-total means order minus total.':/\s/.test(s)?'A space splits it into two names. Use _ instead.':'Symbols like ₹ . @ ! can’t be in a name.'];
+  if(KW.includes(s))return ['no',`Not allowed: ${s} is a keyword.`,'Python keeps it for itself. SyntaxError.'];
+  if(BI.includes(s))return ['warn',`Allowed, but don’t: it hides the built-in ${s}().`,`After ${s} = ..., Python’s own ${s}() stops working in this file.`];
+  if(/^[A-Z][A-Z0-9_]*$/.test(s))return ['ok','Valid. UPPER_CASE says: a constant.','A value that should not change, like MAX_RETRIES = 3.'];
+  if(/^[A-Z]/.test(s))return ['warn','Valid, but PascalCase is for class names.','Use it for classes (lesson 09). For a variable write snake_case.'];
+  if(/[a-z0-9][A-Z]/.test(s))return ['warn','Valid, but camelCase isn’t Python style.','PEP 8 says snake_case: '+s.replace(/([a-z0-9])([A-Z])/g,'$1_$2').toLowerCase()+'.'];
+  if(/^_/.test(s))return ['ok','Valid. A leading _ means "internal".','A convention, not a rule: other code should leave it alone.'];
+  return ['ok','Valid snake_case name.','This is the Python style for variables and functions.'];
+};
+const NAMES=['order_2026','2026_order','order-total','customer id','Amount','MAX_RETRIES','OrderValidator','totalAmount','list','class','_cache'];
+{
+  const inp=$('#f2in'),v=$('#f2v'),pk=$('#f2pick');
+  const show=()=>{const s=inp.value.trim(),r=nameCheck(s);v.className='verdict'+(r[0]==='no'?' no':r[0]==='ok'?' ok':'');v.innerHTML=`<b>${esc(r[1])}</b>${r[2]?esc(r[2]):''}`;press(pk,NAMES.indexOf(s))};
+  pickRow(pk,NAMES,i=>{inp.value=NAMES[i];show()});
+  inp.addEventListener('input',show);show();
+}
+PY.mount($('#try2'),{id:'p02-try2',rows:7,code:`order_2026 = 898
+MAX_RETRIES = 3
+customer_name = "Bhavna"
+Amount = 1
+amount = 2
+print(Amount, amount)   # two different names
+print(order_2026, MAX_RETRIES, customer_name)`,examples:[
+  {label:'Starts with a digit',code:`2026_order = 898
+print(2026_order)`},
+  {label:'Shadow a built-in',code:`type = "UPI"
+print(type)
+print(type(898))   # breaks: type is now a str`},
+  {label:'A keyword as a name',code:`class = "premium"`}]});
+
+/* ---------- Step 3: type cards ---------- */
+const TYPES=[['260','int','260'],['-7','int','-7'],['1_000_000','int','1000000'],['2 ** 100','int','1267650600228229401496703205376'],['249.5','float','249.5'],['260.0','float','260.0'],['1e6','float','1000000.0'],['"260"','str',"'260'"],['\'Pune\'','str',"'Pune'"],['True','bool','True'],['None','NoneType','None']];
+{
+  const box=$('#f3cards'),out=$('#f3out');
+  box.innerHTML=TYPES.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(t[0])}<small>tap to see</small></button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=TYPES[+b.dataset.i];press(box,+b.dataset.i);b.querySelector('small').textContent=t[1];
+    const note={int:'A whole number.',float:'A number with a decimal point.',str:'Text: the quotes make it a string, even if it looks like a number.',bool:'A yes/no value.',NoneType:'The "no value" value.'}[t[1]];
+    out.innerHTML=`&gt;&gt;&gt; ${esc(t[0])}<br>${esc(t[2])}<br>&gt;&gt;&gt; type(${esc(t[0])})<br><b>&lt;class '${esc(t[1])}'&gt;</b><br><span style="font-family:Inter,sans-serif">${esc(note)}</span>`});
+}
+PY.mount($('#try3'),{id:'p02-try3',rows:7,autorun:false,code:`price = 249
+rating = 4.6
+big = 1_000_000
+print(type(price), type(rating))
+print(big, 1e6)
+print(price * 2, price * 2.0)
+print(2 ** 100)`});
+
+/* ---------- Step 4: trays ---------- */
+{
+  const n=$('#f4n'),k=$('#f4k'),trays=$('#f4trays'),eq=$('#f4eq'),cap=$('#f4cap');
+  const draw=()=>{const N=+n.value,K=+k.value,q=Math.floor(N/K),r=N%K;$('#f4no').value=N;$('#f4ko').value=K;
+    const cups=c=>'<span class="cup"></span>'.repeat(c);
+    trays.innerHTML=Array.from({length:q},()=>`<div class="tray" style="max-width:${K*17+12}px">${cups(K)}</div>`).join('')+(r?`<div class="left">${cups(r)}</div>`:'');
+    eq.innerHTML=`<div>${N} / ${K}<b>${fstr(N/K)}</b></div><div>${N} // ${K}<b>${q}</b></div><div>${N} % ${K}<b>${r}</b></div>`;
+    cap.textContent=`${q} full tray${q===1?'':'s'} of ${K} (${N} // ${K}) and ${r} cup${r===1?'':'s'} left over (${N} % ${K}). Check: ${q} * ${K} + ${r} = ${N}.`};
+  n.oninput=draw;k.oninput=draw;draw();
+}
+PY.mount($('#try4'),{id:'p02-try4',rows:10,autorun:false,code:`cups = 14
+per_tray = 4
+print(cups / per_tray)    # exact share, a float
+print(cups // per_tray)   # full trays
+print(cups % per_tray)    # cups left over
+print(2 ** 10)
+print(107 % 2)            # 1 means odd
+total = 0
+total += 778
+total -= 78
+print(total)`,examples:[
+  {label:'Negative floor division',code:`print(-7 // 2)
+print(-7 % 2)
+print(divmod(14, 4))`},
+  {label:'/ always gives a float',code:`print(8 / 4)
+print(type(8 / 4))`},
+  {label:'No ++ in Python',code:`total = 5
+total++`}]});
+
+/* ---------- Step 5: precedence stepper ---------- */
+const PREC=(()=>{
+  const tok=s=>{const re=/\s*(?:(\d[\d_]*\.\d*|\.\d+|\d[\d_]*)|(\*\*|\/\/|<=|>=|==|!=|[-+*\/%()<>])|([A-Za-z_]\w*))/y,out=[];s=s.trim();let i=0;
+    while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw Error(`I can’t read “${s.slice(i).trim().slice(0,8)}”. Use numbers, + - * / // % **, comparisons, and, or, not, True, False and brackets.`);i=re.lastIndex;
+      if(m[1])out.push({t:'num',s:m[1]});else if(m[2])out.push({t:'op',s:m[2]});
+      else{const w=m[3];if(['and','or','not'].includes(w))out.push({t:'op',s:w});else if(w==='True'||w==='False')out.push({t:'bool',s:w});else throw Error(`The stepper only knows numbers, True and False, not names like “${w}”.`)}}
+    return out};
+  const CMP=['<','<=','>','>=','==','!='];
+  const parse=src=>{const T=tok(src);let p=0;const is=s=>T[p]&&T[p].t==='op'&&T[p].s===s;
+    const orE=()=>{let l=andE();while(is('or')){p++;l={k:'b',op:'or',l,r:andE()}}return l};
+    const andE=()=>{let l=notE();while(is('and')){p++;l={k:'b',op:'and',l,r:notE()}}return l};
+    const notE=()=>{if(is('not')){p++;return {k:'u',op:'not',e:notE()}}return cmpE()};
+    const cmpE=()=>{let l=sumE();if(T[p]&&T[p].t==='op'&&CMP.includes(T[p].s)){const op=T[p++].s;l={k:'b',op,l,r:sumE()};if(T[p]&&T[p].t==='op'&&CMP.includes(T[p].s))throw Error('This stepper shows one comparison at a time. Chained comparisons like 300 <= x <= 800 are in step 9.')}return l};
+    const sumE=()=>{let l=termE();while(is('+')||is('-')){const op=T[p++].s;l={k:'b',op,l,r:termE()}}return l};
+    const termE=()=>{let l=facE();while(is('*')||is('/')||is('//')||is('%')){const op=T[p++].s;l={k:'b',op,l,r:facE()}}return l};
+    const facE=()=>{if(is('-')||is('+')){const op=T[p++].s;return {k:'u',op,e:facE()}}return powE()};
+    const powE=()=>{const b=atom();if(is('**')){p++;return {k:'b',op:'**',l:b,r:facE()}}return b};
+    const atom=()=>{const t=T[p];if(!t)throw Error('The expression ends too early.');
+      if(t.t==='num'){p++;const c=t.s.replace(/_/g,'');return /\./.test(c)?{k:'v',ty:'float',v:Number(c)}:{k:'v',ty:'int',v:BigInt(c)}}
+      if(t.t==='bool'){p++;return {k:'v',ty:'bool',v:t.s==='True'}}
+      if(is('(')){p++;const e=orE();if(!is(')'))throw Error('A bracket is opened but never closed.');p++;return {k:'p',e}}
+      throw Error(`Unexpected “${t.s}” here.`)};
+    const e=orE();if(p<T.length)throw Error(`Unexpected “${T[p].s}” here.`);return e};
+  const show=x=>x.ty==='bool'?(x.v?'True':'False'):x.ty==='int'?x.v.toString():fstr(x.v);
+  const truthy=x=>x.ty==='bool'?x.v:x.ty==='int'?x.v!==0n:x.v!==0;
+  const num=x=>x.ty==='bool'?{ty:'int',v:x.v?1n:0n}:x;
+  const I=v=>({k:'v',ty:'int',v}),Fl=v=>({k:'v',ty:'float',v}),B=v=>({k:'v',ty:'bool',v});
+  const arith=(op,a,b)=>{a=num(a);b=num(b);
+    if(CMP.includes(op)){const ints=a.ty==='int'&&b.ty==='int',x=ints?a.v:Number(a.v),y=ints?b.v:Number(b.v);return B({'<':x<y,'<=':x<=y,'>':x>y,'>=':x>=y,'==':x==y,'!=':x!=y}[op])}
+    const fl=a.ty==='float'||b.ty==='float';
+    if(['/','//','%'].includes(op)&&(fl?Number(b.v)===0:b.v===0n))throw Error('ZeroDivisionError: Python can’t divide by zero, so it stops here.');
+    if(op==='/')return Fl(Number(a.v)/Number(b.v));
+    if(!fl){const x=a.v,y=b.v;
+      if(op==='+')return I(x+y);if(op==='-')return I(x-y);if(op==='*')return I(x*y);
+      if(op==='//'){let q=x/y;if(x%y!==0n&&((x<0n)!==(y<0n)))q-=1n;return I(q)}
+      if(op==='%'){let r=x%y;if(r!==0n&&((r<0n)!==(y<0n)))r+=y;return I(r)}
+      if(op==='**'){if(y<0n)return Fl(Math.pow(Number(x),Number(y)));if(y>4000n)throw Error('That number is too big to show here.');return I(x**y)}}
+    const x=Number(a.v),y=Number(b.v);
+    if(op==='+')return Fl(x+y);if(op==='-')return Fl(x-y);if(op==='*')return Fl(x*y);
+    if(op==='//')return Fl(Math.floor(x/y));
+    if(op==='%'){let r=x%y;if(r!==0&&((r<0)!==(y<0)))r+=y;return Fl(r)}
+    return Fl(Math.pow(x,y))};
+  const isV=n=>n.k==='v';
+  const target=(n,inP)=>{if(isV(n))return null;
+    if(n.k==='p')return target(n.e,true);
+    if(n.k==='u')return isV(n.e)?[n,inP]:target(n.e,inP);
+    if(!isV(n.l))return target(n.l,inP);
+    if(n.op==='and'&&!truthy(n.l))return [n,inP,true];
+    if(n.op==='or'&&truthy(n.l))return [n,inP,true];
+    if(!isV(n.r))return target(n.r,inP);
+    return [n,inP]};
+  const reduce=n=>{if(n.k==='u'){if(n.op==='not')return B(!truthy(n.e));const x=num(n.e);return x.ty==='int'?I(n.op==='-'?-x.v:x.v):Fl(n.op==='-'?-x.v:x.v)}
+    if(n.op==='and')return truthy(n.l)?n.r:n.l;if(n.op==='or')return truthy(n.l)?n.l:n.r;return arith(n.op,n.l,n.r)};
+  const R=(n,m,sk)=>{let s;
+    if(n.k==='v')s=esc(show(n));else if(n.k==='p')s='('+R(n.e,m,sk)+')';
+    else if(n.k==='u')s=n.op==='not'?'not '+R(n.e,m,sk):n.op+R(n.e,m,sk);
+    else{const r=R(n.r,m,sk);s=R(n.l,m,sk)+' '+esc(n.op)+' '+(n===m&&sk?`<span class="skip">${r}</span>`:r)}
+    return n===m?`<mark>${s}</mark>`:s};
+  const plain=n=>n.k==='v'?show(n):n.k==='p'?'('+plain(n.e)+')':n.k==='u'?(n.op==='not'?'not ':n.op)+plain(n.e):plain(n.l)+' '+n.op+' '+plain(n.r);
+  const RULE=op=>op==='**'?'** goes before every other operator. Two ** in a row work from the right.':['*','/','//','%'].includes(op)?'* / // % come before + and -, and run left to right among themselves.':['+','-'].includes(op)?'+ and - come after * / // %, left to right.':CMP.includes(op)?'Comparisons wait until the maths on both sides is done.':op==='not'?'not comes after comparisons, before and / or.':op==='and'?'and comes before or.':op==='or'?'or goes last.':'A minus sign in front comes after **, so -2 ** 2 is -(2 ** 2).';
+  const collapse=n=>{if(n.k==='p'){collapse(n.e);if(isV(n.e)){const v=n.e;Object.keys(n).forEach(k=>delete n[k]);Object.assign(n,v)}}else if(n.k==='u')collapse(n.e);else if(n.k==='b'){collapse(n.l);collapse(n.r)}};
+  const frames=src=>{const tree=parse(src),fr=[];let guard=0;
+    collapse(tree);
+    while(!isV(tree)&&guard++<200){const [m,inP,sk]=target(tree,false);const html=R(tree,m,sk);let res;
+      res=reduce(m);
+      const what=m.k==='u'?plain(m):plain(m.l)+' '+m.op+' '+(sk?'…':plain(m.r));
+      let c=sk?`The left side is ${show(m.l)}, so ${m.op} already knows the answer (${show(m.l)}) and never works out the right side.`:`${what} = ${show(res)}. `+(inP?'Inside the brackets first. ':'')+RULE(m.k==='u'?'u'+m.op:m.op);
+      if(m.k==='u'&&m.op==='not')c=`${what} = ${show(res)}. ${RULE('not')}`;
+      fr.push({html,cap:c});
+      Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,res);collapse(tree);}
+    fr.push({html:esc(show(tree)),cap:`Done: Python prints ${show(tree)}.`,ans:true});return fr};
+  return {parse,frames,show,evalStr:src=>{const f=frames(src);return f[f.length-1].html}};
+})();
+const EXPRS=['249 + 40 * 2','(249 + 40) * 2','1046 - 200 - 90','100 - 2 ** 3 * 5','2 ** 3 ** 2','-2 ** 2','260 + 90 > 300 and not 448 < 400','90 > 100 and 1 / 0 > 1'];
+{
+  const work=$('#f5work'),cap=$('#f5cap'),pk=$('#f5pick'),inp=$('#f5in'),bB=$('#f5back'),bN=$('#f5next'),bA=$('#f5all');
+  let F=[],S=0;
+  const draw=()=>{if(!F.length)return;work.innerHTML=F.slice(0,S+1).map((f,i)=>`<div class="${i===S?'now':''}${f.ans?' ans':''}">${f.html}</div>`).join('');cap.textContent=F[S].cap;bB.disabled=S===0;bN.disabled=bA.disabled=S===F.length-1};
+  const load=src=>{try{F=PREC.frames(src);S=0;draw()}catch(e){F=[];work.innerHTML=`<div class="now">${esc(src)}</div>`;cap.textContent=e.message;bB.disabled=bN.disabled=bA.disabled=true}};
+  pickRow(pk,EXPRS,i=>{inp.value=EXPRS[i];load(EXPRS[i])});
+  $('#f5go').onclick=()=>{press(pk,EXPRS.indexOf(inp.value.trim()));load(inp.value)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#f5go').click()}});
+  bB.onclick=()=>{if(S>0){S--;draw()}};bN.onclick=()=>{if(S<F.length-1){S++;draw()}};bA.onclick=()=>{S=F.length-1;draw()};
+  press(pk,0);load(EXPRS[0]);
+}
+PY.mount($('#try5'),{id:'p02-try5',rows:6,autorun:false,code:`print(249 + 40 * 2)       # 329: * first
+print((249 + 40) * 2)     # 578: brackets first
+print(1046 - 200 - 90)    # left to right
+print(2 ** 3 ** 2)        # power works from the right
+print(-2 ** 2)            # ** before the minus sign`});
+
+/* ---------- Step 6: float drift ---------- */
+{
+  const n=$('#f6n'),rows=$('#f6rows'),cap=$('#f6cap');
+  const draw=()=>{const N=+n.value;$('#f6no').value=N;let x=0,h='<div class="h"><span>after</span><span>float total</span><span>Decimal total</span></div>',bad=0;
+    for(let i=1;i<=N;i++){x+=0.1;const d=(i/10).toFixed(1),f=fstr(x),off=f!==d;if(off)bad++;h+=`<div class="${off?'off':''}"><span>${i} ×</span><span>${f}</span><span>${d}</span></div>`}
+    rows.innerHTML=h;cap.textContent=bad?`${bad} of ${N} float totals are slightly off (red). After 10 additions the float total is ${fstr(x)}, so total == 1.0 would be False. Decimal gives exactly ${(N/10).toFixed(1)}.`:'So far the float looks right. Add more.'};
+  n.oninput=draw;draw();
+}
+PY.mount($('#try6'),{id:'p02-try6',rows:6,autorun:false,code:`print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+print(round(0.1 + 0.2, 2) == 0.3)
+from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2"))
+Decimal("0.1") + Decimal("0.2")`,examples:[
+  {label:'Decimal from a float (wrong)',code:`from decimal import Decimal
+print(Decimal(0.1))
+print(Decimal("0.1"))`},
+  {label:'Banker’s rounding',code:`print(round(2.5), round(3.5))
+print(round(476.9166, 2))`},
+  {label:'Bill with half-up rounding',code:`from decimal import Decimal, ROUND_HALF_UP
+total = Decimal("249.50") + Decimal("40.255")
+print(total)
+print(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))`}]});
+
+/* ---------- Step 7: string slots ---------- */
+{
+  const WORDS=['Masala Dosa','DELIVERED','Anil'];
+  const pk=$('#f7pick'),slots=$('#f7slots'),a=$('#f7a'),b=$('#f7b'),out=$('#f7out');
+  let w=WORDS[0],pt=-1;
+  const draw=()=>{const n=w.length;let A=+a.value,Bv=+b.value;$('#f7ao').value=A;$('#f7bo').value=Bv;
+    slots.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+    slots.innerHTML=[...w].map((c,i)=>`<button type="button" class="slot${i>=A&&i<Bv?' in':''}${i===pt?' pt':''}" data-i="${i}" aria-label="slot ${i}: ${c===' '?'space':esc(c)}"><small>${i}</small><b>${c===' '?'␣':esc(c)}</b><small>${i-n}</small></button>`).join('');
+    let h=`word = ${esc(pyq(w))}<br>word[${A}:${Bv}] → <b>${esc(pyq(w.slice(A,Bv)))}</b>`;
+    if(pt>=0)h+=`<br>word[${pt}] and word[${pt-n}] → <b>${esc(pyq(w[pt]))}</b>`;
+    h+=`<br>len(word) → <b>${n}</b>`;out.innerHTML=h};
+  const setW=s=>{w=s;pt=-1;a.max=b.max=s.length;a.value=0;b.value=Math.min(s.length,s==='Masala Dosa'?6:3);draw()};
+  pickRow(pk,WORDS,i=>setW(WORDS[i]));press(pk,0);
+  slots.addEventListener('click',e=>{const s=e.target.closest('[data-i]');if(s){pt=+s.dataset.i;draw()}});
+  a.oninput=draw;b.oninput=draw;setW(w);
+}
+PY.mount($('#try7'),{id:'p02-try7',rows:10,autorun:false,code:`dish = "Masala Dosa"
+print(len(dish))
+print(dish[0], dish[-1])
+print(dish[0:6], dish[7:])
+print(dish.upper(), dish.lower())
+print("  DELIVERED ".strip())
+print(dish.startswith("Mas"))
+print(dish + " x2")
+print("-" * 20)
+print(dish.replace("Masala", "Ghee Roast"))`,examples:[
+  {label:'split and join',code:`methods = "UPI,CARD,CASH".split(",")
+print(methods)
+print("-".join(["2026", "03", "01"]))`},
+  {label:'Strings can’t change',code:`dish = "Masala Dosa"
+dish[0] = "B"`},
+  {label:'Slices with a step',code:`dish = "Masala Dosa"
+print(dish[::2])
+print(dish[::-1])
+print(dish[5:100])`}]});
+
+/* ---------- Step 8: f-string builder ---------- */
+const FMT=[
+  {v:'amount',set:'amount = 1046',rows:[['f"{amount}"','1046','',''],['f"{amount:,}"','1,046',',','thousands separator'],['f"₹{amount:,.2f}"','₹1,046.00',',.2f','commas, then 2 decimals; ₹ is plain text outside the braces'],['f"|{amount:>8}|"','|    1046|','>8','right-align in 8 characters (the | marks show the edges)'],['f"{amount=}"','amount=1046','=','name, =, then the value']]},
+  {v:'avg',set:'avg = 5723 / 12',rows:[['f"{avg}"','476.9166666666667','',''],['f"{avg:.2f}"','476.92','.2f','round to 2 decimals'],['f"{avg:.0f}"','477','.0f','round to a whole number'],['f"₹{avg:>10.2f}"','₹    476.92','>10.2f','2 decimals, right-aligned in 10 characters'],['f"{avg=:.2f}"','avg=476.92','=:.2f','debug form, with a format']]},
+  {v:'cancel_rate',set:'cancel_rate = 1 / 12',rows:[['f"{cancel_rate}"','0.08333333333333333','',''],['f"{cancel_rate:.1%}"','8.3%','.1%','times 100, 1 decimal, then %'],['f"{cancel_rate:.0%}"','8%','.0%','percentage with no decimals'],['f"{cancel_rate:.3f}"','0.083','.3f','3 decimals']]},
+  {v:'name',set:'name = "Anil"',rows:[['f"{name}"','Anil','',''],['f"|{name:<8}|"','|Anil    |','<8','left-align in 8 characters'],['f"|{name:>8}|"','|    Anil|','>8','right-align in 8'],['f"|{name:^8}|"','|  Anil  |','^8','centre in 8']]},
+  {v:'order_no',set:'order_no = 7',rows:[['f"{order_no}"','7','',''],['f"{order_no:03d}"','007','03d','pad with zeros to 3 digits'],['f"#{order_no:>3}"','#  7','>3','right-align in 3']]}
+];
+{
+  const pv=$('#f8val'),ps=$('#f8spec'),code=$('#f8code'),parts=$('#f8parts'),res=$('#f8res');
+  let V=0;
+  const showRow=j=>{const g=FMT[V],r=g.rows[j];press(ps,j);
+    code.innerHTML=`${esc(g.set)}<br>print(${esc(r[0])})`;
+    parts.innerHTML=r[2]?`<span>name <b>${esc(g.v)}</b></span><span>spec <b>${esc(r[2])}</b></span><span>${esc(r[3])}</span>`:'<span>No spec: the value as print() would show it.</span>';
+    const m=r[0].match(/^f"(.*)\{.*\}(.*)"$/),pre=m?m[1]:'',post=m?m[2]:'',mid=r[1].slice(pre.length,r[1].length-post.length);
+    res.innerHTML=`${esc(pre)}<span>${esc(mid)}</span>${esc(post)}`};
+  const showV=i=>{V=i;press(pv,i);ps.innerHTML='';pickRow(ps,FMT[i].rows.map(r=>r[0]),showRow);showRow(FMT[i].rows.length>2?2:1)};
+  pickRow(pv,FMT.map(g=>g.v),showV);showV(0);
+}
+PY.mount($('#try8'),{id:'p02-try8',rows:7,autorun:false,code:`order_id, amount, status = 107, 898, "delivered"
+print(f"Order {order_id} | ₹{amount:,.2f} | {status.upper()}")
+avg = 5723 / 12
+print(f"Average order: ₹{avg:.2f}")
+print(f"Cancelled: {1 / 12:.1%}")
+print(f"|{'Anil':<8}|{'Anil':>8}|{'Anil':^8}|")
+print(f"{amount=}")`,examples:[
+  {label:'Forgot the f',code:`amount = 898
+print("₹{amount}")
+print(f"₹{amount}")`},
+  {label:'Text + number',code:`amount = 898
+print("Total: " + amount)`},
+  {label:'No lakh grouping',code:`print(f"{150000:,}")
+print(f"{12345678:,.2f}")`}]});
+
+/* ---------- Step 9: logic panel ---------- */
+{
+  const O=PY.rowsOf('orders'),po=$('#f9ord'),pop=$('#f9op'),rows=$('#f9rows'),cap=$('#f9cap');
+  let o=O[2],op='and';
+  const draw=()=>{const a=o.total_amount,s=o.status,A=300<=a&&a<=800,Bv=s==='DELIVERED',sk=op==='and'?!A:A,res=op==='and'?A&&Bv:A||Bv;
+    const T=v=>v?'True':'False';
+    rows.innerHTML=`<div class="lrow ${A?'t':'f'}"><span>300 &lt;= amount &lt;= 800<br><span class="mut">300 &lt;= ${a} &lt;= 800</span></span><b>${T(A)}</b></div>
+      <div class="lrow ${sk?'sk':Bv?'t':'f'}"><span>status == "DELIVERED"<br><span class="mut">${sk?'not checked: the answer is already known':esc(JSON.stringify(s))+' == "DELIVERED"'}</span></span><b>${sk?'—':T(Bv)}</b></div>
+      <div class="lrow all ${res?'t':'f'}"><span>first ${op} second</span><b>${T(res)}</b></div>`;
+    cap.textContent=`Order ${o.order_id}: ₹${a}, ${s}. `+(sk?(op==='and'?'The first check is False, so and stops: the whole answer is False.':'The first check is True, so or stops: the whole answer is True.'):(op==='and'?'The first check is True, so and must look at the second one too.':'The first check is False, so or must look at the second one.'))};
+  pickRow(po,O.map(r=>`${r.order_id} · ₹${r.total_amount}`),i=>{o=O[i];draw()});press(po,2);
+  pickRow(pop,['and','or'],i=>{op=i?'or':'and';draw()});press(pop,0);
+  draw();
+}
+PY.mount($('#try9'),{id:'p02-try9',rows:9,autorun:false,code:`amount = 448
+status = "DELIVERED"
+print(amount > 300, amount == 448.0, "a" < "b")
+print(300 <= amount <= 800)
+print(status == "DELIVERED" or status == "OUT_FOR_DELIVERY")
+print(status in ("DELIVERED", "OUT_FOR_DELIVERY"))
+print("Pune" in "Pune, Maharashtra")
+print(not True)
+print(True + True)`,examples:[
+  {label:'Short-circuit saves you',code:`email = None
+print(email is not None and email.endswith(".com"))`},
+  {label:'Without the guard',code:`email = None
+print(email.endswith(".com"))`},
+  {label:'and / or return a side',code:`print(0 or 10)
+print(260 and 448)
+print("" and "x")`}]});
+
+/* ---------- Step 10: casting machine ---------- */
+const csvAmounts=PY.FILES['data/orders.csv'].trim().split('\n').slice(1).map(l=>{const c=l.split(',');return [c[0],c[4]]});
+const RAWS=csvAmounts.map(([id,a])=>[`${id}: ${pyq(a)}${a==='32O'?' (letter O)':a===''?' (blank)':''}`,a]).concat([['" 448 "',' 448 '],['"19.5"','19.5'],['"1,046"','1,046']]);
+const castPy=(fn,s)=>{const t=s.trim();
+  const toF=()=>{if(/^[+-]?(\d+(_\d+)*)?(\.(\d+(_\d+)*)?)?([eE][+-]?\d+)?$/.test(t)&&/\d/.test(t.replace(/[eE].*$/,'')))return Number(t.replace(/_/g,''));throw Error(`ValueError: could not convert string to float: ${pyq(s)}`)};
+  if(fn==='int'){if(/^[+-]?\d+(_\d+)*$/.test(t))return BigInt(t.replace(/_/g,'')).toString();throw Error(`ValueError: invalid literal for int() with base 10: ${pyq(s)}`)}
+  if(fn==='float')return fstr(toF());
+  return BigInt(Math.trunc(toF())).toString()};
+{
+  const pr=$('#f10raw'),pf=$('#f10fn'),out=$('#f10out'),FN=['int','float','int(float())'];
+  let r=10,f=0;
+  const draw=()=>{const s=RAWS[r][1],fn=['int','float','if'][f],call=f===2?`int(float(${pyq(s)}))`:`${FN[f]}(${pyq(s)})`;
+    try{const v=castPy(fn,s);out.className='cres';out.innerHTML=`${esc(call)}<br>→ <b>${esc(v)}</b>`}
+    catch(e){out.className='cres err';out.innerHTML=`${esc(call)}<br>${esc(e.message)}`}};
+  pickRow(pr,RAWS.map(x=>x[0]),i=>{r=i;draw()});press(pr,r);
+  pickRow(pf,FN,i=>{f=i;draw()});press(pf,0);draw();
+}
+PY.mount($('#try10'),{id:'p02-try10',rows:9,autorun:false,code:`raw = "898"          # text, as read from orders.csv
+print(type(raw), raw + "1")
+amount = int(raw)
+print(type(amount), amount + 1)
+print(float("19.5"), str(898), int(19.99), round(19.99))
+print(int(" 42 "))
+print(bool(""), bool("0"), bool(0))
+print(isinstance(amount, int), isinstance(True, int))
+int("32O")           # order 110: a letter O, not a zero`,examples:[
+  {label:'"5" + 5',code:`print("5" + 5)`},
+  {label:'int("19.5")',code:`print(int(float("19.5")))
+print(int("19.5"))`},
+  {label:'Dynamic typing',code:`x = 10
+print(type(x))
+x = "ten"
+print(type(x))
+print(x + 1)`}]});
+
+/* ---------- Step 11 ---------- */
+PY.mount($('#try11'),{id:'p02-try11',rows:7,autorun:false,code:`email = None            # Gita has no email
+print(email is None)
+print(email is not None)
+shown = email if email is not None else "n/a"
+print(shown)
+result = print("hi")
+print(result)`,examples:[
+  {label:'None + 1',code:`bonus = None
+print(bonus + 1)`},
+  {label:'Anil has an email',code:`email = "anil@mail.com"
+shown = email if email is not None else "n/a"
+print(shown)`}]});
+
+/* ---------- Step 12: truthiness sorter ---------- */
+const TV=[['0',false],['0.0',false],['260',true],['-1',true],['""',false],['" "',true],['"0"',true],['"False"',true],['None',false],['False',false],['True',true],['[]',false,'empty list'],['[0]',true,'list']];
+{
+  const pool=$('#f12pool'),bf=$('#f12f'),bt=$('#f12t'),cap=$('#f12cap');
+  const chip=i=>`<button type="button" class="vchip" data-i="${i}">${esc(TV[i][0])}${TV[i][2]?`<small>${esc(TV[i][2])}</small>`:''}</button>`;
+  const move=(btns)=>{const first=btns.map(b=>b.getBoundingClientRect());btns.forEach(b=>{const t=TV[+b.dataset.i];(t[1]?bt:bf).appendChild(b);b.disabled=true;b.title=`bool(${t[0]}) is ${t[1]?'True':'False'}`});
+    if(!calm())btns.forEach((b,i)=>{const a=first[i],c=b.getBoundingClientRect();b.style.transition='none';b.style.transform=`translate(${a.left-c.left}px,${a.top-c.top}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition=`transform .5s cubic-bezier(.2,.7,.2,1) ${i*40}ms`;b.style.transform=''}))})};
+  const reset=()=>{pool.innerHTML=TV.map((_,i)=>chip(i)).join('');bf.innerHTML=bt.innerHTML='';cap.textContent='Tap a value to drop it into its bin. Guess first.'};
+  pool.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=TV[+b.dataset.i];move([b]);cap.textContent=`bool(${t[0]}) is ${t[1]?'True':'False'}. `+({'" "':'A space is still a character, so the text is not empty.','"0"':'It is text with one character in it. Only the number 0 is falsy.','"False"':'Any non-empty text is truthy, even the word False.','0.0':'Zero, in any number type, is falsy.','-1':'Only zero is falsy. Negative numbers are truthy.','[0]':'The list has one item (a zero), so it isn’t empty.'}[t[0]]||'')});
+  $('#f12all').onclick=()=>{move([...pool.querySelectorAll('.vchip')]);cap.textContent='Falsy: zero, empty and None. Everything else is truthy.'};
+  $('#f12reset').onclick=reset;reset();
+}
+PY.mount($('#try12'),{id:'p02-try12',rows:6,autorun:false,code:`print(bool(0), bool(260), bool(""), bool(" "), bool(None))
+print(bool("0"), bool("False"))
+discount = 0
+print(discount or 10)       # the trap: 0 is falsy
+print(discount if discount is not None else 10)
+rows = []
+print("no data" if not rows else "has data")`});
+
+/* ---------- Step 13 ---------- */
+PY.mount($('#try13'),{id:'p02-try13',rows:10,autorun:false,code:`cart = [249, 99]
+same = cart
+same.append(40)
+print(cart)
+copy = cart.copy()
+print(cart == copy, cart is copy)
+copy.append(90)
+print(cart, copy)
+x = 5
+y = 5.0
+print(x == y, x is y)`,examples:[
+  {label:'id() of each name',code:`cart = [249, 99]
+same = cart
+copy = cart.copy()
+print(id(cart) == id(same))
+print(id(cart) == id(copy))`}]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#sandbox'),{id:'p02-sandbox',rows:10,autorun:false,code:`# Order 107, as it comes out of orders.csv: everything is text
+order_id = "107"
+raw_amount = "898"
+raw_status = "DELIVERED "
+
+amount = int(raw_amount)
+status = raw_status.strip().upper()
+gst = round(amount * 0.05, 2)
+print(f"Order {order_id} | ₹{amount:,.2f} + GST ₹{gst:.2f} | {status}")`,examples:[
+  {label:'Receipt for order 107',code:`order_id = "107"
+raw_amount = "898"
+raw_status = "DELIVERED "
+
+amount = int(raw_amount)
+status = raw_status.strip().upper()
+gst = round(amount * 0.05, 2)
+print(f"Order {order_id} | ₹{amount:,.2f} + GST ₹{gst:.2f} | {status}")`},
+  {label:'Fix order 110 (32O)',code:`raw = "32O"
+fixed = raw.replace("O", "0")
+amount = int(fixed)
+print(raw, "->", amount, type(amount))`},
+  {label:'Split order 108',code:`bill = 1046
+friends = 3
+each = bill // friends
+left = bill % friends
+print(f"Each pays ₹{each}, and one friend adds ₹{left}")`},
+  {label:'Big delivered order?',code:`amount = 898
+status = "delivered"
+is_big = amount >= 800 and status.upper() == "DELIVERED"
+print(f"{amount=} {status=} {is_big=}")`},
+  {label:'Money with Decimal',code:`from decimal import Decimal
+dal = Decimal("249.50")
+naan = Decimal("45.25")
+total = dal + naan * 2
+print(f"Total: ₹{total}")`}]});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'print(14 / 4, 14 // 4, 14 % 4)',opts:['3 3 2','3.5 3 2','3.5 3.5 2','3.5 3 0.5'],a:1,why:'/ always gives a float (3.5), // gives full fours (3), % gives the remainder (2).'},
+  {q:'What does this print?',code:'amount = 360\npaid = amount\namount = 449\nprint(paid)',opts:['449','360','None','An error'],a:1,why:'paid = amount ties a second tag to 360. Moving amount to 449 later doesn’t move paid.'},
+  {q:'What does this print?',code:'print(249 + 40 * 2)',opts:['578','329','498','2490'],a:1,why:'* runs before +, so it’s 249 + 80 = 329.'},
+  {q:'What does this print?',code:'print(-7 // 2)',opts:['-3','-4','-3.5','3'],a:1,why:'// rounds down, toward negative infinity: -3.5 becomes -4.'},
+  {q:'What does bool("False") give?',opts:['False','True','An error','None'],a:1,why:'"False" is non-empty text, and every non-empty string is truthy. Only "" is falsy.'},
+  {q:'What does this print?',code:'discount = 0\nprint(discount or 10)',opts:['0','10','True','None'],a:1,why:'0 is falsy, so or moves on and gives 10. To keep a real 0, write discount if discount is not None else 10.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p02',tasks:[
+  {q:'A Veg Biryani costs ₹249 and Anil orders 2. Make price = 249, qty = 2, and total = price times qty.',starter:`# make price, qty and total
+`,sol:`price = 249
+qty = 2
+total = price * qty`,test:`assert price == 249 and qty == 2, 'price should be 249 and qty should be 2'
+assert total == 498, f'total should be 498, got {total}'
+assert isinstance(total, int), 'total should be an int: multiply two ints'`,h:'Use = to tie each name to a value, then total = price * qty.'},
+  {q:'lunch and dinner were mixed up. Swap them in one line, without a third variable.',starter:`lunch, dinner = 778, 260
+# swap them on the next line
+`,sol:`lunch, dinner = 778, 260
+lunch, dinner = dinner, lunch`,test:`assert lunch == 260 and dinner == 778, f'after the swap lunch should be 260 and dinner 778, got {lunch} and {dinner}'`,h:'Write the names in the new order on the right: a, b = b, a.'},
+  {q:'Order 108 (₹1,046) is split between 3 friends who pay whole rupees. Make each = what each friend pays, and left = the rupees left over.',starter:`bill = 1046
+friends = 3
+# each = ?
+# left = ?
+`,sol:`bill = 1046
+friends = 3
+each = bill // friends
+left = bill % friends`,test:`assert each == 348, f'each should be 348 (whole rupees), got {each}'
+assert left == 2, f'left should be 2, got {left}'`,h:'// gives whole parts, % gives the remainder.'},
+  {q:'order_time is text. Make day = the first 10 characters ("2026-03-05") and hour = the hour as an int (22).',starter:`order_time = "2026-03-05 22:00:00"
+# day = ...
+# hour = ...
+`,sol:`order_time = "2026-03-05 22:00:00"
+day = order_time[:10]
+hour = int(order_time[11:13])`,test:`assert day == "2026-03-05", f'day should be "2026-03-05", got {day!r}'
+assert hour == 22, f'hour should be 22, got {hour!r}'
+assert isinstance(hour, int), 'hour should be an int, not text: wrap the slice in int()'`,h:'Count the slots: the date is 0 to 9, the hour is slots 11 and 12. A slice stops before its stop index.'},
+  {q:'A spreadsheet gave the amount as " 1,046 " (spaces and a comma). Make amount = the integer 1046.',starter:`amount_str = " 1,046 "
+# amount = ...
+`,sol:`amount_str = " 1,046 "
+amount = int(amount_str.strip().replace(",", ""))`,test:`assert amount == 1046, f'amount should be 1046, got {amount!r}'
+assert isinstance(amount, int), 'amount should be an int'`,h:'Remove the comma with .replace(",", ""), then int(). int() itself ignores the spaces, and .strip() makes that clear.'},
+  {q:'Order 110 in orders.csv has the amount "32O" (letter O). Fix the text and make amount = the integer 320.',starter:`raw = "32O"
+# amount = ...
+`,sol:`raw = "32O"
+amount = int(raw.replace("O", "0"))`,test:`assert amount == 320, f'amount should be 320, got {amount!r}'
+assert isinstance(amount, int), 'amount should be an int'`,h:'Replace the letter "O" with the digit "0", then convert with int().'},
+  {q:'Make is_mid: True when amount is from 300 to 800 (both included) AND status is "DELIVERED" or "OUT_FOR_DELIVERY". For order 107 below it should be False (₹898 is too big).',starter:`amount = 898
+status = "DELIVERED"
+# is_mid = ...
+`,sol:`amount = 898
+status = "DELIVERED"
+is_mid = 300 <= amount <= 800 and status in ("DELIVERED", "OUT_FOR_DELIVERY")`,test:`assert isinstance(is_mid, bool), 'is_mid should be True or False'
+assert is_mid is False, 'for ₹898 is_mid should be False: 898 is more than 800'`,h:'A chained comparison handles the range: 300 <= amount <= 800. Then and, then status in ("DELIVERED", "OUT_FOR_DELIVERY").'},
+  {q:'Add ₹249.50 and ₹40.25 exactly using Decimal, store it in total, and print it.',starter:`from decimal import Decimal
+# total = ...
+`,sol:`from decimal import Decimal
+total = Decimal("249.50") + Decimal("40.25")
+print(total)`,test:`assert isinstance(total, Decimal), 'total should be a Decimal'
+assert total == Decimal("289.75"), f'total should be 289.75, got {total}'`,h:'Build each Decimal from text in quotes: Decimal("249.50").'},
+  {q:'A discount of 0 is a real value; None means "not set" and should become 10. Make final_discount so it keeps the 0 here. (The or shortcut would give 10.)',starter:`discount = 0
+# final_discount = ...
+`,sol:`discount = 0
+final_discount = discount if discount is not None else 10`,test:`assert final_discount == 0, f'final_discount should stay 0, got {final_discount}. Did you use or?'`,h:'Use the one-line choice: A if condition else B, with the condition discount is not None.'},
+  {q:'Print exactly: Order 107 | ₹898.00 | DELIVERED  using one f-string and the three variables given (status must become upper case).',starter:`order_id = 107
+amount = 898
+status = "delivered"
+# print(f"...")
+`,sol:`order_id = 107
+amount = 898
+status = "delivered"
+print(f"Order {order_id} | ₹{amount:,.2f} | {status.upper()}")`,h:'Use :,.2f for the amount, a ₹ before the braces, and status.upper() inside braces.'}
+]});
+}
+</script>
+</body>
+</html>

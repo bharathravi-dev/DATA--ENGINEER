@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodRun SQL Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a workbench that opens mid-use
+   IDEA a SQL console bolted to a food-delivery app's real tables, with a practice sheet beside it
+   PICTURE the live editor and result grid, large, beside the table browser and challenge sheet
+   COLOUR white ground, black ink, vermilion #ff4a1c for the current thing and solved marks; night #120d0b
+   TYPE Sofia Sans Condensed 800 titles, Instrument Sans text, JetBrains Mono for SQL
+   LAYOUT laptop: slim vermilion band, left practice panel with tabs, right editor and results; phone: editor first, panel under */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece6);--mut:light-dark(#5f5954,#a99d94);--line:light-dark(#e2ddd8,#3a2e28);--pan:light-dark(#f5f3f1,#1b1411);--card:light-dark(#ffffff,#231a16);--acc:#ff4a1c;--bad:light-dark(#c4122f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,50px)}
+h2{font-size:24px}
+p{margin:0 0 10px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.top{background:var(--acc);color:#111}
+.top .in{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:end;justify-content:space-between}
+.top p{margin:8px 0 0;font-size:16px;max-width:66ch}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}
+.top a{color:#111}
+.work{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--pan);border-radius:14px;padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-bottom:12px}
+.tab{flex:1;min-height:44px;border:0;background:none;color:var(--mut);font:700 17px "Inter",sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab b{font-family:"Inter",sans-serif;font-size:12px;background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.pane{overflow:auto;flex:1;padding-right:2px}
+.pane[hidden]{display:none}
+.tb{border:1.5px solid var(--line);background:var(--card);border-radius:10px;margin-bottom:8px}
+.tb summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:baseline;gap:8px;min-height:44px}
+.tb summary::-webkit-details-marker{display:none}
+.tb summary b{font-family:"JetBrains Mono",monospace;font-size:14px}
+.tb summary span{color:var(--mut);font-size:13px;margin-left:auto;white-space:nowrap}
+.tb[open] summary{border-bottom:1px solid var(--line)}
+.tb .about{font-size:13px;color:var(--mut);padding:8px 12px 0;margin:0}
+.cols{list-style:none;margin:0;padding:6px 6px 8px}
+.cols button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;color:var(--ink);font:14px "JetBrains Mono",monospace;padding:5px 6px;border-radius:6px;cursor:pointer;text-align:left;min-height:32px}
+.cols button:hover{background:var(--pan)}
+.cols em{font-style:normal;color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
+.k{font:700 11px "Inter",sans-serif;padding:1px 5px;border-radius:4px;border:1px solid var(--ink)}
+.k.pk{background:var(--ink);color:var(--bg)}
+.k.fk{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.peek{display:flex;gap:8px;padding:0 12px 10px}
+.mini{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 13px "Inter",sans-serif;cursor:pointer}
+.mini:hover{background:var(--pan)}
+.tip{font-size:13px;color:var(--mut);margin:6px 2px 10px}
+.grp h3{font-size:18px;margin:14px 0 6px}
+.grp h3:first-child{margin-top:2px}
+.ex{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;margin-bottom:6px;font:600 14px "Inter",sans-serif;cursor:pointer;min-height:44px}
+.ex:hover{border-color:var(--ink)}
+.ex small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;font-weight:600}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.ch{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:6px;font:15px/1.4 "Inter",sans-serif;cursor:pointer;min-height:44px}
+.ch:hover{border-color:var(--ink)}
+.ch.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.ch .no{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:700 14px "Inter",sans-serif}
+.ch.done .no{background:var(--acc);border-color:var(--acc);color:#111}
+.ch small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.cbar{border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg));border-radius:12px;padding:12px 14px}
+.cbar[hidden]{display:none}
+.cbar h2{margin-bottom:4px}
+.cbar p{margin:0 0 8px}
+.cbar .row{display:flex;flex-wrap:wrap;gap:8px}
+.cbar .hint{font-size:14px;color:var(--mut);margin-top:8px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.head p{margin:0;color:var(--mut);font-size:14px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.btn:hover{background:var(--pan)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 28px;font-size:15px}
+.notes h3{font-size:19px;margin-bottom:4px}
+.notes p{color:var(--mut)}
+.fine{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;order:2}.pane{max-height:70vh}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>FoodRun SQL playground</h1>
+      <p>Real SQL on the data of FoodRun, a made-up food-delivery app like Swiggy or Zomato: customers order dishes from restaurants, and riders deliver them. Break anything you like; Reset data puts it all back.</p>
+    </div>
+    <nav aria-label="Lessons"><a href="https://claude.ai/artifact/Sz6dHG2pYYApRkR25kS7Ni">Lesson 01</a><a href="https://claude.ai/artifact/GZ3XSnc2p17yMb3KB9LPdR">Lesson 02</a><a href="https://claude.ai/artifact/4fi8tQZAkuodNifnXQwYzH">Lesson 03</a></nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in work">
+    <aside class="panel" aria-label="Practice panel">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-tables" aria-selected="true" aria-controls="p-tables">Tables</button>
+        <button class="tab" role="tab" id="t-ex" aria-selected="false" aria-controls="p-ex">Examples</button>
+        <button class="tab" role="tab" id="t-ch" aria-selected="false" aria-controls="p-ch">Challenges<b id="chcount">0/15</b></button>
+      </div>
+      <div class="pane" id="p-tables" role="tabpanel">
+        <p class="tip">Click a column name to type it into the editor. Peek shows the first rows.</p>
+        <div id="tables"></div>
+      </div>
+      <div class="pane" id="p-ex" role="tabpanel" hidden><div class="grp" id="examples"></div></div>
+      <div class="pane" id="p-ch" role="tabpanel" hidden>
+        <div class="prog"><span id="chtext">0 of 15 solved</span><span class="bar"><i id="chbar" style="width:0"></i></span></div>
+        <div id="chlist"></div>
+        <button class="mini" id="chreset">Clear my progress</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="cbar" id="cbar" hidden>
+        <h2 id="ctitle"></h2>
+        <p id="ctext"></p>
+        <div class="row"><button class="btn" id="chint">Hint</button><button class="btn" id="cans">Show answer</button><button class="btn" id="cnext">Next challenge</button><button class="btn" id="cclose">Close</button></div>
+        <p class="hint" id="chintx" hidden></p>
+      </div>
+      <div class="head"><h2>Write SQL</h2><p>SQLite running in your browser. Nothing leaves this page.</p></div>
+      <div id="pg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--pan)">
+  <div class="in notes">
+    <div><h3>This is SQLite</h3><p>Close to standard SQL: SELECT, joins, GROUP BY, CTEs and window functions all work. Dates are text here, so use <code>date(order_time)</code> or <code>strftime('%Y-%m', order_time)</code> where PostgreSQL would use <code>DATE_TRUNC</code>.</p></div>
+    <div><h3>Change data freely</h3><p>INSERT, UPDATE and DELETE work, and foreign keys are switched on, so an order for a customer who doesn't exist is refused. Reset data restores the original rows, like rerunning the practice script.</p></div>
+    <div><h3>Your work is remembered</h3><p>The last query you ran and your solved challenges stay in this browser only. Ctrl or ⌘ + Enter runs the query; Tab indents.</p></div>
+  </div>
+</section>
+<footer class="band fine"><div class="in">FoodRun and all its rows are made up for practice. The same tables can be loaded into PostgreSQL, MySQL, SQL Server or Oracle from lesson 02.</div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=FR.esc;
+const EX=[
+  {g:'Start here',x:[
+    ['Every order','SELECT * FROM orders;','All 12 rows and 8 columns'],
+    ['Pick columns and sort','SELECT item_name, price\nFROM menu_items\nORDER BY price DESC;','Most expensive dish first'],
+    ['Filter rows','SELECT restaurant_name, city, rating\nFROM restaurants\nWHERE rating >= 4.4;','WHERE keeps only matching rows'],
+    ['Distinct values','SELECT DISTINCT city FROM customers ORDER BY city;','Each city once'],
+    ['Top 5','SELECT order_id, total_amount\nFROM orders\nORDER BY total_amount DESC\nLIMIT 5;','LIMIT cuts the list']]},
+  {g:'Joins',x:[
+    ['Who ordered from where','SELECT o.order_id, c.customer_name, r.restaurant_name, o.status\nFROM orders o\nJOIN customers c   ON c.customer_id = o.customer_id\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nORDER BY o.order_id;','Three tables joined on their keys'],
+    ['What was in order 108','SELECT m.item_name, oi.quantity, m.price, m.price * oi.quantity AS line_total\nFROM order_items oi\nJOIN menu_items m ON m.item_id = oi.item_id\nWHERE oi.order_id = 108;','Through the bridge table'],
+    ['Customers with no orders','SELECT c.customer_name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;','LEFT JOIN, then keep the misses'],
+    ['Rider for every order','SELECT o.order_id, o.status, COALESCE(p.partner_name, \'not assigned\') AS rider\nFROM orders o\nLEFT JOIN delivery_partners p ON p.partner_id = o.partner_id;','COALESCE fills the NULLs']]},
+  {g:'Aggregation',x:[
+    ['Orders per status','SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status\nORDER BY orders DESC;','One row per group'],
+    ['Delivered revenue by city','SELECT r.city, SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status = \'DELIVERED\'\nGROUP BY r.city\nORDER BY revenue DESC;','WHERE filters rows before grouping'],
+    ['Busy restaurants','SELECT r.restaurant_name, COUNT(*) AS orders, AVG(o.total_amount) AS avg_order\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nGROUP BY r.restaurant_name\nHAVING COUNT(*) >= 3;','HAVING filters groups'],
+    ['Payment mix','SELECT payment_method,\n       COUNT(*) AS orders,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS pct\nFROM orders\nGROUP BY payment_method;','A share of the total']]},
+  {g:'Window functions',x:[
+    ['Price rank inside each restaurant','SELECT restaurant_id, item_name, price,\n       DENSE_RANK() OVER (PARTITION BY restaurant_id ORDER BY price DESC) AS price_rank\nFROM menu_items;','Ranking restarts per restaurant'],
+    ['Running revenue','SELECT order_id, order_time, total_amount,\n       SUM(total_amount) OVER (ORDER BY order_time) AS running_total\nFROM orders\nWHERE status = \'DELIVERED\';','A total that grows row by row'],
+    ['Latest order per customer','WITH ranked AS (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC) AS rn\n  FROM orders o\n)\nSELECT customer_id, order_id, order_time\nFROM ranked\nWHERE rn = 1;','The classic "latest per key"'],
+    ['Gap since the customer\'s last order','SELECT customer_id, order_id, order_time,\n       LAG(order_time) OVER (PARTITION BY customer_id ORDER BY order_time) AS previous_order\nFROM orders;','LAG looks one row back']]},
+  {g:'Change the data',x:[
+    ['Place a new order','INSERT INTO orders VALUES (113, 5, 6, 5, \'2026-03-10 13:00:00\', \'PREPARING\', \'UPI\', 329);\nINSERT INTO order_items VALUES (113, 15, 1);\nSELECT * FROM orders WHERE order_id = 113;','Farhan finally orders, from Green Bowl'],
+    ['Foreign key says no','INSERT INTO orders VALUES (114, 99, 1, NULL, \'2026-03-10 14:00:00\', \'PREPARING\', \'UPI\', 299);','There is no customer 99'],
+    ['Mark an order delivered','UPDATE orders\nSET status = \'DELIVERED\'\nWHERE order_id = 112;','Then run "Orders per status"'],
+    ['Raise every pizza price by 10%','UPDATE menu_items\nSET price = ROUND(price * 1.10)\nWHERE item_name LIKE \'%Pizza%\';\nSELECT item_name, price FROM menu_items WHERE item_name LIKE \'%Pizza%\';','Reset data afterwards']]},
+  {g:'Look at the schema',x:[
+    ['List the tables','SELECT name FROM sqlite_master WHERE type = \'table\' ORDER BY name;','Like \\dt in psql or SHOW TABLES in MySQL'],
+    ['Describe a table','PRAGMA table_info(orders);','Like \\d orders or DESCRIBE orders'],
+    ['Foreign keys of a table','PRAGMA foreign_key_list(orders);','Where each FK points']]}
+];
+const CH=[
+  {t:'Bangalore restaurants',q:'Show the restaurant_name of every restaurant in Bangalore.',sol:"SELECT restaurant_name FROM restaurants WHERE city = 'Bangalore';",h:'Filter with WHERE city = \'Bangalore\'. Strings use single quotes.',lvl:'Basics'},
+  {t:'Cheap eats',q:'List item_name and price of every menu item under ₹100.',sol:'SELECT item_name, price FROM menu_items WHERE price < 100;',h:'WHERE price < 100.',lvl:'Basics'},
+  {t:'Delivered count',q:'How many orders have status DELIVERED? Return one number.',sol:"SELECT COUNT(*) FROM orders WHERE status = 'DELIVERED';",h:'COUNT(*) with a WHERE on status.',lvl:'Basics'},
+  {t:'Missing emails',q:'Show the customer_name of customers who have no email.',sol:'SELECT customer_name FROM customers WHERE email IS NULL;',h:'NULL is never equal to anything, so = NULL finds nothing. Use IS NULL.',lvl:'NULLs'},
+  {t:'Top 3 dishes by price',q:'Show item_name and price of the 3 most expensive menu items, most expensive first.',sol:'SELECT item_name, price FROM menu_items ORDER BY price DESC LIMIT 3;',ordered:true,h:'ORDER BY price DESC, then LIMIT 3.',lvl:'Sorting'},
+  {t:'Real revenue',q:'What is the total_amount of DELIVERED orders only? Return one number.',sol:"SELECT SUM(total_amount) FROM orders WHERE status = 'DELIVERED';",h:'SUM(total_amount) and filter out cancelled and in-progress orders.',lvl:'Aggregation'},
+  {t:'Payment mix',q:'Show each payment_method and how many orders used it.',sol:'SELECT payment_method, COUNT(*) FROM orders GROUP BY payment_method;',h:'GROUP BY payment_method with COUNT(*).',lvl:'Aggregation'},
+  {t:'Name the customer',q:'Show every order_id with the customer_name who placed it.',sol:'SELECT o.order_id, c.customer_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id;',h:'JOIN customers ON customers.customer_id = orders.customer_id.',lvl:'Joins'},
+  {t:'Revenue by city',q:'Show each restaurant city and its delivered revenue (sum of total_amount for DELIVERED orders).',sol:"SELECT r.city, SUM(o.total_amount) FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id WHERE o.status = 'DELIVERED' GROUP BY r.city;",h:'Join orders to restaurants, filter DELIVERED in WHERE, GROUP BY r.city.',lvl:'Joins'},
+  {t:'Never ordered',q:'Show the customer_name of every customer who has never placed an order.',sol:'SELECT c.customer_name FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL;',h:'LEFT JOIN orders, then keep rows where the order side IS NULL. NOT EXISTS works too.',lvl:'Joins'},
+  {t:'Every rider\'s load',q:'Show every partner_name with the number of orders assigned to them, including riders with zero.',sol:'SELECT p.partner_name, COUNT(o.order_id) FROM delivery_partners p LEFT JOIN orders o ON o.partner_id = p.partner_id GROUP BY p.partner_name;',h:'Start FROM delivery_partners and LEFT JOIN orders. Count o.order_id, not *, so a rider with no orders gets 0.',lvl:'Joins'},
+  {t:'Most popular dish',q:'Which dish sold the most units? Show item_name and the total quantity, one row.',sol:'SELECT m.item_name, SUM(oi.quantity) AS qty FROM order_items oi JOIN menu_items m ON m.item_id = oi.item_id GROUP BY m.item_name ORDER BY qty DESC LIMIT 1;',ordered:true,h:'Join order_items to menu_items, SUM(quantity) per item, sort descending, LIMIT 1.',lvl:'Aggregation'},
+  {t:'Big spenders',q:'Show customer_name and total spent on DELIVERED orders, only for customers who spent more than ₹1,000.',sol:"SELECT c.customer_name, SUM(o.total_amount) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = 'DELIVERED' GROUP BY c.customer_name HAVING SUM(o.total_amount) > 1000;",h:'Filter rows in WHERE, filter groups in HAVING.',lvl:'Aggregation'},
+  {t:'Latest order each',q:'For every customer who has ordered, show customer_id and the order_id of their most recent order.',sol:'SELECT customer_id, order_id FROM (SELECT customer_id, order_id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC) rn FROM orders) WHERE rn = 1;',h:'ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC), then keep rn = 1 in an outer query.',lvl:'Windows'},
+  {t:'Running revenue',q:'For DELIVERED orders in time order, show order_id and the running total of total_amount.',sol:"SELECT order_id, SUM(total_amount) OVER (ORDER BY order_time) FROM orders WHERE status = 'DELIVERED' ORDER BY order_time;",ordered:true,h:'SUM(total_amount) OVER (ORDER BY order_time), and ORDER BY order_time at the end.',lvl:'Windows'}
+];
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('frp-solved')||'[]'))}catch(e){}
+const saveSolved=()=>{try{localStorage.setItem('frp-solved',JSON.stringify([...solved]))}catch(e){}};
+let active=-1;
+
+const api=FR.mount($('#pg'),{id:'pg',rows:9,sql:"SELECT o.order_id, c.customer_name, r.restaurant_name, o.total_amount, o.status\nFROM orders o\nJOIN customers c   ON c.customer_id = o.customer_id\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nORDER BY o.order_time;",
+  onSolve:c=>{if(!solved.has(c.i)){solved.add(c.i);saveSolved();drawCh()}}});
+
+/* tables */
+const drawTables=counts=>{
+  $('#tables').innerHTML=FR.ORDER.map((n,ti)=>{const t=FR.T[n],pk=t.pk||[];
+    return `<details class=tb${ti===4?' open':''}><summary><b>${n}</b><span>${counts?counts[n]:t.rows.length} rows</span></summary><p class=about>${esc(t.about)}</p><ul class=cols>${t.cols.map(([c,ty,x])=>`<li><button data-col="${c}">${c}${x==='PK'||pk.includes(c)?' <span class="k pk">PK</span>':''}${x&&x.startsWith('FK:')?` <span class="k fk" title="references ${esc(x.slice(3))}">FK</span>`:''}<em>${ty}</em></button></li>`).join('')}</ul><div class=peek><button class=mini data-peek="${n}">Peek</button><button class=mini data-count="${n}">Count rows</button></div></details>`}).join('');
+};
+drawTables();
+const refreshCounts=()=>FR.query(FR.ORDER.map(n=>`SELECT '${n}', COUNT(*) FROM ${n}`).join(' UNION ALL ')).then(r=>{const c={};r.values.forEach(([n,v])=>c[n]=v);document.querySelectorAll('.tb').forEach((d,i)=>{d.querySelector('summary span').textContent=c[FR.ORDER[i]]+' rows'})}).catch(()=>{});
+FR.onChange(refreshCounts);
+$('#tables').addEventListener('click',e=>{
+  const c=e.target.closest('[data-col]'),p=e.target.closest('[data-peek]'),k=e.target.closest('[data-count]');
+  if(c){const ed=api.ed;ed.focus();ed.setRangeText(c.dataset.col,ed.selectionStart,ed.selectionEnd,'end')}
+  if(p)api.set(`SELECT * FROM ${p.dataset.peek} LIMIT 20;`,true);
+  if(k)api.set(`SELECT COUNT(*) AS rows FROM ${k.dataset.count};`,true);
+});
+
+/* examples */
+$('#examples').innerHTML=EX.map((g,gi)=>`<h3>${g.g}</h3>${g.x.map((x,xi)=>`<button class=ex data-g="${gi}" data-x="${xi}">${esc(x[0])}<small>${esc(x[2])}</small></button>`).join('')}`).join('');
+$('#examples').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;closeCh();api.set(EX[+b.dataset.g].x[+b.dataset.x][1],true);if(innerWidth<900)$('#pg').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* challenges */
+const drawCh=()=>{
+  $('#chlist').innerHTML=CH.map((c,i)=>`<button class="ch${solved.has(i)?' done':''}${i===active?' on':''}" data-c="${i}"><span class=no>${solved.has(i)?'✓':i+1}</span><span>${esc(c.t)}<small>${esc(c.lvl)}</small></span></button>`).join('');
+  const n=solved.size;$('#chcount').textContent=`${n}/${CH.length}`;$('#chtext').textContent=`${n} of ${CH.length} solved`;$('#chbar').style.width=(100*n/CH.length)+'%';
+};
+const openCh=i=>{
+  active=i;const c=CH[i];
+  api.challenge={i,sol:c.sol,ordered:!!c.ordered};
+  $('#cbar').hidden=false;$('#ctitle').textContent=`Challenge ${i+1}: ${c.t}`;$('#ctext').textContent=c.q+(c.ordered?' Row order matters.':' Row order does not matter; column names do not matter.');
+  $('#chintx').hidden=true;$('#chintx').textContent=c.h;
+  api.set(`-- Challenge ${i+1}: ${c.q}\n`,false);api.ed.focus();drawCh();
+  if(innerWidth<900)$('#cbar').scrollIntoView({behavior:'smooth',block:'start'});
+};
+const closeCh=()=>{active=-1;api.challenge=null;$('#cbar').hidden=true;drawCh()};
+$('#chlist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openCh(+b.dataset.c)});
+$('#chint').onclick=()=>{$('#chintx').hidden=false};
+$('#cans').onclick=()=>{if(active<0)return;api.set(`-- One correct answer (others exist)\n`+CH[active].sol.replace(/ (FROM|JOIN|LEFT JOIN|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT) /g,'\n$1 ').replace(/\nLEFT\nJOIN/g,'\nLEFT JOIN'),true)};
+$('#cnext').onclick=()=>{const nx=CH.findIndex((c,i)=>i>active&&!solved.has(i));openCh(nx>=0?nx:(active+1)%CH.length)};
+$('#cclose').onclick=closeCh;
+$('#chreset').onclick=()=>{solved.clear();saveSolved();drawCh()};
+drawCh();
+
+/* tabs */
+const tabs=['tables','ex','ch'];
+const showTab=k=>tabs.forEach(t=>{$('#t-'+t).setAttribute('aria-selected',t===k);$('#p-'+t).hidden=t!==k});
+tabs.forEach(t=>$('#t-'+t).onclick=()=>showTab(t));
+if(location.hash==='#challenges')showTab('ch');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL interview patterns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0);--g5:light-dark(#c4577a,#e597b0);--g6:light-dark(#7d8a2a,#b8c46a)}
+.mut{color:var(--mut)}
+.before a,.tmpl a,.callout a,details.deeper a,.rec-out a:not(.btn),.plain a{color:var(--acc-ink);text-underline-offset:3px}
+.rec-out a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.nul{color:var(--mut);font-style:italic}
+.figure{display:grid;gap:10px;align-content:start}
+.figure h3{font-size:16px;margin:0}
+.lab{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.sig{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
+.sig li{padding:4px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font-size:14px}
+.sig li::before{content:"\201C"}
+.sig li::after{content:"\201D"}
+.tmpl{margin:0 0 14px;padding-left:22px}
+.tmpl li{margin-bottom:4px;max-width:65ch}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer;max-width:100%;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.fsql{font-size:13px;white-space:pre}
+.fig-t{max-height:440px;overflow:auto}
+.fig-t table.tbl{font-size:14px}
+.fig-t table.tbl td{padding:6px 10px;white-space:nowrap}
+.fig-t table.tbl th{padding:8px 10px}
+.fig-t th.n{text-align:right}
+.fig-t th.hot{color:var(--acc-ink)}
+.fig-t td.hot{font-weight:700;animation:fin .5s ease}
+@keyframes fin{from{opacity:0;transform:translateY(-4px)}}
+.fig-t tr.g td:first-child{border-left:4px solid var(--gc)}
+.fig-t tr.g td{background:color-mix(in srgb,var(--gc) 8%,var(--card))}
+.fig-t tr.dim td{opacity:.35}
+.fig-t tr.mark td{background:color-mix(in srgb,var(--acc) 28%,var(--card))}
+.fig-t tr.mark2 td{box-shadow:inset 0 -2px 0 var(--acc-ink)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc);flex:none;transition:width .4s}
+.bar i.neg{background:color-mix(in srgb,var(--bad) 50%,var(--card))}
+.empty{padding:12px 14px;margin:0;color:var(--mut)}
+.empty.err{color:var(--bad)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
+.ctl label{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:44px;flex:0 0 auto;max-width:100%;white-space:nowrap}
+.ctl input[type=range]{width:min(220px,100%);height:32px;accent-color:var(--acc-ink)}
+.ctl output{font-weight:700}
+select.sel{font:14px "Inter",system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);max-width:100%}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px}
+.verdict b{color:var(--acc-ink)}
+.setup{border:1px dashed var(--line2);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:15px;background:var(--card)}
+.setup p:last-child{margin-bottom:0}
+/* approach */
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:0 0 12px;padding:0;list-style:none}
+.steps4 li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:15px}
+.steps4 li b:first-of-type{display:block;font-size:16px;margin-bottom:2px}
+.steps4 li span{font:600 13px "JetBrains Mono",monospace;color:var(--acc-ink)}
+.steps4.two li{background:var(--pan)}
+.wk{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:0 12px 12px 0;background:var(--card);padding:12px 16px;min-height:120px}
+.wk h4{margin:0 0 6px;font-size:16px}
+.wk p:last-child,.wk pre:last-child{margin-bottom:0}
+.wk pre{margin:8px 0 0;font-size:13px}
+/* recogniser */
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.qs button{min-height:44px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 15px/1.4 "Inter",system-ui,sans-serif;cursor:pointer}
+.qs button:hover{border-color:var(--mut)}
+.qs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.rec-out{margin-top:14px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:0 12px 12px 0;background:var(--card);padding:12px 16px;min-height:72px}
+.rec-out p:last-child{margin-bottom:0}
+.rec-out mark{background:color-mix(in srgb,var(--acc) 38%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.own{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.own input{flex:1 1 260px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:15px "Inter",system-ui,sans-serif}
+.ptbl td:first-child{min-width:14em}
+.ptbl a{color:var(--acc-ink);font-weight:600}
+table.tbl td code{overflow-wrap:normal}
+/* drill and checklist */
+.timer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.clock{font:600 26px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;min-width:5.5ch}
+.timer .mut{font-size:14px}
+.check{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}
+.check label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.check input{width:22px;height:22px;accent-color:var(--acc-ink);flex:none}
+.check input:checked+span{color:var(--mut)}
+.cheat code{font-size:13px}
+@media(max-width:520px){.fig-t table.tbl{font-size:13px}.fig-t table.tbl td,.fig-t table.tbl th{padding:5px 7px}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>SQL interview patterns</h1>
+      <p>Lesson 15 of the SQL chapter. Most SQL interview questions are one of about fifteen patterns in new clothes. After this page you can spot the pattern from the wording of a question and write it on FoodRun's data from a template you already know.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>A 4-step way to start any SQL question, plus two checks before you say "done"</li>
+        <li>How to recognise the pattern from the words in the question</li>
+        <li>Fifteen patterns, each with a plain-words template, a SQL template and its common trap</li>
+        <li>How each pattern changes across PostgreSQL, SQL Server, Oracle, MySQL, Spark, Snowflake and BigQuery</li>
+        <li>A timed drill that mixes the patterns, the way an interview does</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 14. This page leans hardest on <a data-l="10">window functions (10)</a> and <a data-l="09">subqueries and CTEs (09)</a>, with help from <a data-l="05">NULL handling (05)</a>, <a data-l="06">GROUP BY (06)</a>, <a data-l="08">joins (08)</a> and <a data-l="11">pivot (11)</a>. <b>New words here:</b> pattern, grain, anti-join, island, session, retention, cohort, relational division, median, calendar table. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section class="band alt" id="approach">
+  <div class="in">
+    <span class="step-no">Start here</span>
+    <h2>How do you start a question you've never seen?</h2>
+    <p class="plain"><b>In plain words:</b> don't type yet. First ask what is unclear, then say what one row of the answer is, then name the pattern. Only then write the query, one small named step (CTE) at a time, saying each step out loud. Two checks finish the job: edge cases, and speed if they ask.</p>
+    <ol class="steps4">
+      <li><span>1</span><b>Clarify</b>Ask about ties, NULLs, duplicates, the output columns and their order.</li>
+      <li><span>2</span><b>Find the grain</b>What does one row of the output stand for? One per customer? Per day? The <b>grain</b> is that answer.</li>
+      <li><span>3</span><b>Recognise the pattern</b>Match the wording to one of the 15 patterns below.</li>
+      <li><span>4</span><b>Build in CTE steps</b>One CTE per step, named for what it holds. Narrate as you go.</li>
+    </ol>
+    <ol class="steps4 two">
+      <li><span>check</span><b>Edge cases</b>An empty group, ties, NULLs, the first or last row (LAG gives NULL on the first row).</li>
+      <li><span>check</span><b>Performance, if asked</b>Indexes, partitions, and avoiding a correlated subquery that runs once per row.</li>
+    </ol>
+    <div class="split">
+      <div>
+        <p>Watch the steps on one question: <b>"Show each customer's second order."</b> Press each step in turn.</p>
+        <div class="pick" id="wkpick" role="group" aria-label="Worked example steps"></div>
+      </div>
+      <div class="figure"><div class="wk" id="wk" aria-live="polite"></div></div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="t0"></div></div>
+  </div>
+</section>
+
+<!-- RECOGNISER -->
+<section class="band" id="recognise">
+  <div class="in">
+    <span class="step-no">Then this</span>
+    <h2>Which pattern is this?</h2>
+    <p class="plain"><b>In plain words:</b> certain words give the pattern away. "In a row" means streaks. "Never" means an anti-join. "Each ... top" means top N per group. Pick a question below; the page names its pattern, shows the words that gave it away, and takes you to that pattern.</p>
+    <div class="qs" id="qs" role="group" aria-label="Interview questions"></div>
+    <div class="rec-out" id="recout" aria-live="polite"><p class="mut">Pick a question to see its pattern.</p></div>
+    <div class="own"><label for="ownq" class="lab" style="flex-basis:100%;margin:0">Or type a question from a real interview:</label><input id="ownq" type="text" placeholder="e.g. users who ordered on 3 consecutive days" autocomplete="off"><button type="button" class="btn pri" id="ownb">Name the pattern</button></div>
+    <details class="deeper"><summary>The full pattern recognition table</summary><div>
+      <div class="tbl-wrap"><table class="tbl ptbl">
+        <thead><tr><th>If the question says…</th><th>Pattern</th><th>Key tool</th></tr></thead>
+        <tbody id="ptbody"></tbody>
+      </table></div>
+    </div></details>
+  </div>
+</section>
+
+<!-- P1 -->
+<section class="band alt" id="p1">
+  <div class="in">
+    <span class="step-no">Pattern 1 of 15</span>
+    <h2>Nth highest value</h2>
+    <p class="plain"><b>In plain words:</b> you want the price in 2nd (or Nth) place, counting equal prices once. Give each price a place number with DENSE_RANK, then keep place N. On FoodRun the 2nd highest dish price is ₹349 (Butter Chicken).</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>the second highest price</li><li>the 3rd largest order</li><li>the Nth most expensive dish</li><li>return NULL if there is no Nth</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Rank every row by the value, highest first, with DENSE_RANK: ties share a place and no place is skipped.</li><li>Keep the rows whose rank is N.</li><li>Take DISTINCT values, because tied rows carry the same value twice.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH ranked AS (
+  SELECT value_col,
+         DENSE_RANK() OVER (ORDER BY value_col DESC) AS rnk
+  FROM some_table
+)
+SELECT DISTINCT value_col
+FROM ranked
+WHERE rnk = N;</pre>
+      </div>
+      <div class="figure">
+        <h3>All 16 dishes, ranked two ways</h3>
+        <div class="ctl"><label>N = <input type="range" id="f1n" min="1" max="8" value="5"><output id="f1o">5</output></label></div>
+        <div class="verdict" id="f1v" aria-live="polite"></div>
+        <div class="tbl-wrap fig-t" id="f1t"><p class="empty">Loading the SQL engine…</p></div>
+        <p class="cap">Filled rows: <code>dense_rnk = N</code>. Underlined rows: <code>rnk = N</code>. Slide to 5 and RANK finds nothing, because two dishes tie at ₹299 and RANK jumps from 4 to 6.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Trap: RANK, or LIMIT without DISTINCT</h4><p>RANK skips places after a tie, so "5th highest" with <code>RANK() = 5</code> returns nothing on FoodRun. <code>ORDER BY price DESC LIMIT 1 OFFSET 4</code> without DISTINCT is wrong too: it lands on the second ₹299 row. Say why you chose DENSE_RANK before the interviewer asks.</p></div>
+    <details class="deeper"><summary>Go deeper: the other answers an interviewer may ask for, and other databases</summary><div>
+      <p><b>Without window functions</b> (2nd highest only): <code>SELECT MAX(price) FROM menu_items WHERE price &lt; (SELECT MAX(price) FROM menu_items);</code></p>
+      <p><b>LIMIT and OFFSET:</b> <code>SELECT DISTINCT price FROM menu_items ORDER BY price DESC LIMIT 1 OFFSET 1;</code> works in PostgreSQL, MySQL and SQLite. SQL Server and Oracle 12c+ write <code>OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY</code>; SQL Server also has <code>TOP</code>. Older Oracle used <code>ROWNUM</code> in a nested query.</p>
+      <p><b>Correlated, any N:</b> a value is Nth highest when exactly N − 1 distinct values are higher: <code>WHERE 1 = (SELECT COUNT(DISTINCT price) FROM menu_items m2 WHERE m2.price &gt; m1.price)</code> for N = 2. It runs once per row, so it is slow on big tables.</p>
+      <p><b>"Return NULL if it doesn't exist":</b> wrap it in a scalar subquery. A scalar subquery with no row gives NULL: <code>SELECT (SELECT DISTINCT price FROM ranked WHERE rnk = 20) AS result;</code> FoodRun has only 13 distinct prices, so this returns NULL.</p>
+      <p><b>"Nth highest per restaurant":</b> add <code>PARTITION BY restaurant_id</code>. That is pattern 2.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t1"></div></div>
+  </div>
+</section>
+
+<!-- P2 -->
+<section class="band" id="p2">
+  <div class="in">
+    <span class="step-no">Pattern 2 of 15</span>
+    <h2>Top N per group</h2>
+    <p class="plain"><b>In plain words:</b> for each group, keep its best few rows. Number the rows inside each group (PARTITION BY), then keep numbers 1 to N. On FoodRun, the two priciest dishes at each of the 6 restaurants make 12 rows.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>top 2 dishes per restaurant</li><li>the highest spender in each city</li><li>the latest order for each customer</li><li>the first order of every customer</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Choose the group (PARTITION BY) and the order inside it (ORDER BY ... DESC).</li><li>Number the rows in each group. ROW_NUMBER gives exactly N rows; DENSE_RANK or RANK lets every tie at the edge in.</li><li>Keep rank &lt;= N in the outer query. A window function can't go in WHERE, because WHERE runs first.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH ranked AS (
+  SELECT group_col, item_col, value_col,
+         ROW_NUMBER() OVER (PARTITION BY group_col
+                            ORDER BY value_col DESC, id_col) AS rn
+  FROM some_table
+)
+SELECT group_col, item_col, value_col
+FROM ranked
+WHERE rn &lt;= N;</pre>
+      </div>
+      <div class="figure">
+        <h3>Rank inside each group, keep the top N</h3>
+        <div class="ctl">
+          <label>Group by <select class="sel" id="f2g"><option value="restaurant_id">restaurant</option><option value="is_veg">veg or not</option><option value="category">category</option></select></label>
+          <label>Number with <select class="sel" id="f2f"><option>ROW_NUMBER</option><option>RANK</option><option>DENSE_RANK</option></select></label>
+          <label>N = <select class="sel" id="f2n"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        </div>
+        <pre class="fsql" id="f2s"></pre>
+        <div class="verdict" id="f2v" aria-live="polite"></div>
+        <div class="tbl-wrap fig-t" id="f2t"><p class="empty">Loading the SQL engine…</p></div>
+        <p class="cap">Each colour is one group. Faded rows are ranked above N and get dropped. Try "veg or not", N = 3: Veg Biryani and Dal Makhani tie at ₹249 for 3rd place, so ROW_NUMBER keeps one and DENSE_RANK keeps both.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Trap: not asking about ties, and no tie-breaker</h4><p>Ask: "If two dishes tie for 2nd, do you want both?" Yes means DENSE_RANK or RANK. Exactly N rows means ROW_NUMBER with a tie-breaker, such as <code>ORDER BY price DESC, item_id</code>. Without one, two tied rows can swap places between runs, and your "top 3" changes from day to day.</p></div>
+    <details class="deeper"><summary>Go deeper: QUALIFY, DISTINCT ON, APPLY and other databases</summary><div>
+      <p><b>QUALIFY</b> (Snowflake, BigQuery, Databricks, Teradata) filters on a window result with no CTE: <code>SELECT ... FROM menu_items QUALIFY ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY price DESC) &lt;= 2;</code> Not in SQLite, PostgreSQL, MySQL, SQL Server or Oracle.</p>
+      <p><b>Top 1 only, PostgreSQL:</b> <code>SELECT DISTINCT ON (restaurant_id) restaurant_id, item_name, price FROM menu_items ORDER BY restaurant_id, price DESC;</code></p>
+      <p><b>SQL Server:</b> <code>CROSS APPLY (SELECT TOP 2 ... WHERE m.restaurant_id = r.restaurant_id ORDER BY price DESC)</code>. PostgreSQL and MySQL 8.0.14+ write the same idea as <code>JOIN LATERAL</code>. Fast when there is an index on (restaurant_id, price).</p>
+      <p><b>Without windows:</b> keep a row when fewer than N rows in its group beat it: <code>WHERE 2 &gt; (SELECT COUNT(*) FROM menu_items m2 WHERE m2.restaurant_id = m.restaurant_id AND m2.price &gt; m.price)</code>. This behaves like RANK.</p>
+      <p><b>Variants you'll meet:</b> latest order per customer, most expensive product per category, highest scorer per team, Nth highest per group.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t2"></div></div>
+  </div>
+</section>
+
+<!-- P3 -->
+<section class="band alt" id="p3">
+  <div class="in">
+    <span class="step-no">Pattern 3 of 15</span>
+    <h2>Find and remove duplicates</h2>
+    <p class="plain"><b>In plain words:</b> a change log can hold the same row twice, or several versions of one customer. Find the copies with GROUP BY and <code>HAVING COUNT(*) &gt; 1</code>. Keep one row per customer by numbering each customer's rows newest first and keeping number 1.</p>
+    <div class="setup"><p><b>Data on this page:</b> the <code>customer_updates</code> table logs city changes. Customer 1 moved Bangalore → Mysore, customer 3 went Chennai → Madurai → Coimbatore, and customer 2's row appears twice, an exact duplicate.</p></div>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>find the duplicate rows</li><li>keep the latest record per customer</li><li>remove duplicates but keep one</li><li>each customer's current city</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Decide the key: which columns make two rows "the same"?</li><li>To <b>find</b> copies: GROUP BY those columns, keep groups with COUNT(*) &gt; 1.</li><li>To <b>keep one</b>: ROW_NUMBER per key, newest first, and keep rn = 1. This is the most common pipeline task of all.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>-- find exact copies
+SELECT key_cols, COUNT(*) AS copies
+FROM t
+GROUP BY key_cols
+HAVING COUNT(*) &gt; 1;
+
+-- keep the latest row per key
+WITH r AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY key
+              ORDER BY updated_at DESC, tie_breaker) AS rn
+  FROM t
+)
+SELECT * FROM r WHERE rn = 1;</pre>
+      </div>
+      <div class="figure"><h3>From 7 log rows to 1 row per customer</h3><div id="f3"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: deduping with RANK</h4><p>Customer 2's two rows have the same <code>updated_at</code>, so RANK gives both of them 1 and both survive. ROW_NUMBER always picks exactly one. If two different rows could share a timestamp, add a tie-breaker (a load id or file name) so the same row wins every run.</p></div>
+    <details class="deeper"><summary>Go deeper: deleting duplicates in place, per database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Approach</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>DELETE FROM t a USING t b WHERE a.ctid &gt; b.ctid AND a.k = b.k ...</code> (ctid is the physical row id)</td></tr>
+          <tr><td>SQL Server</td><td><code>WITH d AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY k ORDER BY ts DESC) rn FROM t) DELETE FROM d WHERE rn &gt; 1;</code> You can delete through a CTE.</td></tr>
+          <tr><td>Oracle</td><td><code>DELETE FROM t WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM t GROUP BY k);</code></td></tr>
+          <tr><td>MySQL</td><td><code>DELETE t1 FROM t t1 JOIN t t2 ON t1.k = t2.k AND t1.id &gt; t2.id;</code> (needs a unique id)</td></tr>
+          <tr><td>Databricks, Snowflake, BigQuery</td><td>Rewrite the table: <code>CREATE OR REPLACE TABLE t AS SELECT ... QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY ts DESC) = 1;</code></td></tr>
+          <tr><td>SQLite (here)</td><td>Every table has a hidden <code>rowid</code>, so the Oracle approach works. The "Delete the copy" chip below runs it.</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>Follow-up: "How do you stop duplicates in the first place?"</b> Make loads idempotent (a MERGE on the business key, <a data-l="12">lesson 12</a>), dedupe in a staging table, and run a uniqueness check after each load.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t3"></div></div>
+  </div>
+</section>
+
+<!-- P4 -->
+<section class="band" id="p4">
+  <div class="in">
+    <span class="step-no">Pattern 4 of 15</span>
+    <h2>Anti-join: X without Y</h2>
+    <p class="plain"><b>In plain words:</b> "customers who never ordered" means: keep a customer only when no order points to them. An <b>anti-join</b> keeps the rows of one table that have no match in another. NOT EXISTS says it directly. On FoodRun the answer is Farhan.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>customers who never ordered</li><li>restaurants with no orders</li><li>dishes never sold</li><li>riders without a delivery</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Start from the table whose rows you want to list.</li><li>For each row, check that no matching row exists in the other table: NOT EXISTS with a correlated subquery, or LEFT JOIN and keep the rows where the right side IS NULL.</li><li>Avoid NOT IN when the inner column can hold NULL.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>SELECT a.*
+FROM table_a a
+WHERE NOT EXISTS (
+  SELECT 1 FROM table_b b
+  WHERE b.a_id = a.a_id
+);
+
+-- same result
+SELECT a.*
+FROM table_a a
+LEFT JOIN table_b b ON b.a_id = a.a_id
+WHERE b.a_id IS NULL;</pre>
+      </div>
+      <div class="figure"><h3>Riders with no delivery: NOT EXISTS vs NOT IN</h3><div id="f4"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: NOT IN with a NULL in the list</h4><p>Orders 105 and 111 have no rider, so <code>orders.partner_id</code> contains NULL. "Is 5 not in (1, 2, 3, 4, NULL)?" can't be answered (5 might equal the unknown value), so the test is NULL, and WHERE drops the row. <code>NOT IN</code> returns no riders at all. Always mention this trap; <a data-l="05">lesson 05</a> covers it.</p></div>
+    <details class="deeper"><summary>Go deeper: EXCEPT, LEFT ANTI JOIN and the ON-vs-WHERE trap</summary><div>
+      <p><b>EXCEPT</b> works on ids: <code>SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders;</code> (Oracle before 21c calls it MINUS.) It returns only the id columns, so join back for names.</p>
+      <p><b>Spark and Databricks</b> have it built in: <code>customers c LEFT ANTI JOIN orders o ON o.customer_id = c.customer_id</code>.</p>
+      <p><b>Performance:</b> NOT EXISTS stops at the first match. Most optimisers run NOT EXISTS and LEFT JOIN / IS NULL as the same anti-join plan. NOT IN on a nullable column can't use that plan, because of the NULL rule.</p>
+      <p><b>"Customers with no order in March":</b> put the date test inside the subquery (or in the LEFT JOIN's ON). In WHERE, the test on the right table removes the NULL rows you were looking for.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t4"></div></div>
+  </div>
+</section>
+
+<!-- P5 -->
+<section class="band alt" id="p5">
+  <div class="in">
+    <span class="step-no">Pattern 5 of 15</span>
+    <h2>Did X and Y, or did X but not Y</h2>
+    <p class="plain"><b>In plain words:</b> "who ordered South Indian food but never North Indian?" Put each customer's orders in one group, count the South Indian ones and the North Indian ones, and keep the customers whose counts say "yes" and "no". On FoodRun that is Chetan.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>ordered both X and Y</li><li>bought X but never Y</li><li>tried every dish of a restaurant</li><li>paid only by UPI</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Join down to the rows that carry the condition (orders and restaurants).</li><li>GROUP BY the thing you are asking about (the customer).</li><li>Write each condition as a count in HAVING: <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code>. "&gt; 0" means did it; "= 0" means never did.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>SELECT e.name
+FROM entity e
+JOIN events ev ON ev.entity_id = e.entity_id
+GROUP BY e.name
+HAVING SUM(CASE WHEN ev.thing = 'X' THEN 1 ELSE 0 END) &gt; 0
+   AND SUM(CASE WHEN ev.thing = 'Y' THEN 1 ELSE 0 END) = 0;</pre>
+      </div>
+      <div class="figure"><h3>Count each condition per customer, then test the counts</h3><div id="f5"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: both conditions in WHERE</h4><p><code>WHERE cuisine = 'South Indian' AND cuisine = 'North Indian'</code> returns nothing: one row can't be both. A condition about a whole customer belongs in HAVING, after GROUP BY. And clarify what counts: Deepa's South Indian order (105) was cancelled. Ignore cancelled orders and she is no longer in "both".</p></div>
+    <details class="deeper"><summary>Go deeper: exactly these, every one of these, and other syntax</summary><div>
+      <p><b>Bought exactly these 2:</b> add <code>COUNT(DISTINCT thing) = 2</code> to the two "&gt; 0" tests.</p>
+      <p><b>Bought from every category</b> is called <b>relational division</b>: <code>HAVING COUNT(DISTINCT category) = (SELECT COUNT(DISTINCT category) FROM ...)</code>. On FoodRun, only Anil has tried all three Udupi Upahar dishes (a chip below).</p>
+      <p><b>With set operators:</b> "South Indian EXCEPT North Indian" on customer ids gives the same answer as the HAVING version, and INTERSECT gives "both". HAVING scales better when there are three or four conditions.</p>
+      <p><b>Shorter counts:</b> PostgreSQL writes <code>COUNT(*) FILTER (WHERE thing = 'X')</code>; Snowflake and Databricks have <code>COUNT_IF(thing = 'X')</code>. SQLite treats a true test as 1, so <code>SUM(cuisine = 'X')</code> also works here, but not in SQL Server or Oracle.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t5"></div></div>
+  </div>
+</section>
+
+<!-- P6 -->
+<section class="band" id="p6">
+  <div class="in">
+    <span class="step-no">Pattern 6 of 15</span>
+    <h2>Gaps and islands: consecutive streaks</h2>
+    <p class="plain"><b>In plain words:</b> take consecutive days and subtract 1, 2, 3 days from them: they all land on the same date. Number each customer's login days in order, subtract that many days, and every streak shares one value. A run of rows like that is called an <b>island</b>; the missing days between islands are the <b>gaps</b>. Group by the shared value and count.</p>
+    <div class="setup"><p><b>Data on this page:</b> <code>app_logins</code> lists the March days each customer opened the app. Customer 1 logged in on 1, 2, 3, 5 and 6 March; customer 2 on 1 and 3 March; customer 3 on 2 to 5 March.</p></div>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>logged in 3 days in a row</li><li>the longest streak</li><li>consecutive days with orders</li><li>runs of delivered orders</li><li>find the missing ids</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Remove same-day repeats: DISTINCT user and day.</li><li>ROW_NUMBER per user, ordered by date.</li><li>date − row number = the island id.</li><li>GROUP BY user and island id: MIN is the start, MAX the end, COUNT the length.</li><li>HAVING COUNT(*) &gt;= 3, or MAX(length) for the longest streak.</li></ol>
+        <p class="lab">The SQL template (SQLite date maths)</p>
+        <pre>WITH d AS (
+  SELECT DISTINCT user_id, day FROM logins
+),
+g AS (
+  SELECT user_id, day,
+         date(day, '-' || ROW_NUMBER() OVER (
+           PARTITION BY user_id ORDER BY day) || ' days') AS grp
+  FROM d
+)
+SELECT user_id, MIN(day) AS streak_start,
+       MAX(day) AS streak_end, COUNT(*) AS days
+FROM g
+GROUP BY user_id, grp
+HAVING COUNT(*) &gt;= 3;</pre>
+      </div>
+      <div class="figure"><h3>Watch the islands form from date − row number</h3><div id="f6"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: repeated days, and text maths</h4><p>Two logins on the same day get row numbers 2 and 3, so the dates stop lining up with the numbers and one streak splits in two. Dedupe with DISTINCT first. (app_logins has no repeats; real logs do.) In SQLite, <code>login_date - rn</code> does arithmetic on the text and gives a number like 2025, not a date. Use <code>date(login_date, '-' || rn || ' days')</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: date maths per database, gaps, and status islands</summary><div>
+      <p><b>Date minus a number of days:</b> PostgreSQL and Oracle <code>d - n</code>; Spark <code>DATE_SUB(d, n)</code>; SQL Server and Snowflake <code>DATEADD(day, -n, d)</code>; BigQuery and MySQL <code>DATE_SUB(d, INTERVAL n DAY)</code>; SQLite <code>date(d, '-' || n || ' days')</code>.</p>
+      <p><b>The gaps instead of the islands:</b> compare each row with the next. <code>LEAD(id) OVER (ORDER BY id) - id &gt; 1</code> finds missing ids; for dates, a next login more than 1 day later marks a gap. Customer 1's gap is after 3 March.</p>
+      <p><b>Islands without dates</b> ("periods when the server was DOWN", "runs of delivered orders"): subtract two row numbers, <code>ROW_NUMBER() OVER (ORDER BY ts) - ROW_NUMBER() OVER (PARTITION BY status ORDER BY ts)</code>. FoodRun's orders, in time order, have a run of 4 delivered orders (101 to 104), a cancelled one, then a run of 5. A chip below shows it.</p>
+      <p><b>Variants:</b> longest streak per user (MAX of days), consecutive months with sales, seats next to each other, rows where the value rose 3 times in a row (LAG 1 and 2).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t6"></div></div>
+  </div>
+</section>
+
+<!-- P7 -->
+<section class="band alt" id="p7">
+  <div class="in">
+    <span class="step-no">Pattern 7 of 15</span>
+    <h2>Period-over-period growth</h2>
+    <p class="plain"><b>In plain words:</b> put each day's revenue next to the day before with LAG, then work out (today − yesterday) ÷ yesterday × 100. FoodRun's orders cover 1 to 9 March only, so this step uses days; months work the same way.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>month-over-month revenue growth %</li><li>change versus the previous day</li><li>compared with the same month last year</li><li>which days dropped</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>One row per period in a CTE (total per day).</li><li><code>LAG(revenue) OVER (ORDER BY day)</code> fetches the previous period.</li><li>growth = <code>100.0 * (cur − prev) / NULLIF(prev, 0)</code>.</li><li>Make sure every period exists first (pattern 15).</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH daily AS (
+  SELECT date(order_time) AS day,
+         SUM(total_amount) AS revenue
+  FROM orders
+  WHERE status &lt;&gt; 'CANCELLED'
+  GROUP BY date(order_time)
+)
+SELECT day, revenue,
+       LAG(revenue) OVER (ORDER BY day) AS prev_revenue,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY day))
+             / NULLIF(LAG(revenue) OVER (ORDER BY day), 0), 1)
+         AS growth_pct
+FROM daily;</pre>
+      </div>
+      <div class="figure"><h3>Day-over-day revenue, then with the missing day filled</h3><div id="f7"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: a period with no sales is not a row</h4><p>The only order on 3 March (105) was cancelled, so 3 March disappears and LAG compares 4 March with 2 March: +22.8%, when really revenue went from ₹0 to ₹796. Fill the calendar first (pattern 15). Two more: write <code>100.0</code>, not <code>100</code>, to avoid integer division, and wrap the divisor in <code>NULLIF(prev, 0)</code>. SQLite quietly returns NULL when you divide by zero; PostgreSQL and SQL Server raise an error.</p></div>
+    <details class="deeper"><summary>Go deeper: months, years and other databases</summary><div>
+      <p><b>Cut a date to its month:</b> PostgreSQL and Snowflake <code>DATE_TRUNC('month', d)</code>; BigQuery <code>DATE_TRUNC(d, MONTH)</code>; Spark <code>date_trunc('month', d)</code>; SQL Server 2022 <code>DATETRUNC(month, d)</code> (older: <code>DATEFROMPARTS(YEAR(d), MONTH(d), 1)</code>); MySQL <code>DATE_FORMAT(d, '%Y-%m-01')</code>; Oracle <code>TRUNC(d, 'MM')</code>; SQLite <code>date(d, 'start of month')</code>.</p>
+      <p><b>Year over year:</b> <code>LAG(revenue, 12) OVER (ORDER BY month)</code>, but only on a complete monthly series with no missing months. Safer: join the monthly CTE to itself on <code>b.month = a.month - INTERVAL '1 year'</code> (SQLite: <code>date(a.month, '-1 year')</code>).</p>
+      <p><b>Repeating LAG three times</b> is fine, but a named window keeps it short: <code>... OVER w ... WINDOW w AS (ORDER BY day)</code> (PostgreSQL, MySQL, SQLite, BigQuery, SQL Server 2022).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t7"></div></div>
+  </div>
+</section>
+
+<!-- P8 -->
+<section class="band" id="p8">
+  <div class="in">
+    <span class="step-no">Pattern 8 of 15</span>
+    <h2>Running totals, year to date and moving averages</h2>
+    <p class="plain"><b>In plain words:</b> a running total adds each day to all the days before it. A moving average looks only at the last few days. Both are SUM or AVG with <code>OVER (ORDER BY day ROWS BETWEEN ...)</code>. Add PARTITION BY to restart the total for each year (year to date, YTD) or each customer.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>running total of revenue</li><li>cumulative orders by day</li><li>year to date, month to date</li><li>3-day or 7-day moving average</li><li>rolling sum</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>One row per period (a CTE).</li><li>Running total: <code>SUM(x) OVER (ORDER BY period ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</li><li>Restart per year or per customer: add <code>PARTITION BY</code>.</li><li>Moving average of N periods: <code>ROWS BETWEEN N-1 PRECEDING AND CURRENT ROW</code>.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>SELECT day, revenue,
+       SUM(revenue) OVER (ORDER BY day
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+         AS running_total,
+       SUM(revenue) OVER (PARTITION BY strftime('%Y', day)
+         ORDER BY day
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+         AS ytd,
+       ROUND(AVG(revenue) OVER (ORDER BY day
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0)
+         AS moving_avg_3d
+FROM daily;</pre>
+      </div>
+      <div class="figure"><h3>One daily table, three kinds of total</h3><div id="f8"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: the default frame</h4><p>With ORDER BY and no frame, the database uses <code>RANGE ... CURRENT ROW</code>, which adds in every row with the same ORDER BY value (its <b>peers</b>). Orders 101 and 102 were both placed on 1 March, so the default running total shows ₹1,038 on both rows. Always write <code>ROWS</code>, and add a tie-breaker. <a data-l="10">Lesson 10</a> shows the frame trap step by step.</p></div>
+    <details class="deeper"><summary>Go deeper: year to date, calendar-aware windows and short first rows</summary><div>
+      <p><b>Year to date</b> on monthly data: <code>SUM(revenue) OVER (PARTITION BY EXTRACT(YEAR FROM month) ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>. FoodRun's orders sit in one month, so the chips show the same restart trick per customer.</p>
+      <p><b>Missing days and moving averages:</b> <code>ROWS BETWEEN 2 PRECEDING</code> means "2 rows back", which is not "2 days back" when a day is missing. Either fill the calendar first, or use a value-based frame: PostgreSQL 11+ and Oracle allow <code>RANGE BETWEEN INTERVAL '2' DAY PRECEDING AND CURRENT ROW</code>. SQLite allows a numeric RANGE, so <code>ORDER BY julianday(day) RANGE BETWEEN 2 PRECEDING AND CURRENT ROW</code> works here (a chip below).</p>
+      <p><b>The first rows are short:</b> on 1 March a 3-day average has only 1 day. Return NULL until the frame is full: <code>CASE WHEN COUNT(*) OVER w = 3 THEN AVG(revenue) OVER w END</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t8"></div></div>
+  </div>
+</section>
+
+<!-- P9 -->
+<section class="band alt" id="p9">
+  <div class="in">
+    <span class="step-no">Pattern 9 of 15</span>
+    <h2>Percent of total</h2>
+    <p class="plain"><b>In plain words:</b> a share is a row's value ÷ the grand total. <code>SUM(x) OVER ()</code> writes the grand total on every row. After GROUP BY, write <code>SUM(SUM(x)) OVER ()</code>: the inner SUM totals each group, the outer window adds up all the groups. Slice Street brings in 42.5% of FoodRun's revenue.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>% of total revenue</li><li>each restaurant's share</li><li>contribution of each category</li><li>share within its city</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>GROUP BY the thing whose share you want.</li><li>Divide its total by <code>SUM(SUM(x)) OVER ()</code>.</li><li>Multiply by <code>100.0</code> first, round last.</li><li>Share inside a bigger group: <code>OVER (PARTITION BY group)</code>.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>SELECT group_col,
+       SUM(x) AS total,
+       ROUND(100.0 * SUM(x) / SUM(SUM(x)) OVER (), 1) AS pct
+FROM t
+GROUP BY group_col;</pre>
+      </div>
+      <div class="figure"><h3>Revenue per restaurant, then its share</h3><div id="f9"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: integer division, and WHERE runs first</h4><p>A share of counts is integer ÷ integer: UPI has 7 of the 12 orders, and <code>COUNT(*) / SUM(COUNT(*)) OVER ()</code> gives 0 in SQLite, PostgreSQL and SQL Server. Write <code>100.0 * COUNT(*)</code>. Also, WHERE runs before the window, so a share computed after <code>WHERE status &lt;&gt; 'CANCELLED'</code> is a share of non-cancelled revenue. Say which one you mean.</p></div>
+    <details class="deeper"><summary>Go deeper: the "aha" moment, and built-in ratio functions</summary><div>
+      <p><b>Why SUM(SUM(x))?</b> The query runs GROUP BY first, which leaves one row per restaurant holding SUM(x). The window then runs over those 5 rows, so its SUM adds the 5 group totals. Interviewers like to ask you to explain this.</p>
+      <p><b>Built in:</b> Oracle, Snowflake and Redshift have <code>RATIO_TO_REPORT(x) OVER ()</code>, which returns the fraction directly. In PySpark: <code>F.col("rev") / F.sum("rev").over(Window.partitionBy())</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t9"></div></div>
+  </div>
+</section>
+
+<!-- P10 -->
+<section class="band" id="p10">
+  <div class="in">
+    <span class="step-no">Pattern 10 of 15</span>
+    <h2>Sessionization</h2>
+    <p class="plain"><b>In plain words:</b> a <b>session</b> is one visit: a burst of activity. Look at the gap since the same customer's previous event. If it is more than 30 minutes, or there is no previous event, a new session starts. Mark those rows with 1 and the rest with 0; a running SUM of the marks numbers the sessions.</p>
+    <div class="setup"><p><b>A small table made for this page:</b> <code>app_events(customer_id, event_time, action)</code> holds 11 app taps. Anil (1) uses the app on the morning and evening of 1 March; Bhavna (2) uses it around lunch on 2 March. FoodRun's base tables have no click data, so the page adds this one.</p></div>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>split events into sessions</li><li>30 minutes of inactivity ends a session</li><li>how many visits per user</li><li>group consecutive rows with the same status</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>LAG(event_time) per user gives the previous event.</li><li>flag = 1 when there is no previous event or the gap is over 30 minutes, else 0.</li><li>session_no = running SUM(flag) per user.</li><li>GROUP BY user and session_no for start, end and event count.</li></ol>
+        <p class="lab">The SQL template (SQLite time maths)</p>
+        <pre>WITH flagged AS (
+  SELECT customer_id, event_time,
+         CASE WHEN LAG(event_time) OVER w IS NULL
+                OR (strftime('%s', event_time)
+                    - strftime('%s', LAG(event_time) OVER w)) / 60.0 &gt; 30
+              THEN 1 ELSE 0 END AS new_session
+  FROM app_events
+  WINDOW w AS (PARTITION BY customer_id ORDER BY event_time)
+),
+sessions AS (
+  SELECT *, SUM(new_session) OVER (PARTITION BY customer_id
+              ORDER BY event_time ROWS BETWEEN UNBOUNDED
+              PRECEDING AND CURRENT ROW) AS session_no
+  FROM flagged
+)
+SELECT customer_id, session_no,
+       MIN(event_time) AS session_start,
+       MAX(event_time) AS session_end, COUNT(*) AS events
+FROM sessions
+GROUP BY customer_id, session_no;</pre>
+      </div>
+      <div class="figure"><h3>Flag the long gaps, then add up the flags</h3><div id="f10"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: subtracting timestamps as text, and the boundary</h4><p>In SQLite, <code>event_time - prev_time</code> subtracts the leading years of two strings and gives 0. Turn timestamps into seconds with <code>strftime('%s', t)</code> (or <code>julianday</code>) first. And ask whether a gap of exactly 30 minutes starts a new session: that is <code>&gt; 30</code> versus <code>&gt;= 30</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: time gaps per database, and where else "flag + running sum" works</summary><div>
+      <p><b>Gap over 30 minutes:</b> PostgreSQL <code>event_time - prev &gt; INTERVAL '30 minutes'</code>; SQL Server <code>DATEDIFF(minute, prev, event_time) &gt; 30</code>; MySQL <code>TIMESTAMPDIFF(MINUTE, prev, event_time) &gt; 30</code>; Snowflake <code>DATEDIFF('minute', prev, event_time) &gt; 30</code>; BigQuery <code>TIMESTAMP_DIFF(event_time, prev, MINUTE) &gt; 30</code>; Spark <code>unix_timestamp(event_time) - unix_timestamp(prev) &gt; 1800</code>.</p>
+      <p><b>The general trick</b>, "flag the change, then a running sum of the flags", also groups consecutive rows with the same status, counts price changes, and builds SCD Type 2 versions from a change log (Chapter 4).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t10"></div></div>
+  </div>
+</section>
+
+<!-- P11 -->
+<section class="band alt" id="p11">
+  <div class="in">
+    <span class="step-no">Pattern 11 of 15</span>
+    <h2>Retention and cohorts</h2>
+    <p class="plain"><b>In plain words:</b> <b>retention</b> asks: of the customers active this month, how many were active again next month? Shrink the orders to one row per customer per month, then join that list to itself on "same customer, next month". Of January's 4 customers, 2 ordered again in February: 50%.</p>
+    <div class="setup"><p><b>A small table made for this page:</b> <code>order_history(order_id, customer_id, order_date, status)</code> is three months of orders. January and February are 9 made-up orders (Bhavna's February order was cancelled); March is copied from FoodRun's real <code>orders</code> table. Retention needs more than one month, and the base data has only March.</p></div>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>% of users who came back next month</li><li>retention rate</li><li>cohort analysis</li><li>active again after their first order</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>One row per customer per month: DISTINCT customer and start of month.</li><li>LEFT JOIN that CTE to itself: same customer, <code>b.month = a.month + 1 month</code>.</li><li>Per month: COUNT(DISTINCT a.customer) is active, COUNT(DISTINCT b.customer) is retained. Divide with 100.0.</li><li>A <b>cohort</b> is everyone who started in the same month. Find each customer's first month with <code>MIN(month) OVER (PARTITION BY customer)</code>, then count customers per cohort per "months since first order".</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH monthly AS (
+  SELECT DISTINCT customer_id,
+         date(order_date, 'start of month') AS month
+  FROM order_history
+  WHERE status &lt;&gt; 'CANCELLED'
+)
+SELECT a.month,
+       COUNT(DISTINCT a.customer_id) AS active,
+       COUNT(DISTINCT b.customer_id) AS retained_next_month,
+       ROUND(100.0 * COUNT(DISTINCT b.customer_id)
+             / COUNT(DISTINCT a.customer_id), 1) AS retention_pct
+FROM monthly a
+LEFT JOIN monthly b
+  ON b.customer_id = a.customer_id
+ AND b.month = date(a.month, '+1 month')
+GROUP BY a.month;</pre>
+      </div>
+      <div class="figure"><h3>From orders to a retention rate and a cohort grid</h3><div id="f11"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: the last month always looks like 0%</h4><p>March shows 0% retained because there is no April data yet, not because every customer left. Leave the newest month out, or label it "not complete". Also use a LEFT JOIN: with an inner join, a month where nobody came back disappears instead of showing 0.</p></div>
+    <details class="deeper"><summary>Go deeper: "next month" per database, and other retention definitions</summary><div>
+      <p><b>Add one month:</b> PostgreSQL <code>a.month + INTERVAL '1 month'</code>; SQL Server and Snowflake <code>DATEADD(month, 1, a.month)</code>; MySQL and BigQuery <code>DATE_ADD(a.month, INTERVAL 1 MONTH)</code>; Spark <code>add_months(a.month, 1)</code>; Oracle <code>ADD_MONTHS(a.month, 1)</code>; SQLite <code>date(a.month, '+1 month')</code>.</p>
+      <p><b>Definitions differ, so ask:</b> "classic" retention counts a customer in month N only if active in month N; "rolling" retention counts them if active in month N or any later month. Bhavna skipped February and came back in March: she is retained in March under both, but she breaks the January → February chain.</p>
+      <p><b>Day-N retention</b> (Day 1, Day 7, Day 30) uses the signup date and <code>julianday(activity) - julianday(signup)</code> instead of months.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t11"></div></div>
+  </div>
+</section>
+
+<!-- P12 -->
+<section class="band" id="p12">
+  <div class="in">
+    <span class="step-no">Pattern 12 of 15</span>
+    <h2>Hierarchies</h2>
+    <p class="plain"><b>In plain words:</b> some tables point to themselves. <code>customers.referred_by</code> holds the id of the customer who invited them. One level up ("who invited me?") is a self join. Every level down ("everyone Anil brought in, directly or through someone else") is a recursive CTE, which repeats one join until it finds no new rows.</p>
+    <div class="setup"><p><b>Data on this page:</b> the referrals column is switched on. Anil invited Bhavna and Deepa; Deepa invited Farhan; Bhavna invited Gita.</p></div>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>who reports to whom</li><li>everyone under a manager</li><li>the full chain up to the top</li><li>employees earning more than their manager</li><li>level in the tree</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>One level: join the table to itself, <code>child.parent_id = parent.id</code> (<a data-l="08">lesson 08</a>).</li><li>Any depth: the anchor finds the direct children; the recursive part joins the table to the rows found so far; UNION ALL glues the rounds (<a data-l="09">lesson 09</a>).</li><li>Carry a level and a path column as you go.</li><li>Stop runaway loops with a level limit.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH RECURSIVE tree AS (
+  SELECT id, name, 1 AS level
+  FROM t WHERE parent_id = :root           -- anchor
+  UNION ALL
+  SELECT c.id, c.name, tree.level + 1
+  FROM t c
+  JOIN tree ON c.parent_id = tree.id       -- one more level
+  WHERE tree.level &lt; 10                    -- safety stop
+)
+SELECT * FROM tree;</pre>
+      </div>
+      <div class="figure"><h3>The recursion, one round at a time</h3><div id="f12"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: a loop in the data</h4><p>If A invited B and B "invited" A (bad data), the recursion never runs out of new rows. Add a stop such as <code>WHERE tree.level &lt; 10</code>, or keep a path and skip ids already in it. SQL Server stops at 100 levels by default (<code>OPTION (MAXRECURSION n)</code> changes it).</p></div>
+    <details class="deeper"><summary>Go deeper: recursive syntax per database</summary><div>
+      <p><code>WITH RECURSIVE</code>: PostgreSQL, MySQL 8, SQLite, BigQuery, Snowflake (keyword optional there). SQL Server and Oracle write a plain <code>WITH</code> and detect the recursion. Oracle also has its own <code>START WITH ... CONNECT BY PRIOR</code>. Recursive CTEs arrived in Spark and Databricks only recently; on older versions, people loop in PySpark or use a graph library.</p>
+      <p><b>"Employees earning more than their manager"</b> is a one-level self join. On FoodRun: customers who spent more than the person who invited them. Bhavna spent ₹1,346; Anil, who invited her, ₹1,238 (a chip below).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t12"></div></div>
+  </div>
+</section>
+
+<!-- P13 -->
+<section class="band alt" id="p13">
+  <div class="in">
+    <span class="step-no">Pattern 13 of 15</span>
+    <h2>Pivot: rows into columns</h2>
+    <p class="plain"><b>In plain words:</b> to <b>pivot</b> is to turn values that sit in rows into column headings. Group by the row label (the customer), then write one <code>SUM(CASE WHEN status = '...' THEN 1 ELSE 0 END)</code> for each column you want.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>one column per status</li><li>months across the top</li><li>a row per restaurant with UPI, CARD and CASH counts</li><li>turn rows into columns</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>GROUP BY what each output row stands for.</li><li>One <code>SUM(CASE ...)</code> (or <code>COUNT(CASE ...)</code>) per output column.</li><li>Need every customer, even those with no orders? Start from customers and LEFT JOIN.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>SELECT customer_id,
+  SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,
+  SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+  SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY')
+           THEN 1 ELSE 0 END)                         AS in_progress
+FROM orders
+GROUP BY customer_id;</pre>
+      </div>
+      <div class="figure"><h3>Each row votes 1 or 0 per column, then GROUP BY adds the votes</h3><div id="f13"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: fixed columns, and a missing ELSE 0</h4><p>The columns are written into the query. A new status (say REFUNDED) won't appear until you add a line; truly dynamic columns need dynamic SQL. And keep <code>ELSE 0</code>: without it, a customer with no cancelled orders gets NULL instead of 0.</p></div>
+    <details class="deeper"><summary>Go deeper: the PIVOT keyword (not runnable here)</summary><div>
+      <p>SQL Server, Oracle, Snowflake, Spark and BigQuery have a <code>PIVOT</code> clause. SQLite, PostgreSQL and MySQL don't, so this playground can't run it; the SUM(CASE) form above works everywhere.</p>
+      <pre>-- SQL Server / Snowflake style
+SELECT *
+FROM (SELECT customer_id, status FROM orders) src
+PIVOT (COUNT(status) FOR status IN ('DELIVERED', 'CANCELLED')) p;</pre>
+      <p style="margin-top:12px">PostgreSQL also writes <code>COUNT(*) FILTER (WHERE status = 'DELIVERED')</code>, or uses the <code>crosstab</code> function. Going the other way, columns into rows, is UNPIVOT, or UNION ALL in SQLite. <a data-l="11">Lesson 11</a> has the full story.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t13"></div></div>
+  </div>
+</section>
+
+<!-- P14 -->
+<section class="band" id="p14">
+  <div class="in">
+    <span class="step-no">Pattern 14 of 15</span>
+    <h2>Median and percentiles</h2>
+    <p class="plain"><b>In plain words:</b> the <b>median</b> is the middle value after sorting. With 12 orders it is halfway between the 6th and the 7th: (₹339 + ₹348) ÷ 2 = ₹343.50. Number the rows in order, count them, and average the one or two rows in the middle.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>the median order value</li><li>the 90th percentile delivery time</li><li>the middle value</li><li>p50, p95</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li><code>ROW_NUMBER() OVER (ORDER BY x)</code> and <code>COUNT(*) OVER ()</code> on every row.</li><li>The middle rows are <code>(cnt + 1) / 2</code> and <code>(cnt + 2) / 2</code> using whole-number division: one row when the count is odd, two when it is even.</li><li>AVG those rows.</li><li>Per group: add the same PARTITION BY to both windows.</li></ol>
+        <p class="lab">The SQL template (portable, runs here)</p>
+        <pre>WITH r AS (
+  SELECT x,
+         ROW_NUMBER() OVER (ORDER BY x) AS rn,
+         COUNT(*) OVER ()               AS cnt
+  FROM t
+)
+SELECT AVG(x) AS median_x
+FROM r
+WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);</pre>
+      </div>
+      <div class="figure"><h3>Sort, find the middle, average it</h3><div id="f14"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: the average is not the median</h4><p>The average FoodRun order is ₹476.92, pulled up by the ₹1,046 and ₹898 orders; the median is ₹343.50. Also, <code>(cnt + 1) / 2</code> relies on whole-number division, which SQLite, PostgreSQL and SQL Server do for integers. The notes' version uses <code>FLOOR((cnt + 1) / 2.0)</code> and <code>CEIL(...)</code>; this playground's SQLite has no FLOOR or CEIL, so the page uses the integer form.</p></div>
+    <details class="deeper"><summary>Go deeper: median functions per database (not runnable here)</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Median</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, Oracle, Snowflake</td><td><code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)</code></td></tr>
+          <tr><td>SQL Server</td><td><code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x) OVER ()</code> (window form only)</td></tr>
+          <tr><td>Oracle, Snowflake, Databricks</td><td><code>MEDIAN(x)</code></td></tr>
+          <tr><td>Spark, Databricks</td><td><code>PERCENTILE(x, 0.5)</code>, <code>PERCENTILE_APPROX(x, 0.5)</code></td></tr>
+          <tr><td>BigQuery</td><td><code>PERCENTILE_CONT(x, 0.5) OVER ()</code>, <code>APPROX_QUANTILES(x, 2)[OFFSET(1)]</code></td></tr>
+          <tr><td>MySQL, SQLite</td><td>The ROW_NUMBER approach above</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px"><b>CONT or DISC?</b> <code>PERCENTILE_CONT</code> interpolates between values; <code>PERCENTILE_DISC</code> returns a value that exists in the data. On the 12 FoodRun orders, CONT(0.5) = 343.5 and DISC(0.5) = 339. CONT(0.9) = 887.8, nine tenths of the way from ₹796 to ₹898.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t14"></div></div>
+  </div>
+</section>
+
+<!-- P15 -->
+<section class="band alt" id="p15">
+  <div class="in">
+    <span class="step-no">Pattern 15 of 15</span>
+    <h2>Fill missing dates</h2>
+    <p class="plain"><b>In plain words:</b> GROUP BY can only count days that have rows. To show 0 for a quiet day, start from a list of every day (a <b>calendar</b>), LEFT JOIN the data to it, then count. Nobody logged in on 7 March, so a plain GROUP BY never shows that day.</p>
+    <p class="lab">The question sounds like</p>
+    <ul class="sig"><li>daily counts, including days with zero</li><li>every day, even with no data</li><li>show missing months as 0</li><li>a complete date range</li></ul>
+    <div class="split">
+      <div>
+        <p class="lab">The template in plain words</p>
+        <ol class="tmpl"><li>Make the dates: a recursive CTE (here), GENERATE_SERIES, or a calendar table.</li><li><code>calendar LEFT JOIN data ON the date matches</code>. Filters on the data side go in ON.</li><li>Count a column from the data side, not COUNT(*). Use <code>COALESCE(SUM(...), 0)</code> for sums.</li></ol>
+        <p class="lab">The SQL template</p>
+        <pre>WITH RECURSIVE cal(day) AS (
+  SELECT '2026-03-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM cal
+  WHERE day &lt; '2026-03-07'
+)
+SELECT cal.day, COUNT(l.customer_id) AS logins
+FROM cal
+LEFT JOIN app_logins l ON l.login_date = cal.day
+GROUP BY cal.day
+ORDER BY cal.day;</pre>
+      </div>
+      <div class="figure"><h3>From "6 days" to "7 days, one of them 0"</h3><div id="f15"></div></div>
+    </div>
+    <div class="callout"><h4>Trap: COUNT(*) on an empty day is 1</h4><p>After the LEFT JOIN, 7 March still has one row: the calendar row, with NULLs on the data side. <code>COUNT(*)</code> counts it; <code>COUNT(l.customer_id)</code> doesn't. And a data-side filter in WHERE (<code>WHERE l.customer_id = 1</code>) throws the empty days away again; put it in ON.</p></div>
+    <details class="deeper"><summary>Go deeper: date series per database, and calendar tables</summary><div>
+      <p><b>Make a run of dates:</b> PostgreSQL <code>GENERATE_SERIES(DATE '2026-03-01', DATE '2026-03-07', INTERVAL '1 day')</code>; Spark <code>EXPLODE(SEQUENCE(start, end, INTERVAL 1 DAY))</code>; BigQuery <code>UNNEST(GENERATE_DATE_ARRAY(start, end))</code>; Snowflake <code>GENERATOR</code> + <code>DATEADD</code>; SQL Server 2022 <code>GENERATE_SERIES(0, 6)</code> + <code>DATEADD</code>; otherwise a recursive CTE.</p>
+      <p><b>In a warehouse</b>, the standard answer is a permanent <b>calendar table</b> (date dimension) with one row per day and columns such as week, month, quarter and holiday flag. Chapter 4 builds one.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="t15"></div></div>
+  </div>
+</section>
+
+<!-- MORE CLASSICS -->
+<section class="band" id="more">
+  <div class="in">
+    <h2>More classic questions</h2>
+    <p class="plain"><b>In plain words:</b> these come up again and again. Each one is a pattern above, or two of them combined. The FoodRun version of each runs in the box below.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Classic question</th><th>On FoodRun</th><th>Hint</th></tr></thead>
+      <tbody>
+        <tr><td>Employees earning more than their manager</td><td>Customers who spent more than the person who invited them</td><td>Self join (P12)</td></tr>
+        <tr><td>Department with the highest average salary</td><td>Restaurant with the highest average order</td><td>GROUP BY + ORDER BY + LIMIT, or RANK</td></tr>
+        <tr><td>Customers whose every order was delivered</td><td>Same</td><td><code>HAVING SUM(CASE WHEN status &lt;&gt; 'DELIVERED' THEN 1 ELSE 0 END) = 0</code> (P5)</td></tr>
+        <tr><td>Second order of each customer</td><td>Same (the worked example)</td><td><code>ROW_NUMBER() ... = 2</code> (P2)</td></tr>
+        <tr><td>Days between the 1st and 2nd purchase</td><td>Same</td><td><code>LEAD</code>, or ROW_NUMBER + a self join</td></tr>
+        <tr><td>Swap male/female values in a column</td><td>Swap veg and non-veg flags</td><td><code>UPDATE t SET g = CASE g WHEN 1 THEN 0 ELSE 1 END</code></td></tr>
+        <tr><td>Cumulative distinct users by day</td><td>Cumulative customers who have opened the app</td><td>First day per user (MIN), then a running count (P8)</td></tr>
+        <tr><td>Rows where the value increased 3 times in a row</td><td>Days where revenue rose for 3 days running</td><td><code>LAG</code> 1 and 2, compare (P7)</td></tr>
+        <tr><td>Each customer's share of their city's revenue</td><td>Same</td><td><code>SUM() OVER (PARTITION BY city)</code> (P9)</td></tr>
+        <tr><td>Find the overlapping bookings</td><td>Overlapping rider shifts (a small VALUES list)</td><td>Self join: <code>a.start &lt; b.end AND b.start &lt; a.end AND a.id &lt; b.id</code></td></tr>
+        <tr><td>Friend request acceptance rate</td><td>Delivery success rate</td><td>Two counts and a safe division</td></tr>
+        <tr><td>Products bought together (market basket)</td><td>Dishes ordered together</td><td>Self join <code>order_items</code> on order_id with <code>a.item_id &lt; b.item_id</code>, then count pairs</td></tr>
+      </tbody>
+    </table></div>
+    <div class="try"><h3>Try it</h3><div id="tmore"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Timed interview drill</h2>
+    <p>Twelve questions, mixed like a real interview, from easy to harder. Name the pattern before you type. Run query checks your answer against the expected result; column names don't matter, the values do. Your solved tasks are saved in this browser.</p>
+    <div class="timer" role="group" aria-label="Drill timer"><span class="clock" id="clock" aria-live="off">00:00</span><button type="button" class="btn pri" id="tgo">Start the clock</button><button type="button" class="btn" id="treset">Reset clock</button><span class="mut" id="tpace">Aim for about 5 minutes a task, 60 minutes for all twelve. Interviews usually give 10 to 20 minutes for one question, including the talking.</span></div>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>P1 Nth highest</b><code>DENSE_RANK() OVER
+  (ORDER BY x DESC) = N
++ DISTINCT</code></div>
+      <div><b>P2 Top N per group</b><code>ROW_NUMBER() OVER (
+  PARTITION BY g
+  ORDER BY x DESC, id) &lt;= N</code></div>
+      <div><b>P3 Duplicates</b><code>GROUP BY key
+HAVING COUNT(*) &gt; 1
+-- keep one: ROW_NUMBER = 1</code></div>
+      <div><b>P4 X without Y</b><code>WHERE NOT EXISTS (
+  SELECT 1 FROM y
+  WHERE y.k = x.k)
+-- never NOT IN on NULLs</code></div>
+      <div><b>P5 X and / not Y</b><code>GROUP BY entity
+HAVING SUM(CASE x) &gt; 0
+   AND SUM(CASE y) = 0</code></div>
+      <div><b>P6 Streaks</b><code>date(d, '-' || ROW_NUMBER()
+  OVER (PARTITION BY u
+  ORDER BY d) || ' days')
+GROUP BY u, grp</code></div>
+      <div><b>P7 Growth</b><code>100.0 * (x - LAG(x) OVER w)
+ / NULLIF(LAG(x) OVER w, 0)</code></div>
+      <div><b>P8 Running / moving</b><code>SUM(x) OVER (ORDER BY d
+  ROWS BETWEEN UNBOUNDED
+  PRECEDING AND CURRENT ROW)
+AVG(x) ... 2 PRECEDING</code></div>
+      <div><b>P9 Percent of total</b><code>100.0 * SUM(x)
+ / SUM(SUM(x)) OVER ()</code></div>
+      <div><b>P10 Sessions</b><code>gap &gt; 30 min → flag 1
+SUM(flag) OVER (PARTITION
+  BY u ORDER BY t ROWS ...)</code></div>
+      <div><b>P11 Retention</b><code>monthly a LEFT JOIN monthly b
+ ON b.user = a.user AND
+ b.month = a.month + 1 month</code></div>
+      <div><b>P12 Hierarchy</b><code>WITH RECURSIVE t AS (
+  anchor UNION ALL
+  child JOIN t ...)</code></div>
+      <div><b>P13 Pivot</b><code>SUM(CASE WHEN s = 'A'
+  THEN 1 ELSE 0 END) AS a</code></div>
+      <div><b>P14 Median</b><code>AVG(x) WHERE rn IN
+ ((cnt+1)/2, (cnt+2)/2)</code></div>
+      <div><b>P15 Missing dates</b><code>calendar LEFT JOIN data
+COUNT(data.col), not COUNT(*)</code></div>
+    </div>
+    <h3 style="margin-top:28px">Interview-day checklist</h3>
+    <p>Tick these off as you practise. Your ticks are saved in this browser.</p>
+    <ul class="check" id="checklist"></ul>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. How do you approach a SQL question you've never seen?</b><br>Clarify ties, NULLs, duplicates and the output. State the grain. Name the pattern. Build in CTE steps and narrate. Then check edge cases, and talk about performance if asked.</p>
+      <p><b>Q. Why DENSE_RANK for "Nth highest", not RANK?</b><br>RANK leaves a gap after a tie. FoodRun has two dishes at ₹299 sharing 4th place, so RANK goes 4, 4, 6 and "5th highest" with RANK = 5 returns nothing. DENSE_RANK goes 4, 4, 5 and returns ₹249.</p>
+      <p><b>Q. NOT IN or NOT EXISTS?</b><br>NOT EXISTS. If the subquery's column holds a NULL, NOT IN returns no rows at all: FoodRun's riders query returns nothing instead of Imran. NOT EXISTS also stops at the first match.</p>
+      <p><b>Q. How do you find users with 3 or more consecutive login days?</b><br>Dedupe to one row per user per day, subtract ROW_NUMBER (in days) from the date, group by user and that value, keep groups with COUNT(*) &gt;= 3. Customers 1 and 3 qualify, with streaks of 3 and 4 days.</p>
+      <p><b>Q. How do you compute month-over-month growth, and what can go wrong?</b><br>Monthly totals in a CTE, LAG for the previous month, <code>100.0 * (cur − prev) / NULLIF(prev, 0)</code>. Missing months make LAG compare with the wrong month, so fill the calendar first. Watch integer division and divide by zero.</p>
+      <p><b>Q. How do you dedupe a table and keep the latest row per key?</b><br><code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC, tie_breaker)</code>, keep rn = 1. ROW_NUMBER, not RANK, so exact copies still leave one row. To delete in place, use the database's row id (ctid, ROWID, rowid) or rewrite the table.</p>
+      <p><b>Q. Median without PERCENTILE_CONT?</b><br>ROW_NUMBER and COUNT(*) OVER (), then AVG the rows numbered (cnt + 1) / 2 and (cnt + 2) / 2. ₹343.50 on FoodRun's 12 orders.</p>
+      <p><b>Q. How would you prove your answer is right?</b><br>Check the row count against the grain, test one known example by hand (say, Sana's three orders), try the edge cases (no orders, ties, NULLs), and compare with a second method (a window versus a subquery).</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=FR.esc;
+/* Two small tables this page adds (described on the page next to the patterns that use them). */
+const APP_EVENTS=`CREATE TABLE app_events (customer_id INT REFERENCES customers(customer_id), event_time TIMESTAMP, action VARCHAR(20));
+INSERT INTO app_events VALUES (1,'2026-03-01 08:02:00','open_app'),(1,'2026-03-01 08:06:00','view_menu'),(1,'2026-03-01 08:14:00','checkout'),(1,'2026-03-01 20:20:00','open_app'),(1,'2026-03-01 20:31:00','view_menu'),(1,'2026-03-01 20:39:00','checkout'),(1,'2026-03-01 21:05:00','track_order'),(2,'2026-03-02 12:40:00','open_app'),(2,'2026-03-02 12:58:00','view_menu'),(2,'2026-03-02 13:04:00','checkout'),(2,'2026-03-02 13:50:00','track_order');`;
+const ORDER_HISTORY=`CREATE TABLE order_history (order_id INT, customer_id INT REFERENCES customers(customer_id), order_date DATE, status VARCHAR(20));
+INSERT INTO order_history VALUES (1,1,'2026-01-04','DELIVERED'),(2,2,'2026-01-10','DELIVERED'),(3,3,'2026-01-12','DELIVERED'),(4,1,'2026-01-18','DELIVERED'),(5,4,'2026-01-25','DELIVERED'),(6,3,'2026-02-03','DELIVERED'),(7,6,'2026-02-08','DELIVERED'),(8,1,'2026-02-14','DELIVERED'),(9,2,'2026-02-21','CANCELLED');
+INSERT INTO order_history SELECT order_id, customer_id, date(order_time), status FROM orders;`;
+FR.addSetup(FR.EXTRA.customer_updates);
+FR.addSetup(FR.EXTRA.app_logins);
+FR.addSetup(FR.EXTRA.referrals);
+FR.addSetup(APP_EVENTS);
+FR.addSetup(ORDER_HISTORY);
+FR.nav($('#nav'),'15');
+document.querySelectorAll('a[data-l]').forEach(a=>{const h=FR.lessonHref(FR.LESSONS.find(l=>l[0]===a.dataset.l));if(h)a.href=h});
+
+/* ---------- figure engine: run real SQL, draw the result with groups, highlights and bars ---------- */
+const PAL=['--g1','--g2','--g3','--g4','--g5','--g6'];
+const cell=v=>v===null?'<span class="nul">NULL</span>':typeof v==='number'?esc(Math.round(v*100)/100):esc(v);
+const table=(res,o={})=>{
+  const cols=res.columns,vals=res.values;
+  if(!vals.length)return `<p class="empty">0 rows returned. ${o.empty||''}</p>`;
+  const show=cols.map((c,i)=>c[0]==='_'?-1:i).filter(i=>i>=0);
+  const num=cols.map((c,i)=>vals.every(r=>r[i]===null||typeof r[i]==='number')&&vals.some(r=>typeof r[i]==='number'));
+  const gi=o.group?cols.indexOf(o.group):-1,keys=gi<0?[]:[...new Set(vals.map(r=>r[gi]))];
+  const bi=o.bar?cols.indexOf(o.bar):-1,bmax=bi<0?1:Math.max(1,...vals.map(r=>Math.abs(r[bi]||0)));
+  const hot=new Set(o.hot||[]);
+  const obj=r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]]));
+  const head=show.map(i=>`<th class="${num[i]?'n':''}${hot.has(cols[i])?' hot':''}">${esc(cols[i])}</th>`).join('');
+  const body=vals.map(r=>{
+    const ob=obj(r),cl=[];
+    if(gi>=0)cl.push('g');
+    if(o.keep&&!o.keep(ob))cl.push('dim');
+    if(o.mark&&o.mark(ob))cl.push('mark');
+    if(o.mark2&&o.mark2(ob))cl.push('mark2');
+    const tds=show.map(i=>{
+      const c=[num[i]?'n':'',hot.has(cols[i])?'hot':''].join(' ').trim();
+      let v=cell(r[i]);
+      if(i===bi&&typeof r[i]==='number')v=`<span class="bar"><i class="${r[i]<0?'neg':''}" style="width:${Math.round(Math.abs(r[i])/bmax*80)}px"></i>${v}</span>`;
+      return `<td${c?` class="${c}"`:''}>${v}</td>`;
+    }).join('');
+    return `<tr class="${cl.join(' ')}"${gi>=0?` style="--gc:var(${PAL[keys.indexOf(r[gi])%PAL.length]})"`:''}>${tds}</tr>`;
+  }).join('');
+  return `<table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+};
+const fail=e=>`<p class="empty err">${esc(e&&e.message||e)}</p>`;
+/* A user-driven figure: each numbered step runs one real query and explains what changed. */
+const stepFig=(host,steps)=>{
+  host.innerHTML=`<div class="pick" role="group" aria-label="Figure steps"></div><pre class="fsql"></pre><div class="tbl-wrap fig-t" aria-live="polite"><p class="empty">Loading the SQL engine…</p></div><p class="cap"></p>`;
+  const pk=host.querySelector('.pick'),pre=host.querySelector('.fsql'),out=host.querySelector('.fig-t'),cap=host.querySelector('.cap');
+  pk.innerHTML=steps.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${i+1}. ${esc(s.label)}</button>`).join('');
+  let cur=0,seq=0;
+  const show=i=>{
+    cur=i;const s=steps[i],my=++seq;
+    [...pk.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    pre.textContent=s.show||s.sql;cap.innerHTML=s.cap;
+    FR.query(s.sql).then(res=>{if(my===seq)out.innerHTML=table(res,s)}).catch(e=>{if(my===seq)out.innerHTML=fail(e)});
+  };
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+  FR.onChange(()=>show(cur));
+  show(0);
+};
+const mount=(id,sql,examples,rows)=>FR.mount($('#'+id),{id:'l15-'+id,rows:rows||8,sql,examples});
+
+/* shared SQL pieces */
+const DAILY=`WITH daily AS (
+  SELECT date(order_time) AS day, SUM(total_amount) AS revenue
+  FROM orders
+  WHERE status <> 'CANCELLED'
+  GROUP BY date(order_time)
+)`;
+const CAL9=`WITH RECURSIVE cal(day) AS (
+  SELECT '2026-03-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM cal WHERE day < '2026-03-09'
+),
+daily AS (
+  SELECT cal.day, COALESCE(SUM(o.total_amount), 0) AS revenue
+  FROM cal
+  LEFT JOIN orders o
+    ON date(o.order_time) = cal.day AND o.status <> 'CANCELLED'
+  GROUP BY cal.day
+)`;
+const CAL7=`WITH RECURSIVE cal(day) AS (
+  SELECT '2026-03-01'
+  UNION ALL
+  SELECT date(day, '+1 day') FROM cal WHERE day < '2026-03-07'
+)`;
+const MONTHLY=`WITH monthly AS (
+  SELECT DISTINCT customer_id,
+         date(order_date, 'start of month') AS month
+  FROM order_history
+  WHERE status <> 'CANCELLED'
+)`;
+const ISL=`WITH g AS (
+  SELECT customer_id, login_date,
+         date(login_date, '-' || ROW_NUMBER() OVER (
+           PARTITION BY customer_id ORDER BY login_date) || ' days') AS grp
+  FROM app_logins
+)`;
+const SESS=`WITH flagged AS (
+  SELECT customer_id, event_time, action,
+         CASE WHEN LAG(event_time) OVER w IS NULL
+                OR (strftime('%s', event_time)
+                    - strftime('%s', LAG(event_time) OVER w)) / 60.0 > 30
+              THEN 1 ELSE 0 END AS new_session
+  FROM app_events
+  WINDOW w AS (PARTITION BY customer_id ORDER BY event_time)
+),
+sessions AS (
+  SELECT *, SUM(new_session) OVER (PARTITION BY customer_id
+              ORDER BY event_time ROWS BETWEEN UNBOUNDED
+              PRECEDING AND CURRENT ROW) AS session_no
+  FROM flagged
+)`;
+const TREE=k=>`WITH RECURSIVE tree AS (
+  SELECT customer_id, customer_name, 1 AS level,
+         'Anil > ' || customer_name AS path
+  FROM customers WHERE referred_by = 1
+  UNION ALL
+  SELECT c.customer_id, c.customer_name, tree.level + 1,
+         tree.path || ' > ' || c.customer_name
+  FROM customers c
+  JOIN tree ON c.referred_by = tree.customer_id
+  WHERE tree.level < ${k}
+)
+SELECT customer_name, level, path FROM tree;`;
+const SN_JOIN=`FROM customers c
+JOIN orders o      ON o.customer_id = c.customer_id
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id`;
+const SN_COUNTS=`SELECT c.customer_name,
+       SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) AS south,
+       SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) AS north
+${SN_JOIN}
+GROUP BY c.customer_name`;
+
+/* ---------- approach: a worked example ---------- */
+{
+  const W=[
+    ['Clarify','<h4>1. Clarify</h4><p>Ask before you type: do cancelled orders count? If two orders have the same time, which is first? Customers with only one order: leave them out, or show them with NULL? Which columns do you want?</p><p>Then say what you will assume: every order counts, ties are broken by order_id, customers without a second order are left out, and the columns are customer_id, order_id, order_time.</p>'],
+    ['Grain','<h4>2. Find the grain</h4><p>One row per customer who has at least two orders. On FoodRun that should be 5 rows: everyone who ordered except Gita, who has one order. Farhan has none.</p>'],
+    ['Pattern','<h4>3. Recognise the pattern</h4><p>"The second ... of each customer" is <b>top N per group</b> (pattern 2), with N exactly 2. You want exactly one row each, so ROW_NUMBER, with order_id as the tie-breaker.</p>'],
+    ['Build','<h4>4. Build in CTE steps</h4><p>"First I number each customer\'s orders by time. Then I keep number 2."</p><pre>WITH numbered AS (\n  SELECT customer_id, order_id, order_time,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                   ORDER BY order_time, order_id) AS rn\n  FROM orders\n)\nSELECT customer_id, order_id, order_time\nFROM numbered\nWHERE rn = 2;</pre>'],
+    ['Edge cases','<h4>Check: edge cases</h4><p>Gita (one order) and Farhan (none) correctly don\'t appear. If cancelled orders don\'t count, Deepa drops out too: her first order (105) was cancelled, so she has only one. No customer has two orders at the same moment, but the tie-breaker keeps the answer stable if one ever does.</p>'],
+    ['Performance','<h4>Check: performance, if asked</h4><p>An index on <code>orders(customer_id, order_time)</code> lets the database read each customer\'s orders already sorted. Avoid the correlated version ("count the earlier orders" for every row), which runs once per order.</p>']];
+  const pk=$('#wkpick'),box=$('#wk');
+  pk.innerHTML=W.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${i<4?(i+1)+'. ':''}${w[0]}</button>`).join('');
+  const show=i=>{[...pk.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));box.innerHTML=W[i][1]};
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+  show(0);
+}
+const SECOND=`WITH numbered AS (
+  SELECT customer_id, order_id, order_time,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                   ORDER BY order_time, order_id) AS rn
+  FROM orders
+)
+SELECT customer_id, order_id, order_time
+FROM numbered
+WHERE rn = 2;`;
+mount('t0',SECOND,[
+  {label:'Every order counts (5 rows)',sql:SECOND},
+  {label:'Ignore cancelled orders (4 rows)',sql:SECOND.replace('  FROM orders\n','  FROM orders\n  WHERE status <> \'CANCELLED\'\n')},
+  {label:'Correlated version (slower)',sql:`SELECT o.customer_id, o.order_id, o.order_time
+FROM orders o
+WHERE (SELECT COUNT(*)
+       FROM orders o2
+       WHERE o2.customer_id = o.customer_id
+         AND (o2.order_time < o.order_time
+              OR (o2.order_time = o.order_time AND o2.order_id < o.order_id))) = 1;`}]);
+
+/* ---------- recogniser ---------- */
+const PATS=[
+  [1,'Nth highest value','"Nth highest", "second highest"','DENSE_RANK'],
+  [2,'Top N per group','"Top N per ...", "highest in each", "latest per"','ROW_NUMBER / DENSE_RANK + PARTITION BY'],
+  [3,'Find and remove duplicates','"Duplicates", "latest record", "keep one"','ROW_NUMBER, GROUP BY ... HAVING'],
+  [4,'Anti-join: X without Y','"Never", "not", "without", "missing"','NOT EXISTS, LEFT JOIN ... IS NULL'],
+  [5,'Did X and Y, or X but not Y','"Both X and Y", "X but not Y", "every one of"','Conditional aggregation in HAVING'],
+  [6,'Gaps and islands','"Consecutive", "streak", "in a row"','date − ROW_NUMBER()'],
+  [7,'Period-over-period growth','"Compared to previous", "growth", "change"','LAG'],
+  [8,'Running totals, YTD, moving averages','"Running", "cumulative", "YTD", "moving average"','SUM() OVER (ROWS ...)'],
+  [9,'Percent of total','"% of total", "share", "contribution"','SUM() OVER ()'],
+  [10,'Sessionization','"Session", "inactivity", "gap > X minutes"','LAG + flag + running SUM'],
+  [11,'Retention and cohorts','"Retention", "returned", "active again"','Self join on user + period'],
+  [12,'Hierarchies','"Hierarchy", "reports to", "tree"','Recursive CTE, self join'],
+  [13,'Pivot','"Pivot", "one column per ..."','SUM(CASE ...)'],
+  [14,'Median and percentiles','"Median", "percentile"','PERCENTILE_CONT, row numbers'],
+  [15,'Fill missing dates','"Each day, even if no data"','Date series + LEFT JOIN']];
+$('#ptbody').innerHTML=PATS.map(p=>`<tr><td>${esc(p[2])}</td><td><a href="#p${p[0]}">P${p[0]} ${esc(p[1])}</a></td><td><code>${esc(p[3])}</code></td></tr>`).join('');
+const QS=[
+  ['Which dish has the second highest price?',1,'second highest'],
+  ['List the two priciest dishes at every restaurant.',2,'two priciest dishes at every'],
+  ['The city log has repeated rows. Keep only each customer\'s latest city.',3,'repeated rows'],
+  ['Which riders have never delivered an order?',4,'never'],
+  ['Who ordered South Indian food but never North Indian?',5,'but never'],
+  ['Which customers opened the app 3 days in a row?',6,'in a row'],
+  ['How did each day\'s revenue change compared to the day before?',7,'compared to the day before'],
+  ['Show a cumulative revenue total, day by day.',8,'cumulative'],
+  ['What share of revenue does each restaurant bring in?',9,'share'],
+  ['Split app taps into visits, where 30 minutes of inactivity ends a visit.',10,'30 minutes of inactivity'],
+  ['Of January\'s customers, what percent came back in February?',11,'came back'],
+  ['Show everyone Anil brought in, directly or through someone he invited.',12,'directly or through someone'],
+  ['One row per customer, with a column for each order status.',13,'a column for each'],
+  ['What is the median order value?',14,'median'],
+  ['Show orders per day for every day in March, even days with none.',15,'even days with none'],
+  ['Find each customer\'s most recent order.',2,'each customer\'s most recent'],
+  ['Which dishes have never been ordered?',4,'never'],
+  ['What is the longest run of delivered orders in a row?',6,'in a row']];
+const RULES=[
+  [10,/sessions?|inactiv|idle|time-?out|visits?\b/i],
+  [15,/(every|each|all) (day|date|month|week)s?\b.*\b(even|zero|no data|none|missing|empty)|including (the )?(days|months|zeros?|empty)|zero (days|months)|missing (dates|days|months)|calendar|date series/i],
+  [6,/consecutive|in a row|streak|run of|back[- ]to[- ]back|gaps? and islands/i],
+  [11,/retention|retain|came back|come back|returned|returning|cohort|active again|churn/i],
+  [12,/hierarch|reports? to|manager|org chart|tree|chain of|referr|directly or (through|indirectly)/i],
+  [13,/pivot|column (for|per) each|one column per|columns per|across the top|rows (in)?to columns/i],
+  [14,/median|percentile|quartile|\bp\d\d\b|middle value/i],
+  [9,/share|percent(age)? of (the )?total|% of (the )?total|contribution|proportion/i],
+  [8,/running|cumulative|\bytd\b|year[- ]to[- ]date|month[- ]to[- ]date|moving average|rolling/i],
+  [7,/growth|previous|compared (to|with)|change[ds]?\b|month[- ]over[- ]month|year[- ]over[- ]year|day before|increase|decrease|dropp?ed/i],
+  [5,/\bboth\b|but (not|never)|and also|every (category|dish|item|product|restaurant|one of)|exactly these|\bonly (paid|bought|ordered)/i],
+  [1,/(\d+(st|nd|rd|th)|second|third|fourth|fifth|nth)[ -](highest|largest|biggest|most|lowest|smallest|cheapest|max)/i],
+  [3,/duplicat|dedup|repeated|keep (only )?one|latest record|remove (the )?copies/i],
+  [2,/\btop\b|(highest|most|latest|first|last|best|biggest|priciest|recent)\b.*\b(each|every|per)\b|\b(each|every|per)\b.*\b(highest|most|latest|first|last|best|biggest|priciest|recent)/i],
+  [4,/never|without|no (orders?|sales?|purchases?|deliver)|not (ordered|bought|sold)|haven'?t|didn'?t|missing/i]];
+const answer=(q,n,hit)=>{
+  const p=PATS[n-1],i=hit?q.toLowerCase().indexOf(hit.toLowerCase()):-1;
+  const qh=i<0?esc(q):esc(q.slice(0,i))+'<mark>'+esc(q.slice(i,i+hit.length))+'</mark>'+esc(q.slice(i+hit.length));
+  return `<p>${qh}</p><p><b>Pattern ${n}: ${esc(p[1])}.</b> The words that gave it away: <mark>${esc(hit)}</mark>. Key tool: <code>${esc(p[3])}</code>.</p><p><a class="btn pri" href="#p${n}">Go to pattern ${n}</a></p>`;
+};
+{
+  const box=$('#qs'),out=$('#recout');
+  box.innerHTML=QS.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(q[0])}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;[...box.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));const q=QS[+b.dataset.i];out.innerHTML=answer(q[0],q[1],q[2])});
+  const own=()=>{
+    const q=$('#ownq').value.trim();if(!q){out.innerHTML='<p class="mut">Type a question first.</p>';return}
+    [...box.children].forEach(c=>c.setAttribute('aria-pressed','false'));
+    for(const [n,re] of RULES){const m=q.match(re);if(m){out.innerHTML=answer(q,n,m[0])+'<p class="mut">This guess comes from signal words only. Always check the grain too.</p>';return}}
+    out.innerHTML=`<p>${esc(q)}</p><p>No signal word found. Go back to step 2: what is one row of the answer? Questions with no signal words are often a plain GROUP BY (<a data-l2="06">lesson 06</a>) or a join (<a data-l2="08">lesson 08</a>).</p>`;
+    out.querySelectorAll('a[data-l2]').forEach(a=>{const h=FR.lessonHref(FR.LESSONS.find(l=>l[0]===a.dataset.l2));if(h)a.href=h});
+  };
+  $('#ownb').onclick=own;
+  $('#ownq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();own()}});
+}
+
+/* ---------- P1: Nth highest ---------- */
+{
+  let res=null;
+  const sql=`SELECT item_name, price,
+       RANK()       OVER (ORDER BY price DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rnk
+FROM menu_items
+ORDER BY price DESC, item_id;`;
+  const draw=()=>{
+    const n=+$('#f1n').value;$('#f1o').textContent=n;if(!res)return;
+    const c=x=>res.columns.indexOf(x),P=c('price'),R=c('rnk'),D=c('dense_rnk'),I=c('item_name');
+    const d=res.values.filter(r=>r[D]===n),k=res.values.filter(r=>r[R]===n),off=res.values[n-1];
+    const ranks=[...new Set(res.values.map(r=>r[R]))],lo=Math.max(...ranks.filter(x=>x<n)),hi=Math.min(...ranks.filter(x=>x>n));
+    const rs=v=>'₹'+v,dp=d.length?d[0][P]:null;
+    $('#f1v').innerHTML=`DENSE_RANK = ${n}: <b>${dp===null?'nothing':rs(dp)}</b>${d.length?' ('+d.map(r=>esc(r[I])).join(', ')+')':''}.<br>RANK = ${n}: <b>${k.length?rs(k[0][P]):'nothing'}</b>${k.length?'':` (RANK jumps from ${lo} to ${hi})`}.<br>LIMIT 1 OFFSET ${n-1}, no DISTINCT: ${rs(off[P])} ${off[P]===dp?'(right this time)':'<b>(wrong)</b>'}.`;
+    $('#f1t').innerHTML=table(res,{mark:o=>o.dense_rnk===n,mark2:o=>o.rnk===n,hot:['rnk','dense_rnk']});
+  };
+  const load=()=>FR.query(sql).then(r=>{res=r;draw()}).catch(e=>{$('#f1t').innerHTML=fail(e)});
+  $('#f1n').addEventListener('input',draw);FR.onChange(load);load();
+}
+const P1=`WITH ranked AS (
+  SELECT item_name, price,
+         DENSE_RANK() OVER (ORDER BY price DESC) AS rnk
+  FROM menu_items
+)`;
+mount('t1',P1+`\nSELECT DISTINCT price\nFROM ranked\nWHERE rnk = 2;`,[
+  {label:'5th highest, DENSE_RANK',sql:P1+`\nSELECT DISTINCT price\nFROM ranked\nWHERE rnk = 5;`},
+  {label:'5th highest, RANK (nothing)',sql:P1.replace('DENSE_RANK()','RANK()')+`\nSELECT DISTINCT price\nFROM ranked\nWHERE rnk = 5;`},
+  {label:'No windows: MAX below MAX',sql:`SELECT MAX(price) AS second_highest\nFROM menu_items\nWHERE price < (SELECT MAX(price) FROM menu_items);`},
+  {label:'LIMIT / OFFSET',sql:`SELECT DISTINCT price\nFROM menu_items\nORDER BY price DESC\nLIMIT 1 OFFSET 1;`},
+  {label:'Correlated, any N',sql:`-- N = 2: exactly N - 1 = 1 distinct price is higher\nSELECT DISTINCT price\nFROM menu_items m1\nWHERE 1 = (SELECT COUNT(DISTINCT price)\n           FROM menu_items m2\n           WHERE m2.price > m1.price);`},
+  {label:'NULL when there is no 20th',sql:P1+`\nSELECT (SELECT DISTINCT price FROM ranked WHERE rnk = 20) AS result;`}]);
+
+/* ---------- P2: top N per group ---------- */
+{
+  const draw=()=>{
+    const g=$('#f2g').value,f=$('#f2f').value,n=+$('#f2n').value;
+    const s=`SELECT ${g}, item_name, price,
+       ${f}() OVER (PARTITION BY ${g}
+         ORDER BY price DESC${f==='ROW_NUMBER'?', item_id':''}) AS rnk
+FROM menu_items
+ORDER BY ${g}, rnk, item_id;`;
+    $('#f2s').textContent=s.replace(/\nORDER BY[^\n]*$/,'')+`\n-- then, in the outer query: WHERE rnk <= ${n}`;
+    FR.query(s).then(res=>{
+      const kept=res.values.filter(r=>r[3]<=n),per={};kept.forEach(r=>{per[r[0]]=(per[r[0]]||0)+1});
+      const over=Object.keys(per).filter(k=>per[k]>n);
+      $('#f2v').innerHTML=`Kept <b>${kept.length}</b> of 16 dishes. `+(over.length?`A tie lets ${over.map(k=>`<code>${esc(g)} = ${esc(k)}</code>`).join(', ')} keep more than ${n}.`:`No group keeps more than ${n}.`);
+      $('#f2t').innerHTML=table(res,{group:g,keep:o=>o.rnk<=n,hot:['rnk']});
+    }).catch(e=>{$('#f2t').innerHTML=fail(e)});
+  };
+  ['#f2g','#f2f','#f2n'].forEach(s=>$(s).addEventListener('change',draw));FR.onChange(draw);draw();
+}
+mount('t2',`WITH ranked AS (
+  SELECT r.restaurant_name, m.item_name, m.price,
+         ROW_NUMBER() OVER (PARTITION BY m.restaurant_id
+                            ORDER BY m.price DESC, m.item_id) AS rn
+  FROM menu_items m
+  JOIN restaurants r ON r.restaurant_id = m.restaurant_id
+)
+SELECT restaurant_name, item_name, price
+FROM ranked
+WHERE rn <= 2;`,[
+  {label:'Latest order per customer',sql:`WITH ranked AS (\n  SELECT customer_id, order_id, order_time,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY order_time DESC, order_id DESC) AS rn\n  FROM orders\n)\nSELECT customer_id, order_id, order_time\nFROM ranked\nWHERE rn = 1;`},
+  {label:'Top spender in each city',sql:`WITH spend AS (\n  SELECT c.city, c.customer_name, SUM(o.total_amount) AS spent\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n  WHERE o.status <> 'CANCELLED'\n  GROUP BY c.city, c.customer_name\n),\nranked AS (\n  SELECT *, RANK() OVER (PARTITION BY city ORDER BY spent DESC) AS rnk\n  FROM spend\n)\nSELECT city, customer_name, spent\nFROM ranked\nWHERE rnk = 1;`},
+  {label:'Top 3 veg dishes, ties kept',sql:`WITH ranked AS (\n  SELECT item_name, price,\n         DENSE_RANK() OVER (ORDER BY price DESC) AS rnk\n  FROM menu_items\n  WHERE is_veg = 1\n)\nSELECT item_name, price, rnk\nFROM ranked\nWHERE rnk <= 3;`},
+  {label:'2nd highest price per category',sql:`WITH ranked AS (\n  SELECT category, item_name, price,\n         DENSE_RANK() OVER (PARTITION BY category\n                            ORDER BY price DESC) AS rnk\n  FROM menu_items\n)\nSELECT category, item_name, price\nFROM ranked\nWHERE rnk = 2;`}]);
+
+/* ---------- P3: duplicates ---------- */
+const P3R=`WITH r AS (
+  SELECT customer_id, city, updated_at,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                            ORDER BY updated_at DESC) AS rn
+  FROM customer_updates
+)`;
+stepFig($('#f3'),[
+  {label:'All 7 rows',sql:`SELECT customer_id, city, updated_at\nFROM customer_updates\nORDER BY customer_id, updated_at;`,group:'customer_id',cap:'Seven log rows, one colour per customer. Customer 2 has two identical rows.'},
+  {label:'Count copies',sql:`SELECT customer_id, city, updated_at, COUNT(*) AS copies\nFROM customer_updates\nGROUP BY customer_id, city, updated_at\nORDER BY customer_id, updated_at;`,group:'customer_id',hot:['copies'],mark:o=>o.copies>1,cap:'GROUP BY every column folds identical rows together. One group has copies = 2: the exact duplicate. Adding <code>HAVING COUNT(*) &gt; 1</code> would keep just that row.'},
+  {label:'Number newest first',sql:P3R+`\nSELECT * FROM r\nORDER BY customer_id, rn;`,group:'customer_id',hot:['rn'],mark:o=>o.rn===1,cap:'Inside each customer, the newest row gets 1. Customer 2\'s identical rows get 1 and 2: ROW_NUMBER never hands out a tie.'},
+  {label:'Keep rn = 1',sql:P3R+`\nSELECT customer_id, city, updated_at\nFROM r\nWHERE rn = 1;`,group:'customer_id',cap:'One row per customer: Mysore, Mumbai, Coimbatore. 7 rows in, 3 rows out.'}]);
+mount('t3',P3R+`\nSELECT customer_id, city, updated_at\nFROM r\nWHERE rn = 1;`,[
+  {label:'Find exact copies',sql:`SELECT customer_id, city, updated_at, COUNT(*) AS copies\nFROM customer_updates\nGROUP BY customer_id, city, updated_at\nHAVING COUNT(*) > 1;`},
+  {label:'Latest per customer',sql:P3R+`\nSELECT customer_id, city, updated_at\nFROM r\nWHERE rn = 1;`},
+  {label:'RANK keeps both copies',sql:`WITH r AS (\n  SELECT customer_id, city, updated_at,\n         RANK() OVER (PARTITION BY customer_id\n                      ORDER BY updated_at DESC) AS rnk\n  FROM customer_updates\n)\nSELECT * FROM r WHERE rnk = 1;   -- 4 rows: customer 2 twice`},
+  {label:'Delete the copy (changes data)',sql:`-- SQLite's hidden rowid works like Oracle's ROWID.\n-- Press Reset data afterwards to bring the copy back.\nDELETE FROM customer_updates\nWHERE rowid NOT IN (SELECT MIN(rowid)\n                    FROM customer_updates\n                    GROUP BY customer_id, city, updated_at);\nSELECT * FROM customer_updates;`}]);
+
+/* ---------- P4: anti-join ---------- */
+stepFig($('#f4'),[
+  {label:'Riders and their orders',sql:`SELECT p.partner_id, p.partner_name, COUNT(o.order_id) AS orders\nFROM delivery_partners p\nLEFT JOIN orders o ON o.partner_id = p.partner_id\nGROUP BY p.partner_id, p.partner_name;`,hot:['orders'],mark:o=>o.orders===0,cap:'Imran (rider 5) is the only rider with 0 orders. That is the answer we want.'},
+  {label:'The list NOT IN checks',sql:`SELECT DISTINCT partner_id\nFROM orders\nORDER BY partner_id;`,mark:o=>o.partner_id===null,cap:'The subquery\'s list is 1, 2, 3, 4 and NULL. Orders 105 and 111 have no rider yet.'},
+  {label:'NOT EXISTS test',sql:`SELECT partner_name,\n       NOT EXISTS (SELECT 1 FROM orders o\n                   WHERE o.partner_id = p.partner_id) AS no_orders\nFROM delivery_partners p;`,hot:['no_orders'],mark:o=>o.no_orders===1,cap:'NOT EXISTS gives a clean 1 (true) or 0 (false) for each rider. Imran gets 1, so WHERE NOT EXISTS keeps him.'},
+  {label:'NOT IN test',sql:`SELECT partner_name,\n       partner_id NOT IN (SELECT partner_id FROM orders) AS not_in_test\nFROM delivery_partners;`,hot:['not_in_test'],mark:o=>o.not_in_test===null,cap:'NOT IN gives 0 for riders 1 to 4, and <b>NULL</b>, not 1, for Imran. WHERE keeps only rows where the test is true, so NULL is dropped.'},
+  {label:'NOT IN result',sql:`SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);`,empty:'NOT IN found no riders at all, because of the NULL in the list.',cap:'Nothing. The fix: use NOT EXISTS, or add <code>WHERE partner_id IS NOT NULL</code> inside the subquery.'}]);
+mount('t4',`SELECT c.customer_name
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id
+);`,[
+  {label:'Restaurants with no orders',sql:`SELECT r.restaurant_name\nFROM restaurants r\nLEFT JOIN orders o ON o.restaurant_id = r.restaurant_id\nWHERE o.order_id IS NULL;`},
+  {label:'Dishes never sold',sql:`SELECT m.item_name\nFROM menu_items m\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi\n                  WHERE oi.item_id = m.item_id);`},
+  {label:'Trap: NOT IN on riders',sql:`SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);`},
+  {label:'NOT IN, fixed',sql:`SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders\n                         WHERE partner_id IS NOT NULL);`},
+  {label:'EXCEPT on ids',sql:`SELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM orders;`}]);
+
+/* ---------- P5: did X and Y ---------- */
+stepFig($('#f5'),[
+  {label:'Each customer\'s orders',sql:`SELECT c.customer_name, o.order_id, r.cuisine, o.status\n${SN_JOIN}\nORDER BY c.customer_name, o.order_id;`,group:'customer_name',cap:'One row per order, one colour per customer. Farhan has no orders, so the JOIN leaves him out.'},
+  {label:'Count per customer',sql:SN_COUNTS+';',hot:['south','north'],cap:'GROUP BY folds each customer to one row. Each <code>SUM(CASE ...)</code> counts the orders that meet its condition.'},
+  {label:'Test the counts',sql:`WITH counts AS (\n${SN_COUNTS}\n)\nSELECT *, CASE WHEN south > 0 AND north = 0\n             THEN 'keep' ELSE '-' END AS south_not_north\nFROM counts;`,hot:['south_not_north'],mark:o=>o.south_not_north==='keep',cap:'"South Indian but never North Indian" is <code>south &gt; 0 AND north = 0</code>. Only Chetan passes.'},
+  {label:'HAVING: the answer',sql:SN_COUNTS.replace(/SELECT c\.customer_name,[\s\S]*?\nFROM/,'SELECT c.customer_name\nFROM')+`\nHAVING SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) = 0;`,cap:'The same tests go straight into HAVING. One row: Chetan.'},
+  {label:'Both',sql:SN_COUNTS.replace(/SELECT c\.customer_name,[\s\S]*?\nFROM/,'SELECT c.customer_name\nFROM')+`\nHAVING SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) > 0;`,cap:'Change "= 0" to "&gt; 0" and you get "both": Anil and Deepa. (Deepa\'s South Indian order was cancelled. Ask whether it counts.)'}]);
+const P5H=SN_COUNTS.replace(/SELECT c\.customer_name,[\s\S]*?\nFROM/,'SELECT c.customer_name\nFROM');
+mount('t5',P5H+`\nHAVING SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) = 0;`,[
+  {label:'Both (Anil, Deepa)',sql:P5H+`\nHAVING SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) > 0;`},
+  {label:'Both, ignoring cancelled',sql:P5H.replace('GROUP BY',"WHERE o.status <> 'CANCELLED'\nGROUP BY")+`\nHAVING SUM(CASE WHEN r.cuisine = 'South Indian' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN r.cuisine = 'North Indian' THEN 1 ELSE 0 END) > 0;`},
+  {label:'Tried every Udupi dish (division)',sql:`SELECT c.customer_name\nFROM customers c\nJOIN orders o       ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN menu_items m   ON m.item_id = oi.item_id\nWHERE m.restaurant_id = 2\nGROUP BY c.customer_name\nHAVING COUNT(DISTINCT m.item_id) =\n       (SELECT COUNT(*) FROM menu_items WHERE restaurant_id = 2);`},
+  {label:'Same answer with EXCEPT',sql:`SELECT c.customer_name\n${SN_JOIN}\nWHERE r.cuisine = 'South Indian'\nEXCEPT\nSELECT c.customer_name\n${SN_JOIN}\nWHERE r.cuisine = 'North Indian';`},
+  {label:'Every order delivered',sql:`SELECT c.customer_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_name\nHAVING SUM(CASE WHEN o.status <> 'DELIVERED' THEN 1 ELSE 0 END) = 0;`}]);
+
+/* ---------- P6: gaps and islands ---------- */
+const NUM=`WITH n AS (
+  SELECT customer_id, login_date,
+         ROW_NUMBER() OVER (PARTITION BY customer_id
+                            ORDER BY login_date) AS rn
+  FROM app_logins
+)`;
+stepFig($('#f6'),[
+  {label:'Logins',sql:`SELECT customer_id, login_date\nFROM app_logins\nORDER BY customer_id, login_date;`,group:'customer_id',cap:'Eleven logins, one colour per customer. Customer 1 skipped 4 March; customer 2 skipped 2 March.'},
+  {label:'Number them',sql:NUM+`\nSELECT * FROM n\nORDER BY customer_id, rn;`,group:'customer_id',hot:['rn'],cap:'Each customer\'s days are numbered 1, 2, 3, ... in date order.'},
+  {label:'date − rn',sql:NUM+`\nSELECT customer_id, login_date, rn,\n       date(login_date, '-' || rn || ' days') AS grp,\n       customer_id || '/' || date(login_date, '-' || rn || ' days') AS _isl\nFROM n\nORDER BY customer_id, rn;`,
+    show:NUM+`\nSELECT customer_id, login_date, rn,\n       date(login_date, '-' || rn || ' days') AS grp\nFROM n;`,group:'_isl',hot:['grp'],cap:'Now the colours are islands. 1, 2, 3 March minus 1, 2, 3 days all give 28 Feb. After the gap, 5 and 6 March minus 4 and 5 give 1 March: a new island.'},
+  {label:'Group the islands',sql:ISL+`\nSELECT customer_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS days,\n       customer_id || '/' || grp AS _isl\nFROM g\nGROUP BY customer_id, grp\nORDER BY customer_id, streak_start;`,
+    show:ISL+`\nSELECT customer_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS days\nFROM g\nGROUP BY customer_id, grp;`,group:'_isl',hot:['days'],cap:'One row per island: 5 streaks. MIN is the first day, MAX the last, COUNT the length.'},
+  {label:'Keep 3+ days',sql:ISL+`\nSELECT customer_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS days\nFROM g\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 3;`,hot:['days'],cap:'HAVING keeps the streaks of 3 days or more: customer 1 (1 to 3 March) and customer 3 (2 to 5 March, 4 days).'}]);
+mount('t6',ISL+`\nSELECT customer_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS days\nFROM g\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 3;`,[
+  {label:'All islands',sql:ISL+`\nSELECT customer_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS days\nFROM g\nGROUP BY customer_id, grp;`},
+  {label:'Longest streak per customer',sql:ISL+`,\ns AS (\n  SELECT customer_id, COUNT(*) AS days\n  FROM g\n  GROUP BY customer_id, grp\n)\nSELECT customer_id, MAX(days) AS longest_streak\nFROM s\nGROUP BY customer_id;`},
+  {label:'The gaps (LEAD)',sql:`SELECT customer_id, login_date AS last_day_before_gap, next_day\nFROM (\n  SELECT customer_id, login_date,\n         LEAD(login_date) OVER (PARTITION BY customer_id\n                                ORDER BY login_date) AS next_day\n  FROM app_logins\n)\nWHERE julianday(next_day) - julianday(login_date) > 1;`},
+  {label:'Runs of the same status',sql:`WITH t AS (\n  SELECT order_id, order_time, status,\n         ROW_NUMBER() OVER (ORDER BY order_time)\n       - ROW_NUMBER() OVER (PARTITION BY status ORDER BY order_time) AS grp\n  FROM orders\n)\nSELECT status, MIN(order_time) AS run_start, COUNT(*) AS run_length\nFROM t\nGROUP BY status, grp\nORDER BY run_start;`},
+  {label:'Trap: text minus a number',sql:`SELECT login_date, login_date - 1 AS wrong,\n       date(login_date, '-1 days') AS right\nFROM app_logins\nLIMIT 3;`}]);
+
+/* ---------- P7: period over period ---------- */
+const GROW=`SELECT day, revenue,
+       LAG(revenue) OVER (ORDER BY day) AS prev_revenue,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY day))
+             / NULLIF(LAG(revenue) OVER (ORDER BY day), 0), 1) AS growth_pct
+FROM daily;`;
+stepFig($('#f7'),[
+  {label:'Daily totals',sql:DAILY+`\nSELECT day, revenue FROM daily;`,bar:'revenue',cap:'8 rows for 9 days. 3 March is missing: its only order (105) was cancelled.'},
+  {label:'LAG',sql:DAILY+`\nSELECT day, revenue,\n       LAG(revenue) OVER (ORDER BY day) AS prev_revenue\nFROM daily;`,hot:['prev_revenue'],cap:'Each row gets the row above it. 1 March has no row above, so NULL. 4 March gets 2 March\'s ₹648.'},
+  {label:'Growth %',sql:DAILY+'\n'+GROW,hot:['growth_pct'],bar:'growth_pct',mark:o=>o.day==='2026-03-04',cap:'4 March shows +22.8%. But it is compared with 2 March, not 3 March.'},
+  {label:'Fill the missing day',sql:CAL9+'\n'+GROW,hot:['growth_pct'],bar:'growth_pct',mark:o=>o.day==='2026-03-03'||o.day==='2026-03-04',cap:'With a calendar, 3 March is a row with ₹0. It shows −100%, and 4 March shows NULL: growth from zero has no meaning, and NULLIF stopped the divide by zero.'}]);
+mount('t7',DAILY+'\n'+GROW,[
+  {label:'Fill the calendar first',sql:CAL9+'\n'+GROW},
+  {label:'Monthly sign-ups, month over month',sql:`WITH m AS (\n  SELECT date(signup_date, 'start of month') AS month, COUNT(*) AS signups\n  FROM customers\n  GROUP BY date(signup_date, 'start of month')\n)\nSELECT month, signups,\n       LAG(signups) OVER (ORDER BY month) AS prev,\n       ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month))\n             / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS growth_pct\nFROM m;`},
+  {label:'Named window, shorter',sql:DAILY+`\nSELECT day, revenue,\n       LAG(revenue) OVER w AS prev_revenue,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER w)\n             / NULLIF(LAG(revenue) OVER w, 0), 1) AS growth_pct\nFROM daily\nWINDOW w AS (ORDER BY day);`}]);
+
+/* ---------- P8: running totals ---------- */
+const RUN=DAILY+`
+SELECT day, revenue,
+       SUM(revenue) OVER (ORDER BY day
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,
+       ROUND(AVG(revenue) OVER (ORDER BY day
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS moving_avg_3d
+FROM daily;`;
+const TRAP8=`SELECT order_id, date(order_time) AS day, total_amount,
+       SUM(total_amount) OVER (ORDER BY date(order_time)) AS default_frame,
+       SUM(total_amount) OVER (ORDER BY date(order_time), order_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_frame
+FROM orders
+WHERE status <> 'CANCELLED';`;
+const PERCUST=`SELECT customer_id, order_id, total_amount,
+       SUM(total_amount) OVER (PARTITION BY customer_id
+         ORDER BY order_time
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_spend
+FROM orders
+WHERE status <> 'CANCELLED'
+ORDER BY customer_id, order_time;`;
+stepFig($('#f8'),[
+  {label:'Daily revenue',sql:DAILY+`\nSELECT day, revenue FROM daily;`,bar:'revenue',cap:'One row per day with sales.'},
+  {label:'Running total',sql:DAILY+`\nSELECT day, revenue,\n       SUM(revenue) OVER (ORDER BY day\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total\nFROM daily;`,hot:['running_total'],bar:'running_total',cap:'Each row adds its day to everything above it. The last row is the grand total, ₹5,633.'},
+  {label:'3-day moving average',sql:RUN,hot:['moving_avg_3d'],mark:o=>o.day==='2026-03-04',cap:'Each row averages itself and up to 2 rows before it. On 4 March those rows are 1, 2 and 4 March: ROWS counts rows, not days. 1 March has only itself.'},
+  {label:'Restart per customer',sql:PERCUST,group:'customer_id',hot:['running_spend'],cap:'PARTITION BY restarts the total for each customer, just as <code>PARTITION BY year</code> makes a year-to-date total restart every January.'},
+  {label:'Default frame trap',sql:TRAP8,hot:['default_frame','rows_frame'],mark:o=>o.default_frame!==o.rows_frame,cap:'Highlighted rows differ. With no frame, orders on the same day are peers and are added in together: 101 already shows the whole of 1 March, ₹1,038.'}]);
+mount('t8',RUN,[
+  {label:'Running spend per customer',sql:PERCUST},
+  {label:'Default frame trap',sql:TRAP8},
+  {label:'Calendar-aware 3-day window',sql:DAILY+`\nSELECT day, revenue,\n       ROUND(AVG(revenue) OVER (ORDER BY julianday(day)\n         RANGE BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS avg_last_3_days,\n       COUNT(*) OVER (ORDER BY julianday(day)\n         RANGE BETWEEN 2 PRECEDING AND CURRENT ROW) AS days_with_sales\nFROM daily;`},
+  {label:'NULL until 3 days are in',sql:DAILY+`\nSELECT day, revenue,\n       CASE WHEN COUNT(*) OVER w = 3\n            THEN ROUND(AVG(revenue) OVER w, 0) END AS moving_avg_3d\nFROM daily\nWINDOW w AS (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW);`}]);
+
+/* ---------- P9: percent of total ---------- */
+const SHARE=`SELECT r.restaurant_name,
+       SUM(o.total_amount) AS revenue,
+       ROUND(100.0 * SUM(o.total_amount)
+             / SUM(SUM(o.total_amount)) OVER (), 1) AS pct
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status <> 'CANCELLED'
+GROUP BY r.restaurant_name
+ORDER BY revenue DESC;`;
+const CITYSHARE=`SELECT r.city, r.restaurant_name,
+       SUM(o.total_amount) AS revenue,
+       ROUND(100.0 * SUM(o.total_amount)
+             / SUM(SUM(o.total_amount)) OVER (PARTITION BY r.city), 1) AS pct_of_city
+FROM orders o
+JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+WHERE o.status <> 'CANCELLED'
+GROUP BY r.city, r.restaurant_name
+ORDER BY r.city, revenue DESC;`;
+stepFig($('#f9'),[
+  {label:'Revenue per restaurant',sql:`SELECT r.restaurant_name, SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY r.restaurant_name\nORDER BY revenue DESC;`,bar:'revenue',cap:'GROUP BY leaves 5 rows, one per restaurant with orders.'},
+  {label:'Grand total on every row',sql:`SELECT r.restaurant_name, SUM(o.total_amount) AS revenue,\n       SUM(SUM(o.total_amount)) OVER () AS all_restaurants\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY r.restaurant_name\nORDER BY revenue DESC;`,hot:['all_restaurants'],cap:'The window runs after GROUP BY, over the 5 group rows. Its SUM adds the 5 group totals: ₹5,633 on every row.'},
+  {label:'Share',sql:SHARE,hot:['pct'],bar:'pct',cap:'Divide, with 100.0 first. Slice Street brings in 42.5%; the five shares add up to 100.'},
+  {label:'Share within its city',sql:CITYSHARE,group:'city',hot:['pct_of_city'],bar:'pct_of_city',cap:'<code>OVER (PARTITION BY r.city)</code> makes the total per city. In Bangalore, Punjab Dhaba has 70.8% and Udupi Upahar 29.2%.'}]);
+mount('t9',SHARE,[
+  {label:'Share per dish category',sql:`SELECT m.category,\n       SUM(m.price * oi.quantity) AS revenue,\n       ROUND(100.0 * SUM(m.price * oi.quantity)\n             / SUM(SUM(m.price * oi.quantity)) OVER (), 1) AS pct\nFROM order_items oi\nJOIN orders o     ON o.order_id = oi.order_id AND o.status <> 'CANCELLED'\nJOIN menu_items m ON m.item_id = oi.item_id\nGROUP BY m.category\nORDER BY revenue DESC;`},
+  {label:'Share within its city',sql:CITYSHARE},
+  {label:'Trap: integer division',sql:`SELECT payment_method, COUNT(*) AS orders,\n       COUNT(*) / SUM(COUNT(*)) OVER () AS share_wrong,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct\nFROM orders\nGROUP BY payment_method;`}]);
+
+/* ---------- P10: sessionization ---------- */
+const GAP=`SELECT customer_id, event_time, action,
+       (strftime('%s', event_time)
+        - strftime('%s', LAG(event_time) OVER w)) / 60 AS gap_min
+FROM app_events
+WINDOW w AS (PARTITION BY customer_id ORDER BY event_time);`;
+const SUMM=SESS+`
+SELECT customer_id, session_no,
+       MIN(event_time) AS session_start,
+       MAX(event_time) AS session_end, COUNT(*) AS events
+FROM sessions
+GROUP BY customer_id, session_no;`;
+stepFig($('#f10'),[
+  {label:'Events',sql:`SELECT customer_id, event_time, action\nFROM app_events\nORDER BY customer_id, event_time;`,group:'customer_id',cap:'Eleven taps, one colour per customer.'},
+  {label:'Gap in minutes',sql:GAP,group:'customer_id',hot:['gap_min'],mark:o=>o.gap_min===null||o.gap_min>30,cap:'LAG fetches the previous tap. Highlighted rows have no previous tap (NULL) or a gap over 30 minutes: Anil\'s 726-minute gap between morning and evening, and Bhavna\'s 46.'},
+  {label:'Flag new sessions',sql:SESS.replace(/,\nsessions AS[\s\S]*$/,'')+`\nSELECT customer_id, event_time, action, new_session\nFROM flagged;`,group:'customer_id',hot:['new_session'],mark:o=>o.new_session===1,cap:'Highlighted rows start a session (flag 1). Every other row continues one (flag 0).'},
+  {label:'Running sum = session number',sql:SESS+`\nSELECT customer_id, event_time, new_session, session_no,\n       customer_id || '/' || session_no AS _s\nFROM sessions;`,show:SESS+`\nSELECT customer_id, event_time, new_session, session_no\nFROM sessions;`,group:'_s',hot:['session_no'],cap:'A running SUM of the flags goes up by 1 at each new session. Now the colours are sessions.'},
+  {label:'One row per session',sql:SUMM.replace('COUNT(*) AS events','COUNT(*) AS events,\n       customer_id || \'/\' || session_no AS _s'),show:SUMM,group:'_s',hot:['events'],cap:'Four sessions: Anil 3 taps then 4 (the 26-minute gap stays in one session), Bhavna 3 then 1.'}]);
+mount('t10',SUMM,[
+  {label:'Every event with its flag',sql:SESS+`\nSELECT customer_id, event_time, action, new_session, session_no\nFROM sessions;`},
+  {label:'Sessions per customer',sql:SESS+`\nSELECT customer_id, MAX(session_no) AS sessions\nFROM sessions\nGROUP BY customer_id;`},
+  {label:'10-minute timeout',sql:SUMM.replace('/ 60.0 > 30','/ 60.0 > 10')}]);
+
+/* ---------- P11: retention and cohorts ---------- */
+const RET=MONTHLY+`
+SELECT a.month,
+       COUNT(DISTINCT a.customer_id) AS active,
+       COUNT(DISTINCT b.customer_id) AS retained_next_month,
+       ROUND(100.0 * COUNT(DISTINCT b.customer_id)
+             / COUNT(DISTINCT a.customer_id), 1) AS retention_pct
+FROM monthly a
+LEFT JOIN monthly b
+  ON b.customer_id = a.customer_id
+ AND b.month = date(a.month, '+1 month')
+GROUP BY a.month;`;
+const COH=MONTHLY+`,
+c AS (
+  SELECT customer_id, month,
+         MIN(month) OVER (PARTITION BY customer_id) AS cohort
+  FROM monthly
+),
+s AS (
+  SELECT cohort,
+         (strftime('%Y', month) - strftime('%Y', cohort)) * 12
+         + strftime('%m', month) - strftime('%m', cohort) AS since
+  FROM c
+)
+SELECT cohort,
+       SUM(CASE WHEN since = 0 THEN 1 ELSE 0 END) AS month_0,
+       SUM(CASE WHEN since = 1 THEN 1 ELSE 0 END) AS month_1,
+       SUM(CASE WHEN since = 2 THEN 1 ELSE 0 END) AS month_2
+FROM s
+GROUP BY cohort
+ORDER BY cohort;`;
+stepFig($('#f11'),[
+  {label:'Customer × month',sql:MONTHLY+`\nSELECT month, customer_id FROM monthly\nORDER BY month, customer_id;`,group:'month',cap:'13 rows: 4 customers active in January, 3 in February (Bhavna\'s only February order was cancelled), 6 in March.'},
+  {label:'Join to next month',sql:MONTHLY+`\nSELECT a.month, a.customer_id, b.month AS next_month\nFROM monthly a\nLEFT JOIN monthly b\n  ON b.customer_id = a.customer_id\n AND b.month = date(a.month, '+1 month')\nORDER BY a.month, a.customer_id;`,group:'month',hot:['next_month'],mark:o=>o.next_month!==null,cap:'A filled next_month means the customer ordered again the month after. NULL means they didn\'t. Every March row is NULL: there is no April data.'},
+  {label:'Retention per month',sql:RET,hot:['retention_pct'],bar:'retention_pct',cap:'January: 2 of 4 came back (50%). February: all 3 did (100%). March: 0%, only because April hasn\'t happened.'},
+  {label:'Cohort grid',sql:COH,hot:['month_0','month_1','month_2'],cap:'Rows: the month each customer first ordered. Columns: months since then. The January cohort of 4 shrank to 2 in month 1, then all 4 ordered in month 2: Bhavna and Deepa came back in March.'}]);
+mount('t11',RET,[
+  {label:'Cohort grid',sql:COH},
+  {label:'Who came back?',sql:MONTHLY+`\nSELECT a.month, c.customer_name,\n       CASE WHEN b.customer_id IS NULL THEN 'no' ELSE 'yes' END AS came_back_next_month\nFROM monthly a\nJOIN customers c ON c.customer_id = a.customer_id\nLEFT JOIN monthly b\n  ON b.customer_id = a.customer_id\n AND b.month = date(a.month, '+1 month')\nORDER BY a.month, c.customer_name;`},
+  {label:'Count cancelled orders too',sql:RET.replace("  WHERE status <> 'CANCELLED'\n",'')}]);
+
+/* ---------- P12: hierarchies ---------- */
+stepFig($('#f12'),[
+  {label:'One level: self join',sql:`SELECT c.customer_name, r.customer_name AS invited_by\nFROM customers c\nLEFT JOIN customers r ON r.customer_id = c.referred_by\nORDER BY c.customer_id;`,hot:['invited_by'],mark:o=>o.invited_by!==null,cap:'Joining customers to itself answers "who invited me?" one level up. It can\'t follow the chain further.'},
+  {label:'Round 1: the anchor',sql:TREE(1),show:TREE(1).replace('tree.level < 1','tree.level < 1          -- stop after round 1 (for the picture)'),group:'level',hot:['level','path'],mark:o=>o.level===1,cap:'The anchor finds Anil\'s direct invites: Bhavna and Deepa, level 1.'},
+  {label:'Round 2',sql:TREE(2),group:'level',hot:['level','path'],mark:o=>o.level===2,cap:'The recursive part joins customers to the rows found in round 1: Gita (invited by Bhavna) and Farhan (invited by Deepa), level 2.'},
+  {label:'Round 3: nothing new, stop',sql:TREE(10),group:'level',hot:['path'],cap:'Round 3 looks for people invited by Gita or Farhan and finds none, so the recursion stops by itself. Four people are under Anil.'}]);
+mount('t12',TREE(10),[
+  {label:'One level: who invited whom',sql:`SELECT c.customer_name, r.customer_name AS invited_by\nFROM customers c\nJOIN customers r ON r.customer_id = c.referred_by;`},
+  {label:'Spent more than their inviter',sql:`WITH spend AS (\n  SELECT customer_id, SUM(total_amount) AS spent\n  FROM orders\n  WHERE status <> 'CANCELLED'\n  GROUP BY customer_id\n)\nSELECT c.customer_name, sc.spent, r.customer_name AS invited_by, sr.spent AS inviter_spent\nFROM customers c\nJOIN customers r ON r.customer_id = c.referred_by\nJOIN spend sc    ON sc.customer_id = c.customer_id\nJOIN spend sr    ON sr.customer_id = r.customer_id\nWHERE sc.spent > sr.spent;`},
+  {label:'The chain up from Farhan',sql:`WITH RECURSIVE up AS (\n  SELECT customer_id, customer_name, referred_by, 0 AS steps_up\n  FROM customers WHERE customer_name = 'Farhan'\n  UNION ALL\n  SELECT c.customer_id, c.customer_name, c.referred_by, up.steps_up + 1\n  FROM customers c\n  JOIN up ON c.customer_id = up.referred_by\n)\nSELECT customer_name, steps_up FROM up;`}]);
+
+/* ---------- P13: pivot ---------- */
+const PIV=`SELECT customer_id,
+  SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,
+  SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+  SUM(CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY')
+           THEN 1 ELSE 0 END) AS in_progress
+FROM orders
+GROUP BY customer_id;`;
+const PIVALL=`SELECT c.customer_id, c.customer_name,
+  SUM(CASE WHEN o.status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,
+  SUM(CASE WHEN o.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+  SUM(CASE WHEN o.status IN ('PREPARING', 'OUT_FOR_DELIVERY')
+           THEN 1 ELSE 0 END) AS in_progress
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.customer_name;`;
+stepFig($('#f13'),[
+  {label:'One row per order',sql:`SELECT customer_id, order_id, status\nFROM orders\nORDER BY customer_id, order_id;`,group:'customer_id',cap:'Twelve orders, one colour per customer. The status is a value in a row.'},
+  {label:'Each row votes',sql:`SELECT customer_id, order_id,\n  CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END AS delivered,\n  CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END AS cancelled,\n  CASE WHEN status IN ('PREPARING', 'OUT_FOR_DELIVERY')\n       THEN 1 ELSE 0 END AS in_progress\nFROM orders\nORDER BY customer_id, order_id;`,group:'customer_id',hot:['delivered','cancelled','in_progress'],cap:'Each CASE puts a 1 in the column that matches the row\'s status and 0 in the others.'},
+  {label:'GROUP BY adds the votes',sql:PIV,hot:['delivered','cancelled','in_progress'],cap:'SUM adds each customer\'s 1s. Statuses that were values are now column headings.'},
+  {label:'Every customer',sql:PIVALL,mark:o=>o.delivered+o.cancelled+o.in_progress===0,cap:'Start from customers and LEFT JOIN, and Farhan appears with zeros. ELSE 0 makes his counts 0, not NULL.'}]);
+mount('t13',PIV,[
+  {label:'Payment methods per restaurant',sql:`SELECT restaurant_id,\n  SUM(CASE WHEN payment_method = 'UPI'  THEN 1 ELSE 0 END) AS upi,\n  SUM(CASE WHEN payment_method = 'CARD' THEN 1 ELSE 0 END) AS card,\n  SUM(CASE WHEN payment_method = 'CASH' THEN 1 ELSE 0 END) AS cash\nFROM orders\nGROUP BY restaurant_id;`},
+  {label:'Every customer, even with none',sql:PIVALL},
+  {label:'Amounts instead of counts',sql:`SELECT restaurant_id,\n  SUM(CASE WHEN payment_method = 'UPI'  THEN total_amount ELSE 0 END) AS upi_amount,\n  SUM(CASE WHEN payment_method = 'CARD' THEN total_amount ELSE 0 END) AS card_amount,\n  SUM(CASE WHEN payment_method = 'CASH' THEN total_amount ELSE 0 END) AS cash_amount\nFROM orders\nWHERE status <> 'CANCELLED'\nGROUP BY restaurant_id;`},
+  {label:'Trap: no ELSE 0',sql:`SELECT customer_id,\n  SUM(CASE WHEN status = 'CANCELLED' THEN 1 END) AS cancelled\nFROM orders\nGROUP BY customer_id;`}]);
+
+/* ---------- P14: median ---------- */
+const MED=`WITH r AS (
+  SELECT total_amount,
+         ROW_NUMBER() OVER (ORDER BY total_amount) AS rn,
+         COUNT(*) OVER ()                          AS cnt
+  FROM orders
+)`;
+const mid=o=>o.rn===Math.floor((o.cnt+1)/2)||o.rn===Math.floor((o.cnt+2)/2);
+stepFig($('#f14'),[
+  {label:'Sort and number',sql:MED+`\nSELECT * FROM r ORDER BY rn;`,hot:['rn','cnt'],cap:'Twelve amounts, smallest first, each with its position and the total count.'},
+  {label:'Find the middle',sql:MED+`\nSELECT * FROM r ORDER BY rn;`,keep:mid,mark:mid,cap:'cnt = 12, so the middle rows are (12 + 1) / 2 = 6 and (12 + 2) / 2 = 7, in whole numbers: ₹339 and ₹348.'},
+  {label:'Average them',sql:MED+`\nSELECT AVG(total_amount) AS median_amount,\n       (SELECT ROUND(AVG(total_amount), 2) FROM orders) AS mean_amount\nFROM r\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);`,hot:['median_amount'],cap:'The median is ₹343.50. The mean is ₹476.92, pulled up by the two biggest orders.'},
+  {label:'Odd count',sql:MED.replace('  FROM orders\n',"  FROM orders\n  WHERE status <> 'CANCELLED'\n")+`\nSELECT * FROM r ORDER BY rn;`,keep:mid,mark:mid,cap:'Leave out the cancelled order and 11 remain. (11 + 1) / 2 and (11 + 2) / 2 are both 6: one middle row, ₹348.'}]);
+mount('t14',MED+`\nSELECT AVG(total_amount) AS median_amount\nFROM r\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);`,[
+  {label:'Median per restaurant',sql:`WITH r AS (\n  SELECT restaurant_id, total_amount,\n         ROW_NUMBER() OVER (PARTITION BY restaurant_id ORDER BY total_amount) AS rn,\n         COUNT(*) OVER (PARTITION BY restaurant_id) AS cnt\n  FROM orders\n  WHERE status <> 'CANCELLED'\n)\nSELECT restaurant_id, AVG(total_amount) AS median_amount\nFROM r\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)\nGROUP BY restaurant_id;`},
+  {label:'Median dish price',sql:`WITH r AS (\n  SELECT price,\n         ROW_NUMBER() OVER (ORDER BY price) AS rn,\n         COUNT(*) OVER () AS cnt\n  FROM menu_items\n)\nSELECT AVG(price) AS median_price\nFROM r\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);`},
+  {label:'Rough percentile with PERCENT_RANK',sql:`SELECT order_id, total_amount,\n       ROUND(PERCENT_RANK() OVER (ORDER BY total_amount), 2) AS pct_rank\nFROM orders\nORDER BY total_amount;`}]);
+
+/* ---------- P15: fill missing dates ---------- */
+const FILL=CAL7+`
+SELECT cal.day, COUNT(l.customer_id) AS logins
+FROM cal
+LEFT JOIN app_logins l ON l.login_date = cal.day
+GROUP BY cal.day
+ORDER BY cal.day;`;
+stepFig($('#f15'),[
+  {label:'GROUP BY only',sql:`SELECT login_date, COUNT(*) AS logins\nFROM app_logins\nGROUP BY login_date;`,bar:'logins',cap:'6 rows, 1 to 6 March. 7 March has no rows, so there is nothing to count.'},
+  {label:'The calendar',sql:CAL7+`\nSELECT day FROM cal;`,cap:'A recursive CTE makes 7 days from nothing: start at 1 March, add a day until 7 March.'},
+  {label:'LEFT JOIN',sql:CAL7+`\nSELECT cal.day, l.customer_id\nFROM cal\nLEFT JOIN app_logins l ON l.login_date = cal.day\nORDER BY cal.day, l.customer_id;`,group:'day',mark:o=>o.customer_id===null,cap:'Every calendar day stays. 7 March has one row with NULL on the data side.'},
+  {label:'COUNT(*): wrong',sql:CAL7+`\nSELECT cal.day, COUNT(*) AS logins\nFROM cal\nLEFT JOIN app_logins l ON l.login_date = cal.day\nGROUP BY cal.day;`,bar:'logins',mark:o=>o.day==='2026-03-07',cap:'COUNT(*) counts the calendar row, so 7 March shows 1 login.'},
+  {label:'COUNT(column): right',sql:FILL,bar:'logins',mark:o=>o.day==='2026-03-07',cap:'<code>COUNT(l.customer_id)</code> skips the NULL: 7 March shows 0.'}]);
+mount('t15',FILL,[
+  {label:'Orders per day, 1 to 10 March',sql:`WITH RECURSIVE cal(day) AS (\n  SELECT '2026-03-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal WHERE day < '2026-03-10'\n)\nSELECT cal.day, COUNT(o.order_id) AS orders\nFROM cal\nLEFT JOIN orders o\n  ON date(o.order_time) = cal.day AND o.status <> 'CANCELLED'\nGROUP BY cal.day;`},
+  {label:'Revenue per day with zeros',sql:CAL9+`\nSELECT day, revenue FROM daily;`},
+  {label:'Trap: filter in WHERE',sql:CAL7+`\nSELECT cal.day, COUNT(l.customer_id) AS logins_by_customer_1\nFROM cal\nLEFT JOIN app_logins l ON l.login_date = cal.day\nWHERE l.customer_id = 1      -- move this into ON to keep all 7 days\nGROUP BY cal.day;`},
+  {label:'Filter in ON: all days stay',sql:CAL7+`\nSELECT cal.day, COUNT(l.customer_id) AS logins_by_customer_1\nFROM cal\nLEFT JOIN app_logins l\n  ON l.login_date = cal.day AND l.customer_id = 1\nGROUP BY cal.day;`}]);
+
+/* ---------- more classic questions ---------- */
+const OUTSPENT=`WITH spend AS (
+  SELECT customer_id, SUM(total_amount) AS spent
+  FROM orders
+  WHERE status <> 'CANCELLED'
+  GROUP BY customer_id
+)
+SELECT c.customer_name, sc.spent,
+       r.customer_name AS invited_by, sr.spent AS inviter_spent
+FROM customers c
+JOIN customers r ON r.customer_id = c.referred_by
+JOIN spend sc    ON sc.customer_id = c.customer_id
+JOIN spend sr    ON sr.customer_id = r.customer_id
+WHERE sc.spent > sr.spent;`;
+mount('tmore',OUTSPENT,[
+  {label:'Outspent their inviter',sql:OUTSPENT},
+  {label:'Highest average order',sql:`SELECT r.restaurant_name, ROUND(AVG(o.total_amount), 2) AS avg_order\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY r.restaurant_name\nORDER BY avg_order DESC\nLIMIT 1;`},
+  {label:'Every order delivered',sql:`SELECT c.customer_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_name\nHAVING SUM(CASE WHEN o.status <> 'DELIVERED' THEN 1 ELSE 0 END) = 0;`},
+  {label:'Second order of each customer',sql:SECOND},
+  {label:'Days from 1st to 2nd order',sql:`WITH o AS (\n  SELECT customer_id, order_time,\n         LEAD(order_time) OVER (PARTITION BY customer_id ORDER BY order_time) AS next_time,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time) AS rn\n  FROM orders\n)\nSELECT customer_id,\n       julianday(date(next_time)) - julianday(date(order_time)) AS days_between\nFROM o\nWHERE rn = 1 AND next_time IS NOT NULL;`},
+  {label:'Swap veg flags (changes data)',sql:`-- Press Reset data afterwards to undo.\nUPDATE menu_items SET is_veg = CASE is_veg WHEN 1 THEN 0 ELSE 1 END;\nSELECT item_name, is_veg FROM menu_items;`},
+  {label:'Cumulative app users',sql:`WITH firsts AS (\n  SELECT customer_id, MIN(login_date) AS first_day\n  FROM app_logins\n  GROUP BY customer_id\n),\ndaily AS (\n  SELECT first_day AS day, COUNT(*) AS new_users\n  FROM firsts\n  GROUP BY first_day\n)\nSELECT day, new_users,\n       SUM(new_users) OVER (ORDER BY day\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_users\nFROM daily;`},
+  {label:'Revenue up 3 days running',sql:DAILY+`,\nl AS (\n  SELECT day, revenue,\n         LAG(revenue, 1) OVER (ORDER BY day) AS prev1,\n         LAG(revenue, 2) OVER (ORDER BY day) AS prev2\n  FROM daily\n)\nSELECT day, prev2, prev1, revenue\nFROM l\nWHERE revenue > prev1 AND prev1 > prev2;`},
+  {label:'Share of city revenue',sql:`WITH s AS (\n  SELECT c.city, c.customer_name, SUM(o.total_amount) AS spent\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n  WHERE o.status <> 'CANCELLED'\n  GROUP BY c.city, c.customer_name\n)\nSELECT city, customer_name, spent,\n       ROUND(100.0 * spent / SUM(spent) OVER (PARTITION BY city), 1) AS pct_of_city\nFROM s\nORDER BY city, spent DESC;`},
+  {label:'Overlapping rider shifts',sql:`WITH shifts(shift_id, partner_id, start_t, end_t) AS (\n  VALUES (1, 1, '09:00', '13:00'), (2, 1, '12:00', '16:00'),\n         (3, 2, '10:00', '12:00'), (4, 2, '12:00', '14:00'),\n         (5, 3, '08:00', '11:00'), (6, 3, '09:30', '10:30')\n)\nSELECT a.partner_id, a.shift_id, b.shift_id AS overlaps_with\nFROM shifts a\nJOIN shifts b\n  ON a.partner_id = b.partner_id\n AND a.shift_id < b.shift_id\n AND a.start_t < b.end_t\n AND b.start_t < a.end_t;   -- shifts 3 and 4 only touch at 12:00`},
+  {label:'Delivery success rate',sql:`SELECT COUNT(*) AS orders,\n       SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered,\n       ROUND(100.0 * SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 1) AS success_pct\nFROM orders;`},
+  {label:'Dishes ordered together',sql:`SELECT ma.item_name AS dish_a, mb.item_name AS dish_b,\n       COUNT(*) AS times_together\nFROM order_items a\nJOIN order_items b ON a.order_id = b.order_id AND a.item_id < b.item_id\nJOIN menu_items ma ON ma.item_id = a.item_id\nJOIN menu_items mb ON mb.item_id = b.item_id\nGROUP BY ma.item_name, mb.item_name\nORDER BY times_together DESC, dish_a;`}],9);
+
+/* ---------- quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'"Which customers ordered on 3 or more consecutive days?" Which pattern is it?',opts:['Top N per group','Gaps and islands','Running total','Pivot'],a:1,why:'"Consecutive" and "in a row" signal gaps and islands: date minus ROW_NUMBER gives each streak one shared value.'},
+  {q:'What does this return on FoodRun?',code:"SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);",opts:['Imran','All five riders','An error','No rows'],a:3,why:'orders.partner_id holds NULL (orders 105 and 111). "5 NOT IN (1, 2, 3, 4, NULL)" is unknown, so every row is dropped. NOT EXISTS returns Imran.'},
+  {q:'"Top 3 veg dishes by price." Veg Biryani and Dal Makhani tie for 3rd at ₹249, and the interviewer wants both. Which function?',opts:['DENSE_RANK','ROW_NUMBER','LAG','NTILE'],a:0,why:'DENSE_RANK (or RANK) gives tied rows the same number, so rank <= 3 keeps both. ROW_NUMBER keeps exactly 3 and drops one of them.'},
+  {q:'Why fill in missing days before computing day-over-day growth with LAG?',opts:['LAG cannot read dates','It makes the query faster','LAG uses the previous row, which may not be the previous day','NULLIF needs every day'],a:2,why:'3 March has no non-cancelled orders. Without a calendar, LAG compares 4 March with 2 March and reports +22.8%.'},
+  {q:'A calendar LEFT JOIN app_logins shows 1 login on 7 March, a day with none. What went wrong?',opts:['The calendar has a duplicate day','COUNT(*) counted the calendar row; use COUNT(l.customer_id)','LEFT JOIN should be INNER JOIN','The dates are text'],a:1,why:'After a LEFT JOIN the empty day still has one row, with NULLs on the data side. COUNT(*) counts rows; COUNT(column) skips NULLs.'},
+  {q:'In SUM(SUM(total_amount)) OVER (), what does the outer SUM add up?',opts:['The group totals left after GROUP BY','Every order amount, before grouping','Only the current row','The running total so far'],a:0,why:'GROUP BY runs first and leaves one row per group holding SUM(total_amount). The window SUM then adds those group totals into the grand total.'}]});
+
+/* ---------- timed drill ---------- */
+FR.practice($('#practice-box'),{id:'l15',rows:8,tasks:[
+  {q:'Return the third highest distinct dish price from menu_items. One column: price.',sol:"WITH r AS (SELECT price, DENSE_RANK() OVER (ORDER BY price DESC) AS rnk FROM menu_items)\nSELECT DISTINCT price FROM r WHERE rnk = 3;",h:'Pattern 1: DENSE_RANK over price DESC, keep rank 3, take DISTINCT.'},
+  {q:'List the dishes that have never been ordered. One column: item_name.',sol:"SELECT m.item_name\nFROM menu_items m\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.item_id = m.item_id);",h:'Pattern 4: NOT EXISTS against order_items.'},
+  {q:"From customer_updates, return each customer's latest city. Columns: customer_id, city.",sol:"WITH r AS (SELECT customer_id, city, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn FROM customer_updates)\nSELECT customer_id, city FROM r WHERE rn = 1;",h:'Pattern 3: ROW_NUMBER per customer_id ordered by updated_at DESC, keep 1.'},
+  {q:'For each customer who has ordered, return their most recent order. Columns: customer_id, order_id, order_time.',sol:"WITH r AS (SELECT customer_id, order_id, order_time, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_time DESC) AS rn FROM orders)\nSELECT customer_id, order_id, order_time FROM r WHERE rn = 1;",h:'Pattern 2 with N = 1: PARTITION BY customer_id ORDER BY order_time DESC.'},
+  {q:'Which customers have paid by both UPI and CARD? One column: customer_name.',sol:"SELECT c.customer_name\nFROM customers c JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_name\nHAVING SUM(CASE WHEN o.payment_method = 'UPI' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN o.payment_method = 'CARD' THEN 1 ELSE 0 END) > 0;",h:'Pattern 5: GROUP BY the customer, two SUM(CASE ...) > 0 tests in HAVING.'},
+  {q:'One row per restaurant that has orders, counting its orders by payment method. Columns: restaurant_id, upi, card, cash.',sol:"SELECT restaurant_id,\n  SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) AS upi,\n  SUM(CASE WHEN payment_method = 'CARD' THEN 1 ELSE 0 END) AS card,\n  SUM(CASE WHEN payment_method = 'CASH' THEN 1 ELSE 0 END) AS cash\nFROM orders GROUP BY restaurant_id;",h:'Pattern 13: GROUP BY restaurant_id with one SUM(CASE WHEN payment_method = ...) per column.'},
+  {q:"Each restaurant's share of non-cancelled order value, as a percent rounded to 1 decimal. Columns: restaurant_name, pct.",sol:"SELECT r.restaurant_name,\n       ROUND(100.0 * SUM(o.total_amount) / SUM(SUM(o.total_amount)) OVER (), 1) AS pct\nFROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY r.restaurant_name;",h:'Pattern 9: GROUP BY restaurant, then 100.0 * SUM(...) / SUM(SUM(...)) OVER ().'},
+  {q:"Non-cancelled revenue per day (days with sales only), with the previous such day's revenue beside it. Columns: day, revenue, prev_revenue, ordered by day.",ordered:true,sol:"WITH d AS (SELECT date(order_time) AS day, SUM(total_amount) AS revenue FROM orders WHERE status <> 'CANCELLED' GROUP BY date(order_time))\nSELECT day, revenue, LAG(revenue) OVER (ORDER BY day) AS prev_revenue FROM d ORDER BY day;",h:'Pattern 7: daily totals in a CTE, then LAG(revenue) OVER (ORDER BY day).'},
+  {q:'Count non-cancelled orders on every day from 2026-03-01 to 2026-03-10, showing 0 on days with none. Columns: day, orders, ordered by day.',ordered:true,sol:"WITH RECURSIVE cal(day) AS (SELECT '2026-03-01' UNION ALL SELECT date(day, '+1 day') FROM cal WHERE day < '2026-03-10')\nSELECT cal.day, COUNT(o.order_id) AS orders\nFROM cal LEFT JOIN orders o ON date(o.order_time) = cal.day AND o.status <> 'CANCELLED'\nGROUP BY cal.day ORDER BY cal.day;",h:'Pattern 15: a recursive calendar CTE, LEFT JOIN orders with the status test in ON, COUNT(o.order_id).'},
+  {q:"From app_logins, return each customer's longest login streak in days. Columns: customer_id, longest_streak.",sol:"WITH g AS (SELECT customer_id, date(login_date, '-' || ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) || ' days') AS grp FROM app_logins),\ns AS (SELECT customer_id, COUNT(*) AS days FROM g GROUP BY customer_id, grp)\nSELECT customer_id, MAX(days) AS longest_streak FROM s GROUP BY customer_id;",h:'Pattern 6: date − ROW_NUMBER gives an island id; count per island, then MAX per customer.'},
+  {q:'Everyone Anil (customer 1) brought in, directly or through someone he invited. One column: customer_name.',sol:"WITH RECURSIVE t AS (SELECT customer_id, customer_name FROM customers WHERE referred_by = 1\n  UNION ALL SELECT c.customer_id, c.customer_name FROM customers c JOIN t ON c.referred_by = t.customer_id)\nSELECT customer_name FROM t;",h:'Pattern 12: a recursive CTE whose anchor is referred_by = 1.'},
+  {q:"Using app_events, where more than 30 minutes since the customer's previous event starts a new session, count the sessions per customer. Columns: customer_id, sessions.",sol:"WITH f AS (SELECT customer_id,\n  CASE WHEN LAG(event_time) OVER w IS NULL OR (strftime('%s', event_time) - strftime('%s', LAG(event_time) OVER w)) / 60.0 > 30 THEN 1 ELSE 0 END AS new_session\n  FROM app_events WINDOW w AS (PARTITION BY customer_id ORDER BY event_time))\nSELECT customer_id, SUM(new_session) AS sessions FROM f GROUP BY customer_id;",h:'Pattern 10: LAG for the previous event, flag the first event and gaps over 30 minutes, then SUM the flags per customer.'}]});
+{
+  const K='fr-l15-drill',clock=$('#clock'),go=$('#tgo');let base=0,start=null,tick=null;
+  try{base=+localStorage.getItem(K)||0}catch(e){}
+  const ms=()=>base+(start?Date.now()-start:0);
+  const show=()=>{const s=Math.floor(ms()/1000);clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  const save=()=>{try{localStorage.setItem(K,String(ms()))}catch(e){}};
+  go.onclick=()=>{
+    if(start){base=ms();start=null;clearInterval(tick);go.textContent='Resume the clock';save()}
+    else{start=Date.now();tick=setInterval(()=>{show();save()},1000);go.textContent='Pause the clock'}
+    show();
+  };
+  $('#treset').onclick=()=>{base=0;if(start)start=Date.now();save();show()};
+  if(base)go.textContent='Resume the clock';
+  show();
+}
+
+/* ---------- interview-day checklist ---------- */
+{
+  const K='fr-l15-checklist',CK=['Restate the question and ask about ties, NULLs and duplicates','State the grain of the output','Build in CTE steps and narrate them','Use explicit ROWS frames and deterministic tie-breakers','Handle division by zero (NULLIF) and integer division (100.0)','Mention how you would test it (row counts, a known example)','Offer an alternative (window vs subquery) and discuss performance'];
+  let on=[];try{on=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+  const ul=$('#checklist');
+  ul.innerHTML=CK.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${on.includes(i)?' checked':''}><span>${esc(t)}</span></label></li>`).join('');
+  ul.addEventListener('change',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;on=on.filter(x=>x!==i);if(b.checked)on.push(i);try{localStorage.setItem(K,JSON.stringify(on))}catch(x){}});
+}
+}
+</script>
+</body>
+</html>

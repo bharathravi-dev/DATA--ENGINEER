@@ -1,0 +1,7 @@
+[
+  {"customer_id": 1, "name": "Anil",   "address": {"city": "Bangalore", "pincode": "560001"}, "signup_date": "2025-11-01", "tags": ["premium"]},
+  {"customer_id": 2, "name": "Bhavna", "address": {"city": "Mumbai",    "pincode": "400001"}, "signup_date": "2025-12-15", "tags": ["premium", "early-adopter"]},
+  {"customer_id": 3, "name": "Chetan", "address": {"city": "Chennai",   "pincode": null},     "signup_date": "2026-01-07", "tags": []},
+  {"customer_id": 4, "name": "Deepa",  "address": {"city": "Hyderabad"},                      "signup_date": "2026-02-01", "tags": ["new"]},
+  {"customer_id": 5, "name": "Farhan", "address": {"city": "Pune",      "pincode": "411001"}, "signup_date": "2026-02-20"}
+]

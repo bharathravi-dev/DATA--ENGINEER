@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Database Is</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a workbench to poke at, calm and exact, same series as lesson 03
+   IDEA FoodRun's own back office: one order travelling through every kind of database it touches
+   PICTURE the route: seven stations from phone to dashboard, a token carrying the order, each station live
+   COLOUR white ground, black ink, vermilion #ff4a1c marks "now"; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles, Instrument Sans for text, JetBrains Mono for SQL
+   LAYOUT laptop: vermilion title band, the route across the full width, then one band per idea; phone: stations two by two, everything stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece6);--mut:light-dark(#5f5954,#a99d94);--line:light-dark(#e2ddd8,#3a2e28);--pan:light-dark(#f5f3f1,#1b1411);--card:light-dark(#ffffff,#231a16);--acc:#ff4a1c;--bad:light-dark(#c4122f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--pan)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4,h5{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:22px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;overflow-x:auto;white-space:pre}
+.alt pre{background:var(--card)}
+a{color:inherit}
+.top{background:var(--acc);color:#111}
+.top p{margin:10px 0 0;font-size:17px;max-width:66ch}
+.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:30}
+.nav .scroll{display:flex;gap:2px;padding-inline:max(5vw,16px)}
+.nav a{flex:none;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 10px}
+.nav a:hover{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.scroll{overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--pan)}
+.alt .btn:hover{background:var(--card)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl .grow{flex:1}
+.mut{color:var(--mut)}
+.fine{font-size:13px;color:var(--mut)}
+.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);font-weight:700;vertical-align:bottom}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ref{min-width:620px}
+.wide{min-width:960px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--pan);border-radius:14px;padding:16px}
+.alt .panel{background:var(--card)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 30%,var(--card));color:var(--ink)}
+.say{background:var(--pan);border-radius:12px;padding:14px 16px;min-height:72px}
+.alt .say{background:var(--card)}
+.say p:last-child{margin:0}
+.ok{font-weight:700}
+.no{color:var(--bad);font-weight:700}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+.pop{animation:pop .6s ease}
+/* route */
+.route{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:34px 12px;padding-top:26px;margin-top:6px}
+.route::before{content:"";position:absolute;left:6%;right:6%;top:12px;height:3px;background:var(--line)}
+.stn{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start;min-height:230px;transition:border-color .3s,box-shadow .3s}
+.stn.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.stn.done{border-color:var(--ink)}
+.stn h4{font-size:19px}
+.stn .fam{font-size:13px;color:var(--mut);line-height:1.3}
+.sb{font-size:13px;line-height:1.4;display:grid;gap:6px;margin-top:4px}
+.sb code{font-size:12.5px}
+.ico{height:42px;color:var(--ink)}
+.stn.on .ico{color:var(--acc)}
+.cart div{display:flex;justify-content:space-between;gap:6px}
+.cart .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+.tap{text-align:center;border-radius:8px;padding:6px;background:var(--acc);color:#111;font-weight:700}
+.tap.done{background:var(--pan);color:var(--mut)}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td{padding:3px 2px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mini td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mini tr.new td{background:color-mix(in srgb,var(--acc) 22%,transparent);font-weight:700}
+.gone{color:var(--bad);font-weight:700}
+.ev{background:var(--pan);border-radius:6px;padding:6px;font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere}
+.lay{border-radius:6px;padding:5px 8px;background:var(--pan);color:var(--mut);font-weight:600}
+.lay.lit{color:#1f1a12;animation:litup .5s ease both}
+.lay.b.lit{background:#e3bf98}.lay.s.lit{background:#d3d6db}.lay.g.lit{background:#f0d27a}
+@keyframes litup{from{background:var(--pan);color:var(--mut)}}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:baseline}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar b{display:block;grid-column:1/-1;height:10px;border-radius:3px;background:var(--mut)}
+.bar b.hot{background:var(--acc)}
+.bar b.grow{animation:grow 1.1s cubic-bezier(.2,.7,.2,1)}
+@keyframes grow{from{width:var(--from)}}
+.bar small{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tok{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 30%,transparent);transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1);z-index:3}
+.rnarr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px 24px;align-items:start;margin-top:18px}
+.rnarr .rt{font-size:18px;margin-bottom:6px}
+.badge{display:inline-block;font:600 13px "Inter",sans-serif;padding:1px 10px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap}
+.stepno{font-size:14px;color:var(--mut);white-space:nowrap}
+/* scenarios */
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.pane{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px}
+.pane h4{font-size:20px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pane h4 span{font:500 13px "Inter",sans-serif;color:var(--mut)}
+.pane table{margin:10px 0}
+.pane td{transition:background .3s}
+.pane tr.hi td{background:color-mix(in srgb,var(--acc) 20%,transparent);font-weight:700}
+.pane tr.lost td{color:var(--bad);text-decoration:line-through}
+.pane tr.bad td{color:var(--bad);font-weight:700}
+.pane tr.pend td{color:var(--mut);font-style:italic}
+.pane tr.miss td{color:var(--mut);border-bottom-style:dashed}
+.pst{font-size:14px;min-height:44px}
+.pst.bad{color:var(--bad);font-weight:700}
+.pst.good{font-weight:700}
+.pst code{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:15px}
+.card b{display:block;font:700 18px "Inter",sans-serif;margin-bottom:2px}
+.card span{color:var(--mut)}
+/* explorer */
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.terms button,.chips button{min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",sans-serif;cursor:pointer}
+.terms button[aria-pressed=true],.chips button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,var(--card));border-color:var(--acc);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.xgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.xside{display:grid;gap:16px}
+table.x caption{text-align:left;font:700 18px "Inter",sans-serif;padding-bottom:4px}
+table.x td,table.x th{white-space:nowrap;transition:background .25s}
+table.x td.nul{color:var(--mut);font-style:italic}
+table.x .hl{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+table.x.hlt{outline:3px solid var(--acc);outline-offset:4px;border-radius:2px}
+.fk{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;min-height:28px;min-width:28px;padding:0 4px}
+.fk.pick{background:var(--acc);color:#111;border-radius:4px;text-decoration:none}
+.rel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:10px}
+.rel .panel h4{font-size:20px;margin-bottom:6px}
+.oto{display:flex;align-items:center;gap:8px;margin:12px 0}
+.oto div{flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 6px;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.oto i{font-style:normal;font-weight:700}
+.list{display:grid;gap:4px;margin-top:10px;font-size:14px}
+.list div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.mn{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:12px;align-items:center}
+.mnc{display:grid;gap:6px;position:relative;z-index:1}
+.mnc h5{font-size:15px;color:var(--mut)}
+.mnb{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:13px;background:var(--card);line-height:1.3}
+.mnb small{display:block;color:var(--mut);font-size:13px}
+.mnb.b{border-style:dashed;font-family:"JetBrains Mono",monospace;font-size:12.5px;white-space:nowrap}
+.mnl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* quiz */
+.quiz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.qcard{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:18px}
+.qf{font:700 clamp(24px,2.6vw,30px)/1.1 "Inter",sans-serif;margin:6px 0 14px;min-height:2.2em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:600 15px "Inter",sans-serif;cursor:pointer}
+.opts button:hover{border-color:var(--ink)}
+.opts button.right{background:color-mix(in srgb,var(--acc) 28%,var(--card));color:var(--ink);border-color:var(--acc)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line2)}
+.dots i.d{background:var(--ink)}
+.dots i.c{background:var(--acc);border-color:var(--acc)}
+.fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fams .card{font-size:14px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:14px 0}
+.node{border:1px solid var(--line2);border-radius:14px;padding:12px;text-align:center;background:var(--card)}
+.node b{display:block;font:700 18px "Inter",sans-serif}
+.node .loc{font-size:15px;margin-top:4px}
+.node.stale .loc{color:var(--bad)}
+.link{width:clamp(40px,10vw,120px);height:3px;background:var(--line2);border-radius:2px;position:relative}
+.link.cut{background:repeating-linear-gradient(90deg,var(--bad) 0 8px,transparent 8px 14px)}
+.link.cut::after{content:"✕";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:var(--bad);font-weight:700;background:var(--bg);padding:0 4px}
+.alt .link.cut::after{background:var(--pan)}
+/* storage */
+.stores{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:14px}
+.store h4{font-size:20px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.store h4 span{font:600 14px "Inter",sans-serif;color:var(--mut);white-space:nowrap}
+.store h4 span b{color:var(--ink);font-size:18px}
+.rs{display:grid;gap:4px;margin-top:8px}
+.rs .blk{display:flex;gap:3px;align-items:center;padding:3px 4px;border:1px solid var(--line2);border-radius:6px}
+.cs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:8px}
+.cs .blk{display:flex;flex-direction:column;gap:3px;padding:3px;border:1px solid var(--line2);border-radius:6px}
+.blk{transition:border-color .2s,background .2s}
+.blk.read{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.blk i{flex:1;min-height:13px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.blk i.use{background:var(--acc)}
+.bl{font-size:12.5px;color:var(--mut);width:2.4em;flex:none;font-variant-numeric:tabular-nums}
+.cs .bl{width:auto;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* sort game */
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.cur{font:700 clamp(34px,4vw,46px) "Inter",sans-serif;padding:16px;border:1px solid var(--line2);border-radius:14px;text-align:center;background:var(--card)}
+.buckets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.bucket{border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:8px;display:grid;gap:6px;align-content:start;min-height:180px}
+.bucket button{min-height:48px;border-radius:8px;border:1px solid var(--line2);background:var(--pan);color:var(--ink);font:700 18px "Inter",sans-serif;cursor:pointer;line-height:1.1}
+.bucket button small{display:block;font:500 12.5px "Inter",sans-serif;opacity:.8}
+.bucket .got{font:700 15px "Inter",sans-serif;border-radius:6px;padding:3px 6px;background:color-mix(in srgb,var(--acc) 18%,transparent);text-align:center}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* types */
+.tq{display:grid;gap:10px}
+.tqr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tqr .cn code{font-weight:600;font-size:15px}
+.tqr .cn small{display:block;color:var(--mut);font-size:13px}
+.tqr .opts button{min-height:40px;font-size:14px;font-family:"JetBrains Mono",monospace}
+.tqr .opts button.ok2{border-color:var(--ink);border-style:dashed}
+.tqr p{grid-column:2;margin:0;font-size:14px;min-height:0}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.fl div{border-radius:12px;padding:12px;background:var(--card);border:1px solid var(--line2)}
+.fl b{display:block;font:700 26px "Inter",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fl .bad b{color:var(--bad)}
+.gotchas{margin:0;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+/* normalization */
+.norm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:14px;align-items:start}
+.norm td{transition:background .3s,color .3s}
+.norm td.flash{background:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:700}
+.norm td.anom{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);font-weight:700}
+.cnt{font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+/* check yourself */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qa button{text-align:left;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:600 16px "Inter",sans-serif;cursor:pointer;min-height:56px}
+.qa button:hover{border-color:var(--ink)}
+.qa button span{display:none;font-weight:400;font-size:15px;margin-top:8px;color:var(--ink)}
+.qa button[aria-expanded=true]{border-color:var(--ink)}
+.qa button[aria-expanded=true] span{display:block}
+.qa button b{color:var(--acc);margin-right:6px}
+.er{display:grid;gap:6px;font-size:15px}
+.er div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line2)}
+.er div.mm{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.er code{font-weight:600}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.vq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.vrow{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow small{display:block;color:var(--mut);font:12px "JetBrains Mono",monospace}
+.vrow .vb{height:12px;border-radius:6px;background:var(--line)}
+.vrow .vb i{display:block;height:100%;border-radius:6px;background:var(--acc);transition:width .4s}
+.vrow .vs{font:600 14px "JetBrains Mono",monospace;text-align:right}
+.vrow.top b{color:var(--acc-ink)}
+.vrow.off{opacity:.45}
+.gsvg{width:100%;height:auto;display:block}
+.gsvg text{fill:var(--ink);font:600 13px "Inter",sans-serif}
+.gsvg text.e{fill:var(--mut);font-size:11px;font-weight:500}
+.gsvg rect{fill:var(--card);stroke:var(--line2);stroke-width:1.5}
+.gsvg rect.c{stroke:var(--acc);stroke-width:2}
+.gsvg path{fill:none;stroke:var(--mut);stroke-width:1.5}
+.gsvg path.ah{fill:var(--mut);stroke:none}
+.newgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.newgrid{grid-template-columns:minmax(0,1fr)}.vrow{grid-template-columns:110px minmax(0,1fr) 52px}}
+@media(max-width:1100px){.route{grid-template-columns:repeat(4,minmax(0,1fr))}.route::before{display:none}}
+@media(max-width:980px){.xgrid,.rel,.quiz,.sg,.rnarr{grid-template-columns:minmax(0,1fr)}.cards,.fams{grid-template-columns:repeat(2,minmax(0,1fr))}.qa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.grid2,.panes,.stores,.norm{grid-template-columns:minmax(0,1fr)}.buckets{grid-template-columns:repeat(3,minmax(0,1fr))}.tqr{grid-template-columns:minmax(0,1fr)}.tqr p{grid-column:1}}
+@media(max-width:640px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.stn{min-height:0}.cards,.fams{grid-template-columns:minmax(0,1fr)}.mn{gap:10px}.cap{grid-template-columns:minmax(0,1fr)}.link{width:4px;height:36px;margin:0 auto}.link.cut{background:repeating-linear-gradient(180deg,var(--bad) 0 8px,transparent 8px 14px)}}
+@media(prefers-reduced-motion:reduce){.tok,.blk,.pane td,.norm td,table.x td{transition:none!important}.pop,.lay.lit,.bar b.grow,.shake{animation:none!important}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <h1>What a database is</h1>
+    <p>Lesson 01 of the SQL chapter. Every example uses FoodRun, a made-up food-delivery app like Swiggy or Zomato: its customers, restaurants, dishes, riders and orders. Press Next below to follow one order through every database it touches.</p>
+  </div>
+</header>
+<nav class="nav" aria-label="Sections"><div class="scroll">
+  <a href="#s-route">One tap</a><a href="#s-files">Why not a spreadsheet</a><a href="#s-tables">Tables and keys</a><a href="#s-families">Database families</a><a href="#s-newer">Graph, vector, time</a><a href="#s-storage">OLTP vs OLAP</a><a href="#s-sql">What SQL is</a><a href="#s-types">Data types</a><a href="#s-norm">Normalization</a><a href="#s-check">Check yourself</a>
+</div></nav>
+
+<section class="band" id="s-route">
+  <div class="in">
+    <h2>One tap, many databases</h2>
+    <p>A <b>database</b> is an organised collection of data that can be stored, searched and updated efficiently. A <b>DBMS</b> is the software that manages it, like PostgreSQL or MongoDB: the librarian who finds the book so you don't search every shelf. A single FoodRun order touches several of them.</p>
+    <div class="route" id="route"><span class="tok" id="rtok"></span></div>
+    <div class="rnarr">
+      <div>
+        <div id="rtext" aria-live="polite"></div>
+        <div class="ctl" style="margin-top:12px">
+          <button class="btn" id="rrestart">Restart</button>
+          <button class="btn" id="rback">Back</button>
+          <button class="btn pri" id="rnext">Next step</button>
+          <button class="btn" id="rplay">Play</button>
+          <span class="stepno" id="rstep"></span>
+        </div>
+      </div>
+      <pre id="rcmd"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="s-files">
+  <div class="in">
+    <h2>Why not just use a spreadsheet?</h2>
+    <p>Udupi Upahar keeps its menu in <code>menu.csv</code>. Watch the same three moments happen to the file and to a database table.</p>
+    <div class="ctl">
+      <div class="seg" role="tablist" id="ftabs"></div>
+      <span class="grow"></span>
+      <button class="btn" id="fback">Back</button>
+      <button class="btn pri" id="fnext">Next</button>
+      <button class="btn" id="fplay">Play</button>
+    </div>
+    <div class="panes">
+      <div class="pane" id="pcsv"></div>
+      <div class="pane" id="pdb"></div>
+    </div>
+    <div class="say" id="fnote" style="margin-top:14px" aria-live="polite"></div>
+    <div class="cards">
+      <div class="card"><b>Concurrency control</b><span>Two people edit at once: the file gets overwritten; a database lets many users read and write safely.</span></div>
+      <div class="card"><b>Transactions</b><span>A crash during a save leaves a half-written file; a database change is fully saved or not at all.</span></div>
+      <div class="card"><b>Indexes</b><span>Searching 100 million rows in a file is slow; an index finds rows without scanning everything.</span></div>
+      <div class="card"><b>Security</b><span>Anyone can open and change a file; a database has users, roles and permissions.</span></div>
+      <div class="card"><b>Constraints and data types</b><span>Nothing stops text in a price column of a file; a database rejects it.</span></div>
+      <div class="card"><b>SQL joins</b><span>Combining many files is hard; SQL joins tables in one query.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="s-tables">
+  <div class="in">
+    <h2>Tables, rows, columns and keys</h2>
+    <p>A <b>relational database</b> stores data in <b>tables</b> (also called relations). Tap a term to see it in FoodRun's real tables. Tap any underlined value in <code>orders</code> to follow its foreign key.</p>
+    <div class="terms" id="terms"></div>
+    <div class="say" id="tdef" aria-live="polite"></div>
+    <div class="xgrid" style="margin-top:16px">
+      <div class="scroll" id="xorders"></div>
+      <div class="xside"><div class="scroll" id="xcustomers"></div><div class="scroll" id="xrestaurants"></div></div>
+    </div>
+    <h3>Relationships</h3>
+    <div class="rel">
+      <div class="panel">
+        <h4>One-to-one</h4>
+        <p>Each rider has exactly one driving-licence record, and each record belongs to one rider.</p>
+        <div class="oto"><div>delivery_partners<br><i>Sana</i></div><b>1 — 1</b><div>partner_licences<br><i>Sana's licence</i></div></div>
+        <p class="fine">Stored as a foreign key plus a UNIQUE constraint. This table is an example only: it is not in the FoodRun dataset.</p>
+      </div>
+      <div class="panel">
+        <h4>One-to-many</h4>
+        <p>One restaurant has many menu items. The foreign key sits on the "many" side: <code>menu_items.restaurant_id</code>.</p>
+        <div class="chips" id="omchips"></div>
+        <div class="list" id="omlist"></div>
+      </div>
+      <div class="panel">
+        <h4>Many-to-many</h4>
+        <p>An order has many dishes and a dish is in many orders. A <b>bridge table</b>, <code>order_items</code>, holds one row per pair. Tap an order.</p>
+        <div class="chips" id="mnchips"></div>
+        <div class="mn" id="mn"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="s-families">
+  <div class="in">
+    <h2>Which database for which feature?</h2>
+    <p>Databases come in families. FoodRun uses several, because each is built for a different job. Pick the family for each feature.</p>
+    <div class="quiz">
+      <div class="qcard" id="quiz"></div>
+      <div class="fams">
+        <div class="card"><b>Relational (SQL)</b><span>PostgreSQL, MySQL / MariaDB, SQL Server, Oracle. Fixed schema, keys, SQL, strong ACID.</span></div>
+        <div class="card"><b>Key-value</b><span>Redis, DynamoDB. key → value. Caching, sessions, carts.</span></div>
+        <div class="card"><b>Document</b><span>MongoDB, Cosmos DB. JSON documents. Catalogues, profiles, app backends.</span></div>
+        <div class="card"><b>Wide-column</b><span>Cassandra, HBase. Rows partitioned by key. IoT, time-series, huge write volumes.</span></div>
+        <div class="card"><b>Graph</b><span>Neo4j, Amazon Neptune, ArangoDB. Nodes and relationships. Fraud rings, recommendations, data lineage.</span></div>
+        <div class="card"><b>Search</b><span>Elasticsearch, OpenSearch. Inverted index. Full-text search, log analytics.</span></div>
+        <div class="card"><b>Time-series</b><span>InfluxDB, TimescaleDB, Prometheus. Readings over time: rider pings, metrics, monitoring.</span></div>
+        <div class="card"><b>Vector</b><span>Qdrant, Pinecone, Weaviate, Milvus, Chroma, pgvector. Search by similar meaning (AI search, RAG).</span></div>
+        <div class="card"><b>NewSQL</b><span>CockroachDB, Spanner, YugabyteDB, TiDB. SQL and ACID, spread over many machines.</span></div>
+        <div class="card"><b>Multi-model</b><span>Cosmos DB, ArangoDB, PostgreSQL + extensions. Several models in one engine.</span></div>
+        <div class="card"><b>Warehouse</b><span>Snowflake, BigQuery, Redshift, Synapse. Analytics (OLAP).</span></div>
+        <div class="card"><b>Lakehouse and engines</b><span>Databricks (Delta), Iceberg; Hive, Spark SQL, Trino, Athena.</span></div>
+      </div>
+    </div>
+
+    <h3>SQL vs NoSQL</h3>
+    <p>"NoSQL" means "Not only SQL": built for huge scale, flexible schemas or very fast lookups.</p>
+    <div class="scroll"><table class="tbl ref">
+      <thead><tr><th></th><th>SQL (relational)</th><th>NoSQL</th></tr></thead>
+      <tbody>
+        <tr><td><b>Schema</b></td><td>Fixed; defined up front</td><td>Flexible (schema-on-read)</td></tr>
+        <tr><td><b>Scaling</b></td><td>Mostly vertical (a bigger machine)</td><td>Horizontal (more machines)</td></tr>
+        <tr><td><b>Joins</b></td><td>Yes</td><td>Mostly no; you denormalize instead</td></tr>
+        <tr><td><b>Consistency</b></td><td>Strong (ACID)</td><td>Often eventual (tunable in Cassandra)</td></tr>
+        <tr><td><b>Design approach</b></td><td>Model the data, then write any query</td><td>Model the queries first, then the tables</td></tr>
+        <tr><td><b>Query language</b></td><td>SQL (standard, with dialects)</td><td>Different per database (CQL, MQL, Redis commands)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The CAP theorem</h3>
+    <p>FoodRun stores each rider's live location on two nodes. In a <b>distributed</b> system, when a network <b>partition</b> happens you must choose: <b>Consistency</b> (every read gets the latest write, or an error) or <b>Availability</b> (every request gets a response, maybe stale).</p>
+    <div class="ctl">
+      <button class="btn" id="cnet">Cut the network</button>
+      <div class="seg" role="group" aria-label="Choice"><button id="ccp" aria-pressed="true">Choose CP</button><button id="cap" aria-pressed="false">Choose AP</button></div>
+      <button class="btn pri" id="cmove">Rider moves</button>
+      <button class="btn" id="cread">Customer reads from node B</button>
+    </div>
+    <div class="cap">
+      <div class="node" id="na"><b>Node A</b><span class="fine">receives rider updates</span><div class="loc"></div></div>
+      <div class="link" id="clink"></div>
+      <div class="node" id="nb"><b>Node B</b><span class="fine">serves the customer's map</span><div class="loc"></div></div>
+    </div>
+    <div class="say" id="cmsg" aria-live="polite"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="scroll"><table class="tbl">
+        <thead><tr><th>Choice</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td><b>CP</b> (consistency over availability)</td><td>MongoDB (default config), HBase, NewSQL (CockroachDB, Spanner)</td></tr>
+          <tr><td><b>AP</b> (availability over consistency)</td><td>Cassandra, DynamoDB (default), CouchDB, Pinecone</td></tr>
+          <tr><td><b>CA</b> (no partitions; a single node)</td><td>A traditional single-server RDBMS</td></tr>
+          <tr><td><b>Tunable</b> (you choose per collection or query)</td><td>Qdrant, Milvus, Weaviate (ONE / QUORUM / ALL)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="scroll"><table class="tbl ref">
+        <thead><tr><th></th><th>Data warehouse</th><th>Data lake</th><th>Lakehouse</th></tr></thead>
+        <tbody>
+          <tr><td><b>Stores</b></td><td>Structured, cleaned data</td><td>Any raw files (CSV, JSON, Parquet, images)</td><td>Files + table format (Delta / Iceberg)</td></tr>
+          <tr><td><b>Schema</b></td><td>On write</td><td>On read</td><td>Enforced, but evolvable</td></tr>
+          <tr><td><b>ACID</b></td><td>Yes</td><td>No</td><td>Yes (via the transaction log)</td></tr>
+          <tr><td><b>Examples</b></td><td>Snowflake, BigQuery, Redshift, Synapse</td><td>S3, ADLS, GCS</td><td>Databricks Delta, Apache Iceberg</td></tr>
+          <tr><td><b>Users</b></td><td>BI analysts</td><td>Data scientists, engineers</td><td>Everyone</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="s-newer">
+  <div class="in">
+    <h2>Graph, vector, time-series and NewSQL, up close</h2>
+    <div class="plain"><p><b>In plain words:</b> some questions don't fit rows and columns well. "Who is linked to whom?" suits a graph database. "What means the same thing?" suits a vector database. "What happened each minute?" suits a time-series database. "SQL, but on many machines" is NewSQL. You'll meet each one below, using FoodRun data.</p></div>
+
+    <h3>Graph databases: follow the links</h3>
+    <p>A <b>graph database</b> stores <b>nodes</b> (things) and <b>relationships</b> (links between them). Both can hold properties. Here, customers, orders and restaurants are nodes. ORDERED and FROM are relationships. Examples: <b>Neo4j</b>, <b>Amazon Neptune</b>, <b>ArangoDB</b>, <b>Memgraph</b>.</p>
+    <div class="figure">
+      <svg class="gsvg" viewBox="0 0 560 230" role="img" aria-label="Graph: Anil ordered 101, 111 and 102. Deepa ordered 105 and 109. Orders 101, 111 and 105 are from Udupi Upahar. Orders 102 and 109 are from Punjab Dhaba.">
+        <defs><marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+        <path d="M110 57 C160 57 160 25 208 25" marker-end="url(#gah)"/>
+        <path d="M110 57 C160 57 160 80 208 80" marker-end="url(#gah)"/>
+        <path d="M110 177 C160 177 160 140 208 140" marker-end="url(#gah)"/>
+        <path d="M110 177 C160 177 160 195 208 195" marker-end="url(#gah)"/>
+        <path d="M320 25 C370 25 370 57 418 57" marker-end="url(#gah)"/>
+        <path d="M320 140 C370 140 370 57 418 57" marker-end="url(#gah)"/>
+        <path d="M320 80 C370 80 370 167 418 167" marker-end="url(#gah)"/>
+        <path d="M320 195 C370 195 370 167 418 167" marker-end="url(#gah)"/>
+        <rect class="c" x="10" y="40" width="100" height="34" rx="17"/><text x="60" y="62" text-anchor="middle">Anil</text>
+        <rect class="c" x="10" y="160" width="100" height="34" rx="17"/><text x="60" y="182" text-anchor="middle">Deepa</text>
+        <rect x="210" y="10" width="110" height="30" rx="8"/><text x="265" y="30" text-anchor="middle">Order 101, 111</text>
+        <rect x="210" y="65" width="110" height="30" rx="8"/><text x="265" y="85" text-anchor="middle">Order 102</text>
+        <rect x="210" y="125" width="110" height="30" rx="8"/><text x="265" y="145" text-anchor="middle">Order 105</text>
+        <rect x="210" y="180" width="110" height="30" rx="8"/><text x="265" y="200" text-anchor="middle">Order 109</text>
+        <rect x="420" y="40" width="130" height="34" rx="8"/><text x="485" y="62" text-anchor="middle">Udupi Upahar</text>
+        <rect x="420" y="150" width="130" height="34" rx="8"/><text x="485" y="172" text-anchor="middle">Punjab Dhaba</text>
+        <text class="e" x="160" y="112" text-anchor="middle">ORDERED</text>
+        <text class="e" x="385" y="212" text-anchor="middle">FROM</text>
+      </svg>
+      <p class="fine" style="margin:10px 0 0">Real FoodRun rows drawn as a graph. Anil and Deepa never ordered together, but they are linked through two restaurants.</p>
+    </div>
+    <p style="margin-top:14px">The question "who orders from the same restaurants as Anil?" is a walk along the links. In Neo4j you write it in <b>Cypher</b>, which draws the path with arrows:</p>
+    <pre>MATCH (a:Customer {name: 'Anil'})-[:ORDERED]-&gt;(:Order)-[:FROM]-&gt;(r:Restaurant)
+      &lt;-[:FROM]-(:Order)&lt;-[:ORDERED]-(other:Customer)
+WHERE other &lt;&gt; a
+RETURN DISTINCT other.name, r.name;</pre>
+    <p class="fine">The playground runs SQLite, so it can't run Cypher. Other graph languages: Gremlin and SPARQL (Neptune), and GQL, the ISO standard from 2024.</p>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <p>SQL can answer the same question with joins. Each hop along a link is one more join. Two hops is fine. Six hops, or "any number of hops", gets slow and hard to write. That is where a graph database wins: it follows stored links instead of matching keys.</p>
+        <p style="margin-top:12px">Run the query on the right. You should see Deepa twice, once for each shared restaurant. The other examples are for the time-series part below.</p>
+      </div>
+      <div id="pg2"></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><h4>Common mistake</h4><p>Picking a graph database because your data "has relationships". All data does, and SQL handles one or two joins well. Reach for a graph when the paths are long or of unknown length: fraud rings, friends of friends, recommendations, data lineage.</p></div>
+
+    <h3>Vector databases: search by meaning</h3>
+    <div class="plain"><p><b>In plain words:</b> an <b>embedding model</b> turns text into a list of numbers called a <b>vector</b>. Texts with similar meaning get vectors that point the same way. A <b>vector database</b> stores these vectors and finds the ones closest to your question.</p></div>
+    <p>Real embeddings have hundreds of numbers. Here each dish gets just three: how <i>curry</i>, how <i>tiffin</i> (South Indian breakfast) and how <i>sweet</i> it is. Pick a search. The bar shows <b>cosine similarity</b>: 1 means the same direction, 0 means unrelated.</p>
+    <div class="panel" style="margin-top:12px">
+      <div class="vq seg" id="vq" aria-label="Pick a search"></div>
+      <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input type="checkbox" id="vveg" style="width:20px;height:20px"> Veg only (a filter on the payload)</label>
+      <div id="vres"></div>
+      <div class="say" id="vmsg" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+    <p style="margin-top:14px">Popular vector databases: <b>Qdrant</b>, <b>Pinecone</b>, <b>Weaviate</b>, <b>Milvus</b>, <b>Chroma</b>. In Qdrant, a <b>collection</b> holds <b>points</b>. Each point has an id, a vector and a JSON <b>payload</b> such as <code>{"is_veg": true}</code>. You can also add vectors to PostgreSQL with the <b>pgvector</b> extension:</p>
+    <pre>CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE dish_vectors (
+  item_id   INT PRIMARY KEY REFERENCES menu_items(item_id),
+  embedding VECTOR(3)               -- real models: VECTOR(384), VECTOR(1536)
+);
+
+-- &lt;=&gt; cosine distance (smaller = closer), &lt;-&gt; Euclidean, &lt;#&gt; negative dot product
+SELECT m.item_name, d.embedding &lt;=&gt; '[0.1,0.95,0.05]' AS distance
+FROM dish_vectors d JOIN menu_items m USING (item_id)
+WHERE m.is_veg = TRUE
+ORDER BY distance
+LIMIT 3;
+
+CREATE INDEX ON dish_vectors USING hnsw (embedding vector_cosine_ops);</pre>
+    <p class="fine">The playground runs SQLite, which has no vector type, so this needs PostgreSQL with pgvector.</p>
+    <div class="callout tip" style="margin-top:16px"><h4>Qdrant or pgvector?</h4><p>Already on PostgreSQL with up to a few million vectors? Start with pgvector: one system, real joins, ACID. Tens of millions of vectors, heavy filtered search, or search that must scale apart from your orders database? Use a dedicated engine such as Qdrant.</p></div>
+    <details class="deeper">
+      <summary>Go deeper: ANN, HNSW, hybrid search and RAG</summary>
+      <div>
+        <p><b>Exact search</b> compares the query with every vector. That is too slow at millions of vectors. <b>ANN</b> (approximate nearest neighbour) indexes check only a small part and are nearly always right. The most common is <b>HNSW</b>, a layered graph of "near" links that the search hops along.</p>
+        <p style="margin-top:10px"><b>Distance:</b> cosine (direction only), dot product (direction and length) or Euclidean (straight-line, L2). Use the one your embedding model was trained for.</p>
+        <p style="margin-top:10px"><b>Hybrid search</b> mixes vector scores with keyword scores (BM25), so exact names like "Ghee Roast" still rank well.</p>
+        <p style="margin-top:10px"><b>RAG</b> (retrieval-augmented generation): embed your help articles once. When a user asks a question, embed it, fetch the closest articles, and give them to the chat model to answer from. As a data engineer you build the pipeline: split documents, embed them, load them, and re-embed when they change.</p>
+      </div>
+    </details>
+
+    <h3>Time-series databases: one reading per moment</h3>
+    <p>A <b>time-series database</b> stores values tied to a time: a rider's GPS ping every 5 seconds, orders per minute, CPU use. Data arrives non-stop and you read it in time windows. These databases split data by time, compress it well, and delete or summarise old data for you (<b>retention</b> and <b>downsampling</b>). Examples: <b>InfluxDB</b>, <b>TimescaleDB</b>, <b>Prometheus</b>, <b>QuestDB</b>.</p>
+    <pre>-- TimescaleDB is PostgreSQL + an extension, so it is still SQL
+SELECT time_bucket('1 minute', time) AS minute, partner_id, AVG(speed_kmh) AS avg_speed
+FROM partner_pings
+WHERE time &gt; now() - INTERVAL '1 hour'
+GROUP BY minute, partner_id
+ORDER BY minute;</pre>
+    <p class="fine">The playground can't run <code>time_bucket</code>, but the idea is the same as grouping by a slice of time. Tap the "orders per day" and "orders per hour of day" examples in the playground above.</p>
+
+    <h3>NewSQL and multi-model</h3>
+    <div class="newgrid">
+      <div class="card"><b>NewSQL / distributed SQL</b><span style="display:block;margin-top:4px">CockroachDB, Google Spanner, YugabyteDB, TiDB. SQL, joins and ACID, with data copied to 3 or more machines that agree on each write (Raft or Paxos). In CAP terms they are CP. Use them when one server or one region is not enough. The cost is slower writes and more moving parts.</span></div>
+      <div class="card"><b>Multi-model</b><span style="display:block;margin-top:4px">One engine, several models. Azure Cosmos DB offers document, key-value, graph and wide-column APIs. ArangoDB does document and graph. PostgreSQL does relational, JSONB documents, pgvector and TimescaleDB. Fewer systems to run, but each model may be less tuned than a specialist.</span></div>
+    </div>
+
+    <h3>Which type for which question?</h3>
+    <div class="scroll"><table class="tbl ref">
+      <thead><tr><th>The question</th><th>Type</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>"Place this order and take the payment, all or nothing"</td><td>Relational</td><td>PostgreSQL, MySQL</td></tr>
+        <tr><td>"Same, but across three regions"</td><td>NewSQL</td><td>CockroachDB, Spanner</td></tr>
+        <tr><td>"Get this session by its key, fast"</td><td>Key-value</td><td>Redis, DynamoDB</td></tr>
+        <tr><td>"Who is linked to whom, over many hops?"</td><td>Graph</td><td>Neo4j, Neptune</td></tr>
+        <tr><td>"Which texts mean something similar?"</td><td>Vector</td><td>Qdrant, Pinecone, pgvector</td></tr>
+        <tr><td>"Which documents contain these words?"</td><td>Search</td><td>Elasticsearch, OpenSearch</td></tr>
+        <tr><td>"What happened each minute?"</td><td>Time-series</td><td>InfluxDB, TimescaleDB</td></tr>
+        <tr><td>"Revenue by city for the last two years"</td><td>Warehouse / lakehouse</td><td>Snowflake, BigQuery, Databricks</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band alt" id="s-storage">
+  <div class="in">
+    <h2>OLTP runs the business. OLAP analyses it.</h2>
+    <p>The same 12 FoodRun orders, stored two ways. A row store keeps each order together. A column store keeps each column together. Run both queries and count the blocks each store must read.</p>
+    <div class="ctl">
+      <button class="btn pri" id="q1">Get order 108 (OLTP)</button>
+      <button class="btn pri" id="q2">Total revenue: SUM(total_amount) (OLAP)</button>
+      <button class="btn" id="q0">Clear</button>
+    </div>
+    <div class="stores">
+      <div class="store"><h4>Row store <span>blocks read <b id="c1">0</b> of 12</span></h4><div class="rs" id="rs"></div></div>
+      <div class="store"><h4>Column store <span>blocks read <b id="c2">0</b> of 8</span></h4><div class="cs" id="cs"></div></div>
+    </div>
+    <div class="say" id="qmsg" style="margin-top:14px" aria-live="polite"><p>Each small square is one value. Each outlined group is one block on disk.</p></div>
+    <h3>OLTP vs OLAP</h3>
+    <div class="scroll"><table class="tbl ref">
+      <thead><tr><th></th><th>OLTP (Online Transaction Processing)</th><th>OLAP (Online Analytical Processing)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Purpose</b></td><td>Run the business</td><td>Analyse the business</td></tr>
+        <tr><td><b>FoodRun query</b></td><td>"Insert this order", "Get order 108"</td><td>"Revenue by city by month for 5 years"</td></tr>
+        <tr><td><b>Rows per query</b></td><td>Few</td><td>Millions to billions</td></tr>
+        <tr><td><b>Operations</b></td><td>INSERT / UPDATE / DELETE, many small transactions</td><td>Large SELECTs with aggregations</td></tr>
+        <tr><td><b>Design</b></td><td>Normalized (3NF), many tables</td><td>Denormalized (star schema)</td></tr>
+        <tr><td><b>Storage</b></td><td>Row-oriented</td><td>Column-oriented</td></tr>
+        <tr><td><b>Examples</b></td><td>PostgreSQL, MySQL, Oracle, SQL Server</td><td>Snowflake, BigQuery, Redshift, Databricks</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">This is why <code>SELECT *</code> is costly on warehouses and Parquet: every column block must be read.</p>
+  </div>
+</section>
+
+<section class="band" id="s-sql">
+  <div class="in">
+    <h2>SQL says what you want, not how to get it</h2>
+    <div class="grid2">
+      <div>
+        <p><b>SQL (Structured Query Language)</b> is the standard language for relational databases. It is <b>declarative</b>: you describe <i>what</i> you want, and the <b>query optimizer</b> decides <i>how</i>: use an index or scan the table, and which join algorithm.</p>
+        <pre>-- You say WHAT: "restaurants rated 4.4 or more"
+SELECT restaurant_name FROM restaurants WHERE rating >= 4.4;
+-- The optimizer decides HOW.</pre>
+        <p style="margin-top:12px">Try it. This runs a real database (SQLite) inside your browser, loaded with all six FoodRun tables. Edit the query or tap an example. Nothing leaves your browser; Reset data restores the tables.</p>
+      </div>
+      <div id="pg"></div>
+    </div>
+
+    <h3>Five sub-languages: sort the commands</h3>
+    <div class="sg">
+      <div>
+        <div class="cur" id="sgcur"></div>
+        <p class="say" id="sgmsg" style="margin-top:10px" aria-live="polite"></p>
+        <button class="btn" id="sgreset">Shuffle and restart</button>
+      </div>
+      <div class="buckets" id="buckets"></div>
+    </div>
+    <p class="fine" style="margin-top:10px">Some books put SELECT inside DML. In interviews either answer is accepted if you explain it.</p>
+
+    <div class="grid2" style="margin-top:8px">
+      <div>
+        <h3>Dialects</h3>
+        <p>ANSI SQL is the standard. Every database implements it plus its own extensions, called a dialect.</p>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Dialect</th><th>Database</th></tr></thead>
+          <tbody>
+            <tr><td>PL/pgSQL</td><td>PostgreSQL</td></tr><tr><td>T-SQL (Transact-SQL)</td><td>SQL Server, Azure SQL, Synapse</td></tr><tr><td>PL/SQL</td><td>Oracle</td></tr><tr><td>MySQL SQL</td><td>MySQL / MariaDB</td></tr><tr><td>Spark SQL</td><td>Databricks, Spark</td></tr><tr><td>HiveQL</td><td>Hive</td></tr><tr><td>GoogleSQL</td><td>BigQuery</td></tr><tr><td>Snowflake SQL</td><td>Snowflake</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Writing conventions</h3>
+        <pre>-- Keywords are case-insensitive: select = SELECT.
+-- Convention: keywords UPPERCASE, names lowercase.
+SELECT customer_name
+FROM customers
+WHERE city = 'Mumbai';   -- end statements with ;
+
+/* Strings use 'single quotes'.
+   "Double quotes" are for identifiers
+   in standard SQL, e.g. "order". */</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="s-types">
+  <div class="in">
+    <h2>Pick the right data type</h2>
+    <p>Every column has a fixed data type. Choose one for each FoodRun column. Solid border: the best pick. Dashed: it works, with a catch.</p>
+    <div class="tq" id="tq"></div>
+    <p class="ok" id="tqscore" style="margin-top:10px"></p>
+
+    <h3>Why money is never FLOAT</h3>
+    <p>FLOAT, REAL and DOUBLE store approximations. DECIMAL(p,s) stores exact digits. Add some paise and see.</p>
+    <div class="ctl"><button class="btn pri" id="f1">₹0.10 + ₹0.20</button><button class="btn" id="f2">Add ₹0.10 ten times</button></div>
+    <div class="fl"><div class="bad"><span class="fine">FLOAT</span><b id="ffl">–</b><span id="ffl2" class="fine"></span></div><div><span class="fine">DECIMAL(10,2)</span><b id="fdc">–</b><span id="fdc2" class="fine"></span></div></div>
+
+    <h3>Common types (ANSI)</h3>
+    <div class="scroll"><table class="tbl ref">
+      <thead><tr><th>Category</th><th>Types</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Integer</td><td><code>SMALLINT</code>, <code>INT</code>, <code>BIGINT</code></td><td>Use BIGINT for IDs that can exceed 2.1 billion</td></tr>
+        <tr><td>Exact decimal</td><td><code>DECIMAL(p,s)</code> / <code>NUMERIC(p,s)</code></td><td>Always use for money. DECIMAL(10,2) = up to 99,999,999.99</td></tr>
+        <tr><td>Approximate</td><td><code>REAL</code>, <code>FLOAT</code>, <code>DOUBLE</code></td><td>Never for money (0.1 + 0.2 ≠ 0.3)</td></tr>
+        <tr><td>Fixed text</td><td><code>CHAR(n)</code></td><td>Padded with spaces</td></tr>
+        <tr><td>Variable text</td><td><code>VARCHAR(n)</code></td><td>Up to n characters</td></tr>
+        <tr><td>Long text</td><td><code>TEXT</code> / <code>STRING</code> / <code>CLOB</code></td><td></td></tr>
+        <tr><td>Date / time</td><td><code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td><td>2026-03-01 · 14:30:00 · TIMESTAMP has no time zone</td></tr>
+        <tr><td>With time zone</td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td>Store event times in UTC</td></tr>
+        <tr><td>Boolean</td><td><code>BOOLEAN</code></td><td>TRUE / FALSE / NULL</td></tr>
+        <tr><td>Binary</td><td><code>BINARY</code>, <code>VARBINARY</code>, <code>BLOB</code>, <code>BYTEA</code></td><td>Files, images</td></tr>
+        <tr><td>Semi-structured</td><td><code>JSON</code>, <code>JSONB</code>, <code>VARIANT</code>, <code>ARRAY</code>, <code>STRUCT</code>, <code>MAP</code></td><td>Varies a lot by database</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same type in seven databases</h3>
+    <div class="scroll"><table class="tbl wide">
+      <thead><tr><th>Concept</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th><th>Oracle</th><th>Spark / Databricks</th><th>Snowflake</th><th>BigQuery</th></tr></thead>
+      <tbody>
+        <tr><td><b>Integer</b></td><td>INT, BIGINT</td><td>INT, BIGINT</td><td>INT, BIGINT</td><td>NUMBER(10)</td><td>INT, BIGINT</td><td>NUMBER(38,0) (INT is an alias)</td><td>INT64</td></tr>
+        <tr><td><b>Decimal</b></td><td>NUMERIC(10,2)</td><td>DECIMAL(10,2)</td><td>DECIMAL(10,2)</td><td>NUMBER(10,2)</td><td>DECIMAL(10,2)</td><td>NUMBER(10,2)</td><td>NUMERIC</td></tr>
+        <tr><td><b>Text</b></td><td>VARCHAR, TEXT</td><td>VARCHAR, TEXT</td><td>VARCHAR, NVARCHAR (Unicode)</td><td>VARCHAR2, NVARCHAR2</td><td>STRING</td><td>VARCHAR / STRING</td><td>STRING</td></tr>
+        <tr><td><b>Boolean</b></td><td>BOOLEAN</td><td>TINYINT(1) / BOOL</td><td>BIT</td><td>BOOLEAN only in 23ai+ (else NUMBER(1))</td><td>BOOLEAN</td><td>BOOLEAN</td><td>BOOL</td></tr>
+        <tr><td><b>Date + time</b></td><td>TIMESTAMP</td><td>DATETIME</td><td>DATETIME2 ⚠</td><td>TIMESTAMP (DATE also stores time!)</td><td>TIMESTAMP</td><td>TIMESTAMP_NTZ</td><td>DATETIME</td></tr>
+        <tr><td><b>With time zone</b></td><td>TIMESTAMPTZ</td><td>TIMESTAMP (stored as UTC)</td><td>DATETIMEOFFSET</td><td>TIMESTAMP WITH TIME ZONE</td><td>TIMESTAMP (session time zone)</td><td>TIMESTAMP_TZ / _LTZ</td><td>TIMESTAMP (always UTC)</td></tr>
+        <tr><td><b>JSON</b></td><td>JSON, JSONB</td><td>JSON</td><td>NVARCHAR + JSON functions</td><td>JSON (21c+)</td><td>STRING / VARIANT / STRUCT</td><td>VARIANT</td><td>JSON</td></tr>
+        <tr><td><b>Auto ID</b></td><td>GENERATED ALWAYS AS IDENTITY / SERIAL</td><td>AUTO_INCREMENT</td><td>IDENTITY(1,1)</td><td>GENERATED AS IDENTITY / SEQUENCE</td><td>GENERATED ALWAYS AS IDENTITY (Delta)</td><td>AUTOINCREMENT / IDENTITY</td><td>none (use GENERATE_UUID())</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Gotchas that cause real pipeline bugs</h3>
+    <ul class="gotchas">
+      <li>SQL Server <code>TIMESTAMP</code> is <b>not a date</b>. It's a row-version number. Use <code>DATETIME2</code>.</li>
+      <li>Oracle <code>DATE</code> <b>includes the time</b> (to the second). <code>WHERE order_date = DATE '2026-03-01'</code> can miss rows that have a time part.</li>
+      <li>Oracle treats an <b>empty string <code>''</code> as NULL</b>.</li>
+      <li>MySQL <code>VARCHAR</code> comparison is <b>case-insensitive</b> by default (<code>'anil' = 'ANIL'</code> is true). PostgreSQL, Oracle, Spark and Snowflake are case-sensitive.</li>
+      <li>Moving data between databases means <b>type mapping</b> (e.g. Oracle <code>NUMBER</code> → Spark <code>DECIMAL(38,10)</code>). Wrong mappings cause precision loss. Always check the target types.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="s-norm">
+  <div class="in">
+    <h2>Normalization: store each fact once</h2>
+    <p><b>Normalization</b> means organising tables to avoid duplicated data and update anomalies. Chapter 4 covers it in depth. Here is the idea: Slice Street moves from Mumbai to Pune.</p>
+    <div class="ctl">
+      <button class="btn pri" id="nmove">Slice Street moves to Pune</button>
+      <label class="chk"><input type="checkbox" id="nmiss" checked> The update misses one row</label>
+      <button class="btn" id="nreset">Reset</button>
+    </div>
+    <div class="norm">
+      <div>
+        <h3 style="margin-top:6px">Unnormalized: restaurant repeated on every order</h3>
+        <pre id="nsql1">UPDATE orders_wide SET restaurant_city = 'Pune'
+WHERE restaurant_name = 'Slice Street';</pre>
+        <div class="scroll" id="nwide"></div>
+        <p class="cnt" id="ncnt1">Rows to change: 3</p>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Normalized: split into two tables, linked by restaurant_id</h3>
+        <pre>UPDATE restaurants SET city = 'Pune'
+WHERE restaurant_id = 4;</pre>
+        <div class="scroll" id="nrest"></div>
+        <p class="cnt" id="ncnt2">Rows to change: 1</p>
+        <p class="fine">orders keeps only restaurant_id, so it never needs to change.</p>
+      </div>
+    </div>
+    <div class="say" id="nmsg" aria-live="polite"><p>Press the button to watch both updates.</p></div>
+    <h3>Normal forms (simplified)</h3>
+    <div class="scroll"><table class="tbl ref">
+      <thead><tr><th>Normal form</th><th>Rule</th><th>FoodRun example</th></tr></thead>
+      <tbody>
+        <tr><td><b>1NF</b></td><td>Atomic values: no lists in a cell, no repeating groups</td><td>Not <code>items = 'Masala Dosa, Filter Coffee'</code> in orders: one row per dish in order_items</td></tr>
+        <tr><td><b>2NF</b></td><td>1NF + every non-key column depends on the whole key (matters for composite keys)</td><td>In order_items (key: order_id + item_id), item_name depends only on item_id, so it lives in menu_items</td></tr>
+        <tr><td><b>3NF</b></td><td>2NF + no column depends on another non-key column</td><td>In orders, restaurant_city depends on restaurant_id, not on the order, so it lives in restaurants</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px">OLTP databases are normalized, to avoid anomalies. Warehouses are <b>denormalized</b> on purpose: fewer joins means faster analytics.</p>
+  </div>
+</section>
+
+<section class="band alt" id="s-check">
+  <div class="in">
+    <h2>Check yourself</h2>
+    <p>Interview questions from this lesson. Answer in your head, then tap to compare.</p>
+    <div class="ctl" style="margin-bottom:12px"><button class="btn" id="qall">Show all answers</button></div>
+    <div class="qa" id="qa"></div>
+    <div class="grid2" style="margin-top:28px">
+      <div>
+        <h3>Try it 1: draw FoodRun's tables</h3>
+        <p>Customers, restaurants, orders, menu items and delivery partners. Which relationship is many-to-many? FoodRun's real tables are the answer:</p>
+        <div class="er">
+          <div><code>customers</code> 1 — many <code>orders</code></div>
+          <div><code>restaurants</code> 1 — many <code>orders</code></div>
+          <div><code>delivery_partners</code> 1 — many <code>orders</code></div>
+          <div><code>restaurants</code> 1 — many <code>menu_items</code></div>
+          <div class="mm"><code>orders</code> many — many <code>menu_items</code>, through the bridge table <code>order_items</code></div>
+        </div>
+      </div>
+      <div>
+        <h3>Try it 2: pick a family</h3>
+        <p>Decide first, then tap to see an answer.</p>
+        <div class="qa" id="qa2" style="grid-template-columns:minmax(0,1fr)"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="frnav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>FR.nav(document.getElementById('frnav'),'01');</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rup=v=>'₹'+Number(v).toLocaleString('en-IN');
+const R=FR.rowsOf('restaurants'),C=FR.rowsOf('customers'),P=FR.rowsOf('delivery_partners'),M=FR.rowsOf('menu_items'),O=FR.rowsOf('orders'),OI=FR.rowsOf('order_items');
+const by=(a,k)=>Object.fromEntries(a.map(x=>[x[k],x]));
+const RB=by(R,'restaurant_id'),CB=by(C,'customer_id'),PB=by(P,'partner_id'),MB=by(M,'item_id');
+const ICON={
+  app:'<svg class=ico viewBox="0 0 40 42"><rect x="11" y="2" width="18" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="30" width="10" height="4" rx="2" fill="currentColor"/></svg>',
+  srv:'<svg class=ico viewBox="0 0 40 42"><rect x="6" y="6" width="28" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="6" y="22" width="28" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="11" cy="11" r="1.8" fill="currentColor"/><circle cx="11" cy="27" r="1.8" fill="currentColor"/></svg>',
+  db:'<svg class=ico viewBox="0 0 40 42"><ellipse cx="20" cy="8" rx="13" ry="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M7 8v24c0 3 6 5 13 5s13-2 13-5V8M7 20c0 3 6 5 13 5s13-2 13-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+  kv:'<svg class=ico viewBox="0 0 40 42"><rect x="4" y="12" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 21h6" stroke="currentColor" stroke-width="2.5"/><rect x="24" y="12" width="12" height="18" rx="2" fill="currentColor"/></svg>',
+  stream:'<svg class=ico viewBox="0 0 40 42"><path d="M4 12h26M4 21h32M4 30h22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M27 8l5 4-5 4M30 26l5 4-5 4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+  lake:'<svg class=ico viewBox="0 0 40 42"><path d="M4 12l16-6 16 6-16 6z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 21l16 6 16-6M4 30l16 6 16-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+  dash:'<svg class=ico viewBox="0 0 40 42"><path d="M5 36h30" stroke="currentColor" stroke-width="2.5"/><rect x="8" y="20" width="6" height="14" fill="currentColor"/><rect x="17" y="10" width="6" height="24" fill="currentColor"/><rect x="26" y="26" width="6" height="8" fill="currentColor"/></svg>'};
+
+/* ---------- 1. route ---------- */
+const STN=[['app','Phone app','Customer app'],['srv','App server','Application code'],['db','PostgreSQL','Relational · OLTP'],['kv','Redis','Key-value'],['stream','CDC + Kafka','Ingestion stream'],['lake','Lakehouse','Bronze · Silver · Gold'],['dash','Warehouse + BI','Analytical · OLAP']];
+const STEPS=[
+  {t:'Deepa taps Place order',fam:'Customer app',cmd:'POST /orders\n{ "customer_id": 4, "restaurant_id": 2,\n  "items": [ {"item_id": 4, "qty": 2},\n             {"item_id": 6, "qty": 2} ] }',txt:'Deepa wants 2 Masala Dosa and 2 Filter Coffee from Udupi Upahar. The app sends the order to FoodRun\'s server. No database yet.'},
+  {t:'The app server checks the order',fam:'Application code',cmd:'-- items exist? prices right? restaurant open?\nBEGIN;   -- start a transaction',txt:'The server checks the items and prices, then opens a transaction so the order is saved completely or not at all.'},
+  {t:'PostgreSQL saves the order',fam:'Relational database · OLTP',cmd:"INSERT INTO orders VALUES\n  (113, 4, 2, NULL, '2026-03-10 12:05:00',\n   'PREPARING', 'UPI', 260);\nINSERT INTO order_items VALUES\n  (113, 4, 2), (113, 6, 2);\nCOMMIT;",txt:'A small, fast write of a few rows: this is OLTP, running the business. Foreign keys check that customer 4 and restaurant 2 really exist.'},
+  {t:'Redis clears the cart',fam:'Key-value store',cmd:'GET cart:4   -- "[4, 4, 6, 6]"\nDEL cart:4   -- the order is placed',txt:'While Deepa browsed, the cart lived in Redis: one key, read many times a second. The order is placed, so the key is deleted.'},
+  {t:'CDC streams the change',fam:'Ingestion: CDC + Kafka (not a database)',cmd:'{ "op": "insert", "table": "orders",\n  "after": { "order_id": 113,\n             "restaurant_id": 2,\n             "total_amount": 260 } }',txt:'Change Data Capture reads the database\'s change log and publishes each new row as an event on Kafka. Analytics never slows down the app.'},
+  {t:'The lakehouse refines it',fam:'Lakehouse: Databricks / Spark',cmd:'bronze.orders_raw     -- raw event, as received\nsilver.orders         -- cleaned, typed, de-duplicated\ngold.revenue_by_city  -- business-ready totals',txt:'The raw event lands in Bronze, is cleaned into Silver, and is summed into Gold tables the business can use.'},
+  {t:'The dashboard updates',fam:'Warehouse · OLAP',cmd:"SELECT r.city, SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nWHERE o.status <> 'CANCELLED'\nGROUP BY r.city;",txt:'A big read over many rows: this is OLAP, analysing the business. Bangalore\'s bar grows by ₹260.'},
+  {t:'One tap touched every kind of system',fam:'Your job as a data engineer',cmd:'read from:  PostgreSQL, MySQL, SQL Server, Oracle,\n            MongoDB, Cassandra      (OLTP sources)\n\nwrite to:   Delta, Snowflake, BigQuery\n                                    (analytical systems)',txt:'As a data engineer you <b>read from OLTP databases</b> and <b>write to analytical systems</b>. That\'s why this chapter covers all of them.'}
+];
+const rev={};O.filter(o=>o.status!=='CANCELLED').forEach(o=>{const c=RB[o.restaurant_id].city;rev[c]=(rev[c]||0)+o.total_amount});
+const cities=Object.keys(rev).sort((a,b)=>rev[b]-rev[a]);
+const rmax=Math.max(...cities.map(c=>rev[c]+(c==='Bangalore'?260:0)));
+const route=$('#route'),rtok=$('#rtok');
+let rs=0,rtimer=null,rplaying=false;
+const body=(k,s)=>{
+  if(k==='app')return `<div class=cart><div><span>2 × ${esc(MB[4].item_name)}</span><span>${rup(MB[4].price*2)}</span></div><div><span>2 × ${esc(MB[6].item_name)}</span><span>${rup(MB[6].price*2)}</span></div><div class=tot><span>Total</span><span>${rup(260)}</span></div></div><div class="tap ${s>=1?'done':''}">${s>=1?'Order placed':'Place order'}</div>`;
+  if(k==='srv')return s<1?'<span class=mut>Waiting for requests</span>':s===1?'<code>POST /orders</code><span>Checking items and prices…</span><code>BEGIN</code>':'<code>POST /orders</code><b>201 Created</b><span class=mut>order 113</span>';
+  if(k==='db'){const last=O.slice(-3).map(o=>`<tr><td>${o.order_id}</td><td>${esc(o.status.replace(/_/g,' ').toLowerCase())}</td><td class=n>${o.total_amount}</td></tr>`).join('');return `<span class=mut>orders, newest last</span><table class=mini>${last}${s>=2?`<tr class="new ${s===2?'pop':''}"><td>113</td><td>preparing</td><td class=n>260</td></tr>`:''}</table>`}
+  if(k==='kv')return s<3?'<code>cart:4</code><span>→ [4, 4, 6, 6]</span>':`<code>cart:4</code><span class="gone ${s===3?'pop':''}">deleted</span>`;
+  if(k==='stream')return s<4?'<span class=mut>No new events</span>':`<div class="ev ${s===4?'pop':''}">insert orders 113 · ₹260</div>`;
+  if(k==='lake')return ['b Bronze: raw','s Silver: clean','g Gold: revenue'].map((x,i)=>{const [c,...t]=x.split(' ');return `<div class="lay ${c} ${s>=5?'lit':''}" style="animation-delay:${s===5?i*.5:0}s">${t.join(' ')}</div>`}).join('');
+  if(k==='dash')return `<div class=bars>${cities.map(c=>{const add=s>=6&&c==='Bangalore'?260:0,v=rev[c]+add,w=v/rmax*100,f=rev[c]/rmax*100;return `<div class=bar><span>${esc(c)}</span><small>${rup(v)}</small><b class="${add?'hot':''} ${add&&s===6?'grow':''}" style="width:${w}%;--from:${f}%"></b></div>`}).join('')}</div>`;
+};
+const drawRoute=()=>{
+  route.querySelectorAll('.stn').forEach(n=>n.remove());
+  STN.forEach(([k,t,f],i)=>{const d=document.createElement('div');d.className='stn'+(i===rs?' on':i<rs?' done':'');d.innerHTML=`${ICON[k]}<h4>${t}</h4><div class=fam>${f}</div><div class=sb>${body(k,rs)}</div>`;route.appendChild(d)});
+  const st=STEPS[rs];
+  $('#rtext').innerHTML=`<p class=rt><b>${st.t}</b></p><p><span class=badge>${st.fam}</span></p><p>${st.txt}</p>`;
+  $('#rcmd').textContent=st.cmd;
+  $('#rstep').textContent=`Step ${rs+1} of ${STEPS.length}`;
+  $('#rback').disabled=rs===0;$('#rnext').disabled=rs===STEPS.length-1;
+  posTok();
+};
+const posTok=()=>{const n=route.querySelectorAll('.stn')[Math.min(rs,6)];if(!n)return;rtok.style.left=(n.offsetLeft+n.offsetWidth/2-8)+'px';rtok.style.top=(n.offsetTop-22)+'px'};
+const rgo=i=>{rs=Math.max(0,Math.min(STEPS.length-1,i));drawRoute()};
+const rplay=p=>{rplaying=p;$('#rplay').textContent=p?'Pause':'Play';clearTimeout(rtimer);if(p){if(rs===STEPS.length-1)rgo(0);const tick=()=>{if(!rplaying)return;if(rs>=STEPS.length-1){rplay(false);return}rgo(rs+1);rtimer=setTimeout(tick,2800)};rtimer=setTimeout(tick,900)}};
+$('#rnext').onclick=()=>{rplay(false);rgo(rs+1)};$('#rback').onclick=()=>{rplay(false);rgo(rs-1)};$('#rrestart').onclick=()=>{rplay(false);rgo(0)};$('#rplay').onclick=()=>rplay(!rplaying);
+const routeRO=new ResizeObserver(()=>posTok());routeRO.observe(route);
+drawRoute();
+
+/* ---------- 2. file vs database ---------- */
+const base=M.filter(m=>m.restaurant_id===2).map(m=>[m.item_name,m.price]);
+const rowsW=(ch={},drop=[])=>base.map((r,i)=>ch[i]?[ch[i][0]??r[0],ch[i][1]??r[1],ch[i][2]||'']:[r[0],r[1],drop.includes(i)?'miss':'']);
+const SCN={
+  edit:{label:'Two people edit',frames:[
+    {csv:{r:rowsW(),s:'menu.csv on a shared drive'},db:{r:rowsW(),s:'menu_items table'},n:'Manager A will raise Masala Dosa to ₹95. Manager B will raise Filter Coffee to ₹45. Both open the menu at the same moment.'},
+    {csv:{r:rowsW(),s:'A and B each open their own copy of the file.'},db:{r:rowsW(),s:'A and B connect to the same database.'},n:'Two copies of the file now exist. The database has only one copy of the data.'},
+    {csv:{r:rowsW({0:[null,95,'hi']}),s:'A saves. The file has 95 for the dosa.'},db:{r:rowsW({0:[null,95,'hi']}),s:'<code>UPDATE menu_items SET price = 95 WHERE item_id = 4;</code> Row 4 is locked until A commits.'},n:'So far both sides agree.'},
+    {csv:{r:rowsW({0:[null,90,'lost'],2:[null,45,'hi']}),s:'B saves a copy that still says 90 for the dosa.',sc:'bad'},db:{r:rowsW({0:[null,95,''],2:[null,45,'hi']}),s:'<code>UPDATE menu_items SET price = 45 WHERE item_id = 6;</code> Row 6 was not locked, so it goes ahead.'},n:'B\'s save overwrote the whole file, including A\'s change.'},
+    {csv:{r:rowsW({0:[null,90,'lost'],2:[null,45,'']}),s:'A\'s change is gone, and nobody was warned.',sc:'bad'},db:{r:rowsW({0:[null,95,''],2:[null,45,'']}),s:'Both changes are kept. Had both edited the same row, B would wait for A\'s lock, then see 95.',sc:'good'},n:'<b>Concurrency control:</b> many users read and write safely.'}]},
+  crash:{label:'Crash mid-save',frames:[
+    {csv:{r:rowsW(),s:'menu.csv'},db:{r:rowsW(),s:'menu_items table'},n:'A 10% price rise is being saved to all three dishes.'},
+    {csv:{r:rowsW({0:[null,99,'hi']},[1,2]),s:'Saving: the file is rewritten from the top…'},db:{r:rowsW({0:[null,99,'pend'],1:[null,77,'pend'],2:[null,44,'pend']}),s:'<code>BEGIN; UPDATE menu_items SET price = price * 1.1 WHERE restaurant_id = 2;</code> Not committed yet.'},n:'Both are halfway through.'},
+    {csv:{r:[[base[0][0],99,'hi'],['Idli Va','','bad']],s:'Power cut. The file is half-written.',sc:'bad'},db:{r:rowsW({0:[null,99,'pend'],1:[null,77,'pend'],2:[null,44,'pend']}),s:'Power cut before COMMIT.',sc:'bad'},n:'Now the machines restart.'},
+    {csv:{r:[[base[0][0],99,''],['Idli Va','','bad']],s:'The menu is broken until someone repairs it by hand.',sc:'bad'},db:{r:rowsW(),s:'On restart the database rolls the transaction back. All three prices are exactly as before.',sc:'good'},n:'<b>Transactions:</b> a change is either fully saved or not at all.'}]},
+  bad:{label:'Bad data',frames:[
+    {csv:{r:rowsW(),s:'menu.csv'},db:{r:rowsW(),s:'menu_items: price DECIMAL(8,2)'},n:'Someone types "abc" into the price of Idli Vada.'},
+    {csv:{r:rowsW({1:[null,'abc','bad']}),s:'Saved. A file accepts anything.',sc:'bad'},db:{r:rowsW(),s:'<code>ERROR: invalid input syntax for type numeric: "abc"</code> The row is unchanged.',sc:'good'},n:'The price column has a data type, so the database refuses text.'},
+    {csv:{r:rowsW({1:[null,'abc','bad']}),s:'Later the day\'s total breaks: 90 + abc + 40 = ?',sc:'bad'},db:{r:rowsW(),s:'Constraints add more rules, like NOT NULL or a price that must be above zero.',sc:'good'},n:'<b>Constraints and data types</b> stop bad data at the door.'}]}
+};
+let fk='edit',ff=0,ftimer=null,fplaying=false;
+const pane=(title,sub,st)=>`<h4>${title} <span>${sub}</span></h4><table class=tbl><thead><tr><th>item_name</th><th style="text-align:right">price</th></tr></thead><tbody>${st.r.map(([n,p,c])=>`<tr class="${c}"><td>${esc(n)}</td><td class=n>${c==='miss'?'…':esc(p)}</td></tr>`).join('')}</tbody></table><div class="pst ${st.sc||''}">${st.s}</div>`;
+const drawF=()=>{
+  const f=SCN[fk].frames[ff];
+  $('#ftabs').innerHTML=Object.entries(SCN).map(([k,v])=>`<button role=tab aria-selected="${k===fk}" data-k="${k}">${v.label}</button>`).join('');
+  $('#pcsv').innerHTML=pane('menu.csv','a file',f.csv);$('#pdb').innerHTML=pane('menu_items','a database table',f.db);
+  $('#fnote').innerHTML=`<p>${f.n}</p><p class=fine>Moment ${ff+1} of ${SCN[fk].frames.length}</p>`;
+  $('#fback').disabled=ff===0;$('#fnext').disabled=ff===SCN[fk].frames.length-1;
+};
+const fplay=p=>{fplaying=p;$('#fplay').textContent=p?'Pause':'Play';clearTimeout(ftimer);if(p){if(ff===SCN[fk].frames.length-1){ff=0;drawF()}const t=()=>{if(!fplaying)return;if(ff>=SCN[fk].frames.length-1){fplay(false);return}ff++;drawF();ftimer=setTimeout(t,2600)};ftimer=setTimeout(t,1400)}};
+$('#ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;fplay(false);fk=b.dataset.k;ff=0;drawF()});
+$('#fnext').onclick=()=>{fplay(false);ff=Math.min(ff+1,SCN[fk].frames.length-1);drawF()};
+$('#fback').onclick=()=>{fplay(false);ff=Math.max(0,ff-1);drawF()};
+$('#fplay').onclick=()=>fplay(!fplaying);
+drawF();
+
+/* ---------- 3. explorer ---------- */
+const XC={orders:['order_id','customer_id','restaurant_id','partner_id','status','total_amount'],customers:['customer_id','customer_name','email','city'],restaurants:['restaurant_id','restaurant_name','city']};
+const PKC={orders:'order_id',customers:'customer_id',restaurants:'restaurant_id'},DATA={orders:O,customers:C,restaurants:R};
+const FKP={customer_id:'customers',restaurant_id:'restaurants',partner_id:'delivery_partners'};
+const xt=n=>`<table class="tbl x" data-t="${n}"><caption>${n}</caption><thead><tr>${XC[n].map(c=>`<th data-c="${c}">${c}</th>`).join('')}</tr></thead><tbody>${DATA[n].map(r=>`<tr data-r="${r[PKC[n]]}">${XC[n].map(c=>{const v=r[c],fkc=n==='orders'&&FKP[c]&&v!==null;return `<td data-c="${c}" class="${typeof v==='number'?'n':''}${v===null?' nul':''}">${v===null?'NULL':fkc?`<button class=fk data-c="${c}" data-v="${v}" aria-label="Follow ${c} ${v}">${v}</button>`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+['orders','customers','restaurants'].forEach(n=>$('#x'+n).innerHTML=xt(n));
+const tq=(t,sel)=>[...document.querySelectorAll(`table.x[data-t="${t}"] ${sel}`)];
+const col=(t,c)=>tq(t,`th[data-c="${c}"],td[data-c="${c}"]`);
+const row=(t,r)=>tq(t,`tr[data-r="${r}"] td`);
+const o108=O.find(o=>o.order_id===108);
+const otypes=FR.T.orders.cols.map(c=>c[0]+' '+c[1]).join(', ');
+const TERMS=[
+  ['table','Table',()=>`A <b>table</b> is a set of rows with the same columns. <code>orders</code> holds one row per order: ${O.length} rows.`,()=>[],()=>[$('table.x[data-t=orders]')]],
+  ['row','Row',()=>`A <b>row</b> (record, tuple) is one item. Row 108 is one order: ${esc(CB[o108.customer_id].customer_name)} from ${esc(RB[o108.restaurant_id].restaurant_name)}, ${rup(o108.total_amount)}.`,()=>row('orders',108)],
+  ['column','Column',()=>'A <b>column</b> (field, attribute) is one attribute with a fixed data type. <code>total_amount</code> is DECIMAL(10,2) in every row.',()=>col('orders','total_amount')],
+  ['schema','Schema',()=>`<b>Schema</b> means (1) the structure of a table: <code>orders(${esc(otypes)})</code>, or (2) a namespace that groups tables, like <code>foodrun.orders</code>.`,()=>tq('orders','th')],
+  ['pk','Primary key',()=>'A <b>primary key</b> uniquely identifies each row and cannot be NULL. Here: <code>order_id</code>, <code>customer_id</code>, <code>restaurant_id</code>.',()=>[...col('orders','order_id'),...col('customers','customer_id'),...col('restaurants','restaurant_id')]],
+  ['fk','Foreign key',()=>'A <b>foreign key</b> is a column that points to a primary key in another table: <code>orders.customer_id → customers.customer_id</code>. Tap any underlined value to follow it.',()=>['customer_id','restaurant_id','partner_id'].flatMap(c=>col('orders',c))],
+  ['cand','Candidate key',()=>'A <b>candidate key</b> is any column (or set of columns) that could be the primary key. <code>customer_id</code> is one. <code>email</code> could be, if it were always filled in and unique: Gita and Harish have no email, so here it cannot.',()=>[...col('customers','customer_id'),...col('customers','email')]],
+  ['comp','Composite key',()=>'A <b>composite key</b> is made of 2+ columns. In <code>order_items</code> the key is <code>(order_id, item_id)</code>: order 101 has two lines and item 4 is in several orders, but each pair appears once. See the many-to-many panel below.',()=>[]],
+  ['nat','Natural key',()=>'A <b>natural key</b> has business meaning, like an email address or a PAN number.',()=>col('customers','email')],
+  ['sur','Surrogate key',()=>'A <b>surrogate key</b> is artificial and system-generated, like an auto-increment id. <code>order_id</code> and <code>customer_id</code> mean nothing outside FoodRun.',()=>[...col('orders','order_id'),...col('customers','customer_id')]],
+  ['null','NULL',()=>'<b>NULL</b> means "no value", not zero or blank. Orders 105 and 111 have no rider yet; Gita and Harish have no email.',()=>[...document.querySelectorAll('table.x td.nul')]]
+];
+const clearX=()=>{document.querySelectorAll('table.x .hl').forEach(e=>e.classList.remove('hl'));document.querySelectorAll('table.x.hlt').forEach(e=>e.classList.remove('hlt'));document.querySelectorAll('.fk.pick').forEach(e=>e.classList.remove('pick'))};
+$('#terms').innerHTML=TERMS.map(t=>`<button aria-pressed="false" data-t="${t[0]}">${t[1]}</button>`).join('');
+const pickTerm=k=>{const t=TERMS.find(x=>x[0]===k);clearX();$('#terms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===k));t[3]().forEach(e=>e.classList.add('hl'));if(t[4])t[4]().forEach(e=>e.classList.add('hlt'));$('#tdef').innerHTML=`<p>${t[2]()}</p>`};
+$('#terms').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTerm(b.dataset.t)});
+$('#xorders').addEventListener('click',e=>{
+  const b=e.target.closest('.fk');if(!b)return;
+  const c=b.dataset.c,v=+b.dataset.v,par=FKP[c];clearX();$('#terms').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.classList.add('pick');
+  let txt;
+  if(par==='customers'){row('customers',v).forEach(e=>e.classList.add('hl'));txt=`customers row ${v}: <b>${esc(CB[v].customer_name)}</b>, ${esc(CB[v].city)}`}
+  else if(par==='restaurants'){row('restaurants',v).forEach(e=>e.classList.add('hl'));txt=`restaurants row ${v}: <b>${esc(RB[v].restaurant_name)}</b>, ${esc(RB[v].city)}`}
+  else txt=`delivery_partners row ${v}: <b>${esc(PB[v].partner_name)}</b> (${esc(PB[v].vehicle)}). That table isn't shown here, but the link works the same way.`;
+  $('#tdef').innerHTML=`<p><code>orders.${c} = ${v}</code> points to ${txt}.</p>`;
+});
+pickTerm('pk');
+
+/* one-to-many */
+$('#omchips').innerHTML=R.map(r=>`<button aria-pressed="false" data-r="${r.restaurant_id}">${esc(r.restaurant_name)}</button>`).join('');
+const pickR=id=>{$('#omchips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===id));const items=M.filter(m=>m.restaurant_id===id);$('#omlist').innerHTML=`<p class=fine style="margin:0">restaurant_id ${id} → ${items.length} rows in menu_items</p>`+items.map(m=>`<div class=pop><span>${esc(m.item_name)}</span><span>${rup(m.price)}</span></div>`).join('')};
+$('#omchips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)pickR(+b.dataset.r)});
+pickR(4);
+
+/* many-to-many */
+const mn=$('#mn');let mnSel=108;
+$('#mnchips').innerHTML=O.map(o=>`<button aria-pressed="false" data-o="${o.order_id}">${o.order_id}</button>`).join('');
+const drawMN=()=>{
+  const id=mnSel,o=O.find(x=>x.order_id===id),lines=OI.filter(x=>x.order_id===id);
+  $('#mnchips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===id));
+  const others=it=>{const a=OI.filter(x=>x.item_id===it&&x.order_id!==id).map(x=>x.order_id);return a.length?'also in '+a.join(', '):'in no other order'};
+  mn.innerHTML=`<svg class=mnl aria-hidden=true></svg><div class=mnc><h5>orders</h5><div class=mnb id=mno>order ${id}<small>${esc(CB[o.customer_id].customer_name)}</small></div></div><div class=mnc><h5>order_items</h5>${lines.map((l,i)=>`<div class="mnb b" data-i="${i}">${l.order_id}·${l.item_id}·×${l.quantity}</div>`).join('')}</div><div class=mnc><h5>menu_items</h5>${lines.map((l,i)=>`<div class="mnb m" data-i="${i}">${esc(MB[l.item_id].item_name)}<small>${others(l.item_id)}</small></div>`).join('')}</div>`;
+  lineMN();
+};
+const lineMN=()=>{
+  const sv=mn.querySelector('.mnl');if(!sv)return;const b0=mn.getBoundingClientRect(),oe=mn.querySelector('#mno');if(!oe)return;
+  const r=e=>{const q=e.getBoundingClientRect();return {l:q.left-b0.left,r:q.right-b0.left,y:q.top-b0.top+q.height/2}};
+  const a=r(oe);let p='';
+  mn.querySelectorAll('.mnb.b').forEach(be=>{const b=r(be),m=r(mn.querySelector(`.mnb.m[data-i="${be.dataset.i}"]`));p+=`<path d="M${a.r},${a.y} C${(a.r+b.l)/2},${a.y} ${(a.r+b.l)/2},${b.y} ${b.l},${b.y}"/><path d="M${b.r},${b.y} C${(b.r+m.l)/2},${b.y} ${(b.r+m.l)/2},${m.y} ${m.l},${m.y}"/>`});
+  sv.innerHTML=`<g fill="none" stroke="var(--acc)" stroke-width="2.5">${p}</g>`;
+};
+$('#mnchips').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){mnSel=+b.dataset.o;drawMN()}});
+const mnRO=new ResizeObserver(()=>lineMN());mnRO.observe(mn);
+drawMN();
+
+/* ---------- 4b. vector search toy ---------- */
+const DV=[['Masala Dosa',[.1,.9,0],1],['Ghee Roast Dosa',[.2,.9,.1],1],['Double Ka Meetha',[0,.1,.9],1],['Dal Makhani',[.8,0,.1],1],['Butter Chicken',[.9,0,.1],0]];
+const VQ=[['crispy South Indian breakfast',[.1,.95,.05],'breakfast'],['something sweet after dinner',[.05,.1,.95],'sweet'],['rich, creamy curry',[.95,.05,.1],'curry']];
+const cosv=(a,b)=>{let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return d/Math.sqrt(x*y)};
+const vs={q:0,veg:false};
+const drawV=()=>{
+  const q=VQ[vs.q];
+  $('#vq').innerHTML=VQ.map((v,i)=>`<button aria-pressed="${i===vs.q}" data-q="${i}">${esc(v[0])}</button>`).join('');
+  $('#vq').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{vs.q=+b.dataset.q;drawV()});
+  const r=DV.map(d=>({n:d[0],v:d[1],veg:d[2],s:cosv(q[1],d[1])})).sort((a,b)=>b.s-a.s);
+  let k=0;
+  $('#vres').innerHTML=r.map(d=>{const off=vs.veg&&!d.veg;const top=!off&&k<2;if(!off)k++;return `<div class="vrow${top?' top':''}${off?' off':''}"><div><b>${esc(d.n)}</b><small>[${d.v.join(', ')}]</small></div><div class="vb"><i style="width:${Math.max(0,d.s*100).toFixed(1)}%"></i></div><div class="vs">${off?'—':d.s.toFixed(3)}</div></div>`}).join('');
+  $('#vmsg').innerHTML=`<p>Query vector <code>[${q[1].join(', ')}]</code>. The top two${vs.veg?' veg':''} dishes are marked. <code>LIKE '%${q[2]}%'</code> on dish names finds <b>0</b> rows: no dish name contains that word.</p>${vs.veg?'<p>The veg filter is a <b>payload filter</b>: Butter Chicken is skipped during the search, not removed afterwards.</p>':''}`;
+};
+$('#vveg').onchange=e=>{vs.veg=e.target.checked;drawV()};
+drawV();
+FR.mount($('#pg2'),{id:'l01-newer',rows:7,sql:"SELECT DISTINCT c2.customer_name, r.restaurant_name\nFROM orders o1\nJOIN restaurants r ON r.restaurant_id = o1.restaurant_id\nJOIN orders o2    ON o2.restaurant_id = r.restaurant_id\n                 AND o2.customer_id <> o1.customer_id\nJOIN customers c2 ON c2.customer_id = o2.customer_id\nWHERE o1.customer_id = 1;",examples:[
+  {label:'Graph: who shares Anil\'s restaurants',sql:"SELECT DISTINCT c2.customer_name, r.restaurant_name\nFROM orders o1\nJOIN restaurants r ON r.restaurant_id = o1.restaurant_id\nJOIN orders o2    ON o2.restaurant_id = r.restaurant_id\n                 AND o2.customer_id <> o1.customer_id\nJOIN customers c2 ON c2.customer_id = o2.customer_id\nWHERE o1.customer_id = 1;"},
+  {label:'Time buckets: orders per day',sql:"SELECT date(order_time) AS day,\n       COUNT(*) AS orders,\n       SUM(total_amount) AS revenue\nFROM orders\nGROUP BY day\nORDER BY day;"},
+  {label:'Time buckets: orders per hour of day',sql:"SELECT strftime('%H', order_time) AS hour,\n       COUNT(*) AS orders\nFROM orders\nGROUP BY hour\nORDER BY hour;"}]});
+
+/* ---------- 4. families quiz + CAP ---------- */
+const FAMS={kv:'Key-value',doc:'Document',rel:'Relational',wide:'Wide-column',graph:'Graph',search:'Search',ts:'Time-series',vec:'Vector',olap:'Warehouse / lakehouse'};
+const QZ=[
+  ['Keep each customer\'s cart while they browse','kv','A cart is looked up by one key (cart:4) many times a second. Key-value stores like Redis or DynamoDB are built for caching, sessions and shopping carts.'],
+  ['Store menus where a pizza has sizes and toppings but a dosa has none','doc','Each dish can be a JSON document with its own fields. Document databases like MongoDB or Cosmos DB fit catalogues with varying attributes.'],
+  ['Record orders and payments','rel','Money needs strong ACID guarantees, a fixed schema and joins. Relational databases like PostgreSQL are built for transactions: banking, orders, inventory.'],
+  ['Store every rider\'s GPS ping on many machines, partitioned by rider, for the rider-history screen','wide','Huge write volumes, partitioned by rider and looked up by rider. Wide-column stores like Cassandra or HBase handle IoT-style streams across many machines.'],
+  ['A live chart of orders per minute, keeping 7 days of detail and 2 years of hourly totals','ts','Readings over time, read in time windows, with automatic retention and downsampling. Time-series databases like InfluxDB, TimescaleDB or Prometheus are built for this.'],
+  ['"People who ordered this also ordered…"','graph','Customers and dishes are nodes; "ordered" is an edge. Graph databases like Neo4j follow those links fast for recommendations.'],
+  ['"Something like a crispy dosa" should find Ghee Roast Dosa, even though no word matches','vec','Search by similar meaning: dishes are stored as embeddings (lists of numbers) and the database finds the nearest ones. Vector databases like Qdrant, Pinecone or pgvector do this.'],
+  ['A search box where typing "biryani" finds dishes and restaurants','search','An inverted index maps each word to the records that contain it. Search engines like Elasticsearch or OpenSearch do full-text search.'],
+  ['Revenue by city by month for the last 5 years','olap','A big read over millions of rows. Warehouses and lakehouses (Snowflake, BigQuery, Redshift, Databricks) store columns for fast analytics.']
+];
+let qi=0,qres=[],qans=null;
+const drawQ=()=>{
+  const box=$('#quiz');
+  const dots=`<div class=dots>${QZ.map((_,i)=>`<i class="${i<qres.length?(qres[i]?'c':'d'):''}"></i>`).join('')}</div>`;
+  if(qi>=QZ.length){const n=qres.filter(Boolean).length;box.innerHTML=`${dots}<p class=qf>${n} of ${QZ.length} right first time</p><div class=list>${QZ.map(q=>`<div><span>${esc(q[0])}</span><b style="white-space:nowrap">${FAMS[q[1]]}</b></div>`).join('')}</div><div class=ctl style="margin-top:12px"><button class="btn pri" id=qagain>Try again</button></div>`;$('#qagain').onclick=()=>{qi=0;qres=[];qans=null;drawQ()};return}
+  const q=QZ[qi];
+  box.innerHTML=`${dots}<p class=fine style="margin:10px 0 0">Feature ${qi+1} of ${QZ.length}</p><p class=qf>${esc(q[0])}</p><div class=opts>${Object.entries(FAMS).map(([k,v])=>`<button data-f="${k}" class="${qans?(k===q[1]?'right':k===qans?'wrong':''):''}">${v}</button>`).join('')}</div><div class=say style="margin-top:14px" aria-live=polite>${qans?`<p class="${qans===q[1]?'ok':'no'}">${qans===q[1]?'Right.':'Not quite: '+FAMS[q[1]]+'.'}</p><p>${q[2]}</p>`:'<p>Pick a family.</p>'}</div>${qans?`<div class=ctl style="margin-top:12px"><button class="btn pri" id=qnext>${qi===QZ.length-1?'See results':'Next feature'}</button></div>`:''}`;
+  box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(qans)return;qans=b.dataset.f;qres.push(qans===q[1]);drawQ()});
+  const nx=$('#qnext');if(nx)nx.onclick=()=>{qi++;qans=null;drawQ()};
+};
+drawQ();
+const LOC=['Andheri station','Bandra signal','Dadar market','Worli sea face'];
+const cs={net:true,mode:'CP',a:0,b:0};
+const drawCap=(msg)=>{
+  $('#na .loc').textContent='Sana is near '+LOC[cs.a];$('#nb .loc').textContent='Sana is near '+LOC[cs.b];
+  $('#nb').classList.toggle('stale',cs.a!==cs.b);$('#clink').classList.toggle('cut',!cs.net);
+  $('#cnet').textContent=cs.net?'Cut the network':'Repair the network';
+  $('#ccp').setAttribute('aria-pressed',cs.mode==='CP');$('#cap').setAttribute('aria-pressed',cs.mode==='AP');
+  $('#cmsg').innerHTML=`<p>${msg}</p>`;
+};
+$('#cnet').onclick=()=>{cs.net=!cs.net;if(cs.net){cs.b=cs.a;drawCap('Network repaired. Node B catches up with node A.')}else drawCap('Partition: the two nodes can no longer talk. Now press Rider moves, then Customer reads from node B.')};
+$('#ccp').onclick=()=>{cs.mode='CP';drawCap('CP: when in doubt, refuse rather than give an old answer.')};
+$('#cap').onclick=()=>{cs.mode='AP';drawCap('AP: always answer, even if the answer may be old.')};
+$('#cmove').onclick=()=>{cs.a=(cs.a+1)%LOC.length;if(cs.net){cs.b=cs.a;drawCap('Node A saves the new position and copies it to node B straight away.')}else drawCap('Node A saves the new position, but cannot reach node B.')};
+$('#cread').onclick=()=>{
+  if(cs.net||cs.a===cs.b)return drawCap(`Node B answers: Sana is near ${LOC[cs.b]}. That is the latest position.`);
+  if(cs.mode==='CP')drawCap('<span class=no>Error: can\'t confirm the latest position, try again.</span> CP keeps <b>consistency</b>: no answer is better than a wrong one.');
+  else drawCap(`<b>Node B answers: Sana is near ${LOC[cs.b]}.</b> But Sana is really near ${LOC[cs.a]}. AP keeps <b>availability</b>: the map works, the dot is stale.`);
+};
+drawCap('Both nodes agree. Try cutting the network.');
+
+/* ---------- 5. row vs column store ---------- */
+const SCOL=['order_id','customer_id','restaurant_id','partner_id','order_time','status','payment_method','total_amount'],SL=['id','cust','rest','rider','time','status','pay','total'];
+const ti=(o,c)=>esc(`${c}: ${o[c]??'NULL'}`);
+$('#rs').innerHTML=O.map((o,i)=>`<div class=blk data-b="${i}"><span class=bl>${o.order_id}</span>${SCOL.map((c,j)=>`<i data-r="${i}" data-c="${j}" title="${ti(o,c)}"></i>`).join('')}</div>`).join('');
+$('#cs').innerHTML=SCOL.map((c,j)=>`<div class=blk data-b="${j}"><span class=bl>${SL[j]}</span>${O.map((o,i)=>`<i data-r="${i}" data-c="${j}" title="${ti(o,c)}"></i>`).join('')}</div>`).join('');
+let qrun=0;
+const qclear=()=>{qrun++;document.querySelectorAll('#rs .blk,#cs .blk').forEach(b=>b.classList.remove('read'));document.querySelectorAll('#rs i,#cs i').forEach(c=>c.classList.remove('use'));$('#c1').textContent=0;$('#c2').textContent=0};
+const qgo=kind=>{
+  qclear();const id=qrun,i108=O.findIndex(o=>o.order_id===108),tot=SCOL.length-1,st=RM?0:140;
+  const rb=kind==='one'?[i108]:O.map((_,i)=>i),cb=kind==='one'?SCOL.map((_,j)=>j):[tot];
+  const use=kind==='one'?(r,c)=>r===i108:(r,c)=>c===tot;
+  document.querySelectorAll('#rs i,#cs i').forEach(c=>{if(use(+c.dataset.r,+c.dataset.c))c.classList.add('use')});
+  const run=(sel,list,cnt)=>list.forEach((b,k)=>setTimeout(()=>{if(id!==qrun)return;document.querySelector(`${sel} .blk[data-b="${b}"]`).classList.add('read');$(cnt).textContent=k+1},k*st));
+  run('#rs',rb,'#c1');run('#cs',cb,'#c2');
+  const o=O[i108],sum=O.reduce((a,x)=>a+x.total_amount,0);
+  $('#qmsg').innerHTML=kind==='one'
+    ?`<p><code>SELECT * FROM orders WHERE order_id = 108;</code> → 108 · customer ${o.customer_id} · restaurant ${o.restaurant_id} · rider ${o.partner_id} · ${esc(o.status)} · ${esc(o.payment_method)} · ${rup(o.total_amount)}</p><p><b>Row store: 1 block.</b> An index points straight at order 108's block, and the whole row is inside it. <b>Column store: 8 blocks.</b> The row is spread across every column block. Row stores suit OLTP: fast to read and write one whole row.</p>`
+    :`<p><code>SELECT SUM(total_amount) FROM orders;</code> → ${rup(sum)}</p><p><b>Row store: 12 blocks.</b> Every block must be read to get one value out of each. <b>Column store: 1 block.</b> Only the total_amount block is read, and a block of similar values compresses very well. Column stores suit OLAP.</p>`;
+};
+$('#q1').onclick=()=>qgo('one');$('#q2').onclick=()=>qgo('sum');$('#q0').onclick=()=>{qclear();$('#qmsg').innerHTML='<p>Each small square is one value. Each outlined group is one block on disk.</p>'};
+
+/* ---------- 6. playground + sort game ---------- */
+FR.mount($('#pg'),{id:'l01',rows:4,sql:"SELECT restaurant_name, city, rating\nFROM restaurants\nWHERE rating >= 4.4;",examples:[
+  {label:'All restaurants',sql:'SELECT * FROM restaurants;'},
+  {label:'Veg dishes under ₹100',sql:'SELECT item_name, price\nFROM menu_items\nWHERE is_veg = 1 AND price < 100\nORDER BY price;'},
+  {label:'Orders by status',sql:'SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status;'},
+  {label:'Customers with no email',sql:'SELECT customer_name, city\nFROM customers\nWHERE email IS NULL;'},
+  {label:'Who ordered from where',sql:'SELECT o.order_id, c.customer_name, r.restaurant_name, o.total_amount\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN restaurants r ON r.restaurant_id = o.restaurant_id\nORDER BY o.order_id;'}]});
+const SGF={ddl:['DDL','Data Definition','defines structure'],dml:['DML','Data Manipulation','changes data'],dql:['DQL','Data Query','reads data'],dcl:['DCL','Data Control','manages permissions'],tcl:['TCL','Transaction Control','manages transactions']};
+const CMD=[['CREATE','ddl','CREATE TABLE menu_items (…)'],['ALTER','ddl','ALTER TABLE customers ADD phone VARCHAR(15)'],['DROP','ddl','DROP TABLE old_offers'],['TRUNCATE','ddl','TRUNCATE TABLE cart_events'],['INSERT','dml','INSERT INTO orders VALUES (113, …)'],['UPDATE','dml','UPDATE menu_items SET price = 95 WHERE item_id = 4'],['DELETE','dml','DELETE FROM customers WHERE customer_id = 5'],['MERGE','dml','MERGE INTO menu_items USING new_prices …'],['SELECT','dql','SELECT * FROM orders'],['GRANT','dcl','GRANT SELECT ON orders TO analyst'],['REVOKE','dcl','REVOKE SELECT ON orders FROM analyst'],['BEGIN','tcl','BEGIN'],['COMMIT','tcl','COMMIT'],['ROLLBACK','tcl','ROLLBACK'],['SAVEPOINT','tcl','SAVEPOINT before_refund']];
+let deck=[],got={},miss=0;
+const sgReset=()=>{deck=CMD.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}got={ddl:[],dml:[],dql:[],dcl:[],tcl:[]};miss=0;drawSG('Which sub-language does this command belong to? Tap its family.')};
+const drawSG=msg=>{
+  const c=deck[0];$('#sgcur').textContent=c?c[0]:'All sorted';
+  $('#buckets').innerHTML=Object.entries(SGF).map(([k,v])=>`<div class=bucket><button data-k="${k}"${c?'':' disabled'}>${v[0]}<small>${v[1]}</small></button>${got[k].map(x=>`<span class=got>${x}</span>`).join('')}</div>`).join('');
+  $('#sgmsg').innerHTML=msg;
+};
+$('#buckets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b||!deck[0])return;const c=deck[0],k=b.dataset.k;
+  if(k===c[1]){got[k].push(c[0]);deck.shift();drawSG(`<b>Yes: ${c[0]} is ${SGF[k][0]}</b>, it ${SGF[k][2]}. <code>${esc(c[2])}</code>${deck.length?'':`<br><b>All ${CMD.length} sorted${miss?` with ${miss} wrong tap${miss>1?'s':''}`:' with no mistakes'}.</b>`}`)}
+  else{miss++;const cur=$('#sgcur');cur.classList.remove('shake');void cur.offsetWidth;cur.classList.add('shake');$('#sgmsg').innerHTML=`<span class=no>Not ${SGF[k][0]}.</span> ${SGF[k][0]} ${SGF[k][2]}. Does ${c[0]} do that?`}
+});
+$('#sgreset').onclick=sgReset;sgReset();
+
+/* ---------- 7. data types ---------- */
+const TQ=[
+  ['order_id','113',[['INT','ok','Works for FoodRun\'s tiny practice data, but a busy app can pass 2.1 billion orders. BIGINT is safer for IDs.'],['BIGINT','best','Right: BIGINT for IDs that can exceed 2.1 billion. (The practice data uses INT because it is tiny.)'],['VARCHAR(20)','bad','Numbers stored as text sort wrongly ("1000" comes before "999") and take more space.'],['FLOAT','bad','Approximate numbers never make good IDs.']]],
+  ['price','299.00',[['DECIMAL(8,2)','best','Right: always DECIMAL for money. Exact to the paisa.'],['FLOAT','bad','Never for money: 0.1 + 0.2 is not 0.3. Try the demo below.'],['INT','ok','Only if you store paise (29900). Rupees as INT lose the paise.'],['VARCHAR(10)','bad','Text can\'t be summed, and nothing stops "abc".']]],
+  ['item_name','Masala Dosa',[['VARCHAR(60)','best','Right: variable text up to 60 characters.'],['CHAR(60)','bad','Fixed width: "Pongal" gets padded with 54 spaces.'],['TEXT','ok','Fine for long text; VARCHAR(n) also states the limit.'],['INT','bad','A name is text.']]],
+  ['is_veg','TRUE',[['BOOLEAN','best','Right: TRUE / FALSE / NULL. (MySQL stores it as TINYINT(1), SQL Server as BIT.)'],['VARCHAR(3)','bad','"yes", "Yes", "Y" and "y" all creep in.'],['INT','ok','Works as 0 and 1, but nothing stops a 7.']]],
+  ['order_time','2026-03-10 12:05',[['TIMESTAMP WITH TIME ZONE','best','Right: orders come from many places, so store event times in UTC with the zone.'],['TIMESTAMP','ok','No time zone: fine only if every source writes UTC.'],['DATE','bad','Loses the time: breakfast or dinner?'],['VARCHAR(20)','bad','Text dates sort and compare badly.']]],
+  ['status','DELIVERED',[['VARCHAR(20)','best','Right: readable codes like DELIVERED or CANCELLED.'],['BOOLEAN','bad','There are more than two states: preparing, out for delivery, delivered, cancelled.'],['INT','ok','Codes like 3 work but need a lookup table to read.']]],
+  ['email','anil@mail.com',[['VARCHAR(80)','best','Right: variable text with a sensible limit.'],['CHAR(80)','bad','Padded with spaces to 80 characters.'],['INT','bad','An email is text.']]],
+  ['rating','4.6',[['DECIMAL(2,1)','best','Right: exactly 4.6, one decimal place.'],['FLOAT','ok','Close, but approximate: 4.6 can be stored as 4.5999999…'],['INT','bad','Loses the .6.']]]
+];
+const tqAns={};
+const drawTQ=()=>{
+  $('#tq').innerHTML=TQ.map(([c,ex,opts],i)=>{const a=tqAns[i];const o=a!=null?opts[a]:null;return `<div class=tqr><div class=cn><code>${c}</code><small>e.g. ${esc(ex)}</small></div><div class=opts>${opts.map((x,j)=>`<button data-q="${i}" data-o="${j}" class="${a==null?'':x[1]==='best'?'right':j===a&&x[1]==='bad'?'wrong':j===a?'ok2':''}">${esc(x[0])}</button>`).join('')}</div>${o?`<p class="pop"><span class="${o[1]==='best'?'ok':o[1]==='bad'?'no':''}">${o[1]==='best'?'':o[1]==='ok'?'Works, with a catch. ':'No. '}</span>${esc(o[2])}${o[1]!=='best'?' Best pick: <b>'+esc(opts.find(x=>x[1]==='best')[0])+'</b>.':''}</p>`:''}</div>`}).join('');
+  const n=Object.keys(tqAns).length,b=Object.entries(tqAns).filter(([i,a])=>TQ[i][2][a][1]==='best').length;
+  $('#tqscore').textContent=n?`${b} best pick${b===1?'':'s'} out of ${n} answered${n<TQ.length?'':'. Done.'}`:'';
+};
+$('#tq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q;if(tqAns[i]!=null)return;tqAns[i]=+b.dataset.o;drawTQ()});
+drawTQ();
+$('#f1').onclick=()=>{const f=0.1+0.2;$('#ffl').textContent=String(f);$('#ffl2').textContent=`Equal to 0.3? ${f===0.3}`;$('#fdc').textContent=((10+20)/100).toFixed(2);$('#fdc2').textContent='Equal to 0.30? true'};
+$('#f2').onclick=()=>{let f=0,p=0;for(let i=0;i<10;i++){f+=0.1;p+=10}$('#ffl').textContent=String(f);$('#ffl2').textContent=`Equal to 1? ${f===1}`;$('#fdc').textContent=(p/100).toFixed(2);$('#fdc2').textContent='Equal to 1.00? true'};
+
+/* ---------- 8. normalization ---------- */
+let ntimer=[];
+const drawN=()=>{
+  $('#nwide').innerHTML=`<table class=tbl><thead><tr><th>order_id</th><th>restaurant_name</th><th>restaurant_city</th><th style="text-align:right">total</th></tr></thead><tbody>${O.map(o=>`<tr data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(RB[o.restaurant_id].restaurant_name)}</td><td class=city>${esc(RB[o.restaurant_id].city)}</td><td class=n>${o.total_amount}</td></tr>`).join('')}</tbody></table>`;
+  $('#nrest').innerHTML=`<table class=tbl><thead><tr><th>restaurant_id</th><th>restaurant_name</th><th>city</th></tr></thead><tbody>${R.map(r=>`<tr data-r="${r.restaurant_id}"><td>${r.restaurant_id}</td><td>${esc(r.restaurant_name)}</td><td class=city>${esc(r.city)}</td></tr>`).join('')}</tbody></table>`;
+  const n=O.filter(o=>o.restaurant_id===4).length;$('#ncnt1').textContent=`Rows to change: ${n}`;$('#ncnt2').textContent='Rows to change: 1';
+};
+const nreset=()=>{ntimer.forEach(clearTimeout);ntimer=[];drawN();$('#nmsg').innerHTML='<p>Press the button to watch both updates.</p>'};
+$('#nmove').onclick=()=>{
+  nreset();const ss=O.filter(o=>o.restaurant_id===4).map(o=>o.order_id),miss=$('#nmiss').checked,st=RM?0:650;
+  const todo=miss?ss.slice(0,-1):ss;
+  todo.forEach((id,k)=>ntimer.push(setTimeout(()=>{const td=document.querySelector(`#nwide tr[data-o="${id}"] .city`);td.textContent='Pune';td.classList.add('flash');$('#ncnt1').textContent=`Rows changed: ${k+1} of ${ss.length}`},st*(k+1))));
+  ntimer.push(setTimeout(()=>{const td=document.querySelector('#nrest tr[data-r="4"] .city');td.textContent='Pune';td.classList.add('flash');$('#ncnt2').textContent='Rows changed: 1 of 1'},st));
+  ntimer.push(setTimeout(()=>{
+    if(miss){const id=ss[ss.length-1],td=document.querySelector(`#nwide tr[data-o="${id}"] .city`);td.classList.add('anom');$('#nmsg').innerHTML=`<p><span class=no>Update anomaly.</span> Order ${id}'s row was missed, so the wide table now says Slice Street is in both Pune and Mumbai. Which one is true? The normalized design changed one row and cannot disagree with itself.</p>`}
+    else $('#nmsg').innerHTML=`<p>The wide table needed ${ss.length} row changes for one fact, and every future order repeats the city again. The normalized design changed 1 row. Tick "misses one row" to see what goes wrong when an update is incomplete.</p>`;
+  },st*(ss.length+1)));
+};
+$('#nreset').onclick=nreset;drawN();
+
+/* ---------- 9. check yourself ---------- */
+const QA=[
+  ['What is the difference between a database and a DBMS?','A database is the organised collection of data. The DBMS is the software that manages it: PostgreSQL, MySQL, Oracle, MongoDB. The books versus the librarian.'],
+  ['Primary key vs unique key vs foreign key?','A primary key uniquely identifies each row and cannot be NULL (orders.order_id). A unique key also forbids duplicates on another column, such as email, and is how a one-to-one link is enforced. A foreign key points to a primary key in another table (orders.customer_id → customers.customer_id).'],
+  ['Explain OLTP vs OLAP with examples.','OLTP runs the business: many small INSERT / UPDATE / DELETE transactions on few rows, normalized, row-oriented (PostgreSQL saving a FoodRun order). OLAP analyses it: large SELECTs with aggregations over millions of rows, denormalized, column-oriented (Snowflake computing revenue by city for 5 years).'],
+  ['Why are columnar databases faster for analytics?','A query reads only the columns it needs (SUM(total_amount) reads one block instead of every row), and a column of similar values compresses very well.'],
+  ['SQL vs NoSQL: when would you choose Cassandra over PostgreSQL?','Cassandra for huge write volumes that scale horizontally, where the queries are known up front, like rider GPS pings. PostgreSQL for transactions, joins and ad-hoc queries with strong ACID, like orders and payments.'],
+  ['What is the CAP theorem? Where do Cassandra and MongoDB sit?','In a distributed system, when a network partition happens you must choose consistency (latest data or an error) or availability (always an answer, maybe stale). Cassandra is AP; MongoDB is CP in its default configuration.'],
+  ['What are DDL, DML, DCL and TCL? Give examples.','DDL defines structure (CREATE, ALTER, DROP, TRUNCATE). DML changes data (INSERT, UPDATE, DELETE, MERGE). DCL manages permissions (GRANT, REVOKE). TCL manages transactions (BEGIN, COMMIT, ROLLBACK, SAVEPOINT). DQL is SELECT.'],
+  ['Data warehouse vs data lake vs lakehouse?','A warehouse stores structured, cleaned data with schema on write and ACID (Snowflake, BigQuery). A lake stores any raw files with schema on read and no ACID (S3, ADLS). A lakehouse adds a table format on top of files, giving ACID via a transaction log with an evolvable schema (Delta, Iceberg).'],
+  ['Why should you never store money as FLOAT?','FLOAT stores approximations: 0.1 + 0.2 gives 0.30000000000000004. DECIMAL(p,s) stores exact digits, so paise never drift.'],
+  ['What is a surrogate key, and why do warehouses use them?','An artificial, system-generated key such as an auto-increment id, with no business meaning. It stays stable even when natural keys like an email change or clash between source systems, which is why warehouses use them (chapter 4 goes deeper).'],
+  ['What is a graph database, and when would you use one over SQL?','It stores nodes (customers, orders, restaurants) and relationships between them (ORDERED, FROM), both with properties, and follows the stored links directly instead of running a join per hop. Use it when paths are long or of unknown length: fraud rings, friends-of-friends, recommendations, data lineage. Neo4j uses Cypher; Neptune uses Gremlin or SPARQL; GQL is the 2024 ISO standard. For one or two hops, SQL joins are fine.'],
+  ['What is a vector database? Explain embeddings and ANN search.','An embedding model turns text or images into vectors, lists of numbers where similar meanings sit close together. A vector database stores them with metadata and returns the nearest vectors to a query vector, measured by cosine, dot product or Euclidean distance. Exact search compares every vector; ANN indexes such as HNSW check a small part and are nearly always right, so they stay fast at millions of vectors. Uses: semantic search, recommendations, RAG.'],
+  ['Qdrant vs pgvector: which would you choose?','pgvector if you already run PostgreSQL and have up to a few million vectors: one system, SQL joins, filters and ACID. A dedicated vector database such as Qdrant when you have tens of millions of vectors or more, need fast filtered search, or want to scale search separately from OLTP. Qdrant stores points (id, vector, JSON payload) in collections, filters on the payload during search, and can be self-hosted or used as a cloud service.'],
+  ['When do you need a time-series database?','When data is a value at a moment, arrives constantly and is read in time windows: rider pings, sensor readings, system metrics. Time-series databases partition by time, compress well, have time-bucket functions, and handle retention and downsampling for you. Examples: InfluxDB, TimescaleDB (PostgreSQL extension), Prometheus for monitoring, QuestDB.'],
+  ['What is NewSQL / distributed SQL?','Relational databases that keep SQL, joins and ACID but spread data over many machines and regions: CockroachDB, Google Spanner, YugabyteDB, TiDB. Each range of data is copied to 3+ nodes that agree on writes with Raft or Paxos, so they are CP. The cost is slower writes and more complexity than a single server.']
+];
+const QA2=[
+  ['(a) Bank account balances','Relational (PostgreSQL, Oracle): money needs ACID transactions.'],
+  ['(b) User session cache','Key-value (Redis): fast lookups by one key.'],
+  ['(c) Product catalogue with varying attributes','Document (MongoDB): each product is a JSON document with its own fields.'],
+  ['(d) 5 years of sales analytics','Warehouse or lakehouse (Snowflake, BigQuery, Databricks): large aggregations over column storage.'],
+  ['(e) IoT sensor readings every second from 1M devices','Wide-column (Cassandra) or time-series (InfluxDB): huge write volumes, partitioned by device and time.'],
+  ['(f) "Customers who ordered this also ordered…", and fraud rings of shared phones and cards','Graph (Neo4j, Neptune): follow links between customers, orders, cards and devices over many hops.'],
+  ['(g) A support bot that answers from FoodRun\'s help articles','Vector (Qdrant, Pinecone, pgvector): embed the articles, find the closest ones to the question, give them to the chat model (RAG).'],
+  ['(h) Live dashboard of orders per minute and pipeline lag','Time-series (TimescaleDB, InfluxDB, Prometheus): time-bucket queries, retention and downsampling.'],
+  ['(i) An orders database that must keep working across three regions','NewSQL / distributed SQL (CockroachDB, Spanner, YugabyteDB): SQL and ACID with data replicated across regions.']
+];
+const qaHTML=(a,num)=>a.map(([q,ans],i)=>`<button aria-expanded="false">${num?`<b>${i+1}</b>`:''}${esc(q)}<span>${esc(ans)}</span></button>`).join('');
+$('#qa').innerHTML=qaHTML(QA,true);$('#qa2').innerHTML=qaHTML(QA2,false);
+document.querySelectorAll('.qa').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}));
+$('#qall').onclick=()=>{const open=$('#qall').textContent.startsWith('Show');$('#qa').querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',open));$('#qall').textContent=open?'Hide all answers':'Show all answers'};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[project]
+name = "orders-etl"
+version = "1.0.0"
+description = "Chapter 2 mini project: a tested, idempotent ETL pipeline in plain Python"
+requires-python = ">=3.9"
+dependencies = []          # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100

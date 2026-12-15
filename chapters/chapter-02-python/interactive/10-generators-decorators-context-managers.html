@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 10: Generators, Decorators and Context Managers</title>
+<meta name="claude:search" content="An interactive Python lesson on iterators, generators, decorators and context managers for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to stream files lazily, build generator pipelines, write timing and retry decorators and safe with-blocks, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *,.parts,.parts *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.figure.full{margin-top:18px}
+.mut{color:var(--mut)}
+@media(min-width:861px){.split.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+p a[href]{color:var(--acc-ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,ol+pre{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+pre.term .p{color:var(--mut);user-select:none}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#recap .cheat code{white-space:pre;overflow-x:auto;font-size:13px}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+/* code shown line by line in figures */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s,opacity .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.pause{background:color-mix(in srgb,var(--g2) 12%,transparent);border-left-color:var(--g2)}
+.code .ln.pause::after{content:"paused here";margin-left:12px;font:600 11px "Inter",system-ui,sans-serif;color:var(--g2);border:1px solid var(--g2);border-radius:99px;padding:0 7px}
+.code .ln.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.codes{display:grid;gap:8px}
+/* stepper (house style from lesson 03) */
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.vgrp{border:1px dashed var(--line2);border-radius:10px;padding:8px;margin-bottom:10px}
+.vgrp.g{border-color:color-mix(in srgb,var(--g2) 55%,transparent);background:color-mix(in srgb,var(--g2) 5%,transparent)}
+.vgrp>.lbl{margin-bottom:6px}
+.vgrp .vars{margin:0}
+.st{display:inline-block;font:600 12px "Inter",system-ui,sans-serif;padding:2px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
+.st.paused{border-color:var(--g2);color:var(--g2)}
+.st.running{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.st.done{color:var(--mut)}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0}
+.stepn{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* slots and cards */
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.sl{padding:2px 8px;border:1px solid var(--line2);border-radius:6px;font:13px "JetBrains Mono",monospace;background:var(--card);transition:opacity .3s,background .3s,border-color .3s}
+.sl.cur{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 30%,var(--card));font-weight:600}
+.sl.past{opacity:.45}
+.sl.drop{opacity:.5;text-decoration:line-through;border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.slotrow{display:flex;flex-wrap:wrap;gap:8px}
+.dslot{display:grid;gap:2px;justify-items:center;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--card);font:13px "JetBrains Mono",monospace;transition:opacity .3s,background .3s,border-color .3s}
+.dslot small{font:500 11px "Inter",sans-serif;color:var(--mut)}
+.dslot.next{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.dslot.used{opacity:.4}
+.dslot.end{border-style:dashed;color:var(--mut)}
+.dslot.end.next{border-color:var(--bad);box-shadow:none;color:var(--bad)}
+.log{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",monospace;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.log:empty::before{content:"(nothing yet)";color:var(--mut)}
+.log .e{color:var(--bad)}
+.log .m{color:var(--mut)}
+/* memory bars */
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 160px;height:32px;accent-color:var(--acc-ink)}
+.figure.full .ctl{max-width:600px}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:3ch}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+.lane{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--pan);display:grid;gap:6px}
+.lane>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px}
+.lane>header code{font-size:13px}
+.bar{position:relative;height:26px;border-radius:8px;background:var(--card);border:1px solid var(--line2);overflow:hidden}
+.bar>i{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--acc) 55%,var(--card));transition:width .9s ease-out}
+.bar.over>i{background:color-mix(in srgb,var(--bad) 45%,var(--card))}
+.bar>em{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--mut)}
+.bar>span{position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;font:600 13px "JetBrains Mono",monospace}
+.tok{display:flex;gap:4px;align-items:center;min-height:30px;font:13px "JetBrains Mono",monospace;flex-wrap:wrap}
+.tok b{padding:2px 8px;border-radius:6px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card));animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.lane .note{font-size:14px;color:var(--mut);margin:0}
+.lane .note b{color:var(--ink)}
+/* file cursor */
+.flines{border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:6px 0;font:12px/1.55 "JetBrains Mono",monospace;overflow:hidden}
+.fl{display:flex;gap:8px;padding:1px 10px 1px 7px;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .25s,opacity .25s}
+.fl i{font-style:normal;color:var(--mut);width:1.6em;text-align:right;flex:none}
+.fl span{overflow:hidden;text-overflow:ellipsis}
+.fl.done{opacity:.45}
+.fl.on{background:color-mix(in srgb,var(--acc) 26%,transparent);border-left-color:var(--acc-ink);opacity:1}
+.fl.badl{color:var(--bad)}
+.fl.badl.on{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.meters{display:flex;flex-wrap:wrap;gap:8px}
+.meter{border:1px solid var(--line2);border-radius:10px;padding:4px 12px;background:var(--card);font-size:13px;color:var(--mut)}
+.meter b{font:700 15px "JetBrains Mono",monospace;color:var(--ink);margin-left:4px}
+/* batches */
+.tray{border:1px dashed var(--line2);border-radius:10px;padding:8px;min-height:48px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tray.full{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.bout{display:grid;gap:6px}
+.bout>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--card);animation:pop .4s ease-out}
+.bout>div>small{font:600 12px "Inter",sans-serif;color:var(--mut);margin-right:4px}
+/* pages */
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.page{border:1px solid var(--line2);border-radius:12px;padding:8px;background:var(--pan);display:grid;gap:6px;align-content:start;transition:opacity .3s,border-color .3s,background .3s}
+.page>header{font:600 12px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
+.page.closed{opacity:.5;border-style:dashed}
+.page.open{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.page.open>header{color:var(--acc-ink)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stage{border:1px solid var(--line2);border-radius:12px;background:var(--pan);padding:8px;display:grid;gap:6px;align-content:start;min-height:150px;position:relative;transition:border-color .3s,background .3s}
+.stage>header{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.stage>header small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+.stage.ask{border-color:var(--g2)}
+.stage.ask>header::after{content:"asked for a row";display:block;font:600 11px "Inter",sans-serif;color:var(--g2)}
+.stage.here{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.stage .cnt{font-size:12px;color:var(--mut)}
+.rcard{border:1px solid var(--acc-ink);border-radius:8px;padding:4px 8px;background:var(--card);font:12px/1.45 "JetBrains Mono",monospace;overflow-wrap:anywhere;animation:pop .35s ease-out}
+.rcard.drop{border-color:var(--bad);color:var(--bad)}
+.rcard small{display:block;font:500 11px "Inter",sans-serif;color:var(--mut)}
+.drops{display:flex;flex-wrap:wrap;gap:3px}
+.drops span{font:11px "JetBrains Mono",monospace;padding:0 5px;border-radius:5px;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);color:var(--mut);text-decoration:line-through}
+@media(max-width:700px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* itertools picker */
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip2{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font:13px "JetBrains Mono",monospace}
+.grp{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center;padding:4px 6px;border-radius:10px;border:2px solid var(--line2);animation:pop .35s ease-out}
+.grp>small{font:700 12px "JetBrains Mono",monospace;margin-right:2px}
+.grp.u2{border-color:var(--g2)}.grp.u4{border-color:var(--g1)}.grp.u1{border-color:var(--g3)}
+.chip2.u2{border-left:4px solid var(--g2)}.chip2.u4{border-left:4px solid var(--g1)}.chip2.u1{border-left:4px solid var(--g3)}
+.verdict{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px;overflow-wrap:anywhere}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.verdict.no b{color:var(--bad)}
+.verdict.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+/* decorator wrapping */
+.wl{border:2px solid var(--line2);border-radius:14px;padding:8px 10px 10px;display:grid;gap:6px;background:var(--card);transition:border-color .3s,background .3s}
+.wl>header{font:600 13px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
+.wl>header small{font:500 12px "Inter",sans-serif}
+.wl.l0{background:color-mix(in srgb,var(--g1) 5%,var(--card))}
+.wl.l1{background:color-mix(in srgb,var(--g2) 5%,var(--card))}
+.wl.l2{background:color-mix(in srgb,var(--g4) 6%,var(--card))}
+.wl.core{border-style:solid;background:color-mix(in srgb,var(--g3) 8%,var(--card))}
+.wl.act{border-color:var(--acc-ink)}
+.wl.act>header{color:var(--acc-ink)}
+.wl.err{border-color:var(--bad)}
+.wln{font:13px/1.5 "JetBrains Mono",monospace;padding:1px 8px;border-left:3px solid transparent;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;transition:background .25s}
+.wln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.wln.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.callbox{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:600 14px "JetBrains Mono",monospace}
+.retv{display:inline-block;font:600 13px "JetBrains Mono",monospace;padding:3px 10px;border-radius:99px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card));animation:pop .4s ease-out}
+.retv.none{border-color:var(--line2);background:var(--card);color:var(--mut)}
+.retv.bad{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+/* checklist */
+.checks{display:grid;gap:2px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--acc-ink);flex:none}
+.res3{display:grid;gap:6px}
+.res3>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font-size:14px}
+.res3>div>span:first-child{color:var(--mut)}
+.res3>div code{font-size:13px}
+.res3>div.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.res3>div.no>span:last-child{color:var(--bad)}
+@media(max-width:480px){.res3>div{grid-template-columns:minmax(0,1fr)}}
+/* retry timeline */
+.tl{display:grid;gap:6px}
+.att{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font:14px "JetBrains Mono",monospace;animation:pop .35s ease-out}
+.att b{font-family:"Inter",sans-serif}
+.att .r{margin-left:auto;font:600 13px "Inter",sans-serif}
+.att.fail{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.att.fail .r{color:var(--bad)}
+.att.ok{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.att.wait{border-style:dashed;background:transparent;color:var(--mut);font-size:13px}
+.att.give{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card));color:var(--bad)}
+.wbar{display:inline-block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--mut) 40%,transparent)}
+/* with timeline */
+.wtl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wtl span{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font:600 13px "JetBrains Mono",monospace;color:var(--mut);transition:background .3s,border-color .3s,color .3s}
+.wtl i{font-style:normal;color:var(--mut)}
+.wtl span.done{color:var(--ink)}
+.wtl span.on{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 26%,var(--card));color:var(--ink)}
+.wtl span.err{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.wtl span.skip{opacity:.4;text-decoration:line-through}
+/* built-in context managers */
+.cmrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmrow>div{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--pan);font-size:14px}
+.cmrow>div>small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+@media(max-width:480px){.cmrow{grid-template-columns:minmax(0,1fr)}}
+.parts{display:flex;flex-wrap:wrap;gap:4px 14px;font:14px "JetBrains Mono",monospace;margin:8px 0}
+.parts span{border-bottom:2px solid var(--acc);padding-bottom:2px}
+.parts small{display:block;font:500 12px "Inter",sans-serif;color:var(--mut)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Generators, decorators and context managers</h1>
+      <p>Lesson 10 of the Python chapter. After this page you can stream FoodRun's files one row at a time without running out of memory, add timing, logging and retries to any function with one line, and make sure files and database connections are always cleaned up.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>What a <code>for</code> loop really does: <code>iter()</code>, <code>next()</code> and <code>StopIteration</code></li>
+        <li>Write generators with <code>yield</code> that hand out one value at a time and pause in between</li>
+        <li>Read big files lazily, cut rows into batches, and chain generators into a read → clean → filter → batch pipeline</li>
+        <li>Use the <code>itertools</code> toolbox: <code>islice</code>, <code>chain</code>, <code>groupby</code>, <code>batched</code> and friends</li>
+        <li>Write decorators (<code>@timer</code>, <code>@log_calls</code>, <code>@retry(...)</code>) that wrap a function with extra behaviour</li>
+        <li>Use <code>with</code>, and write your own context managers with <code>__enter__</code>/<code>__exit__</code> or <code>@contextmanager</code></li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02–09, especially loops and generator expressions (03), functions as values, closures, <code>*args</code>/<code>**kwargs</code> and <code>lru_cache</code> (05), reading CSV and JSON files (07), <code>try</code>/<code>except</code>/<code>finally</code> (08), and classes with dunder methods (09). <b>New words here:</b> iterable, iterator, <code>StopIteration</code>, generator, <code>yield</code>, lazy, pipeline, decorator, wrapper, context manager. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 16</span>
+    <h2>How does Python hand out items one at a time?</h2>
+    <p class="plain"><b>In plain words:</b> a FoodRun kitchen has a list of dishes to cook. The list is the whole menu written on paper. A cook who works through it needs a bookmark that says "next up is dish 2". In Python the list is an <b>iterable</b> and the bookmark is an <b>iterator</b>.</p>
+    <div class="split">
+      <div>
+        <p>An <b>iterable</b> is anything you can loop over: a list, a string, a dict, a <code>range</code>, a file. An <b>iterator</b> is a small object that hands out the <b>next</b> value each time you ask, and remembers where it is. <code>iter(x)</code> gets an iterator from an iterable; <code>next(it)</code> asks it for one value.</p>
+<pre class="py">dishes = ["Masala Dosa", "Idli Vada", "Filter Coffee"]
+it = iter(dishes)
+print(next(it))
+print(next(it))
+print(next(it))
+print(type(dishes).__name__, type(it).__name__)</pre>
+<pre class="out">Masala Dosa
+Idli Vada
+Filter Coffee
+list list_iterator</pre>
+        <p style="margin-top:12px">The list is not used up: it still holds all three dishes. Only the bookmark moved. When the iterator has nothing left, <code>next()</code> raises a special exception called <b><code>StopIteration</code></b>. That is how an iterator says "I'm done".</p>
+<pre>next(it)      <span class="c"># a fourth time</span></pre>
+<pre class="err">StopIteration</pre>
+        <p style="margin-top:12px">If you'd rather get a value than an error, give <code>next()</code> a default as a second argument: <code>next(it, "no more dishes")</code> returns <code>"no more dishes"</code> when the iterator is empty.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">dishes (the list)</p>
+        <div class="slotrow" id="f1slots"></div>
+        <div class="row"><button type="button" class="btn pri" id="f1next">next(it)</button><button type="button" class="btn" id="f1list">list(it)</button><button type="button" class="btn" id="f1new">it = iter(dishes)</button></div>
+        <pre class="log" id="f1log" aria-live="polite"></pre>
+        <p class="cap">The ringed box is where the iterator's bookmark points. Each <code>next(it)</code> hands out that dish and moves on. Past the end you get <code>StopIteration</code>. <code>list(it)</code> takes everything that is left.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: the iterator protocol in a class</summary><div>
+      <p>"Iterator protocol" is the name for the two dunder methods behind <code>iter()</code> and <code>next()</code>. You met dunder methods in lesson 09. <code>iter(x)</code> calls <code>x.__iter__()</code>, and <code>next(it)</code> calls <code>it.__next__()</code>. Any class with both is an iterator:</p>
+<pre class="py">class Countdown:
+    def __init__(self, start):
+        self.n = start
+    def __iter__(self):
+        return self            # an iterator is its own iterator
+    def __next__(self):
+        if self.n == 0:
+            raise StopIteration
+        self.n -= 1
+        return self.n + 1
+
+for minutes in Countdown(3):
+    print(f"rider arrives in {minutes} min")</pre>
+<pre class="out">rider arrives in 3 min
+rider arrives in 2 min
+rider arrives in 1 min</pre>
+      <p style="margin-top:10px">An iterable only needs <code>__iter__</code> (a list returns a fresh <code>list_iterator</code> every time). An iterator needs both, and its <code>__iter__</code> returns itself. In step 3 you will see that generators write all of this for you.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 16</span>
+    <h2>What does a for loop really do?</h2>
+    <p class="plain"><b>In plain words:</b> a <code>for</code> loop is a polite way of saying "get a bookmark, keep asking for the next dish, and stop when you're told there are none left". Python writes the <code>iter()</code>, the <code>next()</code> and the <code>StopIteration</code> check for you.</p>
+    <p>These two programs do exactly the same thing. The first is what you write; the second is what Python does under the hood, written with <code>while</code> and <code>try</code>/<code>except</code> from lessons 03 and 08:</p>
+    <div class="split">
+      <div>
+<pre class="py">dishes = ["Masala Dosa", "Idli Vada"]
+for dish in dishes:
+    print(dish)</pre>
+<pre class="out">Masala Dosa
+Idli Vada</pre>
+      </div>
+      <div>
+<pre class="py">dishes = ["Masala Dosa", "Idli Vada"]
+it = iter(dishes)
+while True:
+    try:
+        dish = next(it)
+    except StopIteration:
+        break
+    print(dish)</pre>
+<pre class="out">Masala Dosa
+Idli Vada</pre>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f2"></div>
+      <p class="cap">Press Next step. The shaded line runs now, in both programs at once. Watch <code>StopIteration</code> end the loop: no error reaches you, because the loop catches it.</p>
+    </div>
+    <div class="split" style="margin-top:18px">
+      <div>
+        <p><b>Iterators are single-use.</b> Once an iterator has handed out everything, it stays empty. A list can be looped over again and again because each loop calls <code>iter()</code> and gets a fresh bookmark. But many tools give you an iterator directly. <code>map()</code> from lesson 05 is one:</p>
+<pre class="py">with_fee = map(lambda a: a + 30, [260, 90, 200])
+print(list(with_fee))
+print(list(with_fee))</pre>
+<pre class="out">[290, 120, 230]
+[]</pre>
+      </div>
+      <div>
+        <p><b>A file is an iterator too.</b> Each <code>next(f)</code> reads one more line from the disk. That is why <code>for line in f:</code> from lesson 07 works on files of any size: it never holds more than one line.</p>
+<pre class="py">with open("data/orders.csv", encoding="utf-8") as f:
+    print(next(f), end="")
+    print(next(f), end="")
+    print(len(f.readlines()), "lines left")
+    print(iter(f) is f)</pre>
+<pre class="out">order_id,customer_id,restaurant_id,order_date,amount,status,payment_method
+101,1,2,2026-03-01,260,DELIVERED,UPI
+13 lines left
+True</pre>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: reusing an used-up iterator</h4><p>You loop over <code>map(...)</code>, a file, or a generator once to count rows, then loop again to sum them, and the second loop silently does nothing. There is no error, just an empty result like the <code>[]</code> above. Either make the iterator again, or turn it into a list once with <code>list(...)</code> if it is small enough to keep.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 16</span>
+    <h2>How do you write your own iterator? With yield</h2>
+    <p class="plain"><b>In plain words:</b> a FoodRun kitchen doesn't cook every dish of the day at 9 am and stack them up. It cooks one, hands it over, and waits for the next order. A <b>generator</b> is a function that works like that kitchen: it makes one value, hands it out, and pauses until you ask again.</p>
+    <div class="split">
+      <div>
+        <p>A <b>generator function</b> is a normal <code>def</code> that uses <b><code>yield</code></b> instead of (or as well as) <code>return</code>. Each <code>yield</code> hands one value back to whoever called <code>next()</code> and <b>pauses</b> the function right there, with all its variables kept. The next <code>next()</code> carries on from the line after the <code>yield</code>.</p>
+<pre class="py">def count_up_to(n):
+    i = 1
+    while i &lt;= n:
+        yield i          # hand out i, pause here
+        i += 1
+
+gen = count_up_to(3)
+print(type(gen).__name__)
+print(next(gen), next(gen), next(gen))
+print(list(count_up_to(5)))</pre>
+<pre class="out">generator
+1 2 3
+[1, 2, 3, 4, 5]</pre>
+      </div>
+      <div>
+        <p>Three things surprise everyone the first time:</p>
+        <ul>
+          <li><b>Calling the function runs none of its body.</b> <code>count_up_to(3)</code> only builds a <b>generator object</b> (printed as <code>&lt;generator object count_up_to at 0x...&gt;</code>). The body starts on the first <code>next()</code>.</li>
+          <li><b>Local variables survive the pause.</b> <code>i</code> keeps its value between calls. A normal function forgets everything when it returns.</li>
+          <li><b>A generator is an iterator.</b> It has <code>__iter__</code> and <code>__next__</code> built in, raises <code>StopIteration</code> when its body ends, works in a <code>for</code> loop, and, like every iterator, is single-use.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f3"></div>
+      <p class="cap">Each <code>next()</code> runs the generator's body until the next <code>yield</code>, then it pauses (the blue line). The blue box holds the generator's own variables, kept alive while it is paused.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: return with a value inside a generator</h4><p>In a generator, <code>return</code> means "stop the iteration now". Any value you return is not handed out: a <code>for</code> loop and <code>list()</code> ignore it.</p>
+<pre class="py">def first_until(rows, stop_at):
+    for r in rows:
+        yield r
+        if r == stop_at:
+            return "found it"     # ends the generator; the text is lost
+
+print(list(first_until([101, 102, 103], 102)))</pre>
+<pre class="out">[101, 102]</pre>
+      <p style="margin-top:10px">If you want the caller to get a value, <code>yield</code> it.</p></div>
+    <details class="deeper"><summary>Go deeper: where the return value goes, and yield vs return</summary><div>
+      <p>The returned value rides on the <code>StopIteration</code> exception as <code>.value</code>. Only <code>yield from</code> (step 7) and code that calls <code>next()</code> by hand can see it:</p>
+<pre class="py">def load():
+    yield "row 1"
+    return 1
+
+g = load()
+print(next(g))
+try:
+    next(g)
+except StopIteration as e:
+    print("returned", e.value)</pre>
+<pre class="out">row 1
+returned 1</pre>
+      <p style="margin-top:10px"><b>yield vs return in one line:</b> <code>return</code> gives one value and the function is finished; <code>yield</code> gives one value and the function is paused, ready to give more. Generators also have <code>.send(value)</code>, <code>.throw()</code> and <code>.close()</code>, which push values or exceptions in at the paused <code>yield</code>. Data pipelines rarely need them; <code>asyncio</code> (lesson 17) grew out of them.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 16</span>
+    <h2>Why bother? Laziness saves memory</h2>
+    <p class="plain"><b>In plain words:</b> a list is <b>eager</b>: it makes every value up front and keeps them all. A generator is <b>lazy</b>: it makes each value only when someone asks, and forgets it once it's handed over. For FoodRun's 50 million order rows, that is the difference between a crash and a job that runs in a few megabytes.</p>
+    <div class="split">
+      <div>
+        <p>You met the short way to write a generator in lesson 03: a <b>generator expression</b>. It looks like a list comprehension with round brackets instead of square ones, and it gives a generator object instead of a list.</p>
+<pre class="py">import sys
+amounts = range(1_000_000)
+as_list = [a * 2 for a in amounts]
+as_gen = (a * 2 for a in amounts)
+print(sys.getsizeof(as_list))
+print(sys.getsizeof(as_gen))
+print(sum(as_gen))</pre>
+<pre class="out" id="f4sizes">4224364
+104
+999999000000</pre>
+        <p style="margin-top:12px"><code>sys.getsizeof</code> gives an object's size in bytes. The list needs about 4 MB just for its slots, before counting the numbers inside. The generator is about a hundred bytes, whether it will make ten values or ten billion. It holds only "where am I" and the current value.</p>
+        <p>The Python in this browser is a 32-bit build, so each slot is 4 bytes. On a normal 64-bit laptop or server, slots are 8 bytes and you would see <code>8448728</code> and <code>208</code>: twice as much, same story.</p>
+        <p>The same in picture form:</p>
+<pre>List:      read ALL rows into memory
+           → filter → transform → write
+           (runs out of memory)
+Generator: read 1 row → filter → transform → write
+           → next row …  (constant memory)</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f4n">rows to process: <output id="f4o">1,000,000</output><input type="range" id="f4n" min="0" max="5" step="1" value="3"></label></div>
+        <div class="lane">
+          <header><code>[a * 2 for a in rows]</code><span class="mut">list</span></header>
+          <div class="bar" id="f4lb"><i></i><em></em><span></span></div>
+          <p class="note" id="f4ln"></p>
+        </div>
+        <div class="lane">
+          <header><code>(a * 2 for a in rows)</code><span class="mut">generator</span></header>
+          <div class="bar" id="f4gb"><i></i><em></em><span></span></div>
+          <div class="tok" id="f4tok"></div>
+          <p class="note" id="f4gn"></p>
+        </div>
+        <div class="row"><button type="button" class="btn pri" id="f4go">Run both</button></div>
+        <p class="cap">The dashed line is a 256 MB memory limit, like a small cloud worker. Sizes are for Python on a 64-bit machine. Drag the row count and press Run both: the list fills memory before you get the first value; the generator holds one value at a time.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>When to use which</h4><p>Use a list when the data is small and you need it more than once (sort it, index it, loop twice). Use a generator when the data is big, comes from a file or an API, or you only pass over it once, for example into <code>sum()</code>, <code>max()</code>, <code>any()</code>, a <code>for</code> loop or a database insert.</p></div>
+    <details class="deeper"><summary>Go deeper: brackets, len(), and In PySpark</summary><div>
+      <p><b>Brackets.</b> When a generator expression is the only argument of a function you can drop its own brackets: <code>sum(a * 2 for a in amounts)</code>. With two arguments you need them: <code>sorted((a for a in amounts), reverse=True)</code>.</p>
+      <p><b>No len(), no indexing.</b> <code>len(as_gen)</code> raises <code>TypeError: object of type 'generator' has no len()</code>, and <code>as_gen[0]</code> fails too. A generator doesn't know how many values it will make until it has made them.</p>
+      <p><b>The numbers themselves.</b> <code>getsizeof</code> on a list counts only the slots. Each int in it is a separate object of about 28 bytes, so on a 64-bit machine a million-row list of numbers really costs about 36 MB, and a million dicts much more.</p>
+      <p><b>In PySpark:</b> <code>df.collect()</code> pulls every row to the driver as one big list, the eager way, and can crash it. <code>df.toLocalIterator()</code> is the lazy way: it streams rows to the driver one partition at a time, so you can loop over a huge DataFrame with little memory.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 16</span>
+    <h2>How do you read a big file one record at a time?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's app writes one JSON event per line into <code>data/events.jsonl</code>. In real life that file is gigabytes. A generator can open it, read one line, turn it into a dict, hand it over, and only then read the next line. A broken line is skipped and counted instead of crashing the whole job.</p>
+    <div class="split">
+      <div>
+<pre class="py">import json
+
+def read_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        for line_no, line in enumerate(f, start=1):
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                print(f"skipped bad line {line_no}")
+                continue
+            yield record
+
+events = read_jsonl("data/events.jsonl")
+first = next(events)
+print(first["event"], first["user_id"])
+checkouts = [e["order_id"] for e in events
+             if e["event"] == "checkout"]
+print(checkouts)</pre>
+<pre class="out">app_open 2
+skipped bad line 8
+[107, 109]</pre>
+        <p style="margin-top:12px">Read the output order carefully. <code>next(events)</code> read only line 1. The list comprehension then pulled lines 2 to 11, and line 8 was skipped as it went past. At no point were all eleven lines in memory together: the file object (an iterator) reads one line, and the generator passes one record on.</p>
+        <p>The <code>with</code> block stays open while the generator is paused, and closes the file when the generator finishes. You will see why <code>with</code> can do that in step 14.</p>
+      </div>
+      <div class="figure">
+        <div class="flines" id="f5lines"></div>
+        <div class="meters"><span class="meter">in memory now:<b id="f5mem">nothing</b></span><span class="meter">records handed out:<b id="f5n">0</b></span><span class="meter">bad lines:<b id="f5bad">0</b></span></div>
+        <div class="row"><button type="button" class="btn pri" id="f5next">next(events)</button><button type="button" class="btn" id="f5all">Read the rest</button><button type="button" class="btn" id="f5z">Start again</button></div>
+        <pre class="log" id="f5log" aria-live="polite"></pre>
+        <p class="cap">The 11 lines of <code>data/events.jsonl</code>. Each <code>next(events)</code> reads lines until one parses, then pauses. Line 8 is cut off, so it is skipped and counted.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: CSV files, and counting bad lines without print</summary><div>
+      <p><b>CSV works the same way.</b> <code>csv.DictReader(f)</code> from lesson 07 is itself an iterator: it reads one line from <code>f</code> each time you ask for a row. So <code>for row in csv.DictReader(f):</code> streams <code>data/orders.csv</code> row by row, and wrapping it in a generator (step 7 does) keeps that laziness.</p>
+      <p><b>Counting bad lines.</b> Printing is fine for a lesson. In a real job, log a warning (lesson 08) and keep a count the caller can read. One clean way is to let the caller pass in a dict that the generator updates: <code>def read_jsonl(path, stats): ... stats["bad"] += 1</code>. After the loop, <code>stats["bad"]</code> tells you how many lines were dropped, and you can fail the job if too many were.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 16</span>
+    <h2>How do you cut a stream into batches?</h2>
+    <p class="plain"><b>In plain words:</b> inserting FoodRun orders into a database one at a time is slow, and inserting all 50 million at once needs them all in memory. The middle way is <b>batches</b>: collect 1,000 rows, insert them together, then collect the next 1,000. A generator can do the collecting.</p>
+    <div class="split wide">
+      <div>
+<pre class="py">def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:              # the last, smaller batch
+        yield batch
+
+for batch in chunked(range(101, 114), 5):
+    print(batch)</pre>
+<pre class="out">[101, 102, 103, 104, 105]
+[106, 107, 108, 109, 110]
+[111, 112, 113]</pre>
+        <p style="margin-top:12px"><code>chunked</code> accepts any iterable, including another generator or a file reader, and only ever holds one batch. Here it batches the messy CSV, 4 rows at a time:</p>
+<pre class="py">import csv
+
+def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for b in chunked(csv.DictReader(f), 4):
+        print(len(b), "rows, first order", b[0]["order_id"])</pre>
+<pre class="out">4 rows, first order 101
+4 rows, first order 105
+4 rows, first order 108
+2 rows, first order 112</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f6s">size = <output id="f6o">4</output><input type="range" id="f6s" min="2" max="6" value="4"></label></div>
+        <p class="lbl">rows still to read</p>
+        <div class="slots" id="f6src"></div>
+        <p class="lbl">batch (filling)</p>
+        <div class="tray" id="f6tray"></div>
+        <p class="lbl">batches handed out</p>
+        <div class="bout" id="f6out"></div>
+        <div class="row"><button type="button" class="btn pri" id="f6next">Next row</button><button type="button" class="btn" id="f6batch">Next batch</button><button type="button" class="btn" id="f6z">Start again</button></div>
+        <p class="cap" id="f6cap" aria-live="polite">The 14 order ids from <code>data/orders.csv</code>. Rows drop into the batch; when it holds <code>size</code> rows it is handed out and a new empty batch starts.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: the lost last batch, and clear()</h4>
+      <p>Forget the final <code>if batch: yield batch</code> and the last 2 rows (112 and 113) are silently never loaded. No error, just missing data.</p>
+      <p>Writing <code>batch.clear()</code> instead of <code>batch = []</code> is worse: <code>clear()</code> empties the <b>same</b> list object you just handed out, so the caller's batch turns empty under its feet (lists are shared, not copied, as lesson 04 showed). Always start a new list.</p></div>
+    <details class="deeper"><summary>Go deeper: the islice version, and batched in 3.12</summary><div>
+      <p>Python 3.12 added <code>itertools.batched(rows, 4)</code>, which does exactly this and hands out tuples (step 9). On older versions, a short version uses <code>islice</code> (also step 9) to take <code>size</code> items at a time from one shared iterator:</p>
+<pre class="py">from itertools import islice
+
+def chunked(rows, size):
+    it = iter(rows)
+    while batch := list(islice(it, size)):
+        yield batch
+
+print(list(chunked(range(101, 108), 3)))</pre>
+<pre class="out">[[101, 102, 103], [104, 105, 106], [107]]</pre>
+      <p style="margin-top:10px"><code>:=</code> is the "walrus" operator from lesson 07: it stores the slice in <code>batch</code> and the loop stops when the slice comes back empty.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 16</span>
+    <h2>How does one generator hand out another one's values? yield from</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's API sends orders in pages of 5. Your code doesn't care about pages; it wants one order after another. A generator can open page 1, pass on its five orders one by one, then open page 2, and so on. <code>yield from</code> means "pass on every value from this other iterable".</p>
+    <div class="split wide">
+      <div>
+        <p><code>yield from things</code> is short for a loop that yields each item: <code>for x in things: yield x</code>. It is the neat way to wrap one iterator inside another. A CSV reader in one line:</p>
+<pre class="py">import csv
+
+def read_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+rows = read_rows("data/orders.csv")
+print(next(rows)["order_id"], next(rows)["status"])</pre>
+<pre class="out">101 delivered</pre>
+        <p style="margin-top:12px">Now pages. The saved API pages <code>data/api/orders_page_1.json</code> to <code>_3.json</code> each hold <code>"data"</code> (the orders) and <code>"next"</code> (<code>None</code> on the last page). The generator loops "forever" with <code>while True</code> and stops itself with <code>break</code>:</p>
+<pre class="py">import json
+
+def fetch_orders():
+    page = 1
+    while True:
+        path = f"data/api/orders_page_{page}.json"
+        with open(path, encoding="utf-8") as f:
+            body = json.load(f)
+        print(f"(opened page {page})")
+        yield from body["data"]        # the orders, not the page
+        if body["next"] is None:
+            break
+        page += 1
+
+for order in fetch_orders():
+    if order["total_amount"] &gt; 800:
+        print(order["order_id"], order["total_amount"])</pre>
+<pre class="out">(opened page 1)
+(opened page 2)
+107 898
+108 1046
+(opened page 3)</pre>
+      </div>
+      <div class="figure">
+        <div class="pages" id="f7pages"></div>
+        <div class="meters"><span class="meter">pages opened:<b id="f7open">0</b></span><span class="meter">orders handed out:<b id="f7n">0</b></span></div>
+        <div class="row"><button type="button" class="btn pri" id="f7next">next(orders)</button><button type="button" class="btn" id="f7z">Start again</button></div>
+        <pre class="log" id="f7log" aria-live="polite"></pre>
+        <p class="cap">The caller just asks for the next order. A page is opened only when the one before it has been used up, so stopping early means later pages are never fetched.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: yield instead of yield from</h4><p>Write <code>yield body["data"]</code> and the generator hands out each <b>page</b> (a list of five orders) as one value. The caller's <code>order["total_amount"]</code> then fails with <code>TypeError: list indices must be integers or slices, not str</code>. <code>yield from</code> unpacks the page and hands out the orders one by one.</p></div>
+    <details class="deeper"><summary>Go deeper: infinite generators, and real APIs</summary><div>
+      <p><b>Infinite generators</b> are fine as long as the caller stops. <code>while True: yield ...</code> with no <code>break</code> never ends on its own; something like <code>islice(gen, 10)</code> (step 9) or a <code>break</code> in the caller's loop takes only what it needs. <code>itertools.count(101)</code> is a ready-made infinite counter.</p>
+      <p><b>Real APIs:</b> lesson 13 swaps the file reads for <code>requests.get(url).json()</code> and follows the <code>"next"</code> link. The generator's shape stays exactly the same, and so does the caller's loop.</p>
+      <p><b><code>yield from</code> also returns.</b> <code>total = yield from sub()</code> stores the sub-generator's <code>return</code> value (step 3's deeper box), and it forwards <code>.send()</code> and <code>.throw()</code> to the sub-generator. That is why it is more than a two-line loop.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 16</span>
+    <h2>How do generators join into a pipeline?</h2>
+    <p class="plain"><b>In plain words:</b> a FoodRun ETL job reads the raw orders file, cleans each row, keeps only delivered orders, and loads them in batches. Write each job as a small generator that takes rows in and yields rows out, then plug them together like pipes. Rows flow through one at a time, and nothing happens until the last stage asks for something.</p>
+    <div>
+      <div>
+<pre class="py">import csv
+
+def read_rows(path):
+    print("read_rows: opening", path)
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+def clean(rows):
+    for r in rows:
+        amount = r["amount"].strip()
+        if not amount.isdigit():        # skips "32O" and ""
+            continue
+        yield {"order_id": int(r["order_id"]), "amount": int(amount),
+               "status": r["status"].strip().upper()}
+
+def delivered(rows):
+    for r in rows:
+        if r["status"] == "DELIVERED":
+            yield r
+
+def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+batches = chunked(delivered(clean(read_rows("data/orders.csv"))), 3)
+print("pipeline built, nothing read yet")
+for b in batches:
+    print([r["order_id"] for r in b], "₹", sum(r["amount"] for r in b))</pre>
+<pre class="out">pipeline built, nothing read yet
+read_rows: opening data/orders.csv
+[101, 102, 103] ₹ 1486
+[104, 106, 107] ₹ 1894
+[108, 108, 109] ₹ 2431
+[113] ₹ 150</pre>
+        <p style="margin-top:12px">Read the last line of code before the loop from the inside out: read, then clean, then keep delivered, then batch. Building that chain runs no code at all; the first line printed proves it. The <code>for</code> loop is the consumer: each pass pulls one batch, and that pull travels back up the chain.</p>
+        <p>Notice <code>[108, 108, 109]</code>: the duplicate row is still there. Pipelines make fixes easy: write a <code>dedupe</code> stage and plug it in. The Try-it box has it as an example.</p>
+      </div>
+      <div class="figure full">
+        <div class="pipe" id="f8pipe"></div>
+        <p class="lbl">batches the for loop received</p>
+        <div class="bout" id="f8out"></div>
+        <p class="say" id="f8say" aria-live="polite"></p>
+        <div class="row"><button type="button" class="btn" id="f8back">Back</button><button type="button" class="btn pri" id="f8next">Next step</button><button type="button" class="btn" id="f8batch">Pull one batch</button><button type="button" class="btn" id="f8z">Start again</button><span class="stepn" id="f8n"></span></div>
+        <p class="cap">Blue means "asked for a row". One row at a time moves right through the stages; rows that a stage drops are crossed out there. A batch leaves only when it holds 3 rows.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: the notes' version, and In PySpark</summary><div>
+      <p>The same idea with a dedupe stage, the way the course notes write it: <code>dedupe(to_typed(only_valid(read_csv(path))))</code>. On FoodRun's file it keeps 11 rows (14 minus <code>32O</code>, the blank amount and the duplicate 108) worth ₹5353 in total. Try it below with the "The notes’ pipeline" example.</p>
+      <p><b>This is how Spark works.</b> Spark DataFrames are lazy like generators. <code>filter</code>, <code>select</code> and <code>withColumn</code> are <b>transformations</b>: they only add a step to a plan, the way chaining generators only builds the pipe. <code>count()</code>, <code>collect()</code> and <code>write</code> are <b>actions</b>: they make the whole plan run, like the <code>for</code> loop here.</p>
+      <p><b><code>mapPartitions(func)</code></b> hands <code>func</code> an <b>iterator</b> over one partition's rows, and <code>func</code> should <code>yield</code> results: exactly a generator stage. It is used for per-partition setup, like opening one database connection per partition instead of one per row.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 16</span>
+    <h2>What's in the itertools toolbox?</h2>
+    <p class="plain"><b>In plain words:</b> the standard library module <code>itertools</code> holds ready-made, lazy tools for iterators: take the first few, join several streams, keep a running total, group neighbours, cut into batches. Before you write a generator, check whether <code>itertools</code> already has it.</p>
+    <div>
+      <div>
+<pre class="py">from itertools import islice, count, chain, accumulate, batched
+
+print(list(islice(count(101), 3)))              # first 3 of an endless counter
+print(list(chain([101, 102], [103], [104, 105]))) # join streams, lazily
+print(list(accumulate([260, 778, 448, 200])))   # running total
+print(list(batched([101, 102, 103, 104, 105, 106, 107], 3)))  # 3.12+</pre>
+<pre class="out">[101, 102, 103]
+[101, 102, 103, 104, 105]
+[260, 1038, 1486, 1686]
+[(101, 102, 103), (104, 105, 106), (107,)]</pre>
+        <p style="margin-top:12px">Two more that build every pair or every mix, handy for "which dishes are ordered together" and for config grids:</p>
+<pre class="py">from itertools import combinations, product
+
+print(list(combinations(["Masala Dosa", "Filter Coffee", "Idli Vada"], 2)))
+print(list(product(["dev", "prod"], ["blr", "mum"])))   # like a SQL CROSS JOIN</pre>
+<pre class="out">[('Masala Dosa', 'Filter Coffee'), ('Masala Dosa', 'Idli Vada'), ('Filter Coffee', 'Idli Vada')]
+[('dev', 'blr'), ('dev', 'mum'), ('prod', 'blr'), ('prod', 'mum')]</pre>
+        <p style="margin-top:12px"><b><code>groupby</code></b> groups <b>neighbouring</b> items that share a key. It is not SQL's <code>GROUP BY</code>: it never looks back, so the same key can show up as several groups. Sort by the key first:</p>
+<pre class="py">from itertools import groupby
+
+events = [("Bhavna", "view"), ("Bhavna", "cart"), ("Deepa", "view"), ("Bhavna", "buy")]
+print([(k, len(list(g))) for k, g in groupby(events, key=lambda e: e[0])])
+print([(k, len(list(g))) for k, g in groupby(sorted(events), key=lambda e: e[0])])</pre>
+<pre class="out">[('Bhavna', 2), ('Deepa', 1), ('Bhavna', 1)]
+[('Bhavna', 3), ('Deepa', 1)]</pre>
+      </div>
+      <div class="figure full">
+        <div class="pick" id="f9pick" role="group" aria-label="itertools function"></div>
+        <pre id="f9code"></pre>
+        <p class="lbl">goes in</p>
+        <div class="chips" id="f9in"></div>
+        <p class="lbl">comes out</p>
+        <div class="chips" id="f9out"></div>
+        <p class="verdict" id="f9say" aria-live="polite"></p>
+        <p class="cap">Pick a tool. The two <code>groupby</code> buttons use the user ids of the 10 good events in <code>data/events.jsonl</code>, in file order and then sorted.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: groupby without sorting</h4><p>The events file is in time order, so users are mixed: 2, 2, 4, 2, 4, … Grouping it directly gives nine little groups instead of three. Sort by the same key first (<code>sorted(rows, key=k)</code>, then <code>groupby(rows, key=k)</code>), or count with a dict or <code>collections.Counter</code> (lesson 04), which don't care about order.</p></div>
+    <details class="deeper"><summary>Go deeper: more tools, and the "use it now" rule</summary><div>
+      <p><b>Each group is a one-time iterator</b> that shares the underlying stream. Use it (with <code>list(g)</code> or a loop) before moving to the next group, or it is gone.</p>
+      <p><b>More tools:</b> <code>chain.from_iterable(list_of_lists)</code> flattens; <code>zip_longest</code> pads the shorter input with <code>None</code>; <code>tee(it, 2)</code> splits one iterator into two (it buffers, so it can cost memory); <code>takewhile</code>/<code>dropwhile</code> take or skip items while a test holds; <code>pairwise([1, 2, 3])</code> (3.10+) gives <code>(1, 2), (2, 3)</code>, handy for gaps between events.</p>
+      <p><b>batched on older Python.</b> <code>itertools.batched</code> arrived in 3.12, and 3.13 added <code>strict=True</code> to raise if the last batch is short. On 3.11 or older, use the <code>chunked</code> generator from step 6.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 16</span>
+    <h2>Can you add behaviour to a function without changing it?</h2>
+    <p class="plain"><b>In plain words:</b> think of gift wrapping. The gift (your function) stays exactly the same; the wrapping adds something around it. A <b>decorator</b> is a function that takes your function and gives back a new one, the <b>wrapper</b>, that does something before and after calling the original.</p>
+    <div class="split">
+      <div>
+        <p>This builds on two ideas from lesson 05: functions are values you can pass around, and a function defined inside another one remembers the outer variables (a closure). Put them together:</p>
+<pre class="py">def shout(func):                 # takes a function
+    def wrapper(name):
+        result = func(name)      # call the original
+        return result.upper()    # add something
+    return wrapper               # gives back a new function
+
+def greet(name):
+    return f"hello {name}"
+
+loud_greet = shout(greet)
+print(greet("anil"))
+print(loud_greet("anil"))</pre>
+<pre class="out">hello anil
+HELLO ANIL</pre>
+        <p style="margin-top:12px"><code>shout(greet)</code> doesn't call <code>greet</code>. It returns <code>wrapper</code>, a new function that remembers <code>func</code> is <code>greet</code>. Calling <code>loud_greet("anil")</code> runs <code>wrapper</code>, which calls <code>greet</code> inside.</p>
+        <p>Usually you want the name <code>greet</code> itself to be the wrapped version, so you write <code>greet = shout(greet)</code>. That is so common that Python has a shorthand: put <b><code>@shout</code></b> on the line above the <code>def</code>.</p>
+<pre class="py">def shout(func):
+    def wrapper(name):
+        result = func(name)
+        return result.upper()
+    return wrapper
+
+@shout                     # means: greet = shout(greet)
+def greet(name):
+    return f"hello {name}"
+
+print(greet("bhavna"))</pre>
+<pre class="out">HELLO BHAVNA</pre>
+        <p style="margin-top:12px">One small extra used in the figure and the Try-it box: every function knows its own name as a string, <code>func.__name__</code>. So inside the wrapper, <code>func.__name__</code> is <code>"greet"</code>, and a wrapper can print which function it is wrapping.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f10pick" role="group" aria-label="Which greet to call"></div>
+        <div id="f10"></div>
+        <p class="cap">The original <code>greet</code> sits inside the wrapper. A call to the decorated <code>greet</code> enters the wrapper first; the shaded line is the one running. Printed lines are added to the wrapper here so you can see the before and after.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: when does the decorator run?</summary><div>
+      <p>The decorator itself runs <b>once, when the <code>def</code> runs</b> (usually when the module is imported), not on every call. Only the wrapper runs on every call. You can see it:</p>
+<pre class="py">def register(func):
+    print("decorating", func.__name__)
+    return func            # a decorator may return the function unchanged
+
+@register
+def load():
+    return "loaded"
+
+print("now calling")
+print(load())
+print(load())</pre>
+<pre class="out">decorating load
+now calling
+loaded
+loaded</pre>
+      <p style="margin-top:10px">This "register at import time" trick is how web frameworks and Airflow find your functions: <code>@app.get("/orders")</code> adds the function to a routing table the moment the file is imported.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 16</span>
+    <h2>What does a proper decorator need? *args, return and functools.wraps</h2>
+    <p class="plain"><b>In plain words:</b> a good wrapper is invisible. It should accept whatever the original accepts, give back whatever the original gives back, and keep the original's name and description, so logs and error messages still say <code>order_line</code> and not <code>wrapper</code>.</p>
+    <div class="split">
+      <div>
+        <p>Three fixes turn <code>shout</code> into a decorator you can put on any function:</p>
+        <ul>
+          <li><code>def wrapper(*args, **kwargs)</code> and <code>func(*args, **kwargs)</code> pass along any positional and keyword arguments (lesson 05).</li>
+          <li><code>return</code> the result. Forget it and every decorated function returns <code>None</code>.</li>
+          <li><b><code>@functools.wraps(func)</code></b> on the wrapper copies the original's <code>__name__</code>, docstring and other details onto it. It is itself a decorator.</li>
+        </ul>
+<pre class="py">import functools
+
+def shout(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        return result.upper()
+    return wrapper
+
+@shout
+def order_line(order_id, dish, qty=1):
+    """Describe one line of an order."""
+    return f"order {order_id}: {qty} x {dish}"
+
+print(order_line(101, "Masala Dosa", qty=2))
+print(order_line.__name__, "|", order_line.__doc__)</pre>
+<pre class="out">ORDER 101: 2 X MASALA DOSA
+order_line | Describe one line of an order.</pre>
+        <p style="margin-top:12px">Now a decorator you'll actually use: <b><code>@timer</code></b> prints how long a function took. <code>time.perf_counter()</code> is a precise stopwatch, and <code>try</code>/<code>finally</code> (lesson 08) makes sure the time is printed even when the function fails:</p>
+<pre>import functools, time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            elapsed = time.perf_counter() - start
+            print(f"{func.__name__} took {elapsed:.2f}s")
+    return wrapper
+
+@timer
+def transform(rows):
+    return [r * 2 for r in rows]
+
+print(transform([260, 778, 448]))
+print(transform.__name__)  <span class="c"># without wraps: "wrapper"</span></pre>
+<pre class="out">transform took 0.00s
+[520, 1556, 896]
+transform</pre>
+        <p style="margin-top:12px">The time on your screen may differ. <code>return</code> inside <code>try</code> still runs the <code>finally</code> block before the value goes back, which is why "took" prints first.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Build the wrapper: tick what it does</p>
+        <div class="checks" id="f11checks"></div>
+        <pre id="f11code"></pre>
+        <p class="lbl">Then run <code>order_line(101, "Masala Dosa", qty=2)</code></p>
+        <div class="res3" id="f11res" aria-live="polite"></div>
+        <p class="cap">Untick a box to see which part breaks. All three ticked is the pattern to copy for every decorator.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistakes: no return, no wraps</h4><p>Without <code>return</code>, the call works but gives <code>None</code>, and the bug shows up far away, for example as <code>TypeError: 'NoneType' object is not subscriptable</code>. Without <code>functools.wraps</code>, every decorated function is called <code>wrapper</code> in logs, tracebacks, <code>help()</code> and test reports, and tools like pytest and Airflow that look functions up by name get confused.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 16</span>
+    <h2>How does a decorator take settings? @retry(times=3)</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's warehouse API sometimes drops a request ("network blip"). Trying again a moment later usually works. You want to say "retry this up to 3 times" right above the function, with the number as a setting. That needs one more layer: a function that takes the settings and <i>makes</i> the decorator.</p>
+    <div>
+      <div>
+<pre class="py">import functools, time
+
+def retry(times=3, exceptions=(Exception,), delay=0.0):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    if attempt == times:
+                        raise                  # out of tries: let it fail
+                    print(f"{func.__name__}: attempt {attempt} failed: {e}")
+                    time.sleep(delay * 2 ** (attempt - 1))
+        return wrapper
+    return decorator
+
+state = {"calls": 0}
+
+@retry(times=3, exceptions=(ConnectionError,))
+def fetch_orders():
+    state["calls"] += 1
+    if state["calls"] &lt; 3:
+        raise ConnectionError("network blip")
+    return "12 orders"
+
+print(fetch_orders())</pre>
+<pre class="out">fetch_orders: attempt 1 failed: network blip
+fetch_orders: attempt 2 failed: network blip
+12 orders</pre>
+        <p style="margin-top:12px">Three levels of functions, each with one job:</p>
+        <div class="parts"><span>retry(times=3, …)<small>takes the settings, returns a decorator</small></span><span>decorator(func)<small>takes the function, returns the wrapper</small></span><span>wrapper(*args, **kwargs)<small>runs on every call</small></span></div>
+        <p><code>@retry(times=3, ...)</code> first <em>calls</em> <code>retry</code> (note the brackets), and the decorator it returns is what wraps <code>fetch_orders</code>. In long form: <code>fetch_orders = retry(times=3, exceptions=(ConnectionError,))(fetch_orders)</code>.</p>
+        <p>The wait doubles each time: <code>delay * 2 ** (attempt - 1)</code> gives 0.5 s, 1 s, 2 s for <code>delay=0.5</code>. This is called <b>exponential back-off</b>; it gives a struggling server room to recover. Only the listed <code>exceptions</code> are retried: a <code>ValueError</code> from bad data fails at once, because trying again won't fix it.</p>
+      </div>
+      <div class="figure full">
+        <div class="ctl">
+          <label for="f12t">times = <output id="f12to">3</output><input type="range" id="f12t" min="1" max="5" value="3"></label>
+          <label for="f12f">the server fails <output id="f12fo">2</output> time(s) first<input type="range" id="f12f" min="0" max="5" value="2"></label>
+        </div>
+        <div class="tl" id="f12tl" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn pri" id="f12next">Next attempt</button><button type="button" class="btn" id="f12play">Play</button><button type="button" class="btn" id="f12z">Start again</button></div>
+        <p class="cap">With <code>delay=0.5</code>. Each failed attempt waits twice as long as the one before. If every attempt fails, the last error goes up to the caller.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: @retry without brackets</h4><p>Writing <code>@retry</code> instead of <code>@retry()</code> passes your function in as <code>times</code>. Python then calls <code>decorator</code> with your call's arguments, and you get a confusing <code>TypeError</code> or a function that returns a function. A decorator with settings always needs the brackets, even when you keep every default.</p></div>
+    <details class="deeper"><summary>Go deeper: retry in real projects</summary><div>
+      <p>Only retry errors that might go away (timeouts, connection drops, HTTP 429/503), and only for actions that are safe to repeat. Retrying a payment POST could charge twice. Add a little randomness (jitter) to the wait so a thousand workers don't all retry at the same moment. The <code>tenacity</code> library gives you <code>@retry(stop=stop_after_attempt(3), wait=wait_exponential())</code> ready-made, and lesson 13 retries real HTTP calls.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 16</span>
+    <h2>What happens when you stack decorators? A FoodRun ETL loader</h2>
+    <p class="plain"><b>In plain words:</b> the nightly job's <code>load_batch</code> should be timed, retried when the warehouse is busy, and logged. You stack three decorators on it. They wrap like layers of an onion: the one written at the bottom is wrapped first, so it is innermost; the one on top is outermost and runs first.</p>
+    <div>
+      <div>
+<pre class="py">import functools, time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            print(f"{func.__name__} took {time.perf_counter() - start:.2f}s")
+    return wrapper
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        shown = ", ".join([repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()])
+        print(f"calling {func.__name__}({shown})")
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} returned {result!r}")
+        return result
+    return wrapper
+
+def retry(times=3, exceptions=(Exception,), delay=0.0):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    if attempt == times:
+                        raise
+                    print(f"{func.__name__}: attempt {attempt} failed: {e}")
+                    time.sleep(delay * 2 ** (attempt - 1))
+        return wrapper
+    return decorator
+
+calls = {"n": 0}
+
+@timer
+@retry(times=3, exceptions=(ConnectionError,))
+@log_calls
+def load_batch(batch):
+    calls["n"] += 1
+    if calls["n"] == 1:
+        raise ConnectionError("warehouse busy")
+    return len(batch)
+
+print(load_batch([101, 102, 103]))</pre>
+<pre class="out">calling load_batch([101, 102, 103])
+load_batch: attempt 1 failed: warehouse busy
+calling load_batch([101, 102, 103])
+load_batch returned 3
+load_batch took 0.00s
+3</pre>
+        <p style="margin-top:12px">The stack means <code>load_batch = timer(retry(...)(log_calls(load_batch)))</code>. So <code>timer</code> starts the clock once, around everything. <code>retry</code> sits outside <code>log_calls</code>, so each attempt is logged, and you see "calling" twice. Swap <code>@retry</code> and <code>@log_calls</code> and you would see one "calling" line, with the retries hidden inside it. <b>Order matters.</b> (The time on your screen may differ.)</p>
+        <p><code>{result!r}</code> in an f-string shows the value's <code>repr()</code>, the way the REPL does: strings get quotes, so you can tell <code>'3'</code> from <code>3</code>.</p>
+      </div>
+      <div class="figure full">
+        <div id="f13"></div>
+        <p class="cap">Three wrappers around the original <code>load_batch</code>. The call enters the outermost layer first and goes inwards; return values travel back out. The first attempt fails and <code>retry</code> sends a second call back in.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Where you'll meet decorators</h4><p>Airflow's <code>@dag</code> and <code>@task</code>; pytest's <code>@pytest.fixture</code> and <code>@pytest.mark.parametrize</code> (lesson 16); Spark's <code>@F.udf</code> and <code>@pandas_udf</code>; <code>@dataclass</code> and <code>@property</code> (lesson 09); <code>@lru_cache</code> (lesson 05); FastAPI and Flask routes like <code>@app.get("/orders")</code>. Each one is "a function that takes your function (or class) and gives back an improved one".</p></div>
+    <details class="deeper"><summary>Go deeper: log with logging, decorate classes, and In PySpark</summary><div>
+      <p><b>Real jobs log, they don't print.</b> Swap the prints in <code>log_calls</code> for <code>logger.info("calling %s(%s)", func.__name__, shown)</code> from lesson 08. Be careful logging arguments: a batch of a million rows, or a password, does not belong in a log line. Log lengths and ids instead.</p>
+      <p><b>Decorators can wrap classes too.</b> <code>@dataclass</code> takes a class, adds <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> to it, and returns it. Same <code>@</code>, same "replace the name with what the decorator returns" rule.</p>
+      <p><b>In PySpark</b> you write <code>@F.udf(returnType="int")</code> above a plain Python function to turn it into a column function Spark can run on every row, and <code>@pandas_udf("double")</code> for a faster version that works on whole pandas Series at a time. On Databricks, <code>@dlt.table</code> turns a function that returns a DataFrame into a managed pipeline table.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 16</span>
+    <h2>How does with always clean up? __enter__ and __exit__</h2>
+    <p class="plain"><b>In plain words:</b> a FoodRun rider borrows a delivery bag at the start of a shift and must hand it back at the end, even if the shift ends early because of rain. A <b>context manager</b> is an object that sets something up, lends it to your code, and <b>always</b> cleans up afterwards, error or not. <code>with</code> is how you use one.</p>
+    <div class="split">
+      <div>
+        <p>You have used <code>with open(...) as f:</code> since lesson 07. Behind it, <code>with</code> calls two dunder methods on the object:</p>
+        <ul>
+          <li><b><code>__enter__(self)</code></b> runs at the start. Whatever it returns is stored in the <code>as</code> variable.</li>
+          <li><b><code>__exit__(self, exc_type, exc, tb)</code></b> runs at the end, <b>always</b>. If the body raised an error, the three arguments describe it (its class, the error itself, and the traceback); otherwise all three are <code>None</code>. If <code>__exit__</code> returns <code>True</code>, the error is swallowed; return <code>False</code> (or nothing) to let it carry on.</li>
+        </ul>
+<pre class="py">import time
+
+class Timer:
+    def __init__(self, label):
+        self.label = label
+    # start of the with block
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self          # becomes t in "as t"
+    # end of the block, even on error
+    def __exit__(self, exc_type, exc, tb):
+        self.elapsed = time.perf_counter() - self.start
+        status = "failed" if exc_type else "ok"
+        print(f"[{self.label}] {status}")
+        return False         # don't swallow errors
+
+with Timer("load") as t:
+    total = sum([260, 778, 448])
+print(total, t.elapsed &gt;= 0)</pre>
+<pre class="out">[load] ok
+1486 True</pre>
+        <p style="margin-top:12px">When the body fails, <code>__exit__</code> still runs and prints first, then the error carries on to the caller:</p>
+<pre>with Timer("bad step"):
+    1 / 0</pre>
+<pre class="out">[bad step] failed</pre>
+<pre class="err">ZeroDivisionError: division by zero</pre>
+      </div>
+      <div>
+        <p style="margin-top:4px">A <code>with</code> statement is a tidy, can't-forget version of <code>try</code>/<code>finally</code>:</p>
+<pre>mgr = Timer("load")
+t = mgr.__enter__()
+try:
+    total = sum([260, 778, 448])     <span class="c"># the body</span>
+finally:
+    mgr.__exit__(...)                <span class="c"># always runs</span></pre>
+        <p style="margin-top:12px">Files, database connections, locks, temporary folders and timers all follow this shape: grab something, use it, give it back. Writing the cleanup once, inside <code>__exit__</code>, means no caller can forget it.</p>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f14"></div>
+      <p class="cap">Pick a case and step through it. The chips show the order: <code>__enter__</code>, the body, <code>__exit__</code>, then the code after the <code>with</code>. In the error case <code>__exit__</code> still runs, and the error then skips everything after it.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: __exit__ returning True by accident</h4><p>Any true value from <code>__exit__</code> tells Python "I handled the error, carry on". A stray <code>return True</code> (or <code>return self.ok</code> that happens to be true) silently hides every error in the block: the job "succeeds" with half the data. Return <code>False</code> or nothing, unless swallowing a specific error is the whole point, like <code>suppress</code> in step 16.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 16</span>
+    <h2>Is there a shorter way? @contextmanager</h2>
+    <p class="plain"><b>In plain words:</b> writing a class with two dunder methods is a lot of typing for "set up, then clean up". <code>@contextmanager</code> lets you write a context manager as one generator: the code before <code>yield</code> is the setup, the value you yield goes into <code>as</code>, and the code after <code>yield</code> is the clean-up.</p>
+    <div class="split">
+      <div>
+        <p>A database transaction is the classic use: if every insert works, <b>commit</b> (save); if anything fails, <b>roll back</b> (undo all of it), so you never load half a batch. Lesson 14 covers <code>sqlite3</code>; here you only need <code>connect</code>, <code>execute</code>, <code>commit</code>, <code>rollback</code> and <code>close</code>.</p>
+<pre class="py">import sqlite3
+from contextlib import contextmanager
+
+@contextmanager
+def transaction(db_path):
+    conn = sqlite3.connect(db_path)
+    try:
+        yield conn                 # before yield = setup
+        conn.commit()              # body worked: save
+        print("committed")
+    except Exception:
+        conn.rollback()            # body failed: undo
+        print("rolled back")
+        raise
+    finally:
+        conn.close()               # always
+
+with transaction("data/loads.db") as conn:
+    conn.execute("DROP TABLE IF EXISTS loads")
+    conn.execute("CREATE TABLE loads (order_id INT)")
+    conn.execute("INSERT INTO loads VALUES (101)")
+
+try:
+    with transaction("data/loads.db") as conn:
+        conn.execute("INSERT INTO loads VALUES (102)")
+        raise ValueError("bad amount 32O")
+except ValueError as e:
+    print("caught:", e)
+
+with transaction("data/loads.db") as conn:
+    print(conn.execute("SELECT * FROM loads").fetchall())</pre>
+<pre class="out">committed
+rolled back
+caught: bad amount 32O
+[(101,)]
+committed</pre>
+        <p style="margin-top:12px">Order 102 was inserted and then undone, so the table still holds one row. If the body raises, <code>@contextmanager</code> throws that error into the generator <b>at the <code>yield</code> line</b>, which is why the <code>try</code>/<code>except</code> around <code>yield</code> can see it.</p>
+      </div>
+      <div>
+        <p style="margin-top:4px">The same <code>Timer</code> as step 14, in six lines instead of eleven:</p>
+<pre class="py">import time
+from contextlib import contextmanager
+
+@contextmanager
+def timer(label):
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(f"[{label}] took {time.perf_counter() - t0:.0f}s")
+
+with timer("clean"):
+    rows = [r for r in range(1000)]
+print(len(rows))</pre>
+<pre class="out">[clean] took 0s
+1000</pre>
+      </div>
+    </div>
+    <div class="figure full">
+      <div id="f15"></div>
+      <p class="cap">The generator runs up to <code>yield</code> when the <code>with</code> starts, pauses while your body runs, and resumes after the body ends. If the body fails, the error appears at the <code>yield</code> line instead.</p>
+    </div>
+    <div class="callout"><h4>Common mistake: no try/finally around yield</h4><p>Without <code>try</code>/<code>finally</code>, an error in the body comes out of the <code>yield</code> line and the generator stops right there, so the clean-up code after <code>yield</code> never runs. The connection stays open. Always put the clean-up in a <code>finally</code>.</p></div>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 16</span>
+    <h2>Which context managers come ready-made?</h2>
+    <p class="plain"><b>In plain words:</b> the standard library already has context managers for the common jobs: ignore one expected error, make a scratch folder that deletes itself, open two files at once. Reach for these before writing your own.</p>
+    <div>
+      <div>
+<pre class="py">import os, tempfile
+from contextlib import suppress
+
+with suppress(FileNotFoundError):        # ignore exactly this error
+    os.remove("data/old_export.csv")
+print("no crash, even though the file was not there")
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "orders_copy.csv")
+    with open("data/orders.csv", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+        dst.write(src.read())            # two files in one with
+    print(os.path.exists(path))
+print(os.path.exists(path))              # the folder is gone</pre>
+<pre class="out">no crash, even though the file was not there
+True
+False</pre>
+        <p style="margin-top:12px"><code>suppress(FileNotFoundError)</code> is a short form of <code>try: ... except FileNotFoundError: pass</code>. Name the exact error: <code>suppress(Exception)</code> would hide real bugs.</p>
+        <p>With two managers in one <code>with</code>, they are entered left to right and exited right to left, so the output file is closed before the input file. For many lines, Python 3.10+ lets you wrap them in brackets:</p>
+<pre>with (
+    open("data/orders.csv") as src,
+    open("data/clean.csv", "w") as dst,
+):
+    ...</pre>
+      </div>
+      <div class="figure full">
+        <div class="pick" id="f16pick" role="group" aria-label="Context manager"></div>
+        <pre id="f16code"></pre>
+        <div class="cmrow"><div><small>__enter__ (start)</small><span id="f16in"></span></div><div><small>__exit__ (end, always)</small><span id="f16out"></span></div></div>
+        <p class="verdict" id="f16say"></p>
+        <p class="cap">Pick one. Every context manager is the same deal: something happens at the start, and something is guaranteed at the end.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: locks, ExitStack, and sqlite3's surprise</summary><div>
+      <p><b><code>threading.Lock()</code></b> is a context manager too: <code>with lock:</code> takes the lock and always releases it. Threads can't run in parallel on this page, so it is not shown running here; lesson 17 covers concurrency.</p>
+      <p><b><code>contextlib.ExitStack</code></b> handles a number of managers you only know at run time, for example opening every file in a folder: <code>with ExitStack() as stack: files = [stack.enter_context(open(p)) for p in paths]</code>. All of them are closed at the end.</p>
+      <p><b>sqlite3's surprise.</b> <code>with sqlite3.connect(path) as conn:</code> commits or rolls back at the end, but does <b>not</b> close the connection. That is why step 15 wrote its own <code>transaction()</code> with <code>conn.close()</code> in a <code>finally</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: a streaming ETL job</h2>
+    <p class="plain"><b>In plain words:</b> one small job that uses everything on this page. Generators stream <code>data/orders.csv</code> through clean, dedupe and filter stages and cut the rows into batches. A decorated loader inserts each batch inside a transaction, so a failed batch is undone and retried. Nothing ever holds the whole file.</p>
+    <p>It writes <code>data/etl.db</code>; press Reset files to remove it. Try changing the batch size, making <code>load_batch</code> fail twice, or adding a stage that keeps only UPI payments. You will build a bigger version in <a id="l18" href="#">lesson 18</a>.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own, and tasks 3, 5 and 9 read the practice files in <code>data/</code>.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Iterator by hand</b><code>it = iter(rows)
+next(it)            # one value
+next(it, None)      # default at the end
+# empty → StopIteration</code></div>
+      <div><b>What for does</b><code>it = iter(rows)
+while True:
+    try: x = next(it)
+    except StopIteration: break</code></div>
+      <div><b>Generator function</b><code>def count_up_to(n):
+    i = 1
+    while i &lt;= n:
+        yield i     # hand out, pause
+        i += 1</code></div>
+      <div><b>Generator expression</b><code>(a * 2 for a in rows)    # lazy
+sum(a for a in rows if a &gt; 300)</code></div>
+      <div><b>Stream a file</b><code>def read_jsonl(path):
+    with open(path) as f:
+        for line in f:
+            yield json.loads(line)</code></div>
+      <div><b>Batches</b><code>def chunked(rows, size):
+    batch = []
+    for r in rows:
+        batch.append(r)
+        if len(batch) == size:
+            yield batch; batch = []
+    if batch: yield batch</code></div>
+      <div><b>yield from and pipelines</b><code>yield from csv.DictReader(f)
+chunked(delivered(clean(read(p))), 3)</code></div>
+      <div><b>itertools</b><code>islice(count(101), 3)  chain(a, b)
+accumulate(xs)  batched(xs, 3)
+groupby(sorted(xs, key=k), key=k)</code></div>
+      <div><b>Decorator</b><code>def deco(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        # before
+        result = func(*args, **kwargs)
+        # after
+        return result
+    return wrapper</code></div>
+      <div><b>Decorator with settings</b><code>def retry(times=3):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*a, **kw): ...
+        return wrapper
+    return decorator
+@retry(times=5)       # brackets!</code></div>
+      <div><b>Context manager class</b><code>class Timer:
+    def __enter__(self): ...; return self
+    def __exit__(self, et, e, tb):
+        ...; return False</code></div>
+      <div><b>@contextmanager</b><code>@contextmanager
+def transaction(path):
+    conn = connect(path)
+    try:
+        yield conn; conn.commit()
+    except Exception:
+        conn.rollback(); raise
+    finally:
+        conn.close()</code></div>
+    </div>
+    <h3 style="margin-top:22px">Six common mistakes</h3>
+    <ol class="mistakes">
+      <li><b>Reusing a used-up iterator or generator.</b> The second loop silently does nothing.</li>
+      <li><b><code>return</code> with a value inside a generator.</b> It ends the iteration, and a <code>for</code> loop ignores the value.</li>
+      <li><b><code>itertools.groupby</code> without sorting first.</b> The same key comes out as several groups.</li>
+      <li><b>Decorators without <code>functools.wraps</code>.</b> Names, docstrings and tracebacks all say <code>wrapper</code>.</li>
+      <li><b>A wrapper that forgets to <code>return</code> the result.</b> Every decorated function returns <code>None</code>.</li>
+      <li><b><code>__exit__</code> returning <code>True</code> by accident.</b> It swallows every exception in the block.</li>
+    </ol>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. Iterable vs iterator vs generator?</b><br>An iterable can be looped over: it has <code>__iter__</code> and gives a fresh iterator each time (list, dict, str, file). An iterator hands out values one at a time with <code>__next__</code>, remembers its position, raises <code>StopIteration</code> at the end, and is single-use. A generator is an easy way to write an iterator: a function with <code>yield</code>, or a generator expression.</p>
+      <p><b>Q. yield vs return?</b><br><code>return</code> sends back one value and ends the function; its local variables are gone. <code>yield</code> sends back one value and pauses the function with its variables kept, so the next <code>next()</code> continues after the <code>yield</code>. Inside a generator, <code>return</code> ends the iteration.</p>
+      <p><b>Q. Why are generators memory-efficient? Give a data engineering example.</b><br>They make each value only when asked and keep only their current state, so memory stays the same however much data flows through. Example: stream a 50 GB JSON-lines file with a <code>read_jsonl</code> generator, clean and filter each record in further generator stages, and insert in batches of 1,000. Memory holds one batch, never the file.</p>
+      <p><b>Q. What is a decorator? Write a timing decorator.</b><br>A function that takes a function and returns a new function that adds behaviour around it; <code>@deco</code> above a <code>def</code> means <code>f = deco(f)</code>. The <code>timer</code> in step 11 is the answer to write: <code>functools.wraps</code>, <code>*args, **kwargs</code>, <code>perf_counter</code> before, print in a <code>finally</code>, and return the result.</p>
+      <p><b>Q. How do you write a decorator that takes arguments?</b><br>Add a third, outer function that takes the settings and returns the actual decorator: <code>retry(times)</code> returns <code>decorator(func)</code>, which returns <code>wrapper(*args, **kwargs)</code>. Use it with brackets: <code>@retry(times=3)</code>.</p>
+      <p><b>Q. What is a context manager? How do you write one?</b><br>An object used with <code>with</code> that sets something up and guarantees clean-up, even on errors. Write a class with <code>__enter__</code> (setup; its return value goes to <code>as</code>) and <code>__exit__(exc_type, exc, tb)</code> (clean-up; return a true value only to swallow the error), or a generator decorated with <code>@contextmanager</code> that does setup, <code>yield</code>s inside <code>try</code>, and cleans up in <code>finally</code>.</p>
+      <p><b>Q. What does <code>yield from</code> do?</b><br>It hands out every value from another iterable, like <code>for x in it: yield x</code>. With a sub-generator it also passes <code>send()</code>/<code>throw()</code> through and evaluates to the sub-generator's <code>return</code> value.</p>
+      <p><b>Q. List comprehension vs generator expression vs generator function?</b><br><code>[x for x in rows]</code> builds the whole list now: reusable, indexable, uses memory for every item. <code>(x for x in rows)</code> is lazy and single-use, for a one-line transform you consume once. A generator function (<code>def</code> with <code>yield</code>) is the same lazy object, but with room for many lines, <code>try</code>/<code>except</code>, state such as a <code>seen</code> set, and a <code>with</code> block.</p>
+      <p><b>Q. How is a generator pipeline like Spark?</b><br>Both are lazy. Chaining generators only builds the pipe; a consumer (a <code>for</code> loop, <code>list()</code>, <code>sum()</code>) makes rows flow. In Spark, transformations build a plan and actions (<code>count</code>, <code>collect</code>, <code>write</code>) run it. <code>mapPartitions</code> takes a generator-style function over each partition's iterator.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+PY.nav($('#nav'),'10');
+{const l18=PY.LESSONS.find(l=>l[0]==='18'),h=l18&&PY.lessonHref(l18);if(h)$('#l18').href=h;else $('#l18').removeAttribute('href');}
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|("[^"]*"|'[^']*')|(@[\w.]+)|\b(def|return|yield|from|import|with|as|try|except|finally|raise|class|for|in|while|if|else|elif|not|and|or|is|break|continue|lambda|pass|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3]||m[4])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const rep=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(rep).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>rep(k)+': '+rep(x)).join(', ')+'}':String(v);
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+const fmt=n=>n.toLocaleString('en-US');
+
+/* ---------- player: Back / Next step / Play / Start again ---------- */
+const player=(row,{count,draw})=>{
+  row.innerHTML=`<button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span>`;
+  const B=a=>row.querySelector(`[data-a=${a}]`),sn=row.querySelector('.stepn');
+  let i=-1,timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const show=()=>{const n=count();draw(i);sn.textContent=`step ${i+1} of ${n}`;B('back').disabled=i<0;B('next').disabled=i>=n-1;B('reset').disabled=i<0;if(i>=n-1)stop()};
+  B('next').onclick=()=>{if(i<count()-1){i++;show()}};
+  B('back').onclick=()=>{stop();if(i>=0){i--;show()}};
+  B('reset').onclick=()=>{stop();i=-1;show()};
+  B('play').onclick=()=>{if(timer){stop();return}if(i>=count()-1)i=-1;B('play').textContent='Pause';i++;show();timer=setInterval(()=>{if(i<count()-1){i++;show()}else stop()},1200)};
+  return {reset:()=>{stop();i=-1;show()}};
+};
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v,o={}){vars[n]={v:Array.isArray(v)?v.slice():v,cur:o.cur,g:o.g||0,raw:!!o.raw};if(!order.includes(n))order.push(n);chg.push(n)},
+    del(n){delete vars[n];const k=order.indexOf(n);if(k>=0)order.splice(k,1)},
+    out(t){out.push(t)},
+    at(l,c,x={}){steps.push(Object.assign({l,c,vars:JSON.parse(JSON.stringify(vars)),order:order.slice(),chg,out:out.slice()},x));chg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick" role="group" aria-label="Program"></div>':''}<div class="stp"><div class="codes"></div><div><div class="xtra"></div><div class="vbox"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const codes=el.querySelector('.codes'),vbox=el.querySelector('.vbox'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),pk=el.querySelector('.pick'),xtra=el.querySelector('.xtra');
+  let P,steps;
+  const varHTML=(n,x,s)=>{const val=Array.isArray(x.v)&&x.cur!=null?`<span class="slots">${x.v.map((v,k)=>`<span class="sl${k===x.cur?' cur':k<x.cur?' past':''}">${esc(rep(v))}</span>`).join('')}</span>`:`<span>${esc(x.raw?String(x.v):rep(x.v))}</span>`;return `<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b>${val}</div>`};
+  const draw=i=>{
+    const s=steps[i];
+    const c1=codes.querySelector('.c1'),c2=codes.querySelector('.c2');
+    lines(c1).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l&&j!==s.bad);ln.classList.toggle('pause',!!s&&j===s.p&&j!==s.l);ln.classList.toggle('bad',!!s&&j===s.bad)});
+    if(c2)lines(c2).forEach((ln,j)=>ln.classList.toggle('on',!!s&&j===s.l2));
+    xtra.innerHTML=P.extra?P.extra(s):'';
+    const groups=P.groups||['Variables'];
+    vbox.innerHTML=groups.map((g,gi)=>{
+      const names=s?s.order.filter(n=>s.vars[n].g===gi):[];
+      const pill=gi===1&&s&&s.st?`<span class="st ${s.st==='paused'?'paused':s.st==='running'?'running':s.st==='finished'?'done':''}">generator: ${esc(s.st)}</span>`:'';
+      const body=names.length?names.map(n=>varHTML(n,s.vars[n],s)).join(''):`<div class="var"><b>…</b><span class="mut">${gi===1?(s&&s.st==='finished'?'gone: the generator has finished':'nothing yet'):'nothing yet'}</span></div>`;
+      return groups.length>1?`<div class="vgrp${gi===1?' g':''}"><p class="lbl">${esc(g)}</p>${pill}<div class="vars">${body}</div></div>`:`<p class="lbl">${esc(g)}</p><div class="vars">${body}</div>`;
+    }).join('');
+    sout.textContent=s?s.out.join('\n'):'';
+    say.textContent=s?s.c:'Press Next step to run the first line.';
+  };
+  const ctl=player(el.querySelector('.ctr'),{count:()=>steps.length,draw});
+  const load=k=>{P=progs[k];codes.innerHTML=`${P.t1?`<p class="lbl">${esc(P.t1)}</p>`:''}<div class="code c1">${codeHTML(P.code)}</div>${P.code2?`<p class="lbl">${esc(P.t2)}</p><div class="code c2">${codeHTML(P.code2)}</div>`:''}`;steps=trace(P.run);if(pk)press(pk,k);ctl.reset()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  load(0);
+};
+
+/* ---------- decorator wrapping figure ---------- */
+const wrapFig=(el,scen)=>{
+  el.innerHTML=`${scen.length>1?'':''}<div class="callbox"><span class="cl"></span><span class="rv"></span></div><div class="nest"></div><p class="lbl">Printed</p><pre class="sout"></pre><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const nest=el.querySelector('.nest'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),cl=el.querySelector('.cl'),rv=el.querySelector('.rv');
+  let S;
+  const build=(L,i)=>{if(i>=L.layers.length)return `<div class="wl core" data-b="core"><header>${esc(L.core.head)}</header>${L.core.lines.map((t,j)=>`<div class="wln" data-l="C${j}">${hl(t)}</div>`).join('')}</div>`;
+    const y=L.layers[i];return `<div class="wl l${i}" data-b="${i}"><header>${y.head}</header>${y.before.map((t,j)=>`<div class="wln" data-l="L${i}b${j}">${hl(t)}</div>`).join('')}${build(L,i+1)}${y.after.map((t,j)=>`<div class="wln" data-l="L${i}a${j}">${hl(t)}</div>`).join('')}</div>`};
+  const draw=i=>{const s=S.steps[i];
+    nest.querySelectorAll('.wl').forEach(b=>{const k=b.dataset.b;b.classList.toggle('act',!!s&&(s.act||[]).map(String).includes(k));b.classList.toggle('err',!!s&&s.err===k)});
+    nest.querySelectorAll('.wln').forEach(l=>{l.classList.toggle('on',!!s&&s.on===l.dataset.l&&!s.bad);l.classList.toggle('bad',!!s&&s.on===l.dataset.l&&!!s.bad)});
+    let out=[];if(s)for(let k=0;k<=i;k++)out=out.concat(S.steps[k].out||[]);
+    sout.textContent=out.join('\n');
+    rv.innerHTML=s&&s.ret!=null?`<span class="retv${s.bad?' bad':''}">${s.bad?'raises ':'returns '}${esc(s.ret)}</span>`:'';
+    say.textContent=s?s.c:S.start;
+  };
+  const ctl=player(el.querySelector('.ctr'),{count:()=>S.steps.length,draw});
+  const load=k=>{S=scen[k];cl.innerHTML=hl(S.call);nest.innerHTML=build(S,0);ctl.reset()};
+  return load;
+};
+
+/* ---------- Step 1: iter / next dispenser ---------- */
+{
+  const D=['Masala Dosa','Idli Vada','Filter Coffee'];let pos=0,log=[];
+  const draw=()=>{
+    $('#f1slots').innerHTML=D.map((d,k)=>`<div class="dslot${k<pos?' used':''}${k===pos?' next':''}"><small>item ${k+1}</small>${esc(d)}</div>`).join('')+`<div class="dslot end${pos===D.length?' next':''}"><small>after the end</small>StopIteration</div>`;
+    $('#f1log').innerHTML=log.join('\n');
+  };
+  $('#f1next').onclick=()=>{if(pos<D.length){log.push(`next(it)  →  ${esc(rep(D[pos]))}`);pos++}else log.push('<span class="e">next(it)  →  StopIteration (nothing left)</span>');draw()};
+  $('#f1list').onclick=()=>{log.push(`list(it)  →  ${esc(rep(D.slice(pos)))}${pos===D.length?'  <span class="m">(already used up)</span>':''}`);pos=D.length;draw()};
+  $('#f1new').onclick=()=>{pos=0;log.push('<span class="m">it = iter(dishes): a fresh bookmark at item 1</span>');draw()};
+  log.push('<span class="m">it = iter(dishes)</span>');draw();
+}
+PY.mount($('#try1'),{id:'p10-try1',rows:8,code:`dishes = ["Masala Dosa", "Idli Vada", "Filter Coffee"]
+it = iter(dishes)
+print(next(it))
+print(next(it))
+print(next(it, "no more dishes"))
+print(next(it, "no more dishes"))
+print(dishes)      # the list itself is untouched`,examples:[
+  {label:'Run past the end (error)',code:`dishes = ["Masala Dosa", "Idli Vada"]
+it = iter(dishes)
+print(next(it))
+print(next(it))
+print(next(it))`},
+  {label:'Iterator over a string',code:`it = iter("UPI")
+print(next(it), next(it), next(it))`},
+  {label:'Iterator over a dict',code:`prices = {"Masala Dosa": 90, "Filter Coffee": 40}
+it = iter(prices)          # a dict hands out its keys
+print(next(it))
+it = iter(prices.items())  # or (key, value) pairs
+print(next(it))`},
+  {label:'A list is not an iterator',code:`dishes = ["Masala Dosa", "Idli Vada"]
+next(dishes)`}
+]});
+
+/* ---------- Step 2: for loop vs the hidden while loop ---------- */
+stepper($('#f2'),[{label:'for loop',t1:'What you write',t2:'What Python does',code:`dishes = ["Masala Dosa", "Idli Vada"]
+for dish in dishes:
+    print(dish)`,code2:`dishes = ["Masala Dosa", "Idli Vada"]
+it = iter(dishes)
+while True:
+    try:
+        dish = next(it)
+    except StopIteration:
+        break
+    print(dish)`,run:S=>{
+  const D=['Masala Dosa','Idli Vada'];
+  S.set('dishes',D);S.at(0,'Both programs start by making the same list.',{l2:0});
+  S.set('it',D,{cur:0});S.at(1,'The for line first calls iter(dishes) for you: a hidden iterator, its bookmark on item 1.',{l2:1});
+  D.forEach((d,k)=>{
+    S.at(1,`Pass ${k+1}: the for line asks next(it) for a value.`,{l2:4});
+    S.set('it',D,{cur:k+1});S.set('dish',d);S.at(1,`next(it) hands out '${d}', and it goes into dish. The bookmark moves on.`,{l2:4});
+    S.out(d);S.at(2,`The body runs: print shows ${d}.`,{l2:7});
+  });
+  S.at(1,'Pass 3: next(it) has nothing left, so it raises StopIteration.',{l2:4});
+  S.at(1,'The loop catches StopIteration itself (the except line)…',{l2:5});
+  S.at(1,'…and breaks out. That is how a for loop knows the items have run out. You never see the exception.',{l2:6});
+}}]);
+PY.mount($('#try2'),{id:'p10-try2',rows:9,code:`dishes = ["Masala Dosa", "Idli Vada"]
+it = iter(dishes)
+while True:
+    try:
+        dish = next(it)
+    except StopIteration:
+        break
+    print(dish)
+print("loop over")`,examples:[
+  {label:'Used-up map',code:`with_fee = map(lambda a: a + 30, [260, 90, 200])
+print(sum(with_fee))     # uses it up
+print(sum(with_fee))     # 0: nothing left`},
+  {label:'Fix: make a list once',code:`with_fee = list(map(lambda a: a + 30, [260, 90, 200]))
+print(sum(with_fee))
+print(sum(with_fee))`},
+  {label:'Read a file with next()',code:`with open("data/orders.csv", encoding="utf-8") as f:
+    header = next(f)          # skip the header line
+    for line in f:            # carries on from line 2
+        if "CANCELLED" in line:
+            print(line, end="")`},
+  {label:'Two loops share one iterator',code:`it = iter([101, 102, 103, 104])
+for oid in it:
+    print("first loop", oid)
+    if oid == 102:
+        break
+for oid in it:
+    print("second loop", oid)   # carries on at 103`}
+]});
+
+/* ---------- Step 3: generator stepper ---------- */
+stepper($('#f3'),[
+  {label:'Pause and resume',groups:['Your code','Inside the generator'],code:`def dishes():
+    print("kitchen: cooking dosa")
+    yield "Masala Dosa"
+    print("kitchen: making coffee")
+    yield "Filter Coffee"
+    print("kitchen: closed")
+
+gen = dishes()
+print("got", next(gen))
+print("got", next(gen))
+print("got", next(gen, "nothing left"))`,run:S=>{
+    S.at(0,'def only defines dishes(). Its body contains yield, so Python makes it a generator function. Nothing in the body runs yet.');
+    S.set('gen','<generator object dishes>',{raw:1});S.at(7,'Calling dishes() runs none of its body. You get a generator object, waiting before its first line.',{st:'not started'});
+    S.at(8,'next(gen) wakes the generator up. Python jumps into its body at the top.',{st:'running'});
+    S.out('kitchen: cooking dosa');S.at(1,'The body runs: the first print.',{st:'running'});
+    S.set('resumes at','line 4',{g:1,raw:1});S.at(2,'yield "Masala Dosa" hands the value to next() and pauses the generator right here.',{st:'paused',p:2});
+    S.out('got Masala Dosa');S.at(8,'Back in your code: next(gen) returned "Masala Dosa", and print shows it. The generator waits.',{st:'paused',p:2});
+    S.del('resumes at');S.at(9,'The second next(gen) resumes the generator on the line after the yield. It does not start again from the top.',{st:'running'});
+    S.out('kitchen: making coffee');S.at(3,'The second print runs.',{st:'running'});
+    S.set('resumes at','line 6',{g:1,raw:1});S.at(4,'yield "Filter Coffee" hands out the second value and pauses again.',{st:'paused',p:4});
+    S.out('got Filter Coffee');S.at(9,'Your print shows the second dish.',{st:'paused',p:4});
+    S.del('resumes at');S.at(10,'next(gen, "nothing left") resumes it once more.',{st:'running'});
+    S.out('kitchen: closed');S.at(5,'The last print runs, and then the body ends.',{st:'running'});
+    S.at(10,'The body ended without another yield, so the generator raised StopIteration. next() was given a default, so it returns "nothing left" instead of an error.',{st:'finished'});
+    S.out('got nothing left');S.at(10,'print shows the default. Asking again would give "nothing left" forever: a finished generator stays finished.',{st:'finished'});
+  }},
+  {label:'count_up_to(3) in a for loop',groups:['Your code','Inside the generator'],code:`def count_up_to(n):
+    i = 1
+    while i <= n:
+        yield i
+        i += 1
+
+for x in count_up_to(3):
+    print(x)`,run:S=>{
+    S.at(0,'def defines the generator function. Nothing runs yet.');
+    S.set('n',3,{g:1});S.at(6,'The for loop calls count_up_to(3), getting a generator with n = 3, then asks it for its first value with next().',{st:'running'});
+    S.set('i',1,{g:1});S.at(1,'The body starts: i = 1.',{st:'running'});
+    for(let i=1;i<=3;i++){
+      S.at(2,`while ${i} <= 3 is True.`,{st:'running'});
+      S.set('resumes at','line 5',{g:1,raw:1});S.at(3,`yield ${i}: hand out ${i} and pause. i and n stay in the blue box.`,{st:'paused',p:3});
+      S.set('x',i);S.at(6,`The for loop receives ${i} and stores it in x.`,{st:'paused',p:3});
+      S.out(String(i));S.at(7,`print(x) shows ${i}. The generator is still paused on the yield line.`,{st:'paused',p:3});
+      S.del('resumes at');S.at(6,'Next pass: the for loop calls next() again, and the generator resumes after the yield.',{st:'running'});
+      S.set('i',i+1,{g:1});S.at(4,`i += 1: i is now ${i+1}. It remembered ${i} the whole time it was paused.`,{st:'running'});
+    }
+    S.at(2,'while 4 <= 3 is False, so the while loop ends, and so does the body.',{st:'running'});
+    S.del('n');S.del('i');S.at(6,'The body has finished, so the generator raises StopIteration. The for loop catches it and stops. The generator\'s variables are gone.',{st:'finished'});
+  }}
+]);
+PY.mount($('#try3'),{id:'p10-try3',rows:11,autorun:false,code:`def dishes():
+    print("kitchen: cooking dosa")
+    yield "Masala Dosa"
+    print("kitchen: making coffee")
+    yield "Filter Coffee"
+    print("kitchen: closed")
+
+gen = dishes()
+print("got", next(gen))
+print("got", next(gen))
+print("got", next(gen, "nothing left"))`,examples:[
+  {label:'count_up_to',code:`def count_up_to(n):
+    i = 1
+    while i <= n:
+        yield i
+        i += 1
+
+for x in count_up_to(3):
+    print(x)
+print(list(count_up_to(5)))
+print(sum(count_up_to(100)))`},
+  {label:'Calling runs nothing',code:`def noisy():
+    print("body started")
+    yield 1
+
+g = noisy()
+print("made the generator")
+print(next(g))`},
+  {label:'A generator is single-use',code:`def order_ids():
+    yield 101
+    yield 102
+
+g = order_ids()
+print(list(g))
+print(list(g))            # empty: used up
+print(list(order_ids()))  # call again for a fresh one`},
+  {label:'Running total that remembers',code:`def running_total(amounts):
+    total = 0
+    for a in amounts:
+        total += a
+        yield total
+
+print(list(running_total([260, 778, 448, 200])))`}
+]});
+
+/* ---------- Step 4: memory bars ---------- */
+{
+  const NS=[10,1000,100000,1000000,10000000,50000000],LIMIT=256e6,SCALE=512e6,GEN=208;
+  const lb=$('#f4lb'),gb=$('#f4gb'),tok=$('#f4tok');let timers=[];
+  const mb=b=>b<1e3?`${b} bytes`:b<1e6?`${(b/1e3).toFixed(1)} KB`:`${(b/1e6).toFixed(1)} MB`;
+  const listBytes=n=>Math.round(n*8.45+56);
+  [lb,gb].forEach(b=>b.querySelector('em').style.left=(LIMIT/SCALE*100)+'%');
+  const reset=()=>{timers.forEach(clearTimeout);timers=[];const n=NS[+$('#f4n').value];$('#f4o').textContent=fmt(n);
+    [lb,gb].forEach(b=>{b.classList.remove('over');b.querySelector('i').style.width='0';b.querySelector('span').textContent=''});
+    tok.innerHTML='';$('#f4ln').innerHTML='Press Run both.';$('#f4gn').innerHTML='';};
+  const run=()=>{reset();const n=NS[+$('#f4n').value],L=listBytes(n),over=L>LIMIT;
+    const w=Math.max(.6,Math.min(100,L/SCALE*100));
+    lb.classList.toggle('over',over);
+    const fin=()=>{lb.querySelector('span').textContent=over?`${mb(L)}: over the limit`:mb(L);
+      $('#f4ln').innerHTML=over?`<b>Out of memory.</b> The list needs about ${mb(L)} for its slots alone, more than the 256 MB limit. The job crashes before the first value is ready.`:`Holds all <b>${fmt(n)}</b> values: about <b>${mb(L)}</b> of slots. The first value is ready only after every value is built.`};
+    lb.querySelector('i').style.width=w+'%';
+    gb.querySelector('i').style.width='.6%';gb.querySelector('span').textContent=`${GEN} bytes`;
+    $('#f4gn').innerHTML=`Holds <b>one value at a time</b>: about ${GEN} bytes, whether rows is 10 or 50 million. The first value is ready at once.`;
+    const show=k=>{tok.innerHTML=`<span class="mut">now handing out:</span> <b>${fmt(k*2)}</b><span class="mut">(value for row ${fmt(k)})</span>`};
+    if(calm()){fin();show(Math.min(n-1,3));return}
+    timers.push(setTimeout(fin,950));
+    for(let k=0;k<6&&k<n;k++)timers.push(setTimeout(()=>show(k),k*350));
+  };
+  $('#f4n').addEventListener('input',reset);$('#f4go').onclick=run;reset();
+}
+PY.mount($('#try4'),{id:'p10-try4',rows:9,autorun:false,code:`import sys
+amounts = range(1_000_000)
+as_list = [a * 2 for a in amounts]
+as_gen = (a * 2 for a in amounts)
+print("list bytes:", sys.getsizeof(as_list))
+print("generator bytes:", sys.getsizeof(as_gen))
+print(sum(as_gen))
+print(sum(as_gen))     # used up: 0`,examples:[
+  {label:'Feed sum, max, any directly',code:`amounts = [260, 778, 448, 200, 90, 796]
+print(sum(a for a in amounts if a > 300))
+print(max(a + 30 for a in amounts))
+print(any(a > 1000 for a in amounts))`},
+  {label:'Generators have no len()',code:`g = (a for a in [260, 778])
+print(len(g))`},
+  {label:'Lazy means it stops early',code:`def big_numbers():
+    n = 0
+    while True:          # never ends on its own
+        n += 1
+        yield n
+
+for x in big_numbers():
+    if x * x > 50:
+        print("first square over 50 comes from", x)
+        break`}
+]});
+
+/* ---------- Step 5: reading a JSONL file lazily ---------- */
+{
+  const L=PY.FILES['data/events.jsonl'].trim().split('\n').map(t=>{let r=null;try{r=JSON.parse(t)}catch(e){}return{t,r}});
+  let pos=0,cur=-1,bad=0,n=0,log=[],seen=new Set();
+  const draw=()=>{
+    $('#f5lines').innerHTML=L.map((x,k)=>`<div class="fl${k<cur?' done':''}${k===cur?' on':''}${seen.has(k)&&!x.r?' badl':''}"><i>${k+1}</i><span>${esc(x.t)}</span></div>`).join('');
+    $('#f5mem').textContent=cur<0?'nothing':pos>=L.length&&log.length&&/StopIteration/.test(log[log.length-1])?'nothing (file closed)':`line ${cur+1}`;
+    $('#f5n').textContent=n;$('#f5bad').textContent=bad;$('#f5log').innerHTML=log.join('\n');
+  };
+  const step=()=>{
+    while(pos<L.length){const k=pos++;cur=k;seen.add(k);
+      if(!L[k].r){bad++;log.push(`<span class="e">skipped bad line ${k+1}</span>`);continue}
+      n++;const r=L[k].r;log.push(`next(events)  →  user ${r.user_id}, ${esc(r.event)}${r.order_id?`, order ${r.order_id}`:''}`);return true}
+    if(!log.length||!/StopIteration/.test(log[log.length-1]))log.push('<span class="m">next(events)  →  StopIteration: file finished, with block closed it</span>');
+    return false;
+  };
+  $('#f5next').onclick=()=>{step();draw()};
+  $('#f5all').onclick=()=>{while(step());draw()};
+  $('#f5z').onclick=()=>{pos=0;cur=-1;bad=0;n=0;log=[];seen=new Set();draw()};
+  draw();
+}
+PY.mount($('#try5'),{id:'p10-try5',rows:14,autorun:false,code:`import json
+
+def read_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        for line_no, line in enumerate(f, start=1):
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                print(f"skipped bad line {line_no}")
+                continue
+            yield record
+
+for e in read_jsonl("data/events.jsonl"):
+    print(e["user_id"], e["event"])`,examples:[
+  {label:'Total checkout amount',code:`import json
+
+def read_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+print(sum(e["amount"] for e in read_jsonl("data/events.jsonl") if e["event"] == "checkout"))`},
+  {label:'Count bad lines in a dict',code:`import json
+
+def read_jsonl(path, stats):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                stats["bad"] += 1
+                continue
+            yield record
+
+stats = {"bad": 0}
+events = list(read_jsonl("data/events.jsonl", stats))
+print(len(events), "good,", stats["bad"], "bad")`},
+  {label:'Stream the CSV',code:`import csv
+
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    print(next(reader)["order_id"])     # one row at a time
+    print(next(reader)["order_id"])`}
+]});
+
+/* ---------- Step 6: batches ---------- */
+{
+  const ids=PY.FILES['data/orders.csv'].trim().split('\n').slice(1).map(l=>l.split(',')[0]);
+  let pos=0,tray=[],out=[],done=false,size=4;
+  const cap=$('#f6cap');
+  const draw=()=>{
+    $('#f6src').innerHTML=ids.map((d,k)=>k<pos?'':`<span class="sl${k===pos?' cur':''}">${d}</span>`).join('')||'<span class="mut">(none left)</span>';
+    $('#f6tray').innerHTML=tray.map(d=>`<span class="sl">${d}</span>`).join('')||'<span class="mut">batch = []</span>';
+    $('#f6out').innerHTML=out.map((b,k)=>`<div><small>batch ${k+1}</small>${b.map(d=>`<span class="sl">${d}</span>`).join('')}</div>`).join('');
+    $('#f6next').disabled=$('#f6batch').disabled=done;
+  };
+  const step=()=>{
+    if(pos<ids.length){tray.push(ids[pos++]);
+      if(tray.length===size){out.push(tray);tray=[];cap.innerHTML=`len(batch) == ${size}: <code>yield batch</code> hands out batch ${out.length}, then <code>batch = []</code> starts a fresh one.`;return true}
+      cap.innerHTML=`Row ${ids[pos-1]} goes into the batch (${tray.length} of ${size}).`;return false}
+    if(tray.length){out.push(tray);tray=[];cap.innerHTML=`The rows ran out with ${out[out.length-1].length} in the batch. <code>if batch: yield batch</code> hands out the last, smaller batch.`;return true}
+    done=true;cap.innerHTML='Nothing left: the generator ends and the for loop stops.';return true;
+  };
+  const reset=()=>{size=+$('#f6s').value;$('#f6o').textContent=size;pos=0;tray=[];out=[];done=false;cap.innerHTML='The 14 order ids from <code>data/orders.csv</code>. Rows drop into the batch; when it holds <code>size</code> rows it is handed out.';draw()};
+  $('#f6next').onclick=()=>{step();draw()};
+  $('#f6batch').onclick=()=>{while(!step());draw()};
+  $('#f6z').onclick=reset;$('#f6s').addEventListener('input',reset);reset();
+}
+PY.mount($('#try6'),{id:'p10-try6',rows:12,autorun:false,code:`def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+for batch in chunked(range(101, 114), 5):
+    print(batch)`,examples:[
+  {label:'The clear() bug',code:`def chunked_bad(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch.clear()      # empties the list you just handed out!
+    if batch:
+        yield batch
+
+print(list(chunked_bad(range(101, 108), 3)))`},
+  {label:'Batch the CSV rows',code:`import csv
+
+def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+with open("data/orders.csv", newline="", encoding="utf-8") as f:
+    for n, batch in enumerate(chunked(csv.DictReader(f), 5), start=1):
+        print(f"batch {n}:", [r["order_id"] for r in batch])`},
+  {label:'itertools.batched (3.12+)',code:`from itertools import batched
+print(list(batched(range(101, 114), 5)))`}
+]});
+
+/* ---------- Step 7: pages with yield from ---------- */
+{
+  const P=[1,2,3].map(p=>JSON.parse(PY.FILES[`data/api/orders_page_${p}.json`]));
+  let pg=-1,ri=0,opened=0,n=0,log=[],fin=false;
+  const draw=()=>{
+    $('#f7pages').innerHTML=P.map((b,k)=>`<div class="page${k>pg?' closed':k===pg&&!fin?' open':''}"><header>orders_page_${k+1}.json${k>pg?' (not opened)':''}</header><div class="slots">${b.data.map((o,j)=>`<span class="sl${k<pg||(k===pg&&j<ri-1)||(fin&&k===pg)?' past':''}${k===pg&&j===ri-1&&!fin?' cur':''}">${o.order_id}</span>`).join('')}</div></div>`).join('');
+    $('#f7open').textContent=opened;$('#f7n').textContent=n;$('#f7log').innerHTML=log.join('\n');$('#f7next').disabled=fin;
+  };
+  $('#f7next').onclick=()=>{
+    if(pg<0||ri>=P[pg].data.length){
+      if(pg>=0&&P[pg].next===null){fin=true;log.push('<span class="m">"next" is None: break. The generator ends: StopIteration.</span>');draw();return}
+      pg++;ri=0;opened++;log.push(`<span class="m">(opened page ${pg+1})</span>`);
+    }
+    const o=P[pg].data[ri++];n++;log.push(`next(orders)  →  order ${o.order_id}, ₹${o.total_amount}`);draw();
+  };
+  $('#f7z').onclick=()=>{pg=-1;ri=0;opened=0;n=0;log=[];fin=false;draw()};
+  draw();
+}
+PY.mount($('#try7'),{id:'p10-try7',rows:14,autorun:false,code:`import json
+
+def fetch_orders():
+    page = 1
+    while True:
+        with open(f"data/api/orders_page_{page}.json", encoding="utf-8") as f:
+            body = json.load(f)
+        print(f"(opened page {page})")
+        yield from body["data"]
+        if body["next"] is None:
+            break
+        page += 1
+
+for order in fetch_orders():
+    if order["total_amount"] > 800:
+        print(order["order_id"], order["total_amount"])`,examples:[
+  {label:'Stop early: fewer pages',code:`import json
+
+def fetch_orders():
+    page = 1
+    while True:
+        with open(f"data/api/orders_page_{page}.json", encoding="utf-8") as f:
+            body = json.load(f)
+        print(f"(opened page {page})")
+        yield from body["data"]
+        if body["next"] is None:
+            break
+        page += 1
+
+for order in fetch_orders():
+    if order["status"] == "CANCELLED":
+        print("first cancelled order:", order["order_id"])
+        break`},
+  {label:'yield vs yield from',code:`def pages():
+    yield [101, 102]
+    yield [103]
+
+def orders():
+    for page in pages():
+        yield from page
+
+print(list(pages()))    # yield hands out whole pages
+print(list(orders()))   # yield from hands out each order`},
+  {label:'yield from as a two-line loop',code:`def orders():
+    for o in [101, 102, 103]:
+        yield o
+
+def orders_short():
+    yield from [101, 102, 103]
+
+print(list(orders()) == list(orders_short()))`}
+]});
+
+/* ---------- Step 8: pipeline ---------- */
+{
+  const raw=PY.FILES['data/orders.csv'].trim().split('\n'),H=raw[0].split(',');
+  const rows=raw.slice(1).map(l=>{const v=l.split(',');return Object.fromEntries(H.map((h,i)=>[h,v[i]]))});
+  const NAMES=[['read_rows','reads one CSV line'],['clean','fixes types, skips bad amounts'],['delivered','keeps DELIVERED only'],['chunked(3)','collects 3 rows']];
+  const steps=[];
+  {
+    let ri=0,tray=[],out=[],counts=[0,0,0,0],drops=[[],[],[],[]],first=true;
+    const snap=x=>steps.push(Object.assign({tray:tray.slice(),out:out.map(b=>b.slice()),counts:counts.slice(),drops:drops.map(d=>d.slice()),ask:[],here:-1},x));
+    let ended=false;
+    while(!ended){
+      snap({ask:[0,1,2,3],pull:true,say:`The for loop calls next(batches). chunked needs a row, so it asks delivered, which asks clean, which asks read_rows.${first?' This first pull is when read_rows prints "opening" and opens the file.':''}`});first=false;
+      for(;;){
+        if(ri>=rows.length){
+          if(tray.length){out.push(tray.map(r=>r.order_id));tray=[];snap({batch:true,say:'read_rows has no lines left, so every stage finishes. chunked still holds 1 row and hands it out as a last, smaller batch.'})}
+          else{snap({end:true,say:'Nothing is left anywhere: the generators end with StopIteration and the for loop stops. Four batches, and the file was read exactly once.'});ended=true}
+          break;
+        }
+        const r=rows[ri++];counts[0]++;
+        snap({here:0,card:`${r.order_id}, "${r.amount}", "${r.status}"`,say:`read_rows reads the line for order ${r.order_id} and yields it as a dict of strings.`});
+        const a=r.amount.trim();
+        if(!/^\d+$/.test(a)){counts[1]++;drops[1].push(r.order_id);snap({here:1,drop:true,card:`${r.order_id}: amount "${a}"`,say:`clean: amount "${a}" is not all digits, so clean skips it (continue) and asks read_rows for the next row.`});continue}
+        const st=r.status.trim().toUpperCase();counts[1]++;
+        snap({here:1,card:`${r.order_id}, ${a}, ${st}`,say:`clean turns the amount into the int ${a}${st!==r.status?` and fixes "${r.status}" to ${st}`:''}, then yields the clean row.`});
+        counts[2]++;
+        if(st!=='DELIVERED'){drops[2].push(r.order_id);snap({here:2,drop:true,card:`${r.order_id}: ${st}`,say:`delivered: the status is ${st}, so it skips the row and asks clean for another.`});continue}
+        snap({here:2,card:`${r.order_id}, ${a}, ${st}`,say:`delivered: it is DELIVERED, so the row is passed on.`});
+        tray.push({order_id:r.order_id});counts[3]++;
+        snap({here:3,say:`chunked appends order ${r.order_id} to its batch (${tray.length} of 3).`});
+        if(tray.length===3){out.push(tray.map(x=>x.order_id));tray=[];snap({batch:true,say:'The batch holds 3 rows: chunked yields it. Every generator in the chain pauses, and the for loop prints the batch.'});break}
+      }
+    }
+  }
+  let i=-1;
+  const pipe=$('#f8pipe');
+  const draw=()=>{const s=steps[i]||{tray:[],out:[],counts:[0,0,0,0],drops:[[],[],[],[]],ask:[],here:-1};
+    pipe.innerHTML=NAMES.map(([n,d],k)=>`<div class="stage${s.ask.includes(k)?' ask':''}${s.here===k?' here':''}"><header>${k?'→ ':''}${n}<small>${d}</small></header><span class="cnt">rows handled: ${s.counts[k]}</span>${s.here===k&&s.card?`<div class="rcard${s.drop?' drop':''}">${esc(s.card)}<small>${s.drop?'dropped here':'yielded'}</small></div>`:''}${k===3?`<div class="tray${s.batch?' full':''}">${s.tray.map(x=>`<span class="sl">${x.order_id}</span>`).join('')||'<span class="mut">batch = []</span>'}</div>`:''}${s.drops[k]&&s.drops[k].length?`<div class="drops">${s.drops[k].map(d=>`<span>${d}</span>`).join('')}</div>`:''}</div>`).join('');
+    $('#f8out').innerHTML=s.out.map((b,k)=>`<div><small>batch ${k+1}</small>${b.map(d=>`<span class="sl">${d}</span>`).join('')}</div>`).join('')||'<span class="mut">(none yet)</span>';
+    $('#f8say').textContent=i<0?'batches = chunked(delivered(clean(read_rows(...))), 3) has been built, and nothing has run. Press Next step to make the for loop pull.':s.say;
+    $('#f8n').textContent=`step ${i+1} of ${steps.length}`;
+    $('#f8back').disabled=i<0;$('#f8next').disabled=$('#f8batch').disabled=i>=steps.length-1;$('#f8z').disabled=i<0;
+  };
+  $('#f8next').onclick=()=>{if(i<steps.length-1){i++;draw()}};
+  $('#f8back').onclick=()=>{if(i>=0){i--;draw()}};
+  $('#f8batch').onclick=()=>{while(i<steps.length-1){i++;if(steps[i].batch||steps[i].end)break}draw()};
+  $('#f8z').onclick=()=>{i=-1;draw()};
+  draw();
+}
+const PIPE=`import csv
+
+def read_rows(path):
+    print("read_rows: opening", path)
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+def clean(rows):
+    for r in rows:
+        amount = r["amount"].strip()
+        if not amount.isdigit():
+            continue
+        yield {"order_id": int(r["order_id"]), "amount": int(amount),
+               "status": r["status"].strip().upper()}
+
+def delivered(rows):
+    for r in rows:
+        if r["status"] == "DELIVERED":
+            yield r
+
+def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+`;
+PY.mount($('#try8'),{id:'p10-try8',rows:16,autorun:false,code:PIPE+`
+batches = chunked(delivered(clean(read_rows("data/orders.csv"))), 3)
+print("pipeline built, nothing read yet")
+for b in batches:
+    print([r["order_id"] for r in b], "₹", sum(r["amount"] for r in b))`,examples:[
+  {label:'Add a dedupe stage',code:PIPE+`
+def dedupe(rows, key="order_id"):
+    seen = set()
+    for r in rows:
+        if r[key] not in seen:
+            seen.add(r[key])
+            yield r
+
+batches = chunked(delivered(dedupe(clean(read_rows("data/orders.csv")))), 3)
+for b in batches:
+    print([r["order_id"] for r in b])`},
+  {label:'Watch rows flow one at a time',code:`def source():
+    for oid in [101, 102, 103]:
+        print("  read", oid)
+        yield oid
+
+def double(rows):
+    for r in rows:
+        print("  clean", r)
+        yield r * 2
+
+for x in double(source()):
+    print("got", x)`},
+  {label:'The notes’ pipeline: 11 rows, ₹5353',code:PIPE+`
+def dedupe(rows, key="order_id"):
+    seen = set()
+    for r in rows:
+        if r[key] not in seen:
+            seen.add(r[key])
+            yield r
+
+rows = list(dedupe(clean(read_rows("data/orders.csv"))))
+print(len(rows), sum(r["amount"] for r in rows))`}
+]});
+
+/* ---------- Step 9: itertools picker ---------- */
+{
+  const ev=PY.FILES['data/events.jsonl'].trim().split('\n').map(t=>{try{return JSON.parse(t)}catch(e){return null}}).filter(Boolean).map(e=>e.user_id);
+  const runs=a=>{const g=[];a.forEach(x=>{if(g.length&&g[g.length-1].k===x)g[g.length-1].n++;else g.push({k:x,n:1})});return g};
+  const chip=(x,c='')=>`<span class="chip2 ${c}">${esc(String(x))}</span>`;
+  const grp=(items,lab,c='')=>`<span class="grp ${c}">${lab!=null?`<small>${esc(String(lab))}</small>`:''}${items.map(x=>chip(x)).join('')}</span>`;
+  const T=[
+    {l:'islice(count(101), 3)',code:'list(islice(count(101), 3))',inp:[101,102,103,104,105].map(x=>chip(x)).join('')+'<span class="mut">… forever</span>',out:grp([101,102,103]),say:'count(101) never ends on its own. islice takes the first 3 and stops asking, so it is safe.'},
+    {l:'chain(a, b, c)',code:'list(chain([101, 102], [103], [104, 105]))',inp:grp([101,102])+grp([103])+grp([104,105]),out:grp([101,102,103,104,105]),say:'chain hands out everything from the first iterable, then the second, and so on. Nothing is copied into a big list first.'},
+    {l:'accumulate(amounts)',code:'list(accumulate([260, 778, 448, 200]))',inp:[260,778,448,200].map(x=>chip(x)).join(''),out:grp([260,1038,1486,1686]),say:'A running total: each output is the sum so far. Pass func= for other combinations, like accumulate(xs, max) for a running maximum.'},
+    {l:'batched(ids, 3)',code:'list(batched([101, 102, 103, 104, 105, 106, 107], 3))',inp:[101,102,103,104,105,106,107].map(x=>chip(x)).join(''),out:grp([101,102,103])+grp([104,105,106])+grp([107]),say:'Batches of 3 as tuples; the last one is shorter. New in Python 3.12.'},
+    {l:'groupby(user_ids)',code:'[(k, len(list(g))) for k, g in groupby(user_ids)]',inp:ev.map(u=>chip(u,'u'+u)).join(''),out:runs(ev).map(g=>grp(Array(g.n).fill(g.k),null,'u'+g.k)).join(''),say:`${runs(ev).length} groups, not 3. groupby only joins neighbours, and in time order the users take turns.`,bad:true},
+    {l:'groupby(sorted(user_ids))',code:'[(k, len(list(g))) for k, g in groupby(sorted(user_ids))]',inp:[...ev].sort((a,b)=>a-b).map(u=>chip(u,'u'+u)).join(''),out:runs([...ev].sort((a,b)=>a-b)).map(g=>grp(Array(g.n).fill(g.k),null,'u'+g.k)).join(''),say:'After sorting, equal ids sit together, so each user is one group: [(1, 1), (2, 5), (4, 4)].'}
+  ];
+  pickRow($('#f9pick'),T.map(t=>t.l),k=>{const t=T[k];$('#f9code').innerHTML=hl(t.code);$('#f9in').innerHTML=t.inp;$('#f9out').innerHTML=t.out;const v=$('#f9say');v.className='verdict'+(t.bad?' no':'');v.innerHTML=(t.bad?'<b>Careful.</b> ':'')+esc(t.say)});
+  press($('#f9pick'),4);$('#f9pick').children[4].click();
+}
+PY.mount($('#try9'),{id:'p10-try9',rows:8,autorun:false,code:`from itertools import groupby
+
+user_ids = [2, 2, 4, 2, 4, 2, 4, 2, 4, 1]   # from data/events.jsonl, in file order
+print([(k, len(list(g))) for k, g in groupby(user_ids)])
+print([(k, len(list(g))) for k, g in groupby(sorted(user_ids))])`,examples:[
+  {label:'islice, count, chain',code:`from itertools import islice, count, chain
+print(list(islice(count(101), 3)))
+print(list(chain([101, 102], [103], [104, 105])))
+print(list(islice("FOODRUN", 4)))`},
+  {label:'accumulate and batched',code:`from itertools import accumulate, batched
+print(list(accumulate([260, 778, 448, 200])))
+print(list(accumulate([260, 778, 448, 200], max)))
+print(list(batched(range(101, 108), 3)))`},
+  {label:'combinations and product',code:`from itertools import combinations, product
+print(list(combinations(["Masala Dosa", "Filter Coffee", "Idli Vada"], 2)))
+for env, city in product(["dev", "prod"], ["blr", "mum"]):
+    print(f"{env}-{city}")`},
+  {label:'groupby on dicts by key',code:`from itertools import groupby
+from foodrun import orders
+
+by_status = sorted(orders, key=lambda o: o["status"])
+for status, group in groupby(by_status, key=lambda o: o["status"]):
+    print(status, [o["order_id"] for o in group])`}
+]});
+
+/* ---------- Step 10: wrapping figure ---------- */
+{
+  const load=wrapFig($('#f10'),[
+    {call:'print(greet("anil"))   # greet is decorated',start:'greet was replaced by shout(greet), so the name greet now points at the wrapper. Press Next step.',
+     layers:[{head:'wrapper <small>(made by @shout; inside it, func is the original greet)</small>',before:['print("before: calling", func.__name__)','result = func(name)'],after:['print("after: got", repr(result))','return result.upper()']}],
+     core:{head:'greet(name): the original, unchanged',lines:['return f"hello {name}"']},
+     steps:[
+       {act:[0],c:'greet("anil") really calls wrapper("anil"). The call enters the wrapper first.'},
+       {act:[0],on:'L0b0',out:['before: calling greet'],c:'The "before" part runs. The wrapper can see the original as func.'},
+       {act:[0],on:'L0b1',c:'result = func(name) calls the original greet, nested inside.'},
+       {act:[0,'core'],on:'C0',ret:"'hello anil'",c:'The original greet runs exactly as written and returns "hello anil" to the wrapper, not to you.'},
+       {act:[0],on:'L0a0',out:["after: got 'hello anil'"],c:'Back in the wrapper: the "after" part runs and can look at the result.'},
+       {act:[0],on:'L0a1',ret:"'HELLO ANIL'",c:'The wrapper returns its own value, upper-cased. That is what the caller gets.'},
+       {act:[],out:['HELLO ANIL'],c:'Back in your code, print shows HELLO ANIL.'}]},
+    {call:'print(greet("anil"))   # no decorator',start:'Without @shout, greet is just greet. Press Next step.',layers:[],
+     core:{head:'greet(name)',lines:['return f"hello {name}"']},
+     steps:[
+       {act:['core'],c:'The call goes straight into greet. Nothing wraps it.'},
+       {act:['core'],on:'C0',ret:"'hello anil'",c:'greet returns "hello anil".'},
+       {act:[],out:['hello anil'],c:'print shows hello anil. No before, no after.'}]}
+  ]);
+  pickRow($('#f10pick'),['@shout greet("anil")','plain greet("anil")'],load);press($('#f10pick'),0);load(0);
+}
+PY.mount($('#try10'),{id:'p10-try10',rows:14,autorun:false,code:`def shout(func):
+    def wrapper(name):
+        print("before: calling", func.__name__)
+        result = func(name)
+        print("after: got", repr(result))
+        return result.upper()
+    return wrapper
+
+@shout
+def greet(name):
+    return f"hello {name}"
+
+print(greet("anil"))`,examples:[
+  {label:'Without @: by hand',code:`def shout(func):
+    def wrapper(name):
+        return func(name).upper()
+    return wrapper
+
+def greet(name):
+    return f"hello {name}"
+
+print(greet("anil"))
+greet = shout(greet)      # exactly what @shout does
+print(greet("anil"))`},
+  {label:'A decorator that adds GST',code:`def with_gst(func):
+    def wrapper(amount):
+        return round(func(amount) * 1.05)
+    return wrapper
+
+@with_gst
+def item_total(amount):
+    return amount + 30     # delivery fee
+
+print(item_total(260))`},
+  {label:'Decorators run once, at def time',code:`def register(func):
+    print("decorating", func.__name__)
+    return func
+
+@register
+def load():
+    return "loaded"
+
+print("now calling")
+print(load())
+print(load())`}
+]});
+
+/* ---------- Step 11: decorator checklist ---------- */
+{
+  const C=[['a','*args, **kwargs: accept any arguments'],['b','return the result'],['c','@functools.wraps(func)']];
+  $('#f11checks').innerHTML=C.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" checked> ${esc(t)}</label>`).join('');
+  const draw=()=>{const on={};$('#f11checks').querySelectorAll('input').forEach(x=>on[x.dataset.k]=x.checked);
+    const sig=on.a?'*args, **kwargs':'name',src=[`def shout(func):`,...(on.c?['    @functools.wraps(func)']:[]),`    def wrapper(${sig}):`,`        result = func(${sig})`,`        ${on.b?'return ':''}result.upper()${on.b?'':'      # no return'}`,`    return wrapper`].join('\n');
+    $('#f11code').innerHTML=src.split('\n').map(hl).join('\n');
+    const nm=on.c?'order_line':'wrapper';
+    const R=on.a?[['returns',on.b?"'ORDER 101: 2 X MASALA DOSA'":'None',!on.b]]:[['returns',`TypeError: ${on.c?'order_line':'shout.<locals>.wrapper'}() got an unexpected keyword argument 'qty'`,true]];
+    R.push(['order_line.__name__',`'${nm}'`,!on.c],['order_line.__doc__',on.c?"'Describe one line of an order.'":'None',!on.c]);
+    $('#f11res').innerHTML=R.map(([a,b,bad])=>`<div class="${bad?'no':''}"><span>${esc(a)}</span><span><code>${esc(b)}</code></span></div>`).join('');
+  };
+  $('#f11checks').addEventListener('change',draw);draw();
+}
+PY.mount($('#try11'),{id:'p10-try11',rows:16,autorun:false,code:`import functools, time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            elapsed = time.perf_counter() - start
+            print(f"{func.__name__} took {elapsed:.4f}s")
+    return wrapper
+
+@timer
+def transform(rows):
+    return [r * 2 for r in rows]
+
+print(transform([260, 778, 448]))
+print(transform.__name__)`,examples:[
+  {label:'Timer still prints on error',code:`import functools, time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            print(f"{func.__name__} took {time.perf_counter() - start:.4f}s")
+    return wrapper
+
+@timer
+def parse(amount):
+    return int(amount)
+
+print(parse("260"))
+print(parse("32O"))`},
+  {label:'Forgot return',code:`def shout(func):
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        result.upper()            # no return!
+    return wrapper
+
+@shout
+def status_of(order_id):
+    return "delivered"
+
+print(status_of(101))`},
+  {label:'Forgot functools.wraps',code:`def shout(func):
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs).upper()
+    return wrapper
+
+@shout
+def order_line(order_id, dish, qty=1):
+    """Describe one line of an order."""
+    return f"order {order_id}: {qty} x {dish}"
+
+print(order_line.__name__, order_line.__doc__)`},
+  {label:'Only one argument (error)',code:`def shout(func):
+    def wrapper(name):
+        return func(name).upper()
+    return wrapper
+
+@shout
+def order_line(order_id, dish, qty=1):
+    return f"order {order_id}: {qty} x {dish}"
+
+print(order_line(101, "Masala Dosa", qty=2))`}
+]});
+
+/* ---------- Step 12: retry timeline ---------- */
+{
+  let steps=[],i=-1,timer=null;
+  const build=()=>{const times=+$('#f12t').value,fails=+$('#f12f').value;$('#f12to').textContent=times;$('#f12fo').textContent=fails;steps=[];
+    for(let a=1;a<=times;a++){
+      if(a<=fails){
+        if(a===times){steps.push({k:'fail',h:`<b>attempt ${a}</b> fetch_orders()<span class="r">ConnectionError</span>`});steps.push({k:'give',h:`<b>out of tries</b> attempt == times, so <code>raise</code>: the ConnectionError goes up to the caller`});break}
+        steps.push({k:'fail',h:`<b>attempt ${a}</b> fetch_orders()<span class="r">ConnectionError</span>`});
+        const w=.5*2**(a-1);steps.push({k:'wait',h:`print "attempt ${a} failed", then time.sleep(${w}) <span class="wbar" style="width:${w*24}px"></span> ${w} s`});
+      }else{steps.push({k:'ok',h:`<b>attempt ${a}</b> fetch_orders()<span class="r">returns "12 orders"</span>`});break}
+    }
+    i=-1;draw()};
+  const stop=()=>{clearInterval(timer);timer=null;$('#f12play').textContent='Play'};
+  const draw=()=>{$('#f12tl').innerHTML=steps.slice(0,i+1).map(s=>`<div class="att ${s.k}">${s.h}</div>`).join('')||'<span class="mut">Press Next attempt to call fetch_orders().</span>';$('#f12next').disabled=i>=steps.length-1;if(i>=steps.length-1)stop()};
+  $('#f12next').onclick=()=>{if(i<steps.length-1){i++;draw()}};
+  $('#f12play').onclick=()=>{if(timer){stop();return}if(i>=steps.length-1)i=-1;$('#f12play').textContent='Pause';i++;draw();timer=setInterval(()=>{if(i<steps.length-1){i++;draw()}else stop()},900)};
+  $('#f12z').onclick=()=>{stop();i=-1;draw()};
+  ['#f12t','#f12f'].forEach(s=>$(s).addEventListener('input',()=>{stop();build()}));build();
+}
+const RETRY=`import functools, time
+
+def retry(times=3, exceptions=(Exception,), delay=0.0):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    if attempt == times:
+                        raise
+                    print(f"{func.__name__}: attempt {attempt} failed: {e}")
+                    time.sleep(delay * 2 ** (attempt - 1))
+        return wrapper
+    return decorator
+`;
+PY.mount($('#try12'),{id:'p10-try12',rows:16,autorun:false,code:RETRY+`
+state = {"calls": 0}
+
+@retry(times=3, exceptions=(ConnectionError,), delay=0.1)
+def fetch_orders():
+    state["calls"] += 1
+    if state["calls"] < 3:
+        raise ConnectionError("network blip")
+    return "12 orders"
+
+print(fetch_orders())`,examples:[
+  {label:'Fails every time',code:RETRY+`
+@retry(times=3, exceptions=(ConnectionError,))
+def fetch_orders():
+    raise ConnectionError("API is down")
+
+fetch_orders()`},
+  {label:'ValueError is not retried',code:RETRY+`
+@retry(times=3, exceptions=(ConnectionError,))
+def parse_amount(text):
+    print("parsing", text)
+    return int(text)
+
+parse_amount("32O")`},
+  {label:'The long form of @retry(...)',code:RETRY+`
+def flaky():
+    raise TimeoutError("slow warehouse")
+
+make_decorator = retry(times=2)          # level 1: settings
+wrapped = make_decorator(flaky)          # level 2: the function
+try:
+    wrapped()                            # level 3: the call
+except TimeoutError as e:
+    print("gave up:", e)`},
+  {label:'With the practice API (lesson 13)',code:RETRY+`
+import requests
+
+@retry(times=4, exceptions=(requests.exceptions.HTTPError,))
+def get_orders():
+    r = requests.get("https://api.foodrun.test/v1/flaky/orders")
+    r.raise_for_status()          # 503 → HTTPError
+    return r.json()["total"]
+
+print(get_orders(), "orders")`}
+]});
+
+/* ---------- Step 13: stacked decorators ---------- */
+{
+  const load=wrapFig($('#f13'),[{call:'print(load_batch([101, 102, 103]))',start:'load_batch now names timer\'s wrapper, the outermost layer. Press Next step.',
+    layers:[
+      {head:'timer\'s wrapper <small>(outermost: @timer, written on top)</small>',before:['start = time.perf_counter()','try: return func(*args, **kwargs)'],after:['finally: print(f"... took {...:.2f}s")']},
+      {head:'retry\'s wrapper <small>(times=3)</small>',before:['for attempt in range(1, times + 1):','    try: return func(*args, **kwargs)'],after:['    except ConnectionError: print("attempt … failed")']},
+      {head:'log_calls\' wrapper <small>(innermost: written just above def)</small>',before:['print(f"calling {func.__name__}({shown})")','result = func(*args, **kwargs)'],after:['print(f"{func.__name__} returned {result!r}")','return result']}],
+    core:{head:'load_batch(batch): the original',lines:['calls["n"] += 1','if calls["n"] == 1: raise ConnectionError("warehouse busy")','return len(batch)']},
+    steps:[
+      {act:[0],on:'L0b0',c:'The call enters the outermost layer, timer\'s wrapper. It starts the clock.'},
+      {act:[0],on:'L0b1',c:'timer calls func. For timer, func is retry\'s wrapper.'},
+      {act:[0,1],on:'L1b0',c:'retry\'s wrapper starts attempt 1.'},
+      {act:[0,1],on:'L1b1',c:'It calls func, which is log_calls\' wrapper.'},
+      {act:[0,1,2],on:'L2b0',out:['calling load_batch([101, 102, 103])'],c:'log_calls prints the call.'},
+      {act:[0,1,2],on:'L2b1',c:'And calls the original load_batch.'},
+      {act:[0,1,2,'core'],err:'core',on:'C1',bad:true,ret:'ConnectionError',c:'First call: load_batch raises ConnectionError("warehouse busy").'},
+      {act:[0,1],err:'2',on:'L1a0',out:['load_batch: attempt 1 failed: warehouse busy'],c:'log_calls has no except, so the error flies straight out of it (its "returned" line never runs). retry\'s except catches it and prints.'},
+      {act:[0,1],on:'L1b0',c:'retry\'s loop goes round: attempt 2.'},
+      {act:[0,1],on:'L1b1',c:'It calls log_calls\' wrapper again.'},
+      {act:[0,1,2],on:'L2b0',out:['calling load_batch([101, 102, 103])'],c:'So the call is logged a second time. That is because retry sits outside log_calls.'},
+      {act:[0,1,2],on:'L2b1',c:'And calls the original once more.'},
+      {act:[0,1,2,'core'],on:'C2',ret:'3',c:'Second call: no error. load_batch returns len(batch), which is 3.'},
+      {act:[0,1,2],on:'L2a0',out:['load_batch returned 3'],c:'log_calls prints the result.'},
+      {act:[0,1,2],on:'L2a1',ret:'3',c:'And returns 3 to retry.'},
+      {act:[0,1],on:'L1b1',ret:'3',c:'retry\'s "return func(...)" hands the 3 straight back out. The loop is over.'},
+      {act:[0],on:'L0a0',out:['load_batch took 0.00s'],ret:'3',c:'timer\'s finally prints the time for the whole thing, both attempts, then lets the 3 go out.'},
+      {act:[],out:['3'],c:'Your print shows 3.'}]}]);
+  load(0);
+}
+const DECOS=`import functools, time
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            print(f"{func.__name__} took {time.perf_counter() - start:.2f}s")
+    return wrapper
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        shown = ", ".join([repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()])
+        print(f"calling {func.__name__}({shown})")
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} returned {result!r}")
+        return result
+    return wrapper
+
+`+RETRY;
+PY.mount($('#try13'),{id:'p10-try13',rows:16,autorun:false,code:DECOS+`
+calls = {"n": 0}
+
+@timer
+@retry(times=3, exceptions=(ConnectionError,))
+@log_calls
+def load_batch(batch):
+    calls["n"] += 1
+    if calls["n"] == 1:
+        raise ConnectionError("warehouse busy")
+    return len(batch)
+
+print(load_batch([101, 102, 103]))`,examples:[
+  {label:'Swap retry and log_calls',code:DECOS+`
+calls = {"n": 0}
+
+@timer
+@log_calls
+@retry(times=3, exceptions=(ConnectionError,))
+def load_batch(batch):
+    calls["n"] += 1
+    if calls["n"] == 1:
+        raise ConnectionError("warehouse busy")
+    return len(batch)
+
+print(load_batch([101, 102, 103]))`},
+  {label:'log_calls with keyword args',code:DECOS+`
+@log_calls
+def add_fee(amount, fee=30):
+    return amount + fee
+
+add_fee(260)
+add_fee(90, fee=0)`},
+  {label:'log with logging (lesson 08)',code:`import functools, logging, sys
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+logger = logging.getLogger("etl")
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        logger.info("calling %s with %d args", func.__name__, len(args))
+        result = func(*args, **kwargs)
+        logger.info("%s returned %r", func.__name__, result)
+        return result
+    return wrapper
+
+@log_calls
+def load_batch(batch):
+    return len(batch)
+
+load_batch([101, 102, 103])`}
+]});
+
+/* ---------- Step 14: with timeline ---------- */
+const TL=(names,marks)=>`<div class="wtl">${names.map((n,k)=>`${k?'<i>→</i>':''}<span class="${marks[k]||''}">${esc(n)}</span>`).join('')}</div>`;
+{
+  const N=['__enter__','body','__exit__','after the with'];
+  const code=(body,ret)=>`class Stage:
+    def __init__(self, name):
+        self.name = name
+    def __enter__(self):
+        print("start", self.name)
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("end", self.name, "failed" if exc_type else "ok")
+        return ${ret}
+
+with Stage("load") as s:
+    print("loading rows")
+    rows = ${body}
+print("after the with")`;
+  const prog=(label,body,ret,err)=>({label,code:code(body,ret),extra:s=>s&&s.tl?TL(N,s.tl):TL(N,[]),run:S=>{
+    S.at(10,'Python makes the object with Stage("load") (its __init__ stores the name). Then with calls its __enter__.',{tl:[]});
+    S.out('start load');S.at(4,'__enter__ runs: the setup. It prints "start load".',{tl:['on']});
+    S.set('s','<Stage load>',{raw:1});S.at(5,'__enter__ returns self, so "as s" stores the Stage object in s.',{tl:['on']});
+    S.out('loading rows');S.at(11,'The body runs.',{tl:['done','on']});
+    if(!err){S.set('rows',11);S.at(12,'rows = 11. The body has finished normally.',{tl:['done','on']});
+      S.set('exc_type',null);S.set('exc',null);S.out('end load ok');S.at(7,'with calls __exit__(None, None, None): no error, so exc_type is None and it prints "ok".',{tl:['done','done','on']});
+      S.at(8,'__exit__ returns False. There was no error to swallow anyway.',{tl:['done','done','on']});
+      S.out('after the with');S.at(13,'The program carries on after the with block.',{tl:['done','done','done','on']});return}
+    S.at(12,'778 / 0 raises ZeroDivisionError. The rest of the body is skipped.',{bad:12,tl:['done','err']});
+    S.set('exc_type','ZeroDivisionError',{raw:1});S.set('exc','division by zero',{raw:1});S.out('end load failed');S.at(7,'__exit__ still runs, and its arguments describe the error. exc_type is set, so it prints "failed".',{tl:['done','err','on']});
+    if(ret==='False'){S.at(8,'It returns False: "I did not handle this". The error carries on.',{tl:['done','err','on']});
+      S.out('ZeroDivisionError: division by zero');S.at(13,'The error skips "after the with" and reaches the caller as a traceback. But the clean-up already ran.',{bad:13,tl:['done','err','done','skip']});return}
+    S.at(8,'It returns True: "error handled". Python swallows the ZeroDivisionError.',{tl:['done','err','on']});
+    S.out('after the with');S.at(13,'The program carries on as if nothing went wrong. The failed division is hidden: this is the mistake to avoid.',{tl:['done','err','done','on']});
+  }});
+  stepper($('#f14'),[prog('Body finishes','11','False',false),prog('Body raises','778 / 0','False',true),prog('__exit__ returns True','778 / 0','True',true)]);
+}
+PY.mount($('#try14'),{id:'p10-try14',rows:16,autorun:false,code:`import time
+
+class Timer:
+    def __init__(self, label):
+        self.label = label
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        self.elapsed = time.perf_counter() - self.start
+        status = "failed" if exc_type else "ok"
+        print(f"[{self.label}] {status}")
+        return False
+
+with Timer("load") as t:
+    total = sum([260, 778, 448])
+print(total, f"{t.elapsed:.4f}s")
+
+with Timer("bad step"):
+    1 / 0`,examples:[
+  {label:'Watch the order',code:`class Stage:
+    def __init__(self, name):
+        self.name = name
+    def __enter__(self):
+        print("start", self.name)
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("end", self.name, "| exc_type:", exc_type)
+        return False
+
+with Stage("load") as s:
+    print("inside, s is", s.name)
+print("after")`},
+  {label:'Swallowing by accident',code:`class Quiet:
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        return True          # hides every error!
+
+with Quiet():
+    total = 778 / 0
+    print("never printed")
+print("looks fine… but the load failed")`},
+  {label:'with is try/finally',code:`class Stage:
+    def __init__(self, name):
+        self.name = name
+    def __enter__(self):
+        print("start", self.name)
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("end", self.name)
+        return False
+
+mgr = Stage("load")
+s = mgr.__enter__()
+try:
+    print("body")
+finally:
+    mgr.__exit__(None, None, None)`}
+]});
+
+/* ---------- Step 15: @contextmanager stepper ---------- */
+{
+  const N=['setup (before yield)','body','after yield','finally'];
+  const head=`@contextmanager
+def transaction(path):
+    conn = sqlite3.connect(path)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+with transaction("data/loads.db") as conn:
+`;
+  const start=S=>{
+    S.at(12,'with calls transaction(...). @contextmanager starts the generator and runs it up to its first yield.',{st:'running',tl:[]});
+    S.set('path','"data/loads.db"',{g:1,raw:1});S.set('conn ','<Connection>',{g:1,raw:1});S.at(2,'Setup: open the connection.',{st:'running',tl:['on']});
+    S.at(3,'Enter the try block.',{st:'running',tl:['on']});
+    S.set('conn','<Connection>',{raw:1});S.at(4,'yield conn hands the connection to the with statement, which stores it in your conn. The generator pauses here.',{st:'paused',p:4,tl:['done']});
+  };
+  stepper($('#f15'),[
+    {label:'Body works',groups:['Your code','Inside the generator'],extra:s=>TL(N,s&&s.tl||[]),code:head+`    conn.execute("INSERT INTO loads VALUES (101)")
+print("saved")`,run:S=>{start(S);
+      S.at(13,'Your body runs while the generator waits at yield.',{st:'paused',p:4,tl:['done','on']});
+      S.at(4,'The body ended without an error, so the with statement resumes the generator after yield.',{st:'running',tl:['done','done']});
+      S.at(5,'commit saves the insert.',{st:'running',tl:['done','done','on']});
+      S.at(10,'finally closes the connection.',{st:'running',tl:['done','done','done','on']});
+      S.del('path');S.del('conn ');S.out('saved');S.at(14,'The generator has finished; your program carries on.',{st:'finished',tl:['done','done','done','done']});}},
+    {label:'Body raises',groups:['Your code','Inside the generator'],extra:s=>TL(N,s&&s.tl||[]),code:head+`    conn.execute("INSERT INTO loads VALUES (102)")
+    raise ValueError("bad amount 32O")
+print("saved")`,run:S=>{start(S);
+      S.at(13,'The body inserts order 102 (not saved yet).',{st:'paused',p:4,tl:['done','on']});
+      S.at(14,'Then it raises ValueError. The body stops here.',{st:'paused',p:4,bad:14,tl:['done','err']});
+      S.at(4,'@contextmanager throws the ValueError into the generator at the yield line, as if yield itself had raised it.',{st:'running',bad:4,tl:['done','err']});
+      S.at(7,'except Exception catches it, and rollback undoes the insert of 102.',{st:'running',tl:['done','err','skip']});
+      S.at(8,'raise sends the same error on, so the caller still learns the load failed.',{st:'running',tl:['done','err','skip']});
+      S.at(10,'finally closes the connection, even now.',{st:'running',tl:['done','err','skip','on']});
+      S.del('path');S.del('conn ');S.out('ValueError: bad amount 32O');S.at(15,'print("saved") is skipped. The ValueError reaches the caller, and the database is exactly as it was before.',{st:'finished',bad:15,tl:['done','err','skip','done']});}}
+  ]);
+}
+PY.mount($('#try15'),{id:'p10-try15',rows:16,autorun:false,files:true,code:`import sqlite3
+from contextlib import contextmanager
+
+@contextmanager
+def transaction(db_path):
+    conn = sqlite3.connect(db_path)
+    try:
+        yield conn
+        conn.commit()
+        print("committed")
+    except Exception:
+        conn.rollback()
+        print("rolled back")
+        raise
+    finally:
+        conn.close()
+
+with transaction("data/loads.db") as conn:
+    conn.execute("DROP TABLE IF EXISTS loads")
+    conn.execute("CREATE TABLE loads (order_id INT)")
+    conn.execute("INSERT INTO loads VALUES (101)")
+
+try:
+    with transaction("data/loads.db") as conn:
+        conn.execute("INSERT INTO loads VALUES (102)")
+        raise ValueError("bad amount 32O")
+except ValueError as e:
+    print("caught:", e)
+
+with transaction("data/loads.db") as conn:
+    print(conn.execute("SELECT order_id FROM loads").fetchall())`,examples:[
+  {label:'Timer in six lines',code:`import time
+from contextlib import contextmanager
+
+@contextmanager
+def timer(label):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(f"[{label}] took {time.perf_counter() - start:.4f}s")
+
+with timer("clean"):
+    rows = [r * 2 for r in range(100_000)]
+print(len(rows))`},
+  {label:'No finally: clean-up skipped',code:`from contextlib import contextmanager
+
+@contextmanager
+def opened(name):
+    print("open", name)
+    yield name
+    print("close", name)     # never runs if the body fails
+
+try:
+    with opened("data/loads.db"):
+        raise ValueError("bad row")
+except ValueError:
+    print("error caught, but was it closed?")`},
+  {label:'Yield a value for "as"',code:`from contextlib import contextmanager
+
+@contextmanager
+def counter():
+    stats = {"rows": 0}
+    yield stats
+    print("rows seen:", stats["rows"])
+
+with counter() as stats:
+    for oid in [101, 102, 103]:
+        stats["rows"] += 1`}
+]});
+
+/* ---------- Step 16: built-in context managers ---------- */
+{
+  const T=[
+    {l:'open(path)',code:'with open("data/orders.csv") as f:\n    header = next(f)',a:'opens the file; f is the file object',b:'closes the file',s:'The one you know from lesson 07. The file is closed even if reading fails.'},
+    {l:'suppress(FileNotFoundError)',code:'with suppress(FileNotFoundError):\n    os.remove("data/old_export.csv")',a:'nothing to set up',b:'if the body raised FileNotFoundError, swallow it (return True); any other error carries on',s:'A deliberate, narrow "return True". Name the exact error you expect.'},
+    {l:'TemporaryDirectory()',code:'with tempfile.TemporaryDirectory() as tmp:\n    path = os.path.join(tmp, "batch_1.csv")',a:'makes an empty folder; tmp is its path',b:'deletes the folder and everything in it',s:'Scratch space for a job: no leftover files, even when the job crashes.'},
+    {l:'open(a), open(b, "w")',code:'with open("data/orders.csv") as src, open("data/clean.csv", "w") as dst:\n    dst.write(src.read())',a:'opens src, then dst (left to right)',b:'closes dst, then src (right to left)',s:'Several managers in one with. Each one is cleaned up even if a later one fails to open.'},
+    {l:'transaction(path)',code:'with transaction("data/loads.db") as conn:\n    conn.execute("INSERT ...")',a:'connects; conn is the connection',b:'commits, or rolls back on error; always closes',s:'Your own from step 15.'},
+    {l:'threading.Lock()',code:'lock = threading.Lock()\nwith lock:\n    shared_total += 260',a:'waits for the lock and takes it',b:'releases the lock',s:'Keeps two threads from changing the same value at once. Threads can\'t run in parallel on this page; lesson 17 covers them.'}
+  ];
+  pickRow($('#f16pick'),T.map(t=>t.l),k=>{const t=T[k];$('#f16code').innerHTML=t.code.split('\n').map(hl).join('\n');$('#f16in').textContent=t.a;$('#f16out').textContent=t.b;$('#f16say').textContent=t.s});
+  $('#f16pick').children[1].click();
+}
+PY.mount($('#try16'),{id:'p10-try16',rows:14,autorun:false,files:true,code:`import os, tempfile
+from contextlib import suppress
+
+with suppress(FileNotFoundError):
+    os.remove("data/old_export.csv")
+print("no crash, even though the file was not there")
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "orders_copy.csv")
+    with open("data/orders.csv", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+        dst.write(src.read())
+    print(os.path.exists(path), os.listdir(tmp))
+print(os.path.exists(path))`,examples:[
+  {label:'suppress only that error',code:`from contextlib import suppress
+
+with suppress(FileNotFoundError):
+    int("32O")       # a ValueError is not suppressed`},
+  {label:'Copy delivered rows to a new file',code:`with open("data/orders.csv", encoding="utf-8") as src, open("data/delivered.csv", "w", encoding="utf-8") as dst:
+    dst.write(next(src))                  # header
+    for line in src:
+        if ",DELIVERED," in line:
+            dst.write(line)
+
+with open("data/delivered.csv", encoding="utf-8") as f:
+    print(len(f.readlines()) - 1, "delivered rows (exact spelling only)")`},
+  {label:'ExitStack: many files',code:`import json
+from contextlib import ExitStack
+
+paths = [f"data/api/orders_page_{p}.json" for p in (1, 2, 3)]
+with ExitStack() as stack:
+    files = [stack.enter_context(open(p, encoding="utf-8")) for p in paths]
+    print(sum(len(json.load(f)["data"]) for f in files), "orders")
+print(all(f.closed for f in files))`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p10-together',rows:24,autorun:false,files:true,code:`import csv, functools, os, sqlite3, time
+from contextlib import contextmanager
+
+DB = "data/etl.db"
+
+# ---- generator stages: read → clean → dedupe → filter → batch ----
+def read_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+def clean(rows, stats):
+    for r in rows:
+        amount = r["amount"].strip()
+        if not amount.isdigit():
+            stats["bad"] += 1
+            continue
+        yield {"order_id": int(r["order_id"]), "amount": int(amount),
+               "status": r["status"].strip().upper()}
+
+def dedupe(rows):
+    seen = set()
+    for r in rows:
+        if r["order_id"] not in seen:
+            seen.add(r["order_id"])
+            yield r
+
+def delivered(rows):
+    for r in rows:
+        if r["status"] == "DELIVERED":
+            yield r
+
+def chunked(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+# ---- decorators ----
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            print(f"{func.__name__} took {time.perf_counter() - start:.2f}s")
+    return wrapper
+
+def retry(times=3, exceptions=(Exception,)):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    if attempt == times:
+                        raise
+                    print(f"{func.__name__}: attempt {attempt} failed: {e}")
+        return wrapper
+    return decorator
+
+# ---- context manager ----
+@contextmanager
+def transaction(path):
+    conn = sqlite3.connect(path)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+# ---- the job ----
+busy = {"left": 1}          # the warehouse is busy once
+
+@timer
+@retry(times=3, exceptions=(ConnectionError,))
+def load_batch(batch):
+    with transaction(DB) as conn:
+        conn.executemany("INSERT INTO orders VALUES (?, ?, ?)",
+                         [(r["order_id"], r["amount"], r["status"]) for r in batch])
+        if busy["left"] > 0:
+            busy["left"] -= 1
+            raise ConnectionError("warehouse busy")   # rolled back, then retried
+    return len(batch)
+
+if os.path.exists(DB):
+    os.remove(DB)
+with transaction(DB) as conn:
+    conn.execute("CREATE TABLE orders (order_id INT, amount INT, status TEXT)")
+
+stats = {"bad": 0}
+loaded = 0
+for batch in chunked(delivered(dedupe(clean(read_rows("data/orders.csv"), stats))), 4):
+    loaded += load_batch(batch)
+
+with transaction(DB) as conn:
+    count, total = conn.execute("SELECT COUNT(*), SUM(amount) FROM orders").fetchone()
+print(f"loaded {loaded} rows, skipped {stats['bad']} bad rows")
+print(f"database has {count} orders worth ₹{total}")`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'it = iter([101, 102])\nprint(next(it))\nprint(list(it))\nprint(list(it))',opts:['101, then [102], then []','101, then [101, 102], then [101, 102]','101, then [102], then [102]','101, then StopIteration'],a:0,why:'next took 101. list(it) took what was left, [102]. The iterator is now used up, so the second list(it) is empty. list() catches the StopIteration itself, so there is no error.'},
+  {q:'What does this print, in order?',code:'def g():\n    print("A")\n    yield 1\n    print("B")\n    yield 2\n\nx = g()\nprint("C")\nprint(next(x))',opts:['A, C, 1','C, A, 1','C, A, 1, B','A, B, C, 1'],a:1,why:'Calling g() runs none of the body, so C prints first. The first next() runs up to the first yield: it prints A, and 1 comes out. B is after the yield, so it only runs on the next next().'},
+  {q:'What does this print?',code:'from itertools import groupby\nprint([k for k, _ in groupby("UUCUC")])',opts:["['U', 'C']","['U', 'C', 'U', 'C']","['C', 'U']","['U', 'U', 'C', 'U', 'C']"],a:1,why:'groupby only joins neighbours: UU is one group, then C, then U, then C. Sort first to get one group per key.'},
+  {q:'What does this print?',code:'def deco(func):\n    def wrapper(*args):\n        func(*args)\n    return wrapper\n\n@deco\ndef add(a, b):\n    return a + b\n\nprint(add(260, 30))',opts:['290','None','TypeError','wrapper'],a:1,why:'The wrapper calls add but never returns its result, so every call gives None. A wrapper must return func(*args, **kwargs).'},
+  {q:'What does this print?',code:'def tag(t):\n    def deco(func):\n        def wrapper():\n            return t + func() + t\n        return wrapper\n    return deco\n\n@tag("*")\n@tag("_")\ndef name():\n    return "dosa"\n\nprint(name())',opts:['_*dosa*_','*_dosa_*','*dosa*','_dosa_'],a:1,why:'The bottom decorator wraps first, so _dosa_ is made inside; the top one wraps that, giving *_dosa_*. The decorator written on top is the outermost layer.'},
+  {q:'What does this print?',code:'class C:\n    def __enter__(self):\n        print("in")\n        return self\n    def __exit__(self, *exc):\n        print("out")\n        return True\n\nwith C():\n    print("body")\n    1 / 0\nprint("after")',opts:['in, body, then ZeroDivisionError','in, body, out, then ZeroDivisionError','in, body, out, after','in, out, after'],a:2,why:'__exit__ always runs, so "out" prints. It returns True, which swallows the ZeroDivisionError, so the program carries on to "after". Handy for suppress, dangerous by accident.'}
+]});
+
+/* ---------- Practice ---------- */
+const CAPT=`import io, contextlib
+def _printed(fn):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        fn()
+    return buf.getvalue().splitlines()
+`;
+PY.practice($('#practice-box'),{id:'p10',files:true,tasks:[
+  {q:'Make an iterator it over statuses. Take the first value into first and the second into second with next(), then put everything left into rest with list(it).',starter:`statuses = ["DELIVERED", "CANCELLED", "PREPARING", "DELIVERED"]
+# it = ...
+# first = ...
+# second = ...
+# rest = ...
+`,sol:`statuses = ["DELIVERED", "CANCELLED", "PREPARING", "DELIVERED"]
+it = iter(statuses)
+first = next(it)
+second = next(it)
+rest = list(it)`,test:`assert first == "DELIVERED", f"first should be 'DELIVERED', you have {first!r}"
+assert second == "CANCELLED", f"second should be 'CANCELLED', you have {second!r}"
+assert rest == ["PREPARING", "DELIVERED"], f"rest should be what is left after two next() calls, you have {rest!r}"
+assert statuses == ["DELIVERED", "CANCELLED", "PREPARING", "DELIVERED"], "don't change the list itself"`,h:'it = iter(statuses), then first = next(it), second = next(it), rest = list(it).'},
+  {q:'Write a generator function tokens(n) that yields kitchen tokens "T1", "T2", … up to "Tn". tokens(0) should yield nothing.',starter:`def tokens(n):
+    # use a loop and yield
+    pass
+`,sol:`def tokens(n):
+    for i in range(1, n + 1):
+        yield f"T{i}"`,test:`import inspect
+assert inspect.isgeneratorfunction(tokens), "tokens must use yield (it should be a generator function, not return a list)"
+assert list(tokens(3)) == ["T1", "T2", "T3"], f"list(tokens(3)) gave {list(tokens(3))}"
+assert list(tokens(0)) == [], "tokens(0) should yield nothing"
+g = tokens(2)
+assert next(g) == "T1" and next(g) == "T2", "next() should hand out T1, then T2"`,h:'for i in range(1, n + 1): yield f"T{i}"'},
+  {q:'Write a generator read_jsonl(path, stats) that yields each parsed record of a JSON-lines file, and adds 1 to stats["bad"] for every line that is not valid JSON (skip that line). data/events.jsonl has 10 good lines and 1 bad one.',starter:`import json
+
+def read_jsonl(path, stats):
+    # open the file, loop over its lines,
+    # try json.loads; on json.JSONDecodeError count it and continue
+    pass
+`,sol:`import json
+
+def read_jsonl(path, stats):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                stats["bad"] += 1
+                continue
+            yield record`,test:`import inspect
+assert inspect.isgeneratorfunction(read_jsonl), "read_jsonl must be a generator: use yield"
+stats = {"bad": 0}
+recs = list(read_jsonl("data/events.jsonl", stats))
+assert len(recs) == 10, f"expected 10 good records, got {len(recs)}"
+assert stats["bad"] == 1, f"stats['bad'] should be 1, it is {stats['bad']}"
+assert recs[0]["event"] == "app_open" and isinstance(recs[0], dict), "each record should be a parsed dict"`,h:'with open(path) as f: for line in f: try: record = json.loads(line) except json.JSONDecodeError: stats["bad"] += 1; continue. Then yield record.'},
+  {q:'Write chunked(iterable, size) as a generator that yields lists of up to size items, including a last, shorter list. list(chunked(range(10), 4)) should be [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]].',starter:`def chunked(iterable, size):
+    # collect items into a list; yield it when it is full
+    pass
+`,sol:`def chunked(iterable, size):
+    batch = []
+    for item in iterable:
+        batch.append(item)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch`,test:`import inspect
+assert inspect.isgeneratorfunction(chunked), "chunked must be a generator: use yield"
+got = list(chunked(range(10), 4))
+assert got == [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]], f"got {got}. Did you yield the last, shorter batch?"
+assert list(chunked([], 3)) == [], "an empty input should give no batches (not an empty list)"
+assert list(chunked(range(4), 2)) == [[0, 1], [2, 3]], "exact multiples: no empty batch at the end. Use batch = [] rather than batch.clear()"`,h:'batch = []; append each item; when len(batch) == size: yield batch, then batch = [] (a new list). After the loop: if batch: yield batch.'},
+  {q:'Finish the pipeline: write a generator dedupe(rows) that drops rows whose order_id was already seen, then add up the amount per status into the dict revenue, looping over dedupe(clean(read_rows(...))) without building a list of rows.',starter:`import csv
+
+def read_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+def clean(rows):
+    for r in rows:
+        amount = r["amount"].strip()
+        if amount.isdigit():
+            yield {"order_id": int(r["order_id"]), "amount": int(amount),
+                   "status": r["status"].strip().upper()}
+
+def dedupe(rows):
+    # keep a set of order_ids already seen
+    pass
+
+revenue = {}
+# loop over dedupe(clean(read_rows("data/orders.csv")))
+`,sol:`import csv
+
+def read_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        yield from csv.DictReader(f)
+
+def clean(rows):
+    for r in rows:
+        amount = r["amount"].strip()
+        if amount.isdigit():
+            yield {"order_id": int(r["order_id"]), "amount": int(amount),
+                   "status": r["status"].strip().upper()}
+
+def dedupe(rows):
+    seen = set()
+    for r in rows:
+        if r["order_id"] not in seen:
+            seen.add(r["order_id"])
+            yield r
+
+revenue = {}
+for r in dedupe(clean(read_rows("data/orders.csv"))):
+    revenue[r["status"]] = revenue.get(r["status"], 0) + r["amount"]`,test:`import inspect
+assert inspect.isgeneratorfunction(dedupe), "dedupe must be a generator: use yield"
+assert list(dedupe([{"order_id": 1}, {"order_id": 1}, {"order_id": 2}])) == [{"order_id": 1}, {"order_id": 2}], "dedupe should keep the first row for each order_id"
+assert revenue == {"DELIVERED": 4915, "CANCELLED": 90, "OUT_FOR_DELIVERY": 348}, f"revenue is {revenue}. Expected DELIVERED 4915 (108 counted once), CANCELLED 90, OUT_FOR_DELIVERY 348"`,h:'In dedupe: seen = set(); for r in rows: if r["order_id"] not in seen: seen.add(...); yield r. Then revenue[s] = revenue.get(s, 0) + r["amount"].'},
+  {q:'Use itertools.groupby to count events per user. Sort user_ids first, then make counts a list of (user_id, count) pairs: [(1, 1), (2, 5), (4, 4)].',starter:`from itertools import groupby
+
+user_ids = [2, 2, 4, 2, 4, 2, 4, 2, 4, 1]
+counts = ...
+`,sol:`from itertools import groupby
+
+user_ids = [2, 2, 4, 2, 4, 2, 4, 2, 4, 1]
+counts = [(k, len(list(g))) for k, g in groupby(sorted(user_ids))]`,test:`assert isinstance(counts, list), "counts should be a list of (user_id, count) tuples"
+assert counts == [(1, 1), (2, 5), (4, 4)], f"counts is {counts}. Did you sort before groupby?"`,h:'[(k, len(list(g))) for k, g in groupby(sorted(user_ids))]'},
+  {q:'Write a decorator log_calls that prints "-> name(args)" before the call and "<- name = result" after it, returns the result, and keeps the name with functools.wraps. add_fee(260, fee=30) should print "-> add_fee(260, fee=30)" then "<- add_fee = 290".',starter:`import functools
+
+def log_calls(func):
+    # write the wrapper here: print before, call, print after, return
+    pass
+
+@log_calls
+def add_fee(amount, fee=0):
+    return amount + fee
+`,sol:`import functools
+
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        shown = ", ".join([repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()])
+        print(f"-> {func.__name__}({shown})")
+        result = func(*args, **kwargs)
+        print(f"<- {func.__name__} = {result!r}")
+        return result
+    return wrapper
+
+@log_calls
+def add_fee(amount, fee=0):
+    return amount + fee`,test:CAPT+`assert callable(add_fee), "log_calls must return a function (the wrapper)"
+out = {}
+lines = _printed(lambda: out.setdefault("r", add_fee(260, fee=30)))
+assert out["r"] == 290, f"the call should return 290, it returned {out['r']!r}. Does the wrapper return the result?"
+assert add_fee.__name__ == "add_fee", "use @functools.wraps(func) so the name stays add_fee"
+assert lines == ["-> add_fee(260, fee=30)", "<- add_fee = 290"], f"printed {lines}"
+assert _printed(lambda: add_fee(90)) == ["-> add_fee(90)", "<- add_fee = 90"], "check a call with no keyword arguments too"`,h:'shown = ", ".join([repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()]); print(f"-> {func.__name__}({shown})"); result = func(*args, **kwargs); print(f"<- {func.__name__} = {result!r}"); return result.'},
+  {q:'Write a decorator with a setting: fallback(value). The decorated function returns value instead of raising when it hits a ValueError. Then @fallback(0) on parse_amount makes parse_amount("32O") give 0.',starter:`import functools
+
+def fallback(value):
+    # three levels: settings → decorator(func) → wrapper(*args, **kwargs)
+    pass
+
+@fallback(0)
+def parse_amount(text):
+    return int(text.strip())
+`,sol:`import functools
+
+def fallback(value):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            try:
+                return func(*args, **kwargs)
+            except ValueError:
+                return value
+        return wrapper
+    return decorator
+
+@fallback(0)
+def parse_amount(text):
+    return int(text.strip())`,test:`assert callable(parse_amount), "fallback(0) must return a decorator, and the decorator must return a wrapper"
+assert parse_amount(" 260 ") == 260, "good input should still be parsed"
+assert parse_amount("32O") == 0, "a ValueError should give the fallback value 0"
+assert parse_amount("") == 0, "an empty string should give 0"
+assert parse_amount.__name__ == "parse_amount", "use @functools.wraps(func)"
+@fallback(None)
+def half(x):
+    if x < 0:
+        raise ValueError
+    return x / 2
+assert half(10) == 5 and half(-1) is None, "the fallback value must come from the setting"
+try:
+    parse_amount(None)
+    raise AssertionError("only ValueError should be caught: parse_amount(None) should raise AttributeError")
+except AttributeError:
+    pass`,h:'def fallback(value): def decorator(func): @functools.wraps(func) def wrapper(*args, **kwargs): try: return func(...) except ValueError: return value. Return wrapper, then return decorator.'},
+  {q:'Write a context manager change_dir(path) with @contextmanager that changes the working directory to path (os.chdir), and always changes back to where it started, even if the body raises.',starter:`import os
+from contextlib import contextmanager
+
+@contextmanager
+def change_dir(path):
+    # remember os.getcwd(), chdir, yield, and change back in finally
+    yield
+`,sol:`import os
+from contextlib import contextmanager
+
+@contextmanager
+def change_dir(path):
+    old = os.getcwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(old)`,test:`import os
+start = os.getcwd()
+with change_dir("data"):
+    assert os.getcwd() == os.path.join(start, "data"), f"inside the with, the directory should be data/, it is {os.getcwd()}"
+    assert os.path.exists("orders.csv"), "inside, orders.csv should be found without the data/ prefix"
+assert os.getcwd() == start, "after the with, change back to the start directory"
+try:
+    with change_dir("data"):
+        raise ValueError("boom")
+except ValueError:
+    pass
+now = os.getcwd()
+os.chdir(start)
+assert now == start, "after an error in the body you must still change back: use try/finally around yield"`,h:'old = os.getcwd(); os.chdir(path); try: yield; finally: os.chdir(old)'},
+  {q:'Write a class Section used as with Section("load"): it prints "start load" on enter and "end load ok" or "end load failed" on exit, and never swallows the error. __enter__ should return self.',starter:`class Section:
+    def __init__(self, name):
+        self.name = name
+    # write __enter__ and __exit__
+`,sol:`class Section:
+    def __init__(self, name):
+        self.name = name
+    def __enter__(self):
+        print("start", self.name)
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("end", self.name, "failed" if exc_type else "ok")
+        return False`,test:CAPT+`def _run():
+    with Section("load") as s:
+        assert isinstance(s, Section), "__enter__ should return self"
+    try:
+        with Section("clean"):
+            raise ValueError("bad row")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("the ValueError was swallowed: __exit__ must return False (or nothing)")
+lines = _printed(_run)
+assert lines == ["start load", "end load ok", "start clean", "end clean failed"], f"printed {lines}"`,h:'__enter__: print("start", self.name); return self. __exit__(self, exc_type, exc, tb): print("end", self.name, "failed" if exc_type else "ok"); return False.'}
+]});
+}
+</script>
+</body>
+</html>

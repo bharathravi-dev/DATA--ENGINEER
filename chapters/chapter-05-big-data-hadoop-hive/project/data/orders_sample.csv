@@ -1,0 +1,13 @@
+order_id,order_date,order_time,city,restaurant_id,restaurant_name,cuisine,customer_id,status,payment_method,total_amount
+101,2026-03-01,08:15:00,Bangalore,2,Udupi Upahar,South Indian,1,DELIVERED,UPI,260
+102,2026-03-01,20:40:00,Bangalore,3,Punjab Dhaba,North Indian,1,DELIVERED,CARD,778
+103,2026-03-02,13:05:00,Mumbai,4,Slice Street,Pizza,2,DELIVERED,UPI,448
+104,2026-03-02,09:00:00,Chennai,5,Chennai Tiffins,South Indian,3,DELIVERED,CASH,200
+105,2026-03-03,19:30:00,Bangalore,2,Udupi Upahar,South Indian,4,CANCELLED,UPI,90
+106,2026-03-04,21:10:00,Hyderabad,1,Biryani Junction,Biryani,7,DELIVERED,CARD,796
+107,2026-03-05,22:00:00,Mumbai,4,Slice Street,Pizza,2,DELIVERED,UPI,898
+108,2026-03-06,12:30:00,Mumbai,4,Slice Street,Pizza,6,DELIVERED,CASH,1046
+109,2026-03-07,13:45:00,Bangalore,3,Punjab Dhaba,North Indian,4,DELIVERED,UPI,339
+110,2026-03-08,08:20:00,Chennai,5,Chennai Tiffins,South Indian,3,DELIVERED,UPI,320
+111,2026-03-09,19:55:00,Bangalore,2,Udupi Upahar,South Indian,1,PREPARING,CARD,200
+112,2026-03-09,20:30:00,Hyderabad,1,Biryani Junction,Biryani,7,OUT_FOR_DELIVERY,UPI,348

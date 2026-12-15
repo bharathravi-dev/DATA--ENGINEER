@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 12: Dates, Times and Time Zones</title>
+<meta name="claude:search" content="An interactive Python lesson on dates, times and time zones for beginners, using a made-up food-delivery app as data. Readers run real Python in the browser to parse and format dates, do date arithmetic with timedelta, convert between UTC and India time with zoneinfo, handle daylight saving, read Unix timestamps and build backfill ranges and watermarks, with step-by-step visuals, a quiz and practice tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8);--g4:light-dark(#a35dc4,#c69be0)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure,.figure *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.figure.full{margin-top:18px}
+.mut{color:var(--mut)}
+p a[href]{color:var(--acc-ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+.k{color:var(--acc-ink);font-weight:600}
+.s,.c{color:var(--mut)}
+pre+pre,pre+p,p+pre,ul+pre,ol+pre,.tbl-wrap+p,p+.tbl-wrap{margin-top:10px}
+pre.out{background:var(--card);border-style:dashed}
+pre.out::before{content:"Output";display:block;font:600 12px "Inter",system-ui,sans-serif;color:var(--mut);margin-bottom:2px}
+pre.err{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pick.sm button{min-height:40px;padding:0 11px}
+#recap .cheat{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#recap .cheat code{white-space:pre;overflow-x:auto;font-size:13px}
+.mistakes{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+table.tbl td code{overflow-wrap:normal}
+.say{border-radius:10px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px;min-height:48px;margin:0;overflow-wrap:anywhere}
+.say.no{background:color-mix(in srgb,var(--bad) 6%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.say code{font-size:13px}
+.stepn{font-size:14px;color:var(--mut)}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ctl input[type=range]{flex:1 1 160px;height:32px;accent-color:var(--acc-ink)}
+.ctl output{font:700 15px "JetBrains Mono",monospace;min-width:3ch}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+.figure.full .ctl{max-width:640px}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+/* code shown line by line (stepper, house style from lesson 03) */
+.code{counter-reset:ln;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 0;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.code .ln{display:block;white-space:pre;padding:1px 12px 1px 40px;position:relative;border-left:3px solid transparent;transition:background .25s}
+.code .ln::before{counter-increment:ln;content:counter(ln);position:absolute;left:6px;width:24px;text-align:right;color:var(--mut);font-size:12px}
+.code .ln.on{background:color-mix(in srgb,var(--acc) 28%,transparent);border-left-color:var(--acc-ink)}
+.code .ln.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.stpw{display:grid;gap:10px}
+.stp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.vars{display:grid;gap:6px;margin-bottom:10px}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font:14px "JetBrains Mono",monospace;transition:background .3s,border-color .3s}
+.var>b{color:var(--mut);font-weight:600}
+.var>span{overflow-wrap:anywhere}
+.var.chg{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.sout{min-height:60px;background:var(--card);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sout:empty::before{content:"(nothing printed yet)";color:var(--mut)}
+.sout .e{color:var(--bad)}
+@media(max-width:700px){.stp{grid-template-columns:minmax(0,1fr)}}
+/* step 1: parts of a datetime */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr));gap:6px}
+.pc{border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--pan);display:grid;gap:0}
+.pc small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.pc b{font:600 15px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.pc.dt{border-color:color-mix(in srgb,var(--g2) 55%,transparent)}
+.pc.tm{border-color:color-mix(in srgb,var(--g3) 55%,transparent)}
+.pc.wk{border-style:dashed}
+.srcline{font:14px "JetBrains Mono",monospace;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px;background:var(--card);overflow-wrap:anywhere}
+/* step 2: ISO anatomy, step 3: matcher */
+.segs{display:flex;flex-wrap:wrap;gap:2px 0;font:600 20px "JetBrains Mono",monospace;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--pan)}
+.segs span{padding:0 1px 4px;border-bottom:4px solid transparent;position:relative}
+.segs .y{border-color:var(--g1)}.segs .m{border-color:var(--g2)}.segs .d{border-color:var(--g3)}.segs .t{border-color:var(--g4)}.segs .z{border-color:var(--acc-ink)}
+.segs .x{color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.result{font:14px/1.5 "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));overflow-wrap:anywhere}
+.result.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card));color:var(--bad)}
+.result small{display:block;font:600 12px "Inter",sans-serif;color:var(--mut)}
+.mt{display:flex;flex-wrap:wrap;gap:6px}
+.mcol{display:grid;gap:3px;justify-items:center;border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--card);min-width:44px;animation:pop .35s ease-out}
+.mcol code{font:600 14px "JetBrains Mono",monospace;color:var(--acc-ink)}
+.mcol b{font:600 16px "JetBrains Mono",monospace}
+.mcol small{font:500 11px "Inter",sans-serif;color:var(--mut);text-align:center}
+.mcol.lit{border-style:dashed;background:transparent}
+.mcol.lit code{color:var(--mut)}
+.mcol.warn{border-color:var(--bad)}
+.mcol.warn small{color:var(--bad)}
+/* step 4: verdict cards */
+.res3{display:grid;gap:6px}
+.res3>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font-size:14px}
+.res3>div>span:first-child{color:var(--mut)}
+.res3>div>span:last-child{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+.res3>div.ok{border-color:var(--acc)}
+.res3>div.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.res3>div.no>span:last-child{color:var(--bad)}
+@media(max-width:480px){.res3>div{grid-template-columns:minmax(0,1fr)}}
+/* step 6: strftime builder */
+.toks{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;align-items:center;padding:6px 8px;border:1px dashed var(--line2);border-radius:10px;background:var(--card)}
+.toks:empty::before{content:"(press code chips to build a format)";color:var(--mut);font-size:14px}
+.tk{display:grid;justify-items:center;gap:0;padding:2px 7px;border-radius:7px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));animation:pop .3s ease-out}
+.tk code{font:600 13px "JetBrains Mono",monospace;white-space:pre}
+.tk b{font:500 13px "JetBrains Mono",monospace;white-space:pre}
+.tk.lit{border-color:var(--line2);background:var(--pan)}
+.tk.lit b{color:var(--mut)}
+.tk.empty b{color:var(--bad)}
+.chipgrid{display:flex;flex-wrap:wrap;gap:5px}
+.chipgrid button{min-height:44px;min-width:44px;padding:0 9px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 13px "JetBrains Mono",monospace;cursor:pointer;display:grid;justify-items:center;align-content:center;line-height:1.2}
+.chipgrid button small{font:500 10px "Inter",sans-serif;color:var(--mut)}
+.chipgrid button:hover{border-color:var(--mut)}
+.chipgrid button.lit{border-style:dashed}
+/* rulers: one instant, several clocks */
+.rl{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 10px;align-items:center}
+.rname{font:600 13px "Inter",sans-serif;overflow-wrap:anywhere}
+.rname small{display:block;font:500 12px "JetBrains Mono",monospace;color:var(--mut)}
+.rtrack{position:relative;height:46px;border:1px solid var(--line2);border-radius:8px;background:var(--pan);overflow:hidden}
+.rtick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.rtick span{position:absolute;bottom:3px;left:3px;font:11px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
+.rtick.day{border-left:2px solid var(--mut)}
+.rtick span.dl{top:2px;bottom:auto;color:var(--ink);font-weight:600}
+.rtick.hot span{color:var(--bad);font-weight:600}
+.rband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 22%,transparent);border-left:2px solid var(--acc-ink);border-right:2px solid var(--acc-ink)}
+.rband.b2{background:color-mix(in srgb,var(--g2) 16%,transparent);border-color:var(--g2)}
+.rband.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:var(--bad)}
+.rband.soft{border:0;background:color-mix(in srgb,var(--mut) 12%,transparent)}
+.rdot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--g2);border:2px solid var(--card);transition:left .3s}
+.rdot.ok{background:var(--acc-ink)}
+.rdot.dim{background:var(--mut);opacity:.6}
+.rdot.bad{background:var(--bad)}
+.rdot.ring{background:var(--card);border:3px solid var(--bad)}
+.rdot i{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);font:600 10px "JetBrains Mono",monospace;font-style:normal;color:var(--ink);white-space:nowrap}
+.rdot.lo i{bottom:auto;top:13px}
+.rtrack.tall{height:80px}
+.rtrack.tall .rdot{top:34px}
+@media(min-width:861px){.split.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+pre.err{white-space:pre-wrap;overflow-wrap:anywhere}
+.rmark{position:absolute;top:0;bottom:0;width:0;border-left:3px solid var(--acc-ink);transition:left .3s}
+.rmark.ghost{border-left-style:dashed;border-left-color:var(--bad)}
+.rread{grid-column:2;font:13px "JetBrains Mono",monospace;overflow-wrap:anywhere;margin-top:-2px}
+.rread b{font-weight:600}
+.rl{container-type:inline-size}
+@container (max-width:540px){.rrow{grid-template-columns:minmax(0,1fr)}.rread{grid-column:1}.dense .rtick.odd span{display:none}}
+@media(max-width:600px){.rrow{grid-template-columns:minmax(0,1fr)}.rread{grid-column:1}.rtick.odd span{display:none}}
+.rtick.hot span{display:block!important}
+/* events gaps, month tiles, day strip, calendar */
+.gaps{display:flex;flex-wrap:wrap;gap:6px}
+.gaps span{padding:3px 10px;border-radius:99px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font:600 13px "JetBrains Mono",monospace;animation:pop .3s ease-out}
+.gaps span.neg{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mon{border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--pan);font-size:13px;display:grid;gap:2px;transition:background .3s,border-color .3s}
+.mon b{font:600 13px "Inter",sans-serif}
+.mon small{color:var(--mut);font-size:12px}
+.mon.from{border-color:var(--g2)}
+.mon.to{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.mon.to.clamp{border-color:var(--bad)}
+@media(max-width:560px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
+.dy{border:1px solid var(--line2);border-radius:8px;padding:3px 4px;text-align:center;background:var(--card);font:12px/1.3 "JetBrains Mono",monospace;transition:opacity .3s,background .3s,border-color .3s}
+.dy small{display:block;font:500 10px "Inter",sans-serif;color:var(--mut)}
+.dy.sel{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.dy.out{opacity:.4}
+.dy.lost{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card));text-decoration:line-through}
+.dy.wkend{background:var(--pan)}
+.paths{background:var(--card);border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:220px;overflow:auto}
+.cal{display:grid;grid-template-columns:minmax(0,3.2em) repeat(7,minmax(0,1fr));gap:4px}
+.cal>span{font:600 12px "Inter",sans-serif;color:var(--mut);text-align:center;padding:2px 0}
+.cal>button{min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;padding:0}
+.cal>button.we{background:var(--pan);color:var(--mut)}
+.cal>button.sel{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 26%,var(--card));color:var(--ink)}
+.cal>button.sel.we{background:color-mix(in srgb,var(--mut) 14%,var(--card));border-color:var(--line2);color:var(--mut);text-decoration:line-through}
+.cal>button.hol{border-style:dashed;border-color:var(--bad)}
+.cal>button.end{box-shadow:0 0 0 2px var(--acc-ink)}
+.cal>button.blank{visibility:hidden}
+.cal>.wk{font:600 12px "JetBrains Mono",monospace;color:var(--g2);display:flex;align-items:center;justify-content:center;border:1px dashed color-mix(in srgb,var(--g2) 45%,transparent);border-radius:8px}
+/* attach vs convert */
+.ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ac>div{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--pan);display:grid;gap:2px}
+.ac>div small{font:600 12px "Inter",sans-serif;color:var(--mut)}
+.ac>div b{font:600 15px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.ac>div.chg{border-color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.ac>div.no{border-color:var(--bad)}
+.ac>div.no b{color:var(--bad)}
+@media(max-width:560px){.ac{grid-template-columns:minmax(0,1fr)}}
+/* epoch */
+.digits{display:flex;flex-wrap:wrap;gap:2px;font:600 20px "JetBrains Mono",monospace}
+.digits span{padding:2px 4px;border-radius:5px;background:var(--pan);border:1px solid var(--line)}
+.digits span.ms{background:color-mix(in srgb,var(--g2) 16%,var(--card));border-color:color-mix(in srgb,var(--g2) 50%,transparent)}
+.wmlist{display:grid;gap:4px}
+.wmlist>div{display:grid;grid-template-columns:minmax(0,4em) minmax(0,7em) minmax(0,1fr);gap:8px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card);font:13px "JetBrains Mono",monospace}
+.wmlist>div>span:last-child{font-family:"Inter",sans-serif}
+.wmlist>div.new{border-color:var(--acc-ink)}
+.wmlist>div.dup{border-color:var(--g2)}
+.wmlist>div.miss{border-color:var(--bad)}
+.wmlist>div.miss>span:last-child{color:var(--bad)}
+.wmlist>div.skip{opacity:.5}
+@media(max-width:480px){.wmlist>div{grid-template-columns:minmax(0,4em) minmax(0,1fr)}.wmlist>div>span:last-child{grid-column:1/-1}}
+.term .p{color:var(--mut);user-select:none}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Dates, times and time zones</h1>
+      <p>Lesson 12 of the Python chapter. After this page you can read FoodRun's dates in any layout, do date maths without off-by-one mistakes, convert between UTC and India time correctly, and build the date ranges and watermarks that nightly pipelines run on.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Make <code>date</code>, <code>time</code> and <code>datetime</code> values and read their parts</li>
+        <li>Turn text into dates with <code>fromisoformat</code> and <code>strptime</code>, reject impossible dates, and accept several known formats</li>
+        <li>Turn dates back into text with <code>strftime</code>, <code>isoformat</code> and f-strings</li>
+        <li>Do date maths with <code>timedelta</code>: gaps in minutes, month ends, and day-by-day ranges for backfills</li>
+        <li>Tell <b>naive</b> from <b>aware</b> datetimes, keep data in UTC, convert to India time with <code>zoneinfo</code>, and survive daylight saving</li>
+        <li>Read Unix epoch timestamps, and use watermarks, business days and ISO weeks in pipelines</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 02–11, especially f-strings (02), loops (03), lists and dicts (04), functions (05), reading CSV and JSON lines (07), <code>try</code>/<code>except</code> and <code>ValueError</code> (08), generators (10) and imports (11). <b>New words here:</b> parse, ISO 8601, format code, <code>timedelta</code>, partition, backfill, UTC, time zone, offset, naive, aware, daylight saving time (DST), epoch, watermark, business day. Each is explained when it first appears.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 16</span>
+    <h2>How does Python hold a date?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun order 101 was placed on 1 March 2026 at 8:15 in the morning. Written as text, that is just characters. Python keeps it as a <b>date object</b> with named parts (year, month, day, hour, minute), so it can tell you the weekday, compare two orders, or add a week.</p>
+    <div class="split">
+      <div>
+        <p>The <code>datetime</code> module has four types. You import the ones you need by name:</p>
+<pre class="py">from datetime import date, time, datetime
+
+d = date(2026, 3, 1)
+t = time(8, 15)
+ts = datetime(2026, 3, 1, 8, 15)
+print(d)
+print(t)
+print(ts)
+print(ts.year, ts.month, ts.day, ts.hour, ts.minute)</pre>
+<pre class="out">2026-03-01
+08:15:00
+2026-03-01 08:15:00
+2026 3 1 8 15</pre>
+        <p style="margin-top:12px">The arguments go biggest unit first: year, month, day, then hour, minute, second. Each part is a normal <code>int</code>. A date also knows its weekday:</p>
+<pre class="py">from datetime import date
+
+d = date(2026, 3, 1)
+print(d.weekday(), d.isoweekday())
+print(d.strftime("%A"))
+print(repr(d))</pre>
+<pre class="out">6 7
+Sunday
+datetime.date(2026, 3, 1)</pre>
+        <p style="margin-top:12px"><code>weekday()</code> counts Monday as 0, so Sunday is 6. <code>isoweekday()</code> counts Monday as 1, so Sunday is 7. <code>strftime("%A")</code> gives the day's name; step 6 explains <code>strftime</code>. <code>print(d)</code> shows the friendly text, while <code>repr(d)</code> shows how Python would build it again. The Try-it box shows the <code>repr</code> when your last line is a bare value.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a FoodRun order</p>
+        <div class="pick sm" id="f1pick"></div>
+        <div class="srcline" id="f1src"></div>
+        <div class="pcards" id="f1cards"></div>
+        <p class="cap">The order's <code>order_time</code> as one <code>datetime</code>. Blue parts make the date, green parts the time. The dashed cards are worked out from the date: nobody stores the weekday.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:18px"><table class="tbl">
+      <tr><th>Type</th><th>Holds</th><th>FoodRun example</th></tr>
+      <tr><td><code>date</code></td><td>year, month, day</td><td>an order date, a daily partition</td></tr>
+      <tr><td><code>time</code></td><td>hour, minute, second, microsecond</td><td>Udupi Upahar opens at <code>time(7, 0)</code></td></tr>
+      <tr><td><code>datetime</code></td><td>a date and a time (and, from step 10, a time zone)</td><td>the moment an order was placed</td></tr>
+      <tr><td><code>timedelta</code></td><td>a length of time</td><td>7 days, 90 minutes (step 7)</td></tr>
+    </table></div>
+    <div class="callout"><h4>Common mistake: <code>import datetime</code>, then calling <code>datetime(...)</code></h4><p>The module and the type inside it have the same name. (The "Did you mean" hint is new in Python 3.12.) After <code>import datetime</code>, the name <code>datetime</code> is the module, and calling it fails:</p>
+<pre>import datetime
+datetime(2026, 3, 1)</pre>
+<pre class="err">TypeError: 'module' object is not callable. Did you mean: 'datetime.datetime(...)'?</pre>
+      <p style="margin-top:10px">Either write <code>from datetime import datetime</code> (this page does), or keep the module and write <code>datetime.datetime(2026, 3, 1)</code>. Pick one style per file.</p></div>
+    <details class="deeper"><summary>Go deeper: today, now, combine, and impossible values</summary><div>
+      <p><code>date.today()</code> and <code>datetime.now()</code> read the computer's clock, so they give a different answer every day. In this page the clock and the time zone come from your browser. That is why this lesson uses fixed dates everywhere: a pipeline should also be told which day to process, not read it from the clock (step 13).</p>
+      <p><code>datetime.combine(date(2026, 3, 1), time(8, 15))</code> joins a date and a time into a datetime, and <code>ts.date()</code> / <code>ts.time()</code> split one apart. Python checks every value when you build it, so <code>date(2026, 2, 30)</code> raises <code>ValueError: day is out of range for month</code> straight away. A datetime also has <code>second</code> and <code>microsecond</code> parts (millionths of a second), both 0 unless you give them.</p>
+      <p>All four types are <b>immutable</b>: you never change a date in place. Methods like <code>replace(day=1)</code> (step 8) and <code>+ timedelta(days=1)</code> (step 7) give you a new one.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 16</span>
+    <h2>How do you turn ISO text into a date? fromisoformat</h2>
+    <p class="plain"><b>In plain words:</b> files and APIs send dates as text, like <code>"2026-03-01"</code>. Text can't tell you the weekday or be added to. <b>Parsing</b> means reading the text and building a real date from it. When the text is in the standard year-month-day layout, one call does it.</p>
+    <div class="split">
+      <div>
+        <p>That standard layout is called <b>ISO 8601</b>: year, month, day, biggest unit first, each with a fixed number of digits (<code>2026-03-01</code>, never <code>2026-3-1</code>). A time can follow after a <code>T</code> or a space. ISO text has a bonus: sorting it as text also sorts it by time. <code>fromisoformat</code> reads it:</p>
+<pre class="py">from datetime import date, datetime
+
+d = date.fromisoformat("2026-03-01")
+ts = datetime.fromisoformat("2026-03-01 08:15:00")
+print(repr(d))
+print(repr(ts))
+print(ts.hour, ts.minute)</pre>
+<pre class="out">datetime.date(2026, 3, 1)
+datetime.datetime(2026, 3, 1, 8, 15)
+8 15</pre>
+        <p style="margin-top:12px">FoodRun's <code>orders</code> table stores <code>order_time</code> as ISO text. Parse it once, then use the parts:</p>
+<pre class="py">from datetime import datetime
+from foodrun import orders
+
+for o in orders[:3]:
+    ts = datetime.fromisoformat(o["order_time"])
+    print(o["order_id"], ts.date(), ts.hour)</pre>
+<pre class="out">101 2026-03-01 8
+102 2026-03-01 20
+103 2026-03-02 13</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick some text to parse</p>
+        <div class="pick sm" id="f2pick"></div>
+        <div class="segs" id="f2segs" aria-live="polite"></div>
+        <div class="legend"><span><i style="background:var(--g1)"></i>year</span><span><i style="background:var(--g2)"></i>month</span><span><i style="background:var(--g3)"></i>day</span><span><i style="background:var(--g4)"></i>time</span><span><i style="background:var(--acc-ink)"></i>offset from UTC</span></div>
+        <div id="f2res"></div>
+        <p class="cap">What <code>datetime.fromisoformat()</code> returns for each text, in Python 3.12. The last ones are not ISO, so it refuses them. The offset part is for step 10.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: version notes, and why ISO is fastest</summary><div>
+      <p><b>Python 3.11 changed <code>fromisoformat</code>.</b> Up to 3.10 it only read the exact text that <code>isoformat()</code> writes: no <code>Z</code> for UTC, no compact <code>20260301</code>. From 3.11 it reads almost any ISO 8601 text, including <code>2026-03-01T10:52:00Z</code>. Code that must run on 3.10 or older uses <code>ts.replace("Z", "+00:00")</code> on the text first; you will see that trick in older answers.</p>
+      <p><code>fromisoformat</code> is written in C for exactly one layout, so it is many times faster than <code>strptime</code> (step 3), which has to read a pattern first. With millions of rows, prefer ISO text in the files you write.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 16</span>
+    <h2>What about other layouts? strptime and format codes</h2>
+    <p class="plain"><b>In plain words:</b> row 107 of <code>data/orders.csv</code> says <code>05/03/2026</code>. <code>fromisoformat</code> can't read that. <code>strptime</code> can, if you also give it a <b>pattern</b> that says where each part sits: "day, slash, month, slash, 4-digit year".</p>
+    <div class="split wide">
+      <div>
+        <p><code>datetime.strptime(text, pattern)</code> means "string <b>p</b>arse time". The pattern is made of <b>format codes</b>, each a <code>%</code> and a letter, and plain characters that must appear exactly as written:</p>
+<pre class="py">from datetime import datetime
+
+ts = datetime.strptime("05/03/2026", "%d/%m/%Y")
+print(repr(ts))
+print(repr(ts.date()))
+ts2 = datetime.strptime("Mar 1, 2026 10:52 PM",
+                        "%b %d, %Y %I:%M %p")
+print(ts2)</pre>
+<pre class="out">datetime.datetime(2026, 3, 5, 0, 0)
+datetime.date(2026, 3, 5)
+2026-03-01 22:52:00</pre>
+        <p style="margin-top:12px"><code>strptime</code> always returns a <code>datetime</code>. When the text has no time, the time is midnight; add <code>.date()</code> to keep just the date. In the second example <code>%I</code> is the 12-hour clock, and <code>%p</code> turns 10 PM into 22.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a text and a pattern</p>
+        <div class="pick sm" id="f3pick"></div>
+        <div class="mt" id="f3cols"></div>
+        <div id="f3res"></div>
+        <p class="cap">Each code reads one piece of the text, left to right. Dashed boxes are plain characters that must match exactly. The red one shows the classic slip: <code>%M</code> is minutes, not months.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:18px"><table class="tbl">
+      <tr><th>Code</th><th>Meaning</th><th>For order 109, 2026-03-07 13:45</th></tr>
+      <tr><td><code>%Y</code> / <code>%y</code></td><td>4-digit / 2-digit year</td><td><code>2026</code> / <code>26</code></td></tr>
+      <tr><td><code>%m</code></td><td>month, 01–12</td><td><code>03</code></td></tr>
+      <tr><td><code>%d</code></td><td>day of the month, 01–31</td><td><code>07</code></td></tr>
+      <tr><td><code>%H</code> / <code>%I</code></td><td>hour, 00–23 / 01–12</td><td><code>13</code> / <code>01</code></td></tr>
+      <tr><td><code>%M</code></td><td><b>minute</b>, 00–59</td><td><code>45</code></td></tr>
+      <tr><td><code>%S</code></td><td>second</td><td><code>00</code></td></tr>
+      <tr><td><code>%p</code></td><td>AM / PM</td><td><code>PM</code></td></tr>
+      <tr><td><code>%b</code> / <code>%B</code></td><td>short / full month name</td><td><code>Mar</code> / <code>March</code></td></tr>
+      <tr><td><code>%a</code> / <code>%A</code></td><td>short / full weekday name</td><td><code>Sat</code> / <code>Saturday</code></td></tr>
+      <tr><td><code>%j</code></td><td>day of the year, 001–366</td><td><code>066</code></td></tr>
+      <tr><td><code>%z</code></td><td>offset from UTC (step 10)</td><td><code>+0530</code> for India time; empty here</td></tr>
+      <tr><td><code>%f</code></td><td>microseconds, 6 digits</td><td><code>000000</code></td></tr>
+    </table></div>
+    <div class="callout"><h4>Common mistake: <code>%M</code> for month</h4><p>Python uses lower-case <code>%m</code> for month and upper-case <code>%M</code> for minute. Swap them and you get no error, just a wrong date: the month becomes minutes and the month falls back to January.</p>
+<pre class="py">from datetime import datetime
+
+print(datetime.strptime("2026-03-05", "%Y-%M-%d"))</pre>
+<pre class="out">2026-01-05 00:03:00</pre>
+      <p style="margin-top:10px">Spark and Java patterns are the other way round: <code>MM</code> is month and <code>mm</code> is minute. Moving code between them is where this bug is born.</p></div>
+    <details class="deeper"><summary>Go deeper: how strict is strptime? And in PySpark</summary><div>
+      <p><code>strptime</code> accepts single digits for numbers: <code>datetime.strptime("5/3/2026", "%d/%m/%Y")</code> works. It does not skip spaces you didn't put in the pattern, so <code>"07/03/2026 "</code> with a trailing space fails; call <code>.strip()</code> on the text first. <code>%b</code>, <code>%B</code>, <code>%a</code>, <code>%A</code> and <code>%p</code> use the computer's language settings (the "locale"); on an English system they are the English names.</p>
+      <p><b>In PySpark</b> the same parse is <code>F.to_date("order_date", "dd/MM/yyyy")</code>, and a timestamp is <code>F.to_timestamp("ts", "yyyy-MM-dd HH:mm:ss")</code>. Note the Java letters: <code>MM</code> month, <code>mm</code> minute, <code>HH</code> 24-hour.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 16</span>
+    <h2>What happens with an impossible date?</h2>
+    <p class="plain"><b>In plain words:</b> there is no 30 February. A check that only looks at the shape of the text ("4 digits, dash, 2 digits, dash, 2 digits") happily accepts <code>2026-02-30</code>. Real parsing knows the calendar, so it refuses, and that refusal is how you find bad rows.</p>
+    <div class="split">
+      <div>
+        <p>Both parsers raise <code>ValueError</code>, the error from lesson 08 for "right type, wrong value":</p>
+<pre>date.fromisoformat("2026-02-30")</pre>
+<pre class="err">ValueError: day is out of range for month</pre>
+<pre>datetime.strptime("2026-13-01", "%Y-%m-%d")</pre>
+<pre class="err">ValueError: time data '2026-13-01' does not match format '%Y-%m-%d'</pre>
+        <p style="margin-top:12px">A regular expression from lesson 06 only checks the shape, so it lets the bad date through:</p>
+<pre class="py">import re
+from datetime import date
+
+raw = "2026-02-30"
+print(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw)))
+try:
+    date.fromisoformat(raw)
+except ValueError as e:
+    print("rejected:", e)</pre>
+<pre class="out">True
+rejected: day is out of range for month</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a value from a messy file</p>
+        <div class="pick sm" id="f4pick"></div>
+        <div class="res3" id="f4res" aria-live="polite"></div>
+        <p class="cap">Three ways to check the same text. Only real parsing knows that 2026 is not a leap year. Notice that <code>strptime</code> is a little looser than <code>fromisoformat</code>: it accepts <code>2026-3-1</code>.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px">Put the parse in a <code>try</code> and you have a validator. Here it finds the one bad date in FoodRun's messy orders file:</p>
+<pre class="py">import csv
+from datetime import date
+
+with open("data/orders.csv", encoding="utf-8", newline="") as f:
+    for row in csv.DictReader(f):
+        try:
+            date.fromisoformat(row["order_date"])
+        except ValueError:
+            print("bad date:", row["order_id"], row["order_date"])</pre>
+<pre class="out">bad date: 107 05/03/2026</pre>
+    <details class="deeper"><summary>Go deeper: reject, skip or quarantine?</summary><div>
+      <p>What to do with a bad date is a business choice, the same as for the bad amounts in lesson 08. A strict loader raises and stops. A forgiving one logs a warning with the row's id and the raw text, and writes the row to a "rejects" file for someone to fix. Never quietly turn a bad date into <code>None</code> or today's date: the row then lands in the wrong day's report and nobody notices.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 16</span>
+    <h2>How do you accept more than one format?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's orders file mostly says <code>2026-03-05</code>, but one row says <code>05/03/2026</code>. Make a short list of the layouts you know the source uses, try them in order, take the first that works, and raise a clear error if none does.</p>
+    <div class="split">
+      <div>
+        <p>This is a loop from lesson 03 around the <code>try</code>/<code>except</code> from lesson 08, inside a function from lesson 05:</p>
+<pre class="py">from datetime import datetime
+
+FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%b-%Y")
+
+def parse_date(raw, formats=FORMATS):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+print(parse_date("2026-03-05"))
+print(parse_date("05/03/2026"))
+print(parse_date("05-Mar-2026"))</pre>
+<pre class="out">2026-03-05
+2026-03-05
+2026-03-05</pre>
+        <p style="margin-top:12px"><code>return</code> leaves the function as soon as one format works, so the later formats are never tried. <code>continue</code> moves on to the next format. Only when every format has failed does the loop end and the <code>raise</code> run, so <code>parse_date("03/25/2026")</code> raises <code>ValueError: unrecognised date: '03/25/2026'</code>.</p>
+      </div>
+      <div>
+        <p>Read it with the stepper below: one format at a time, a failure caught by <code>except</code>, and either an early <code>return</code> or the final <code>raise</code>.</p>
+      </div>
+    </div>
+    <div class="figure full"><div id="f5"></div><p class="cap">Press Next step to watch <code>parse_date</code> try each format. The red line is where <code>strptime</code> raises; <code>except</code> catches it and the loop moves on.</p></div>
+    <div class="callout"><h4>Common mistake: guessing what <code>03/04/2026</code> means</h4><p>In India and the UK it is 3 April. In the US it is 4 March. Both formats accept it, so whichever comes first in your list silently wins:</p>
+<pre class="py">from datetime import datetime
+
+raw = "03/04/2026"
+print(datetime.strptime(raw, "%d/%m/%Y").date())   # day first: India, UK
+print(datetime.strptime(raw, "%m/%d/%Y").date())   # month first: US</pre>
+<pre class="out">2026-04-03
+2026-03-04</pre>
+      <p style="margin-top:10px">Never put both in one list. Ask the team that owns the source which layout it sends, write that down, and use only those formats. The order of the list is a business decision, not a coding one.</p></div>
+    <details class="deeper"><summary>Go deeper: libraries that guess, and pandas</summary><div>
+      <p><code>dateutil.parser.parse("05/03/2026")</code> from the <code>python-dateutil</code> package guesses the layout (month first unless you pass <code>dayfirst=True</code>). That is handy for a one-off look at a file, and risky in a pipeline, for the reason above. pandas has <code>pd.to_datetime(col, format="%d/%m/%Y", errors="coerce")</code>, which turns bad values into <code>NaT</code> ("not a time") instead of raising; lesson 15 uses it.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 16</span>
+    <h2>How do you turn a date back into text? strftime</h2>
+    <p class="plain"><b>In plain words:</b> parsing goes from text to a date. Formatting goes the other way: from a date to text in the layout you want, such as <code>07-Mar-2026</code> on a receipt or <code>20260307</code> in a file name. The same format codes work in both directions.</p>
+    <div class="split wide">
+      <div>
+        <p><code>ts.strftime(pattern)</code> means "string <b>f</b>ormat time". <code>isoformat()</code> gives the ISO layout from step 2. Inside an f-string, put the pattern after a colon:</p>
+<pre class="py">from datetime import datetime
+
+ts = datetime(2026, 3, 7, 13, 45)          # order 109
+print(ts.isoformat())
+print(ts.strftime("%Y-%m-%d %H:%M:%S"))
+print(ts.strftime("%d-%b-%Y"), ts.strftime("%Y%m%d"))
+print(f"{ts:%Y/%m/%d}")
+print(f"Placed {ts:%a %d %b, %I:%M %p}")</pre>
+<pre class="out">2026-03-07T13:45:00
+2026-03-07 13:45:00
+07-Mar-2026 20260307
+2026/03/07
+Placed Sat 07 Mar, 01:45 PM</pre>
+        <p style="margin-top:12px">A memory aid: <b>p</b>arse is <code>strptime</code>, <b>f</b>ormat is <code>strftime</code>. <code>strptime</code> is called on the type (<code>datetime.strptime(text, ...)</code>); <code>strftime</code> is called on a value (<code>ts.strftime(...)</code>).</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">Build a pattern for <code>ts = datetime(2026, 3, 7, 13, 45)</code></p>
+        <div class="chipgrid" id="f6codes"></div>
+        <div class="toks" id="f6toks" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn" id="f6undo">Remove last</button><button type="button" class="btn" id="f6clear">Clear</button></div>
+        <div class="pick sm" id="f6pre"></div>
+        <div id="f6out"></div>
+        <p class="cap">Each chip adds one code (or a plain character) to the pattern, and the box shows what that piece prints. <code>%z</code> prints nothing here, because <code>ts</code> has no time zone yet.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: storing display text, then sorting it</h4><p>The result of <code>strftime</code> is a <code>str</code>. Text sorts character by character, so day-first text sorts by day, not by date:</p>
+<pre class="py">print(sorted(["05/03/2026", "28/02/2026", "01/03/2026"]))</pre>
+<pre class="out">['01/03/2026', '05/03/2026', '28/02/2026']</pre>
+      <p style="margin-top:10px">28 February should come first. Keep dates as <code>date</code> objects (or ISO text) while you work and store, and format them for people only at the very end.</p></div>
+    <details class="deeper"><summary>Go deeper: isoformat options, and in PySpark</summary><div>
+      <p><code>isoformat()</code> takes <code>sep</code> and <code>timespec</code>: <code>ts.isoformat(sep=" ", timespec="minutes")</code> gives <code>'2026-03-07 13:45'</code>. Codes without a leading zero (<code>%-d</code> on Linux and macOS, <code>%#d</code> on Windows) are not portable; build the text with <code>f"{ts.day}"</code> instead.</p>
+      <p><b>In PySpark:</b> <code>F.date_format("order_time", "yyyy-MM")</code> formats, again with Java letters.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 16</span>
+    <h2>How much time is between two moments? timedelta</h2>
+    <p class="plain"><b>In plain words:</b> Bhavna opened the app at 21:10 and paid at 22:00. Subtract the two moments and Python gives you 50 minutes, as a <b><code>timedelta</code></b>: a length of time. Add a timedelta to a date and you move the date.</p>
+    <div class="split wide">
+      <div>
+        <p>Make a timedelta from <code>days</code>, <code>hours</code>, <code>minutes</code> or <code>seconds</code>. Adding moves forward; subtracting two dates gives the gap:</p>
+<pre class="py">from datetime import date, timedelta
+
+d = date(2026, 3, 1)
+print(d + timedelta(days=7))
+print(d - timedelta(days=1))
+gap = date(2026, 3, 22) - date(2026, 1, 5)
+print(repr(gap), gap.days)</pre>
+<pre class="out">2026-03-08
+2026-02-28
+datetime.timedelta(days=76) 76</pre>
+        <p style="margin-top:12px">Going back a day from 1 March lands on 28 February: the calendar is handled for you. For datetimes, <code>total_seconds()</code> turns the gap into one number:</p>
+<pre class="py">from datetime import datetime, timedelta
+
+opened = datetime(2026, 3, 5, 21, 10)
+paid = datetime(2026, 3, 5, 22, 0)
+wait = paid - opened
+print(wait)
+print(wait.total_seconds() / 60)
+print(wait &gt; timedelta(minutes=45))</pre>
+<pre class="out">0:50:00
+50.0
+True</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">App events from <code>data/events.jsonl</code> (times in UTC)</p>
+        <div class="pick sm" id="f7user"></div>
+        <div class="pick sm" id="f7order"></div>
+        <div id="f7rl"></div>
+        <p class="lbl">Minutes between one event and the next</p>
+        <div class="gaps" id="f7gaps" aria-live="polite"></div>
+        <p class="cap">The file is out of time order. Take the gaps in file order and you get a negative gap (red): the "next" event happened earlier. Sort by time first, then subtract neighbours.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>.seconds</code> instead of <code>.total_seconds()</code></h4><p>A timedelta stores days and seconds separately. <code>.seconds</code> is only the part left over after whole days, so a gap of one day and five minutes looks like five minutes:</p>
+<pre class="py">from datetime import timedelta
+
+gap = timedelta(days=1, minutes=5)
+print(gap.seconds, gap.total_seconds())</pre>
+<pre class="out">300 86700.0</pre>
+      <p style="margin-top:10px">Use <code>total_seconds()</code> whenever you want the whole length as a number.</p></div>
+    <details class="deeper"><summary>Go deeper: negative gaps, whole minutes, mixing types</summary><div>
+      <p>A negative timedelta prints oddly: <code>datetime(2026, 3, 5, 21, 10) - datetime(2026, 3, 5, 21, 45)</code> shows <code>-1 day, 23:25:00</code>, meaning "minus one day plus 23 h 25 min", which is −35 minutes. <code>total_seconds()</code> gives the plain <code>-2100.0</code>. To count whole minutes, divide one timedelta by another: <code>wait // timedelta(minutes=1)</code> is <code>50</code>.</p>
+      <p>You can't subtract a <code>datetime</code> from a <code>date</code>: <code>TypeError: unsupported operand type(s) for -: 'datetime.date' and 'datetime.datetime'</code>. Turn one into the other first (<code>ts.date()</code>). <b>In PySpark:</b> <code>F.date_add("d", 7)</code> and <code>F.datediff("d2", "d1")</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 16</span>
+    <h2>How do you add a month?</h2>
+    <p class="plain"><b>In plain words:</b> "a month later" is not a fixed number of days: months have 28, 29, 30 or 31. So <code>timedelta</code> has no <code>months</code>. To move by months you change the month number yourself, and when the day doesn't exist in the new month (31 January + 1 month), you use the last day of that month instead.</p>
+    <div class="split wide">
+      <div>
+        <p><code>calendar.monthrange(year, month)</code> returns two things: the weekday of the 1st, and how many days the month has. Python 3.12 prints the weekday by name, <code>calendar.SUNDAY</code> (it still equals 6; older versions print <code>(6, 28)</code>). <code>d.replace(...)</code> gives a copy of <code>d</code> with some parts changed:</p>
+<pre class="py">import calendar
+from datetime import date
+
+def month_start(d):
+    return d.replace(day=1)
+
+def month_end(d):
+    last = calendar.monthrange(d.year, d.month)[1]
+    return d.replace(day=last)
+
+print(calendar.monthrange(2026, 2))
+print(month_start(date(2026, 3, 15)))
+print(month_end(date(2026, 2, 10)))</pre>
+<pre class="out">(calendar.SUNDAY, 28)
+2026-03-01
+2026-02-28</pre>
+        <p style="margin-top:12px">To add <code>n</code> months, count months from year 0 with <code>divmod</code> (lesson 02), then <b>clamp</b> the day: keep it, unless the new month is shorter.</p>
+<pre class="py">import calendar
+from datetime import date
+
+def add_months(d, n):
+    y, m = divmod(d.month - 1 + n, 12)
+    year, month = d.year + y, m + 1
+    last = calendar.monthrange(year, month)[1]
+    day = min(d.day, last)
+    return d.replace(year=year, month=month, day=day)
+
+print(add_months(date(2026, 1, 31), 1))
+print(add_months(date(2026, 11, 15), 3))
+print(add_months(date(2026, 3, 31), -1))</pre>
+<pre class="out">2026-02-28
+2027-02-15
+2026-02-28</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <p class="lbl">Start date in January 2026</p>
+          <div class="pick sm" id="f8day"></div>
+          <label>Months to add <input type="range" id="f8n" min="0" max="11" value="1"><output id="f8nv">1</output></label>
+        </div>
+        <div class="months" id="f8m"></div>
+        <div id="f8res"></div>
+        <p class="cap">Each tile shows how many days that month has. Start on the 31st and add months: most months are shorter, so the day is clamped (red edge).</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: relativedelta, and why clamping is a choice</summary><div>
+      <p>The <code>python-dateutil</code> package has <code>relativedelta</code>: <code>date(2026, 1, 31) + relativedelta(months=1)</code> gives <code>2026-02-28</code>, with the same clamping. Note that clamping is not reversible: 31 Jan + 1 month − 1 month is 28 Jan. For billing or subscriptions, write the rule down ("renews on the last day if the day is missing") and test it with month ends and 29 February (<code>calendar.isleap(2028)</code> is <code>True</code>).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 16</span>
+    <h2>How do you list every day between two dates?</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's nightly job loads one day of orders into its own folder, such as <code>orders/dt=2026-03-01/</code>. Each such folder is a <b>partition</b>. If the job was broken for three days, you rerun it for each missed day: a <b>backfill</b>. For that you need the list of days from a start date to an end date.</p>
+    <div class="split">
+      <div>
+        <p>The number of days is <code>(end - start).days + 1</code>: the <code>+ 1</code> includes the end day. A generator from lesson 10 hands the dates out one at a time:</p>
+<pre class="py">from datetime import date, timedelta
+
+def date_range(start, end):
+    """Yield every date from start to end, inclusive."""
+    for n in range((end - start).days + 1):
+        yield start + timedelta(days=n)
+
+days = date_range(date(2026, 2, 27), date(2026, 3, 2))
+print([d.isoformat() for d in days])
+for d in date_range(date(2026, 3, 1), date(2026, 3, 3)):
+    print(f"orders/dt={d:%Y-%m-%d}/")</pre>
+<pre class="out">['2026-02-27', '2026-02-28', '2026-03-01', '2026-03-02']
+orders/dt=2026-03-01/
+orders/dt=2026-03-02/
+orders/dt=2026-03-03/</pre>
+        <p style="margin-top:12px">The range crosses from February into March without any special code, because adding a timedelta already knows the calendar.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl">
+          <label>start <select id="f9a"></select></label>
+          <label>end <select id="f9b"></select></label>
+          <label><input type="checkbox" id="f9off"> forget the <code>+ 1</code></label>
+        </div>
+        <div class="days" id="f9days"></div>
+        <p class="lbl">Partitions to rerun</p>
+        <pre class="paths" id="f9paths" aria-live="polite"></pre>
+        <p class="cap">Every shaded day gets its own partition path. Tick "forget the + 1" to see the classic off-by-one bug: the end day is silently skipped.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: newest first, hourly partitions, and schedulers</summary><div>
+      <p>For "the previous 7 days, newest first", count backwards from the run date: <code>[run_date - timedelta(days=n) for n in range(1, 8)]</code> (practice task 8). Hourly partitions add a level: <code>f"orders/dt={ts:%Y-%m-%d}/hr={ts:%H}/"</code>. Schedulers such as Airflow hand each run its own date (its "logical date"), so a backfill is just the same job run once per date; your code should take that date as an argument, never call <code>date.today()</code>. pandas has <code>pd.date_range(start, end, freq="D")</code> (lesson 15).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 16</span>
+    <h2>Which 10 o'clock? Naive and aware datetimes, and UTC</h2>
+    <p class="plain"><b>In plain words:</b> "10:00 on 1 March" is a different moment in Bengaluru and in London. A clock reading alone doesn't say which. Python calls a datetime without a time zone <b>naive</b>: just the numbers on a clock. A datetime that carries its time zone is <b>aware</b>: it names one exact moment on Earth.</p>
+    <div class="split">
+      <div>
+        <p>The world's reference clock is <b>UTC</b> (Coordinated Universal Time). It never changes for summer. Every other zone is an <b>offset</b> from it: India Standard Time (IST) is UTC+5:30 all year. To make an aware datetime, pass <code>tzinfo=</code>:</p>
+<pre class="py">from datetime import datetime, timezone
+
+naive = datetime(2026, 3, 1, 4, 30)
+aware = datetime(2026, 3, 1, 4, 30, tzinfo=timezone.utc)
+print(naive, naive.tzinfo)
+print(aware, aware.tzinfo)
+print(aware.isoformat())</pre>
+<pre class="out">2026-03-01 04:30:00 None
+2026-03-01 04:30:00+00:00 UTC
+2026-03-01T04:30:00+00:00</pre>
+        <p style="margin-top:12px">The <code>+00:00</code> at the end is the offset: this clock reading is 0 hours ahead of UTC. ISO text with an offset (<code>2026-03-01T10:00:00+05:30</code>) is unambiguous; ISO text without one is not. <code>datetime.now(timezone.utc)</code> gives the current moment, aware, in UTC.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label>The moment, in UTC <input type="range" id="f10t" min="0" max="72" value="21"><output id="f10v"></output></label></div>
+        <div id="f10rl"></div>
+        <p class="cap">One moment (the line), read on three clocks. Shaded is "1 March" on each clock: the zones' days start at different moments. New York is UTC−5 until 8 March.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: mixing naive and aware</h4><p>Python refuses to guess what zone a naive datetime is in. <code>==</code> just says <code>False</code>; ordering and subtracting raise:</p>
+<pre>datetime(2026, 3, 1, 10, 0) &lt; datetime(2026, 3, 1, 4, 30, tzinfo=timezone.utc)</pre>
+<pre class="err">TypeError: can't compare offset-naive and offset-aware datetimes</pre>
+      <p style="margin-top:10px">Subtracting gives <code>TypeError: can't subtract offset-naive and offset-aware datetimes</code>. The fix is never to strip the zone: make every datetime in a pipeline aware, as early as possible.</p></div>
+    <details class="deeper"><summary>Go deeper: utcnow() is deprecated</summary><div>
+      <p><code>datetime.utcnow()</code> looks like the right call but returns a <b>naive</b> datetime: UTC numbers with no zone attached, so the next person reads it as local time. Since Python 3.12 it is deprecated, and calling it prints a warning on stderr:</p>
+<pre class="err">DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).</pre>
+      <p style="margin-top:10px">Use <code>datetime.now(timezone.utc)</code>. Since 3.11, <code>datetime.UTC</code> is another name for <code>timezone.utc</code>. <code>datetime.utcfromtimestamp()</code> is deprecated for the same reason (step 14 shows the fix).</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 16</span>
+    <h2>How do you move between zones? astimezone and replace</h2>
+    <p class="plain"><b>In plain words:</b> two different jobs. <b>Converting</b> keeps the moment and changes the clock: 04:30 UTC is 10:00 in Bengaluru. <b>Attaching</b> keeps the clock and says which zone it was read in: "this 10:00 came from an Indian system". Converting uses <code>astimezone()</code>; attaching uses <code>replace(tzinfo=...)</code>.</p>
+    <div class="split">
+      <div>
+        <p>Zones have names like <code>"Asia/Kolkata"</code> (India), <code>"Europe/London"</code> and <code>"America/New_York"</code>. The standard-library module <code>zoneinfo</code> (Python 3.9+) turns a name into a time zone:</p>
+<pre class="py">from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+utc_ts = datetime(2026, 3, 1, 4, 30, tzinfo=timezone.utc)
+ist = utc_ts.astimezone(ZoneInfo("Asia/Kolkata"))
+print(ist)
+print(utc_ts == ist)</pre>
+<pre class="out">2026-03-01 10:00:00+05:30
+True</pre>
+        <p style="margin-top:12px">Different clock, same moment, so <code>==</code> is <code>True</code>. Now the other job: a FoodRun restaurant tablet sends naive times, and its manual says they are India time. Attach the zone, then convert to UTC for storage:</p>
+<pre class="py">from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+naive = datetime(2026, 3, 1, 10, 0)
+aware = naive.replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+print(aware)
+print(aware.astimezone(timezone.utc))</pre>
+<pre class="out">2026-03-01 10:00:00+05:30
+2026-03-01 04:30:00+00:00</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Start: <code>naive = datetime(2026, 3, 1, 10, 0)</code>, read on an Indian clock</p>
+        <div class="pick sm" id="f11pick"></div>
+        <div class="ac" id="f11cards"></div>
+        <div id="f11rl"></div>
+        <p class="say" id="f11say" aria-live="polite"></p>
+        <p class="cap">The line marks the moment each choice describes. The dashed red line is where the order really happened.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: attaching the wrong zone</h4><p><code>naive.replace(tzinfo=timezone.utc)</code> on an Indian clock reading does not convert anything. It claims the 10:00 was read on a UTC clock, which moves the moment 5½ hours later. Every report built on it is off by 5:30. Attach the zone the source really used, then convert.</p></div>
+    <details class="deeper"><summary>Go deeper: fixed offsets, the local zone, tzdata and pytz</summary><div>
+      <p><code>timezone(timedelta(hours=5, minutes=30))</code> is a <b>fixed offset</b> with no name. It is fine for IST, which never changes, but wrong for zones with daylight saving (next step). A misspelt zone name raises:</p>
+<pre class="err">zoneinfo._common.ZoneInfoNotFoundError: 'No time zone found with key Asia/Bangalore'</pre>
+      <p style="margin-top:10px">India's zone is called <code>Asia/Kolkata</code> (older systems: <code>Asia/Calcutta</code>). Calling <code>.astimezone()</code> on a <b>naive</b> datetime assumes the computer's own zone; in this page that is your browser's zone, so results differ between readers. Always attach first.</p>
+      <p><b>Where the zone data comes from:</b> on Linux and macOS, <code>zoneinfo</code> reads the system's time zone files. Windows has none, so you <code>pip install tzdata</code>. This browser Python is like Windows: the page loads the <code>tzdata</code> package for you whenever your code mentions <code>zoneinfo</code>.</p>
+      <p>Older code uses the <code>pytz</code> package, where you must call <code>tz.localize(naive)</code> instead of <code>replace</code>. With <code>zoneinfo</code>, <code>replace</code> is correct. <b>In PySpark:</b> <code>F.from_utc_timestamp("ts", "Asia/Kolkata")</code> and <code>F.to_utc_timestamp(...)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- STEP 12 -->
+<section class="band" id="step-12">
+  <div class="in">
+    <span class="step-no">Step 12 of 16</span>
+    <h2>Why do some clocks jump an hour? Daylight saving time</h2>
+    <p class="plain"><b>In plain words:</b> India's clocks never change. In the UK, the US and much of Europe, clocks move forward one hour in spring and back one hour in autumn: <b>daylight saving time</b> (DST). So London's offset from UTC is +0 in winter and +1 in summer. A named zone knows those dates; a fixed offset doesn't.</p>
+    <div class="split">
+      <div>
+        <p>The same named zone gives a different offset in January and July:</p>
+<pre class="py">from datetime import datetime
+from zoneinfo import ZoneInfo
+
+ny = ZoneInfo("America/New_York")
+winter = datetime(2026, 1, 15, 12, 0, tzinfo=ny)
+summer = datetime(2026, 7, 15, 12, 0, tzinfo=ny)
+print(winter.isoformat(), winter.tzname())
+print(summer.isoformat(), summer.tzname())
+print(winter.utcoffset())</pre>
+<pre class="out">2026-01-15T12:00:00-05:00 EST
+2026-07-15T12:00:00-04:00 EDT
+-1 day, 19:00:00</pre>
+        <p style="margin-top:12px">The last line is −5 hours, printed the odd timedelta way from step 7 ("minus a day, plus 19 hours"). DST makes two awkward hours each year. In spring a local hour <b>never happens</b> (a gap). In autumn a local hour <b>happens twice</b> (an overlap), and Python tells the two apart with <code>fold</code>: 0 for the first time, 1 for the second.</p>
+<pre class="py">from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+london = ZoneInfo("Europe/London")
+first = datetime(2026, 10, 25, 1, 30, tzinfo=london)
+second = first.replace(fold=1)
+for ts in (first, second):
+    utc = ts.astimezone(timezone.utc)
+    print(ts.isoformat(), utc.time())</pre>
+<pre class="out">2026-10-25T01:30:00+01:00 00:30:00
+2026-10-25T01:30:00+00:00 01:30:00</pre>
+      </div>
+      <div class="figure">
+        <div class="pick sm" id="f12pick"></div>
+        <div class="ctl"><label>The moment, in UTC <input type="range" id="f12t" min="0" max="10" value="3"><output id="f12v"></output></label></div>
+        <div id="f12rl"></div>
+        <p class="say" id="f12say" aria-live="polite"></p>
+        <p class="cap">The UTC row ticks evenly. The London row is what clocks in London show at that moment. Red labels mark the jump: in spring 01:00–01:59 is skipped; in autumn it is shown twice.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a fixed offset for a DST zone</h4><p>Writing New York as <code>timezone(timedelta(hours=-5))</code> is right in January and an hour wrong from March to November. Use the named zone <code>ZoneInfo("America/New_York")</code> and let it pick the offset for each date. For India a fixed +05:30 happens to work, but the named zone <code>Asia/Kolkata</code> is still clearer.</p></div>
+    <details class="deeper"><summary>Go deeper: the gap, and date maths across DST</summary><div>
+      <p>A time in the gap doesn't exist. Python doesn't raise; with <code>fold=0</code> it uses the offset from before the jump, so <code>datetime(2026, 3, 29, 1, 30, tzinfo=london)</code> is treated as 01:30+00:00, and converting it to UTC and back shows <code>02:30+01:00</code>. If your source might send gap times, check for that round trip changing the clock.</p>
+      <p>Adding a timedelta to an aware datetime moves the <b>clock</b>, not the moment: <code>datetime(2026, 3, 28, 12, tzinfo=london) + timedelta(hours=24)</code> gives <code>2026-03-29T12:00:00+01:00</code>, which is only 23 real hours later. That is the second reason pipelines do arithmetic in UTC: no gaps, no overlaps, every hour 60 minutes long.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try12"></div></div>
+  </div>
+</section>
+
+<!-- STEP 13 -->
+<section class="band alt" id="step-13">
+  <div class="in">
+    <span class="step-no">Step 13 of 16</span>
+    <h2>Which day does an event belong to? The business day</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's app logs events in UTC. Bhavna's checkout at 22:00 UTC on 5 March happened at 03:30 on 6 March in India. FoodRun's daily report runs on India days, so that checkout belongs to <b>6 March</b>. The day a business reports on is its <b>business day</b>, and it must be written down, not assumed.</p>
+    <div class="split">
+      <div>
+        <p>Parse the UTC text (the <code>Z</code> makes it aware), convert to IST, and only then take <code>.date()</code>:</p>
+<pre class="py">import json
+from collections import Counter
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+utc_days, ist_days = Counter(), Counter()
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line in f:
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        ts = datetime.fromisoformat(e["ts"])
+        ist = ts.astimezone(IST)
+        utc_days[ts.date().isoformat()] += 1
+        ist_days[ist.date().isoformat()] += 1
+print(sorted(utc_days.items()))
+print(sorted(ist_days.items()))</pre>
+<pre class="out">[('2026-03-05', 5), ('2026-03-07', 4), ('2026-03-09', 1)]
+[('2026-03-06', 5), ('2026-03-07', 4), ('2026-03-10', 1)]</pre>
+        <p style="margin-top:12px">Same events, different days. To query one India day from a UTC table, turn the day's edges into UTC:</p>
+<pre class="py">from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+start = datetime(2026, 3, 6, tzinfo=IST)
+end = datetime(2026, 3, 7, tzinfo=IST)
+print(start.astimezone(timezone.utc))
+print(end.astimezone(timezone.utc))</pre>
+<pre class="out">2026-03-05 18:30:00+00:00
+2026-03-06 18:30:00+00:00</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Report on India day</p>
+        <div class="pick sm" id="f13pick"></div>
+        <div id="f13rl"></div>
+        <p class="say" id="f13say" aria-live="polite"></p>
+        <p class="cap">Dots are the 10 good events in <code>data/events.jsonl</code>. The shaded window is one India day: 18:30 UTC the day before to 18:30 UTC. Count the dots inside it.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Four rules for timestamps in pipelines</h3>
+    <ol class="mistakes">
+      <li><b>Store and compute in UTC.</b> Convert to local time only to show people, or to decide a business day.</li>
+      <li><b>Make datetimes aware at the door.</b> When you read a source, attach the zone its documentation gives, straight away.</li>
+      <li><b>Write down the business day.</b> For FoodRun: 00:00–24:00 IST, which is 18:30 UTC the day before to 18:30 UTC.</li>
+      <li><b>Pass the run date in.</b> A job that calls <code>date.today()</code> processes the wrong day when it runs late, and can't be rerun for an old day. Take the date as an argument (lesson 11's argparse).</li>
+    </ol>
+    <details class="deeper"><summary>Go deeper: in Spark, set the session zone</summary><div>
+      <p>Spark turns timestamps into text using the session time zone, which defaults to the machine's zone. The same job then writes different dates on a laptop in Bengaluru and a cluster in Virginia. Set it explicitly in every job: <code>spark.conf.set("spark.sql.session.timeZone", "UTC")</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try13"></div></div>
+  </div>
+</section>
+
+<!-- STEP 14 -->
+<section class="band" id="step-14">
+  <div class="in">
+    <span class="step-no">Step 14 of 16</span>
+    <h2>What is a number like 1767225600? Unix epoch timestamps</h2>
+    <p class="plain"><b>In plain words:</b> many APIs and logs don't send dates as text. They send one number: how many seconds have passed since midnight UTC on 1 January 1970, a moment called the <b>epoch</b>. 1,767,225,600 seconds after it is the start of 2026.</p>
+    <div class="split wide">
+      <div>
+        <p><code>datetime.fromtimestamp(number, tz=timezone.utc)</code> turns the number into an aware datetime; <code>.timestamp()</code> goes back:</p>
+<pre class="py">from datetime import datetime, timezone
+
+UTC = timezone.utc
+print(datetime.fromtimestamp(1767225600, tz=UTC))
+print(datetime.fromtimestamp(1767225600123 / 1000, tz=UTC))
+print(int(datetime(2026, 1, 1, tzinfo=UTC).timestamp()))</pre>
+<pre class="out">2026-01-01 00:00:00+00:00
+2026-01-01 00:00:00.123000+00:00
+1767225600</pre>
+        <p style="margin-top:12px">Some systems count <b>milliseconds</b> instead: the second number has three more digits, so divide by 1000. For today's dates, seconds have 10 digits and milliseconds have 13. A date in the year 57,971, or in January 1970, means seconds and milliseconds were mixed up.</p>
+<pre>datetime.fromtimestamp(1767225600123, tz=timezone.utc)</pre>
+<pre class="err">ValueError: year 57971 is out of range</pre>
+      </div>
+      <div class="figure">
+        <p class="lbl">Pick a number from a FoodRun API</p>
+        <div class="pick sm" id="f14pick"></div>
+        <div class="digits" id="f14dig"></div>
+        <div class="pick sm" id="f14as"></div>
+        <div id="f14res"></div>
+        <p class="cap">Count the digits first: 10 means seconds, 13 means milliseconds (the blue digits). Read a number the wrong way and you get a date far in the future, or one stuck in 1970.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: <code>fromtimestamp()</code> without <code>tz=</code></h4><p>Without <code>tz=</code>, the result is a naive datetime in the <b>computer's own zone</b>. The same number then gives 00:00 on a server in London and 05:30 on a laptop in Bengaluru. In this page it uses your browser's zone, so try it in the box below and compare with a friend. Always pass <code>tz=timezone.utc</code>.</p></div>
+    <details class="deeper"><summary>Go deeper: time.time(), and in PySpark</summary><div>
+      <p><code>time.time()</code> gives the current epoch seconds as a float. Epoch numbers have no time zone (they always count from the UTC epoch), which makes them safe to store; they are just hard for people to read. <b>In PySpark:</b> <code>F.timestamp_seconds("x")</code> for seconds, <code>F.timestamp_millis("x")</code> for milliseconds, and <code>F.from_unixtime("x")</code> for text.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try14"></div></div>
+  </div>
+</section>
+
+<!-- STEP 15 -->
+<section class="band alt" id="step-15">
+  <div class="in">
+    <span class="step-no">Step 15 of 16</span>
+    <h2>How does a nightly job fetch only what changed? Watermarks</h2>
+    <p class="plain"><b>In plain words:</b> copying FoodRun's whole orders table every night is slow. Instead the job remembers the newest <code>updated_at</code> it has loaded, called the <b>watermark</b>, and next time asks only for rows changed after it. It also looks back a few extra minutes, to catch rows that were saved late.</p>
+    <div class="split wide">
+      <div>
+        <p>The query starts from the watermark minus a <b>lookback</b>:</p>
+<pre class="py">from datetime import datetime, timedelta, timezone
+
+UTC = timezone.utc
+last_watermark = datetime(2026, 3, 9, 23, 58, tzinfo=UTC)
+lookback = timedelta(minutes=10)
+since = last_watermark - lookback
+print(since.isoformat())
+print(f"... WHERE updated_at &gt; '{since.isoformat()}'")</pre>
+<pre class="out">2026-03-09T23:48:00+00:00
+... WHERE updated_at &gt; '2026-03-09T23:48:00+00:00'</pre>
+        <p style="margin-top:12px">The same filter on rows in Python. After a successful load, the newest <code>updated_at</code> becomes the next watermark:</p>
+<pre class="py">from datetime import datetime, timedelta
+
+rows = [
+    {"order_id": 110, "updated_at": "2026-03-09T23:50:00Z"},
+    {"order_id": 111, "updated_at": "2026-03-09T23:55:00Z"},
+    {"order_id": 105, "updated_at": "2026-03-10T00:06:00Z"},
+    {"order_id": 108, "updated_at": "2026-03-10T00:12:00Z"},
+]
+
+def ts(row):
+    return datetime.fromisoformat(row["updated_at"])
+
+watermark = datetime.fromisoformat("2026-03-09T23:58:00Z")
+since = watermark - timedelta(minutes=5)
+new = [r for r in rows if ts(r) &gt; since]
+print([r["order_id"] for r in new])
+print(max(ts(r) for r in new))</pre>
+<pre class="out">[111, 105, 108]
+2026-03-10 00:12:00+00:00</pre>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label>Lookback (minutes) <input type="range" id="f15lb" min="0" max="20" value="0"><output id="f15v">0</output></label></div>
+        <div id="f15rl"></div>
+        <div class="wmlist" id="f15list" aria-live="polite"></div>
+        <p class="cap">Last night's run stopped at the watermark 23:58. Order 111 was changed at 23:55 but only saved at 00:01, so last night's run never saw it. With no lookback it is lost for good. A lookback of 4 minutes or more catches it, at the cost of fetching some rows twice (blue).</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>Fetched twice is fine; lost is not</h4><p>A lookback always re-reads a few rows. The load must be able to take the same row twice without double-counting: keep one row per <code>order_id</code> (an "upsert", lesson 14). And save the new watermark only after the load has succeeded; save it first and a crash in the middle loses rows.</p></div>
+    <details class="deeper"><summary>Go deeper: never paste values into SQL</summary><div>
+      <p>The f-string query above is only for showing the idea. Real code passes values as <b>bind parameters</b>: <code>cur.execute("SELECT * FROM orders WHERE updated_at &gt; ?", (since.isoformat(),))</code>. Lesson 14 explains why (SQL injection, and quoting). Also compare like with like: if the column is UTC text, send UTC text in the same layout.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try15"></div></div>
+  </div>
+</section>
+
+<!-- STEP 16 -->
+<section class="band" id="step-16">
+  <div class="in">
+    <span class="step-no">Step 16 of 16</span>
+    <h2>Which days are working days? Business days and ISO weeks</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun's finance team pays restaurants on working days only, Monday to Friday. Weekly reports run on <b>ISO weeks</b>: weeks that start on Monday and are numbered 1 to 52 (sometimes 53) through the year.</p>
+    <div class="split">
+      <div>
+        <p><code>weekday()</code> from step 1 is 0–4 for Monday–Friday, so <code>&lt; 5</code> keeps working days. Combine it with <code>date_range</code> from step 9:</p>
+<pre class="py">from datetime import date, timedelta
+
+def date_range(start, end):
+    for n in range((end - start).days + 1):
+        yield start + timedelta(days=n)
+
+days = date_range(date(2026, 3, 5), date(2026, 3, 10))
+work = [d for d in days if d.weekday() &lt; 5]
+print([d.isoformat() for d in work])
+print(date(2026, 3, 1).isocalendar())
+print(date(2026, 3, 1).isocalendar()[:2])</pre>
+<pre class="out">['2026-03-05', '2026-03-06', '2026-03-09', '2026-03-10']
+datetime.IsoCalendarDate(year=2026, week=9, weekday=7)
+(2026, 9)</pre>
+        <p style="margin-top:12px">7 and 8 March are a weekend, so they are dropped. <code>isocalendar()</code> gives the ISO year, week number and weekday (Monday = 1). Sunday 1 March is the last day of week 9.</p>
+      </div>
+      <div class="figure">
+        <p class="lbl">March 2026: press a start day, then an end day</p>
+        <div class="cal" id="f16cal"></div>
+        <p class="say" id="f16say" aria-live="polite"></p>
+        <p class="cap">The first column is the ISO week number. Shaded days are counted; weekend days in the range are crossed out. The dashed red day is an office holiday on FoodRun's list.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: the ISO year is not always the calendar year</h4><p>ISO week 1 is the week with the year's first Thursday. So the first days of January can belong to the last week of the year before:</p>
+<pre class="py">from datetime import date
+
+d = date(2027, 1, 1)
+print(d.isocalendar())
+print(d.strftime("%G-W%V"), d.strftime("%Y-W%V"))</pre>
+<pre class="out">datetime.IsoCalendarDate(year=2026, week=53, weekday=5)
+2026-W53 2027-W53</pre>
+      <p style="margin-top:10px">Label ISO weeks with <code>%G</code> (ISO year) and <code>%V</code> (ISO week) together. <code>%Y-W%V</code> makes "week 53 of 2027", which doesn't exist.</p></div>
+    <details class="deeper"><summary>Go deeper: holidays</summary><div>
+      <p>Weekends are a rule; holidays are a list. Keep public and company holidays in a set of dates (or a small table), and skip them too: <code>if d.weekday() &lt; 5 and d not in holidays</code>. Lists differ by country and by state, so load them from a file per region rather than writing them into code. numpy has <code>np.busday_count(start, end, holidays=[...])</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try16"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band alt" id="together">
+  <div class="in">
+    <h2>Put it together: a nightly events job</h2>
+    <p class="plain"><b>In plain words:</b> one small job that uses the whole page. It reads <code>data/events.jsonl</code>, skips the broken line, keeps only events after the last watermark (with a lookback), works out each event's India business day and partition path, measures minutes between each user's events, and prints the next watermark.</p>
+    <p>Try changing the watermark or the lookback, reporting on UTC days instead of India days, or adding the minutes from a user's first event to their checkout.</p>
+    <div id="together-box"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band alt" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write the code yourself. Run code checks your answer. Each task's starter is complete on its own; tasks 4 and 5 read the practice files in <code>data/</code>.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>Make and read</b><code>from datetime import date, time, datetime, timedelta, timezone
+d = date(2026, 3, 1)
+ts = datetime(2026, 3, 1, 8, 15)
+ts.year, ts.hour, ts.date(), d.weekday()  # Mon = 0</code></div>
+      <div><b>Parse text</b><code>date.fromisoformat("2026-03-01")
+datetime.fromisoformat("2026-03-01T10:52:00Z")
+datetime.strptime("05/03/2026", "%d/%m/%Y").date()</code></div>
+      <div><b>Several known formats</b><code>for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+    try:
+        return datetime.strptime(raw, fmt).date()
+    except ValueError:
+        continue
+raise ValueError(f"unrecognised date: {raw!r}")</code></div>
+      <div><b>Format</b><code>ts.isoformat()            # 2026-03-07T13:45:00
+ts.strftime("%d-%b-%Y")   # 07-Mar-2026
+f"{ts:%Y%m%d}"            # 20260307
+# %m month, %M minute!</code></div>
+      <div><b>Arithmetic</b><code>d + timedelta(days=7)
+(d2 - d1).days
+(t2 - t1).total_seconds() / 60   # minutes
+# not .seconds</code></div>
+      <div><b>Months</b><code>calendar.monthrange(y, m)[1]   # days in month
+d.replace(day=1)               # month start
+# add months: change month, clamp the day</code></div>
+      <div><b>Date range and partitions</b><code>for n in range((end - start).days + 1):
+    d = start + timedelta(days=n)
+    path = f"orders/dt={d:%Y-%m-%d}/"</code></div>
+      <div><b>Time zones</b><code>from zoneinfo import ZoneInfo
+IST = ZoneInfo("Asia/Kolkata")
+utc.astimezone(IST)                 # convert
+naive.replace(tzinfo=IST)           # attach
+datetime.now(timezone.utc)          # not utcnow()</code></div>
+      <div><b>Epoch</b><code>datetime.fromtimestamp(s, tz=timezone.utc)
+datetime.fromtimestamp(ms / 1000, tz=timezone.utc)
+int(ts.timestamp())</code></div>
+      <div><b>Pipelines</b><code>since = watermark - timedelta(minutes=10)
+d.weekday() &lt; 5                # working day
+d.isocalendar()[:2]            # (ISO year, week)
+d.strftime("%G-W%V")</code></div>
+    </div>
+    <h3 style="margin-top:22px">Eight common mistakes</h3>
+    <ol class="mistakes">
+      <li><b><code>%M</code> (minute) for <code>%m</code> (month).</b> No error, just wrong dates.</li>
+      <li><b>Naive datetimes in pipelines,</b> or mixing naive and aware ones.</li>
+      <li><b><code>datetime.utcnow()</code>.</b> It is naive and deprecated; use <code>datetime.now(timezone.utc)</code>.</li>
+      <li><b>Fixed offsets for zones with daylight saving.</b> Use named zones like <code>America/New_York</code>.</li>
+      <li><b>Guessing ambiguous formats</b> like <code>03/04/2026</code>. Agree the format with the source.</li>
+      <li><b>Seconds vs milliseconds</b> in epoch numbers. Count the digits.</li>
+      <li><b><code>fromtimestamp()</code> without <code>tz=</code>.</b> The answer depends on the server's zone.</li>
+      <li><b>Using "today" as the business date.</b> Pass the run date in.</li>
+    </ol>
+    <details class="deeper"><summary>In PySpark</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Python</th><th>PySpark</th></tr>
+        <tr><td><code>strptime(s, "%d/%m/%Y")</code></td><td><code>F.to_date("col", "dd/MM/yyyy")</code></td></tr>
+        <tr><td><code>strftime("%Y-%m")</code></td><td><code>F.date_format("col", "yyyy-MM")</code></td></tr>
+        <tr><td><code>d + timedelta(days=7)</code></td><td><code>F.date_add("col", 7)</code></td></tr>
+        <tr><td><code>(d2 - d1).days</code></td><td><code>F.datediff("d2", "d1")</code></td></tr>
+        <tr><td><code>astimezone(ZoneInfo("Asia/Kolkata"))</code></td><td><code>F.from_utc_timestamp("ts", "Asia/Kolkata")</code></td></tr>
+        <tr><td><code>fromtimestamp(x, tz=timezone.utc)</code></td><td><code>F.timestamp_seconds("x")</code> / <code>F.from_unixtime("x")</code></td></tr>
+        <tr><td>the session time zone</td><td><code>spark.conf.set("spark.sql.session.timeZone", "UTC")</code>; set it in every job</td></tr>
+      </table></div>
+    </div></details>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q. strptime vs strftime?</b><br><code>strptime</code> parses: text plus a pattern in, a <code>datetime</code> out (<code>datetime.strptime("05/03/2026", "%d/%m/%Y")</code>). <code>strftime</code> formats: a date or datetime in, text out (<code>ts.strftime("%Y-%m-%d")</code>). Both use the same format codes; remember <code>%m</code> is month and <code>%M</code> is minute.</p>
+      <p><b>Q. Naive vs aware datetimes?</b><br>A naive datetime has no <code>tzinfo</code>: it is a clock reading that could mean any moment. An aware one carries a time zone or offset, so it names one exact instant and can be converted, compared and subtracted safely. Python refuses to order or subtract a naive and an aware datetime (<code>TypeError</code>).</p>
+      <p><b>Q. Why store timestamps in UTC?</b><br>UTC has no daylight saving, so there are no missing or repeated hours and every hour is 60 minutes. Data from many regions lines up on one clock, comparisons and arithmetic are simple, and you convert to local time only for display or for deciding a business day.</p>
+      <p><b>Q. How do you add a month to a date correctly?</b><br><code>timedelta</code> has no months, because months differ in length. Change the month number with <code>divmod</code> to roll the year, then clamp the day to the new month's length from <code>calendar.monthrange</code>, so 31 January + 1 month is 28 February. Or use <code>dateutil.relativedelta(months=1)</code>, which clamps the same way.</p>
+      <p><b>Q. How do you compute the minutes between two timestamps?</b><br>Make sure both are aware (or both naive in the same zone), subtract to get a timedelta, then <code>(t2 - t1).total_seconds() / 60</code>. Not <code>.seconds</code>, which ignores whole days. For a sequence, sort by time first and subtract neighbours.</p>
+      <p><b>Q. How do you generate all the dates between two dates?</b><br><code>for n in range((end - start).days + 1): yield start + timedelta(days=n)</code>. The <code>+ 1</code> makes it inclusive. Use it to build partition paths for a backfill, or <code>pd.date_range</code> in pandas.</p>
+      <p><b>Q. How would you handle a source that sends dates in two different formats?</b><br>Confirm with the source which formats it really sends, then try exactly those with <code>strptime</code> in a fixed order inside <code>try</code>/<code>except ValueError</code>, returning the first success and raising a clear error with the raw value when none match. Never include both day-first and month-first patterns, because values like <code>03/04/2026</code> fit both. Log and quarantine rejects rather than guessing.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="pyrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=PY.esc;
+PY.nav($('#nav'),'12');
+
+/* ---------- small helpers ---------- */
+const hl=line=>{let out='',last=0,m;const re=/(#.*$)|(f?"[^"]*"|'[^']*')|\b(def|return|yield|from|import|with|as|try|except|finally|raise|class|for|in|while|if|else|elif|not|and|or|is|break|continue|lambda|pass|True|False|None)\b/g;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:`<span class="k">${esc(m[3])}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))};
+const codeHTML=src=>src.split('\n').map(l=>`<span class="ln">${hl(l)||' '}</span>`).join('');
+const pickRow=(el,labels,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;press(el,+b.dataset.i);on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+const lines=el=>[...el.querySelectorAll('.ln')];
+const p2=n=>String(n).padStart(2,'0');
+const MIN=60000,H=3600000,DAY=86400000;
+const U=(y,mo,d,h=0,mi=0)=>Date.UTC(y,mo-1,d,h,mi);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DNAME=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const loc=(t,off)=>{const d=new Date(t+off*MIN);return {y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes(),s:d.getUTCSeconds(),ms:d.getUTCMilliseconds(),wd:d.getUTCDay()}};
+const hm=(t,off=0)=>{const l=loc(t,off);return p2(l.h)+':'+p2(l.mi)};
+const ymd=(t,off=0)=>{const l=loc(t,off);return l.y+'-'+p2(l.mo)+'-'+p2(l.d)};
+const dm=(t,off=0)=>{const l=loc(t,off);return l.d+' '+MON[l.mo-1]};
+const offStr=o=>(o<0?'-':'+')+p2(Math.floor(Math.abs(o)/60))+':'+p2(Math.abs(o)%60);
+const Z={utc:()=>0,ist:()=>330,
+  ny:t=>t<U(2026,3,8,7)?-300:t<U(2026,11,1,6)?-240:-300,
+  lon:t=>t<U(2026,3,29,1)?0:t<U(2026,10,25,1)?60:0};
+
+/* ---------- ruler: one time axis, one row per clock ---------- */
+const ruler=o=>{
+  const {t0,t1,step,rows,marks=[]}=o,span=t1-t0,P=t=>((t-t0)/span*100);
+  const inc=Math.min(step,30*MIN);
+  return `<div class="rl${o.dense?' dense':''}">`+rows.map(r=>{
+    let ticks='',k=0;
+    for(let t=t0;t<=t1;t+=inc){const off=r.off(t),L=t+off*MIN;if(((L%step)+step)%step!==0)continue;
+      const day=L%DAY===0,l=loc(t,off),hot=r.hot&&r.hot(t);
+      ticks+=`<div class="rtick${day?' day':''}${k%2&&!day?' odd':''}${hot?' hot':''}" style="left:${P(t)}%"><span>${p2(l.h)}:${p2(l.mi)}</span>${day?`<span class="dl">${l.d} ${MON[l.mo-1]}</span>`:''}</div>`;k++}
+    const bands=(r.bands||[]).map(b=>{const a=Math.max(b.from,t0),z=Math.min(b.to,t1);return z>a?`<div class="rband ${b.cls||''}" style="left:${P(a)}%;width:${P(z)-P(a)}%"></div>`:''}).join('');
+    const dots=(r.dots||[]).map((d,i)=>`<div class="rdot ${d.cls||''}${i%2?' lo':''}" style="left:${P(d.t)}%">${d.label!=null?`<i>${esc(d.label)}</i>`:''}</div>`).join('');
+    const mk=marks.map(m=>`<div class="rmark ${m.cls||''}" style="left:${P(m.t)}%"></div>`).join('');
+    return `<div class="rrow"><div class="rname">${esc(r.name)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</div><div class="rtrack${r.tall?' tall':''}">${bands}${ticks}${dots}${mk}</div>${r.read!=null?`<div class="rread">${r.read}</div>`:''}</div>`;
+  }).join('')+'</div>';
+};
+
+/* ---------- player: Back / Next step / Play / Start again ---------- */
+const player=(row,{count,draw})=>{
+  row.innerHTML=`<button type="button" class="btn" data-a="back">Back</button><button type="button" class="btn pri" data-a="next">Next step</button><button type="button" class="btn" data-a="play">Play</button><button type="button" class="btn" data-a="reset">Start again</button><span class="stepn"></span>`;
+  const B=a=>row.querySelector(`[data-a=${a}]`),sn=row.querySelector('.stepn');
+  let i=-1,timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;B('play').textContent='Play'};
+  const show=()=>{const n=count();draw(i);sn.textContent=`step ${i+1} of ${n}`;B('back').disabled=i<0;B('next').disabled=i>=n-1;B('reset').disabled=i<0;if(i>=n-1)stop()};
+  B('next').onclick=()=>{if(i<count()-1){i++;show()}};
+  B('back').onclick=()=>{stop();if(i>=0){i--;show()}};
+  B('reset').onclick=()=>{stop();i=-1;show()};
+  B('play').onclick=()=>{if(timer){stop();return}if(i>=count()-1)i=-1;B('play').textContent='Pause';i++;show();timer=setInterval(()=>{if(i<count()-1){i++;show()}else stop()},1300)};
+  return {reset:()=>{stop();i=-1;show()}};
+};
+
+/* ---------- line-by-line stepper (house style from lesson 03) ---------- */
+const trace=fn=>{const steps=[],vars={},order=[],out=[];let chg=[];
+  const S={set(n,v){vars[n]=v;if(!order.includes(n))order.push(n);chg.push(n)},
+    out(t,e){out.push({t,e:!!e})},
+    at(l,c,x={}){steps.push(Object.assign({l,c,vars:Object.assign({},vars),order:order.slice(),chg,out:out.slice()},x));chg=[]}};
+  fn(S);return steps};
+const stepper=(el,progs)=>{
+  el.classList.add('stpw');
+  el.innerHTML=`${progs.length>1?'<div class="pick sm" role="group" aria-label="Program"></div>':''}<div class="stp"><div class="code c1"></div><div><p class="lbl">Variables</p><div class="vars"></div><p class="lbl">Printed</p><pre class="sout"></pre></div></div><p class="say" aria-live="polite"></p><div class="row ctr"></div>`;
+  const code=el.querySelector('.c1'),vb=el.querySelector('.vars'),sout=el.querySelector('.sout'),say=el.querySelector('.say'),pk=el.querySelector('.pick');
+  let P,steps;
+  const draw=i=>{const s=steps[i];
+    lines(code).forEach((ln,j)=>{ln.classList.toggle('on',!!s&&j===s.l&&!s.bad);ln.classList.toggle('bad',!!s&&j===s.l&&!!s.bad)});
+    vb.innerHTML=s&&s.order.length?s.order.map(n=>`<div class="var${s.chg.includes(n)?' chg':''}"><b>${esc(n)}</b><span>${esc(s.vars[n])}</span></div>`).join(''):'<div class="var"><b>…</b><span class="mut">nothing yet</span></div>';
+    sout.innerHTML=s?s.out.map(o=>o.e?`<span class="e">${esc(o.t)}</span>`:esc(o.t)).join('\n'):'';
+    say.textContent=s?s.c:'Press Next step to run the first line.';
+    say.classList.toggle('no',!!s&&!!s.bad);
+  };
+  const ctl=player(el.querySelector('.ctr'),{count:()=>steps.length,draw});
+  const load=k=>{P=progs[k];code.innerHTML=codeHTML(P.code);steps=trace(P.run);if(pk)press(pk,k);ctl.reset()};
+  if(pk)pickRow(pk,progs.map(p=>p.label),load);
+  load(0);
+};
+
+/* ---------- Step 1: the parts of an order's datetime ---------- */
+{
+  const cols=PY.T.orders.cols.map(c=>c[0]),ti=cols.indexOf('order_time'),rows=PY.T.orders.rows;
+  const draw=k=>{const r=rows[k],s=r[ti],[y,mo,d,h,mi,se]=s.split(/[- :]/).map(Number);
+    const wd=new Date(Date.UTC(y,mo-1,d)).getUTCDay(),pw=(wd+6)%7;
+    $('#f1src').innerHTML=`order ${r[0]}: order_time = "${esc(s)}"<br>→ datetime(${y}, ${mo}, ${d}, ${h}, ${mi})`;
+    const C=[['year',y,'dt'],['month',mo,'dt'],['day',d,'dt'],['hour',h,'tm'],['minute',mi,'tm'],['second',se,'tm'],['weekday()',pw,'wk'],['isoweekday()',pw+1,'wk'],['strftime("%A")',DNAME[wd],'wk']];
+    $('#f1cards').innerHTML=C.map(([n,v,c])=>`<div class="pc ${c}"><small>${esc(n)}</small><b>${esc(v)}</b></div>`).join('');
+  };
+  pickRow($('#f1pick'),rows.map(r=>String(r[0])),draw);press($('#f1pick'),0);draw(0);
+}
+PY.mount($('#try1'),{id:'p12-try1',rows:9,code:`from datetime import date, time, datetime
+
+ts = datetime(2026, 3, 1, 8, 15)     # order 101
+print(ts)
+print(ts.date(), ts.time())
+print(ts.strftime("%A"), ts.weekday())
+opens = time(7, 0)                   # Udupi Upahar opens at 7
+print(ts.time() > opens)`,examples:[
+  {label:'Module mix-up (error)',code:`import datetime
+print(datetime(2026, 3, 1))`},
+  {label:'Impossible date (error)',code:`from datetime import date
+print(date(2026, 2, 30))`},
+  {label:'Join a date and a time',code:`from datetime import date, time, datetime
+d = date(2026, 3, 1)
+t = time(20, 40)
+ts = datetime.combine(d, t)        # order 102
+print(repr(ts))
+print(ts.date() == d)`},
+  {label:'Today and now (change every run)',code:`from datetime import date, datetime
+print(date.today())
+print(datetime.now())   # your browser's clock and time zone`}
+]});
+
+/* ---------- Step 2: ISO anatomy ---------- */
+{
+  const Y=(s)=>[s,'y'],M=s=>[s,'m'],D=s=>[s,'d'],T=s=>[s,'t'],O=s=>[s,'z'],X=s=>[s,'x'];
+  const base=[Y('2026'),X('-'),M('03'),X('-'),D('01')];
+  const V=[
+    ['2026-03-01',base,'datetime.datetime(2026, 3, 1, 0, 0)'],
+    ['2026-03-01 08:15:00',[...base,X(' '),T('08:15:00')],'datetime.datetime(2026, 3, 1, 8, 15)'],
+    ['2026-03-01T08:15:00',[...base,X('T'),T('08:15:00')],'datetime.datetime(2026, 3, 1, 8, 15)'],
+    ['2026-03-01T10:52:00+05:30',[...base,X('T'),T('10:52:00'),O('+05:30')],'datetime.datetime(2026, 3, 1, 10, 52, tzinfo=datetime.timezone(datetime.timedelta(seconds=19800)))'],
+    ['2026-03-01T10:52:00Z',[...base,X('T'),T('10:52:00'),O('Z')],'datetime.datetime(2026, 3, 1, 10, 52, tzinfo=datetime.timezone.utc)'],
+    ['20260301',[Y('2026'),M('03'),D('01')],'datetime.datetime(2026, 3, 1, 0, 0)'],
+    ['01/03/2026',[D('01'),X('/'),M('03'),X('/'),Y('2026')],null],
+    ['2026-3-1',[Y('2026'),X('-'),M('3'),X('-'),D('1')],null],
+    ['2026-03-01 8:15',[...base,X(' '),T('8:15')],null]];
+  const draw=k=>{const [s,segs,r]=V[k];
+    $('#f2segs').innerHTML=segs.map(([t,c])=>`<span class="${c}">${esc(t)}</span>`).join('');
+    $('#f2res').innerHTML=r?`<div class="result"><small>datetime.fromisoformat("${esc(s)}")</small>${esc(r)}</div>`:`<div class="result no"><small>datetime.fromisoformat("${esc(s)}")</small>ValueError: Invalid isoformat string: '${esc(s)}'</div>`;};
+  pickRow($('#f2pick'),V.map(v=>v[0]),draw);press($('#f2pick'),1);draw(1);
+}
+PY.mount($('#try2'),{id:'p12-try2',rows:8,code:`from datetime import datetime
+from foodrun import orders
+
+for o in orders:
+    ts = datetime.fromisoformat(o["order_time"])
+    if ts.hour >= 19:
+        print(o["order_id"], ts.date(), ts.time(), "dinner")`,examples:[
+  {label:'With Z and an offset',code:`from datetime import datetime
+a = datetime.fromisoformat("2026-03-01T10:52:00Z")
+b = datetime.fromisoformat("2026-03-01T10:52:00+05:30")
+print(repr(a))
+print(repr(b))`},
+  {label:'Not ISO (error)',code:`from datetime import date
+print(date.fromisoformat("05/03/2026"))`},
+  {label:'ISO text sorts in time order',code:`days = ["2026-03-09", "2026-02-28", "2026-03-01"]
+print(sorted(days))`}
+]});
+
+/* ---------- Step 3: strptime matcher ---------- */
+{
+  const L=(c,b)=>({c,b,lit:1});
+  const E=[
+    {label:'"05/03/2026" with "%d/%m/%Y"',cols:[{c:'%d',b:'05',s:'day = 5'},L('/','/'),{c:'%m',b:'03',s:'month = 3'},L('/','/'),{c:'%Y',b:'2026',s:'year = 2026'}],r:'datetime.datetime(2026, 3, 5, 0, 0)'},
+    {label:'"Mar 1, 2026 10:52 PM" with "%b %d, %Y %I:%M %p"',cols:[{c:'%b',b:'Mar',s:'month = 3'},L('␣',' '),{c:'%d',b:'1',s:'day = 1'},L(',␣',', '),{c:'%Y',b:'2026',s:'year = 2026'},L('␣',' '),{c:'%I',b:'10',s:'hour 10 (of 12)'},L(':',':'),{c:'%M',b:'52',s:'minute = 52'},L('␣',' '),{c:'%p',b:'PM',s:'PM: hour 22'}],r:'datetime.datetime(2026, 3, 1, 22, 52)'},
+    {label:'"2026-03-05 22:00" with "%Y-%m-%d %H:%M"',cols:[{c:'%Y',b:'2026',s:'year = 2026'},L('-','-'),{c:'%m',b:'03',s:'month = 3'},L('-','-'),{c:'%d',b:'05',s:'day = 5'},L('␣',' '),{c:'%H',b:'22',s:'hour = 22'},L(':',':'),{c:'%M',b:'00',s:'minute = 0'}],r:'datetime.datetime(2026, 3, 5, 22, 0)'},
+    {label:'"2026-03-05" with "%Y-%M-%d" (slip)',cols:[{c:'%Y',b:'2026',s:'year = 2026'},L('-','-'),{c:'%M',b:'03',s:'MINUTE = 3!',w:1},L('-','-'),{c:'%d',b:'05',s:'day = 5'}],r:'datetime.datetime(2026, 1, 5, 0, 3)',note:'No month code, so the month falls back to January.'},
+    {label:'"05/03/2026" with "%Y-%m-%d"',cols:[{c:'%Y',b:'05/0',s:'needs 4 digits',w:1}],err:"ValueError: time data '05/03/2026' does not match format '%Y-%m-%d'"}];
+  const draw=k=>{const e=E[k];
+    $('#f3cols').innerHTML=e.cols.map(c=>`<div class="mcol${c.lit?' lit':''}${c.w?' warn':''}"><code>${esc(c.c)}</code><b>${esc(c.b===' '?'␣':c.b===', '?',␣':c.b)}</b>${c.s?`<small>${esc(c.s)}</small>`:''}</div>`).join('');
+    $('#f3res').innerHTML=e.err?`<div class="result no">${esc(e.err)}</div>`:`<div class="result${e.note?' no':''}"><small>datetime.strptime(...)</small>${esc(e.r)}${e.note?`<small>${esc(e.note)}</small>`:''}</div>`;};
+  pickRow($('#f3pick'),E.map(e=>e.label),draw);press($('#f3pick'),0);draw(0);
+}
+PY.mount($('#try3'),{id:'p12-try3',rows:6,autorun:false,code:`from datetime import datetime
+
+raw = "05/03/2026"                  # order 107 in data/orders.csv
+ts = datetime.strptime(raw, "%d/%m/%Y")
+print(ts.date(), ts.strftime("%A"))`,examples:[
+  {label:'A receipt time',code:`from datetime import datetime
+ts = datetime.strptime("07-Mar-2026 01:45 PM", "%d-%b-%Y %I:%M %p")
+print(ts)`},
+  {label:'%M for month (silent bug)',code:`from datetime import datetime
+print(datetime.strptime("2026-03-05", "%Y-%M-%d"))`},
+  {label:'Pattern does not match (error)',code:`from datetime import datetime
+print(datetime.strptime("05/03/2026", "%Y-%m-%d"))`},
+  {label:'Trailing space: strip first',code:`from datetime import datetime
+raw = "07/03/2026 "
+print(datetime.strptime(raw.strip(), "%d/%m/%Y").date())`}
+]});
+
+/* ---------- Step 4: three checks ---------- */
+{
+  const OK='ok',NO='no';
+  const V=[
+    ['2026-02-28',true,'True','datetime.date(2026, 2, 28)','datetime.date(2026, 2, 28)',1],
+    ['2028-02-29',true,'True','datetime.date(2028, 2, 29)','datetime.date(2028, 2, 29)',1],
+    ['2026-02-29',true,'True','ValueError: day is out of range for month','ValueError: day is out of range for month',0],
+    ['2026-02-30',true,'True','ValueError: day is out of range for month','ValueError: day is out of range for month',0],
+    ['2026-13-01',true,'True','ValueError: month must be in 1..12',"ValueError: time data '2026-13-01' does not match format '%Y-%m-%d'",0],
+    ['2026-3-1',false,'False',"ValueError: Invalid isoformat string: '2026-3-1'",'datetime.date(2026, 3, 1)',1],
+    [' 2026-03-01',false,'False',"ValueError: Invalid isoformat string: ' 2026-03-01'","ValueError: time data ' 2026-03-01' does not match format '%Y-%m-%d'",1]];
+  const draw=k=>{const [s,re,ret,a,b,real]=V[k],f=t=>/^ValueError/.test(t)?NO:OK;
+    $('#f4res').innerHTML=`<div class="${real?OK:NO}"><span>Is it a real date?</span><span>${real?'yes':'no'}${s[0]===' '?' (but it has a space in front)':''}</span></div>
+<div class="${re?OK:NO}"><span>regex \\d{4}-\\d{2}-\\d{2}</span><span>${ret}</span></div>
+<div class="${f(a)}"><span>date.fromisoformat(raw)</span><span>${esc(a)}</span></div>
+<div class="${f(b)}"><span>strptime(raw, "%Y-%m-%d")</span><span>${esc(b)}</span></div>`;};
+  pickRow($('#f4pick'),V.map(v=>v[0]===' 2026-03-01'?'" 2026-03-01" (space)':v[0]),draw);press($('#f4pick'),3);draw(3);
+}
+PY.mount($('#try4'),{id:'p12-try4',rows:11,autorun:false,code:`import csv
+from datetime import date
+
+bad = []
+with open("data/orders.csv", encoding="utf-8", newline="") as f:
+    for row in csv.DictReader(f):
+        try:
+            date.fromisoformat(row["order_date"])
+        except ValueError as e:
+            bad.append((row["order_id"], row["order_date"], str(e)))
+print(bad)`,examples:[
+  {label:'Leap years',code:`from datetime import date
+for year in (2026, 2027, 2028):
+    try:
+        print(date(year, 2, 29))
+    except ValueError as e:
+        print(year, "->", e)`},
+  {label:'Regex vs real parsing',code:`import re
+from datetime import date
+for raw in ["2026-02-28", "2026-02-30", "2026-13-01"]:
+    shape = bool(re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", raw))
+    try:
+        date.fromisoformat(raw)
+        real = True
+    except ValueError:
+        real = False
+    print(raw, "shape ok:", shape, "real date:", real)`}
+]});
+
+/* ---------- Step 5: parse_date stepper ---------- */
+{
+  const code=`def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+print(parse_date(RAW))`;
+  const prog=(raw,label)=>({label,code:code.replace('RAW',`"${raw}"`),run:S=>{
+    S.at(0,'def only defines parse_date. Nothing runs yet.');
+    S.at(9,`print(...) first calls parse_date("${raw}").`);
+    S.set('raw',`'${raw}'`);S.set('formats',"('%Y-%m-%d', '%d/%m/%Y')");S.at(0,'Python jumps into the function. raw gets the text; formats keeps its default: two layouts.');
+    S.at(1,'strip() removes spaces at the ends. There are none here, so raw stays the same.');
+    const F=['%Y-%m-%d','%d/%m/%Y'];let done=false;
+    F.forEach((f,i)=>{if(done)return;
+      S.set('fmt',`'${f}'`);S.at(2,`The loop takes format ${i+1}: '${f}'.`);
+      S.at(3,'try: run the next line, and watch for errors.');
+      const ok=raw==='05/03/2026'&&f==='%d/%m/%Y';
+      if(ok){S.set('result','datetime.date(2026, 3, 5)');S.at(4,`strptime("${raw}", "${f}") works: day 05, month 03, year 2026. .date() drops the midnight time, and return leaves the function at once.`);done=true;return}
+      S.at(4,`strptime("${raw}", "${f}") raises ValueError: time data '${raw}' does not match format '${f}'.`,{bad:1});
+      S.at(5,'except ValueError catches it, so the program does not stop.');
+      S.at(6,i<F.length-1?'continue: go back to the for line for the next format.':'continue: but there are no formats left, so the loop ends.');
+    });
+    if(done){S.out('2026-03-05');S.at(9,'parse_date returned date(2026, 3, 5), and print shows it as 2026-03-05.');}
+    else{S.at(7,`Every format failed, so the raise runs: ValueError: unrecognised date: '${raw}'.`,{bad:1});
+      S.out(`ValueError: unrecognised date: '${raw}'`,1);S.at(9,'Nobody catches this error, so the program stops with that message. That is what you want: a clear error that shows the bad value.',{bad:1});}
+  }});
+  stepper($('#f5'),[prog('05/03/2026','parse_date("05/03/2026")'),prog('03/25/2026','parse_date("03/25/2026")')]);
+}
+PY.mount($('#try5'),{id:'p12-try5',rows:16,autorun:false,code:`import csv
+from datetime import datetime
+
+def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+with open("data/orders.csv", encoding="utf-8", newline="") as f:
+    for row in csv.DictReader(f):
+        print(row["order_id"], parse_date(row["order_date"]))`,examples:[
+  {label:'Unknown format (error)',code:`from datetime import datetime
+
+def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+print(parse_date(" 2026-03-09 "))
+print(parse_date("03/25/2026"))`},
+  {label:'Ambiguous 03/04/2026',code:`from datetime import datetime
+raw = "03/04/2026"
+for fmt in ("%d/%m/%Y", "%m/%d/%Y"):
+    print(fmt, "->", datetime.strptime(raw, fmt).strftime("%d %B %Y"))`}
+]});
+
+/* ---------- Step 6: strftime builder ---------- */
+{
+  const V={'%Y':'2026','%y':'26','%m':'03','%d':'07','%H':'13','%I':'01','%M':'45','%S':'00','%p':'PM','%b':'Mar','%B':'March','%a':'Sat','%A':'Saturday','%j':'066','%f':'000000','%z':''};
+  const N={'%Y':'year','%y':'year','%m':'month','%d':'day','%H':'hour 24','%I':'hour 12','%M':'minute','%S':'second','%p':'AM/PM','%b':'month','%B':'month','%a':'weekday','%A':'weekday','%j':'day of year','%f':'micro','%z':'offset'};
+  const LITS=['-','/',':',' ',',','T','_'];
+  let toks=['%d','-','%b','-','%Y'];
+  $('#f6codes').innerHTML=Object.keys(V).map(c=>`<button type="button" data-t="${c}">${c}<small>${N[c]}</small></button>`).join('')+LITS.map(c=>`<button type="button" class="lit" data-t="${c}">${c===' '?'␣':c}<small>${c===' '?'space':'text'}</small></button>`).join('');
+  const P=[['%Y-%m-%d'],['%d-%b-%Y'],['%Y%m%d'],['%a %d %b, %I:%M %p'],['%Y-%m-%d %H:%M:%S']];
+  const split=s=>s.match(/%.|./g);
+  const draw=()=>{const pat=toks.join(''),res=toks.map(t=>t in V?V[t]:t).join('');
+    $('#f6toks').innerHTML=toks.map(t=>t in V?`<span class="tk${V[t]===''?' empty':''}"><code>${esc(t)}</code><b>${V[t]===''?'(empty)':esc(V[t])}</b></span>`:`<span class="tk lit"><code>${t===' '?'␣':esc(t)}</code><b>${t===' '?' ':esc(t)}</b></span>`).join('');
+    $('#f6out').innerHTML=`<div class="result"><small>ts.strftime("${esc(pat)}")</small>'${esc(res)}'</div>`;
+    press($('#f6pre'),P.findIndex(p=>p[0]===pat));};
+  $('#f6codes').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(toks.length<24)toks.push(b.dataset.t);draw()});
+  $('#f6undo').onclick=()=>{toks.pop();draw()};
+  $('#f6clear').onclick=()=>{toks=[];draw()};
+  pickRow($('#f6pre'),P.map(p=>p[0]),i=>{toks=split(P[i][0]);draw()});
+  draw();
+}
+PY.mount($('#try6'),{id:'p12-try6',rows:6,autorun:false,code:`from datetime import datetime
+
+ts = datetime(2026, 3, 7, 13, 45)    # order 109
+print(ts.isoformat())
+print(ts.strftime("%d %B %Y, %I:%M %p"))
+print(f"orders_{ts:%Y%m%d}.csv")`,examples:[
+  {label:'A receipt line for each order',code:`from datetime import datetime
+from foodrun import orders
+
+for o in orders[:5]:
+    ts = datetime.fromisoformat(o["order_time"])
+    print(f"#{o['order_id']}  {ts:%a %d %b, %I:%M %p}  Rs {o['total_amount']}")`},
+  {label:'isoformat options',code:`from datetime import datetime
+ts = datetime(2026, 3, 7, 13, 45)
+print(ts.isoformat(sep=" "))
+print(ts.isoformat(sep=" ", timespec="minutes"))
+print(ts.date().isoformat())`},
+  {label:'Sorting display text (wrong order)',code:`days = ["05/03/2026", "28/02/2026", "01/03/2026"]
+print(sorted(days))`}
+]});
+
+/* ---------- Step 7: events and gaps ---------- */
+{
+  const ev=[];PY.FILES['data/events.jsonl'].trim().split('\n').forEach(l=>{try{const e=JSON.parse(l);ev.push({u:e.user_id,t:Date.parse(e.ts),e:e.event})}catch(x){}});
+  let user=2,sorted=false;
+  const draw=()=>{const list=ev.filter(e=>e.u===user),use=sorted?list.slice().sort((a,b)=>a.t-b.t):list;
+    const lo=Math.min(...list.map(e=>e.t)),hi=Math.max(...list.map(e=>e.t)),t0=Math.floor((lo-5*MIN)/(10*MIN))*10*MIN,t1=Math.ceil((hi+5*MIN)/(10*MIN))*10*MIN;
+    $('#f7rl').innerHTML=ruler({t0,t1,step:10*MIN,rows:[{name:`user ${user}`,sub:dm(lo),off:Z.utc,tall:1,dots:use.map((e,i)=>({t:e.t,label:String(i+1),cls:e.e==='checkout'?'ok':''}))}]});
+    $('#f7gaps').innerHTML=use.slice(1).map((b,i)=>{const a=use[i],g=(b.t-a.t)/MIN;return `<span class="${g<0?'neg':''}">${i+1}→${i+2}: ${hm(a.t)} → ${hm(b.t)} = ${g.toFixed(1)}</span>`}).join('');};
+  pickRow($('#f7user'),['user 2 (Bhavna)','user 4 (Deepa)'],i=>{user=i?4:2;draw()});press($('#f7user'),0);
+  pickRow($('#f7order'),['in file order','sorted by time'],i=>{sorted=!!i;draw()});press($('#f7order'),0);
+  draw();
+}
+PY.mount($('#try7'),{id:'p12-try7',rows:9,autorun:false,code:`from datetime import datetime
+
+times = ["2026-03-05T21:30:00Z", "2026-03-05T21:41:00Z", "2026-03-05T21:45:00Z",
+         "2026-03-05T21:10:00Z", "2026-03-05T22:00:00Z"]
+ts = sorted(datetime.fromisoformat(t) for t in times)
+for a, b in zip(ts, ts[1:]):
+    minutes = (b - a).total_seconds() / 60
+    print(f"{a:%H:%M} -> {b:%H:%M}  {minutes} min")
+print("whole session:", ts[-1] - ts[0])`,examples:[
+  {label:'Without sorting (negative gap)',code:`from datetime import datetime
+times = ["2026-03-05T21:30:00Z", "2026-03-05T21:41:00Z", "2026-03-05T21:45:00Z",
+         "2026-03-05T21:10:00Z", "2026-03-05T22:00:00Z"]
+ts = [datetime.fromisoformat(t) for t in times]
+for a, b in zip(ts, ts[1:]):
+    print(b - a, (b - a).total_seconds() / 60)`},
+  {label:'.seconds trap',code:`from datetime import timedelta
+gap = timedelta(days=1, minutes=5)
+print(gap.days, gap.seconds)
+print(gap.total_seconds() / 60, "minutes")`},
+  {label:'Delivery due in 35 minutes',code:`from datetime import datetime, timedelta
+placed = datetime(2026, 3, 1, 20, 40)          # order 102
+due = placed + timedelta(minutes=35)
+print("due at", due.strftime("%H:%M"))
+print("late?", datetime(2026, 3, 1, 21, 20) > due)`}
+]});
+
+/* ---------- Step 8: add months ---------- */
+{
+  const DIM=[31,28,31,30,31,30,31,31,30,31,30,31],NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let day=31;
+  const draw=()=>{const n=+$('#f8n').value;$('#f8nv').textContent=n;
+    const last=DIM[n],got=Math.min(day,last),cl=day>last;
+    $('#f8m').innerHTML=DIM.map((d,i)=>`<div class="mon${i===0?' from':''}${i===n?' to':''}${i===n&&cl?' clamp':''}"><b>${MON[i]}</b><small>${d} days</small>${i===n?`<small>→ day ${got}</small>`:''}</div>`).join('');
+    $('#f8res').innerHTML=`<div class="result${cl?' no':''}"><small>add_months(date(2026, 1, ${day}), ${n})</small>2026-${p2(n+1)}-${p2(got)}${cl?`<small>${NAMES[n]} has no day ${day}, so the day is clamped to ${last}.</small>`:''}</div>`;};
+  pickRow($('#f8day'),['15 Jan','28 Jan','30 Jan','31 Jan'],i=>{day=[15,28,30,31][i];draw()});press($('#f8day'),3);
+  $('#f8n').max=11;$('#f8n').addEventListener('input',draw);draw();
+}
+PY.mount($('#try8'),{id:'p12-try8',rows:12,autorun:false,code:`import calendar
+from datetime import date
+
+def add_months(d, n):
+    y, m = divmod(d.month - 1 + n, 12)
+    year, month = d.year + y, m + 1
+    last = calendar.monthrange(year, month)[1]
+    return d.replace(year=year, month=month, day=min(d.day, last))
+
+start = date(2026, 1, 31)
+for n in range(6):
+    print(n, add_months(start, n))`,examples:[
+  {label:'Last day of every month in 2026',code:`import calendar
+from datetime import date
+for month in range(1, 13):
+    last = calendar.monthrange(2026, month)[1]
+    print(date(2026, month, last))`},
+  {label:'Why there is no timedelta(months=1)',code:`from datetime import timedelta
+print(timedelta(months=1))`}
+]});
+
+/* ---------- Step 9: date range and partitions ---------- */
+{
+  const D0=U(2026,2,24),N=15,opts=[...Array(N)].map((_,i)=>D0+i*DAY);
+  const fill=(sel,v)=>{sel.innerHTML=opts.map((t,i)=>`<option value="${i}"${i===v?' selected':''}>${ymd(t)}</option>`).join('')};
+  fill($('#f9a'),3);fill($('#f9b'),6);
+  const draw=()=>{const a=+$('#f9a').value,b=+$('#f9b').value,off=$('#f9off').checked;
+    const n=Math.max(0,b-a+(off?0:1));
+    $('#f9days').innerHTML=opts.map((t,i)=>{const inr=i>=a&&i<a+n,lost=off&&i===b&&b>=a;return `<div class="dy${inr?' sel':lost?' lost':' out'}"><small>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(t).getUTCDay()]}</small>${dm(t)}</div>`}).join('');
+    $('#f9paths').textContent=`range((end - start).days${off?'':' + 1'}) = range(${n})\n`+(n?opts.slice(a,a+n).map(t=>`orders/dt=${ymd(t)}/`).join('\n'):b<a?'(nothing: end is before start)':'(nothing: the + 1 is missing)')+(off&&b>=a?`\n\nmissing: orders/dt=${ymd(opts[b])}/`:'');};
+  ['#f9a','#f9b','#f9off'].forEach(s=>$(s).addEventListener('change',draw));draw();
+}
+PY.mount($('#try9'),{id:'p12-try9',rows:11,autorun:false,code:`from datetime import date, timedelta
+
+def date_range(start, end):
+    """Yield every date from start to end, inclusive."""
+    for n in range((end - start).days + 1):
+        yield start + timedelta(days=n)
+
+# the job was broken from 27 Feb to 2 Mar: rerun those days
+for d in date_range(date(2026, 2, 27), date(2026, 3, 2)):
+    print(f"orders/dt={d:%Y-%m-%d}/")`,examples:[
+  {label:'Off-by-one: no + 1',code:`from datetime import date, timedelta
+start, end = date(2026, 3, 1), date(2026, 3, 3)
+for n in range((end - start).days):
+    print(start + timedelta(days=n))
+print("3 March is missing")`},
+  {label:'Previous 3 days, newest first',code:`from datetime import date, timedelta
+run_date = date(2026, 3, 1)
+for n in range(1, 4):
+    d = run_date - timedelta(days=n)
+    print(f"orders/dt={d:%Y-%m-%d}/")`},
+  {label:'Hourly partitions',code:`from datetime import datetime, timedelta
+start = datetime(2026, 3, 1, 22, 0)
+for n in range(4):
+    ts = start + timedelta(hours=n)
+    print(f"events/dt={ts:%Y-%m-%d}/hr={ts:%H}/")`}
+]});
+
+/* ---------- Step 10: one moment, three clocks ---------- */
+{
+  const t0=U(2026,2,28,18),t1=U(2026,3,2,6);
+  const R=[['UTC','UTC+00:00',Z.utc],['Asia/Kolkata','India, UTC+05:30',Z.ist],['America/New_York','UTC−05:00 in winter',Z.ny]];
+  const draw=()=>{const t=t0+(+$('#f10t').value)*30*MIN;$('#f10v').textContent=hm(t)+' UTC';
+    $('#f10rl').innerHTML=ruler({t0,t1,step:6*H,marks:[{t}],rows:R.map(([n,s,off])=>{const o=off(t),l=loc(t,o);
+      return {name:n,sub:s,off,bands:[{from:U(2026,3,1)-off(t0)*MIN,to:U(2026,3,2)-off(t0)*MIN}],read:`<b>${p2(l.h)}:${p2(l.mi)}</b> on ${DNAME[l.wd].slice(0,3)} ${l.d} ${MON[l.mo-1]} (${offStr(o)})`}})});};
+  $('#f10t').addEventListener('input',draw);draw();
+}
+PY.mount($('#try10'),{id:'p12-try10',rows:8,autorun:false,code:`from datetime import datetime, timezone
+
+placed = datetime(2026, 3, 1, 4, 30, tzinfo=timezone.utc)
+print(placed.isoformat())
+print(placed.tzinfo, placed.utcoffset())
+now = datetime.now(timezone.utc)      # different every run
+print("placed before now?", placed < now)`,examples:[
+  {label:'Naive vs aware (error)',code:`from datetime import datetime, timezone
+naive = datetime(2026, 3, 1, 10, 0)
+aware = datetime(2026, 3, 1, 4, 30, tzinfo=timezone.utc)
+print(naive == aware)
+print(naive < aware)`},
+  {label:'utcnow() (warning)',code:`from datetime import datetime
+ts = datetime.utcnow()
+print(ts.tzinfo)`},
+  {label:'Text with an offset is aware',code:`from datetime import datetime
+ts = datetime.fromisoformat("2026-03-01T10:00:00+05:30")
+print(ts.tzinfo, ts.utcoffset())`}
+]});
+
+/* ---------- Step 11: attach vs convert ---------- */
+{
+  const t0=U(2026,3,1),t1=U(2026,3,1,12),real=U(2026,3,1,4,30);
+  const C=[
+    {label:'naive',cards:[['clock','10:00',''],['zone','None',''],['moment','unknown','no']],t:null,say:'A naive datetime is only a clock reading. Python does not know which moment it is, so it can\'t be placed on the line.'},
+    {label:'.replace(tzinfo=IST)',cards:[['clock','10:00',''],['zone','Asia/Kolkata','chg'],['moment','04:30 UTC','chg']],t:real,say:'replace attaches the zone. The clock stays 10:00; now Python knows the moment: 04:30 UTC.'},
+    {label:'… then .astimezone(timezone.utc)',cards:[['clock','04:30','chg'],['zone','UTC','chg'],['moment','04:30 UTC','']],t:real,say:'astimezone converts. The clock changes to 04:30 and the zone to UTC; the moment stays the same. This is what you store.'},
+    {label:'wrong: .replace(tzinfo=timezone.utc)',cards:[['clock','10:00',''],['zone','UTC','no'],['moment','10:00 UTC','no']],t:U(2026,3,1,10),say:'This claims the 10:00 was read on a UTC clock. The moment moves 5 h 30 min later than the real order, with no error.',bad:1}];
+  const draw=k=>{const c=C[k];
+    $('#f11cards').innerHTML=c.cards.map(([s,b,cl])=>`<div class="${cl}"><small>${s}</small><b>${esc(b)}</b></div>`).join('');
+    $('#f11rl').innerHTML=ruler({t0,t1,step:2*H,marks:[{t:real,cls:'ghost'}].concat(c.t!=null?[{t:c.t}]:[]),rows:[{name:'UTC',off:Z.utc},{name:'Asia/Kolkata',off:Z.ist}]});
+    $('#f11say').textContent=c.say;$('#f11say').classList.toggle('no',!!c.bad);};
+  pickRow($('#f11pick'),C.map(c=>c.label),draw);press($('#f11pick'),1);draw(1);
+}
+PY.mount($('#try11'),{id:'p12-try11',rows:8,autorun:false,code:`from datetime import datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+for text in ["2026-03-05T22:00:00Z", "2026-03-07T13:45:00Z"]:
+    ts = datetime.fromisoformat(text)
+    print(text, "->", ts.astimezone(IST).isoformat())`,examples:[
+  {label:'Attach, then convert',code:`from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+naive = datetime(2026, 3, 1, 10, 0)              # a tablet in India
+aware = naive.replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+print(aware.astimezone(timezone.utc))`},
+  {label:'Wrong zone attached',code:`from datetime import datetime, timezone
+naive = datetime(2026, 3, 1, 10, 0)              # really India time
+wrong = naive.replace(tzinfo=timezone.utc)
+print(wrong.isoformat(), "<- 5:30 too late")`},
+  {label:'Misspelt zone (error)',code:`from zoneinfo import ZoneInfo
+print(ZoneInfo("Asia/Bangalore"))`},
+  {label:'naive.astimezone() uses your browser',code:`from datetime import datetime
+naive = datetime(2026, 3, 1, 10, 0)
+print(naive.astimezone())     # assumes this computer's zone`}
+]});
+
+/* ---------- Step 12: DST gap and overlap ---------- */
+{
+  const S=[{label:'Spring forward: 29 Mar 2026',t0:U(2026,3,28,23),jump:U(2026,3,29,1)},{label:'Fall back: 25 Oct 2026',t0:U(2026,10,24,23),jump:U(2026,10,25,1)}];
+  let k=0;
+  const draw=()=>{const s=S[k],t1=s.t0+5*H,t=s.t0+(+$('#f12t').value)*30*MIN,o=Z.lon(t),l=loc(t,o);
+    $('#f12v').textContent=hm(t)+' UTC';
+    const hot=k===0?(x=>x===s.jump):(x=>{const L=loc(x,Z.lon(x));return L.h===1});
+    const bands=k===0?[{from:s.jump-2*MIN,to:s.jump+2*MIN,cls:'bad'}]:[{from:s.jump-H,to:s.jump,cls:'b2'},{from:s.jump,to:s.jump+H,cls:'bad'}];
+    $('#f12rl').innerHTML=ruler({t0:s.t0,t1,step:30*MIN,dense:1,marks:[{t}],rows:[{name:'UTC',off:Z.utc},{name:'Europe/London',off:Z.lon,hot,bands,read:`<b>${p2(l.h)}:${p2(l.mi)}</b> ${o?'BST':'GMT'} (${offStr(o)})`}]});
+    let say=`London clocks show ${hm(t,o)} ${o?'BST, summer time':'GMT, winter time'} (${offStr(o)}).`;
+    if(k===0){if(t===s.jump)say='At 01:00 UTC London clocks jump from 01:00 straight to 02:00 BST. Local times 01:00–01:59 never happen on 29 March: that is the gap.';else if(t>s.jump)say+=' The skipped hour is behind us.';}
+    else{if(t>=s.jump-H&&t<s.jump)say=`London shows ${hm(t,o)} BST (+01:00), the first time round. Python calls this fold=0.`;else if(t>=s.jump&&t<s.jump+H)say=`London shows ${hm(t,o)} GMT (+00:00) for the second time: clocks went back at 02:00 BST. Python calls this fold=1.`;}
+    $('#f12say').textContent=say;};
+  pickRow($('#f12pick'),S.map(s=>s.label),i=>{k=i;draw()});press($('#f12pick'),0);
+  $('#f12t').addEventListener('input',draw);draw();
+}
+PY.mount($('#try12'),{id:'p12-try12',rows:8,autorun:false,code:`from datetime import datetime
+from zoneinfo import ZoneInfo
+
+london = ZoneInfo("Europe/London")
+for month in (1, 4, 7, 10, 12):
+    ts = datetime(2026, month, 15, 12, 0, tzinfo=london)
+    print(ts.date(), ts.tzname(), ts.utcoffset())`,examples:[
+  {label:'Fixed offset vs named zone',code:`from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+fixed = timezone(timedelta(hours=-5))
+named = ZoneInfo("America/New_York")
+for month in (1, 7):
+    ts = datetime(2026, month, 15, 17, 0, tzinfo=timezone.utc)
+    print(month, ts.astimezone(fixed).strftime("%H:%M"), ts.astimezone(named).strftime("%H:%M %Z"))`},
+  {label:'The repeated hour (fold)',code:`from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+london = ZoneInfo("Europe/London")
+for fold in (0, 1):
+    ts = datetime(2026, 10, 25, 1, 30, tzinfo=london, fold=fold)
+    print(fold, ts.isoformat(), "=", ts.astimezone(timezone.utc).strftime("%H:%M UTC"))`},
+  {label:'The missing hour',code:`from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+london = ZoneInfo("Europe/London")
+ts = datetime(2026, 3, 29, 1, 30, tzinfo=london)   # never shown on London clocks
+back = ts.astimezone(timezone.utc).astimezone(london)
+print(ts.isoformat(), "->", back.isoformat())`},
+  {label:'24 hours across DST',code:`from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+london = ZoneInfo("Europe/London")
+a = datetime(2026, 3, 28, 12, 0, tzinfo=london)
+b = a + timedelta(hours=24)
+print(b.isoformat())
+print("real hours:", (b.astimezone(timezone.utc) - a.astimezone(timezone.utc)).total_seconds() / 3600)`}
+]});
+
+/* ---------- Step 13: India business day ---------- */
+{
+  const ev=[];PY.FILES['data/events.jsonl'].trim().split('\n').forEach(l=>{try{const e=JSON.parse(l);ev.push({u:e.user_id,t:Date.parse(e.ts)})}catch(x){}});
+  const t0=U(2026,3,4,18,30),t1=U(2026,3,10,18,30),days=[5,6,7,8,9,10];
+  const draw=k=>{const d=days[k],a=U(2026,3,d)-330*MIN,b=a+DAY,inn=ev.filter(e=>e.t>=a&&e.t<b);
+    const dots=ev.map(e=>({t:e.t,cls:e.t>=a&&e.t<b?'ok':'dim'}));
+    $('#f13rl').innerHTML=ruler({t0,t1,step:DAY,rows:[{name:'UTC',off:Z.utc,tall:1,bands:[{from:a,to:b}],dots},{name:'Asia/Kolkata',off:Z.ist,bands:[{from:a,to:b}]}]});
+    const users=[...new Set(inn.map(e=>e.u))];
+    $('#f13say').textContent=`India day ${d} March runs from ${ymd(a)} ${hm(a)} to ${ymd(b)} ${hm(b)} UTC. Events inside: ${inn.length}${users.length?` (user ${users.join(', user ')})`:''}.`;};
+  pickRow($('#f13pick'),days.map(d=>d+' Mar'),draw);press($('#f13pick'),1);draw(1);
+}
+PY.mount($('#try13'),{id:'p12-try13',rows:12,autorun:false,code:`import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line in f:
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        ts = datetime.fromisoformat(e["ts"])
+        utc = ts.strftime("%d %b %H:%M UTC")
+        ist = ts.astimezone(IST).strftime("%d %b %H:%M IST")
+        print(e["user_id"], e["event"].ljust(11), utc, "->", ist)`,examples:[
+  {label:'An India day in UTC',code:`from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
+IST = ZoneInfo("Asia/Kolkata")
+
+def india_day_in_utc(d):
+    start = datetime.combine(d, time(0, 0), tzinfo=IST)
+    return start.astimezone(timezone.utc), (start + timedelta(days=1)).astimezone(timezone.utc)
+
+for d in (date(2026, 3, 6), date(2026, 3, 7)):
+    print(d, india_day_in_utc(d))`},
+  {label:'Run date passed in, not today()',code:`import argparse
+from datetime import date
+parser = argparse.ArgumentParser()
+parser.add_argument("--run-date", type=date.fromisoformat, required=True)
+args = parser.parse_args(["--run-date", "2026-03-06"])
+print("processing India day", args.run_date)`}
+]});
+
+/* ---------- Step 14: epoch reader ---------- */
+{
+  const NUMS=[['1767225600','start of 2026'],['1767225600123','start of 2026, in ms'],['1772748000','order 107 checkout'],['1772748000000','order 107, in ms']];
+  let k=0,asMs=false;
+  const pyStr=ms=>{const d=new Date(ms),us=(ms%1000)*1000;return `${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}${us?'.'+String(us).padStart(6,'0'):''}+00:00`};
+  const draw=()=>{const s=NUMS[k][0],n=Number(s),ms13=s.length===13;
+    $('#f14dig').innerHTML=[...s].map((c,i)=>`<span class="${ms13&&i>=10?'ms':''}">${c}</span>`).join('')+`<span style="background:none;border:0;font:500 14px Inter,sans-serif;color:var(--mut);align-self:center">${s.length} digits</span>`;
+    const ms=asMs?n:n*1000,yr=new Date(ms).getUTCFullYear(),code=asMs?`datetime.fromtimestamp(${s} / 1000, tz=timezone.utc)`:`datetime.fromtimestamp(${s}, tz=timezone.utc)`;
+    const right=asMs===ms13;
+    $('#f14res').innerHTML=yr>9999?`<div class="result no"><small>${esc(code)}</small>ValueError: year ${yr} is out of range</div>`:`<div class="result${right?'':' no'}"><small>${esc(code)}</small>${pyStr(ms)}${right?'':'<small>A date in January 1970: this was milliseconds read as seconds.</small>'}</div>`;};
+  pickRow($('#f14pick'),NUMS.map(x=>x[0]+' ('+x[1]+')'),i=>{k=i;draw()});press($('#f14pick'),0);
+  pickRow($('#f14as'),['read as seconds','read as milliseconds (/ 1000)'],i=>{asMs=!!i;draw()});press($('#f14as'),0);
+  draw();
+}
+PY.mount($('#try14'),{id:'p12-try14',rows:8,autorun:false,code:`from datetime import datetime, timezone
+
+for n in [1767225600, 1772748000, 1772748000000]:
+    if len(str(n)) == 13:
+        n = n / 1000          # milliseconds -> seconds
+    print(datetime.fromtimestamp(n, tz=timezone.utc))`,examples:[
+  {label:'Without tz= (your browser zone)',code:`from datetime import datetime
+print(datetime.fromtimestamp(1767225600))   # naive, in this computer's zone`},
+  {label:'Milliseconds read as seconds (error)',code:`from datetime import datetime, timezone
+print(datetime.fromtimestamp(1767225600123, tz=timezone.utc))`},
+  {label:'A datetime back to a number',code:`from datetime import datetime, timezone
+ts = datetime(2026, 3, 5, 22, 0, tzinfo=timezone.utc)
+print(int(ts.timestamp()), int(ts.timestamp() * 1000))`}
+]});
+
+/* ---------- Step 15: watermark window ---------- */
+{
+  const W=U(2026,3,9,23,58),t0=U(2026,3,9,23,30),t1=U(2026,3,10,0,30);
+  const R=[[109,U(2026,3,9,23,40)],[110,U(2026,3,9,23,50)],[111,U(2026,3,9,23,55),1],[112,U(2026,3,9,23,58)],[105,U(2026,3,10,0,6)],[108,U(2026,3,10,0,12)],[113,U(2026,3,10,0,21)]];
+  const draw=()=>{const lb=+$('#f15lb').value,since=W-lb*MIN;$('#f15v').textContent=lb;
+    const st=R.map(([id,t,late])=>{const got=t>since;let c,txt;
+      if(t>W){c='new';txt='new since last night: fetched'}
+      else if(late){c=got?'new':'miss';txt=got?'saved late, caught by the lookback':'saved late, missed for good'}
+      else{c=got?'dup':'skip';txt=got?'loaded last night, fetched again: dedupe it':'loaded last night: not fetched'}
+      return {id,t,c,txt}});
+    $('#f15rl').innerHTML=ruler({t0,t1,step:10*MIN,marks:[{t:W}],rows:[{name:'updated_at',sub:'UTC',off:Z.utc,tall:1,bands:[{from:since,to:W,cls:'b2'},{from:W,to:t1}],
+      dots:st.map(s=>({t:s.t,label:String(s.id),cls:s.c==='new'?'ok':s.c==='dup'?'':s.c==='miss'?'ring':'dim'}))}]});
+    const mx=Math.max(...st.filter(s=>s.t>since).map(s=>s.t));
+    $('#f15list').innerHTML=st.map(s=>`<div class="${s.c}"><span>${s.id}</span><span>${hm(s.t)}</span><span>${s.txt}</span></div>`).join('')+`<div><span></span><span>since</span><span>${ymd(since)} ${hm(since)} UTC, then the next watermark is ${hm(mx)}</span></div>`;};
+  $('#f15lb').addEventListener('input',draw);draw();
+}
+PY.mount($('#try15'),{id:'p12-try15',rows:14,autorun:false,code:`from datetime import datetime, timedelta
+
+rows = [
+    {"order_id": 109, "updated_at": "2026-03-09T23:40:00Z"},
+    {"order_id": 111, "updated_at": "2026-03-09T23:55:00Z"},   # saved late
+    {"order_id": 112, "updated_at": "2026-03-09T23:58:00Z"},
+    {"order_id": 105, "updated_at": "2026-03-10T00:06:00Z"},
+]
+watermark = datetime.fromisoformat("2026-03-09T23:58:00Z")
+lookback = timedelta(minutes=0)          # try 5
+since = watermark - lookback
+new = [r for r in rows if datetime.fromisoformat(r["updated_at"]) > since]
+print("fetch:", [r["order_id"] for r in new])
+print("next watermark:", max(datetime.fromisoformat(r["updated_at"]) for r in new))`,examples:[
+  {label:'Keep one row per order (dedupe)',code:`batch = [
+    {"order_id": 111, "status": "DELIVERED"},
+    {"order_id": 112, "status": "DELIVERED"},
+    {"order_id": 112, "status": "DELIVERED"},   # fetched twice by the lookback
+]
+latest = {r["order_id"]: r for r in batch}       # later rows win
+print(list(latest.values()))`}
+]});
+
+/* ---------- Step 16: calendar ---------- */
+{
+  const HOL=4;let a=5,b=10,clicks=2;
+  const wd=d=>(d+5)%7;
+  const draw=()=>{let h='<span>Wk</span>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('');
+    const weeks=[[9,[null,null,null,null,null,null,1]]];for(let w=0;w<5;w++){const r=[];for(let i=0;i<7;i++){const d=2+w*7+i;r.push(d<=31?d:null)}weeks.push([10+w,r])}
+    weeks.forEach(([w,r])=>{h+=`<span class="wk">W${w}</span>`+r.map(d=>d==null?'<button type="button" class="blank" tabindex="-1" aria-hidden="true"></button>':`<button type="button" data-d="${d}" class="${wd(d)>=5?'we':''}${d>=a&&d<=b?' sel':''}${d===a||d===b?' end':''}${d===HOL?' hol':''}" aria-label="${d} March">${d}</button>`).join('')});
+    $('#f16cal').innerHTML=h;
+    const all=[];for(let d=a;d<=b;d++)all.push(d);const work=all.filter(d=>wd(d)<5),noHol=work.filter(d=>d!==HOL);
+    $('#f16say').textContent=`${a} to ${b} March: ${all.length} days, ${work.length} working days`+(work.length!==noHol.length?`, ${noHol.length} without the holiday on 4 March.`:'.')+` ISO weeks: W${[...new Set(all.map(d=>d===1?9:10+Math.floor((d-2)/7)))].join(', W')}.`;};
+  $('#f16cal').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;const d=+t.dataset.d;
+    if(clicks>=2){a=b=d;clicks=1}else{if(d<a){b=a;a=d}else b=d;clicks=2}draw()});
+  draw();
+}
+PY.mount($('#try16'),{id:'p12-try16',rows:12,autorun:false,code:`from datetime import date, timedelta
+
+holidays = {date(2026, 3, 4)}            # FoodRun's office holiday list
+
+def business_days(start, end):
+    for n in range((end - start).days + 1):
+        d = start + timedelta(days=n)
+        if d.weekday() < 5 and d not in holidays:
+            yield d
+
+days = list(business_days(date(2026, 3, 2), date(2026, 3, 13)))
+print(len(days), [f"{d:%a %d}" for d in days])`,examples:[
+  {label:'ISO week of each day',code:`from datetime import date, timedelta
+start = date(2026, 3, 1)
+for n in range(0, 15, 2):
+    d = start + timedelta(days=n)
+    year, week, weekday = d.isocalendar()
+    print(d, f"{d:%a}", f"W{week}", weekday)`},
+  {label:'ISO year at the year end',code:`from datetime import date
+for d in (date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 4)):
+    print(d, d.isocalendar()[:2], d.strftime("%G-W%V"))`}
+]});
+
+/* ---------- Put it together ---------- */
+PY.mount($('#together-box'),{id:'p12-together',rows:40,autorun:false,code:`import json
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+LAST_WATERMARK = datetime.fromisoformat("2026-03-05T21:50:00Z")
+LOOKBACK = timedelta(minutes=15)
+
+def read_events(path):
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, start=1):
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                print(f"skipped broken line {n}")
+                continue
+            e["ts"] = datetime.fromisoformat(e["ts"])     # aware, UTC
+            yield e
+
+since = LAST_WATERMARK - LOOKBACK
+events = [e for e in read_events("data/events.jsonl") if e["ts"] > since]
+events.sort(key=lambda e: e["ts"])
+print(f"{len(events)} events after {since:%Y-%m-%d %H:%M} UTC")
+
+per_day = Counter(e["ts"].astimezone(IST).date() for e in events)
+for day, n in sorted(per_day.items()):
+    print(f"  events/dt={day:%Y-%m-%d}/  {n} event(s) on this India day")
+
+times = defaultdict(list)
+for e in events:
+    times[e["user_id"]].append(e["ts"])
+for user, ts in sorted(times.items()):
+    gaps = [(b - a).total_seconds() / 60 for a, b in zip(ts, ts[1:])]
+    print(f"  user {user}: minutes between events {gaps}")
+
+print("next watermark:", max(e["ts"] for e in events).isoformat())`});
+
+/* ---------- Quick check ---------- */
+PY.quiz($('#quiz'),{qs:[
+  {q:'What does this print?',code:'from datetime import date, timedelta\nprint(date(2026, 2, 27) + timedelta(days=3))',opts:['2026-02-30','2026-03-02','2026-03-03','ValueError'],a:1,why:'February 2026 has 28 days, so 27 Feb + 3 days is 2 March. timedelta handles the month end for you.'},
+  {q:'What does this print?',code:'from datetime import datetime\nprint(datetime.strptime("2026-03-05", "%Y-%M-%d"))',opts:['2026-03-05 00:00:00','2026-01-05 00:03:00','ValueError','2026-05-03 00:00:00'],a:1,why:'%M is minutes, so "03" becomes 3 minutes. There is no month code, so the month falls back to January. No error: a silent wrong date.'},
+  {q:'What does this print?',code:'from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\nts = datetime(2026, 3, 5, 22, 0, tzinfo=timezone.utc)\nprint(ts.astimezone(ZoneInfo("Asia/Kolkata")).date())',opts:['2026-03-05','2026-03-06','2026-03-04'],a:1,why:'22:00 UTC + 5:30 is 03:30 the next morning in India, so the India date is 6 March.'},
+  {q:'A restaurant tablet sends naive times that are India time. Which line makes one aware without changing its clock reading?',opts:['naive.astimezone(ZoneInfo("Asia/Kolkata"))','naive.replace(tzinfo=ZoneInfo("Asia/Kolkata"))','naive.replace(tzinfo=timezone.utc)'],a:1,why:'replace(tzinfo=...) attaches the zone and keeps the clock. astimezone on a naive datetime first assumes the computer\'s own zone, and attaching UTC claims the wrong zone.'},
+  {q:'What does this print?',code:'from datetime import timedelta\ngap = timedelta(days=2, minutes=30)\nprint(gap.seconds)',opts:['1800','174600','172800'],a:0,why:'.seconds is only the part after the whole days: 30 minutes = 1800 seconds. total_seconds() would give 174600.0.'},
+  {q:'An API sends "created": 1772748000000. What should you do?',opts:['Pass it to fromtimestamp as it is','Divide by 1000 (13 digits means milliseconds), then fromtimestamp(..., tz=timezone.utc)','Multiply by 1000 first'],a:1,why:'13 digits is milliseconds. As seconds it would be the year 58,000-something and raise ValueError. Always pass tz=timezone.utc too.'}
+]});
+
+/* ---------- Practice ---------- */
+PY.practice($('#practice-box'),{id:'p12',tasks:[
+  {q:'Make d, the date of order 107 (5 March 2026). Print its weekday name and its isoweekday() on one line, like: Thursday 4',starter:`from datetime import date
+
+# make d, then print the weekday name and d.isoweekday()
+`,sol:`from datetime import date
+
+d = date(2026, 3, 5)
+print(d.strftime("%A"), d.isoweekday())`,h:'date(2026, 3, 5). The name is d.strftime("%A"). print(a, b) puts a space between them.'},
+  {q:'Row 107 says "05/03/2026" (day first). Parse it into d107, a date (not a datetime). Then make s, the same date as ISO text.',starter:`from datetime import datetime
+
+raw = "05/03/2026"
+# d107 = ...
+# s = ...
+`,sol:`from datetime import datetime
+
+raw = "05/03/2026"
+d107 = datetime.strptime(raw, "%d/%m/%Y").date()
+s = d107.isoformat()`,test:`from datetime import date, datetime
+assert type(d107) is date, f"d107 should be a date, it is a {type(d107).__name__}. Add .date() after strptime(...)"
+assert d107 == date(2026, 3, 5), f"d107 should be 5 March 2026, got {d107}. Day first: %d/%m/%Y"
+assert s == "2026-03-05", f"s should be '2026-03-05', got {s!r}"`,h:'datetime.strptime(raw, "%d/%m/%Y").date(), then d107.isoformat().'},
+  {q:'Write parse_date(raw) that strips spaces, accepts "%Y-%m-%d" and "%d/%m/%Y", returns a date, and raises ValueError for anything else.',starter:`from datetime import datetime
+
+def parse_date(raw):
+    # try each known format; return the first that works
+    pass
+`,sol:`from datetime import datetime
+
+def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")`,test:`from datetime import date
+assert parse_date("2026-03-05") == date(2026, 3, 5), "ISO text should parse"
+assert parse_date("05/03/2026") == date(2026, 3, 5), "day-first text should parse"
+assert parse_date(" 2026-03-09 ") == date(2026, 3, 9), "strip the spaces first"
+assert type(parse_date("2026-03-01")) is date, "return a date: add .date()"
+for bad in ("03/25/2026", "2026-02-30", "yesterday"):
+    try:
+        parse_date(bad)
+    except ValueError:
+        continue
+    raise AssertionError(f"parse_date({bad!r}) should raise ValueError")`,h:'Loop over the formats; inside, try: return datetime.strptime(raw, fmt).date() except ValueError: continue. After the loop, raise ValueError(...).'},
+  {q:'Count the rows of data/orders.csv per date (use parse_date so row 107 counts too). Print one line per date in date order, like: 2026-03-01 2',starter:`import csv
+from collections import Counter
+from datetime import datetime
+
+def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+# open the file, count parse_date(row["order_date"]) with a Counter, print sorted
+`,sol:`import csv
+from collections import Counter
+from datetime import datetime
+
+def parse_date(raw, formats=("%Y-%m-%d", "%d/%m/%Y")):
+    raw = raw.strip()
+    for fmt in formats:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date: {raw!r}")
+
+with open("data/orders.csv", encoding="utf-8", newline="") as f:
+    counts = Counter(parse_date(row["order_date"]) for row in csv.DictReader(f))
+for day, n in sorted(counts.items()):
+    print(day, n)`,h:'counts = Counter(parse_date(row["order_date"]) for row in csv.DictReader(f)); then for day, n in sorted(counts.items()): print(day, n).'},
+  {q:'From data/events.jsonl (skip the broken line), build gaps: a dict of user_id → list of minutes between that user\'s events, in time order. A user with one event gets [].',starter:`import json
+from collections import defaultdict
+from datetime import datetime
+
+times = defaultdict(list)
+# read each line, skip bad JSON, append datetime.fromisoformat(e["ts"]) to times[e["user_id"]]
+gaps = {}
+`,sol:`import json
+from collections import defaultdict
+from datetime import datetime
+
+times = defaultdict(list)
+with open("data/events.jsonl", encoding="utf-8") as f:
+    for line in f:
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        times[e["user_id"]].append(datetime.fromisoformat(e["ts"]))
+gaps = {}
+for user, ts in times.items():
+    ts = sorted(ts)
+    gaps[user] = [(b - a).total_seconds() / 60 for a, b in zip(ts, ts[1:])]`,test:`assert set(gaps) == {1, 2, 4}, f"expected users 1, 2 and 4, got {sorted(gaps)}"
+assert gaps[2] == [20.0, 11.0, 4.0, 15.0], f"user 2 should be [20.0, 11.0, 4.0, 15.0], got {gaps[2]}. Did you sort the times first?"
+assert gaps[4] == [10.0, 8.0, 7.0], f"user 4 should be [10.0, 8.0, 7.0], got {gaps[4]}"
+assert gaps[1] == [], "user 1 has one event, so no gaps: []"`,h:'Sort each user\'s list, then [(b - a).total_seconds() / 60 for a, b in zip(ts, ts[1:])].'},
+  {q:'Write business_days_between(start, end) that counts Monday–Friday days from start to end, both included. If end is before start, return 0.',starter:`from datetime import date, timedelta
+
+def business_days_between(start, end):
+    # count the days whose weekday() is below 5
+    pass
+`,sol:`from datetime import date, timedelta
+
+def business_days_between(start, end):
+    return sum(1 for n in range((end - start).days + 1)
+               if (start + timedelta(days=n)).weekday() < 5)`,test:`from datetime import date
+assert business_days_between(date(2026, 3, 2), date(2026, 3, 13)) == 10, "Mon 2 Mar to Fri 13 Mar is 10 working days"
+assert business_days_between(date(2026, 3, 5), date(2026, 3, 10)) == 4, "Thu 5 to Tue 10 March is 4"
+assert business_days_between(date(2026, 3, 7), date(2026, 3, 8)) == 0, "a weekend has 0 working days"
+assert business_days_between(date(2026, 3, 9), date(2026, 3, 9)) == 1, "one Monday counts as 1: include both ends"
+assert business_days_between(date(2026, 3, 10), date(2026, 3, 9)) == 0, "end before start should give 0"`,h:'range((end - start).days + 1) is empty when end is before start, so sum(...) gives 0 by itself.'},
+  {q:'Convert "2026-03-01T22:30:00Z" to India time. Print its isoformat() on one line, and its India date on the next.',starter:`from datetime import datetime
+from zoneinfo import ZoneInfo
+
+text = "2026-03-01T22:30:00Z"
+# parse, convert with astimezone, print two lines
+`,sol:`from datetime import datetime
+from zoneinfo import ZoneInfo
+
+text = "2026-03-01T22:30:00Z"
+ist = datetime.fromisoformat(text).astimezone(ZoneInfo("Asia/Kolkata"))
+print(ist.isoformat())
+print(ist.date())`,h:'datetime.fromisoformat(text) is already aware (the Z). Then .astimezone(ZoneInfo("Asia/Kolkata")).'},
+  {q:'Write previous_partitions(run_date, days=7) that returns the paths "orders/dt=YYYY-MM-DD/" of the days before run_date, newest first.',starter:`from datetime import date, timedelta
+
+def previous_partitions(run_date, days=7):
+    # n = 1 is the day before run_date
+    pass
+`,sol:`from datetime import date, timedelta
+
+def previous_partitions(run_date, days=7):
+    return [f"orders/dt={run_date - timedelta(days=n):%Y-%m-%d}/" for n in range(1, days + 1)]`,test:`from datetime import date
+got = previous_partitions(date(2026, 3, 8))
+assert isinstance(got, list) and len(got) == 7, f"expected a list of 7 paths, got {got!r}"
+assert got[0] == "orders/dt=2026-03-07/", f"the first path should be the day before: {got[0]!r}"
+assert got[-1] == "orders/dt=2026-03-01/", f"the last path should be 7 days before: {got[-1]!r}"
+assert previous_partitions(date(2026, 3, 1), days=2) == ["orders/dt=2026-02-28/", "orders/dt=2026-02-27/"], "check the month boundary and days=2"`,h:'[f"orders/dt={run_date - timedelta(days=n):%Y-%m-%d}/" for n in range(1, days + 1)]'},
+  {q:'Write add_months(d, n) that moves d by n months (n may be negative) and clamps the day to the last day of the new month.',starter:`import calendar
+from datetime import date
+
+def add_months(d, n):
+    # divmod(d.month - 1 + n, 12) gives (years to add, month index 0-11)
+    pass
+`,sol:`import calendar
+from datetime import date
+
+def add_months(d, n):
+    y, m = divmod(d.month - 1 + n, 12)
+    year, month = d.year + y, m + 1
+    last = calendar.monthrange(year, month)[1]
+    return d.replace(year=year, month=month, day=min(d.day, last))`,test:`from datetime import date
+assert add_months(date(2026, 1, 31), 1) == date(2026, 2, 28), "31 Jan + 1 month should clamp to 28 Feb"
+assert add_months(date(2026, 11, 15), 3) == date(2027, 2, 15), "15 Nov 2026 + 3 months is 15 Feb 2027"
+assert add_months(date(2026, 3, 31), -1) == date(2026, 2, 28), "n can be negative"
+assert add_months(date(2026, 1, 15), -1) == date(2025, 12, 15), "going back from January changes the year"
+assert add_months(date(2028, 1, 31), 1) == date(2028, 2, 29), "2028 is a leap year"
+assert add_months(date(2026, 5, 20), 0) == date(2026, 5, 20), "n = 0 changes nothing"`,h:'y, m = divmod(d.month - 1 + n, 12); year, month = d.year + y, m + 1; then clamp the day with calendar.monthrange(year, month)[1].'},
+  {q:'Write india_day_bounds(d) that returns (start, end): the start and end of India day d as aware UTC datetimes. For 6 March 2026 that is 5 March 18:30 UTC and 6 March 18:30 UTC.',starter:`from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+
+def india_day_bounds(d):
+    # midnight of d in IST, and the next midnight, both converted to UTC
+    pass
+`,sol:`from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
+
+def india_day_bounds(d):
+    start = datetime(d.year, d.month, d.day, tzinfo=IST)
+    end = start + timedelta(days=1)
+    return start.astimezone(timezone.utc), end.astimezone(timezone.utc)`,test:`from datetime import date, datetime, timezone
+got = india_day_bounds(date(2026, 3, 6))
+assert isinstance(got, tuple) and len(got) == 2, f"return a tuple (start, end), got {got!r}"
+s, e = got
+assert s == datetime(2026, 3, 5, 18, 30, tzinfo=timezone.utc), f"start should be 2026-03-05 18:30 UTC, got {s}"
+assert e == datetime(2026, 3, 6, 18, 30, tzinfo=timezone.utc), f"end should be 2026-03-06 18:30 UTC, got {e}"
+assert s.utcoffset().total_seconds() == 0 and e.utcoffset().total_seconds() == 0, "convert both to UTC with astimezone(timezone.utc)"
+s2, e2 = india_day_bounds(date(2026, 3, 1))
+assert s2 == datetime(2026, 2, 28, 18, 30, tzinfo=timezone.utc), "check a month boundary: 1 March starts on 28 Feb in UTC"`,h:'start = datetime(d.year, d.month, d.day, tzinfo=IST); end = start + timedelta(days=1); return both .astimezone(timezone.utc).'}
+]});
+}
+</script>
+</body>
+</html>

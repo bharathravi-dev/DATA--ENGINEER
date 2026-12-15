@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queries inside queries: subqueries and CTEs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: keep these lines. theme.css (loaded after) sets the calm colours and the shared lesson blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17191d);--ink:light-dark(#2a2d33,#e4e1db);--mut:light-dark(#646a73,#9ca1a9);--line:light-dark(#e8e4dd,#2c2f35);--line2:light-dark(#d7d2c8,#3b3f46);--pan:light-dark(#f4f1ea,#1e2025);--card:light-dark(#ffffff,#23262b);--acc:light-dark(#f0b257,#e2ad60);--acc-ink:light-dark(#95580a,#f0c27e);--bad:light-dark(#b42318,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{margin:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- lesson-specific styles below ---- */
+:root{--g1:light-dark(#d9822b,#e5a15a);--g2:light-dark(#3f6fd8,#86a6f0);--g3:light-dark(#2f9a7a,#6cc7a8)}
+.figure{display:grid;gap:12px;align-content:start}
+.figure>pre,.figure pre{font-size:13px}
+.full{margin-top:16px}
+.mt{margin-top:12px}
+.mut{color:var(--mut)}
+.nul{color:var(--mut);font-style:italic}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "Inter",system-ui,sans-serif;cursor:pointer}
+.pick button.mono{font-family:"JetBrains Mono",monospace}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+table.tbl th.n{text-align:right}
+.figure table.tbl{font-size:14px}
+.figure table.tbl td,.figure table.tbl th{padding:6px 10px}
+table.tbl tr.keep td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+table.tbl tr.drop td{opacity:.45;text-decoration:line-through}
+table.tbl tr.new td{background:color-mix(in srgb,var(--acc) 22%,transparent);font-weight:600}
+table.tbl tr.stop td{color:var(--mut);font-style:italic}
+table.tbl td code{overflow-wrap:normal}
+.slot:empty{display:none}
+.say{border-radius:10px;padding:10px 14px;background:var(--pan);border:1px solid var(--line);font-size:15px;min-height:48px}
+.say.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 6%,var(--card))}
+/* step 1: the inner query turns into its value */
+.inner{border-radius:6px;padding:1px 2px;background:color-mix(in srgb,var(--g2) 14%,transparent);outline:1px dashed color-mix(in srgb,var(--g2) 60%,transparent);transition:background .3s}
+.val{display:inline-block;padding:0 8px;border-radius:6px;background:color-mix(in srgb,var(--acc) 34%,var(--card));font-weight:600;animation:pop .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{transform:scale(1.5);opacity:0}}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+/* step 2: bars with an average line */
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:13px;transition:opacity .35s}
+.bar .track{position:relative;height:18px}
+.bar .fill{display:block;height:100%;border-radius:4px;background:color-mix(in srgb,var(--g2) 40%,var(--card));transition:background .35s}
+.bar .track i{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--acc-ink);opacity:0;transition:opacity .4s}
+.bars.avg .track i{opacity:1}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar.keep .fill{background:var(--acc)}
+.bar.drop{opacity:.4}
+.avgtag{font:600 13px "JetBrains Mono",monospace;color:var(--acc-ink);min-height:20px}
+/* tokens: list values and outer rows */
+.toks{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.tok{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:13px;transition:opacity .3s,background .3s,border-color .3s}
+.tok.v{font-family:"JetBrains Mono",monospace;font-weight:600}
+.tok small{color:var(--mut);font-size:12px}
+.tok.isnull{border-color:var(--bad);color:var(--bad);font-style:italic}
+.tok.yes,.tok.hit{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.tok.no{opacity:.45;text-decoration:line-through}
+.tok.unk{border-style:dashed;border-color:var(--bad);opacity:.7}
+.tok.miss{opacity:.6}
+.tok.skip{opacity:.35;border-style:dashed}
+.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-ink)}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc-ink)}
+/* step 5: correlated pointer */
+.fig2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.dishes{display:grid;gap:3px}
+.dish{display:grid;grid-template-columns:1.4em minmax(0,1fr) 3.4em 2.2em;gap:8px;align-items:center;min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;transition:background .25s,opacity .25s,border-color .25s}
+.dish .rid{color:var(--mut);font-family:"JetBrains Mono",monospace}
+.dish span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dish b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.dish .vd{text-align:center;font-weight:700}
+.dish.same{background:color-mix(in srgb,var(--g2) 12%,var(--card));border-color:color-mix(in srgb,var(--g2) 40%,var(--line))}
+.dish.cur{border-color:var(--acc-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+.dish.keep{background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.dish.drop{opacity:.5}
+.probe{border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:10px 12px;font:13px/1.65 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:150px}
+.probe b{color:var(--acc-ink)}
+.counter{font:600 15px "Inter",sans-serif}
+.counter b{font:600 22px "JetBrains Mono",monospace;color:var(--acc-ink)}
+/* step 6: customers and their orders */
+.custs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.cust{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;display:grid;gap:6px;align-content:start;transition:opacity .3s,border-color .3s,background .3s}
+.cust>header{display:flex;justify-content:space-between;gap:6px;font-weight:600;font-size:14px}
+.cust>header span{font-size:13px;color:var(--mut);font-weight:600}
+.cust.cur{border-color:var(--acc-ink)}
+.cust.yes{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.cust.yes>header span{color:var(--acc-ink)}
+.cust.no{opacity:.55}
+.cust .toks{min-height:32px}
+/* step 7: nested vs WITH */
+.code2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.s{border-radius:4px;transition:background .3s}
+.s.on{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+/* step 8: pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pipe i{font-style:normal;color:var(--mut)}
+.node{min-height:56px;padding:6px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer;display:grid;text-align:left}
+.node small{font:500 12px "Inter",sans-serif;color:var(--mut)}
+.node:hover{border-color:var(--mut)}
+.node[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+/* step 9: tree */
+.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lvl{display:grid;gap:6px;align-content:start;border:1px dashed var(--line2);border-radius:12px;padding:8px;min-height:110px}
+.lvl>header{font-size:12px;font-weight:600;color:var(--mut)}
+.nd{padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:14px;font-weight:600;animation:pop .45s}
+.nd small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.nd.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+/* step 10: calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.day{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 6px;min-height:50px;font-size:12px;display:grid;align-content:space-between;animation:pop .3s;transition:background .3s,border-color .3s}
+.day b{font:600 15px "JetBrains Mono",monospace;text-align:right}
+.day.z b{color:var(--mut)}
+.day.has{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc)}
+.day.z{border-style:dashed}
+/* step 11 */
+.mistakes{margin:0;padding-left:22px;display:grid;gap:8px}
+.mistakes li{max-width:75ch}
+@media(max-width:860px){.code2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.fig2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Queries inside queries: subqueries and CTEs</h1>
+      <p>Lesson 09 of the SQL chapter. After this page you can use one query's answer inside another, compare each FoodRun row with its own group, write long queries as named steps, and walk a referral tree of any depth.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in lesson-intro">
+    <div>
+      <h2>What you'll learn</h2>
+      <ul class="learn">
+        <li>Use a query's answer as a value, a list or a whole table inside another query</li>
+        <li>Compare each row with its own group, with a subquery that runs once per row</li>
+        <li>Ask "is there at least one?" with EXISTS, and choose between IN, EXISTS and JOIN</li>
+        <li>Write a long query as named steps with WITH, top to bottom</li>
+        <li>Walk a referral tree and build a calendar of days with a recursive query</li>
+        <li>Pick between a subquery, a CTE, a join, a temp table and a view</li>
+      </ul>
+    </div>
+    <div class="before"><b>Before this:</b> lessons 01 to 08 (SELECT, WHERE, ORDER BY, CASE, NULLs and the NOT IN trap, GROUP BY and HAVING, functions, and every kind of JOIN). <b>New words here:</b> subquery, inner and outer query, scalar subquery, derived table, correlated subquery, EXISTS, semi-join, anti-join, CTE, recursive CTE, anchor, materialize. Each is explained when it first appears. This page adds one column, <code>customers.referred_by</code>, for step 9.</div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="band alt" id="step-1">
+  <div class="in">
+    <span class="step-no">Step 1 of 11</span>
+    <h2>What if a query needs another query's answer?</h2>
+    <p class="plain"><b>In plain words:</b> the FoodRun owner asks, "Which orders were bigger than our average order?" You first need the average (a small question), then you compare each order with it (the big question). SQL lets you write the small question inside the big one, in brackets. The query inside is a <b>subquery</b>, also called the <b>inner query</b>. The query around it is the <b>outer query</b>.</p>
+    <div class="split">
+      <div>
+        <p>The database runs the inner query first. Its answer drops into the outer query as if you had typed it there yourself. Then the outer query runs.</p>
+        <p>What the inner query gives back decides where it can go:</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Where it goes</th><th>It gives back</th><th>Example</th><th>Step</th></tr></thead>
+          <tbody>
+            <tr><td><code>WHERE</code> / <code>HAVING</code></td><td>one value, or a list</td><td><code>WHERE total_amount &gt; (SELECT AVG(...) ...)</code></td><td class="n">2, 3</td></tr>
+            <tr><td><code>FROM</code></td><td>a table (a "derived table")</td><td><code>FROM (SELECT ...) AS t</code></td><td class="n">4</td></tr>
+            <tr><td><code>JOIN</code></td><td>a table</td><td><code>JOIN (SELECT ...) AS t ON ...</code></td><td class="n">4</td></tr>
+            <tr><td><code>SELECT</code> list</td><td>one value per output row</td><td><code>(SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id)</code></td><td class="n">5</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mt">Pick a shape in the figure and run it in two steps: inner first, then outer.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f1pick" role="group" aria-label="What the inner query returns"></div>
+        <pre id="f1sql"></pre>
+        <div class="slot" id="f1mid"></div>
+        <div class="row"><button type="button" class="btn pri" id="f1a">1. Run the inner query</button><button type="button" class="btn" id="f1b" disabled>2. Run the outer query</button><button type="button" class="btn" id="f1r">Start over</button></div>
+        <div class="slot" id="f1out"></div>
+        <p class="cap" id="f1cap" aria-live="polite">The dashed box is the inner query. Run it and watch it turn into its answer.</p>
+      </div>
+    </div>
+    <div class="try"><h3>Try it</h3><div id="try1"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="band" id="step-2">
+  <div class="in">
+    <span class="step-no">Step 2 of 11</span>
+    <h2>One value: which orders beat the average?</h2>
+    <p class="plain"><b>In plain words:</b> a subquery that gives back exactly one value (one row, one column) is a <b>scalar subquery</b>. You can put it anywhere you could type a number. FoodRun's average order is ₹476.92, so the question becomes "which orders are above ₹476.92?"</p>
+    <div class="split">
+      <div>
+        <pre>SELECT order_id, total_amount
+FROM orders
+WHERE total_amount &gt; (SELECT AVG(total_amount) FROM orders)
+ORDER BY total_amount DESC;</pre>
+        <div class="tbl-wrap mt"><table class="tbl">
+          <thead><tr><th class="n">order_id</th><th class="n">total_amount</th></tr></thead>
+          <tbody><tr><td class="n">108</td><td class="n">1046</td></tr><tr><td class="n">107</td><td class="n">898</td></tr><tr><td class="n">106</td><td class="n">796</td></tr><tr><td class="n">102</td><td class="n">778</td></tr></tbody>
+        </table></div>
+        <p class="mt">The inner query returns 476.9166…, the ₹5,723 total divided by 12 orders. Why not just type 476.92? Because tomorrow there are more orders and a new average. The subquery always uses today's value.</p>
+        <p>A scalar subquery also works in the <b>SELECT list</b>, where it gives the same value on every row. Each order's gap to the biggest order:</p>
+        <pre>SELECT order_id, total_amount,
+       (SELECT MAX(total_amount) FROM orders) - total_amount
+         AS gap_to_max
+FROM orders;</pre>
+        <p class="mt">And in <b>HAVING</b>: restaurants whose average order beats the overall average are 1, 3 and 4 (₹572, ₹558.50, ₹797.33).</p>
+      </div>
+      <div class="figure">
+        <div class="avgtag" id="f2tag" aria-live="polite"></div>
+        <div class="bars" id="f2bars"></div>
+        <div class="row"><button type="button" class="btn pri" id="f2a">1. Inner query: draw the average</button><button type="button" class="btn" id="f2b" disabled>2. Outer query: keep orders above it</button><button type="button" class="btn" id="f2r">Start over</button></div>
+        <p class="cap" id="f2cap">Each bar is one order. The inner query gives one number; the outer query compares all 12 orders with it.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a "scalar" subquery that returns several rows</h4><p><code>WHERE total_amount &gt; (SELECT total_amount FROM orders WHERE customer_id = 1)</code> gets three values back (Anil has 3 orders). PostgreSQL stops with <code>more than one row returned by a subquery used as an expression</code>. <b>SQLite (this playground) does not complain: it quietly uses the first row.</b> The query "works" and the answer means nothing. Make sure the inner query can only return one row: use an aggregate (<code>MAX</code>, <code>AVG</code>), filter on a primary key, or switch to <code>IN</code> (step 3).</p></div>
+    <details class="deeper"><summary>Go deeper: the error in other databases, and an inner query with no rows</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>When a scalar subquery returns 2+ rows</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>more than one row returned by a subquery used as an expression</code></td></tr>
+          <tr><td>MySQL</td><td><code>Subquery returns more than 1 row</code> (error 1242)</td></tr>
+          <tr><td>SQL Server</td><td><code>Subquery returned more than 1 value</code> (Msg 512)</td></tr>
+          <tr><td>Oracle</td><td><code>ORA-01427: single-row subquery returns more than one row</code></td></tr>
+          <tr><td>SQLite</td><td>No error: takes the first row it finds</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>No rows at all:</b> a scalar subquery that finds nothing gives <b>NULL</b>. Then <code>total_amount &gt; NULL</code> is unknown for every row (lesson 05), and the outer query returns nothing, with no error. Try the "Inner query finds nothing" chip.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try2"></div></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="band alt" id="step-3">
+  <div class="in">
+    <span class="step-no">Step 3 of 11</span>
+    <h2>A list: IN and NOT IN with a subquery</h2>
+    <p class="plain"><b>In plain words:</b> "Which restaurants are in Bangalore?" has more than one answer: restaurants 2 and 3. The outer query then keeps the orders whose restaurant is in that list. A subquery that returns one column and many rows is a <b>multi-row subquery</b>. You use it with <code>IN</code> or <code>NOT IN</code>.</p>
+    <div class="split">
+      <div>
+        <pre>-- Orders from restaurants in Bangalore
+SELECT order_id, restaurant_id, total_amount
+FROM orders
+WHERE restaurant_id IN (SELECT restaurant_id
+                        FROM restaurants
+                        WHERE city = 'Bangalore');</pre>
+        <p class="mt">Five orders: 101, 105 and 111 (Udupi Upahar) and 102 and 109 (Punjab Dhaba). Duplicates in the list don't matter: <code>IN</code> only asks "is it in there?"</p>
+        <pre>-- Customers who never ordered
+SELECT customer_name
+FROM customers
+WHERE customer_id NOT IN (SELECT customer_id FROM orders);</pre>
+        <p class="mt">Only Farhan. That works because <code>orders.customer_id</code> is never NULL. Now remember lesson 05's trap: "riders who never delivered" with <code>NOT IN (SELECT partner_id FROM orders)</code> returns <b>no rows</b>, not Imran. Orders 105 and 111 have no rider, so the list contains NULL, and <code>5 &lt;&gt; NULL</code> is unknown. Try all three in the figure.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f3pick" role="group" aria-label="Which list query"></div>
+        <pre id="f3sql"></pre>
+        <div class="ctl" id="f3fixw" hidden><label><input type="checkbox" id="f3fix"> Add <code>WHERE partner_id IS NOT NULL</code> inside the subquery</label></div>
+        <p class="lbl">Inner query's list</p>
+        <div class="toks" id="f3list"></div>
+        <p class="lbl">Outer rows, tested one by one</p>
+        <div class="toks" id="f3rows"></div>
+        <div class="say" id="f3say" aria-live="polite">Pick a query to run it.</div>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: NOT IN with a column that can be NULL</h4><p>It works in testing, then returns nothing the day a NULL arrives. Use <code>NOT EXISTS</code> (step 6), or add <code>WHERE col IS NOT NULL</code> inside the subquery.</p></div>
+    <details class="deeper"><summary>Go deeper: ANY and ALL (rarely used, sometimes asked)</summary><div>
+      <p><code>&gt; ANY (list)</code> means "greater than at least one value in the list". <code>&gt; ALL (list)</code> means "greater than every value in the list".</p>
+      <pre>-- Dishes pricier than at least one Biryani Junction dish (its cheapest is ₹99)
+SELECT item_name, price FROM menu_items
+WHERE price &gt; ANY (SELECT price FROM menu_items WHERE restaurant_id = 1);
+
+-- Dishes pricier than every Biryani Junction dish (its dearest is ₹299)
+SELECT item_name, price FROM menu_items
+WHERE price &gt; ALL (SELECT price FROM menu_items WHERE restaurant_id = 1);
+-- Butter Chicken 349, Pepperoni Pizza 449, Quinoa Salad 329</pre>
+      <div class="tbl-wrap mt"><table class="tbl">
+        <thead><tr><th>Expression</th><th>Same as</th></tr></thead>
+        <tbody>
+          <tr><td><code>&gt; ANY (...)</code></td><td><code>&gt; (SELECT MIN(...))</code></td></tr>
+          <tr><td><code>&gt; ALL (...)</code></td><td><code>&gt; (SELECT MAX(...))</code></td></tr>
+          <tr><td><code>= ANY (...)</code></td><td><code>IN (...)</code></td></tr>
+          <tr><td><code>&lt;&gt; ALL (...)</code></td><td><code>NOT IN (...)</code>, with the same NULL trap</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt">ANY and ALL work in PostgreSQL, MySQL, SQL Server, Oracle and Snowflake. <b>Spark SQL, BigQuery and SQLite (this playground) don't have them</b>, so the queries above can't run here. Use the MIN / MAX form instead: the "ANY as MIN" chip gives 10 dishes, the "ALL as MAX" chip gives the 3 above.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try3"></div></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="band" id="step-4">
+  <div class="in">
+    <span class="step-no">Step 4 of 11</span>
+    <h2>A table: a subquery in FROM</h2>
+    <p class="plain"><b>In plain words:</b> the inner query can also return a whole table. First build a small table, "delivered revenue per restaurant", then query it like any other table. A subquery in <code>FROM</code> is called a <b>derived table</b>. It must get a name after the bracket (here <code>t</code>).</p>
+    <div class="split">
+      <div>
+        <pre>SELECT t.restaurant_id, t.orders, t.revenue
+FROM (
+  SELECT restaurant_id,
+         COUNT(*)          AS orders,
+         SUM(total_amount) AS revenue
+  FROM orders
+  WHERE status = 'DELIVERED'
+  GROUP BY restaurant_id
+) AS t
+WHERE t.revenue &gt; 1000;</pre>
+        <p class="mt">The outer <code>WHERE</code> can use <code>revenue</code> because the inner query has already named it. (In one plain query, WHERE runs before SELECT, so it can't see a SELECT alias. Lesson 03.)</p>
+        <p>The same derived table can sit in a <b>JOIN</b>, to bring in restaurant names:</p>
+        <pre>SELECT r.restaurant_name, t.revenue
+FROM restaurants r
+JOIN (
+  SELECT restaurant_id, SUM(total_amount) AS revenue
+  FROM orders
+  WHERE status = 'DELIVERED'
+  GROUP BY restaurant_id
+) AS t ON t.restaurant_id = r.restaurant_id
+WHERE t.revenue &gt; 1000;</pre>
+        <p class="mt">Punjab Dhaba (₹1,117) and Slice Street (₹2,392). This one you could also write with HAVING. A derived table is needed when you aggregate twice, like "the average of each customer's total spend" (₹953.83): first SUM per customer inside, then AVG outside. Try the "Average of totals" chip.</p>
+      </div>
+      <div class="figure">
+        <pre id="f4sql"></pre>
+        <div class="tbl-wrap"><table class="tbl" id="f4tbl"></table></div>
+        <div class="row"><button type="button" class="btn pri" id="f4a">Next step</button><button type="button" class="btn" id="f4r">Start over</button></div>
+        <p class="cap" id="f4cap" aria-live="polite">Three steps: build t, filter t, join names onto t.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: no name for the derived table</h4><p><code>FROM (SELECT ...) WHERE ...</code> with no alias is an error in MySQL, SQL Server and PostgreSQL before version 16 ("subquery in FROM must have an alias"). <b>SQLite accepts it without a name.</b> Always write one; you will need it to refer to the columns anyway.</p></div>
+    <details class="deeper"><summary>Go deeper: Oracle and the AS keyword</summary><div>
+      <p>Oracle does not allow <code>AS</code> before a table alias. Write <code>) t</code>, not <code>) AS t</code>. Leaving out <code>AS</code> works in every database, so <code>) t</code> is the portable choice.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try4"></div></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="band alt" id="step-5">
+  <div class="in">
+    <span class="step-no">Step 5 of 11</span>
+    <h2>A subquery that runs once per row: correlated subqueries</h2>
+    <p class="plain"><b>In plain words:</b> "Which dishes cost more than <b>their own</b> restaurant's average?" The inner question changes for every dish: for Pepperoni Pizza it is "Slice Street's average"; for Pongal it is "Chennai Tiffins' average". A subquery that uses a column from the outer row is a <b>correlated subquery</b>. Think of it as running once for each outer row.</p>
+    <div class="split">
+      <div>
+        <pre>SELECT m.item_name, m.restaurant_id, m.price
+FROM menu_items m
+WHERE m.price &gt; (
+  SELECT AVG(m2.price)
+  FROM menu_items m2
+  WHERE m2.restaurant_id = m.restaurant_id   -- links to the outer row
+);</pre>
+        <p class="mt">The same table appears twice, so each copy gets an alias (lesson 08): <code>m</code> is the outer row, <code>m2</code> is the inner scan. The line <code>m2.restaurant_id = m.restaurant_id</code> is the link. Without it, the inner query would be the plain average of all dishes.</p>
+        <p>9 of the 16 dishes pass. Watch Margherita Pizza: ₹299 against Slice Street's average of exactly ₹299. <code>299 &gt; 299</code> is false, so it is out.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>Plain subquery</th><th>Correlated subquery</th></tr></thead>
+          <tbody>
+            <tr><td>Uses outer columns?</td><td>No</td><td>Yes</td></tr>
+            <tr><td>Runs</td><td>once</td><td>once per outer row (in theory)</td></tr>
+            <tr><td>Can run on its own?</td><td>Yes</td><td>No: <code>m.restaurant_id</code> means nothing alone</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="figure">
+        <div class="fig2">
+          <div class="dishes" id="f5rows"></div>
+          <div style="display:grid;gap:10px;align-content:start">
+            <div class="counter" aria-live="polite">Inner query runs: <b id="f5n">0</b></div>
+            <div class="probe" id="f5probe">Press "Next row". The pointer moves to the first dish, and the inner query runs for that dish's restaurant.</div>
+            <div class="row"><button type="button" class="btn pri" id="f5a">Next row</button><button type="button" class="btn" id="f5all">Run all rows</button><button type="button" class="btn" id="f5r">Start over</button></div>
+          </div>
+        </div>
+        <p class="cap" id="f5cap">Blue rows: the rows the inner query reads for the current dish. Gold: kept. Faded: not kept.</p>
+      </div>
+    </div>
+    <h3 class="mt">A correlated subquery in the SELECT list</h3>
+    <p>The same idea gives one looked-up value per row. Each customer's number of orders (Farhan gets 0):</p>
+    <pre>SELECT c.customer_name,
+       (SELECT COUNT(*) FROM orders o
+        WHERE o.customer_id = c.customer_id) AS order_count
+FROM customers c;</pre>
+    <p class="mt">This works. For several looked-up columns, a <code>LEFT JOIN ... GROUP BY</code> (lesson 08) is usually faster, because it reads orders once instead of once per column per customer.</p>
+    <details class="deeper"><summary>Go deeper: performance, and two faster rewrites</summary><div>
+      <p>A correlated subquery <i>logically</i> runs once per outer row. Good optimizers (PostgreSQL, SQL Server, Oracle, Snowflake, Spark) often rewrite it as a join, but not always. SQLite does not: the "Query plan" chip shows <code>CORRELATED SCALAR SUBQUERY</code>. On a big table, rewrite it yourself.</p>
+      <p><b>Rewrite 1: join a derived table</b> of averages (runs here, same 9 rows):</p>
+      <pre>SELECT m.item_name, m.restaurant_id, m.price
+FROM menu_items m
+JOIN (SELECT restaurant_id, AVG(price) AS avg_price
+      FROM menu_items
+      GROUP BY restaurant_id) a ON a.restaurant_id = m.restaurant_id
+WHERE m.price &gt; a.avg_price;</pre>
+      <p class="mt"><b>Rewrite 2: a window function</b> (lesson 10 teaches it properly). It works out every restaurant's average in one pass over the table:</p>
+      <pre>SELECT item_name, restaurant_id, price FROM (
+  SELECT *, AVG(price) OVER (PARTITION BY restaurant_id) AS rest_avg
+  FROM menu_items
+) t
+WHERE price &gt; rest_avg;</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try5"></div></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="band" id="step-6">
+  <div class="in">
+    <span class="step-no">Step 6 of 11</span>
+    <h2>Is there at least one? EXISTS and NOT EXISTS</h2>
+    <p class="plain"><b>In plain words:</b> sometimes you don't need a value, only a yes or no: "Does this customer have at least one delivered order?" <code>EXISTS (subquery)</code> is true when the subquery finds at least one row. It is almost always correlated: it asks its question once per outer row.</p>
+    <div class="split">
+      <div>
+        <pre>-- Customers with at least one delivered order
+SELECT c.customer_name
+FROM customers c
+WHERE EXISTS (SELECT 1
+              FROM orders o
+              WHERE o.customer_id = c.customer_id
+                AND o.status = 'DELIVERED');</pre>
+        <p class="mt">Six customers, each listed <b>once</b>. Keeping each outer row that has at least one match is called a <b>semi-join</b>. <code>NOT EXISTS</code> keeps the rows with <b>no</b> match (only Farhan here): an <b>anti-join</b>. Lesson 08 previewed both.</p>
+        <p><code>SELECT 1</code> inside EXISTS is a habit, nothing more. EXISTS only checks whether a row comes back, so <code>SELECT *</code> or <code>SELECT NULL</code> behave the same.</p>
+        <p>A plain JOIN answers a different question: it returns one row per <b>matching order</b>, so Anil, Bhavna and Chetan appear twice: 9 rows. Compare the three in the figure.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f6pick" role="group" aria-label="Which query"></div>
+        <pre id="f6sql"></pre>
+        <div class="custs" id="f6c"></div>
+        <div class="say" id="f6say" aria-live="polite">Pick a query. Each card is a customer with their orders (D = delivered).</div>
+      </div>
+    </div>
+    <h3 class="mt">Same question three ways: IN, EXISTS, JOIN</h3>
+    <p>"Customers who placed a cancelled order." All three return Deepa (order 105):</p>
+    <pre>SELECT customer_name FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders WHERE status = 'CANCELLED');
+
+SELECT customer_name FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o
+              WHERE o.customer_id = c.customer_id AND o.status = 'CANCELLED');
+
+SELECT DISTINCT c.customer_name FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'CANCELLED';</pre>
+    <div class="tbl-wrap mt"><table class="tbl">
+      <thead><tr><th></th><th><code>IN (subquery)</code></th><th><code>EXISTS (subquery)</code></th><th><code>JOIN</code></th></tr></thead>
+      <tbody>
+        <tr><td>Question it answers</td><td>Is the value in this list?</td><td>Is there at least one matching row?</td><td>Combine columns from both tables</td></tr>
+        <tr><td>Duplicate output rows</td><td>No</td><td>No</td><td><b>Yes</b>, one per match</td></tr>
+        <tr><td>NULL safety</td><td><code>NOT IN</code> breaks with NULLs</td><td><code>NOT EXISTS</code> is safe</td><td><code>LEFT JOIN ... IS NULL</code> is safe</td></tr>
+        <tr><td>Stops at the first match</td><td>—</td><td>Yes</td><td>—</td></tr>
+        <tr><td>Use when</td><td>Small, simple lists</td><td>Checking existence, anti-joins</td><td>You need columns from both tables</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><h4>Common mistake: JOIN to filter, then wonder about duplicates</h4><p>If you only want to <i>filter</i> customers by their orders, a JOIN repeats each customer once per matching order, and people patch it with DISTINCT. EXISTS says what you mean and never repeats a row.</p></div>
+    <details class="deeper"><summary>Go deeper: is IN or EXISTS faster?</summary><div>
+      <p>In modern PostgreSQL, SQL Server, Oracle, Snowflake and Spark, usually <b>neither</b>: the optimizer turns both into the same semi-join plan. The old advice "EXISTS is faster" comes from MySQL before 5.6, which ran <code>IN (subquery)</code> badly. Where they do differ: EXISTS can stop at the first match, and NOT EXISTS stays correct with NULLs, so prefer NOT EXISTS for anti-joins.</p>
+      <p>Spark SQL and Databricks also have the joins spelled out: <code>LEFT SEMI JOIN</code> and <code>LEFT ANTI JOIN</code>. SQLite and most other databases use EXISTS / NOT EXISTS for the same thing.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try6"></div></div>
+  </div>
+</section>
+
+<!-- STEP 7 -->
+<section class="band alt" id="step-7">
+  <div class="in">
+    <span class="step-no">Step 7 of 11</span>
+    <h2>Name the steps: CTEs with WITH</h2>
+    <p class="plain"><b>In plain words:</b> subqueries inside subqueries read inside-out, like a box in a box in a box. A <b>CTE</b> (common table expression) lets you give each step a name with <code>WITH</code> and write the steps top to bottom, like a recipe: "first make this, then from it make that, then show it". The named result exists only while this one query runs.</p>
+    <p>Question: restaurants whose average order is above ₹400, with their names. Both versions below give the same 3 rows: Slice Street 797, Biryani Junction 572, Punjab Dhaba 559. Press a step to light up the same part in both, and see what that step produces.</p>
+    <div class="figure">
+      <div class="pick" id="f7pick" role="group" aria-label="Step"></div>
+      <div class="code2">
+        <div><p class="lbl">Nested subqueries: read from the middle outwards</p>
+<pre id="f7a"><span class="s" data-s="3">SELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order
+FROM (</span>
+<span class="s" data-s="2">  SELECT restaurant_id, avg_order
+  FROM (</span>
+<span class="s" data-s="1">    SELECT restaurant_id, AVG(total_amount) AS avg_order
+    FROM orders
+    GROUP BY restaurant_id</span>
+<span class="s" data-s="2">  ) a
+  WHERE avg_order &gt; 400</span>
+<span class="s" data-s="3">) b
+JOIN restaurants r ON r.restaurant_id = b.restaurant_id
+ORDER BY avg_order DESC;</span></pre></div>
+        <div><p class="lbl">CTEs: read from top to bottom</p>
+<pre id="f7b">WITH <span class="s" data-s="1">rest_avg AS (                -- step 1: average per restaurant
+  SELECT restaurant_id, AVG(total_amount) AS avg_order
+  FROM orders
+  GROUP BY restaurant_id
+)</span>,
+<span class="s" data-s="2">big_orders AS (              -- step 2: keep the big ones
+  SELECT restaurant_id, avg_order
+  FROM rest_avg
+  WHERE avg_order &gt; 400
+)</span>
+<span class="s" data-s="3">SELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order
+FROM big_orders b            -- step 3: add names
+JOIN restaurants r ON r.restaurant_id = b.restaurant_id
+ORDER BY avg_order DESC;</span></pre></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl" id="f7tbl"></table></div>
+      <p class="cap" id="f7cap" aria-live="polite">Pick a step.</p>
+    </div>
+    <h3 class="mt">The rules</h3>
+    <ul>
+      <li>One <code>WITH</code> at the start. Several CTEs are separated by <b>commas</b>.</li>
+      <li>A later CTE can read from earlier ones (<code>big_orders</code> reads <code>rest_avg</code>).</li>
+      <li>The main query can use a CTE <b>more than once</b> (step 8 shows it).</li>
+      <li>The main query must follow straight after the last CTE.</li>
+    </ul>
+    <div class="callout"><h4>Common mistake: a second WITH</h4><p><code>WITH a AS (...) WITH b AS (...) SELECT ...</code> is a syntax error. Write <code>WITH a AS (...), b AS (...) SELECT ...</code>. Try the "Second WITH" chip to see the error.</p></div>
+    <details class="deeper"><summary>Go deeper: column lists and SQL Server's semicolon</summary><div>
+      <p>You can name a CTE's columns in brackets after its name: <code>WITH rest_avg (restaurant_id, avg_order) AS (SELECT restaurant_id, AVG(total_amount) ...)</code>. Every database here accepts it, SQLite included. Oracle requires it for recursive CTEs (step 9).</p>
+      <p>In SQL Server, the statement before a <code>WITH</code> must end with a semicolon, which is why you see <code>;WITH ...</code> in SQL Server code.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try7"></div></div>
+  </div>
+</section>
+
+<!-- STEP 8 -->
+<section class="band" id="step-8">
+  <div class="in">
+    <span class="step-no">Step 8 of 11</span>
+    <h2>Chain several CTEs: a mini pipeline in one query</h2>
+    <p class="plain"><b>In plain words:</b> real reports are a chain of small steps: clean the data, add it up, then dress it up with names. Each CTE takes the one before it as input. This "chain of CTEs" style is exactly how dbt models and Databricks SQL transformations are written at work.</p>
+    <div class="split">
+      <div>
+        <pre>WITH clean_orders AS (            -- 1. drop cancelled orders
+  SELECT * FROM orders WHERE status &lt;&gt; 'CANCELLED'
+),
+customer_totals AS (              -- 2. one row per customer
+  SELECT customer_id,
+         COUNT(*)          AS orders,
+         SUM(total_amount) AS revenue
+  FROM clean_orders
+  GROUP BY customer_id
+)
+SELECT c.customer_name, t.orders, t.revenue    -- 3. add names
+FROM customer_totals t
+JOIN customers c ON c.customer_id = t.customer_id
+ORDER BY t.revenue DESC;</pre>
+        <p class="mt">Bhavna comes first (2 orders, ₹1,346), then Anil (3, ₹1,238). Deepa drops to ₹339, because her cancelled order 105 never reached step 2.</p>
+        <p><b>Use a CTE twice.</b> "Customers whose total is above the average customer's total" needs <code>customer_totals</code> in two places: once for the rows, once for the average (₹938.83). With CTEs you write that step once:</p>
+        <pre>WITH clean_orders AS (...), customer_totals AS (...)
+SELECT customer_id, revenue
+FROM customer_totals
+WHERE revenue &gt; (SELECT AVG(revenue) FROM customer_totals);</pre>
+        <p class="mt">Four customers: Bhavna, Anil, Harish and Gita. The full query is in the "Use it twice" chip.</p>
+      </div>
+      <div class="figure">
+        <div class="pipe" id="f8pipe" role="group" aria-label="Pipeline step"></div>
+        <pre id="f8sql">Press a box to see what that step holds.</pre>
+        <div class="tbl-wrap"><table class="tbl" id="f8tbl"></table></div>
+        <p class="cap" id="f8cap">Each box is one named step. The number is how many rows leave it.</p>
+      </div>
+    </div>
+    <div class="callout tip"><h4>A CTE used twice may run twice</h4><p>A name doesn't mean the result is saved. Some engines compute a CTE again at every place you use it. In Spark it is <b>computed twice</b> unless you cache it. That matters when the step is expensive. Step 11 has the details per database.</p></div>
+    <details class="deeper"><summary>Preview: the notes' version adds a ranking step (lesson 10)</summary><div>
+      <p>The full pipeline in the notes has a third CTE that ranks customers by revenue with a <b>window function</b>, <code>RANK() OVER (...)</code>. Lesson 10 teaches it; it runs here already, see the "Add a rank step" chip.</p>
+      <pre>ranked AS (                       -- 3. rank
+  SELECT *, RANK() OVER (ORDER BY revenue DESC) AS revenue_rank
+  FROM customer_totals
+)</pre>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try8"></div></div>
+  </div>
+</section>
+
+<!-- STEP 9 -->
+<section class="band alt" id="step-9">
+  <div class="in">
+    <span class="step-no">Step 9 of 11</span>
+    <h2>A query that calls itself: walking the referral tree</h2>
+    <p class="plain"><b>In plain words:</b> FoodRun has an "invite a friend" feature. Anil invited Bhavna and Deepa; Deepa invited Farhan; Bhavna invited Gita. "Everyone in Anil's tree, however deep" can't be done with a fixed number of joins, because you don't know how deep the tree goes. A <b>recursive CTE</b> refers to itself: it starts from some rows, the <b>anchor</b>, then keeps adding the next level until a round adds nothing.</p>
+    <div class="split">
+      <div>
+        <p>This page added a column, <code>customers.referred_by</code>, holding the customer_id of whoever invited you (NULL if nobody did). Lesson 12 covers adding columns.</p>
+        <pre>WITH RECURSIVE cte AS (
+    anchor query       -- runs once: the starting rows
+  UNION ALL
+    recursive query    -- joins to cte itself; repeats
+                       -- until it returns no new rows
+)
+SELECT * FROM cte;</pre>
+        <pre class="mt">WITH RECURSIVE tree AS (
+  -- Anchor: the top of the tree
+  SELECT customer_id, customer_name, 1 AS level,
+         customer_name AS path
+  FROM customers
+  WHERE customer_name = 'Anil'
+
+  UNION ALL
+
+  -- Recursive step: people invited by someone
+  -- found in the previous round
+  SELECT c.customer_id, c.customer_name, t.level + 1,
+         t.path || ' &gt; ' || c.customer_name
+  FROM customers c
+  JOIN tree t ON c.referred_by = t.customer_id
+)
+SELECT level, customer_name, path
+FROM tree
+ORDER BY path;</pre>
+        <p class="mt">Each round joins <code>customers</code> only to the rows that the <b>previous round</b> added, not to everything found so far. When a round adds nothing, the query stops. <code>UNION ALL</code> (lesson 11) stacks each round's rows under the ones before.</p>
+      </div>
+      <div class="figure">
+        <div class="tree" id="f9tree"></div>
+        <div class="tbl-wrap"><table class="tbl" id="f9tbl"></table></div>
+        <div class="row"><button type="button" class="btn pri" id="f9a">Run the anchor</button><button type="button" class="btn" id="f9r">Start over</button></div>
+        <p class="cap" id="f9cap" aria-live="polite">The table lists what each round adds. Gold cards are the rows the latest round found.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap mt"><table class="tbl">
+      <thead><tr><th class="n">level</th><th>customer_name</th><th>path</th></tr></thead>
+      <tbody><tr><td class="n">1</td><td>Anil</td><td>Anil</td></tr><tr><td class="n">2</td><td>Bhavna</td><td>Anil &gt; Bhavna</td></tr><tr><td class="n">3</td><td>Gita</td><td>Anil &gt; Bhavna &gt; Gita</td></tr><tr><td class="n">2</td><td>Deepa</td><td>Anil &gt; Deepa</td></tr><tr><td class="n">3</td><td>Farhan</td><td>Anil &gt; Deepa &gt; Farhan</td></tr></tbody>
+    </table></div>
+    <p class="mt">Sorting by <code>path</code> puts each person right under whoever invited them, like an indented org chart.</p>
+    <details class="deeper"><summary>Go deeper: recursive CTEs in every database</summary><div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Syntax notes</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL, MySQL 8+, SQLite, BigQuery, Redshift, Snowflake</td><td><code>WITH RECURSIVE</code></td></tr>
+          <tr><td>SQL Server</td><td><code>WITH</code> (no RECURSIVE keyword). Stops after 100 levels by default: add <code>OPTION (MAXRECURSION 1000)</code></td></tr>
+          <tr><td>Oracle 11gR2+</td><td><code>WITH</code> (no keyword), and <b>column aliases are required</b>: <code>WITH tree (customer_id, customer_name, level, path) AS (...)</code></td></tr>
+          <tr><td>Oracle (older style)</td><td><code>START WITH referred_by IS NULL CONNECT BY PRIOR customer_id = referred_by</code>, with <code>LEVEL</code> and <code>SYS_CONNECT_BY_PATH</code></td></tr>
+          <tr><td>Snowflake</td><td>Also supports <code>CONNECT BY</code></td></tr>
+          <tr><td>Spark / Databricks</td><td>Recursive CTEs only in recent runtimes (check your version's docs). Otherwise loop DataFrame joins level by level, or use GraphFrames</td></tr>
+          <tr><td>Hive</td><td>Not supported</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>Growing text columns.</b> In PostgreSQL and SQL Server the anchor fixes each column's type, and <code>path</code> grows every round. Cast it wide enough in both parts, as the notes do: <code>CAST(customer_name AS VARCHAR(500)) AS path</code> in the anchor and <code>CAST(t.path || ' &gt; ' || c.customer_name AS VARCHAR(500))</code> in the recursive part. SQLite has no fixed text lengths, so it doesn't need the cast.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try9"></div></div>
+  </div>
+</section>
+
+<!-- STEP 10 -->
+<section class="band" id="step-10">
+  <div class="in">
+    <span class="step-no">Step 10 of 11</span>
+    <h2>Make rows from nothing: a calendar of March days</h2>
+    <p class="plain"><b>In plain words:</b> the same trick can count. Start with 1, add 1, stop at 5. Start with 1 March, add a day, stop at 14 March. Why would you want that? A report "orders per day" built only from <code>orders</code> has <b>no row</b> for a day with zero orders. FoodRun had no orders from 10 to 14 March, so those days silently vanish. Generate every day first, then LEFT JOIN the orders.</p>
+    <div class="split">
+      <div>
+        <pre>-- Count from 1 to 5
+WITH RECURSIVE n AS (
+  SELECT 1 AS x                       -- anchor
+  UNION ALL
+  SELECT x + 1 FROM n WHERE x &lt; 5     -- stop condition
+)
+SELECT x FROM n;</pre>
+        <pre class="mt">-- Every day from 1 to 14 March, with its orders
+WITH RECURSIVE days AS (
+  SELECT DATE('2026-03-01') AS d
+  UNION ALL
+  SELECT DATE(d, '+1 day') FROM days
+  WHERE d &lt; '2026-03-14'
+)
+SELECT days.d, COUNT(o.order_id) AS orders
+FROM days
+LEFT JOIN orders o ON DATE(o.order_time) = days.d
+GROUP BY days.d
+ORDER BY days.d;</pre>
+        <p class="mt">14 rows: 2 orders on the 1st, 2nd and 9th, 1 on each day from the 3rd to the 8th, and 0 from the 10th to the 14th. <code>COUNT(o.order_id)</code>, not <code>COUNT(*)</code>, so empty days count 0 (lesson 08). <code>DATE(d, '+1 day')</code> is SQLite's way to add a day (lesson 07); PostgreSQL writes <code>d + INTERVAL '1 day'</code>.</p>
+      </div>
+      <div class="figure">
+        <div class="ctl"><label for="f10r">Until March <output id="f10o">14</output></label><input type="range" id="f10r" min="7" max="31" value="14" aria-label="Last day of the series"></div>
+        <div class="cal" id="f10cal"></div>
+        <div class="row"><button type="button" class="btn pri" id="f10a">1. Generate the days</button><button type="button" class="btn" id="f10b" disabled>2. LEFT JOIN orders</button><button type="button" class="btn" id="f10c">Start over</button></div>
+        <p class="cap" id="f10cap" aria-live="polite">Each round of the recursion adds one day. Then the LEFT JOIN fills in how many orders each day had.</p>
+      </div>
+    </div>
+    <div class="callout"><h4>Common mistake: a recursion that never stops</h4><p>Forget the <code>WHERE x &lt; 5</code> and every round adds a new row forever. In this playground the page freezes; reload it. The same happens if the data has a <b>cycle</b>: if Farhan had invited Anil, the tree would go Anil, Deepa, Farhan, Anil, Deepa… Protect real hierarchy queries with a level limit such as <code>WHERE t.level &lt; 20</code>. The "Cycle, with a guard" chip below makes a cycle for one run, stops it at level 5, then undoes it.</p></div>
+    <details class="deeper"><summary>Go deeper: built-in series functions, and the notes' version</summary><div>
+      <p>Many databases have a simpler built-in way to make a series:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>Every day from 1 to 7 March</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL</td><td><code>GENERATE_SERIES('2026-03-01'::date, '2026-03-07', '1 day')</code></td></tr>
+          <tr><td>Spark / Databricks</td><td><code>EXPLODE(SEQUENCE(DATE'2026-03-01', DATE'2026-03-07'))</code></td></tr>
+          <tr><td>BigQuery</td><td><code>UNNEST(GENERATE_DATE_ARRAY('2026-03-01', '2026-03-07'))</code></td></tr>
+          <tr><td>Snowflake</td><td><code>TABLE(GENERATOR(ROWCOUNT =&gt; 7))</code> with <code>DATEADD(day, SEQ4(), '2026-03-01')</code></td></tr>
+          <tr><td>SQLite</td><td>No built-in: use the recursive CTE above</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt">The notes write the series in standard SQL, which SQLite can't parse (it has no <code>DATE '...'</code> literal or <code>INTERVAL</code>):</p>
+      <pre>WITH RECURSIVE days AS (
+  SELECT DATE '2026-03-01' AS d
+  UNION ALL
+  SELECT CAST(d + INTERVAL '1 day' AS DATE) FROM days WHERE d &lt; DATE '2026-03-07'
+)
+SELECT d.d, COUNT(l.user_id) AS logins
+FROM days d
+LEFT JOIN logins l ON l.login_date = d.d
+GROUP BY d.d
+ORDER BY d.d;</pre>
+      <p class="mt">In SQL Server, the 100-level limit means a full-year series fails unless you add <code>OPTION (MAXRECURSION 366)</code>.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try10"></div></div>
+  </div>
+</section>
+
+<!-- STEP 11 -->
+<section class="band alt" id="step-11">
+  <div class="in">
+    <span class="step-no">Step 11 of 11</span>
+    <h2>Subquery, CTE, join, temp table or view?</h2>
+    <p class="plain"><b>In plain words:</b> all five can hold "a step" of your work. Pick by two things: how long the step must live (one query, your session, or forever) and how many times it gets reused.</p>
+    <div class="split">
+      <div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th></th><th>CTE</th><th>Subquery</th><th>Temp table</th><th>View</th></tr></thead>
+          <tbody>
+            <tr><td>Lives for</td><td>one query</td><td>one query</td><td>your session</td><td>until dropped</td></tr>
+            <tr><td>Stored on disk</td><td>usually no*</td><td>no</td><td><b>yes</b></td><td>no (a saved query)</td></tr>
+            <tr><td>Reuse in the same query</td><td>yes, by name</td><td>no, copy it</td><td>yes</td><td>yes</td></tr>
+            <tr><td>Reuse in other queries</td><td>no</td><td>no</td><td>yes, same session</td><td>yes, everyone</td></tr>
+            <tr><td>Can have an index</td><td>no</td><td>no</td><td>yes</td><td>no (materialized views can)</td></tr>
+            <tr><td>Recursion</td><td>yes</td><td>no</td><td>no</td><td>only with a recursive CTE inside</td></tr>
+            <tr><td>Best for</td><td>readable step-by-step logic</td><td>simple one-off filters</td><td>big results reused many times</td><td>shared business logic, security</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mt">* See "materialization" below. And a <b>JOIN</b>? Use it whenever you need <b>columns</b> from both tables. Subqueries and EXISTS are for filtering or looking up single values.</p>
+        <pre>-- A temp table: stored for this session, reusable by later queries
+CREATE TEMP TABLE customer_spend AS
+SELECT customer_id, SUM(total_amount) AS spend
+FROM orders
+GROUP BY customer_id;
+
+SELECT * FROM customer_spend WHERE spend &gt; 1000;</pre>
+        <p class="mt">Views and transactions come in lesson 13, indexes in lesson 14.</p>
+      </div>
+      <div class="figure">
+        <div class="pick" id="f11pick" role="group" aria-label="Situation"></div>
+        <div class="say" id="f11say" aria-live="polite">Pick a situation to see which tool fits.</div>
+        <p class="cap">Seven everyday FoodRun jobs and the tool that fits each one.</p>
+      </div>
+    </div>
+    <details class="deeper"><summary>Go deeper: is a CTE computed once or every time? (materialization per database)</summary><div>
+      <p>To <b>materialize</b> a CTE means to compute it once and keep the result while the query runs. The other choice is to <b>inline</b> it: paste its SQL into every place it is used, like a subquery, and let the optimizer work on the whole thing.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Database</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>PostgreSQL 11 and older</td><td>Always materialized: an "optimization fence" that could make queries slower, because filters couldn't be pushed into the CTE</td></tr>
+          <tr><td>PostgreSQL 12+</td><td>Inlined when used once; materialized when used more than once. Override with <code>WITH x AS MATERIALIZED (...)</code> or <code>NOT MATERIALIZED</code></td></tr>
+          <tr><td>Spark / Databricks</td><td>Inlined: a CTE used twice is <b>computed twice</b>. For an expensive step, cache a temp view (<code>CACHE TABLE</code> or <code>df.cache()</code>)</td></tr>
+          <tr><td>SQL Server</td><td>Always inlined, so used twice means computed twice. Use a <code>#temp</code> table to compute once</td></tr>
+          <tr><td>Oracle</td><td>May materialize a CTE used more than once on its own; the <code>/*+ MATERIALIZE */</code> hint asks for it</td></tr>
+          <tr><td>BigQuery</td><td>Not materialized; a CTE used several times may run several times</td></tr>
+          <tr><td>SQLite</td><td>Decides itself; accepts <code>MATERIALIZED</code> / <code>NOT MATERIALIZED</code>. The "Query plan" chip shows <code>MATERIALIZE</code> for a CTE used twice</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>CTEs in UPDATE and DELETE.</b> PostgreSQL, SQL Server, Snowflake and SQLite allow <code>WITH ... UPDATE</code> / <code>DELETE</code>, and a CTE can feed a Spark / Delta <code>MERGE</code> source; the exact syntax varies. The "CTE in DELETE" chip runs one here (press Reset data afterwards). Lesson 12 covers changing data.</p>
+    </div></details>
+    <div class="try"><h3>Try it</h3><div id="try11"></div></div>
+  </div>
+</section>
+
+<!-- PUT IT TOGETHER -->
+<section class="band" id="together">
+  <div class="in">
+    <h2>Put it together</h2>
+    <p>A free sandbox with everything from this page. Each chip is one of the patterns above, on FoodRun data.</p>
+    <div id="sandbox"></div>
+    <h3 style="margin-top:22px">Common mistakes, all in one place</h3>
+    <ol class="mistakes">
+      <li><b>A scalar subquery that returns several rows.</b> Error in PostgreSQL, MySQL, SQL Server and Oracle; SQLite silently takes the first row. Aggregate, filter on a key, or use IN.</li>
+      <li><b><code>NOT IN (subquery)</code> with NULLs.</b> One NULL in the list and nothing comes back. Use NOT EXISTS.</li>
+      <li><b>No alias on a derived table.</b> <code>FROM (SELECT ...)</code> with no name errors in MySQL, SQL Server and older PostgreSQL. SQLite lets it pass.</li>
+      <li><b>A correlated subquery on big tables</b> where a join or a window function would be much faster.</li>
+      <li><b>A recursive CTE with no stop condition</b>, or no protection against cycles in the data.</li>
+      <li><b>Starting the second CTE with another WITH.</b> Use a comma.</li>
+      <li><b>Assuming a CTE runs only once</b> in Spark (or SQL Server) when it is used twice.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="in">
+    <h2>Quick check</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="in">
+    <h2>Practice</h2>
+    <p>Write each query yourself. Run query checks your answer against the expected result. Column names don't matter; the values do.</p>
+    <div id="practice-box"></div>
+  </div>
+</section>
+
+<section class="band alt" id="recap">
+  <div class="in">
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>One value</b><code>WHERE total_amount &gt;
+  (SELECT AVG(total_amount)
+   FROM orders)</code></div>
+      <div><b>A list</b><code>WHERE restaurant_id IN
+  (SELECT restaurant_id
+   FROM restaurants
+   WHERE city = 'Bangalore')</code></div>
+      <div><b>A table (needs a name)</b><code>SELECT ... FROM (
+  SELECT ... GROUP BY ...
+) t WHERE ...</code></div>
+      <div><b>Correlated: per outer row</b><code>WHERE m.price &gt; (
+  SELECT AVG(m2.price)
+  FROM menu_items m2
+  WHERE m2.restaurant_id
+      = m.restaurant_id)</code></div>
+      <div><b>At least one / none</b><code>WHERE [NOT] EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.customer_id
+      = c.customer_id)</code></div>
+      <div><b>NOT IN trap</b><code>NULL in the list
+→ no rows at all.
+Use NOT EXISTS.</code></div>
+      <div><b>Named steps</b><code>WITH a AS (...),
+     b AS (SELECT ...
+           FROM a)
+SELECT ... FROM b;</code></div>
+      <div><b>Recursive</b><code>WITH RECURSIVE t AS (
+  anchor
+  UNION ALL
+  SELECT ... FROM x
+  JOIN t ON ...
+  WHERE t.level &lt; 20
+)</code></div>
+      <div><b>Date series (SQLite)</b><code>SELECT DATE('2026-03-01') AS d
+UNION ALL
+SELECT DATE(d, '+1 day')
+FROM days WHERE d &lt; '...'</code></div>
+      <div><b>ANY / ALL</b><code>&gt; ANY  = &gt; MIN
+&gt; ALL  = &gt; MAX
+= ANY  = IN
+&lt;&gt; ALL = NOT IN
+(not in SQLite, Spark,
+ BigQuery)</code></div>
+      <div><b>IN vs EXISTS vs JOIN</b><code>IN: value in a list
+EXISTS: any match? once
+JOIN: need columns,
+  one row per match</code></div>
+      <div><b>Pick a tool</b><code>one query: subquery/CTE
+session: temp table
+everyone: view
+tree / series: recursive</code></div>
+    </div>
+    <details class="deeper"><summary>Interview questions</summary><div>
+      <p><b>Q1. What's the difference between a correlated and a non-correlated subquery?</b><br>A non-correlated subquery doesn't use any outer column, so it can run on its own, once. A correlated one uses a column from the outer row (<code>WHERE m2.restaurant_id = m.restaurant_id</code>), so logically it runs once per outer row and can't run alone.</p>
+      <p><b>Q2. IN vs EXISTS: which is faster, and why?</b><br>In modern optimizers they usually become the same semi-join plan. EXISTS can stop at the first match, and NOT EXISTS is NULL-safe while NOT IN returns nothing if the list holds a NULL. The "EXISTS is faster" advice comes from old MySQL.</p>
+      <p><b>Q3. What is a CTE? How is it different from a temp table?</b><br>A named result defined with WITH that exists only for one query; it is usually not stored, and it can be recursive. A temp table is physically stored for the session, can be indexed, and can be reused by later queries.</p>
+      <p><b>Q4. Write a recursive CTE to find everyone under a manager (directly or indirectly).</b><br>Anchor: the people whose manager is the given person. Recursive part: join the table to the CTE on <code>e.manager_id = cte.emp_id</code>. On FoodRun, "everyone Anil referred" is practice task 9; add a level limit against cycles.</p>
+      <p><b>Q5. Can you use a CTE in an UPDATE or DELETE?</b><br>Yes in PostgreSQL, SQL Server, Snowflake and SQLite, and as a Spark / Delta MERGE source; the syntax varies. Example: <code>WITH c AS (SELECT order_id FROM orders WHERE status = 'CANCELLED') DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM c);</code></p>
+      <p><b>Q6. How would you rewrite a correlated subquery for better performance?</b><br>Compute the per-group values once and join them (a derived table or CTE of <code>GROUP BY</code> results), or use a window function such as <code>AVG(price) OVER (PARTITION BY restaurant_id)</code>, which needs one pass over the table.</p>
+      <p><b>Q7. What happens if a scalar subquery returns no rows?</b><br>It gives NULL. Comparisons with NULL are unknown, so a WHERE that uses it keeps no rows, without any error.</p>
+      <p><b>Q8. How do you stop a recursive CTE from running forever?</b><br>A stop condition in the recursive part (<code>WHERE x &lt; 5</code>), plus a level limit for data that might contain cycles. SQL Server also has MAXRECURSION (default 100).</p>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band lesson-foot"><div class="in" id="nav"></div></footer>
+
+<script src="foodrun.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=FR.esc;
+FR.addSetup(FR.EXTRA.referrals);
+FR.nav($('#nav'),'09');
+const O=FR.rowsOf('orders'),M=FR.rowsOf('menu_items'),RS=FR.rowsOf('restaurants'),C=FR.rowsOf('customers'),P=FR.rowsOf('delivery_partners');
+const REF={2:1,4:1,5:4,6:2}; /* customer_id -> referred_by, the same as FR.EXTRA.referrals */
+const cname=id=>(C.find(c=>c.customer_id===id)||{}).customer_name||'';
+const rname=id=>(RS.find(r=>r.restaurant_id===id)||{}).restaurant_name||'';
+const r2=x=>Math.round(x*100)/100;
+const rs=n=>'₹'+Number(r2(n)).toLocaleString('en-IN');
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,calm()?0:ms));
+const numCol=(rows,i)=>rows.length>0&&rows.every(r=>r[i]===null||typeof r[i]==='number')&&rows.some(r=>typeof r[i]==='number');
+const tableHTML=(cols,rows,rowCls)=>{const num=cols.map((c,i)=>numCol(rows,i));return `<thead><tr>${cols.map((c,i)=>`<th${num[i]?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>{const k=rowCls&&rowCls(r,i);return `<tr${k?` class="${k}"`:''}>${r.map(v=>v===null?'<td class="nul">NULL</td>':typeof v==='number'?`<td class="n">${esc(r2(v))}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`}).join('')}</tbody>`};
+const tableBox=(set,rowCls)=>`<div class="tbl-wrap"><table class="tbl">${tableHTML(set.columns,set.values,rowCls)}</table></div>`;
+const pickRow=(el,labels,on,cls)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="false"${cls?` class="${cls}"`:''}>${esc(l)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(+b.dataset.i)})};
+const press=(el,i)=>[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));
+
+/* ---------- Step 1: the inner query becomes its answer ---------- */
+{
+  const K=[
+    {label:'One value',pre:['SELECT order_id, total_amount\nFROM orders\nWHERE total_amount > ','(SELECT AVG(total_amount)\n                      FROM orders)',';'],
+     isql:'SELECT AVG(total_amount) FROM orders',fsql:'SELECT order_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)',
+     c1:v=>`The inner query ran on its own and gave one number: ${r2(v.values[0][0])} (shown rounded). It now stands in the outer query exactly as if you had typed it.`,c2:n=>`The outer query compared all 12 orders with that number. ${n} orders are above it.`},
+    {label:'A list',pre:['SELECT order_id, restaurant_id\nFROM orders\nWHERE restaurant_id IN ',"(SELECT restaurant_id\n                        FROM restaurants\n                        WHERE city = 'Bangalore')",';'],
+     isql:"SELECT restaurant_id FROM restaurants WHERE city = 'Bangalore'",fsql:"SELECT order_id, restaurant_id FROM orders WHERE restaurant_id IN (SELECT restaurant_id FROM restaurants WHERE city = 'Bangalore')",
+     c1:v=>`The inner query gave a list of ${v.values.length} values: the two Bangalore restaurants. IN checks each order against that list.`,c2:n=>`${n} orders have restaurant 2 or 3.`},
+    {label:'A table',pre:['SELECT restaurant_id, orders\nFROM ','(SELECT restaurant_id, COUNT(*) AS orders\n      FROM orders\n      GROUP BY restaurant_id)',' AS t\nWHERE orders >= 3;'],
+     isql:'SELECT restaurant_id, COUNT(*) AS orders FROM orders GROUP BY restaurant_id',fsql:'SELECT restaurant_id, orders FROM (SELECT restaurant_id, COUNT(*) AS orders FROM orders GROUP BY restaurant_id) AS t WHERE orders >= 3',
+     c1:v=>`The inner query gave a whole table with ${v.values.length} rows. It is called t, and the outer query reads it like any table.`,c2:n=>`The outer WHERE kept the ${n} restaurants of t with 3 or more orders.`}];
+  const pk=$('#f1pick'),sq=$('#f1sql'),mid=$('#f1mid'),out=$('#f1out'),cap=$('#f1cap'),ba=$('#f1a'),bb=$('#f1b');
+  let k=0,g=0;
+  const draw=()=>{const p=K[k].pre;sq.innerHTML=`${esc(p[0])}<span class="inner" id="f1in">${esc(p[1])}</span>${esc(p[2])}`;mid.innerHTML='';out.innerHTML='';ba.disabled=false;bb.disabled=true;cap.textContent='The dashed box is the inner query. Run it and watch it turn into its answer.';g++};
+  pickRow(pk,K.map(x=>x.label),i=>{k=i;draw()});press(pk,0);
+  ba.onclick=()=>{const my=++g,x=K[k];ba.disabled=true;FR.query(x.isql).then(v=>{if(my!==g)return;const box=$('#f1in');
+    if(k===0)box.outerHTML=`<span class="val">${esc(r2(v.values[0][0]))}</span>`;
+    else if(k===1)box.outerHTML=`<span class="val">(${v.values.map(r=>esc(r[0])).join(', ')})</span>`;
+    else{box.outerHTML=`<span class="val">t</span>`;mid.innerHTML=`<p class="lbl">Table t, made by the inner query</p>${tableBox(v)}`}
+    cap.textContent=x.c1(v);bb.disabled=false}).catch(e=>{cap.textContent=e.message;ba.disabled=false})};
+  bb.onclick=()=>{const my=g,x=K[k];bb.disabled=true;FR.query(x.fsql).then(v=>{if(my!==g)return;out.innerHTML=`<p class="lbl">Result of the outer query</p>${tableBox(v)}`;cap.textContent=x.c2(v.values.length)})};
+  $('#f1r').onclick=draw;draw();
+}
+FR.mount($('#try1'),{id:'l09-try1',rows:5,sql:"-- Run the inner query alone first, then the whole thing\nSELECT AVG(total_amount) FROM orders;",examples:[
+  {label:'Inner query alone',sql:"SELECT AVG(total_amount) FROM orders;"},
+  {label:'Inner inside outer',sql:"SELECT order_id, total_amount\nFROM orders\nWHERE total_amount > (SELECT AVG(total_amount) FROM orders);"},
+  {label:'Same, with the value typed in',sql:"-- Same answer today; wrong as soon as a new order arrives\nSELECT order_id, total_amount\nFROM orders\nWHERE total_amount > 476.92;"},
+  {label:'A table in FROM',sql:"SELECT restaurant_id, orders\nFROM (SELECT restaurant_id, COUNT(*) AS orders\n      FROM orders\n      GROUP BY restaurant_id) AS t\nWHERE orders >= 3;"}
+]});
+
+/* ---------- Step 2: bars and the average line ---------- */
+{
+  const box=$('#f2bars'),tag=$('#f2tag'),cap=$('#f2cap'),ba=$('#f2a'),bb=$('#f2b');
+  const A=avg(O.map(o=>o.total_amount)),MX=1100;
+  box.innerHTML=O.map(o=>`<div class="bar"><span>#${o.order_id}</span><span class="track"><span class="fill" style="width:${o.total_amount/MX*100}%"></span><i style="left:${A/MX*100}%"></i></span><b>${rs(o.total_amount)}</b></div>`).join('');
+  const bars=[...box.children];let tm=[];
+  const reset=()=>{tm.forEach(clearTimeout);tm=[];box.classList.remove('avg');bars.forEach(b=>b.className='bar');tag.textContent='';ba.disabled=false;bb.disabled=true;cap.textContent='Each bar is one order. The inner query gives one number; the outer query compares all 12 orders with it.'};
+  ba.onclick=()=>{box.classList.add('avg');tag.textContent=`(SELECT AVG(total_amount) FROM orders) = ${r2(A)}`;ba.disabled=true;bb.disabled=false;cap.textContent='The inner query ran once and gave one value. The dashed line marks it on every bar.'};
+  bb.onclick=()=>{bb.disabled=true;let n=0;O.forEach((o,i)=>{const f=()=>{const up=o.total_amount>A;bars[i].classList.add(up?'keep':'drop');if(up)n++;if(i===O.length-1)cap.textContent=`The outer query tested each order against ${r2(A)}: ${n} orders are above it (108, 107, 106 and 102). The average itself was worked out only once.`};if(calm())f();else tm.push(setTimeout(f,i*110))})};
+  $('#f2r').onclick=reset;reset();
+}
+FR.mount($('#try2'),{id:'l09-try2',rows:5,sql:"SELECT order_id, total_amount\nFROM orders\nWHERE total_amount > (SELECT AVG(total_amount) FROM orders)\nORDER BY total_amount DESC;",examples:[
+  {label:'Above average',sql:"SELECT order_id, total_amount\nFROM orders\nWHERE total_amount > (SELECT AVG(total_amount) FROM orders)\nORDER BY total_amount DESC;"},
+  {label:'Gap to the biggest order',sql:"SELECT order_id, total_amount,\n       (SELECT MAX(total_amount) FROM orders) - total_amount AS gap_to_max\nFROM orders;"},
+  {label:'In HAVING',sql:"SELECT restaurant_id, ROUND(AVG(total_amount), 2) AS avg_order\nFROM orders\nGROUP BY restaurant_id\nHAVING AVG(total_amount) > (SELECT AVG(total_amount) FROM orders);"},
+  {label:'Several rows: SQLite takes the first',sql:"-- PostgreSQL would stop with an error here.\n-- SQLite quietly uses the first of Anil's 3 orders (101, ₹260).\nSELECT order_id, total_amount\nFROM orders\nWHERE total_amount > (SELECT total_amount FROM orders WHERE customer_id = 1);"},
+  {label:'Inner query finds nothing',sql:"-- No order 999, so the subquery is NULL and no row passes\nSELECT order_id, total_amount\nFROM orders\nWHERE total_amount > (SELECT total_amount FROM orders WHERE order_id = 999);"}
+]});
+
+/* ---------- Step 3: lists, IN and NOT IN ---------- */
+{
+  const pk=$('#f3pick'),sq=$('#f3sql'),list=$('#f3list'),rows=$('#f3rows'),say=$('#f3say'),fixw=$('#f3fixw'),fix=$('#f3fix');
+  const inL=(v,L)=>L.includes(v)?true:L.includes(null)?null:false;
+  const K=[
+    {label:'IN: Bangalore restaurants',not:false,sql:()=>"SELECT order_id FROM orders\nWHERE restaurant_id IN (\n  SELECT restaurant_id FROM restaurants\n  WHERE city = 'Bangalore');",
+     list:()=>RS.filter(r=>r.city==='Bangalore').map(r=>r.restaurant_id),rows:O.map(o=>({t:'#'+o.order_id,s:'rest '+o.restaurant_id,v:o.restaurant_id}))},
+    {label:'NOT IN: customers who never ordered',not:true,sql:()=>"SELECT customer_name FROM customers\nWHERE customer_id NOT IN (\n  SELECT customer_id FROM orders);",
+     list:()=>O.map(o=>o.customer_id),rows:C.map(c=>({t:c.customer_name,s:'id '+c.customer_id,v:c.customer_id}))},
+    {label:'NOT IN: riders (the trap)',not:true,trap:true,sql:()=>"SELECT partner_name FROM delivery_partners\nWHERE partner_id NOT IN (\n  SELECT partner_id FROM orders"+(fix.checked?"\n  WHERE partner_id IS NOT NULL);":");"),
+     list:()=>O.map(o=>o.partner_id).filter(p=>!fix.checked||p!==null),rows:P.map(p=>({t:p.partner_name,s:'id '+p.partner_id,v:p.partner_id}))}];
+  let k=-1,g=0;
+  const run=async()=>{
+    const my=++g,x=K[k],L=x.list();sq.textContent=x.sql();fixw.hidden=!x.trap;
+    list.innerHTML='';rows.innerHTML='';say.className='say';say.textContent='The inner query runs first…';
+    list.innerHTML=L.map(v=>v===null?'<span class="tok v isnull">NULL</span>':`<span class="tok v">${esc(v)}</span>`).join('');
+    await wait(500);if(my!==g)return;
+    rows.innerHTML=x.rows.map(r=>`<span class="tok">${esc(r.t)} <small>${esc(r.s)}</small></span>`).join('');
+    const els=[...rows.children];let kept=[],unk=0;
+    for(let i=0;i<x.rows.length;i++){
+      await wait(110);if(my!==g)return;
+      let t=inL(x.rows[i].v,L);if(x.not&&t!==null)t=!t;
+      els[i].classList.add(t===true?'yes':t===false?'no':'unk');
+      if(t===true)kept.push(x.rows[i].t);if(t===null){unk++;els[i].title='unknown: compared with NULL'}
+    }
+    const n=kept.length;
+    if(k===0)say.textContent=`IN kept the ${n} orders whose restaurant is 2 or 3. The outer query never saw city at all; the inner query handled it.`;
+    if(k===1)say.textContent=`The list has 12 values with repeats; that doesn't matter. Every customer is in it except ${kept.join(', ')}, so NOT IN keeps only ${kept.join(', ')}.`;
+    if(k===2){if(fix.checked)say.textContent=`With the NULLs filtered out, the list is only real ids, and NOT IN keeps ${kept.join(', ')}: the rider with no deliveries.`;else{say.className='say no';say.textContent=`0 rows. Riders 1 to 4 are in the list, so NOT IN is false for them. For Imran, 5 NOT IN (…, NULL) means 5 <> NULL, which is unknown, so he is dropped too (${unk} dashed). Tick the box to fix it.`}}
+  };
+  pickRow(pk,K.map(x=>x.label),i=>{k=i;run()});
+  fix.onchange=()=>{if(k===2)run()};
+}
+FR.mount($('#try3'),{id:'l09-try3',rows:6,sql:"SELECT order_id, restaurant_id, total_amount\nFROM orders\nWHERE restaurant_id IN (SELECT restaurant_id\n                        FROM restaurants\n                        WHERE city = 'Bangalore');",examples:[
+  {label:'IN: Bangalore restaurants',sql:"SELECT order_id, restaurant_id, total_amount\nFROM orders\nWHERE restaurant_id IN (SELECT restaurant_id\n                        FROM restaurants\n                        WHERE city = 'Bangalore');"},
+  {label:'NOT IN: never ordered',sql:"SELECT customer_name\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM orders);"},
+  {label:'NOT IN trap: 0 rows',sql:"-- Orders 105 and 111 have NULL partner_id, so this returns nothing\nSELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);"},
+  {label:'Trap fixed',sql:"SELECT partner_name\nFROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders\n                         WHERE partner_id IS NOT NULL);"},
+  {label:'ANY as MIN',sql:"-- price > ANY (Biryani Junction prices)  is the same as  price > their MIN (99)\nSELECT item_name, price\nFROM menu_items\nWHERE price > (SELECT MIN(price) FROM menu_items WHERE restaurant_id = 1);"},
+  {label:'ALL as MAX',sql:"-- price > ALL (Biryani Junction prices)  is the same as  price > their MAX (299)\nSELECT item_name, price\nFROM menu_items\nWHERE price > (SELECT MAX(price) FROM menu_items WHERE restaurant_id = 1);"},
+  {label:'ANY itself: SQLite error',sql:"-- Works in PostgreSQL, MySQL, SQL Server, Oracle, Snowflake. Not in SQLite.\nSELECT item_name, price\nFROM menu_items\nWHERE price > ANY (SELECT price FROM menu_items WHERE restaurant_id = 1);"}
+]});
+
+/* ---------- Step 4: derived table, step by step ---------- */
+{
+  const tbl=$('#f4tbl'),sq=$('#f4sql'),cap=$('#f4cap'),ba=$('#f4a');
+  const D=O.filter(o=>o.status==='DELIVERED'),ids=[...new Set(D.map(o=>o.restaurant_id))].sort((a,b)=>a-b);
+  const T=ids.map(id=>{const r=D.filter(o=>o.restaurant_id===id);return [id,r.length,r.reduce((s,o)=>s+o.total_amount,0)]});
+  const S=[
+    {sql:'SELECT ...\nFROM (\n  SELECT restaurant_id, COUNT(*) AS orders,\n         SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status = \'DELIVERED\'\n  GROUP BY restaurant_id\n) AS t',cap:`Step 1: the inner query runs and builds table t: ${T.length} rows, one per restaurant with a delivered order.`,draw:()=>tableHTML(['restaurant_id','orders','revenue'],T)},
+    {sql:'SELECT t.restaurant_id, t.orders, t.revenue\nFROM ( ... ) AS t\nWHERE t.revenue > 1000;',cap:'Step 2: the outer WHERE filters t like any table. Only 2 restaurants earned more than ₹1,000.',draw:()=>tableHTML(['restaurant_id','orders','revenue'],T,r=>r[2]>1000?'keep':'drop')},
+    {sql:'SELECT r.restaurant_name, t.revenue\nFROM restaurants r\nJOIN ( ... ) AS t\n  ON t.restaurant_id = r.restaurant_id\nWHERE t.revenue > 1000;',cap:'Step 3: in a JOIN, the same derived table brings names from restaurants. Punjab Dhaba and Slice Street.',draw:()=>tableHTML(['restaurant_name','revenue'],T.filter(r=>r[2]>1000).map(r=>[rname(r[0]),r[2]]))}];
+  let i=-1;
+  const show=()=>{const s=S[i];sq.textContent=s.sql;tbl.innerHTML=s.draw();cap.textContent=s.cap;ba.disabled=i>=S.length-1};
+  const reset=()=>{i=-1;sq.textContent="FROM ( inner query ) AS t";tbl.innerHTML='';cap.textContent='Three steps: build t, filter t, join names onto t.';ba.disabled=false};
+  ba.onclick=()=>{if(i<S.length-1){i++;show()}};$('#f4r').onclick=reset;reset();
+}
+FR.mount($('#try4'),{id:'l09-try4',rows:10,sql:"SELECT t.restaurant_id, t.orders, t.revenue\nFROM (\n  SELECT restaurant_id,\n         COUNT(*)          AS orders,\n         SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status = 'DELIVERED'\n  GROUP BY restaurant_id\n) AS t\nWHERE t.revenue > 1000;",examples:[
+  {label:'Derived table',sql:"SELECT t.restaurant_id, t.orders, t.revenue\nFROM (\n  SELECT restaurant_id, COUNT(*) AS orders, SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status = 'DELIVERED'\n  GROUP BY restaurant_id\n) AS t\nWHERE t.revenue > 1000;"},
+  {label:'In a JOIN, with names',sql:"SELECT r.restaurant_name, t.revenue\nFROM restaurants r\nJOIN (\n  SELECT restaurant_id, SUM(total_amount) AS revenue\n  FROM orders\n  WHERE status = 'DELIVERED'\n  GROUP BY restaurant_id\n) AS t ON t.restaurant_id = r.restaurant_id\nWHERE t.revenue > 1000;"},
+  {label:'Average of totals',sql:"-- Aggregate twice: SUM per customer inside, AVG outside\nSELECT ROUND(AVG(spend), 2) AS avg_customer_spend\nFROM (\n  SELECT customer_id, SUM(total_amount) AS spend\n  FROM orders\n  GROUP BY customer_id\n) AS per_customer;"},
+  {label:'No alias: SQLite allows it',sql:"-- MySQL, SQL Server and PostgreSQL before 16 reject this\nSELECT COUNT(*) AS delivered\nFROM (SELECT * FROM orders WHERE status = 'DELIVERED');"}
+]});
+
+/* ---------- Step 5: correlated subquery, row by row ---------- */
+{
+  const box=$('#f5rows'),probe=$('#f5probe'),num=$('#f5n'),cap=$('#f5cap'),ba=$('#f5a'),ball=$('#f5all');
+  box.innerHTML=M.map(m=>`<div class="dish"><span class="rid">${m.restaurant_id}</span><span>${esc(m.item_name)}</span><b>${rs(m.price)}</b><span class="vd"></span></div>`).join('');
+  const els=[...box.children];let i=-1,timer=null,kept=0;
+  const ravg=id=>avg(M.filter(m=>m.restaurant_id===id).map(m=>m.price));
+  const step=()=>{
+    if(i>=M.length-1)return;i++;const m=M[i],a=ravg(m.restaurant_id),ok=m.price>a;
+    els.forEach((e,j)=>{e.classList.remove('cur','same');if(M[j].restaurant_id===m.restaurant_id&&j!==i)e.classList.add('same')});
+    els[i].classList.add('cur',ok?'keep':'drop');els[i].querySelector('.vd').textContent=ok?'✓':'✗';if(ok)kept++;
+    num.textContent=String(i+1);
+    probe.innerHTML=`Outer row: <b>${esc(m.item_name)}</b>\n  m.restaurant_id = ${m.restaurant_id}, m.price = ${m.price}\n\nInner query runs with ${m.restaurant_id} plugged in:\n  SELECT AVG(m2.price) FROM menu_items m2\n  WHERE m2.restaurant_id = <b>${m.restaurant_id}</b>   → ${r2(a)}\n\nCheck: ${m.price} &gt; ${r2(a)} → <b>${ok?'true, kept':'false, not kept'}</b>`;
+    if(i===M.length-1){ba.disabled=true;ball.disabled=true;cap.textContent=`Done: ${kept} of ${M.length} dishes kept, and the inner query ran ${M.length} times, once per outer row.`;if(timer){clearInterval(timer);timer=null}}
+    else cap.textContent=`${rname(m.restaurant_id)}'s average is ${r2(a)}. Blue rows are the dishes the inner query read; it reads the current row too.`;
+  };
+  const reset=()=>{if(timer)clearInterval(timer);timer=null;i=-1;kept=0;els.forEach(e=>{e.className='dish';e.querySelector('.vd').textContent=''});num.textContent='0';ba.disabled=false;ball.disabled=false;probe.textContent='Press "Next row". The pointer moves to the first dish, and the inner query runs for that dish\'s restaurant.';cap.textContent='Blue rows: the rows the inner query reads for the current dish. Gold: kept. Faded: not kept.'};
+  ba.onclick=step;
+  ball.onclick=()=>{ball.disabled=true;if(calm()){while(i<M.length-1)step()}else{step();timer=setInterval(step,380)}};
+  $('#f5r').onclick=reset;reset();
+}
+FR.mount($('#try5'),{id:'l09-try5',rows:8,sql:"SELECT m.item_name, m.restaurant_id, m.price\nFROM menu_items m\nWHERE m.price > (\n  SELECT AVG(m2.price)\n  FROM menu_items m2\n  WHERE m2.restaurant_id = m.restaurant_id\n);",examples:[
+  {label:'Above own restaurant\'s average',sql:"SELECT m.item_name, m.restaurant_id, m.price\nFROM menu_items m\nWHERE m.price > (\n  SELECT AVG(m2.price)\n  FROM menu_items m2\n  WHERE m2.restaurant_id = m.restaurant_id\n);"},
+  {label:'Show the average next to it',sql:"SELECT m.item_name, m.restaurant_id, m.price,\n       (SELECT ROUND(AVG(m2.price), 2) FROM menu_items m2\n        WHERE m2.restaurant_id = m.restaurant_id) AS rest_avg\nFROM menu_items m;"},
+  {label:'Order count per customer',sql:"SELECT c.customer_name,\n       (SELECT COUNT(*) FROM orders o\n        WHERE o.customer_id = c.customer_id) AS order_count\nFROM customers c;"},
+  {label:'Same with LEFT JOIN',sql:"SELECT c.customer_name, COUNT(o.order_id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.customer_name;"},
+  {label:'Query plan',sql:"EXPLAIN QUERY PLAN\nSELECT m.item_name\nFROM menu_items m\nWHERE m.price > (SELECT AVG(m2.price) FROM menu_items m2\n                 WHERE m2.restaurant_id = m.restaurant_id);"},
+  {label:'Rewrite: join averages',sql:"SELECT m.item_name, m.restaurant_id, m.price\nFROM menu_items m\nJOIN (SELECT restaurant_id, AVG(price) AS avg_price\n      FROM menu_items\n      GROUP BY restaurant_id) a ON a.restaurant_id = m.restaurant_id\nWHERE m.price > a.avg_price;"},
+  {label:'Rewrite: window (lesson 10)',sql:"SELECT item_name, restaurant_id, price FROM (\n  SELECT *, AVG(price) OVER (PARTITION BY restaurant_id) AS rest_avg\n  FROM menu_items\n) t\nWHERE price > rest_avg;"}
+]});
+
+/* ---------- Step 6: EXISTS, NOT EXISTS, JOIN ---------- */
+{
+  const pk=$('#f6pick'),sq=$('#f6sql'),box=$('#f6c'),say=$('#f6say');
+  const short={DELIVERED:'D',CANCELLED:'C',PREPARING:'P',OUT_FOR_DELIVERY:'OUT'};
+  const per=C.map(c=>({c,os:O.filter(o=>o.customer_id===c.customer_id).sort((a,b)=>a.order_id-b.order_id)}));
+  const SQL=["SELECT c.customer_name FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n  WHERE o.customer_id = c.customer_id\n    AND o.status = 'DELIVERED');","SELECT c.customer_name FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n  WHERE o.customer_id = c.customer_id\n    AND o.status = 'DELIVERED');","SELECT c.customer_name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\n            AND o.status = 'DELIVERED';"];
+  const draw=()=>{box.innerHTML=per.map(p=>`<div class="cust"><header>${esc(p.c.customer_name)}<span></span></header><div class="toks">${p.os.length?p.os.map(o=>`<span class="tok">${o.order_id} <small>${short[o.status]}</small></span>`).join(''):'<span class="mut" style="font-size:13px">no orders</span>'}</div></div>`).join('')};
+  let g=0;
+  const run=async mode=>{
+    const my=++g;sq.textContent=SQL[mode];draw();say.className='say';say.textContent='Asking the question once per customer…';
+    const cards=[...box.children];let out=[],stopped=0;
+    for(let ci=0;ci<per.length;ci++){
+      const p=per[ci],card=cards[ci],toks=[...card.querySelectorAll('.tok')];card.classList.add('cur');let found=false;
+      for(let j=0;j<p.os.length;j++){
+        await wait(150);if(my!==g)return;
+        const hit=p.os[j].status==='DELIVERED';toks[j].classList.add(hit?'hit':'miss');
+        if(hit){found=true;if(mode===2)out.push(`${p.c.customer_name} (${p.os[j].order_id})`);else{for(let r=j+1;r<toks.length;r++){toks[r].classList.add('skip');stopped++}break}}
+      }
+      if(!p.os.length){await wait(150);if(my!==g)return}
+      card.classList.remove('cur');
+      const keep=mode===1?!found:found;card.classList.add(keep?'yes':'no');
+      card.querySelector('header span').textContent=mode===2?(found?p.os.filter(o=>o.status==='DELIVERED').length+' row'+(p.os.filter(o=>o.status==='DELIVERED').length>1?'s':''):'0 rows'):(keep?'kept':'—');
+      if(mode<2&&keep)out.push(p.c.customer_name);
+    }
+    if(mode===0)say.textContent=`EXISTS: ${out.length} customers, each once: ${out.join(', ')}. Dashed orders were never looked at: EXISTS stopped at the first delivered order (${stopped} skipped).`;
+    if(mode===1)say.textContent=`NOT EXISTS keeps the customers with no delivered order: ${out.join(', ')}. That is an anti-join.`;
+    if(mode===2){say.className='say no';say.textContent=`JOIN: ${out.length} rows, one per delivered order: ${out.join(', ')}. Anil, Bhavna and Chetan appear twice.`}
+  };
+  pickRow(pk,['EXISTS','NOT EXISTS','JOIN'],run,'mono');draw();
+}
+FR.mount($('#try6'),{id:'l09-try6',rows:7,sql:"SELECT c.customer_name\nFROM customers c\nWHERE EXISTS (SELECT 1\n              FROM orders o\n              WHERE o.customer_id = c.customer_id\n                AND o.status = 'DELIVERED');",examples:[
+  {label:'EXISTS',sql:"SELECT c.customer_name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n              WHERE o.customer_id = c.customer_id\n                AND o.status = 'DELIVERED');"},
+  {label:'NOT EXISTS',sql:"SELECT c.customer_name\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.customer_id = c.customer_id);"},
+  {label:'Riders, NULL-safe',sql:"-- The NOT IN trap from step 3, done right: Imran\nSELECT p.partner_name\nFROM delivery_partners p\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.partner_id = p.partner_id);"},
+  {label:'JOIN repeats rows',sql:"SELECT c.customer_name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\n            AND o.status = 'DELIVERED';"},
+  {label:'Cancelled: IN',sql:"SELECT customer_name FROM customers\nWHERE customer_id IN (SELECT customer_id FROM orders WHERE status = 'CANCELLED');"},
+  {label:'Cancelled: EXISTS',sql:"SELECT customer_name FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n              WHERE o.customer_id = c.customer_id AND o.status = 'CANCELLED');"},
+  {label:'Cancelled: JOIN',sql:"SELECT DISTINCT c.customer_name FROM customers c\nJOIN orders o ON o.customer_id = c.customer_id AND o.status = 'CANCELLED';"}
+]});
+
+/* ---------- Step 7: nested vs WITH ---------- */
+{
+  const pk=$('#f7pick'),tbl=$('#f7tbl'),cap=$('#f7cap');
+  const W1="WITH rest_avg AS (SELECT restaurant_id, AVG(total_amount) AS avg_order FROM orders GROUP BY restaurant_id)";
+  const W2=W1+", big_orders AS (SELECT restaurant_id, avg_order FROM rest_avg WHERE avg_order > 400)";
+  const S=[[W1+" SELECT * FROM rest_avg",'Step 1, rest_avg: one row per restaurant with its average order. In the nested version this is the innermost bracket, in the middle of the text. In the WITH version it is the first thing you read.'],
+    [W2+" SELECT * FROM big_orders",'Step 2, big_orders: keep the restaurants averaging more than ₹400. Nested, it wraps step 1 from both sides. With WITH, it simply reads rest_avg by name.'],
+    [W2+" SELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order FROM big_orders b JOIN restaurants r ON r.restaurant_id = b.restaurant_id ORDER BY avg_order DESC",'Step 3, the main query: add names and sort. Nested, its pieces sit at the very top and the very bottom. With WITH, it is the last block.']];
+  const els=[...document.querySelectorAll('#f7a .s, #f7b .s')];
+  pickRow(pk,['Step 1: rest_avg','Step 2: big_orders','Step 3: final SELECT'],i=>{
+    els.forEach(e=>e.classList.toggle('on',+e.dataset.s===i+1));
+    FR.query(S[i][0]).then(v=>{tbl.innerHTML=tableHTML(v.columns,v.values);cap.textContent=S[i][1]});
+  },'mono');
+}
+FR.mount($('#try7'),{id:'l09-try7',rows:14,sql:"WITH rest_avg AS (\n  SELECT restaurant_id, AVG(total_amount) AS avg_order\n  FROM orders\n  GROUP BY restaurant_id\n),\nbig_orders AS (\n  SELECT restaurant_id, avg_order\n  FROM rest_avg\n  WHERE avg_order > 400\n)\nSELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order\nFROM big_orders b\nJOIN restaurants r ON r.restaurant_id = b.restaurant_id\nORDER BY avg_order DESC;",examples:[
+  {label:'CTE version',sql:"WITH rest_avg AS (\n  SELECT restaurant_id, AVG(total_amount) AS avg_order\n  FROM orders\n  GROUP BY restaurant_id\n),\nbig_orders AS (\n  SELECT restaurant_id, avg_order\n  FROM rest_avg\n  WHERE avg_order > 400\n)\nSELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order\nFROM big_orders b\nJOIN restaurants r ON r.restaurant_id = b.restaurant_id\nORDER BY avg_order DESC;"},
+  {label:'Nested version',sql:"SELECT r.restaurant_name, ROUND(b.avg_order) AS avg_order\nFROM (\n  SELECT restaurant_id, avg_order\n  FROM (\n    SELECT restaurant_id, AVG(total_amount) AS avg_order\n    FROM orders\n    GROUP BY restaurant_id\n  ) a\n  WHERE avg_order > 400\n) b\nJOIN restaurants r ON r.restaurant_id = b.restaurant_id\nORDER BY avg_order DESC;"},
+  {label:'Look inside one step',sql:"-- Debugging trick: point the final SELECT at any step\nWITH rest_avg AS (\n  SELECT restaurant_id, AVG(total_amount) AS avg_order\n  FROM orders\n  GROUP BY restaurant_id\n)\nSELECT * FROM rest_avg;"},
+  {label:'Column list',sql:"WITH rest_avg (restaurant_id, avg_order) AS (\n  SELECT restaurant_id, AVG(total_amount)\n  FROM orders\n  GROUP BY restaurant_id\n)\nSELECT * FROM rest_avg WHERE avg_order > 400;"},
+  {label:'Second WITH: error',sql:"-- Wrong: a second WITH. Replace it with a comma after the first CTE.\nWITH rest_avg AS (\n  SELECT restaurant_id, AVG(total_amount) AS avg_order\n  FROM orders GROUP BY restaurant_id\n)\nWITH big_orders AS (\n  SELECT * FROM rest_avg WHERE avg_order > 400\n)\nSELECT * FROM big_orders;"}
+]});
+
+/* ---------- Step 8: pipeline of named steps ---------- */
+{
+  const pipe=$('#f8pipe'),sq=$('#f8sql'),tbl=$('#f8tbl'),cap=$('#f8cap');
+  const W="WITH clean_orders AS (SELECT * FROM orders WHERE status <> 'CANCELLED'), customer_totals AS (SELECT customer_id, COUNT(*) AS orders, SUM(total_amount) AS revenue FROM clean_orders GROUP BY customer_id) ";
+  const N=[
+    {name:'orders',show:"SELECT order_id, customer_id, status, total_amount\nFROM orders;",q:"SELECT order_id, customer_id, status, total_amount FROM orders",cap:'The raw table: all 12 orders, the cancelled one too.'},
+    {name:'clean_orders',show:"SELECT * FROM orders\nWHERE status <> 'CANCELLED'",q:W+"SELECT order_id, customer_id, status, total_amount FROM clean_orders",cap:'Step 1 drops order 105 (cancelled). 11 rows go on.'},
+    {name:'customer_totals',show:"SELECT customer_id, COUNT(*) AS orders,\n       SUM(total_amount) AS revenue\nFROM clean_orders\nGROUP BY customer_id",q:W+"SELECT * FROM customer_totals",cap:'Step 2 reads clean_orders by name and folds it to one row per customer. Farhan has no orders, so he has no row.'},
+    {name:'final SELECT',show:"SELECT c.customer_name, t.orders, t.revenue\nFROM customer_totals t\nJOIN customers c ON c.customer_id = t.customer_id\nORDER BY t.revenue DESC;",q:W+"SELECT c.customer_name, t.orders, t.revenue FROM customer_totals t JOIN customers c ON c.customer_id = t.customer_id ORDER BY t.revenue DESC",cap:'Step 3 adds names and sorts. Bhavna leads with ₹1,346.'}];
+  pipe.innerHTML=N.map((n,i)=>`${i?'<i aria-hidden="true">→</i>':''}<button type="button" class="node" data-i="${i}" aria-pressed="false">${esc(n.name)}<small id="f8n${i}">… rows</small></button>`).join('');
+  const nodes=[...pipe.querySelectorAll('.node')];
+  N.forEach((n,i)=>FR.query(`SELECT COUNT(*) FROM (${n.q})`).then(v=>{$('#f8n'+i).textContent=v.values[0][0]+' rows'}));
+  pipe.addEventListener('click',e=>{const b=e.target.closest('.node');if(!b)return;const i=+b.dataset.i;nodes.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sq.textContent=N[i].show;FR.query(N[i].q).then(v=>{tbl.innerHTML=tableHTML(v.columns,v.values);cap.textContent=N[i].cap})});
+}
+const PIPE="WITH clean_orders AS (            -- 1. drop cancelled orders\n  SELECT * FROM orders WHERE status <> 'CANCELLED'\n),\ncustomer_totals AS (              -- 2. one row per customer\n  SELECT customer_id,\n         COUNT(*)          AS orders,\n         SUM(total_amount) AS revenue\n  FROM clean_orders\n  GROUP BY customer_id\n)\n";
+FR.mount($('#try8'),{id:'l09-try8',rows:14,sql:PIPE+"SELECT c.customer_name, t.orders, t.revenue    -- 3. add names\nFROM customer_totals t\nJOIN customers c ON c.customer_id = t.customer_id\nORDER BY t.revenue DESC;",examples:[
+  {label:'The pipeline',sql:PIPE+"SELECT c.customer_name, t.orders, t.revenue    -- 3. add names\nFROM customer_totals t\nJOIN customers c ON c.customer_id = t.customer_id\nORDER BY t.revenue DESC;"},
+  {label:'Use it twice',sql:PIPE+"SELECT c.customer_name, t.revenue\nFROM customer_totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.revenue > (SELECT AVG(revenue) FROM customer_totals)   -- used again\nORDER BY t.revenue DESC;"},
+  {label:'Add a rank step (lesson 10)',sql:PIPE+",\nranked AS (                       -- 3. rank (window function, lesson 10)\n  SELECT *, RANK() OVER (ORDER BY revenue DESC) AS revenue_rank\n  FROM customer_totals\n)\nSELECT c.customer_name, r.orders, r.revenue, r.revenue_rank   -- 4. enrich\nFROM ranked r\nJOIN customers c ON c.customer_id = r.customer_id\nORDER BY r.revenue_rank;"}
+]});
+
+/* ---------- Step 9: the referral tree, round by round ---------- */
+{
+  const tree=$('#f9tree'),tbl=$('#f9tbl'),cap=$('#f9cap'),ba=$('#f9a');
+  /* rounds: anchor = Anil, then customers whose referred_by is in the previous round */
+  const rounds=[[1]];
+  for(;;){const prev=rounds[rounds.length-1],next=C.map(c=>c.customer_id).filter(id=>prev.includes(REF[id]));rounds.push(next);if(!next.length)break}
+  let r=-1;
+  const BTN=['Run the anchor','Next round','Next round','Next round'];
+  const draw=()=>{
+    const levels=[1,2,3];
+    tree.innerHTML=levels.map(L=>`<div class="lvl"><header>Level ${L}</header>${r>=L-1?rounds[L-1].map(id=>`<div class="nd${L-1===r?' new':''}">${esc(cname(id))}${REF[id]?`<small>invited by ${esc(cname(REF[id]))}</small>`:'<small>anchor</small>'}</div>`).join(''):''}</div>`).join('');
+    const rowsT=[];for(let i=0;i<=r&&i<rounds.length;i++)rowsT.push([i===0?'1 (anchor)':String(i+1),i===0?"WHERE customer_name = 'Anil'":`referred_by in round ${i}`,rounds[i].length?rounds[i].map(cname).join(', '):'no rows: stop',rounds[i].length?String(i+1):'—']);
+    tbl.innerHTML=r<0?'':`<thead><tr><th>Round</th><th>Finds</th><th>Rows added</th><th>level</th></tr></thead><tbody>${rowsT.map((x,i)=>`<tr class="${!rounds[i].length?'stop':i===r?'new':''}">${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    ba.textContent=BTN[Math.min(r+1,BTN.length-1)];ba.disabled=r>=rounds.length-1;
+    if(r<0)cap.textContent='The table lists what each round adds. Gold cards are the rows the latest round found.';
+    else if(r===0)cap.textContent='The anchor runs once and finds the starting row: Anil, level 1.';
+    else if(rounds[r].length)cap.textContent=`Round ${r+1} joins customers to the ${rounds[r-1].length} row${rounds[r-1].length>1?'s':''} found in round ${r} only, and finds ${rounds[r].map(cname).join(' and ')} at level ${r+1}.`;
+    else cap.textContent=`Round ${r+1}: nobody was invited by ${rounds[r-1].map(cname).join(' or ')}. No new rows, so the recursion stops. Total: ${rounds.flat().length} rows.`;
+  };
+  ba.onclick=()=>{if(r<rounds.length-1){r++;draw()}};$('#f9r').onclick=()=>{r=-1;draw()};draw();
+}
+const TREE="WITH RECURSIVE tree AS (\n  SELECT customer_id, customer_name, 1 AS level,\n         customer_name AS path\n  FROM customers\n  WHERE customer_name = 'Anil'\n\n  UNION ALL\n\n  SELECT c.customer_id, c.customer_name, t.level + 1,\n         t.path || ' > ' || c.customer_name\n  FROM customers c\n  JOIN tree t ON c.referred_by = t.customer_id\n)\nSELECT level, customer_name, path\nFROM tree\nORDER BY path;";
+FR.mount($('#try9'),{id:'l09-try9',rows:14,sql:TREE,examples:[
+  {label:'The new column',sql:"SELECT customer_id, customer_name, referred_by\nFROM customers;"},
+  {label:'One level: self join',sql:"-- A self join (lesson 08) reaches only one level up\nSELECT c.customer_name, r.customer_name AS invited_by\nFROM customers c\nLEFT JOIN customers r ON r.customer_id = c.referred_by;"},
+  {label:'Anil\'s whole tree',sql:TREE},
+  {label:'Every tree (anchor: no referrer)',sql:"WITH RECURSIVE tree AS (\n  SELECT customer_id, customer_name, 1 AS level, customer_name AS path\n  FROM customers\n  WHERE referred_by IS NULL\n  UNION ALL\n  SELECT c.customer_id, c.customer_name, t.level + 1,\n         t.path || ' > ' || c.customer_name\n  FROM customers c\n  JOIN tree t ON c.referred_by = t.customer_id\n)\nSELECT level, customer_name, path FROM tree ORDER BY path;"},
+  {label:'Who is under Deepa?',sql:"WITH RECURSIVE under AS (\n  SELECT customer_id, customer_name FROM customers WHERE referred_by = 4\n  UNION ALL\n  SELECT c.customer_id, c.customer_name\n  FROM customers c JOIN under u ON c.referred_by = u.customer_id\n)\nSELECT customer_name FROM under;"}
+]});
+
+/* ---------- Step 10: a calendar of days ---------- */
+{
+  const cal=$('#f10cal'),rng=$('#f10r'),outp=$('#f10o'),cap=$('#f10cap'),ba=$('#f10a'),bb=$('#f10b');
+  const per={};O.forEach(o=>{const d=+o.order_time.slice(8,10);per[d]=(per[d]||0)+1});
+  const HEAD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class="dh">${d}</span>`).join(''); /* 1 March 2026 is a Sunday */
+  let g=0,end=14;
+  const reset=()=>{g++;end=+rng.value;outp.textContent=end;cal.innerHTML=HEAD;ba.disabled=false;bb.disabled=true;cap.textContent='Each round of the recursion adds one day. Then the LEFT JOIN fills in how many orders each day had.'};
+  ba.onclick=async()=>{const my=++g;ba.disabled=true;cal.innerHTML=HEAD;
+    for(let d=1;d<=end;d++){await wait(70);if(my!==g)return;cal.insertAdjacentHTML('beforeend',`<div class="day" data-d="${d}"><span>${d} Mar</span><b></b></div>`);cap.textContent=d===1?"Anchor: d = '2026-03-01'":`Round ${d}: d = DATE(previous, '+1 day') = 2026-03-${String(d).padStart(2,'0')}`}
+    cap.textContent=`${end} days: the anchor plus ${end-1} recursive rounds. Once d is ${end} March, WHERE d < '2026-03-${String(end).padStart(2,'0')}' is false, the next round adds nothing, and the recursion stops.`;bb.disabled=false};
+  bb.onclick=()=>{bb.disabled=true;let z=0;cal.querySelectorAll('.day').forEach(el=>{const d=+el.dataset.d,n=per[d]||0;el.querySelector('b').textContent=n;el.classList.add(n?'has':'z');if(!n)z++});
+    cap.textContent=`LEFT JOIN orders: every generated day stays. ${z} day${z===1?'':'s'} show 0 (dashed). A GROUP BY on orders alone would return only the ${end-z} days that had orders.`};
+  rng.oninput=reset;$('#f10c').onclick=reset;reset();
+}
+FR.mount($('#try10'),{id:'l09-try10',rows:12,sql:"WITH RECURSIVE days AS (\n  SELECT DATE('2026-03-01') AS d\n  UNION ALL\n  SELECT DATE(d, '+1 day') FROM days\n  WHERE d < '2026-03-14'\n)\nSELECT days.d, COUNT(o.order_id) AS orders\nFROM days\nLEFT JOIN orders o ON DATE(o.order_time) = days.d\nGROUP BY days.d\nORDER BY days.d;",examples:[
+  {label:'Count 1 to 5',sql:"WITH RECURSIVE n AS (\n  SELECT 1 AS x\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT x FROM n;"},
+  {label:'Orders per day: gaps vanish',sql:"-- No row for 10 to 14 March: there were no orders\nSELECT DATE(order_time) AS d, COUNT(*) AS orders\nFROM orders\nGROUP BY DATE(order_time)\nORDER BY d;"},
+  {label:'Every day, with zeros',sql:"WITH RECURSIVE days AS (\n  SELECT DATE('2026-03-01') AS d\n  UNION ALL\n  SELECT DATE(d, '+1 day') FROM days\n  WHERE d < '2026-03-14'\n)\nSELECT days.d, COUNT(o.order_id) AS orders,\n       COALESCE(SUM(o.total_amount), 0) AS amount\nFROM days\nLEFT JOIN orders o ON DATE(o.order_time) = days.d\nGROUP BY days.d\nORDER BY days.d;"},
+  {label:'Cycle, with a guard',sql:"-- 1. Make a cycle for this run: Farhan 'invites' Anil\nUPDATE customers SET referred_by = 5 WHERE customer_id = 1;\n\n-- 2. Walk the tree. Without 'WHERE t.level < 5' this would never stop.\nWITH RECURSIVE tree AS (\n  SELECT customer_id, customer_name, 1 AS level, customer_name AS path\n  FROM customers WHERE customer_id = 1\n  UNION ALL\n  SELECT c.customer_id, c.customer_name, t.level + 1,\n         t.path || ' > ' || c.customer_name\n  FROM customers c\n  JOIN tree t ON c.referred_by = t.customer_id\n  WHERE t.level < 5\n)\nSELECT level, customer_name, path FROM tree;\n\n-- 3. Undo the cycle\nUPDATE customers SET referred_by = NULL WHERE customer_id = 1;"}
+]});
+
+/* ---------- Step 11: which tool fits ---------- */
+{
+  const pk=$('#f11pick'),say=$('#f11say');
+  const S=[
+    ['Orders above the average order','Scalar subquery in WHERE. One small value, used once: (SELECT AVG(total_amount) FROM orders).'],
+    ['Restaurant names next to their totals','JOIN. You need columns from both tables. The totals can be a derived table or a CTE that you join to restaurants.'],
+    ['Customers who never ordered','NOT EXISTS: an anti-join that stays correct even when the inner column has NULLs. LEFT JOIN ... IS NULL also works.'],
+    ['A 3-step cleaning and totals report','A chain of CTEs. Each step has a name, reads top to bottom, and you can SELECT from any step while debugging.'],
+    ['A big result that 5 later queries reuse','A temp table. It is computed once, stored for your session, and can get an index. A CTE would be recomputed in every query.'],
+    ['Logic every analyst needs, with access control','A view (lesson 13). A saved query everyone can use, and you can grant access to the view without the base tables.'],
+    ['Everyone in a referral tree of unknown depth','A recursive CTE, with a level limit in case the data has a cycle.']];
+  pickRow(pk,S.map(s=>s[0]),i=>{say.textContent=S[i][1]});
+}
+FR.mount($('#try11'),{id:'l09-try11',rows:10,sql:"CREATE TEMP TABLE IF NOT EXISTS customer_spend AS\nSELECT customer_id, SUM(total_amount) AS spend\nFROM orders\nGROUP BY customer_id;\n\nSELECT * FROM customer_spend WHERE spend > 1000;",examples:[
+  {label:'Temp table',sql:"CREATE TEMP TABLE IF NOT EXISTS customer_spend AS\nSELECT customer_id, SUM(total_amount) AS spend\nFROM orders\nGROUP BY customer_id;\n\nSELECT * FROM customer_spend WHERE spend > 1000;"},
+  {label:'Reuse it in a new query',sql:"-- Run the Temp table chip first. It lives until Reset data or a reload.\nSELECT ROUND(AVG(spend), 2) AS avg_spend FROM customer_spend;"},
+  {label:'Query plan: CTE used twice',sql:"EXPLAIN QUERY PLAN\nWITH t AS (SELECT customer_id, SUM(total_amount) AS s\n           FROM orders GROUP BY customer_id)\nSELECT * FROM t WHERE s > (SELECT AVG(s) FROM t);"},
+  {label:'MATERIALIZED hint',sql:"WITH t AS MATERIALIZED (\n  SELECT customer_id, SUM(total_amount) AS s\n  FROM orders GROUP BY customer_id\n)\nSELECT * FROM t WHERE s > (SELECT AVG(s) FROM t);"},
+  {label:'CTE in DELETE',sql:"-- Deletes the item lines of cancelled orders. Press Reset data afterwards.\nWITH cancelled AS (\n  SELECT order_id FROM orders WHERE status = 'CANCELLED'\n)\nDELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM cancelled);"}
+]});
+
+/* ---------- Put it together ---------- */
+FR.mount($('#sandbox'),{id:'l09-sandbox',rows:12,sql:"-- Customers who spent more than the average customer (cancelled orders left out)\nWITH spend AS (\n  SELECT customer_id, SUM(total_amount) AS total\n  FROM orders\n  WHERE status <> 'CANCELLED'\n  GROUP BY customer_id\n)\nSELECT c.customer_name, s.total\nFROM spend s\nJOIN customers c ON c.customer_id = s.customer_id\nWHERE s.total > (SELECT AVG(total) FROM spend)\nORDER BY s.total DESC;",examples:[
+  {label:'Biggest order (scalar)',sql:"SELECT order_id, total_amount\nFROM orders\nWHERE total_amount = (SELECT MAX(total_amount) FROM orders);"},
+  {label:'Customers of Mumbai restaurants (IN)',sql:"SELECT customer_name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM orders\n  WHERE restaurant_id IN (SELECT restaurant_id FROM restaurants\n                          WHERE city = 'Mumbai'));"},
+  {label:'Restaurants with no orders (NOT EXISTS)',sql:"SELECT r.restaurant_name\nFROM restaurants r\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.restaurant_id = r.restaurant_id);"},
+  {label:'Dearest dish per restaurant (CTE)',sql:"WITH top AS (\n  SELECT restaurant_id, MAX(price) AS top_price\n  FROM menu_items\n  GROUP BY restaurant_id\n)\nSELECT r.restaurant_name, m.item_name, m.price\nFROM top t\nJOIN menu_items m ON m.restaurant_id = t.restaurant_id AND m.price = t.top_price\nJOIN restaurants r ON r.restaurant_id = t.restaurant_id;"},
+  {label:'Revenue per day, every day (recursive)',sql:"WITH RECURSIVE days AS (\n  SELECT DATE('2026-03-01') AS d\n  UNION ALL\n  SELECT DATE(d, '+1 day') FROM days WHERE d < '2026-03-10'\n)\nSELECT days.d,\n       COALESCE(SUM(CASE WHEN o.status = 'DELIVERED' THEN o.total_amount END), 0) AS delivered\nFROM days\nLEFT JOIN orders o ON DATE(o.order_time) = days.d\nGROUP BY days.d;"},
+  {label:'Referral count per customer (correlated)',sql:"SELECT c.customer_name,\n       (SELECT COUNT(*) FROM customers x\n        WHERE x.referred_by = c.customer_id) AS invited\nFROM customers c\nORDER BY invited DESC;"}
+]});
+
+/* ---------- Quick check ---------- */
+FR.quiz($('#quiz'),{qs:[
+  {q:'In PostgreSQL this fails. What does SQLite do? (Anil has 3 orders: 101, 102, 111.)',code:'SELECT order_id FROM orders\nWHERE total_amount > (SELECT total_amount FROM orders WHERE customer_id = 1);',opts:['The same error','It uses the first row the subquery returns','It compares with all three values','It returns no rows'],a:1,why:'SQLite is lenient: a scalar subquery with several rows just gives its first row. Other databases raise "more than one row returned by a subquery". Make sure a scalar subquery can return only one row.'},
+  {q:'What does this return? (Orders 105 and 111 have partner_id NULL.)',code:'SELECT partner_name FROM delivery_partners\nWHERE partner_id NOT IN (SELECT partner_id FROM orders);',opts:['Imran','No rows','All 5 riders','An error'],a:1,why:'The list contains NULL, so for Imran 5 <> NULL is unknown and NOT IN is never true. Use NOT EXISTS, or filter NULLs inside the subquery.'},
+  {q:'Which of these runs, at least in theory, once for every outer row?',opts:['WHERE total_amount > (SELECT AVG(total_amount) FROM orders)',"WHERE restaurant_id IN (SELECT restaurant_id FROM restaurants WHERE city = 'Bangalore')",'WHERE m.price > (SELECT AVG(m2.price) FROM menu_items m2 WHERE m2.restaurant_id = m.restaurant_id)','FROM (SELECT restaurant_id, COUNT(*) FROM orders GROUP BY restaurant_id) t'],a:2,why:'It uses m.restaurant_id from the outer row, so it is correlated: its answer depends on which row is being checked. The others can run once on their own.'},
+  {q:'"Customers with a delivered order": a plain JOIN on orders returns 9 rows. How many does WHERE EXISTS (...) return?',opts:['9','7','6','1'],a:2,why:'EXISTS keeps each customer once if at least one delivered order exists: Anil, Bhavna, Chetan, Deepa, Gita and Harish. Farhan has no orders.'},
+  {q:'Which way of writing two CTEs is correct?',opts:['WITH a AS (...) WITH b AS (...) SELECT ...','WITH a AS (...), b AS (...) SELECT ...','WITH a AS (...); b AS (...); SELECT ...','WITH (a AS (...), b AS (...)) SELECT ...'],a:1,why:'One WITH, CTEs separated by commas, and the main query straight after the last one.'},
+  {q:'Anil\'s referral tree has 3 levels. When does the recursive CTE stop?',opts:['After a fixed 3 rounds','When a round adds no new rows','When it reaches 100 rows','Only when you add LIMIT'],a:1,why:'Round 4 finds nobody invited by Gita or Farhan, adds nothing, and the recursion ends. If the data had a cycle it would never end, so add a level limit.'}
+]});
+
+/* ---------- Practice ---------- */
+FR.practice($('#practice-box'),{id:'l09',tasks:[
+  {q:'Orders whose total_amount is above the average order value. Return order_id and total_amount.',sol:"SELECT order_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders);",h:'WHERE total_amount > (SELECT AVG(total_amount) FROM orders)'},
+  {q:'The order (or orders, if tied) with the highest total_amount. Return order_id and total_amount, using a subquery, not LIMIT.',sol:"SELECT order_id, total_amount FROM orders WHERE total_amount = (SELECT MAX(total_amount) FROM orders);",h:'Compare total_amount with (SELECT MAX(total_amount) FROM orders).'},
+  {q:'Names of customers who placed at least one order at a restaurant in Mumbai. Return customer_name.',sol:"SELECT customer_name FROM customers WHERE customer_id IN (SELECT customer_id FROM orders WHERE restaurant_id IN (SELECT restaurant_id FROM restaurants WHERE city = 'Mumbai'));",h:"Two IN subqueries: restaurants in Mumbai, then the customer_ids of orders from those restaurants."},
+  {q:'Restaurants that have no orders at all, using NOT EXISTS. Return restaurant_name.',sol:"SELECT restaurant_name FROM restaurants r WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.restaurant_id = r.restaurant_id);",h:'WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.restaurant_id = r.restaurant_id)'},
+  {q:'Using a derived table: delivered revenue (sum of total_amount, DELIVERED orders only) per restaurant_id, keeping only restaurants above 1000. Return restaurant_id and revenue.',sol:"SELECT restaurant_id, revenue FROM (SELECT restaurant_id, SUM(total_amount) AS revenue FROM orders WHERE status = 'DELIVERED' GROUP BY restaurant_id) t WHERE revenue > 1000;",h:"Inner: GROUP BY restaurant_id with WHERE status = 'DELIVERED'. Outer: WHERE revenue > 1000."},
+  {q:'Dishes priced above the average price of their own restaurant. Return item_name and price.',sol:"SELECT m.item_name, m.price FROM menu_items m WHERE m.price > (SELECT AVG(m2.price) FROM menu_items m2 WHERE m2.restaurant_id = m.restaurant_id);",h:'A correlated subquery: WHERE m2.restaurant_id = m.restaurant_id inside.'},
+  {q:'Customers whose total spend (sum of total_amount over all their orders) is above the average customer spend, counting only customers who have orders. Return customer_name and total spend.',sol:"WITH spend AS (SELECT customer_id, SUM(total_amount) AS total FROM orders GROUP BY customer_id) SELECT c.customer_name, s.total FROM spend s JOIN customers c ON c.customer_id = s.customer_id WHERE s.total > (SELECT AVG(total) FROM spend);",h:'A CTE of SUM per customer, used twice: once for the rows, once for AVG(total).'},
+  {q:'Using a CTE, each restaurant\'s most expensive dish. Return restaurant_name, item_name and price.',sol:"WITH top AS (SELECT restaurant_id, MAX(price) AS top_price FROM menu_items GROUP BY restaurant_id) SELECT r.restaurant_name, m.item_name, m.price FROM top t JOIN menu_items m ON m.restaurant_id = t.restaurant_id AND m.price = t.top_price JOIN restaurants r ON r.restaurant_id = t.restaurant_id;",h:'CTE: MAX(price) per restaurant_id. Then join menu_items on restaurant_id AND price = top_price, and restaurants for the name.'},
+  {q:'Using a recursive CTE, everyone Anil referred, directly or indirectly (not Anil himself). Return customer_name.',sol:"WITH RECURSIVE tree AS (SELECT customer_id, customer_name FROM customers WHERE referred_by = 1 UNION ALL SELECT c.customer_id, c.customer_name FROM customers c JOIN tree t ON c.referred_by = t.customer_id) SELECT customer_name FROM tree;",h:'Anchor: customers WHERE referred_by = 1 (Anil). Recursive part: JOIN tree t ON c.referred_by = t.customer_id.'},
+  {q:'Dishes that appear in more orders than the average dish does (average over the dishes that appear in order_items). Return item_name and the number of orders it appears in.',sol:"WITH per_item AS (SELECT item_id, COUNT(DISTINCT order_id) AS n_orders FROM order_items GROUP BY item_id) SELECT m.item_name, p.n_orders FROM per_item p JOIN menu_items m ON m.item_id = p.item_id WHERE p.n_orders > (SELECT AVG(n_orders) FROM per_item);",h:'CTE: COUNT(DISTINCT order_id) per item_id. Keep rows above (SELECT AVG(n_orders) FROM per_item), then join menu_items for names.'}
+]});
+}
+</script>
+</body>
+</html>

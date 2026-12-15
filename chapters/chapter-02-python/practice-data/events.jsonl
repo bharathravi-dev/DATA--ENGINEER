@@ -1,0 +1,10 @@
+{"user_id": 2, "event": "page_view", "page": "/home", "ts": "2026-03-01T09:00:00Z"}
+{"user_id": 2, "event": "page_view", "page": "/mouse", "ts": "2026-03-01T09:10:00Z"}
+{"user_id": 1, "event": "page_view", "page": "/home", "ts": "2026-03-01T10:00:00Z"}
+{"user_id": 2, "event": "page_view", "page": "/desk", "ts": "2026-03-01T09:41:00Z"}
+{"user_id": 1, "event": "page_view", "page": "/laptop", "ts": "2026-03-01T10:05:00Z"}
+{"user_id": 2, "event": "add_to_cart", "page": "/desk", "ts": "2026-03-01T09:45:00Z"}
+{"user_id": 1, "event": "add_to_cart", "page": "/laptop", "ts": "2026-03-01T10:07:00Z"}
+{"user_id": 3, "event": "page_view", "page": "/home", "ts":
+{"user_id": 1, "event": "page_view", "page": "/home", "ts": "2026-03-01T10:50:00Z"}
+{"user_id": 1, "event": "purchase", "page": "/checkout", "ts": "2026-03-01T10:52:00Z", "amount": 60800}
