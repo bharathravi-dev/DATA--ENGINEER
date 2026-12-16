@@ -1,0 +1,2252 @@
+== Running 00_hiveql_basics.hql ==
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.0.0)
+Driver: Hive JDBC (version 4.0.0)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+26/12/13 07:08:03 [main]: WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+0: jdbc:hive2://localhost:10000/> -- FoodRun on Hive: every query from lesson 10 (HiveQL basics), in order.
+0: jdbc:hive2://localhost:10000/> -- run_hive_docker.sh copies data/orders_sample.csv to /tmp/foodrun/ first.
+0: jdbc:hive2://localhost:10000/> -- Expected results are in the lesson. They were computed with Python, so
+0: jdbc:hive2://localhost:10000/> -- compare them with what Beeline prints here (⚠ VERIFY).
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> CREATE DATABASE IF NOT EXISTS foodrun;
+INFO  : Compiling command(queryId=hive_20261213070803_2c54f12a-5baf-474b-88c0-84289c3afa50): CREATE DATABASE IF NOT EXISTS foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_2c54f12a-5baf-474b-88c0-84289c3afa50); Time taken: 0.006 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_2c54f12a-5baf-474b-88c0-84289c3afa50): CREATE DATABASE IF NOT EXISTS foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070803_2c54f12a-5baf-474b-88c0-84289c3afa50); Time taken: 0.022 seconds
+No rows affected (0.052 seconds)
+0: jdbc:hive2://localhost:10000/> USE foodrun;
+INFO  : Compiling command(queryId=hive_20261213070803_14648652-8b72-4abd-a5de-15d766013511): USE foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_14648652-8b72-4abd-a5de-15d766013511); Time taken: 0.01 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_14648652-8b72-4abd-a5de-15d766013511): USE foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070803_14648652-8b72-4abd-a5de-15d766013511); Time taken: 0.004 seconds
+No rows affected (0.02 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §1 Create a table over the CSV and load it
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders_sample;
+INFO  : Compiling command(queryId=hive_20261213070803_85cce510-d1e9-44d9-aae3-940499a05988): DROP TABLE IF EXISTS orders_sample
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_85cce510-d1e9-44d9-aae3-940499a05988); Time taken: 0.013 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_85cce510-d1e9-44d9-aae3-940499a05988): DROP TABLE IF EXISTS orders_sample
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070803_85cce510-d1e9-44d9-aae3-940499a05988); Time taken: 0.011 seconds
+No rows affected (0.029 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE orders_sample (
+. . . . . . . . . . . . . . . . >   order_id        INT,
+. . . . . . . . . . . . . . . . >   order_date      STRING,
+. . . . . . . . . . . . . . . . >   order_time      STRING,
+. . . . . . . . . . . . . . . . >   city            STRING,
+. . . . . . . . . . . . . . . . >   restaurant_id   INT,
+. . . . . . . . . . . . . . . . >   restaurant_name STRING,
+. . . . . . . . . . . . . . . . >   cuisine         STRING,
+. . . . . . . . . . . . . . . . >   customer_id     INT,
+. . . . . . . . . . . . . . . . >   status          STRING,
+. . . . . . . . . . . . . . . . >   payment_method  STRING,
+. . . . . . . . . . . . . . . . >   total_amount    INT
+. . . . . . . . . . . . . . . . > )
+. . . . . . . . . . . . . . . . > ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+. . . . . . . . . . . . . . . . > STORED AS TEXTFILE
+. . . . . . . . . . . . . . . . > TBLPROPERTIES ('skip.header.line.count' = '1');
+INFO  : Compiling command(queryId=hive_20261213070803_fa15766e-ac92-4c1d-ab6b-4a4b03640f16): CREATE TABLE orders_sample (
+order_id        INT,
+order_date      STRING,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+TBLPROPERTIES ('skip.header.line.count' = '1')
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_fa15766e-ac92-4c1d-ab6b-4a4b03640f16); Time taken: 0.024 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_fa15766e-ac92-4c1d-ab6b-4a4b03640f16): CREATE TABLE orders_sample (
+order_id        INT,
+order_date      STRING,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+TBLPROPERTIES ('skip.header.line.count' = '1')
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070803_fa15766e-ac92-4c1d-ab6b-4a4b03640f16); Time taken: 0.121 seconds
+No rows affected (0.153 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> LOAD DATA LOCAL INPATH '/tmp/foodrun/orders_sample.csv'
+. . . . . . . . . . . . . . . . > INTO TABLE orders_sample;
+INFO  : Compiling command(queryId=hive_20261213070803_a0f38119-22af-43a3-bd14-ebf48b27854d): LOAD DATA LOCAL INPATH '/tmp/foodrun/orders_sample.csv'
+INTO TABLE orders_sample
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_a0f38119-22af-43a3-bd14-ebf48b27854d); Time taken: 0.063 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_a0f38119-22af-43a3-bd14-ebf48b27854d): LOAD DATA LOCAL INPATH '/tmp/foodrun/orders_sample.csv'
+INTO TABLE orders_sample
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_sample from file:/tmp/foodrun/orders_sample.csv
+INFO  : Starting task [Stage-1:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_sample stats: [numFiles=1, numRows=0, totalSize=1087, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070803_a0f38119-22af-43a3-bd14-ebf48b27854d); Time taken: 0.12 seconds
+No rows affected (0.19 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §2 SELECT, WHERE, ORDER BY, LIMIT
+0: jdbc:hive2://localhost:10000/> SELECT order_id, city, status, total_amount
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > LIMIT 3;
+INFO  : Compiling command(queryId=hive_20261213070803_7cc275e6-7488-4a03-be3c-402e6b0c5730): SELECT order_id, city, status, total_amount
+FROM orders_sample
+LIMIT 3
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:status, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070803_7cc275e6-7488-4a03-be3c-402e6b0c5730); Time taken: 0.911 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070803_7cc275e6-7488-4a03-be3c-402e6b0c5730): SELECT order_id, city, status, total_amount
+FROM orders_sample
+LIMIT 3
+INFO  : Completed executing command(queryId=hive_20261213070803_7cc275e6-7488-4a03-be3c-402e6b0c5730); Time taken: 0.0 seconds
++-----------+------------+------------+---------------+
+| order_id  |    city    |   status   | total_amount  |
++-----------+------------+------------+---------------+
+| 101       | Bangalore  | DELIVERED  | 260           |
+| 102       | Bangalore  | DELIVERED  | 778           |
+| 103       | Mumbai     | DELIVERED  | 448           |
++-----------+------------+------------+---------------+
+3 rows selected (0.944 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT order_id, restaurant_name, total_amount
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > WHERE city = 'Bangalore' AND status = 'DELIVERED'
+. . . . . . . . . . . . . . . . > ORDER BY total_amount DESC;
+INFO  : Compiling command(queryId=hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60): SELECT order_id, restaurant_name, total_amount
+FROM orders_sample
+WHERE city = 'Bangalore' AND status = 'DELIVERED'
+ORDER BY total_amount DESC
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id, restaurant_name, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:restaurant_name, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60); Time taken: 0.326 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60): SELECT order_id, restaurant_name, total_amount
+FROM orders_sample
+WHERE city = 'Bangalore' AND status = 'DELIVERED'
+ORDER BY total_amount DESC
+INFO  : Query ID = hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60
+INFO  : Tez session hasn't been created yet. Opening session
+INFO  : Dag name: SELECT order_id, rest......total_amount DESC (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60], Dag ID: [dag_1797145685667_0001_1], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/02  [==========================>>] 100%  ELAPSED TIME: 1.41 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Completed executing command(queryId=hive_20261213070804_8334b44c-e799-4d30-9e42-bf3945c14e60); Time taken: 2.923 seconds
++-----------+------------------+---------------+
+| order_id  | restaurant_name  | total_amount  |
++-----------+------------------+---------------+
+| 102       | Punjab Dhaba     | 778           |
+| 109       | Punjab Dhaba     | 339           |
+| 101       | Udupi Upahar     | 260           |
++-----------+------------------+---------------+
+3 rows selected (3.275 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §3 GROUP BY, HAVING, CASE
+0: jdbc:hive2://localhost:10000/> SELECT city,
+. . . . . . . . . . . . . . . . >        COUNT(*)                    AS orders,
+. . . . . . . . . . . . . . . . >        SUM(total_amount)           AS total,
+. . . . . . . . . . . . . . . . >        ROUND(AVG(total_amount), 2) AS avg_amount,
+. . . . . . . . . . . . . . . . >        MAX(total_amount)           AS biggest
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > GROUP BY city
+. . . . . . . . . . . . . . . . > ORDER BY city;
+INFO  : Compiling command(queryId=hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb): SELECT city,
+COUNT(*)                    AS orders,
+SUM(total_amount)           AS total,
+ROUND(AVG(total_amount), 2) AS avg_amount,
+MAX(total_amount)           AS biggest
+FROM orders_sample
+GROUP BY city
+ORDER BY city
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null), FieldSchema(name:total, type:bigint, comment:null), FieldSchema(name:avg_amount, type:double, comment:null), FieldSchema(name:biggest, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb); Time taken: 0.141 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb): SELECT city,
+COUNT(*)                    AS orders,
+SUM(total_amount)           AS total,
+ROUND(AVG(total_amount), 2) AS avg_amount,
+MAX(total_amount)           AS biggest
+FROM orders_sample
+GROUP BY city
+ORDER BY city
+INFO  : Query ID = hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb
+INFO  : Session is already open
+INFO  : Dag name: SELECT city,
+COUNT(*)......ity
+ORDER BY city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb], Dag ID: [dag_1797145685667_0001_2], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070808_adb62d5e-bbd2-4637-9496-cfd894f0cdbb); Time taken: 0.545 seconds
++------------+---------+--------+-------------+----------+
+|    city    | orders  | total  | avg_amount  | biggest  |
++------------+---------+--------+-------------+----------+
+| Bangalore  | 5       | 1667   | 333.4       | 778      |
+| Chennai    | 2       | 520    | 260.0       | 320      |
+| Hyderabad  | 2       | 1144   | 572.0       | 796      |
+| Mumbai     | 3       | 2392   | 797.33      | 1046     |
++------------+---------+--------+-------------+----------+
+4 rows selected (0.705 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT city, COUNT(*) AS orders
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > GROUP BY city
+. . . . . . . . . . . . . . . . > HAVING COUNT(*) >= 3;
+INFO  : Compiling command(queryId=hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7): SELECT city, COUNT(*) AS orders
+FROM orders_sample
+GROUP BY city
+HAVING COUNT(*) >= 3
+INFO  : No Stats for foodrun@orders_sample, Columns: city
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7); Time taken: 0.093 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7): SELECT city, COUNT(*) AS orders
+FROM orders_sample
+GROUP BY city
+HAVING COUNT(*) >= 3
+INFO  : Query ID = hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7
+INFO  : Session is already open
+INFO  : Dag name: SELECT city, COUNT(*)......ING COUNT(*) >= 3 (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7], Dag ID: [dag_1797145685667_0001_3], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070808_2a4e2808-2454-4b3a-9418-f0b61eca89b7); Time taken: 0.338 seconds
++------------+---------+
+|    city    | orders  |
++------------+---------+
+| Bangalore  | 5       |
+| Mumbai     | 3       |
++------------+---------+
+2 rows selected (0.439 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT CASE
+. . . . . . . . . . . . . . . . >          WHEN total_amount < 300 THEN 'small'
+. . . . . . . . . . . . . . . . >          WHEN total_amount < 800 THEN 'medium'
+. . . . . . . . . . . . . . . . >          ELSE 'large'
+. . . . . . . . . . . . . . . . >        END AS order_size,
+. . . . . . . . . . . . . . . . >        COUNT(*) AS orders
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > GROUP BY CASE
+. . . . . . . . . . . . . . . . >            WHEN total_amount < 300 THEN 'small'
+. . . . . . . . . . . . . . . . >            WHEN total_amount < 800 THEN 'medium'
+. . . . . . . . . . . . . . . . >            ELSE 'large'
+. . . . . . . . . . . . . . . . >          END
+. . . . . . . . . . . . . . . . > ORDER BY order_size;
+INFO  : Compiling command(queryId=hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7): SELECT CASE
+WHEN total_amount < 300 THEN 'small'
+WHEN total_amount < 800 THEN 'medium'
+ELSE 'large'
+END AS order_size,
+COUNT(*) AS orders
+FROM orders_sample
+GROUP BY CASE
+WHEN total_amount < 300 THEN 'small'
+WHEN total_amount < 800 THEN 'medium'
+ELSE 'large'
+END
+ORDER BY order_size
+INFO  : No Stats for foodrun@orders_sample, Columns: total_amount
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_size, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7); Time taken: 0.086 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7): SELECT CASE
+WHEN total_amount < 300 THEN 'small'
+WHEN total_amount < 800 THEN 'medium'
+ELSE 'large'
+END AS order_size,
+COUNT(*) AS orders
+FROM orders_sample
+GROUP BY CASE
+WHEN total_amount < 300 THEN 'small'
+WHEN total_amount < 800 THEN 'medium'
+ELSE 'large'
+END
+ORDER BY order_size
+INFO  : Query ID = hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7
+INFO  : Session is already open
+INFO  : Dag name: SELECT CASE
+WHEN tota......DER BY order_size (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7], Dag ID: [dag_1797145685667_0001_4], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070809_c0febe94-cdfb-4352-97d6-82a3ce04d7c7); Time taken: 0.419 seconds
++-------------+---------+
+| order_size  | orders  |
++-------------+---------+
+| large       | 2       |
+| medium      | 6       |
+| small       | 4       |
++-------------+---------+
+3 rows selected (0.515 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT CAST(substr(order_time, 1, 2) AS INT) AS hour, COUNT(*) AS orders
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > GROUP BY CAST(substr(order_time, 1, 2) AS INT)
+. . . . . . . . . . . . . . . . > ORDER BY hour;
+INFO  : Compiling command(queryId=hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f): SELECT CAST(substr(order_time, 1, 2) AS INT) AS hour, COUNT(*) AS orders
+FROM orders_sample
+GROUP BY CAST(substr(order_time, 1, 2) AS INT)
+ORDER BY hour
+INFO  : No Stats for foodrun@orders_sample, Columns: order_time
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:hour, type:int, comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f); Time taken: 0.064 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f): SELECT CAST(substr(order_time, 1, 2) AS INT) AS hour, COUNT(*) AS orders
+FROM orders_sample
+GROUP BY CAST(substr(order_time, 1, 2) AS INT)
+ORDER BY hour
+INFO  : Query ID = hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f
+INFO  : Session is already open
+INFO  : Dag name: SELECT CAST(substr(or......NT)
+ORDER BY hour (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f], Dag ID: [dag_1797145685667_0001_5], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070809_3e23cbac-bcc9-46bf-88f6-2440b01e7d1f); Time taken: 0.428 seconds
++-------+---------+
+| hour  | orders  |
++-------+---------+
+| 8     | 2       |
+| 9     | 1       |
+| 12    | 1       |
+| 13    | 2       |
+| 19    | 2       |
+| 20    | 2       |
+| 21    | 1       |
+| 22    | 1       |
++-------+---------+
+8 rows selected (0.499 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §4 Division and NULL checks
+0: jdbc:hive2://localhost:10000/> SELECT SUM(total_amount)              AS revenue,
+. . . . . . . . . . . . . . . . >        COUNT(*)                       AS orders,
+. . . . . . . . . . . . . . . . >        SUM(total_amount) / COUNT(*)   AS avg_slash,
+. . . . . . . . . . . . . . . . >        SUM(total_amount) DIV COUNT(*) AS avg_div
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > WHERE status = 'DELIVERED';
+INFO  : Compiling command(queryId=hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38): SELECT SUM(total_amount)              AS revenue,
+COUNT(*)                       AS orders,
+SUM(total_amount) / COUNT(*)   AS avg_slash,
+SUM(total_amount) DIV COUNT(*) AS avg_div
+FROM orders_sample
+WHERE status = 'DELIVERED'
+INFO  : No Stats for foodrun@orders_sample, Columns: total_amount, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:revenue, type:bigint, comment:null), FieldSchema(name:orders, type:bigint, comment:null), FieldSchema(name:avg_slash, type:double, comment:null), FieldSchema(name:avg_div, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38); Time taken: 0.073 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38): SELECT SUM(total_amount)              AS revenue,
+COUNT(*)                       AS orders,
+SUM(total_amount) / COUNT(*)   AS avg_slash,
+SUM(total_amount) DIV COUNT(*) AS avg_div
+FROM orders_sample
+WHERE status = 'DELIVERED'
+INFO  : Query ID = hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38
+INFO  : Session is already open
+INFO  : Dag name: SELECT SUM(total_amou......tus = 'DELIVERED' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38], Dag ID: [dag_1797145685667_0001_6], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070810_72b31bec-0ce1-4977-b42e-a3e995623d38); Time taken: 0.294 seconds
++----------+---------+------------+----------+
+| revenue  | orders  | avg_slash  | avg_div  |
++----------+---------+------------+----------+
+| 5085     | 9       | 565.0      | 565      |
++----------+---------+------------+----------+
+1 row selected (0.373 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS bad_amounts
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > WHERE total_amount IS NULL;
+INFO  : Compiling command(queryId=hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955): SELECT COUNT(*) AS bad_amounts
+FROM orders_sample
+WHERE total_amount IS NULL
+INFO  : No Stats for foodrun@orders_sample, Columns: total_amount
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:bad_amounts, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955); Time taken: 0.061 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955): SELECT COUNT(*) AS bad_amounts
+FROM orders_sample
+WHERE total_amount IS NULL
+INFO  : Query ID = hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) AS ba......al_amount IS NULL (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955], Dag ID: [dag_1797145685667_0001_7], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070810_4a48c40f-99d8-4b5a-a11c-7c2b94466955); Time taken: 0.262 seconds
++--------------+
+| bad_amounts  |
++--------------+
+| 0            |
++--------------+
+1 row selected (0.33 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §5 JOINs (same six restaurants as the Chapter 1 FoodRun playground)
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS restaurants;
+INFO  : Compiling command(queryId=hive_20261213070811_63b7898c-d425-494b-90a3-a0bf5e1c32a6): DROP TABLE IF EXISTS restaurants
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070811_63b7898c-d425-494b-90a3-a0bf5e1c32a6); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070811_63b7898c-d425-494b-90a3-a0bf5e1c32a6): DROP TABLE IF EXISTS restaurants
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070811_63b7898c-d425-494b-90a3-a0bf5e1c32a6); Time taken: 0.003 seconds
+No rows affected (0.01 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE restaurants (
+. . . . . . . . . . . . . . . . >   restaurant_id   INT,
+. . . . . . . . . . . . . . . . >   restaurant_name STRING,
+. . . . . . . . . . . . . . . . >   cuisine         STRING,
+. . . . . . . . . . . . . . . . >   city            STRING,
+. . . . . . . . . . . . . . . . >   rating          DECIMAL(2,1)
+. . . . . . . . . . . . . . . . > );
+INFO  : Compiling command(queryId=hive_20261213070811_2072d7f2-f255-44dc-9533-25038f446780): CREATE TABLE restaurants (
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+city            STRING,
+rating          DECIMAL(2,1)
+)
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070811_2072d7f2-f255-44dc-9533-25038f446780); Time taken: 0.003 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070811_2072d7f2-f255-44dc-9533-25038f446780): CREATE TABLE restaurants (
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+city            STRING,
+rating          DECIMAL(2,1)
+)
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070811_2072d7f2-f255-44dc-9533-25038f446780); Time taken: 0.022 seconds
+No rows affected (0.029 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT INTO restaurants VALUES
+. . . . . . . . . . . . . . . . >   (1, 'Biryani Junction', 'Biryani',      'Hyderabad', 4.4),
+. . . . . . . . . . . . . . . . >   (2, 'Udupi Upahar',     'South Indian', 'Bangalore', 4.6),
+. . . . . . . . . . . . . . . . >   (3, 'Punjab Dhaba',     'North Indian', 'Bangalore', 4.1),
+. . . . . . . . . . . . . . . . >   (4, 'Slice Street',     'Pizza',        'Mumbai',    3.9),
+. . . . . . . . . . . . . . . . >   (5, 'Chennai Tiffins',  'South Indian', 'Chennai',   4.5),
+. . . . . . . . . . . . . . . . >   (6, 'Green Bowl',       'Salads',       'Mumbai',    4.2);
+INFO  : Compiling command(queryId=hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c): INSERT INTO restaurants VALUES
+(1, 'Biryani Junction', 'Biryani',      'Hyderabad', 4.4),
+(2, 'Udupi Upahar',     'South Indian', 'Bangalore', 4.6),
+(3, 'Punjab Dhaba',     'North Indian', 'Bangalore', 4.1),
+(4, 'Slice Street',     'Pizza',        'Mumbai',    3.9),
+(5, 'Chennai Tiffins',  'South Indian', 'Chennai',   4.5),
+(6, 'Green Bowl',       'Salads',       'Mumbai',    4.2)
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:col1, type:int, comment:null), FieldSchema(name:col2, type:string, comment:null), FieldSchema(name:col3, type:string, comment:null), FieldSchema(name:col4, type:string, comment:null), FieldSchema(name:col5, type:decimal(2,1), comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c); Time taken: 0.1 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c): INSERT INTO restaurants VALUES
+(1, 'Biryani Junction', 'Biryani',      'Hyderabad', 4.4),
+(2, 'Udupi Upahar',     'South Indian', 'Bangalore', 4.6),
+(3, 'Punjab Dhaba',     'North Indian', 'Bangalore', 4.1),
+(4, 'Slice Street',     'Pizza',        'Mumbai',    3.9),
+(5, 'Chennai Tiffins',  'South Indian', 'Chennai',   4.5),
+(6, 'Green Bowl',       'Salads',       'Mumbai',    4.2)
+INFO  : Query ID = hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c
+INFO  : Session is already open
+INFO  : Dag name: INSERT INTO restauran......'Mumbai',    4.2) (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c], Dag ID: [dag_1797145685667_0001_8], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.restaurants from file:/opt/hive/data/warehouse/foodrun.db/restaurants/.hive-staging_hive_2026-12-13_07-08-11_179_29930238036480541-2/-ext-10000
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.restaurants stats: [numFiles=1, numRows=6, totalSize=231, rawDataSize=225, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070811_01a915b0-8a4c-41cb-948d-481bd262473c); Time taken: 0.463 seconds
+6 rows affected (0.569 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT r.restaurant_name,
+. . . . . . . . . . . . . . . . >        r.rating,
+. . . . . . . . . . . . . . . . >        COUNT(o.order_id) AS orders
+. . . . . . . . . . . . . . . . > FROM restaurants r
+. . . . . . . . . . . . . . . . > LEFT JOIN orders_sample o
+. . . . . . . . . . . . . . . . >   ON r.restaurant_id = o.restaurant_id
+. . . . . . . . . . . . . . . . > GROUP BY r.restaurant_name, r.rating
+. . . . . . . . . . . . . . . . > ORDER BY orders DESC, r.restaurant_name;
+INFO  : Compiling command(queryId=hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb): SELECT r.restaurant_name,
+r.rating,
+COUNT(o.order_id) AS orders
+FROM restaurants r
+LEFT JOIN orders_sample o
+ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_name, r.rating
+ORDER BY orders DESC, r.restaurant_name
+INFO  : No Stats for foodrun@orders_sample, Columns: restaurant_id, order_id
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:r.restaurant_name, type:string, comment:null), FieldSchema(name:r.rating, type:decimal(2,1), comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb); Time taken: 0.171 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb): SELECT r.restaurant_name,
+r.rating,
+COUNT(o.order_id) AS orders
+FROM restaurants r
+LEFT JOIN orders_sample o
+ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_name, r.rating
+ORDER BY orders DESC, r.restaurant_name
+INFO  : Query ID = hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb
+INFO  : Session is already open
+INFO  : Dag name: SELECT r.restaurant_n......r.restaurant_name (Stage-1)
+INFO  : Setting tez.task.scale.memory.reserve-fraction to 0.30000001192092896
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb], Dag ID: [dag_1797145685667_0001_9], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070811_5fd48ca1-ff02-4d76-bd83-f5d3bc291bbb); Time taken: 0.591 seconds
++--------------------+-----------+---------+
+| r.restaurant_name  | r.rating  | orders  |
++--------------------+-----------+---------+
+| Slice Street       | 3.9       | 3       |
+| Udupi Upahar       | 4.6       | 3       |
+| Biryani Junction   | 4.4       | 2       |
+| Chennai Tiffins    | 4.5       | 2       |
+| Punjab Dhaba       | 4.1       | 2       |
+| Green Bowl         | 4.2       | 0       |
++--------------------+-----------+---------+
+6 rows selected (0.777 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §6 Window functions
+0: jdbc:hive2://localhost:10000/> SELECT city, order_id, total_amount,
+. . . . . . . . . . . . . . . . >        ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_amount DESC) AS rank_in_city
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > ORDER BY city, rank_in_city;
+INFO  : Compiling command(queryId=hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049): SELECT city, order_id, total_amount,
+ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_amount DESC) AS rank_in_city
+FROM orders_sample
+ORDER BY city, rank_in_city
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:total_amount, type:int, comment:null), FieldSchema(name:rank_in_city, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049); Time taken: 0.085 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049): SELECT city, order_id, total_amount,
+ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_amount DESC) AS rank_in_city
+FROM orders_sample
+ORDER BY city, rank_in_city
+INFO  : Query ID = hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049
+INFO  : Session is already open
+INFO  : Dag name: SELECT city, order_id......ity, rank_in_city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049], Dag ID: [dag_1797145685667_0001_10], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070812_2dcc5aa0-d1a7-4042-b062-0fc70a2e9049); Time taken: 0.415 seconds
++------------+-----------+---------------+---------------+
+|    city    | order_id  | total_amount  | rank_in_city  |
++------------+-----------+---------------+---------------+
+| Bangalore  | 102       | 778           | 1             |
+| Bangalore  | 109       | 339           | 2             |
+| Bangalore  | 101       | 260           | 3             |
+| Bangalore  | 111       | 200           | 4             |
+| Bangalore  | 105       | 90            | 5             |
+| Chennai    | 110       | 320           | 1             |
+| Chennai    | 104       | 200           | 2             |
+| Hyderabad  | 106       | 796           | 1             |
+| Hyderabad  | 112       | 348           | 2             |
+| Mumbai     | 108       | 1046          | 1             |
+| Mumbai     | 107       | 898           | 2             |
+| Mumbai     | 103       | 448           | 3             |
++------------+-----------+---------------+---------------+
+12 rows selected (0.508 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SELECT order_id, order_date, order_time, total_amount,
+. . . . . . . . . . . . . . . . >        SUM(total_amount) OVER (ORDER BY order_date, order_time
+. . . . . . . . . . . . . . . . >                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > WHERE city = 'Bangalore'
+. . . . . . . . . . . . . . . . > ORDER BY order_date, order_time;
+INFO  : Compiling command(queryId=hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20): SELECT order_id, order_date, order_time, total_amount,
+SUM(total_amount) OVER (ORDER BY order_date, order_time
+ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM orders_sample
+WHERE city = 'Bangalore'
+ORDER BY order_date, order_time
+INFO  : No Stats for foodrun@orders_sample, Columns: order_date, city, total_amount, order_time, order_id
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:order_date, type:string, comment:null), FieldSchema(name:order_time, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null), FieldSchema(name:running_total, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20); Time taken: 0.091 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20): SELECT order_id, order_date, order_time, total_amount,
+SUM(total_amount) OVER (ORDER BY order_date, order_time
+ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM orders_sample
+WHERE city = 'Bangalore'
+ORDER BY order_date, order_time
+INFO  : Query ID = hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20
+INFO  : Session is already open
+INFO  : Dag name: SELECT order_id, orde......_date, order_time (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20], Dag ID: [dag_1797145685667_0001_11], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070813_5c80b2ba-3dad-413a-9b91-3ba08c724e20); Time taken: 0.425 seconds
++-----------+-------------+-------------+---------------+----------------+
+| order_id  | order_date  | order_time  | total_amount  | running_total  |
++-----------+-------------+-------------+---------------+----------------+
+| 101       | 2026-03-01  | 08:15:00    | 260           | 260            |
+| 102       | 2026-03-01  | 20:40:00    | 778           | 1038           |
+| 105       | 2026-03-03  | 19:30:00    | 90            | 1128           |
+| 109       | 2026-03-07  | 13:45:00    | 339           | 1467           |
+| 111       | 2026-03-09  | 19:55:00    | 200           | 1667           |
++-----------+-------------+-------------+---------------+----------------+
+5 rows selected (0.524 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §7 DISTRIBUTE BY / SORT BY
+0: jdbc:hive2://localhost:10000/> SELECT city, order_id, total_amount
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > DISTRIBUTE BY city
+. . . . . . . . . . . . . . . . > SORT BY city, total_amount DESC;
+INFO  : Compiling command(queryId=hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c): SELECT city, order_id, total_amount
+FROM orders_sample
+DISTRIBUTE BY city
+SORT BY city, total_amount DESC
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c); Time taken: 0.025 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c): SELECT city, order_id, total_amount
+FROM orders_sample
+DISTRIBUTE BY city
+SORT BY city, total_amount DESC
+INFO  : Query ID = hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c
+INFO  : Session is already open
+INFO  : Dag name: SELECT city, order_id......total_amount DESC (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c], Dag ID: [dag_1797145685667_0001_12], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070813_a76c341e-b039-4069-95db-54c1f851c63c); Time taken: 0.298 seconds
++------------+-----------+---------------+
+|    city    | order_id  | total_amount  |
++------------+-----------+---------------+
+| Bangalore  | 102       | 778           |
+| Bangalore  | 109       | 339           |
+| Bangalore  | 101       | 260           |
+| Bangalore  | 111       | 200           |
+| Bangalore  | 105       | 90            |
+| Chennai    | 110       | 320           |
+| Chennai    | 104       | 200           |
+| Hyderabad  | 106       | 796           |
+| Hyderabad  | 112       | 348           |
+| Mumbai     | 108       | 1046          |
+| Mumbai     | 107       | 898           |
+| Mumbai     | 103       | 448           |
++------------+-----------+---------------+
+12 rows selected (0.329 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §8 INSERT INTO vs INSERT OVERWRITE, CTAS
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS delivered_orders;
+INFO  : Compiling command(queryId=hive_20261213070813_4a4e0b42-e11f-4e8f-81c0-c3e0852fff39): DROP TABLE IF EXISTS delivered_orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070813_4a4e0b42-e11f-4e8f-81c0-c3e0852fff39); Time taken: 0.001 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070813_4a4e0b42-e11f-4e8f-81c0-c3e0852fff39): DROP TABLE IF EXISTS delivered_orders
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070813_4a4e0b42-e11f-4e8f-81c0-c3e0852fff39); Time taken: 0.003 seconds
+No rows affected (0.008 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE delivered_orders (order_id INT, city STRING, total_amount INT);
+INFO  : Compiling command(queryId=hive_20261213070813_50ef07be-5487-46e1-8df2-b69d5feecd2f): CREATE TABLE delivered_orders (order_id INT, city STRING, total_amount INT)
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070813_50ef07be-5487-46e1-8df2-b69d5feecd2f); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070813_50ef07be-5487-46e1-8df2-b69d5feecd2f): CREATE TABLE delivered_orders (order_id INT, city STRING, total_amount INT)
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070813_50ef07be-5487-46e1-8df2-b69d5feecd2f); Time taken: 0.022 seconds
+No rows affected (0.028 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT INTO TABLE delivered_orders
+. . . . . . . . . . . . . . . . > SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED';
+INFO  : Compiling command(queryId=hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73): INSERT INTO TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73); Time taken: 0.076 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73): INSERT INTO TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : Query ID = hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73
+INFO  : Session is already open
+INFO  : Dag name: INSERT INTO TABLE del......tus = 'DELIVERED' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73], Dag ID: [dag_1797145685667_0001_13], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.delivered_orders from file:/opt/hive/data/warehouse/foodrun.db/delivered_orders/.hive-staging_hive_2026-12-13_07-08-13_987_3044595936377409413-2/-ext-10000
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.delivered_orders stats: [numFiles=1, numRows=9, totalSize=150, rawDataSize=141, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070813_f68f63d0-d882-421c-b854-dc3361b36a73); Time taken: 0.337 seconds
+9 rows affected (0.417 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS after_first_insert_into FROM delivered_orders;    -- expect 9
+INFO  : Compiling command(queryId=hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1): SELECT COUNT(*) AS after_first_insert_into FROM delivered_orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:after_first_insert_into, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1); Time taken: 0.032 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1): SELECT COUNT(*) AS after_first_insert_into FROM delivered_orders
+INFO  : Query ID = hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) AS af...... delivered_orders (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1], Dag ID: [dag_1797145685667_0001_14], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070814_0700cf06-f45c-4de4-bf6b-b7b74758bed1); Time taken: 0.25 seconds
++--------------------------+
+| after_first_insert_into  |
++--------------------------+
+| 9                        |
++--------------------------+
+1 row selected (0.288 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT INTO TABLE delivered_orders
+. . . . . . . . . . . . . . . . > SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED';
+INFO  : Compiling command(queryId=hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339): INSERT INTO TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339); Time taken: 0.09 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339): INSERT INTO TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : Query ID = hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339
+INFO  : Session is already open
+INFO  : Dag name: INSERT INTO TABLE del......tus = 'DELIVERED' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339], Dag ID: [dag_1797145685667_0001_15], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.delivered_orders from file:/opt/hive/data/warehouse/foodrun.db/delivered_orders/.hive-staging_hive_2026-12-13_07-08-14_711_3801331494070778261-2/-ext-10000
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.delivered_orders stats: [numFiles=2, numRows=18, totalSize=300, rawDataSize=282, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070814_de34e92d-bff5-4bcd-83c5-7315bc651339); Time taken: 0.367 seconds
+9 rows affected (0.461 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS after_second_insert_into FROM delivered_orders;   -- expect 18
+INFO  : Compiling command(queryId=hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193): SELECT COUNT(*) AS after_second_insert_into FROM delivered_orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:after_second_insert_into, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193); Time taken: 0.031 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193): SELECT COUNT(*) AS after_second_insert_into FROM delivered_orders
+INFO  : Query ID = hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) AS af...... delivered_orders (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193], Dag ID: [dag_1797145685667_0001_16], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070815_1393e1be-5619-4344-94c0-e53b9b609193); Time taken: 0.256 seconds
++---------------------------+
+| after_second_insert_into  |
++---------------------------+
+| 18                        |
++---------------------------+
+1 row selected (0.297 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT OVERWRITE TABLE delivered_orders
+. . . . . . . . . . . . . . . . > SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED';
+INFO  : Compiling command(queryId=hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48): INSERT OVERWRITE TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48); Time taken: 0.091 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48): INSERT OVERWRITE TABLE delivered_orders
+SELECT order_id, city, total_amount FROM orders_sample WHERE status = 'DELIVERED'
+INFO  : Query ID = hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48
+INFO  : Session is already open
+INFO  : Dag name: INSERT OVERWRITE TABL......tus = 'DELIVERED' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48], Dag ID: [dag_1797145685667_0001_17], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.delivered_orders from file:/opt/hive/data/warehouse/foodrun.db/delivered_orders/.hive-staging_hive_2026-12-13_07-08-15_489_6801551795470634258-2/-ext-10000
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.delivered_orders stats: [numFiles=1, numRows=9, totalSize=150, rawDataSize=141, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070815_a67f3cec-e480-410a-89f1-dd600cbb2d48); Time taken: 0.349 seconds
+9 rows affected (0.445 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS after_insert_overwrite FROM delivered_orders;     -- expect 9
+INFO  : Compiling command(queryId=hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933): SELECT COUNT(*) AS after_insert_overwrite FROM delivered_orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:after_insert_overwrite, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933); Time taken: 0.053 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933): SELECT COUNT(*) AS after_insert_overwrite FROM delivered_orders
+INFO  : Query ID = hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) AS af...... delivered_orders (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933], Dag ID: [dag_1797145685667_0001_18], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
++-------------------------+
+| after_insert_overwrite  |
++-------------------------+
+| 9                       |
++-------------------------+
+1 row selected (0.315 seconds)
+INFO  : Completed executing command(queryId=hive_20261213070815_ff3a70d6-4683-437f-af49-737df9955933); Time taken: 0.255 seconds
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS city_totals;
+INFO  : Compiling command(queryId=hive_20261213070816_e40239e1-2955-457a-b275-ee7704e02859): DROP TABLE IF EXISTS city_totals
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070816_e40239e1-2955-457a-b275-ee7704e02859); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070816_e40239e1-2955-457a-b275-ee7704e02859): DROP TABLE IF EXISTS city_totals
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070816_e40239e1-2955-457a-b275-ee7704e02859); Time taken: 0.002 seconds
+No rows affected (0.007 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE city_totals AS
+. . . . . . . . . . . . . . . . > SELECT city, COUNT(*) AS orders, SUM(total_amount) AS total
+. . . . . . . . . . . . . . . . > FROM orders_sample
+. . . . . . . . . . . . . . . . > GROUP BY city;
+INFO  : Compiling command(queryId=hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79): CREATE TABLE city_totals AS
+SELECT city, COUNT(*) AS orders, SUM(total_amount) AS total
+FROM orders_sample
+GROUP BY city
+INFO  : No Stats for foodrun@orders_sample, Columns: city, total_amount
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null), FieldSchema(name:total, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79); Time taken: 0.062 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79): CREATE TABLE city_totals AS
+SELECT city, COUNT(*) AS orders, SUM(total_amount) AS total
+FROM orders_sample
+GROUP BY city
+INFO  : Query ID = hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79
+INFO  : Session is already open
+INFO  : Dag name: CREATE TABLE city_tot......ple
+GROUP BY city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79], Dag ID: [dag_1797145685667_0001_19], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Moving data to directory file:/opt/hive/data/warehouse/foodrun.db/city_totals from file:/opt/hive/data/warehouse/foodrun.db/.hive-staging_hive_2026-12-13_07-08-16_270_7679010419687093995-2/-ext-10002
+INFO  : Starting task [Stage-4:DDL] in serial mode
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.city_totals stats: [numFiles=1, numRows=4, totalSize=62, rawDataSize=58, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070816_ca26246d-5a34-47c9-99c0-cc011ac58f79); Time taken: 0.507 seconds
+4 rows affected (0.572 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT * FROM city_totals ORDER BY city;
+INFO  : Compiling command(queryId=hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489): SELECT * FROM city_totals ORDER BY city
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city_totals.city, type:string, comment:null), FieldSchema(name:city_totals.orders, type:bigint, comment:null), FieldSchema(name:city_totals.total, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489); Time taken: 0.043 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489): SELECT * FROM city_totals ORDER BY city
+INFO  : Query ID = hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489
+INFO  : Session is already open
+INFO  : Dag name: SELECT * FROM city_totals ORDER BY city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489], Dag ID: [dag_1797145685667_0001_20], DAG Session ID: [application_1797145685667_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145685667_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070816_cde2d70d-ae35-431b-a6a0-b2cedd7e5489); Time taken: 0.273 seconds
++-------------------+---------------------+--------------------+
+| city_totals.city  | city_totals.orders  | city_totals.total  |
++-------------------+---------------------+--------------------+
+| Bangalore         | 5                   | 1667               |
+| Chennai           | 2                   | 520                |
+| Hyderabad         | 2                   | 1144               |
+| Mumbai            | 3                   | 2392               |
++-------------------+---------------------+--------------------+
+4 rows selected (0.321 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §9 Complex types
+0: jdbc:hive2://localhost:10000/> SELECT split('Idli,Vada,Coffee', ',')[0]   AS first_item;
+INFO  : Compiling command(queryId=hive_20261213070817_81dad4f6-ab18-4164-909d-f113a0a14f2b): SELECT split('Idli,Vada,Coffee', ',')[0]   AS first_item
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:first_item, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_81dad4f6-ab18-4164-909d-f113a0a14f2b); Time taken: 0.035 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_81dad4f6-ab18-4164-909d-f113a0a14f2b): SELECT split('Idli,Vada,Coffee', ',')[0]   AS first_item
+INFO  : Completed executing command(queryId=hive_20261213070817_81dad4f6-ab18-4164-909d-f113a0a14f2b); Time taken: 0.0 seconds
++-------------+
+| first_item  |
++-------------+
+| Idli        |
++-------------+
+1 row selected (0.04 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT size(split('Idli,Vada,Coffee', ',')) AS how_many;
+INFO  : Compiling command(queryId=hive_20261213070817_e73d1f3e-3598-4efc-8240-6c6c2ef1021a): SELECT size(split('Idli,Vada,Coffee', ',')) AS how_many
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:how_many, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_e73d1f3e-3598-4efc-8240-6c6c2ef1021a); Time taken: 0.034 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_e73d1f3e-3598-4efc-8240-6c6c2ef1021a): SELECT size(split('Idli,Vada,Coffee', ',')) AS how_many
+INFO  : Completed executing command(queryId=hive_20261213070817_e73d1f3e-3598-4efc-8240-6c6c2ef1021a); Time taken: 0.0 seconds
++-----------+
+| how_many  |
++-----------+
+| 3         |
++-----------+
+1 row selected (0.039 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT explode(split('Idli,Vada,Coffee', ',')) AS item;
+INFO  : Compiling command(queryId=hive_20261213070817_eca93493-8b2d-4288-83fb-30205c9be0fc): SELECT explode(split('Idli,Vada,Coffee', ',')) AS item
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:item, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_eca93493-8b2d-4288-83fb-30205c9be0fc); Time taken: 0.029 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_eca93493-8b2d-4288-83fb-30205c9be0fc): SELECT explode(split('Idli,Vada,Coffee', ',')) AS item
+INFO  : Completed executing command(queryId=hive_20261213070817_eca93493-8b2d-4288-83fb-30205c9be0fc); Time taken: 0.0 seconds
++---------+
+|  item   |
++---------+
+| Idli    |
+| Vada    |
+| Coffee  |
++---------+
+3 rows selected (0.034 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- §10 Looking around
+0: jdbc:hive2://localhost:10000/> SHOW TABLES;
+INFO  : Compiling command(queryId=hive_20261213070817_337cbb2f-1dde-4ded-9dde-0c4caf78d13d): SHOW TABLES
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:tab_name, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_337cbb2f-1dde-4ded-9dde-0c4caf78d13d); Time taken: 0.005 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_337cbb2f-1dde-4ded-9dde-0c4caf78d13d): SHOW TABLES
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070817_337cbb2f-1dde-4ded-9dde-0c4caf78d13d); Time taken: 0.064 seconds
++-------------------+
+|     tab_name      |
++-------------------+
+| city_totals       |
+| delivered_orders  |
+| orders_sample     |
+| restaurants       |
++-------------------+
+4 rows selected (0.076 seconds)
+0: jdbc:hive2://localhost:10000/> DESCRIBE orders_sample;
+INFO  : Compiling command(queryId=hive_20261213070817_b03bbc73-ee4e-4572-a91f-4fe13d229ac0): DESCRIBE orders_sample
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:col_name, type:string, comment:from deserializer), FieldSchema(name:data_type, type:string, comment:from deserializer), FieldSchema(name:comment, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_b03bbc73-ee4e-4572-a91f-4fe13d229ac0); Time taken: 0.006 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_b03bbc73-ee4e-4572-a91f-4fe13d229ac0): DESCRIBE orders_sample
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070817_b03bbc73-ee4e-4572-a91f-4fe13d229ac0); Time taken: 0.011 seconds
++------------------+------------+----------+
+|     col_name     | data_type  | comment  |
++------------------+------------+----------+
+| order_id         | int        |          |
+| order_date       | string     |          |
+| order_time       | string     |          |
+| city             | string     |          |
+| restaurant_id    | int        |          |
+| restaurant_name  | string     |          |
+| cuisine          | string     |          |
+| customer_id      | int        |          |
+| status           | string     |          |
+| payment_method   | string     |          |
+| total_amount     | int        |          |
++------------------+------------+----------+
+11 rows selected (0.026 seconds)
+0: jdbc:hive2://localhost:10000/> SHOW CREATE TABLE orders_sample;
+INFO  : Compiling command(queryId=hive_20261213070817_bc260bce-e1ea-4324-b5c7-22900464fc7c): SHOW CREATE TABLE orders_sample
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:createtab_stmt, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070817_bc260bce-e1ea-4324-b5c7-22900464fc7c); Time taken: 0.006 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070817_bc260bce-e1ea-4324-b5c7-22900464fc7c): SHOW CREATE TABLE orders_sample
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070817_bc260bce-e1ea-4324-b5c7-22900464fc7c); Time taken: 0.048 seconds
++----------------------------------------------------+
+|                   createtab_stmt                   |
++----------------------------------------------------+
+| CREATE EXTERNAL TABLE `orders_sample`(             |
+|   `order_id` int,                                  |
+|   `order_date` string,                             |
+|   `order_time` string,                             |
+|   `city` string,                                   |
+|   `restaurant_id` int,                             |
+|   `restaurant_name` string,                        |
+|   `cuisine` string,                                |
+|   `customer_id` int,                               |
+|   `status` string,                                 |
+|   `payment_method` string,                         |
+|   `total_amount` int)                              |
+| ROW FORMAT SERDE                                   |
+|   'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'  |
+| WITH SERDEPROPERTIES (                             |
+|   'field.delim'=',',                               |
+|   'serialization.format'=',')                      |
+| STORED AS INPUTFORMAT                              |
+|   'org.apache.hadoop.mapred.TextInputFormat'       |
+| OUTPUTFORMAT                                       |
+|   'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat' |
+| LOCATION                                           |
+|   'file:/opt/hive/data/warehouse/foodrun.db/orders_sample' |
+| TBLPROPERTIES (                                    |
+|   'TRANSLATED_TO_EXTERNAL'='TRUE',                 |
+|   'bucketing_version'='2',                         |
+|   'external.table.purge'='TRUE',                   |
+|   'skip.header.line.count'='1',                    |
+|   'transient_lastDdlTime'='1797145683')            |
++----------------------------------------------------+
+29 rows selected (0.061 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- UPDATE / DELETE (lesson 10 §8) are in 03_acid_optional.hql, because they
+0: jdbc:hive2://localhost:10000/> -- need ACID switched on and may fail in a default container.
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> [WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory
+Closing: 0: jdbc:hive2://localhost:10000/
+== Running 01_create_tables.hql ==
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.0.0)
+Driver: Hive JDBC (version 4.0.0)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+26/12/13 07:08:19 [main]: WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+0: jdbc:hive2://localhost:10000/> -- FoodRun on Hive: step 1, create the tables.
+0: jdbc:hive2://localhost:10000/> -- run_hive_docker.sh copies the generated CSV folders to /tmp/foodrun/raw first.
+0: jdbc:hive2://localhost:10000/> -- The folder layout it copies is:
+0: jdbc:hive2://localhost:10000/> --   /tmp/foodrun/raw/order_date=2026-03-01/orders.csv
+0: jdbc:hive2://localhost:10000/> --   /tmp/foodrun/raw/order_date=2026-03-02/orders.csv  ... and so on
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> CREATE DATABASE IF NOT EXISTS foodrun;
+INFO  : Compiling command(queryId=hive_20261213070819_ee005290-5e2a-4f6e-971e-ee4d4f9173cc): CREATE DATABASE IF NOT EXISTS foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_ee005290-5e2a-4f6e-971e-ee4d4f9173cc); Time taken: 0.003 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_ee005290-5e2a-4f6e-971e-ee4d4f9173cc): CREATE DATABASE IF NOT EXISTS foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_ee005290-5e2a-4f6e-971e-ee4d4f9173cc); Time taken: 0.007 seconds
+No rows affected (0.033 seconds)
+0: jdbc:hive2://localhost:10000/> USE foodrun;
+INFO  : Compiling command(queryId=hive_20261213070819_91a854a2-8ae5-4d8b-bf8e-62c98c97bcc0): USE foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_91a854a2-8ae5-4d8b-bf8e-62c98c97bcc0); Time taken: 0.001 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_91a854a2-8ae5-4d8b-bf8e-62c98c97bcc0): USE foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_91a854a2-8ae5-4d8b-bf8e-62c98c97bcc0); Time taken: 0.002 seconds
+No rows affected (0.007 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- 1. EXTERNAL table over the raw files. Hive only remembers WHERE the files are.
+0: jdbc:hive2://localhost:10000/> --    DROP TABLE removes that memory (metadata) and leaves the files alone.
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070819_346ccc71-dfd8-4dca-b65b-41011e2685bd): DROP TABLE IF EXISTS orders_raw
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_346ccc71-dfd8-4dca-b65b-41011e2685bd); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_346ccc71-dfd8-4dca-b65b-41011e2685bd): DROP TABLE IF EXISTS orders_raw
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_346ccc71-dfd8-4dca-b65b-41011e2685bd); Time taken: 0.001 seconds
+No rows affected (0.007 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE EXTERNAL TABLE orders_raw (
+. . . . . . . . . . . . . . . . >   order_id        INT,
+. . . . . . . . . . . . . . . . >   order_time      STRING,
+. . . . . . . . . . . . . . . . >   city            STRING,
+. . . . . . . . . . . . . . . . >   restaurant_id   INT,
+. . . . . . . . . . . . . . . . >   restaurant_name STRING,
+. . . . . . . . . . . . . . . . >   cuisine         STRING,
+. . . . . . . . . . . . . . . . >   customer_id     INT,
+. . . . . . . . . . . . . . . . >   status          STRING,
+. . . . . . . . . . . . . . . . >   payment_method  STRING,
+. . . . . . . . . . . . . . . . >   total_amount    INT
+. . . . . . . . . . . . . . . . > )
+. . . . . . . . . . . . . . . . > PARTITIONED BY (order_date STRING)
+. . . . . . . . . . . . . . . . > ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+. . . . . . . . . . . . . . . . > STORED AS TEXTFILE
+. . . . . . . . . . . . . . . . > LOCATION '/tmp/foodrun/raw';
+INFO  : Compiling command(queryId=hive_20261213070819_c7f9736a-db89-45a4-8705-35405b41a8c2): CREATE EXTERNAL TABLE orders_raw (
+order_id        INT,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+PARTITIONED BY (order_date STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/tmp/foodrun/raw'
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_c7f9736a-db89-45a4-8705-35405b41a8c2); Time taken: 0.008 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_c7f9736a-db89-45a4-8705-35405b41a8c2): CREATE EXTERNAL TABLE orders_raw (
+order_id        INT,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+PARTITIONED BY (order_date STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/tmp/foodrun/raw'
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_c7f9736a-db89-45a4-8705-35405b41a8c2); Time taken: 0.014 seconds
+No rows affected (0.026 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- The folders exist, but the metastore does not know about them yet.
+0: jdbc:hive2://localhost:10000/> SHOW PARTITIONS orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070819_72b48905-d68d-46bb-b049-30d8cd05d166): SHOW PARTITIONS orders_raw
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:partition, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_72b48905-d68d-46bb-b049-30d8cd05d166); Time taken: 0.01 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_72b48905-d68d-46bb-b049-30d8cd05d166): SHOW PARTITIONS orders_raw
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_72b48905-d68d-46bb-b049-30d8cd05d166); Time taken: 0.018 seconds
++------------+
+| partition  |
++------------+
++------------+
+No rows selected (0.047 seconds)
+0: jdbc:hive2://localhost:10000/> -- MSCK REPAIR scans the location and registers every order_date=... folder.
+0: jdbc:hive2://localhost:10000/> MSCK REPAIR TABLE orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070819_41b50502-8625-4ee0-9acb-ab3ca411acfb): MSCK REPAIR TABLE orders_raw
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_41b50502-8625-4ee0-9acb-ab3ca411acfb); Time taken: 0.007 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_41b50502-8625-4ee0-9acb-ab3ca411acfb): MSCK REPAIR TABLE orders_raw
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_41b50502-8625-4ee0-9acb-ab3ca411acfb); Time taken: 0.089 seconds
+No rows affected (0.099 seconds)
+0: jdbc:hive2://localhost:10000/> SHOW PARTITIONS orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070819_26da2ef7-1583-4b8a-b48c-cdf533a103b5): SHOW PARTITIONS orders_raw
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:partition, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_26da2ef7-1583-4b8a-b48c-cdf533a103b5); Time taken: 0.008 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_26da2ef7-1583-4b8a-b48c-cdf533a103b5): SHOW PARTITIONS orders_raw
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_26da2ef7-1583-4b8a-b48c-cdf533a103b5); Time taken: 0.01 seconds
++------------------------+
+|       partition        |
++------------------------+
+| order_date=2026-03-01  |
+| order_date=2026-03-02  |
+| order_date=2026-03-03  |
+| order_date=2026-03-04  |
+| order_date=2026-03-05  |
+| order_date=2026-03-06  |
+| order_date=2026-03-07  |
++------------------------+
+7 rows selected (0.03 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- 2. MANAGED table, stored as ORC, partitioned by day.
+0: jdbc:hive2://localhost:10000/> --    Hive owns these files: DROP TABLE deletes the data too.
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders;
+INFO  : Compiling command(queryId=hive_20261213070819_1e55c62a-9ba1-4a3e-a3c5-dd1d7408e85a): DROP TABLE IF EXISTS orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_1e55c62a-9ba1-4a3e-a3c5-dd1d7408e85a); Time taken: 0.003 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_1e55c62a-9ba1-4a3e-a3c5-dd1d7408e85a): DROP TABLE IF EXISTS orders
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_1e55c62a-9ba1-4a3e-a3c5-dd1d7408e85a); Time taken: 0.003 seconds
+No rows affected (0.012 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE orders (
+. . . . . . . . . . . . . . . . >   order_id        INT,
+. . . . . . . . . . . . . . . . >   order_time      STRING,
+. . . . . . . . . . . . . . . . >   city            STRING,
+. . . . . . . . . . . . . . . . >   restaurant_id   INT,
+. . . . . . . . . . . . . . . . >   restaurant_name STRING,
+. . . . . . . . . . . . . . . . >   cuisine         STRING,
+. . . . . . . . . . . . . . . . >   customer_id     INT,
+. . . . . . . . . . . . . . . . >   status          STRING,
+. . . . . . . . . . . . . . . . >   payment_method  STRING,
+. . . . . . . . . . . . . . . . >   total_amount    INT
+. . . . . . . . . . . . . . . . > )
+. . . . . . . . . . . . . . . . > PARTITIONED BY (order_date STRING)
+. . . . . . . . . . . . . . . . > STORED AS ORC;
+INFO  : Compiling command(queryId=hive_20261213070819_4feef586-d17d-45f7-af3a-651ecee7e326): CREATE TABLE orders (
+order_id        INT,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+PARTITIONED BY (order_date STRING)
+STORED AS ORC
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_4feef586-d17d-45f7-af3a-651ecee7e326); Time taken: 0.016 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_4feef586-d17d-45f7-af3a-651ecee7e326): CREATE TABLE orders (
+order_id        INT,
+order_time      STRING,
+city            STRING,
+restaurant_id   INT,
+restaurant_name STRING,
+cuisine         STRING,
+customer_id     INT,
+status          STRING,
+payment_method  STRING,
+total_amount    INT
+)
+PARTITIONED BY (order_date STRING)
+STORED AS ORC
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070819_4feef586-d17d-45f7-af3a-651ecee7e326); Time taken: 0.026 seconds
+No rows affected (0.051 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Dynamic partitioning: Hive reads order_date from the LAST column of the
+0: jdbc:hive2://localhost:10000/> -- SELECT and creates one partition per value.
+0: jdbc:hive2://localhost:10000/> SET hive.exec.dynamic.partition=true;
+No rows affected (0.019 seconds)
+0: jdbc:hive2://localhost:10000/> SET hive.exec.dynamic.partition.mode=nonstrict;
+No rows affected (0.004 seconds)
+0: jdbc:hive2://localhost:10000/> INSERT OVERWRITE TABLE orders PARTITION (order_date)
+. . . . . . . . . . . . . . . . > SELECT order_id, order_time, city, restaurant_id, restaurant_name, cuisine,
+. . . . . . . . . . . . . . . . >        customer_id, status, payment_method, total_amount, order_date
+. . . . . . . . . . . . . . . . > FROM orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b): INSERT OVERWRITE TABLE orders PARTITION (order_date)
+SELECT order_id, order_time, city, restaurant_id, restaurant_name, cuisine,
+customer_id, status, payment_method, total_amount, order_date
+FROM orders_raw
+INFO  : No Stats for foodrun@orders_raw, Columns: city, total_amount, restaurant_id, cuisine, order_time, customer_id, order_id, payment_method, restaurant_name, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:order_time, type:string, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:restaurant_id, type:int, comment:null), FieldSchema(name:restaurant_name, type:string, comment:null), FieldSchema(name:cuisine, type:string, comment:null), FieldSchema(name:customer_id, type:int, comment:null), FieldSchema(name:status, type:string, comment:null), FieldSchema(name:payment_method, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null), FieldSchema(name:order_date, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b); Time taken: 0.163 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b): INSERT OVERWRITE TABLE orders PARTITION (order_date)
+SELECT order_id, order_time, city, restaurant_id, restaurant_name, cuisine,
+customer_id, status, payment_method, total_amount, order_date
+FROM orders_raw
+INFO  : Query ID = hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b
+INFO  : Tez session hasn't been created yet. Opening session
+INFO  : Dag name: INSERT OVERWRITE TABL......e
+FROM orders_raw (Stage-1)
+INFO  : Modified tez.runtime.io.sort.mb to 50
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b], Dag ID: [dag_1797145699904_0001_1], DAG Session ID: [application_1797145699904_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145699904_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      2          2        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 03/03  [==========================>>] 100%  ELAPSED TIME: 1.30 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      2          2        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 03/03  [==========================>>] 100%  ELAPSED TIME: 1.42 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders partition (order_date=null) from file:/opt/hive/data/warehouse/foodrun.db/orders/.hive-staging_hive_2026-12-13_07-08-19_719_4634856232464345468-23/-ext-10000
+INFO  : 
+
+INFO  : 	 Time taken to load dynamic partitions: 0.042 seconds
+INFO  : 	 Time taken for adding to write entity : 0.001 seconds
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Partition {order_date=2026-03-01} stats: [numFiles=1, numRows=14285, totalSize=123998, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-02} stats: [numFiles=1, numRows=14285, totalSize=123245, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-03} stats: [numFiles=1, numRows=14285, totalSize=123353, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-04} stats: [numFiles=1, numRows=14285, totalSize=125233, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-05} stats: [numFiles=1, numRows=14285, totalSize=123336, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-06} stats: [numFiles=1, numRows=14285, totalSize=125322, rawDataSize=8113880, numFilesErasureCoded=0]
+INFO  : Partition {order_date=2026-03-07} stats: [numFiles=1, numRows=14290, totalSize=125232, rawDataSize=8116720, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070819_12e731d4-f2da-4357-b4d3-09a7d72a178b); Time taken: 1.626 seconds
+100,000 rows affected (1.794 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SHOW PARTITIONS orders;
+INFO  : Compiling command(queryId=hive_20261213070821_73dc4ce5-c090-47e1-bf9f-30e2ee44c004): SHOW PARTITIONS orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:partition, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070821_73dc4ce5-c090-47e1-bf9f-30e2ee44c004); Time taken: 0.008 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070821_73dc4ce5-c090-47e1-bf9f-30e2ee44c004): SHOW PARTITIONS orders
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070821_73dc4ce5-c090-47e1-bf9f-30e2ee44c004); Time taken: 0.008 seconds
++------------------------+
+|       partition        |
++------------------------+
+| order_date=2026-03-01  |
+| order_date=2026-03-02  |
+| order_date=2026-03-03  |
+| order_date=2026-03-04  |
+| order_date=2026-03-05  |
+| order_date=2026-03-06  |
+| order_date=2026-03-07  |
++------------------------+
+7 rows selected (0.022 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- 3. BUCKETED table: rows are spread over 4 files by hash(customer_id).
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders_by_customer;
+INFO  : Compiling command(queryId=hive_20261213070821_fe91cb44-2998-4ba8-b0c4-65f379ed62f6): DROP TABLE IF EXISTS orders_by_customer
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070821_fe91cb44-2998-4ba8-b0c4-65f379ed62f6); Time taken: 0.001 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070821_fe91cb44-2998-4ba8-b0c4-65f379ed62f6): DROP TABLE IF EXISTS orders_by_customer
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070821_fe91cb44-2998-4ba8-b0c4-65f379ed62f6); Time taken: 0.003 seconds
+No rows affected (0.006 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE orders_by_customer (
+. . . . . . . . . . . . . . . . >   order_id     INT,
+. . . . . . . . . . . . . . . . >   customer_id  INT,
+. . . . . . . . . . . . . . . . >   city         STRING,
+. . . . . . . . . . . . . . . . >   status       STRING,
+. . . . . . . . . . . . . . . . >   total_amount INT
+. . . . . . . . . . . . . . . . > )
+. . . . . . . . . . . . . . . . > CLUSTERED BY (customer_id) INTO 4 BUCKETS
+. . . . . . . . . . . . . . . . > STORED AS ORC;
+INFO  : Compiling command(queryId=hive_20261213070821_65212b0a-2cad-4451-b00b-8c453697cac1): CREATE TABLE orders_by_customer (
+order_id     INT,
+customer_id  INT,
+city         STRING,
+status       STRING,
+total_amount INT
+)
+CLUSTERED BY (customer_id) INTO 4 BUCKETS
+STORED AS ORC
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070821_65212b0a-2cad-4451-b00b-8c453697cac1); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070821_65212b0a-2cad-4451-b00b-8c453697cac1): CREATE TABLE orders_by_customer (
+order_id     INT,
+customer_id  INT,
+city         STRING,
+status       STRING,
+total_amount INT
+)
+CLUSTERED BY (customer_id) INTO 4 BUCKETS
+STORED AS ORC
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070821_65212b0a-2cad-4451-b00b-8c453697cac1); Time taken: 0.04 seconds
+No rows affected (0.046 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT OVERWRITE TABLE orders_by_customer
+. . . . . . . . . . . . . . . . > SELECT order_id, customer_id, city, status, total_amount FROM orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7): INSERT OVERWRITE TABLE orders_by_customer
+SELECT order_id, customer_id, city, status, total_amount FROM orders_raw
+INFO  : No Stats for foodrun@orders_raw, Columns: city, total_amount, customer_id, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:customer_id, type:int, comment:null), FieldSchema(name:city, type:string, comment:null), FieldSchema(name:status, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7); Time taken: 0.103 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7): INSERT OVERWRITE TABLE orders_by_customer
+SELECT order_id, customer_id, city, status, total_amount FROM orders_raw
+INFO  : Query ID = hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7
+INFO  : Session is already open
+INFO  : Dag name: INSERT OVERWRITE TABL......t FROM orders_raw (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7], Dag ID: [dag_1797145699904_0001_2], DAG Session ID: [application_1797145699904_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145699904_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      4          4        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 03/03  [==========================>>] 100%  ELAPSED TIME: 1.55 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_by_customer from file:/opt/hive/data/warehouse/foodrun.db/orders_by_customer/.hive-staging_hive_2026-12-13_07-08-21_622_2366850338011711109-23/-ext-10000
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_by_customer stats: [numFiles=4, numRows=100000, totalSize=481538, rawDataSize=19600000, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070821_deb38729-54b4-404c-a239-4322f2f064a7); Time taken: 1.601 seconds
+100,000 rows affected (1.708 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- 4. The same data as Parquet, to compare formats.
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders_parquet;
+INFO  : Compiling command(queryId=hive_20261213070823_5ddc91f3-da48-41d5-ad7b-7994539337a0): DROP TABLE IF EXISTS orders_parquet
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070823_5ddc91f3-da48-41d5-ad7b-7994539337a0); Time taken: 0.001 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070823_5ddc91f3-da48-41d5-ad7b-7994539337a0): DROP TABLE IF EXISTS orders_parquet
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070823_5ddc91f3-da48-41d5-ad7b-7994539337a0); Time taken: 0.002 seconds
+No rows affected (0.008 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE orders_parquet STORED AS PARQUET AS
+. . . . . . . . . . . . . . . . > SELECT * FROM orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366): CREATE TABLE orders_parquet STORED AS PARQUET AS
+SELECT * FROM orders_raw
+INFO  : No Stats for foodrun@orders_raw, Columns: city, total_amount, restaurant_id, cuisine, order_time, customer_id, order_id, payment_method, restaurant_name, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:orders_raw.order_id, type:int, comment:null), FieldSchema(name:orders_raw.order_time, type:string, comment:null), FieldSchema(name:orders_raw.city, type:string, comment:null), FieldSchema(name:orders_raw.restaurant_id, type:int, comment:null), FieldSchema(name:orders_raw.restaurant_name, type:string, comment:null), FieldSchema(name:orders_raw.cuisine, type:string, comment:null), FieldSchema(name:orders_raw.customer_id, type:int, comment:null), FieldSchema(name:orders_raw.status, type:string, comment:null), FieldSchema(name:orders_raw.payment_method, type:string, comment:null), FieldSchema(name:orders_raw.total_amount, type:int, comment:null), FieldSchema(name:orders_raw.order_date, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366); Time taken: 0.093 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366): CREATE TABLE orders_parquet STORED AS PARQUET AS
+SELECT * FROM orders_raw
+INFO  : Query ID = hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366
+INFO  : Session is already open
+INFO  : Dag name: CREATE TABLE orders_p......* FROM orders_raw (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366], Dag ID: [dag_1797145699904_0001_3], DAG Session ID: [application_1797145699904_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145699904_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/02  [==========================>>] 100%  ELAPSED TIME: 1.03 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Moving data to directory file:/opt/hive/data/warehouse/foodrun.db/orders_parquet from file:/opt/hive/data/warehouse/foodrun.db/.hive-staging_hive_2026-12-13_07-08-23_352_6195710688627017920-23/-ext-10002
+INFO  : Starting task [Stage-4:DDL] in serial mode
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_parquet stats: [numFiles=1, numRows=100000, totalSize=2271351, rawDataSize=2267807, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070823_345991af-fa51-4261-8173-1a32fde9e366); Time taken: 1.093 seconds
+100,000 rows affected (1.19 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> SHOW TABLES;
+INFO  : Compiling command(queryId=hive_20261213070824_0c969a18-ad99-40d4-9940-0e86b2bf4091): SHOW TABLES
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:tab_name, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070824_0c969a18-ad99-40d4-9940-0e86b2bf4091); Time taken: 0.003 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070824_0c969a18-ad99-40d4-9940-0e86b2bf4091): SHOW TABLES
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070824_0c969a18-ad99-40d4-9940-0e86b2bf4091); Time taken: 0.018 seconds
++---------------------+
+|      tab_name       |
++---------------------+
+| city_totals         |
+| delivered_orders    |
+| orders              |
+| orders_by_customer  |
+| orders_parquet      |
+| orders_raw          |
+| orders_sample       |
+| restaurants         |
++---------------------+
+8 rows selected (0.027 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> [WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory
+Closing: 0: jdbc:hive2://localhost:10000/
+== Running 02_queries.hql ==
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.0.0)
+Driver: Hive JDBC (version 4.0.0)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+26/12/13 07:08:26 [main]: WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+0: jdbc:hive2://localhost:10000/> -- FoodRun on Hive: step 2, ask questions.
+0: jdbc:hive2://localhost:10000/> USE foodrun;
+INFO  : Compiling command(queryId=hive_20261213070826_f5b75f03-7a6f-45d1-b648-24ddaad96d63): USE foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070826_f5b75f03-7a6f-45d1-b648-24ddaad96d63); Time taken: 0.002 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070826_f5b75f03-7a6f-45d1-b648-24ddaad96d63): USE foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070826_f5b75f03-7a6f-45d1-b648-24ddaad96d63); Time taken: 0.002 seconds
+No rows affected (0.025 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q1. Orders per city. The same job as mapper_city_count.py + reducer_sum.py,
+0: jdbc:hive2://localhost:10000/> --     written as one line of SQL. Hive turns it into map and reduce work for you.
+0: jdbc:hive2://localhost:10000/> SELECT city, COUNT(*) AS orders
+. . . . . . . . . . . . . . . . > FROM orders
+. . . . . . . . . . . . . . . . > GROUP BY city
+. . . . . . . . . . . . . . . . > ORDER BY city;
+INFO  : Compiling command(queryId=hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2): SELECT city, COUNT(*) AS orders
+FROM orders
+GROUP BY city
+ORDER BY city
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2); Time taken: 0.078 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2): SELECT city, COUNT(*) AS orders
+FROM orders
+GROUP BY city
+ORDER BY city
+INFO  : Query ID = hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2
+INFO  : Tez session hasn't been created yet. Opening session
+INFO  : Dag name: SELECT city, COUNT(*)......ity
+ORDER BY city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2], Dag ID: [dag_1797145706550_0001_1], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070826_a80bfa46-0a93-45ab-b854-614bdd8fade2); Time taken: 0.659 seconds
++------------+---------+
+|    city    | orders  |
++------------+---------+
+| Bangalore  | 40013   |
+| Chennai    | 11959   |
+| Hyderabad  | 19982   |
+| Mumbai     | 28046   |
++------------+---------+
+4 rows selected (0.759 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q2. Delivered revenue per city (compare with results/city_revenue.tsv).
+0: jdbc:hive2://localhost:10000/> SELECT city, SUM(total_amount) AS revenue
+. . . . . . . . . . . . . . . . > FROM orders
+. . . . . . . . . . . . . . . . > WHERE status = 'DELIVERED'
+. . . . . . . . . . . . . . . . > GROUP BY city
+. . . . . . . . . . . . . . . . > ORDER BY city;
+INFO  : Compiling command(queryId=hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1): SELECT city, SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY city
+ORDER BY city
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:revenue, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1); Time taken: 0.078 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1): SELECT city, SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY city
+ORDER BY city
+INFO  : Query ID = hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1
+INFO  : Session is already open
+INFO  : Dag name: SELECT city, SUM(tota......ity
+ORDER BY city (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1], Dag ID: [dag_1797145706550_0001_2], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070827_c0bcab57-9894-4da5-8e78-5b38f16d3bb1); Time taken: 0.521 seconds
++------------+-----------+
+|    city    |  revenue  |
++------------+-----------+
+| Bangalore  | 23768320  |
+| Chennai    | 7004130   |
+| Hyderabad  | 11910370  |
+| Mumbai     | 16643630  |
++------------+-----------+
+4 rows selected (0.606 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q3. One day only. Because order_date is the partition column, Hive reads
+0: jdbc:hive2://localhost:10000/> --     just one folder instead of all seven (partition pruning).
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS orders_on_mar_3
+. . . . . . . . . . . . . . . . > FROM orders
+. . . . . . . . . . . . . . . . > WHERE order_date = '2026-03-03';
+INFO  : Compiling command(queryId=hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8): SELECT COUNT(*) AS orders_on_mar_3
+FROM orders
+WHERE order_date = '2026-03-03'
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:orders_on_mar_3, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8); Time taken: 0.134 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8): SELECT COUNT(*) AS orders_on_mar_3
+FROM orders
+WHERE order_date = '2026-03-03'
+INFO  : Query ID = hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) AS or......te = '2026-03-03' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8], Dag ID: [dag_1797145706550_0001_3], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070827_355356e1-6d80-41ad-b6d2-6ff46070bdb8); Time taken: 0.32 seconds
++------------------+
+| orders_on_mar_3  |
++------------------+
+| 14285            |
++------------------+
+1 row selected (0.46 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q4. Top 3 restaurants by delivered revenue.
+0: jdbc:hive2://localhost:10000/> SELECT restaurant_name, SUM(total_amount) AS revenue
+. . . . . . . . . . . . . . . . > FROM orders
+. . . . . . . . . . . . . . . . > WHERE status = 'DELIVERED'
+. . . . . . . . . . . . . . . . > GROUP BY restaurant_name
+. . . . . . . . . . . . . . . . > ORDER BY revenue DESC
+. . . . . . . . . . . . . . . . > LIMIT 3;
+INFO  : Compiling command(queryId=hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be): SELECT restaurant_name, SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY restaurant_name
+ORDER BY revenue DESC
+LIMIT 3
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:restaurant_name, type:string, comment:null), FieldSchema(name:revenue, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be); Time taken: 0.087 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be): SELECT restaurant_name, SUM(total_amount) AS revenue
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY restaurant_name
+ORDER BY revenue DESC
+LIMIT 3
+INFO  : Query ID = hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be
+INFO  : Session is already open
+INFO  : Dag name: SELECT restaurant_nam......enue DESC
+LIMIT 3 (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be], Dag ID: [dag_1797145706550_0001_4], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070828_ed8d8ea6-1717-4096-890c-5e788ecd66be); Time taken: 0.429 seconds
++-------------------+-----------+
+|  restaurant_name  |  revenue  |
++-------------------+-----------+
+| Udupi Upahar      | 14855840  |
+| Biryani Junction  | 11910370  |
+| Slice Street      | 10630620  |
++-------------------+-----------+
+3 rows selected (0.521 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q5. Daily cancellation rate, in percent.
+0: jdbc:hive2://localhost:10000/> SELECT order_date,
+. . . . . . . . . . . . . . . . >        ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) / COUNT(*), 2) AS cancel_pct
+. . . . . . . . . . . . . . . . > FROM orders
+. . . . . . . . . . . . . . . . > GROUP BY order_date
+. . . . . . . . . . . . . . . . > ORDER BY order_date;
+INFO  : Compiling command(queryId=hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a): SELECT order_date,
+ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) / COUNT(*), 2) AS cancel_pct
+FROM orders
+GROUP BY order_date
+ORDER BY order_date
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_date, type:string, comment:null), FieldSchema(name:cancel_pct, type:decimal(26,2), comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a); Time taken: 0.072 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a): SELECT order_date,
+ROUND(100.0 * SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) / COUNT(*), 2) AS cancel_pct
+FROM orders
+GROUP BY order_date
+ORDER BY order_date
+INFO  : Query ID = hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a
+INFO  : Session is already open
+INFO  : Dag name: SELECT order_date,
+RO......DER BY order_date (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a], Dag ID: [dag_1797145706550_0001_5], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070828_f198b7f1-f7a1-4b41-bbca-0db546714d7a); Time taken: 0.537 seconds
++-------------+-------------+
+| order_date  | cancel_pct  |
++-------------+-------------+
+| 2026-03-01  | 6.87        |
+| 2026-03-02  | 6.85        |
+| 2026-03-03  | 7.63        |
+| 2026-03-04  | 7.27        |
+| 2026-03-05  | 6.64        |
+| 2026-03-06  | 6.72        |
+| 2026-03-07  | 7.10        |
++-------------+-------------+
+7 rows selected (0.617 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q6. Payment mix per city, with a window function.
+0: jdbc:hive2://localhost:10000/> SELECT city, payment_method, cnt,
+. . . . . . . . . . . . . . . . >        ROUND(100.0 * cnt / SUM(cnt) OVER (PARTITION BY city), 1) AS pct_of_city
+. . . . . . . . . . . . . . . . > FROM (
+. . . . . . . . . . . . . . . . >   SELECT city, payment_method, COUNT(*) AS cnt
+. . . . . . . . . . . . . . . . >   FROM orders
+. . . . . . . . . . . . . . . . >   GROUP BY city, payment_method
+. . . . . . . . . . . . . . . . > ) t
+. . . . . . . . . . . . . . . . > ORDER BY city, payment_method;
+INFO  : Compiling command(queryId=hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409): SELECT city, payment_method, cnt,
+ROUND(100.0 * cnt / SUM(cnt) OVER (PARTITION BY city), 1) AS pct_of_city
+FROM (
+SELECT city, payment_method, COUNT(*) AS cnt
+FROM orders
+GROUP BY city, payment_method
+) t
+ORDER BY city, payment_method
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:city, type:string, comment:null), FieldSchema(name:payment_method, type:string, comment:null), FieldSchema(name:cnt, type:bigint, comment:null), FieldSchema(name:pct_of_city, type:decimal(25,1), comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409); Time taken: 0.068 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409): SELECT city, payment_method, cnt,
+ROUND(100.0 * cnt / SUM(cnt) OVER (PARTITION BY city), 1) AS pct_of_city
+FROM (
+SELECT city, payment_method, COUNT(*) AS cnt
+FROM orders
+GROUP BY city, payment_method
+) t
+ORDER BY city, payment_method
+INFO  : Query ID = hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409
+INFO  : Session is already open
+INFO  : Dag name: SELECT city, payment_......y, payment_method (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409], Dag ID: [dag_1797145706550_0001_6], DAG Session ID: [application_1797145706550_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145706550_0001)
+
+INFO  : Completed executing command(queryId=hive_20261213070829_e6372af1-1771-4896-b738-fe45bdd24409); Time taken: 0.451 seconds
++------------+-----------------+--------+--------------+
+|    city    | payment_method  |  cnt   | pct_of_city  |
++------------+-----------------+--------+--------------+
+| Bangalore  | CARD            | 9983   | 24.9         |
+| Bangalore  | CASH            | 5952   | 14.9         |
+| Bangalore  | UPI             | 24078  | 60.2         |
+| Chennai    | CARD            | 2947   | 24.6         |
+| Chennai    | CASH            | 1791   | 15.0         |
+| Chennai    | UPI             | 7221   | 60.4         |
+| Hyderabad  | CARD            | 5107   | 25.6         |
+| Hyderabad  | CASH            | 3085   | 15.4         |
+| Hyderabad  | UPI             | 11790  | 59.0         |
+| Mumbai     | CARD            | 7125   | 25.4         |
+| Mumbai     | CASH            | 4216   | 15.0         |
+| Mumbai     | UPI             | 16705  | 59.6         |
++------------+-----------------+--------+--------------+
+12 rows selected (0.525 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q7. Look at the plan. Find the line that says how many partitions are read.
+0: jdbc:hive2://localhost:10000/> EXPLAIN DEPENDENCY
+. . . . . . . . . . . . . . . . > SELECT COUNT(*) FROM orders WHERE order_date = '2026-03-03';
+INFO  : Compiling command(queryId=hive_20261213070830_ee58cff8-2b1f-4af5-8e31-91fd94702730): EXPLAIN DEPENDENCY
+SELECT COUNT(*) FROM orders WHERE order_date = '2026-03-03'
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:Explain, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070830_ee58cff8-2b1f-4af5-8e31-91fd94702730); Time taken: 0.057 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070830_ee58cff8-2b1f-4af5-8e31-91fd94702730): EXPLAIN DEPENDENCY
+SELECT COUNT(*) FROM orders WHERE order_date = '2026-03-03'
+INFO  : Starting task [Stage-3:EXPLAIN] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070830_ee58cff8-2b1f-4af5-8e31-91fd94702730); Time taken: 0.007 seconds
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"foodrun@orders","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"foodrun@orders@order_date=2026-03-03"}]} |
++----------------------------------------------------+
+1 row selected (0.07 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Q8. Where does each table live, and is it MANAGED or EXTERNAL?
+0: jdbc:hive2://localhost:10000/> DESCRIBE FORMATTED orders_raw;
+INFO  : Compiling command(queryId=hive_20261213070830_703a6b7b-9f8b-46bc-9eb1-91a608b5db0d): DESCRIBE FORMATTED orders_raw
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:col_name, type:string, comment:from deserializer), FieldSchema(name:data_type, type:string, comment:from deserializer), FieldSchema(name:comment, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070830_703a6b7b-9f8b-46bc-9eb1-91a608b5db0d); Time taken: 0.007 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070830_703a6b7b-9f8b-46bc-9eb1-91a608b5db0d): DESCRIBE FORMATTED orders_raw
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070830_703a6b7b-9f8b-46bc-9eb1-91a608b5db0d); Time taken: 0.047 seconds
++-------------------------------+----------------------------------------------------+-----------------------+
+|           col_name            |                     data_type                      |        comment        |
++-------------------------------+----------------------------------------------------+-----------------------+
+| order_id                      | int                                                |                       |
+| order_time                    | string                                             |                       |
+| city                          | string                                             |                       |
+| restaurant_id                 | int                                                |                       |
+| restaurant_name               | string                                             |                       |
+| cuisine                       | string                                             |                       |
+| customer_id                   | int                                                |                       |
+| status                        | string                                             |                       |
+| payment_method                | string                                             |                       |
+| total_amount                  | int                                                |                       |
+|                               | NULL                                               | NULL                  |
+| # Partition Information       | NULL                                               | NULL                  |
+| # col_name                    | data_type                                          | comment               |
+| order_date                    | string                                             |                       |
+|                               | NULL                                               | NULL                  |
+| # Detailed Table Information  | NULL                                               | NULL                  |
+| Database:                     | foodrun                                            | NULL                  |
+| OwnerType:                    | USER                                               | NULL                  |
+| Owner:                        | hive                                               | NULL                  |
+| CreateTime:                   | Sun Dec 13 07:08:19 UTC 2026                       | NULL                  |
+| LastAccessTime:               | UNKNOWN                                            | NULL                  |
+| Retention:                    | 0                                                  | NULL                  |
+| Location:                     | file:/tmp/foodrun/raw                              | NULL                  |
+| Table Type:                   | EXTERNAL_TABLE                                     | NULL                  |
+| Table Parameters:             | NULL                                               | NULL                  |
+|                               | EXTERNAL                                           | TRUE                  |
+|                               | bucketing_version                                  | 2                     |
+|                               | numFiles                                           | 7                     |
+|                               | numPartitions                                      | 7                     |
+|                               | numRows                                            | 0                     |
+|                               | rawDataSize                                        | 0                     |
+|                               | totalSize                                          | 7494592               |
+|                               | transient_lastDdlTime                              | 1797145699            |
+|                               | NULL                                               | NULL                  |
+| # Storage Information         | NULL                                               | NULL                  |
+| SerDe Library:                | org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe | NULL                  |
+| InputFormat:                  | org.apache.hadoop.mapred.TextInputFormat           | NULL                  |
+| OutputFormat:                 | org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat | NULL                  |
+| Compressed:                   | No                                                 | NULL                  |
+| Num Buckets:                  | -1                                                 | NULL                  |
+| Bucket Columns:               | []                                                 | NULL                  |
+| Sort Columns:                 | []                                                 | NULL                  |
+| Storage Desc Params:          | NULL                                               | NULL                  |
+|                               | field.delim                                        | ,                     |
+|                               | serialization.format                               | ,                     |
++-------------------------------+----------------------------------------------------+-----------------------+
+45 rows selected (0.061 seconds)
+0: jdbc:hive2://localhost:10000/> DESCRIBE FORMATTED orders;
+INFO  : Compiling command(queryId=hive_20261213070830_c77a1c1f-735c-4e55-b41a-0dc4526f31a9): DESCRIBE FORMATTED orders
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:col_name, type:string, comment:from deserializer), FieldSchema(name:data_type, type:string, comment:from deserializer), FieldSchema(name:comment, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070830_c77a1c1f-735c-4e55-b41a-0dc4526f31a9); Time taken: 0.005 seconds
+INFO  : Concurrency mode is disabled, not creating a lock manager
+INFO  : Executing command(queryId=hive_20261213070830_c77a1c1f-735c-4e55-b41a-0dc4526f31a9): DESCRIBE FORMATTED orders
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070830_c77a1c1f-735c-4e55-b41a-0dc4526f31a9); Time taken: 0.011 seconds
++-------------------------------+---------------------------------------------------+-----------------------------+
+|           col_name            |                     data_type                     |           comment           |
++-------------------------------+---------------------------------------------------+-----------------------------+
+| order_id                      | int                                               |                             |
+| order_time                    | string                                            |                             |
+| city                          | string                                            |                             |
+| restaurant_id                 | int                                               |                             |
+| restaurant_name               | string                                            |                             |
+| cuisine                       | string                                            |                             |
+| customer_id                   | int                                               |                             |
+| status                        | string                                            |                             |
+| payment_method                | string                                            |                             |
+| total_amount                  | int                                               |                             |
+|                               | NULL                                              | NULL                        |
+| # Partition Information       | NULL                                              | NULL                        |
+| # col_name                    | data_type                                         | comment                     |
+| order_date                    | string                                            |                             |
+|                               | NULL                                              | NULL                        |
+| # Detailed Table Information  | NULL                                              | NULL                        |
+| Database:                     | foodrun                                           | NULL                        |
+| OwnerType:                    | USER                                              | NULL                        |
+| Owner:                        | hive                                              | NULL                        |
+| CreateTime:                   | Sun Dec 13 07:08:19 UTC 2026                      | NULL                        |
+| LastAccessTime:               | UNKNOWN                                           | NULL                        |
+| Retention:                    | 0                                                 | NULL                        |
+| Location:                     | file:/opt/hive/data/warehouse/foodrun.db/orders   | NULL                        |
+| Table Type:                   | EXTERNAL_TABLE                                    | NULL                        |
+| Table Parameters:             | NULL                                              | NULL                        |
+|                               | COLUMN_STATS_ACCURATE                             | {\"BASIC_STATS\":\"true\"}  |
+|                               | EXTERNAL                                          | TRUE                        |
+|                               | TRANSLATED_TO_EXTERNAL                            | TRUE                        |
+|                               | bucketing_version                                 | 2                           |
+|                               | external.table.purge                              | TRUE                        |
+|                               | numFiles                                          | 7                           |
+|                               | numPartitions                                     | 7                           |
+|                               | numRows                                           | 100000                      |
+|                               | rawDataSize                                       | 56800000                    |
+|                               | totalSize                                         | 869719                      |
+|                               | transient_lastDdlTime                             | 1797145699                  |
+|                               | NULL                                              | NULL                        |
+| # Storage Information         | NULL                                              | NULL                        |
+| SerDe Library:                | org.apache.hadoop.hive.ql.io.orc.OrcSerde         | NULL                        |
+| InputFormat:                  | org.apache.hadoop.hive.ql.io.orc.OrcInputFormat   | NULL                        |
+| OutputFormat:                 | org.apache.hadoop.hive.ql.io.orc.OrcOutputFormat  | NULL                        |
+| Compressed:                   | No                                                | NULL                        |
+| Num Buckets:                  | -1                                                | NULL                        |
+| Bucket Columns:               | []                                                | NULL                        |
+| Sort Columns:                 | []                                                | NULL                        |
+| Storage Desc Params:          | NULL                                              | NULL                        |
+|                               | serialization.format                              | 1                           |
++-------------------------------+---------------------------------------------------+-----------------------------+
+47 rows selected (0.024 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> [WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory
+Closing: 0: jdbc:hive2://localhost:10000/
+== Running 03_acid_optional.hql ==
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.18.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.0.0)
+Driver: Hive JDBC (version 4.0.0)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+26/12/13 07:08:31 [main]: WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+0: jdbc:hive2://localhost:10000/> -- FoodRun on Hive: lesson 10 §8, UPDATE and DELETE on a transactional table.
+0: jdbc:hive2://localhost:10000/> -- This file may fail if the container does not have ACID switched on.
+0: jdbc:hive2://localhost:10000/> -- ⚠ VERIFY: whether these two SETs are enough in the apache/hive:4.0.0 image.
+0: jdbc:hive2://localhost:10000/> SET hive.support.concurrency=true;
+No rows affected (0.037 seconds)
+0: jdbc:hive2://localhost:10000/> SET hive.txn.manager=org.apache.hadoop.hive.ql.lockmgr.DbTxnManager;
+No rows affected (0.004 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> USE foodrun;
+INFO  : Compiling command(queryId=hive_20261213070831_5658fdc5-4a56-4f41-aa0f-dd28e899bba6): USE foodrun
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070831_5658fdc5-4a56-4f41-aa0f-dd28e899bba6); Time taken: 0.007 seconds
+INFO  : Executing command(queryId=hive_20261213070831_5658fdc5-4a56-4f41-aa0f-dd28e899bba6): USE foodrun
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070831_5658fdc5-4a56-4f41-aa0f-dd28e899bba6); Time taken: 0.002 seconds
+No rows affected (0.023 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS orders_acid;
+INFO  : Compiling command(queryId=hive_20261213070832_029f07ad-174a-44c0-a328-90a287246868): DROP TABLE IF EXISTS orders_acid
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070832_029f07ad-174a-44c0-a328-90a287246868); Time taken: 0.177 seconds
+INFO  : Operation DROPTABLE obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070832_029f07ad-174a-44c0-a328-90a287246868): DROP TABLE IF EXISTS orders_acid
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070832_029f07ad-174a-44c0-a328-90a287246868); Time taken: 0.002 seconds
+No rows affected (0.302 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE TABLE orders_acid (
+. . . . . . . . . . . . . . . . >   order_id INT, status STRING, total_amount INT
+. . . . . . . . . . . . . . . . > )
+. . . . . . . . . . . . . . . . > STORED AS ORC
+. . . . . . . . . . . . . . . . > TBLPROPERTIES ('transactional' = 'true');
+INFO  : Compiling command(queryId=hive_20261213070832_9a969ddc-e984-4b80-83ad-e7f04c9acf8a): CREATE TABLE orders_acid (
+order_id INT, status STRING, total_amount INT
+)
+STORED AS ORC
+TBLPROPERTIES ('transactional' = 'true')
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070832_9a969ddc-e984-4b80-83ad-e7f04c9acf8a); Time taken: 0.025 seconds
+INFO  : Operation CREATETABLE obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070832_9a969ddc-e984-4b80-83ad-e7f04c9acf8a): CREATE TABLE orders_acid (
+order_id INT, status STRING, total_amount INT
+)
+STORED AS ORC
+TBLPROPERTIES ('transactional' = 'true')
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261213070832_9a969ddc-e984-4b80-83ad-e7f04c9acf8a); Time taken: 0.029 seconds
+No rows affected (0.09 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> INSERT INTO orders_acid
+. . . . . . . . . . . . . . . . > SELECT order_id, status, total_amount FROM orders_sample;
+INFO  : Compiling command(queryId=hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b): INSERT INTO orders_acid
+SELECT order_id, status, total_amount FROM orders_sample
+INFO  : No Stats for foodrun@orders_sample, Columns: total_amount, order_id, status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:order_id, type:int, comment:null), FieldSchema(name:status, type:string, comment:null), FieldSchema(name:total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b); Time taken: 0.157 seconds
+INFO  : Operation QUERY obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b): INSERT INTO orders_acid
+SELECT order_id, status, total_amount FROM orders_sample
+INFO  : Query ID = hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b
+INFO  : Tez session hasn't been created yet. Opening session
+INFO  : Dag name: INSERT INTO orders_ac......ROM orders_sample (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b], Dag ID: [dag_1797145712620_0001_1], DAG Session ID: [application_1797145712620_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145712620_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_acid from file:/opt/hive/data/warehouse/foodrun.db/orders_acid
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_acid stats: [numFiles=1, numRows=12, totalSize=1002, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070832_b368d6bc-822b-4ff1-a5a0-ae6d0ca4d35b); Time taken: 0.537 seconds
+12 rows affected (0.723 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> UPDATE orders_acid SET status = 'DELIVERED' WHERE order_id = 111;
+INFO  : Compiling command(queryId=hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef): UPDATE orders_acid SET status = 'DELIVERED' WHERE order_id = 111
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:s.order_id, type:int, comment:null), FieldSchema(name:s.status, type:string, comment:null), FieldSchema(name:s.total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef); Time taken: 0.088 seconds
+INFO  : Operation QUERY obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef): UPDATE orders_acid SET status = 'DELIVERED' WHERE order_id = 111
+INFO  : Query ID = hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-2:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef
+INFO  : Session is already open
+INFO  : Dag name: UPDATE orders_acid SE......RE order_id = 111 (Stage-2)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef], Dag ID: [dag_1797145712620_0001_2], DAG Session ID: [application_1797145712620_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145712620_0001)
+
+INFO  : Starting task [Stage-3:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_acid from file:/opt/hive/data/warehouse/foodrun.db/orders_acid
+INFO  : Starting task [Stage-1:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_acid from file:/opt/hive/data/warehouse/foodrun.db/orders_acid
+INFO  : Starting task [Stage-4:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_acid stats: [numFiles=3, numRows=11, totalSize=2604, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : Starting task [Stage-5:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_acid stats: [numFiles=3, numRows=12, totalSize=2604, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070833_1542e36c-ae3e-4c5c-871b-517648cf7fef); Time taken: 0.358 seconds
+1 row affected (0.481 seconds)
+0: jdbc:hive2://localhost:10000/> DELETE FROM orders_acid WHERE status = 'CANCELLED';
+INFO  : Compiling command(queryId=hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0): DELETE FROM orders_acid WHERE status = 'CANCELLED'
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:row__id, type:struct<writeid:bigint,bucketid:int,rowid:bigint>, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0); Time taken: 0.068 seconds
+INFO  : Operation QUERY obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0): DELETE FROM orders_acid WHERE status = 'CANCELLED'
+INFO  : Query ID = hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0
+INFO  : Session is already open
+INFO  : Dag name: DELETE FROM orders_ac......tus = 'CANCELLED' (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0], Dag ID: [dag_1797145712620_0001_3], DAG Session ID: [application_1797145712620_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145712620_0001)
+
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table foodrun.orders_acid from file:/opt/hive/data/warehouse/foodrun.db/orders_acid
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table foodrun.orders_acid stats: [numFiles=4, numRows=11, totalSize=3357, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : Completed executing command(queryId=hive_20261213070833_5e9bccf2-53ea-4512-887f-53175a0644f0); Time taken: 0.338 seconds
+1 row affected (0.435 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Expected: 11 rows (order 105 was CANCELLED and is deleted),
+0: jdbc:hive2://localhost:10000/> -- and order 111 now shows DELIVERED.
+0: jdbc:hive2://localhost:10000/> SELECT status, COUNT(*) AS orders FROM orders_acid GROUP BY status ORDER BY status;
+INFO  : Compiling command(queryId=hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a): SELECT status, COUNT(*) AS orders FROM orders_acid GROUP BY status ORDER BY status
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:status, type:string, comment:null), FieldSchema(name:orders, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a); Time taken: 0.043 seconds
+INFO  : Operation QUERY obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a): SELECT status, COUNT(*) AS orders FROM orders_acid GROUP BY status ORDER BY status
+INFO  : Query ID = hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a
+INFO  : Session is already open
+INFO  : Dag name: SELECT status, COUNT(......s ORDER BY status (Stage-1)
+INFO  : HS2 Host: [0c75fb12d3ce], Query ID: [hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a], Dag ID: [dag_1797145712620_0001_4], DAG Session ID: [application_1797145712620_0001]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1797145712620_0001)
+
+INFO  : savedToCache: true (CacheEntry#1330621305 query: [ SELECT status, COUNT(*) AS orders FROM `foodrun`.`orders_acid` GROUP BY status ORDER BY status ], status: VALID, location: null, size: 143)
+INFO  : Completed executing command(queryId=hive_20261213070834_ffba8805-5b98-4f5a-b08a-8477f6424f2a); Time taken: 0.414 seconds
++-------------------+---------+
+|      status       | orders  |
++-------------------+---------+
+| DELIVERED         | 10      |
+| OUT_FOR_DELIVERY  | 1       |
++-------------------+---------+
+2 rows selected (0.499 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT * FROM orders_acid WHERE order_id = 111;
+INFO  : Compiling command(queryId=hive_20261213070834_95a6a3c0-ab9f-4f92-b891-d08ffa2e7f6d): SELECT * FROM orders_acid WHERE order_id = 111
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:orders_acid.order_id, type:int, comment:null), FieldSchema(name:orders_acid.status, type:string, comment:null), FieldSchema(name:orders_acid.total_amount, type:int, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261213070834_95a6a3c0-ab9f-4f92-b891-d08ffa2e7f6d); Time taken: 0.056 seconds
+INFO  : Operation QUERY obtained 1 locks
+INFO  : Executing command(queryId=hive_20261213070834_95a6a3c0-ab9f-4f92-b891-d08ffa2e7f6d): SELECT * FROM orders_acid WHERE order_id = 111
+INFO  : Completed executing command(queryId=hive_20261213070834_95a6a3c0-ab9f-4f92-b891-d08ffa2e7f6d); Time taken: 0.0 seconds
++-----------------------+---------------------+---------------------------+
+| orders_acid.order_id  | orders_acid.status  | orders_acid.total_amount  |
++-----------------------+---------------------+---------------------------+
+| 111                   | DELIVERED           | 200                       |
++-----------------------+---------------------+---------------------------+
+1 row selected (0.096 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> [WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory
+Closing: 0: jdbc:hive2://localhost:10000/
