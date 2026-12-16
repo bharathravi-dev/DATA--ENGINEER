@@ -1,0 +1,6 @@
+dim_date             121 rows
+dim_user            1500 rows
+dim_restaurant        40 rows
+fct_orders          2176 rows
+fct_sessions       12450 rows
+agg_daily_city       294 rows

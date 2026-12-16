@@ -1,0 +1,52 @@
+# Unit prices used by tools/cost_estimator.py. USD. Prices change and differ by region:
+# re-check the source before you trust a number. "verified" means the value was read from the
+# source page on the date shown; "assumed" means it is a typical value NOT checked for this course.
+retrieved: "2026-12-16"
+
+aws:
+  free_offer: {value: "up to $200 credits + 6-month free plan for new accounts (since July 2025)", verified: true,
+               source: "https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan"}
+  s3_gb_month:            {value: 0.023,   verified: false, source: "https://aws.amazon.com/s3/pricing/"}
+  s3_put_per_1000:        {value: 0.005,   verified: false, source: "https://aws.amazon.com/s3/pricing/"}
+  glue_dpu_hour:          {value: 0.44,    verified: true,  source: "https://aws.amazon.com/glue/pricing", note: "per second, 1 min minimum, Spark >= 2 DPU"}
+  glue_flex_dpu_hour:     {value: 0.29,    verified: true,  source: "https://aws.amazon.com/glue/pricing", note: "from the page's example"}
+  athena_per_tb:          {value: 5.0,     verified: true,  source: "https://aws.amazon.com/athena/pricing/", note: "engine v3, 10 MB minimum per query"}
+  athena_min_mb:          {value: 10,      verified: true,  source: "https://aws.amazon.com/athena/pricing/"}
+  sfn_per_1000_transitions: {value: 0.025, verified: false, source: "https://aws.amazon.com/step-functions/pricing/"}
+  redshift_rpu_hour:      {value: 0.375,   verified: false, source: "https://aws.amazon.com/redshift/pricing", note: "60 s minimum per query is verified; the rate is not"}
+  nat_gateway_hour:       {value: 0.045,   verified: false, source: "https://aws.amazon.com/vpc/pricing/"}
+
+gcp:
+  free_offer: {value: "$300 credit for 90 days; always-free BigQuery 1 TiB queries + 10 GiB storage a month", verified: true,
+               source: "https://docs.cloud.google.com/free"}
+  gcs_gb_month:           {value: 0.023,   verified: false, source: "https://cloud.google.com/storage/pricing"}
+  bq_per_tib:             {value: 6.25,    verified: true,  source: "https://cloud.google.com/bigquery/pricing", note: "first 1 TiB a month free"}
+  bq_free_tib:            {value: 1.0,     verified: true,  source: "https://cloud.google.com/bigquery/pricing"}
+  bq_storage_gib_month:   {value: 0.023,   verified: true,  source: "https://cloud.google.com/bigquery/pricing", note: "first 10 GiB free"}
+  bq_min_mb_per_table:    {value: 10,      verified: false, source: "https://cloud.google.com/bigquery/pricing", note: "on-demand minimum per table referenced"}
+  workflows_free_steps:   {value: 5000,    verified: true,  source: "https://docs.cloud.google.com/free"}
+  composer3_dcu_hour:     {value: 0.06,    verified: true,  source: "https://cloud.google.com/composer/pricing"}
+  composer3_small_idle_dcu: {value: 6,     verified: false, source: "https://cloud.google.com/composer/pricing", note: "ASSUMPTION: DCUs a small env uses while idle"}
+
+azure:
+  free_offer: {value: "$200 credit for 30 days + 12 months of some free services", verified: true,
+               source: "https://azure.microsoft.com/pricing/free-trial-faq/"}
+  fabric_trial: {value: "60 days, F4 or F64 trial capacity, 1 TB OneLake", verified: true,
+                 source: "https://learn.microsoft.com/fabric/fundamentals/fabric-trial"}
+  adls_gb_month:          {value: 0.021,   verified: false, source: "https://azure.microsoft.com/pricing/details/storage/data-lake/"}
+  adf_per_1000_activity_runs: {value: 1.0, verified: false, source: "https://azure.microsoft.com/pricing/details/data-factory/data-pipeline/"}
+  adf_diu_hour:           {value: 0.25,    verified: false, source: "https://azure.microsoft.com/pricing/details/data-factory/data-pipeline/", note: "copy activity, 1 min minimum rounding"}
+  fabric_f2_hour:         {value: 0.36,    verified: false, source: "https://azure.microsoft.com/pricing/details/microsoft-fabric/"}
+  databricks_cluster_hour: {value: 0.75,   verified: false, source: "https://azure.microsoft.com/pricing/details/databricks/", note: "ASSUMPTION: small all-purpose cluster incl. VM"}
+
+databricks_free:
+  offer: {value: "Free Edition: serverless only, one 2X-Small SQL warehouse, 5 concurrent job tasks, one active pipeline per type, daily fair-use quota",
+          verified: true, source: "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations"}
+
+snowflake:
+  trial: {value: "30 days or until the free balance runs out; amount shown in the account", verified: true,
+          source: "https://docs.snowflake.com/en/user-guide/admin-trial-account"}
+  xs_credits_per_hour:    {value: 1,       verified: false, source: "https://docs.snowflake.com/en/user-guide/warehouses-overview"}
+  credit_usd:             {value: 3.0,     verified: false, source: "https://www.snowflake.com/pricing/", note: "ASSUMPTION: Enterprise edition; varies by cloud/region/edition"}
+  min_seconds_per_resume: {value: 60,      verified: false, source: "https://docs.snowflake.com/en/user-guide/cost-understanding-compute"}
+  storage_tb_month:       {value: 23.0,    verified: false, source: "https://www.snowflake.com/pricing/"}

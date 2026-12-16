@@ -1,0 +1,14 @@
+# Chapter 38 - tested on Python 3.13, 2026-12-16
+polars==2.2.0
+duckdb==1.5.6
+pyarrow==26.0.1
+pandas==2.3.3          # pyspark 4.0 testing helpers break on pandas 3
+pyspark==4.0.1
+dagster==1.13.34
+prefect==3.9.8
+sqlmesh==0.237.0
+openpyxl==3.1.5
+asyncssh==2.24.2
+pyyaml==6.0.5
+numpy==2.5.5
+pytest==9.2.0

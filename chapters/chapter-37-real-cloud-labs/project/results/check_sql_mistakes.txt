@@ -1,0 +1,6 @@
+platform    table                  result
+fabric      silver.orders          DIFF: column status: 1142 values differ; column delivered_ts: 1080 values differ
+fabric      gold.daily_city        DIFF: column delivered: max diff 44.0000; column revenue: max diff 53772.0700; column avg_delivery_min: max diff 0.2200
+fabric      gold.top_restaurants   DIFF: column restaurant_id: max diff 45.0000; column name: 4 values differ; column revenue: max diff 172746.3100
+
+3 mismatches

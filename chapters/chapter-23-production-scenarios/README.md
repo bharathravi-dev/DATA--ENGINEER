@@ -31,10 +31,35 @@ Lesson 01 gives the answer structure and a debugging method. Lessons 02–13 tak
 | [16-interview-questions.md](16-interview-questions.md) | The 12 scenarios as 60-second answers + follow-ups | | |
 | [17-practice-plan-and-checklist.md](17-practice-plan-and-checklist.md) | 6-day plan and roadmap checklist | | |
 
+### Part 2: more scenarios (added after the gap report)
+18 more incidents, 12 with fast labs (no Spark): [more-scenarios/README.md](more-scenarios/README.md).
+
+| File | Scenario | Lab |
+|---|---|---|
+| [more-scenarios/01-kafka-consumer-lag.md](more-scenarios/01-kafka-consumer-lag.md) | Kafka consumer lag keeps growing | more_01 |
+| [more-scenarios/02-airflow-scheduler-stuck.md](more-scenarios/02-airflow-scheduler-stuck.md) | Airflow scheduler looks stuck | checklist |
+| [more-scenarios/03-warehouse-cost-spike.md](more-scenarios/03-warehouse-cost-spike.md) | Warehouse bill jumped | more_03 |
+| [more-scenarios/04-source-target-reconciliation.md](more-scenarios/04-source-target-reconciliation.md) | Source vs target reconciliation | more_04 |
+| [more-scenarios/05-dst-timezone-bug.md](more-scenarios/05-dst-timezone-bug.md) | Daylight-saving / time-zone bug | more_05 |
+| [more-scenarios/06-pii-leak.md](more-scenarios/06-pii-leak.md) | PII leak incident | process |
+| [more-scenarios/07-backfill-collides-with-daily-run.md](more-scenarios/07-backfill-collides-with-daily-run.md) | Backfill collides with the daily run | more_07 |
+| [more-scenarios/08-api-rate-limits.md](more-scenarios/08-api-rate-limits.md) | Source API rate limits | more_08 |
+| [more-scenarios/09-permission-and-credential-failures.md](more-scenarios/09-permission-and-credential-failures.md) | Permission and credential failures | checklist |
+| [more-scenarios/10-communicating-an-sla-breach.md](more-scenarios/10-communicating-an-sla-breach.md) | Communicating an SLA breach | templates |
+| [more-scenarios/11-silent-upstream-schema-change.md](more-scenarios/11-silent-upstream-schema-change.md) | Silent upstream schema change | more_11 |
+| [more-scenarios/12-job-succeeded-but-wrote-zero-rows.md](more-scenarios/12-job-succeeded-but-wrote-zero-rows.md) | Job succeeded but wrote zero rows | more_12 |
+| [more-scenarios/13-out-of-order-cdc-updates.md](more-scenarios/13-out-of-order-cdc-updates.md) | Out-of-order CDC updates | more_13 |
+| [more-scenarios/14-roll-back-a-bad-deploy.md](more-scenarios/14-roll-back-a-bad-deploy.md) | Roll back a bad deploy | more_14 |
+| [more-scenarios/15-stale-dashboard-freshness.md](more-scenarios/15-stale-dashboard-freshness.md) | Stale dashboard / freshness | checklist |
+| [more-scenarios/16-late-arriving-dimension.md](more-scenarios/16-late-arriving-dimension.md) | Late-arriving dimension | more_16 |
+| [more-scenarios/17-pressure-to-change-a-number.md](more-scenarios/17-pressure-to-change-a-number.md) | Pressure to change a number | behavioural |
+| [more-scenarios/18-postmortems-and-on-call.md](more-scenarios/18-postmortems-and-on-call.md) | Postmortems and on-call | templates |
+
 ## How to use this chapter
 1. `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (needs Java 17+ for Spark; the first run downloads the Delta jars).
 2. `./run_labs.sh` runs all labs (about 12 minutes; Spark labs take 1–2 minutes each), or `./run_labs.sh 05` for one.
 3. `./run_local.sh` runs the fast tests and the checked solutions (seconds); `./run_local.sh --all` adds the Spark smoke test.
+4. Part 2: `pip install -r requirements-more.txt && ./run_more_labs.sh` runs the 12 more-scenario labs (about 20 seconds, no Spark).
 No cloud account needed.
 
 ## Where this connects

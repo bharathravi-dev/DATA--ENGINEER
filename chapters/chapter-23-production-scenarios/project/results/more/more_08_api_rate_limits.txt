@@ -1,0 +1,4 @@
+naive loop:              250 rows, status: gave up after repeated 429s
+paced, run 1:           3450 rows, status: crashed at page 70
+paced, rerun resumes:   6000 rows, status: ok; total calls 133, 429s 13, simulated time 37s
+Also: incremental extracts (updated_since cursor) instead of full pulls; ask the partner for a bulk export.

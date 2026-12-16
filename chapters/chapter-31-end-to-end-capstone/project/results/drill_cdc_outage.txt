@@ -1,0 +1,32 @@
+1) pause the Debezium connector (like a CDC outage)
+    connector state: PAUSED
+2) the app keeps writing: simulate 2026-12-08 in Postgres + clickstream to Kafka
+    {'day': '2026-12-08', 'orders': 162, 'refunds_of_previous_day': 5, 'customers_moved': 5}
+3) run the pipeline: orders never reached Kafka, so reconciliation must block publishing
+    [20261208-a0be14] bronze_kafka ok in  18.3s  new_rows=2330
+    [20261208-a0be14] bronze_api   ok in   2.9s  fetched=107, retries=1, high_water=2026-12-08T20:19:58+00:00, asked_since=2026-12-07T19:31:19+00:00
+    [20261208-a0be14] silver       ok in  24.1s  orders_changes=0, restaurant_changes=0, customer_changes=0, event_messages=2330, rating_records=107
+    [20261208-a0be14] publish      ok in  12.9s  orders=1127, restaurants=40, customers_scd2=630, events=18226, events_quarantine=202, ratings=751, ratings_quarantine=9
+    [20261208-a0be14] dbt_build    ok in   4.2s  dbt=ok
+      FAIL  reconcile orders with Postgres   2026-12-08: source 162 orders / ₹92,342.91; warehouse 0 / ₹0.00
+      FAIL  freshness                        newest order 2026-12-07 17:27 UTC, 31.0 h old (limit 26 h)
+      PASS  event quarantine rate            202 quarantined of 18428 (1.10%, limit 3%)
+      PASS  dbt build                        26 nodes, 0 failed
+    [20261208-a0be14] quality      FAILED (attempt 1): 2 blocking data check(s) failed: reconcile orders with Postgres; freshness
+    ALERT [error] FoodRun pipeline failed at quality for 2026-12-08
+   pipeline exit code 1 (1 = stopped at the quality gate, alert sent)
+4) resume the connector: Postgres kept the WAL in the replication slot, nothing is lost
+    connector state: RUNNING
+5) rerun the same day
+    [20261208-29c5c8] bronze_kafka ok in  19.8s  new_rows=336
+    [20261208-29c5c8] bronze_api   ok in   1.8s  fetched=9, retries=0, high_water=2026-12-08T20:19:58+00:00, asked_since=2026-12-08T19:19:58+00:00
+    [20261208-29c5c8] silver       ok in  20.6s  orders_changes=331, restaurant_changes=0, customer_changes=5, event_messages=0, rating_records=9
+    [20261208-29c5c8] publish      ok in  12.4s  orders=1289, restaurants=40, customers_scd2=635, events=18226, events_quarantine=202, ratings=751, ratings_quarantine=9
+    [20261208-29c5c8] dbt_build    ok in   4.3s  dbt=ok
+      PASS  reconcile orders with Postgres   2026-12-08: source 162 orders / ₹92,342.91; warehouse 162 / ₹92,342.91
+      PASS  freshness                        newest order 2026-12-08 17:28 UTC, 7.0 h old (limit 26 h)
+      PASS  volume vs trailing mean          162 orders vs trailing mean 161 (+1%, limit ±50%)
+      PASS  event quarantine rate            202 quarantined of 18428 (1.10%, limit 3%)
+      PASS  dbt build                        26 nodes, 0 failed
+    [20261208-29c5c8] quality      ok in   0.6s  checks=5, warnings=0
+    [20261208-29c5c8] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=8, checks_shown=5

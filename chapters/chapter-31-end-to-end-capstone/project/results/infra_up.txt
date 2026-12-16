@@ -1,0 +1,6 @@
+debezium 3.7.1.Final already present
+debezium connector: RUNNING RUNNING
+SERVICE    STATUS
+connect    Up 15 seconds (healthy)
+kafka      Up 24 seconds (healthy)
+postgres   Up 23 seconds (healthy)

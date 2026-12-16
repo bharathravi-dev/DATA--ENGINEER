@@ -1,0 +1,12 @@
+== Level 1: totals ==
+(200000, 199968, 135121364.45, 135101037.37)
+
+== Level 2: per day (find where) ==
+2026-12-02: source 28,707 target 28,708 amount diff 194.31
+2026-12-03: source 28,403 target 28,406 amount diff 1,844.06
+2026-12-04: source 28,396 target 28,359 amount diff -23,286.68
+2026-12-05: source 28,519 target 28,520 amount diff 921.23
+
+== Level 3: row hashes (find which) ==
+missing in target: 37, only in target: 0, changed: 12, duplicated ids: 5
+Totals can match while rows differ (12 status changes don't move the amount): always go to level 3.

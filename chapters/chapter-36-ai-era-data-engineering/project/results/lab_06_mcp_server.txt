@@ -1,0 +1,55 @@
+Tools the agent discovers:
+  - list_metrics(): List governed metrics (with definitions) and dimensions you can group or filter by.
+  - describe_table(name): Describe a gold-layer table: purpose and columns. PII columns are hidden.
+  - query_metrics(metrics, dimensions, filters, order_by, desc, limit): Answer a business question with governed metrics. filters: [{"dimension","op","value"}],
+  - run_readonly_sql(sql): Run one read-only SELECT on the gold layer (orders, restaurants, customers, cities).
+  - search_reviews(keyword, city, limit): Find recent customer reviews containing a keyword. Text is PII-redacted.
+Resources: foodrun://schema, foodrun://metrics
+Prompts: weekly_ops_review
+
+1) query_metrics(gmv, late_rate by city, top 3 by gmv)
+city       gmv        late_rate
+---------  ---------  ---------
+Mumbai     723003.95  0.3312   
+Delhi      700311.35  0.3293   
+Bengaluru  700252.37  0.3249   
+
+2) run_readonly_sql: delivered orders per cuisine
+guarded SQL: SELECT r.cuisine, COUNT(*) AS n FROM orders AS o JOIN restaurants AS r USING (restaurant_id) WHERE o.status = 'delivered' GROUP BY 1 ORDER BY n DESC LIMIT 200
+cuisine       n  
+------------  ---
+Chinese       918
+Street Food   914
+South Indian  914
+
+3) search_reviews('call me') -> PII redacted
+  r01997 Pune: Found a hair in my idli. Disgusting. Ordered from Pune. Call me on [PHONE].
+  r01995 Mumbai: Waited 50 mins, app kept showing 'arriving soon'. Second time this week. Call me on [PHONE].
+
+4) Things the server refuses
+  run_readonly_sql{"sql": "SELECT email FROM customers"} -> is_error=True: run_readonly_sql: blocked: column 'email' is PII and blocked
+  run_readonly_sql{"sql": "DROP TABLE orders"} -> is_error=True: run_readonly_sql: blocked: read-only: only SELECT is allowed
+  query_metrics{"metrics": ["profit"]} -> is_error=True: query_metrics: unknown metric 'profit'. Known: ['aov', 'cancel_rate', 'delivered_orders', 'gmv', 'la
+  describe_table{"name": "salaries"} -> is_error=True: describe_table: unknown table 'salaries'. Tables: ['cities', 'customers', 'orders', 'restaurants']
+
+5) Resource foodrun://schema, customers columns: ['customer_id', 'city', 'signup_date']
+6) Prompt weekly_ops_review(Pune): Review last week's FoodRun operations for Pune. Use query_metrics for gmv, late_rate and cancel...
+
+Audit log (every tool call):
+tool              status   rows
+----------------  -------  ----
+query_metrics     ok       3   
+run_readonly_sql  ok       6   
+search_reviews    ok       2   
+run_readonly_sql  blocked  0   
+run_readonly_sql  blocked  0   
+query_metrics     refused  0   
+describe_table    error    0   
+
+Same server as a subprocess over stdio (how Claude Code / Claude Desktop launch it):
+protocol version: 2026-07-28
+region  orders  cancel_rate
+------  ------  -----------
+North   1009    0.0753     
+South   2986    0.069      
+West    2005    0.0663     

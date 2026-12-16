@@ -1,0 +1,5 @@
+delivered orders and net revenue by restaurant city (Snowpark, local testing):
+  Bengaluru   165    188,053.52
+  Chennai     171    202,811.43
+  Hyderabad   170    209,193.59
+  Pune        146    176,543.28

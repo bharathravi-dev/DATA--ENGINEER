@@ -1,0 +1,57 @@
+
+=== Exercise 1: November AOV by city, ratio after aggregation  [OK]
+     city  aov_right  aov_avg_of_days
+Bengaluru     534.39           529.64
+  Chennai     494.56           487.35
+Hyderabad     500.09           499.68
+     Pune     486.79           481.19
+
+=== Exercise 2: WoW net revenue by city  [OK]
+     city  this_week  last_week  wow_pct
+Hyderabad   38523.15   40339.07     -4.5
+Bengaluru   36394.51   34685.26      4.9
+     Pune   29370.54   23218.21     26.5
+  Chennai   29507.53   16759.17     76.1
+
+=== Exercise 3: Weekly x cuisine rollup re-aggregates to the same AOV and cancellation rate  [OK]
+     cuisine    aov  cancellation_rate
+     Biryani 504.07             0.0431
+     Chinese 515.09             0.0490
+North Indian 525.89             0.0495
+       Pizza 522.65             0.0465
+South Indian 523.04             0.0602
+
+=== Exercise 4: Fan-out: aggregate each fact to the join key first  [OK]
+fanned-out revenue 13,292,656.73  vs  correct 1,048,616.93 (pandas 1,048,616.93)
+
+=== Exercise 5: Freshness: fresh on Nov 15, stale on Nov 17  [OK]
+Nov 15 00:05 -> fresh=True lag=2.0 h;  Nov 17 09:00 -> fresh=False lag=58.9 h
+
+=== Exercise 6: RLS for a west manager  [OK]
+asked [Pune, Bengaluru] -> ['Pune']; asked nothing -> ['Pune']; asked Chennai -> ['__no_access__']
+
+=== Exercise 7: refund_rate metric matches pandas  [OK]
+     city  refunded_orders  all_orders  refund_rate
+Bengaluru               12         579       0.0207
+  Chennai                8         520       0.0154
+Hyderabad               14         573       0.0244
+     Pune               10         504       0.0198
+compiled SQL:
+WITH e0 AS (
+SELECT dim_restaurant.city AS city, COUNT(*) FILTER (WHERE status = 'refunded') AS refunded_orders, COUNT(*) AS all_orders
+FROM fct_orders JOIN dim_restaurant USING (restaurant_key)
+GROUP BY 1)
+SELECT city, ROUND(CAST(refunded_orders AS DOUBLE) / NULLIF(all_orders, 0), 4) AS refund_rate
+FROM e0
+ORDER BY city
+
+=== Exercise 8: 3-sigma daily revenue anomalies (window SQL == pandas rolling)  [OK]
+      date      rev   mean28    z
+2026-09-11 10110.90  4362.32 3.71
+2026-09-13 14533.80  5009.21 4.31
+2026-10-08 21387.29 12170.46 3.03
+
+=== Exercise 9: Excel change cell is a formula, not a pasted value  [OK]
+D2 = '=B2/C2-1', format 0.0%, value Excel will show = 16.3%
+
+Summary: 9 of 9 exercises check out

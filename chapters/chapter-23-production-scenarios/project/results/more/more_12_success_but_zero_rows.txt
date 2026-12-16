@@ -1,0 +1,7 @@
+7-day median 409,600, MAD 7,600
+normal                       rows   404,900  robust z     -0.4  PASS
+source export was empty      rows         0  robust z    -36.4  FAIL -> block downstream, page owner
+one region's file missing    rows   246,000  robust z    -14.5  FAIL -> block downstream, page owner
+duplicate file loaded twice  rows   812,400  robust z     35.7  FAIL -> block downstream, page owner
+
+Rules: check row counts against history (by weekday at scale), never accept 0 rows silently, and let the check fail the task so downstream jobs wait.

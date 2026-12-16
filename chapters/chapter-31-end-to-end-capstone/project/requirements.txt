@@ -1,0 +1,15 @@
+# Capstone platform (one virtualenv). Java 17+ is needed for Spark.
+pyspark==4.0.1
+delta-spark==4.0.1
+duckdb==2.0.1
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+psycopg[binary]>=3.2
+confluent-kafka>=2.6
+pandas>=2.2,<3
+pyarrow>=17
+pyyaml>=6.0
+requests>=2.32
+pytest==9.2.0
+ruff>=0.17
+# Airflow goes in its OWN virtualenv (it pins many packages). See orchestration/README.md.

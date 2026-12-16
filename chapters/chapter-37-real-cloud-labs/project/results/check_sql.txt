@@ -1,0 +1,18 @@
+platform    table                  result
+athena      silver.orders          MATCH
+athena      gold.daily_city        MATCH
+athena      gold.top_restaurants   MATCH
+bigquery    silver.orders          MATCH
+bigquery    gold.daily_city        MATCH
+bigquery    gold.top_restaurants   MATCH
+fabric      silver.orders          MATCH
+fabric      gold.daily_city        MATCH
+fabric      gold.top_restaurants   MATCH
+databricks  silver.orders          MATCH
+databricks  gold.daily_city        MATCH
+databricks  gold.top_restaurants   MATCH
+snowflake   silver.orders          MATCH
+snowflake   gold.daily_city        MATCH
+snowflake   gold.top_restaurants   MATCH
+
+all platforms match the reference

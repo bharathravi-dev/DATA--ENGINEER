@@ -1,0 +1,8 @@
+1) 1049 events; duplicates dropped by MapState: 19 (Python: 19) -> True
+2) SLA alerts (not delivered or cancelled within 45 min of being placed): 24; same orders as Python: True
+   9 never delivered (stuck after pickup), 15 delivered late
+   alert raised with status: {'delivered late': 3, 'picked_up': 21}
+   ('delivered late' = the delivery arrived after the deadline but before the watermark reached it, so the timer hadn't fired yet; the function checks event time itself)
+     order 70030: placed 13:35, alert at 14:20, delivered 14:22 (47 min)
+     order 70066: placed 13:40, alert at 14:25, delivered 14:26 (45 min)
+3) every state has TTL 3 h (OnCreateAndWrite, NeverReturnExpired): an order's state is cleaned up 3 hours after its last event even if no 'delivered' ever arrives

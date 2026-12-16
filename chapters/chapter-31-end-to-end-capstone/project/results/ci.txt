@@ -1,0 +1,19 @@
+
+== lint (ruff)
+All checks passed!
+
+== unit tests (pytest, Spark local + Delta)
+..........                                                               [100%]
+10 passed, 3 deselected in 46.68s
+
+== dbt parse (models, tests and refs are valid)
+dbt parse ok
+
+== Airflow DAG imports and has the expected tasks
+2026-12-15T19:03:20.421098Z [info     ] Filling up the DagBag from orchestration/dags [airflow.dag_processing.dagbag.DagBag] loc=dagbag.py:583
+tasks: ['bronze_api', 'bronze_kafka', 'dashboard', 'dbt_build', 'publish', 'quality', 'silver']
+
+== docker compose file is valid
+compose ok
+
+CI passed

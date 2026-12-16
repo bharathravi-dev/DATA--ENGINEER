@@ -1,0 +1,16 @@
+# SQLMesh project on DuckDB. `sqlmesh plan` shows what changed and what must be backfilled,
+# then applies it; `sqlmesh run` processes new intervals on schedule.
+gateways:
+  local:
+    connection:
+      type: duckdb
+      database: ../../data/foodrun_mesh.duckdb
+default_gateway: local
+# the database file must not be called sqlmesh.duckdb: DuckDB would confuse it with SQLMesh's state schema
+disable_anonymized_analytics: true
+model_defaults:
+  dialect: duckdb
+  start: '2026-12-01'
+  cron: '@daily'
+variables:
+  orders_path: ../../data/orders_1000000.parquet

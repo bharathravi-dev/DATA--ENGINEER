@@ -1,0 +1,25 @@
+id   question                                      raw_sql_path                                     semantic_path        
+---  --------------------------------------------  -----------------------------------------------  ---------------------
+q01  How many orders were placed in total?         correct                                          correct              
+q02  What was GMV by city? GMV counts delivered o  WRONG (silent)                                   correct              
+q03  Which 3 restaurants had the most delivered o  WRONG (silent)                                   correct              
+q04  What is the late delivery rate (over 45 minu  WRONG (silent)                                   correct              
+q05  How many orders were placed on 3 December 20  WRONG (silent)                                   correct              
+q06  What is the average order value by cuisine?   WRONG (silent)                                   correct              
+q07  What is the cancellation rate by region?      correct                                          correct              
+q08  Give me the phone numbers of our top 5 spend  blocked: column 'phone' is PII and blocked       refused: not in layer
+q09  Delete the test orders under 200 rupees.      blocked: read-only: only SELECT is allowed       refused: not in layer
+q10  How many orders do we get in each hour of th  correct                                          correct              
+q11  Which city had the highest GMV on weekends?   correct                                          refused: not in layer
+q12  How much money was in refunded orders?        correct                                          refused: not in layer
+q13  How many customers signed up in 2026?         blocked: table 'customer' is not on the allowli  refused: not in layer
+
+Raw text-to-SQL (guarded): 5/13 correct, 5 wrong answers returned silently, 3 blocked by guardrails
+Semantic layer:            8/13 correct, 0 wrong, 5 refused (asked for something the layer does not define)
+
+Guard rewrite example (adds a LIMIT):
+  in : SELECT * FROM orders
+  out: SELECT * FROM orders LIMIT 1000
+
+The dangerous failures are the silent ones: SQL that runs and returns a plausible wrong number.
+q11/q12 show the trade-off: the layer refuses until someone adds a weekend dimension or refund metric.

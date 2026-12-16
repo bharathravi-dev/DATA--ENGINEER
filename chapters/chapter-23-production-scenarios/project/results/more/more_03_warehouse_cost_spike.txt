@@ -1,0 +1,11 @@
+== Daily credits ==
+day 1-11 avg: 2.4  day 12-30 avg: 15.4
+
+== Top query patterns by cost since day 12 ==
+bi_service     SELECT * FROM silver.orders WHERE ... (live ops tile runs 27,360  credits    246.0
+analyst_a      SELECT ... FROM gold.daily_city_kpis                 runs  1,930  credits     11.6
+finance_report SELECT ... FROM gold.revenue_by_day                  runs  1,852  credits     11.5
+
+Fix: materialise the tile into a small gold table refreshed every 15 min (1/15 of runs) that scans ~1/20 of the data:
+month credits 318 -> 73 (77% lower)
+Prevent: resource monitors / budgets with alerts, query tags per dashboard, a weekly top-10 cost review.

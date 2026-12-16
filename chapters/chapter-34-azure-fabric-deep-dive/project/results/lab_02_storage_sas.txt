@@ -1,0 +1,7 @@
+1-2) landed 1051 orders as 7 blobs; after rerun: 7 blobs, 1051 rows
+     Files/raw/orders/date=2026-12-01/orders.json  46,037 bytes
+
+3) read-only SAS (1 hour): read 163 rows OK
+   write with the same token: refused (403)
+   expired token: refused (403)
+   In production prefer Entra ID (managed identities, RBAC) and user-delegation SAS over account keys.

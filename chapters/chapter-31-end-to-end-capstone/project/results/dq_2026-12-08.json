@@ -1,0 +1,32 @@
+[
+  {
+    "check": "reconcile orders with Postgres",
+    "passed": true,
+    "detail": "2026-12-08: source 162 orders / ₹92,342.91; warehouse 162 / ₹92,342.91",
+    "severity": "error"
+  },
+  {
+    "check": "freshness",
+    "passed": true,
+    "detail": "newest order 2026-12-08 17:28 UTC, 7.0 h old (limit 26 h)",
+    "severity": "error"
+  },
+  {
+    "check": "volume vs trailing mean",
+    "passed": true,
+    "detail": "162 orders vs trailing mean 161 (+1%, limit ±50%)",
+    "severity": "warn"
+  },
+  {
+    "check": "event quarantine rate",
+    "passed": true,
+    "detail": "202 quarantined of 18428 (1.10%, limit 3%)",
+    "severity": "error"
+  },
+  {
+    "check": "dbt build",
+    "passed": true,
+    "detail": "26 nodes, 0 failed",
+    "severity": "error"
+  }
+]

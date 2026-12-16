@@ -1,0 +1,33 @@
+== Requests by team and status ==
+team           status                 requests
+-------------  ---------------------  --------
+growth         200                    126     
+growth         402_budget_exceeded    74      
+intern-laptop  401_unknown_team       1       
+ops-analytics  200                    900     
+support-bot    200                    30      
+support-bot    403_model_not_allowed  1       
+support-bot    429_rate_limited       70      
+
+== Spend vs budget ==
+team           budget_usd  spent_usd  used
+-------------  ----------  ---------  ----
+ops-analytics  1.00        0.7451     75% 
+growth         0.05        0.0494     99% 
+support-bot    1.00        0.0008     0%  
+
+== Provider outage 300-420 s: who served the calls ==
+window         provider           status        attempts
+-------------  -----------------  ------------  --------
+during outage  anthropic-api      503_upstream  94      
+during outage  cloud-marketplace  200           94      
+normal         anthropic-api      200           614     
+
+PII items redacted before leaving the platform: 56 in 56 requests
+Requests flagged for prompt injection: 16 (labelled normally, routed to review)
+Served from gateway cache: 348 of 1296 log rows
+
+What the log stores for one redacted request (no raw text, only a prompt hash):
+team           model            provider       status  in_tok  out_tok  usd       redactions  prompt_sha  
+-------------  ---------------  -------------  ------  ------  -------  --------  ----------  ------------
+ops-analytics  claude-opus-5-5  anthropic-api  200     144     29       0.001156  1           d6a335d1db08

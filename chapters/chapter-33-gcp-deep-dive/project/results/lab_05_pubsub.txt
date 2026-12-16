@@ -1,0 +1,8 @@
+1) published 166 order messages to orders-fe0f32 (ordering key = city)
+   warehouse subscription received 166, acked batch by batch
+2) filtered subscription (platform = ios): 55 messages; expected 55
+3) ordering key 'Pune': 41 messages, same order as published: True
+4) fraud subscription never acks one suspicious order (simulates a crashing consumer):
+   order 1001 delivery attempts seen: [1, 2, 3, 4, 5]
+5) dead-letter topic now holds: [1001] (after max_delivery_attempts = 5)
+6) fan-out: warehouse got 166, fraud processed 165 + 1 dead-lettered: each subscription gets its own copy of every message

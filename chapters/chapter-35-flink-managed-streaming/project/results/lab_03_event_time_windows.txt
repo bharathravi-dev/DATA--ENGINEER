@@ -1,0 +1,14 @@
+1) TUMBLE 5 min, watermark = max event time - 5 s: 48 window rows, 357 of 361 placed events counted
+   dropped as late: 4 (arrived after their window closed); matches the Python simulation: True
+     e000000 Bengaluru event time 13:30:20 arrived 308 s late
+     e000819 Bengaluru event time 14:18:55 arrived 352 s late
+     e000852 Hyderabad event time 14:19:54 arrived 410 s late
+   first windows: 13:30 Bengaluru 9; 13:30 Chennai 8; 13:30 Hyderabad 7; 13:30 Pune 5
+2) watermark - 10 min: 361 of 361 counted, dropped 0; matches Python: True
+   cost: each window is emitted only when the watermark passes its end, i.e. 10 minutes after it closes
+3) HOP 15 min every 5 min: 14 windows (each event counted in 3); CUMULATE 15-min steps within 1 hour: 6 windows
+   13:00-13:45 94; 13:00-14:00 182; 14:00-14:15 88; 14:00-14:30 179
+4) DataStream: watermark 5 s + allowed lateness 5 min + side output
+   51 window results, of which 3 are updated re-fires caused by late events within the 5 min
+   1 events later than that went to the side output instead of being lost; matches Python: True
+     side output: e000852 Hyderabad event time 14:19:54 (window ended 14:20, plus 5 min lateness)

@@ -1,0 +1,9 @@
+1) watermark pattern
+   run 1 (first load): copied 163, inserted 163
+   rerun with no changes: copied 0
+   source changes: 157 new orders, 5 refunds, 2 test orders deleted
+   run 2: copied 162 (inserted 157, updated 5)
+2) source has 318 rows, target has 320: equal = False  <- the 2 deletes never arrived
+3) change tracking: rebuild the target from version 0, then apply changes incrementally
+   CHANGETABLE since version 0: 320 changed keys -> target 318 rows, source 318: equal = True
+   one more delete + one update: 2 changes (updated 1, deleted 1); equal = True

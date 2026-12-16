@@ -1,0 +1,9 @@
+       day    city  orders  revenue
+2026-12-01    Pune       1    275.0
+2026-12-02     Goa       1    300.0
+2026-12-02    Pune       1    400.0
+2026-12-02 UNKNOWN       1    150.0
+order_id                source_file        reason
+       3      orders_2026-12-01.csv    bad_amount
+       6 orders_2026-12-02_late.csv    bad_amount
+       7 orders_2026-12-02_late.csv bad_timestamp

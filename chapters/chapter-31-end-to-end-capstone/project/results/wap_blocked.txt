@@ -1,0 +1,8 @@
+live warehouse before: 1289 orders, ₹736,539.27
+write: dbt build into the private copy ok
+audit: FAIL  reconcile orders with Postgres
+audit: PASS  freshness
+audit: PASS  volume vs trailing mean
+audit: PASS  event quarantine rate
+audit: PASS  dbt build
+not published: 1 check(s) failed; live warehouse unchanged: True

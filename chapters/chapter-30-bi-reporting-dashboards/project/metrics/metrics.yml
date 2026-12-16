@@ -1,0 +1,84 @@
+# FoodRun's semantic layer: every dashboard, report and notebook uses these definitions.
+# A metric is defined once here. Lesson 04 explains each field.
+version: 1
+
+entities:
+  orders:
+    table: fct_orders
+    joins:
+      date: "JOIN dim_date USING (date_key)"
+      restaurant: "JOIN dim_restaurant USING (restaurant_key)"
+      user: "JOIN dim_user USING (user_key)"
+  sessions:
+    table: fct_sessions
+    joins:
+      date: "JOIN dim_date USING (date_key)"
+      user: "JOIN dim_user USING (user_key)"
+
+dimensions:
+  day:      {expr: dim_date.date, join: date}
+  week:     {expr: dim_date.week_start, join: date}
+  month:    {expr: "date_trunc('month', dim_date.date)::DATE", join: date}
+  city:     {expr: dim_restaurant.city, join: restaurant, entities: [orders]}
+  cuisine:  {expr: dim_restaurant.cuisine, join: restaurant, entities: [orders]}
+  user_city: {expr: dim_user.city, join: user}
+  platform: {expr: fct_sessions.platform, entities: [sessions]}
+  channel:  {expr: fct_sessions.channel, entities: [sessions]}
+
+metrics:
+  gross_order_value:
+    description: Value of all orders placed, including cancelled and refunded.
+    entity: orders
+    agg: sum
+    expr: amount
+  net_revenue:
+    description: Revenue FoodRun keeps. Delivered orders only; cancelled and refunded excluded. Finance's definition.
+    entity: orders
+    agg: sum
+    expr: amount
+    filter: "status = 'delivered'"
+  orders:
+    description: Orders placed and not cancelled (refunded orders still count as orders).
+    entity: orders
+    agg: count
+    filter: "status <> 'cancelled'"
+  delivered_orders:
+    entity: orders
+    agg: count
+    filter: "status = 'delivered'"
+  all_orders:
+    entity: orders
+    agg: count
+  cancelled_orders:
+    entity: orders
+    agg: count
+    filter: "status = 'cancelled'"
+  late_orders:
+    entity: orders
+    agg: count
+    filter: "status = 'delivered' AND is_late"
+  active_customers:
+    description: Distinct users with at least one delivered order.
+    entity: orders
+    agg: count_distinct
+    expr: user_key
+    filter: "status = 'delivered'"
+  sessions:
+    entity: sessions
+    agg: count
+  ordering_sessions:
+    entity: sessions
+    agg: count
+    filter: ordered
+  aov:
+    description: Average order value = net revenue / delivered orders.
+    ratio: [net_revenue, delivered_orders]
+  cancellation_rate:
+    description: Share of all orders that were cancelled.
+    ratio: [cancelled_orders, all_orders]
+  late_delivery_rate:
+    description: Share of delivered orders that took more than 60 minutes.
+    ratio: [late_orders, delivered_orders]
+  conversion_rate:
+    description: Share of app sessions that ended in an order.
+    ratio: [ordering_sessions, sessions]

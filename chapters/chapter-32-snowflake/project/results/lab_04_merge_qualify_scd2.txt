@@ -1,0 +1,24 @@
+
+-- the raw event log
+EVENTS  ORDERS  EXACT_DUPLICATES
+1488    726     14              
+
+MERGE #1 (inserted, updated): (Decimal('726'), Decimal('0'))   MERGE #2, same input: (Decimal('0'), Decimal('0'))
+
+-- current state per order
+STATUS     ORDERS  VALUE    
+cancelled  52      67609.35 
+delivered  652     776601.82
+refunded   22      21592.29 
+
+-- SCD2 after a batch, run twice
+CUSTOMER_ID  CITY       VALID_FROM           VALID_TO             IS_CURRENT
+1            Bengaluru  2026-11-30 00:00:00  2026-12-04 10:00:00  False     
+1            Pune       2026-12-04 10:00:00  None                 True      
+2            Hyderabad  2026-11-30 00:00:00  2026-12-04 10:00:00  False     
+2            Pune       2026-12-04 10:00:00  None                 True      
+3            Bengaluru  2026-11-30 00:00:00  2026-12-04 10:00:00  False     
+3            Pune       2026-12-04 10:00:00  None                 True      
+301          Hyderabad  2026-12-04 11:00:00  None                 True      
+
+scd2 rows 304, current rows 301 (301 customers, 3 moved)

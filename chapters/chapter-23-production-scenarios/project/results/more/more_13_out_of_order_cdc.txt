@@ -1,0 +1,4 @@
+arrival order (last write wins) : orders not showing 'delivered': 113
+by LSN (newer wins)             : orders not showing 'delivered': 0
+
+SQL version: MERGE ... WHEN MATCHED AND s.lsn > t.lsn THEN UPDATE; keep lsn (or updated_at + tie-breaker) on every row. Kafka: key by order_id so one order's events stay in one partition, in order.

@@ -44,6 +44,21 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 | 27 | Platform Engineering | [chapter-27](chapters/chapter-27-platform-engineering/README.md) | A golden-path CLI, Terraform + OPA policy gate, onboarding report | Python, delta-rs (Terraform and OPA optional) |
 | 28 | Architect Skills | [chapter-28](chapters/chapter-28-architect-skills/README.md) | FoodRun design doc, 1k to 10M orders/day, with cost | Python + PyYAML |
 
+5. **Fill the gaps** found by the [course gap report](COURSE_GAP_REPORT.md) (added 2026-12-16). Same chapter shape as above.
+
+| # | Chapter | Open this | Mini project | Runs on your laptop with |
+|---|---|---|---|---|
+| 29 | Interview Playbook | [chapter-29](chapters/chapter-29-interview-playbook/README.md) | Mock loop: SQL, design and behavioral rounds; master question index | Python, DuckDB |
+| 30 | BI, Reporting & Dashboards | [chapter-30](chapters/chapter-30-bi-reporting-dashboards/README.md) | Gold marts → semantic layer → dashboard and scheduled reports, with RLS and 18 tests | Python, DuckDB |
+| 31 | End-to-end Capstone | [chapter-31](chapters/chapter-31-end-to-end-capstone/README.md) | The whole FoodRun platform, CDC to dashboard, with failure drills | Docker (Postgres, Kafka, Debezium), PySpark, dbt, Airflow |
+| 32 | Snowflake | [chapter-32](chapters/chapter-32-snowflake/README.md) | Snowflake pipeline with streams, tasks and dynamic tables | fakesnow (local Snowflake emulator) |
+| 33 | GCP Deep Dive | [chapter-33](chapters/chapter-33-gcp-deep-dive/README.md) | Pub/Sub → Beam → BigQuery and Bigtable | GCP emulators, Beam DirectRunner |
+| 34 | Azure & Fabric Deep Dive | [chapter-34](chapters/chapter-34-azure-fabric-deep-dive/README.md) | ADLS → ADF-style pipeline → Fabric lakehouse/warehouse | Azurite, Event Hubs and Kusto emulators, SQL Server in Docker |
+| 35 | Flink & Managed Streaming | [chapter-35](chapters/chapter-35-flink-managed-streaming/README.md) | Kafka → Flink SQL → Paimon/Postgres with CDC | Docker Kafka + Flink 2.2 + Postgres |
+| 36 | AI-Era Data Engineering | [chapter-36](chapters/chapter-36-ai-era-data-engineering/README.md) | LLM enrichment pipeline with evals gate and an MCP server | Python (simulated LLM; real-API code included, not run) |
+| 37 | Real-Cloud Labs | [chapter-37](chapters/chapter-37-real-cloud-labs/README.md) | One pipeline, five platforms, readiness report | Offline checks; then free tiers and trials |
+| 38 | Extra Skills | [chapter-38](chapters/chapter-38-extra-skills/README.md) | Partner file intake: SFTP → Excel/fixed-width → reconcile → mask → load | Python, Polars, DuckDB, PySpark; JDK for Scala |
+
 Each chapter's `project/README.md` lists exactly what to install. Anything that needs a real cloud account is marked ⚠️ VERIFY or NOT RUN.
 
 All practice data uses **FoodRun**, a made-up food-delivery app.
@@ -56,13 +71,16 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 | 🔵 Intermediate (job-ready) | 6–12: Databricks, Delta, Spark, tuning, cloud deployment; Projects 1 & 2; resume | Phase 1, Phase 2, Resume |
 | 🟣 Advanced | 13–24: Kafka, streaming, Airflow, cloud tracks, DevOps, data quality, AI/RAG, interviews | Phase 3, plus extras |
 | 🟠 Architect | 25–28: architecture patterns, non-functional requirements, platform engineering, leadership | Beyond the course |
+| ➕ Gap fill | 29–38: interviews, BI, capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era, real cloud, extra skills | Beyond the course |
 
 ## Status
 
 | What | State |
 |---|---|
-| Roadmap Ch 0–28 (topic checklists) | ✅ Complete |
+| Roadmap Ch 0–38 (topic checklists) | ✅ Complete |
 | Detailed notes, Ch 1–6 | ✅ Written |
 | Detailed notes, Ch 7–28 | ✅ Written, with labs run locally on 2026-12-15 (cloud-only steps marked ⚠️ VERIFY or NOT RUN) |
+| Detailed notes, Ch 29–38 (gap fill) | ✅ Written, with labs run locally on 2026-12-15/16 |
+| 2026 updates | ✅ Ch 6, 17 and 18 have a "What's new in 2026" lesson |
 
 [ADDITIONAL_SYLLABUS.md](ADDITIONAL_SYLLABUS.md) is a shorter list of only the topics the course doesn't cover. It uses its own chapter numbers; the roadmap's numbers are the master.

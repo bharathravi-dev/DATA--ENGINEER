@@ -1,0 +1,17 @@
+== Day 1
+   pipeline run 1 (full): CT changes 167 {'I': 167, 'U': 0, 'D': 0} -> silver {'inserted': 167, 'updated': 0, 'deleted': 0} -> gold 4 rows
+   check day 1: source 167 orders ₹125,400.00 | gold 167 ₹125,400.00 | warehouse 167 ₹125,400.00 -> True
+   pipeline rerun, no changes: CT changes 0 {'I': 0, 'U': 0, 'D': 0} -> silver {'upserts': 0, 'deletes': 0} -> gold 4 rows
+   check after rerun: source 167 orders ₹125,400.00 | gold 167 ₹125,400.00 | warehouse 167 ₹125,400.00 -> True
+   real time: sent 334 events to Event Hubs, ingested 334 into the Eventhouse
+
+== Day 2
+   app: 154 new orders, 5 refunds of day-1 orders, 1 test order deleted
+   pipeline run 2 (incremental): CT changes 160 {'I': 154, 'U': 5, 'D': 1} -> silver {'inserted': 154, 'updated': 5, 'deleted': 1} -> gold 8 rows
+   check day 2: source 320 orders ₹223,784.00 | gold 320 ₹223,784.00 | warehouse 320 ₹223,784.00 -> True
+   real time: +308 events, ingested 308 (resumed from the checkpoint, no re-reads)
+   KQL order_placed by city: Bengaluru 81, Chennai 75, Hyderabad 81, Pune 84; total 321, distinct 321, orders placed 321: True
+
+   warehouse as west_manager (RLS): 1 city, 84 orders, ₹56,115.00
+
+all checks pass: True

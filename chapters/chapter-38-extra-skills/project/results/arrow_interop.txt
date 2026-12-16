@@ -1,0 +1,7 @@
+read Parquet into Polars                            127.3 ms
+DuckDB SQL over the Polars frame (no copy in)        94.0 ms
+Polars -> Arrow table                                88.1 ms
+Arrow -> pandas (Arrow-backed dtypes)                 1.1 ms
+Arrow -> pandas (NumPy dtypes, copies)              142.7 ms
+the old way: write CSV                              594.7 ms
+the old way: read CSV back                         1482.8 ms

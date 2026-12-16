@@ -1,0 +1,27 @@
+== Day 1 (2026-12-01)
+   published 340 messages (332 events, 6 duplicates, 2 poison)
+   consumer: 338 events written in 4 files, 2 to DLQ
+   load job: 338 raw rows; built core.orders and mart.daily_city
+   check day 1: mart has 166 orders, ₹118,868.00 delivered revenue; matches what the app sent: True
+   rebuild without new data changes nothing: True
+
+== Day 2 (2026-12-02)
+   published 299 events, including refunds of 5 day-1 orders
+   consumer crashed once after writing a file: 100 messages redelivered, 399 events written in 4 files
+   load job: 737 raw rows (106 duplicate event_ids, removed by QUALIFY on event_id)
+   check days 1-2: mart has 313 orders, ₹225,838.00 delivered revenue; matches what the app sent: True
+   late refunds applied to day-1 rows by MERGE: 5 of 5
+
+   DLQ holds 2 messages: ['{"event_id": "x1", "order_id": ', '{"hello": "no order here"}']
+
+order_date      city  orders  delivered  net_revenue
+2026-12-01 Bengaluru      41         37      29905.0
+2026-12-01   Chennai      30         29      21134.0
+2026-12-01 Hyderabad      54         46      33875.0
+2026-12-01      Pune      41         39      29777.0
+2026-12-02 Bengaluru      38         35      27737.0
+2026-12-02   Chennai      33         30      22245.0
+2026-12-02 Hyderabad      43         41      34380.0
+2026-12-02      Pune      33         31      26785.0
+
+all checks pass: True

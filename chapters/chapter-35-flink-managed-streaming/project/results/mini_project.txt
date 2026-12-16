@@ -1,0 +1,6 @@
+produced 1057 events (incl. 8 resent old 'picked_up' events at the end) for 352 orders to foodrun.order_events
+1) foodrun.city_revenue_5min: 48 window rows, 352 orders, ₹155,662.00; no duplicates and equal to Python: True
+2) Paimon order_status: 352 orders {'cancelled': 17, 'delivered': 326, 'picked_up': 9}; equal to latest-by-event-time: True
+   8 orders would be wrong with 'last arrival wins' (an older event arrived after a newer one); 'sequence.field' = 'ts' keeps the newest by event time
+3) foodrun.sla_alerts: 24 alerts (9 still stuck at pickup, 15 delivered after the deadline); same orders as Python, each once: True
+all checks pass: True

@@ -1,0 +1,18 @@
+== Tenant sizes ==
+largest tenant: 130,958 rows (26%); smallest: 1,714 rows
+top 5 tenants hold 56% of rows
+
+== Isolation ==
+tenant 7 sees (15451, 10500916.38); matches its own rows only: True
+injection attempt (SELECT tenant_id, count(*) FROM orders WHERE ...) returns tenants: [7]
+blocked: DELETE FROM orders             -> read-only
+blocked: SELECT * FROM pg_catalog.pg_ta -> tables not allowed: {'pg_tables'}
+
+== Noisy neighbour: rows scanned per dashboard refresh ==
+tenant  1: 130,958 rows  (quota idea: credits/day proportional to plan, queue big queries)
+tenant 25:   3,776 rows  (quota idea: credits/day proportional to plan, queue big queries)
+tenant 50:   1,714 rows  (quota idea: credits/day proportional to plan, queue big queries)
+
+== Layout: files if partitioned by tenant and day ==
+partition files: 1,500; with < 1,000 rows: 1,407 -> small-file problem
+Better: partition by day, cluster/sort by tenant_id (Z-order / liquid clustering); dedicated tables only for the few largest tenants or regulated ones.

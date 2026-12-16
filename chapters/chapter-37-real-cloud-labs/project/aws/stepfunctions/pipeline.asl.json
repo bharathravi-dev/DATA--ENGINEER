@@ -1,0 +1,245 @@
+{
+  "Comment": "FoodRun daily pipeline: Glue silver -> Athena Iceberg gold -> row-count gate",
+  "StartAt": "RunGlueSilver",
+  "TimeoutSeconds": 3600,
+  "States": {
+    "RunGlueSilver": {
+      "Type": "Task",
+      "Comment": "raw JSON -> silver Parquet. .sync waits for the job to finish.",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "${GlueJobName}",
+        "Arguments": {
+          "--RAW_PATH": "s3://${Bucket}/raw",
+          "--SILVER_PATH": "s3://${Bucket}/silver/orders",
+          "--REJECT_PATH": "s3://${Bucket}/rejects/orders",
+          "--RUN_DATE.$": "$$.Execution.StartTime"
+        }
+      },
+      "TimeoutSeconds": 1200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.glue",
+      "Next": "DeleteDailyCity"
+    },
+    "DeleteDailyCity": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "DELETE FROM foodrun_gold.daily_city",
+        "WorkGroup": "${WorkGroup}",
+        "QueryExecutionContext": {
+          "Database": "foodrun_gold"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Athena.TooManyRequestsException",
+            "Athena.InternalServerException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.athena",
+      "Next": "InsertDailyCity"
+    },
+    "InsertDailyCity": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "INSERT INTO foodrun_gold.daily_city SELECT s.order_date, r.city, count(*) AS orders, count_if(s.status = 'delivered') AS delivered, round(sum(s.amount) FILTER (WHERE s.status = 'delivered'), 2) AS revenue, round(avg(date_diff('second', s.placed_ts, s.delivered_ts) / 60.0) FILTER (WHERE s.status = 'delivered'), 2) AS avg_delivery_min FROM foodrun_silver.orders s JOIN foodrun_raw.restaurants r ON r.restaurant_id = s.restaurant_id GROUP BY s.order_date, r.city",
+        "WorkGroup": "${WorkGroup}",
+        "QueryExecutionContext": {
+          "Database": "foodrun_gold"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Athena.TooManyRequestsException",
+            "Athena.InternalServerException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.athena",
+      "Next": "DeleteTopRestaurants"
+    },
+    "DeleteTopRestaurants": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "DELETE FROM foodrun_gold.top_restaurants",
+        "WorkGroup": "${WorkGroup}",
+        "QueryExecutionContext": {
+          "Database": "foodrun_gold"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Athena.TooManyRequestsException",
+            "Athena.InternalServerException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.athena",
+      "Next": "InsertTopRestaurants"
+    },
+    "InsertTopRestaurants": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "INSERT INTO foodrun_gold.top_restaurants SELECT city, restaurant_id, name, revenue, rnk FROM ( SELECT r.city, r.restaurant_id, r.name, round(sum(s.amount), 2) AS revenue, row_number() OVER (PARTITION BY r.city ORDER BY sum(s.amount) DESC, r.restaurant_id) AS rnk FROM foodrun_silver.orders s JOIN foodrun_raw.restaurants r ON r.restaurant_id = s.restaurant_id WHERE s.status = 'delivered' GROUP BY r.city, r.restaurant_id, r.name ) x WHERE rnk <= 3",
+        "WorkGroup": "${WorkGroup}",
+        "QueryExecutionContext": {
+          "Database": "foodrun_gold"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Athena.TooManyRequestsException",
+            "Athena.InternalServerException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.athena",
+      "Next": "CountGoldRows"
+    },
+    "CountGoldRows": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "SELECT count(*) AS n FROM foodrun_gold.daily_city",
+        "WorkGroup": "${WorkGroup}",
+        "QueryExecutionContext": {
+          "Database": "foodrun_gold"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Athena.TooManyRequestsException",
+            "Athena.InternalServerException"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "ResultPath": "$.athena",
+      "Next": "GetRowCount"
+    },
+    "GetRowCount": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:getQueryResults",
+      "Parameters": {
+        "QueryExecutionId.$": "$.athena.QueryExecution.QueryExecutionId"
+      },
+      "ResultSelector": {
+        "n.$": "States.StringToJson($.ResultSet.Rows[1].Data[0].VarCharValue)"
+      },
+      "ResultPath": "$.gold",
+      "Next": "GoldNotEmpty"
+    },
+    "GoldNotEmpty": {
+      "Type": "Choice",
+      "Comment": "A job that 'succeeds' but writes zero rows is the most common silent failure.",
+      "Choices": [
+        {
+          "Variable": "$.gold.n",
+          "NumericGreaterThan": 0,
+          "Next": "PipelineSucceeded"
+        }
+      ],
+      "Default": "GoldIsEmpty"
+    },
+    "GoldIsEmpty": {
+      "Type": "Fail",
+      "Error": "GoldEmpty",
+      "Cause": "gold.daily_city has 0 rows after refresh"
+    },
+    "PipelineFailed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "a step failed; see $.error in the execution history"
+    },
+    "PipelineSucceeded": {
+      "Type": "Succeed"
+    }
+  }
+}

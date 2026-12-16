@@ -1,0 +1,5 @@
+# Chapter 35 labs. PyFlink 2.2 supports Python 3.9-3.12 (not 3.13 yet). Docker and Java 17 or 21 are needed.
+apache-flink==2.2.2
+confluent-kafka>=2.6
+psycopg[binary]>=3.2
+pytest==9.2.0

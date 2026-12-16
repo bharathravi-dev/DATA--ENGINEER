@@ -1,0 +1,12 @@
+panes emitted (city, count so far, timing):
+  window 19:00-19:10  Chennai  1  ON_TIME
+  window 19:00-19:10  Pune     3  ON_TIME
+  window 19:00-19:10  Pune     4  LATE
+  window 19:10-19:20  Pune     1  ON_TIME
+
+Pune 19:00-19:10 really had 5 orders (19:01, 19:04, 19:05, 19:07, 19:08).
+- ON_TIME pane: 3 (19:01, 19:04, 19:08 arrived before the watermark passed 19:10)
+- LATE pane: 4 (19:07 arrived when the watermark was 19:13, within 5 min allowed lateness;
+  accumulating mode re-emits the full count, so the sink must UPSERT, not add)
+- 19:05 arrived when the watermark was 19:16 (> 19:10 + 5 min): dropped from this window.
+Streaming numbers are provisional; a daily batch job over all data fixes them.

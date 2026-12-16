@@ -1,6 +1,6 @@
 # SQLite — Architecture, Configuration & Efficiency Guide
 
-> Command reference: [sqlite.md](./sqlite.md)
+> Command reference: [sqlite.md](../sqlite.md)
 > Versions covered: SQLite 3.24 through 3.45+. In-process embedded database; no server process. Last verified: 2026-12-10
 
 ## ⚡ Efficiency at a Glance

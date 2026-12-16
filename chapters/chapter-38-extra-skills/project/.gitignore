@@ -1,0 +1,10 @@
+.venv/
+data/
+scala/classes/
+scala/out/
+target/
+__pycache__/
+.pytest_cache/
+*.duckdb
+*.duckdb.wal
+.prefect/

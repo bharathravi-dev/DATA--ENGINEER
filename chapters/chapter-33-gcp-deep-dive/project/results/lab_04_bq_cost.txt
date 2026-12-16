@@ -1,0 +1,17 @@
+table: 3,000,000 rows, 365 daily partitions, clustered by city
+
+query                                                        bytes billed     cost  at 30B rows
+SELECT * FROM orders                                          429,209,128    $0.00       $24.40
+SELECT * FROM orders LIMIT 10                                 429,209,128    $0.00       $24.40
+SELECT city, SUM(amount) FROM orders GROUP BY city             51,753,945    $0.00        $2.94
+... WHERE order_date >= '2026-12-25'  (partition filter)        1,452,871    $0.00        $0.08
+... and city = 'Pune'  (cluster filter)                           498,029    $0.00        $0.03
+
+LIMIT changed nothing; 2 columns instead of 9 cut bytes 8.3x; the partition filter another 36x (7 of 365 days, plus the order_date column it reads); clustering another 2.9x.
+
+on-demand vs a 100-slot Enterprise baseline reservation, per month (730 h):
+  reservation $4,380/month = on-demand price of 701 TiB scanned
+     50 TiB/month scanned: on-demand $      306  vs reservation $4,380  -> on-demand
+    300 TiB/month scanned: on-demand $    1,869  vs reservation $4,380  -> on-demand
+   1500 TiB/month scanned: on-demand $    9,369  vs reservation $4,380  -> reservation
+  (editions also autoscale above the baseline, billed per slot-second with a 1-minute minimum)

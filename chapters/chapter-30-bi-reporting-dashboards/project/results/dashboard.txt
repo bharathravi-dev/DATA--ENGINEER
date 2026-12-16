@@ -1,0 +1,7 @@
+wrote results/foodrun_exec_dashboard.html (week 2026-11-02)
+  Net revenue                   133795.7300  prev 115001.7100
+  Orders                           277.0000  prev 228.0000
+  Average order value              495.5397  prev 515.7027
+  Cancellation rate                  0.0673  prev 0.0539
+  Late deliveries (> 60 min)         0.1630  prev 0.1435
+  Session conversion                 0.1921  prev 0.1708

@@ -486,3 +486,77 @@ aws rds describe-db-parameters --db-parameter-group-name <pg-name> --source user
 **Official docs:** [Install SQL Server on Linux (Ubuntu)](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-ubuntu) · [Configure SQL Server container images with environment variables](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-environment-variables) · [mssql-conf](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-mssql-conf) · [Performance best practices for SQL Server on Linux](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-performance-best-practices) · [Database Engine service startup options](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/database-engine-service-startup-options) · [Instant file initialization](https://learn.microsoft.com/en-us/sql/relational-databases/databases/database-instant-file-initialization) · [Azure SQL MI update policy](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy)
 
 ---
+
+<!-- Sections C-O are placeholders so links in this guide resolve. Replace each one when the section is written. -->
+
+## C. Configuration Reference
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+### C.1 Memory
+
+Key setting: `max server memory (MB)`. Never leave the default (`2147483647`); leave room for the OS, thread stacks and other processes. Dynamic (`RECONFIGURE`).
+
+### C.7 Transactions, locking and recovery
+
+Key settings to cover: RCSI (`READ_COMMITTED_SNAPSHOT`), Accelerated Database Recovery, optimized locking (2025), delayed durability (risk of losing committed transactions on a crash), recovery model.
+
+## D. Connection Management & Pooling
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## E. Caching & Resource Optimization
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## F. Performance Tuning
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## G. Scalability & High Availability
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## H. Resource Utilization & Cost Optimization
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## I. Security & Access Management
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## J. Monitoring & Observability
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## K. Maintenance & Administration
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+### K.2 Upgrades and patching
+
+Upgrade the engine first, keep the database compatibility level, capture a Query Store baseline, then raise the level (150 = 2019, 160 = 2022, 170 = 2025).
+
+## L. Extensions, Plugins & Ecosystem
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## M. Workload Profiles (Production-Ready Configurations)
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## N. Troubleshooting & Anti-Patterns
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## O. Quick Reference & Checklists
+
+> **Planned: not written yet** (see the handbook's [PROGRESS.md](../../PROGRESS.md)). Until it is, use the [command file](../sqlserver.md) and the Microsoft Learn pages in [Sources](#sources).
+
+## Sources
+
+- [SQL Server documentation (Microsoft Learn)](https://learn.microsoft.com/en-us/sql/sql-server/)
+- [Server memory configuration options](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/server-memory-server-configuration-options)
+- [Install SQL Server on Linux (Ubuntu)](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-ubuntu)
+- [mssql-conf](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-mssql-conf)
+- [Azure SQL documentation](https://learn.microsoft.com/en-us/azure/azure-sql/)

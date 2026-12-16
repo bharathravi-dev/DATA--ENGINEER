@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+*.duckdb
+# Terraform: never commit state, plans, provider downloads or real variable files
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+# Databricks bundle working folder
+.databricks/

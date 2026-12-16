@@ -1,7 +1,7 @@
 # Chapter 28: Architect Skills Beyond Technology
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-28-architect-skills-beyond-technology) (Part G: Architect). This is the last chapter.
-> Previous: [Chapter 27: Platform Engineering & Operating Model](../chapter-27-platform-engineering/README.md) · Next: back to the [roadmap](../../DATA_ENGINEERING_ROADMAP.md) for the certifications and your checklist
+> Previous: [Chapter 27: Platform Engineering & Operating Model](../chapter-27-platform-engineering/README.md) · Next: [Chapter 29: Interview Playbook](../chapter-29-interview-playbook/README.md) (gap-fill chapters 29–38), or back to the [roadmap](../../DATA_ENGINEERING_ROADMAP.md)
 
 ## Why this chapter matters
 - **Architects are judged by decisions other people can follow.** A great design that nobody understands, funds or reviews doesn't get built.

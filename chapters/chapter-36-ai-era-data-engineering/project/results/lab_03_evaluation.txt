@@ -1,0 +1,33 @@
+Gold set: 300 reviews, 50 per category (frozen, hand-labelled)
+
+Gate: {'macro_f1': 0.9, 'min_class_recall': 0.85, 'refund_recall': 0.95}
+system                         accuracy  macro_f1  worst_class    worst_recall  refund_recall  gate
+-----------------------------  --------  --------  -------------  ------------  -------------  ----
+rules (keywords)               0.550     0.565     praise         0.28          -              FAIL
+tf-idf + logistic regression   1.000     1.000     late_delivery  1.00          -              PASS
+claude-opus-5-5 (simulated)    0.953     0.957     late_delivery  0.92          1.00           PASS
+claude-sonnet-5-5 (simulated)  0.933     0.934     app_payment    0.90          1.00           PASS
+claude-haiku-5-5 (simulated)   0.900     0.905     app_payment    0.78          1.00           FAIL
+
+Confusion matrix, claude-opus-5-5 (simulated); rows = gold, cols = predicted
+gold\pred  late_deli  food_qual  wrong_or_  rider  app_payme  praise
+---------  ---------  ---------  ---------  -----  ---------  ------
+late_deli  46         3          0          0      0          0     
+food_qual  0          46         4          0      0          0     
+wrong_or_  0          2          48         0      0          0     
+rider      1          0          0          49     0          0     
+app_payme  2          0          0          0      48         0     
+praise     0          0          0          0      0          49    
+
+== Prompt v2 candidate (adds 'be concise'; simulated side effect on rider reviews) ==
+v2 accuracy 0.840 (v1 0.953); gate FAIL: ['macro_f1 0.840 < 0.9', 'recall[rider] 0.42 < 0.85']
+rider recall 0.98 -> 0.42; the change is blocked before deploy.
+Note: the gold set is template-generated, so TF-IDF memorises it. Real reviews are messier; always run the cheap baseline first, and keep the LLM only if it beats the baseline on the gate.
+
+== Confidence routing (claude-opus-5-5, simulated) ==
+threshold  auto_labelled  accuracy_on_auto  to_humans
+---------  -------------  ----------------  ---------
+0.0        99%            0.960             2        
+0.6        97%            0.986             10       
+0.7        46%            0.978             162      
+0.8        34%            0.981             197      

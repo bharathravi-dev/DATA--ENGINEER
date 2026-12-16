@@ -1,0 +1,14 @@
+
+-- path access and casts
+ORDER_ID  STATUS     CUSTOMER_ID  CITY       N_ITEMS
+1         placed     24           Bengaluru  3      
+1         delivered  24           Bengaluru  3      
+2         placed     237          Chennai    1      
+2         delivered  237          Chennai    1      
+3         placed     170          Bengaluru  2      
+
+-- FLATTEN: one row per order line
+ORDERS  LINES  UNITS  GROSS_VALUE
+726     1785   3546   865803.46  
+
+python check: gross value 865,803.46  matches: True

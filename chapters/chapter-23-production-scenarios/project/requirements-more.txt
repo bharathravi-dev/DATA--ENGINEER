@@ -1,0 +1,6 @@
+# extra packages for labs/more_*.py (no Spark needed)
+duckdb>=1.1
+pandas
+numpy
+pyarrow
+deltalake==1.7.0

@@ -1,0 +1,17 @@
+objects under gs://foodrun-raw/orders/ (rows, bytes):
+  dt=2026-12-01   166 rows   46,922 bytes
+  dt=2026-12-02   147 rows   41,978 bytes
+  dt=2026-12-03   154 rows   43,056 bytes
+  dt=2026-12-04   142 rows   38,877 bytes
+  dt=2026-12-05   143 rows   39,099 bytes
+  dt=2026-12-06   133 rows   36,552 bytes
+  dt=2026-12-07   143 rows   39,277 bytes
+rows landed 1028; after rerun 1028 (objects 7 -> 7): deterministic names make reruns safe
+
+lifecycle rules on the bucket:
+  after    30 days -> NEARLINE
+  after    90 days -> COLDLINE
+  after  2555 days -> Delete
+
+50 GB/day of raw files, 1 year kept: all Standard $365/month, with lifecycle $115/month (68% less)
+(minimum storage durations apply: Nearline 30 d, Coldline 90 d, Archive 365 d, plus retrieval fees)

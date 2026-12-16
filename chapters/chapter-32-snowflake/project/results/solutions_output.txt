@@ -1,0 +1,34 @@
+
+-- 1) top 2 SKUs by units in each city
+CITY       SKU    UNITS
+Bengaluru  CHI-7  36   
+Bengaluru  PIZ-1  29   
+Chennai    SOU-2  36   
+Chennai    SOU-6  35   
+Hyderabad  CHI-6  43   
+Hyderabad  NOR-3  38   
+Pune       CHI-2  38   
+Pune       NOR-9  29   
+=== Exercise 1: top SKUs per city  [OK]
+
+
+-- 2) refunds after delivery
+REFUNDS  AVG_HOURS_AFTER_DELIVERY
+22       25.3                    
+=== Exercise 2: refund count matches  [OK]
+
+-- 3) exact duplicate events: snowflake 14, python 14
+=== Exercise 3: duplicates found by QUALIFY  [OK]
+
+-- 4) order 1 rebuilt: [{'sku': 'PIZ-5', 'qty': 1}, {'sku': 'BIR-6', 'qty': 1}, {'sku': 'PIZ-8', 'qty': 1}]
+=== Exercise 4: ARRAY_AGG/OBJECT_CONSTRUCT round-trips FLATTEN  [OK]
+
+-- 5) XS: query 8.0 s, 10.01 credits/day
+-- 5) S: query 4.0 s, 20.02 credits/day
+-- 5) M: query 2.0 s, 40.03 credits/day
+=== Exercise 5: XS is cheapest when queries are short and steady (warehouse never suspends)  [OK]
+
+-- 6) asha (FINANCE): [('Pune', '98******10'), ('Chennai', '91******80'), ('Bengaluru', '99******55')]
+=== Exercise 6: finance can read marts but not raw  [OK]
+
+Summary: 6 of 6 exercises check out
