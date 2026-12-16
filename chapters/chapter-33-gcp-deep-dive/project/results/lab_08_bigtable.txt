@@ -1,0 +1,15 @@
+1) wrote 3000 events, key = customer#<id>#<10000000000 - unix_ts>
+2) latest 5 events for customer 42 (one prefix scan, already newest-first):
+     customer#000042#8203863504  view_menu
+     customer#000042#8203863628  order_placed
+     customer#000042#8203863661  add_to_cart
+     customer#000042#8203864252  order_placed
+     customer#000042#8203864382  checkout
+   matches the newest 5 in Python: True
+
+3) 2,000 writes in one busy minute, table split into 4 tablets (by key range):
+   timestamp first   ts#customer              t0:100%  t1:  0%  t2:  0%  t3:  0%
+   customer first    customer#rev_ts          t0: 26%  t1: 26%  t2: 25%  t3: 24%
+   hashed prefix     h(c)%4#customer#rev_ts   t0: 24%  t1: 28%  t2: 23%  t3: 25%
+   Timestamp-first sends every write in that minute to one tablet (one node). Lead with a
+   high-cardinality id, or a hash/salt prefix when the id itself is sequential.

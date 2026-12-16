@@ -1,0 +1,12 @@
+built 10,000,000 raw rows in 1.4s
+rollup: 2,190 rows (day x city), built in 0.19s
+
+8-tile dashboard, best of 3:
+  raw fact (10,000,000 rows) :    528.9 ms
+  daily x city rollup   :      8.6 ms   (61x faster)
+  result cache hit      :    0.046 ms
+  same answers raw vs rollup: True
+
+refresh after one new day:
+  incremental (one day) :      5.1 ms
+  full rebuild          :    188.6 ms   (37x slower)

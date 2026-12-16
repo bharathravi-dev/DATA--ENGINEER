@@ -1,0 +1,64 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunGlue",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartJobRun",
+        "glue:GetJobRun",
+        "glue:BatchStopJobRun"
+      ],
+      "Resource": [
+        "arn:aws:glue:ap-south-1:111122223333:job/foodrun-silver"
+      ]
+    },
+    {
+      "Sid": "RunAthena",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:StopQueryExecution"
+      ],
+      "Resource": [
+        "arn:aws:athena:ap-south-1:111122223333:workgroup/foodrun-lab"
+      ]
+    },
+    {
+      "Sid": "Catalog",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetPartitions",
+        "glue:UpdateTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:ap-south-1:111122223333:catalog",
+        "arn:aws:glue:ap-south-1:111122223333:database/foodrun_raw",
+        "arn:aws:glue:ap-south-1:111122223333:database/foodrun_silver",
+        "arn:aws:glue:ap-south-1:111122223333:database/foodrun_gold",
+        "arn:aws:glue:ap-south-1:111122223333:table/foodrun_raw/*",
+        "arn:aws:glue:ap-south-1:111122223333:table/foodrun_silver/*",
+        "arn:aws:glue:ap-south-1:111122223333:table/foodrun_gold/*"
+      ]
+    },
+    {
+      "Sid": "AthenaData",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": [
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1",
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+day 1: revenue    6,728,709  checks: PASS
+day 2: revenue    6,706,981  checks: PASS
+day 3: revenue    4,718,704  checks: FAIL -> quarantine batch: amount null rate 30.0%; unexpected columns ['order_amount']
+
+Fix: quarantine the batch, map order_amount -> amount (coalesce), reload day 3, tell the producer.
+Prevent: data contracts in CI for producers, schema registry compatibility rules, null-rate and volume checks that fail the load instead of logging a warning.

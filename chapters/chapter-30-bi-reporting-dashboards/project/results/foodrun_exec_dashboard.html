@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodRun executive dashboard</title>
+<style>
+.viz-root{color-scheme:light;--page:#f9f9f9;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;
+  --grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);--good:#006c10;--bad:#c22c2d;
+  --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--wash-1:rgba(37,125,224,.10)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#0b0b0b;
+  --surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
+  --border:rgba(255,255,255,.10);--good:#53c556;--bad:#eb6263;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;
+  --wash-1:rgba(51,140,237,.12)}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;
+  --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--good:#53c556;--bad:#eb6263;
+  --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--wash-1:rgba(51,140,237,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;padding:24px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-secondary);font-size:13px}
+.fresh{font-size:12px;color:var(--text-secondary);border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--surface-1)}
+.fresh.stale{color:var(--bad);border-color:var(--bad)}
+label{font-size:13px;color:var(--text-secondary)}
+select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--axis);background:var(--surface-1);color:var(--text-primary)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi .label{font-size:13px;color:var(--text-secondary)}
+.kpi .value{font-size:28px;font-weight:600;margin:6px 0 4px}
+.kpi .delta{font-size:13px}
+.delta.good{color:var(--good)} .delta.bad{color:var(--bad)} .delta.flat{color:var(--text-secondary)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.card h2{font-size:15px;margin:0 0 2px} .card .sub{margin-bottom:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tick{font-size:11px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}
+.dlabel{font-size:12px;fill:var(--text-primary)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+details{margin-top:8px;font-size:12px} summary{cursor:pointer;color:var(--text-secondary)}
+table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 10px 3px 0;text-align:right;border-bottom:1px solid var(--grid)} td:first-child,th:first-child{text-align:left}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:10}
+#tip b{font-size:13px}
+.hit{fill:transparent;cursor:crosshair}
+footer{margin-top:16px;font-size:12px;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div><h1>FoodRun executive dashboard</h1>
+  <div class="sub" id="weeklabel"></div></div>
+  <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div class="fresh" id="fresh"></div>
+    <label>City <select id="city"></select></label>
+  </div>
+</header>
+<section class="kpis" id="kpis"></section>
+<section class="grid2">
+  <div class="card"><h2>Daily net revenue</h2><div class="sub">Delivered orders, INR, with the 7-day average</div>
+    <div id="c_daily"></div><div class="legend" id="l_daily"></div><details><summary>Table view</summary><div id="t_daily"></div></details></div>
+  <div class="card"><h2>Weekly session conversion by platform</h2><div class="sub">% of app sessions that ended in an order</div>
+    <div id="c_conv"></div><div class="legend" id="l_conv"></div><details><summary>Table view</summary><div id="t_conv"></div></details></div>
+  <div class="card"><h2>Net revenue by cuisine</h2><div class="sub">All weeks, INR</div>
+    <div id="c_cuisine"></div><details><summary>Table view</summary><div id="t_cuisine"></div></details></div>
+  <div class="card"><h2>Checkout funnel</h2><div class="sub">All app sessions</div>
+    <div id="c_funnel"></div><details><summary>Table view</summary><div id="t_funnel"></div></details></div>
+</section>
+<footer id="foot"></footer>
+<div id="tip" role="tooltip"></div>
+</div>
+<script>
+const D = {"week": "2026-11-02", "prev_week": "2026-10-26", "max_order_ts": "2026-11-14 22:04", "loaded_at": "2026-12-15 17:55", "cities": {"All": {"kpis": [{"key": "net_revenue", "label": "Net revenue", "fmt": "inr", "value": 133795.73, "prev": 115001.71}, {"key": "orders", "label": "Orders", "fmt": "int", "value": 277.0, "prev": 228.0}, {"key": "aov", "label": "Average order value", "fmt": "inr", "value": 495.5397, "prev": 515.7027}, {"key": "cancellation_rate", "label": "Cancellation rate", "fmt": "pct_bad", "value": 0.0673, "prev": 0.0539}, {"key": "late_delivery_rate", "label": "Late deliveries (> 60 min)", "fmt": "pct_bad", "value": 0.163, "prev": 0.1435}, {"key": "conversion_rate", "label": "Session conversion", "fmt": "pct", "value": 0.1921, "prev": 0.1708}], "daily": [["2026-09-01", 1260.74, null], ["2026-09-02", 3414.07, null], ["2026-09-03", 3949.6, null], ["2026-09-04", 5543.63, null], ["2026-09-05", 4921.37, null], ["2026-09-06", 5188.95, null], ["2026-09-07", 2864.01, 3877.48], ["2026-09-08", 4548.23, 4347.12], ["2026-09-09", 6722.0, 4819.68], ["2026-09-10", 5210.58, 4999.82], ["2026-09-11", 10110.9, 5652.29], ["2026-09-12", 6376.48, 5860.16], ["2026-09-13", 14533.8, 7195.14], ["2026-09-14", 10479.63, 8283.09], ["2026-09-15", 10918.58, 9193.14], ["2026-09-16", 11883.71, 9930.53], ["2026-09-17", 8469.86, 10396.14], ["2026-09-18", 14912.49, 11082.08], ["2026-09-19", 10460.67, 11665.53], ["2026-09-20", 12073.0, 11313.99], ["2026-09-21", 14119.68, 11834.0], ["2026-09-22", 14104.05, 12289.07], ["2026-09-23", 14259.35, 12628.44], ["2026-09-24", 6753.08, 12383.19], ["2026-09-25", 10675.35, 11777.88], ["2026-09-26", 12524.94, 12072.78], ["2026-09-27", 15676.39, 12587.55], ["2026-09-28", 9940.76, 11990.56], ["2026-09-29", 11389.86, 11602.82], ["2026-09-30", 13126.56, 11440.99], ["2026-10-01", 14578.29, 12558.88], ["2026-10-02", 12667.82, 12843.52], ["2026-10-03", 12969.31, 12907.0], ["2026-10-04", 15948.63, 12945.89], ["2026-10-05", 18327.27, 14143.96], ["2026-10-06", 14250.87, 14552.68], ["2026-10-07", 14031.02, 14681.89], ["2026-10-08", 21387.29, 15654.6], ["2026-10-09", 9172.48, 15155.27], ["2026-10-10", 16486.77, 15657.76], ["2026-10-11", 15473.22, 15589.85], ["2026-10-12", 15137.04, 15134.1], ["2026-10-13", 11044.72, 14676.08], ["2026-10-14", 18059.53, 15251.58], ["2026-10-15", 20189.27, 15080.43], ["2026-10-16", 15727.05, 16016.8], ["2026-10-17", 20474.88, 16586.53], ["2026-10-18", 20118.22, 17250.1], ["2026-10-19", 18844.32, 17779.71], ["2026-10-20", 16850.74, 18609.14], ["2026-10-21", 18796.39, 18714.41], ["2026-10-22", 20549.25, 18765.84], ["2026-10-23", 17785.81, 19059.94], ["2026-10-24", 14355.49, 18185.75], ["2026-10-25", 18165.35, 17906.76], ["2026-10-26", 11657.92, 16880.14], ["2026-10-27", 19810.8, 17303.0], ["2026-10-28", 19195.23, 17359.98], ["2026-10-29", 17323.72, 16899.19], ["2026-10-30", 20639.3, 17306.83], ["2026-10-31", 12433.76, 17032.3], ["2026-11-01", 13940.98, 16428.82], ["2026-11-02", 16254.03, 17085.4], ["2026-11-03", 13894.34, 16240.19], ["2026-11-04", 25054.35, 17077.21], ["2026-11-05", 20036.44, 17464.74], ["2026-11-06", 16149.16, 16823.29], ["2026-11-07", 25982.23, 18758.79], ["2026-11-08", 16425.18, 19113.68], ["2026-11-09", 21485.05, 19860.96], ["2026-11-10", 15623.18, 20107.94], ["2026-11-11", 17013.67, 18959.27], ["2026-11-12", 18870.41, 18792.7], ["2026-11-13", 14088.9, 18498.37], ["2026-11-14", 24934.93, 18348.76]], "cuisine": [["North Indian", 217193.86], ["Biryani", 208180.57], ["South Indian", 208171.72], ["Chinese", 207579.88], ["Pizza", 207490.9]], "funnel": [["App sessions", 12450], ["Reached checkout", 2459], ["Ordered", 2176]], "conv": {"android": [["2026-09-07", 19.63], ["2026-09-14", 20.88], ["2026-09-21", 16.96], ["2026-09-28", 16.24], ["2026-10-05", 15.6], ["2026-10-12", 17.38], ["2026-10-19", 14.81], ["2026-10-26", 14.93], ["2026-11-02", 19.63]], "ios": [["2026-09-07", 19.71], ["2026-09-14", 24.29], ["2026-09-21", 26.35], ["2026-09-28", 22.35], ["2026-10-05", 23.5], ["2026-10-12", 24.62], ["2026-10-19", 23.98], ["2026-10-26", 24.43], ["2026-11-02", 25.41]], "web": [["2026-09-07", 5.71], ["2026-09-14", 7.1], ["2026-09-21", 7.28], ["2026-09-28", 7.18], ["2026-10-05", 9.39], ["2026-10-12", 7.81], ["2026-10-19", 12.88], ["2026-10-26", 9.16], ["2026-11-02", 6.01]]}}, "Bengaluru": {"kpis": [{"key": "net_revenue", "label": "Net revenue", "fmt": "inr", "value": 36394.51, "prev": 34685.26}, {"key": "orders", "label": "Orders", "fmt": "int", "value": 73.0, "prev": 67.0}, {"key": "aov", "label": "Average order value", "fmt": "inr", "value": 519.9216, "prev": 541.9572}, {"key": "cancellation_rate", "label": "Cancellation rate", "fmt": "pct_bad", "value": 0.0988, "prev": 0.029}, {"key": "late_delivery_rate", "label": "Late deliveries (> 60 min)", "fmt": "pct_bad", "value": 0.2143, "prev": 0.1719}, {"key": "conversion_rate", "label": "Session conversion", "fmt": "pct", "value": 0.2109, "prev": 0.1971}], "daily": [["2026-09-01", 816.67, null], ["2026-09-02", 724.9, null], ["2026-09-03", 1404.91, null], ["2026-09-04", 1731.06, null], ["2026-09-05", 859.53, null], ["2026-09-06", 1564.66, null], ["2026-09-07", 1498.9, 1228.66], ["2026-09-08", 1132.37, 1273.76], ["2026-09-09", 2125.88, 1473.9], ["2026-09-10", 1368.02, 1468.63], ["2026-09-11", 2681.34, 1604.39], ["2026-09-12", 0.0, 1481.6], ["2026-09-13", 3868.37, 1810.7], ["2026-09-14", 3231.02, 2058.14], ["2026-09-15", 4538.65, 2544.75], ["2026-09-16", 1956.35, 2520.54], ["2026-09-17", 1544.02, 2545.68], ["2026-09-18", 5193.89, 2904.61], ["2026-09-19", 3366.75, 3385.58], ["2026-09-20", 2826.95, 3236.8], ["2026-09-21", 4739.58, 3452.31], ["2026-09-22", 6037.2, 3666.39], ["2026-09-23", 6333.47, 4291.69], ["2026-09-24", 2837.22, 4476.44], ["2026-09-25", 2561.43, 4100.37], ["2026-09-26", 5210.07, 4363.7], ["2026-09-27", 5616.17, 4762.16], ["2026-09-28", 2278.5, 4410.58], ["2026-09-29", 2023.13, 3837.14], ["2026-09-30", 2851.82, 3339.76], ["2026-10-01", 4987.64, 3646.97], ["2026-10-02", 1358.35, 3475.1], ["2026-10-03", 2565.6, 3097.32], ["2026-10-04", 5173.84, 3034.13], ["2026-10-05", 5823.68, 3540.58], ["2026-10-06", 2750.48, 3644.49], ["2026-10-07", 3983.1, 3806.1], ["2026-10-08", 5850.73, 3929.4], ["2026-10-09", 1906.04, 4007.64], ["2026-10-10", 4005.72, 4213.37], ["2026-10-11", 2464.06, 3826.26], ["2026-10-12", 1484.42, 3206.36], ["2026-10-13", 3117.77, 3258.83], ["2026-10-14", 7291.91, 3731.52], ["2026-10-15", 2108.94, 3196.98], ["2026-10-16", 4918.69, 3627.36], ["2026-10-17", 9423.16, 4401.28], ["2026-10-18", 4214.82, 4651.39], ["2026-10-19", 3202.4, 4896.81], ["2026-10-20", 3128.79, 4898.39], ["2026-10-21", 4209.93, 4458.1], ["2026-10-22", 3311.42, 4629.89], ["2026-10-23", 2701.2, 4313.1], ["2026-10-24", 4163.54, 3561.73], ["2026-10-25", 3071.36, 3398.38], ["2026-10-26", 3876.32, 3494.65], ["2026-10-27", 6261.4, 3942.17], ["2026-10-28", 6950.81, 4333.72], ["2026-10-29", 4048.32, 4438.99], ["2026-10-30", 5309.48, 4811.6], ["2026-10-31", 2930.57, 4635.47], ["2026-11-01", 5308.36, 4955.04], ["2026-11-02", 3598.99, 4915.42], ["2026-11-03", 3918.61, 4580.73], ["2026-11-04", 4445.15, 4222.78], ["2026-11-05", 2798.33, 4044.21], ["2026-11-06", 6087.67, 4155.38], ["2026-11-07", 9388.92, 5078.0], ["2026-11-08", 6156.84, 5199.22], ["2026-11-09", 5286.13, 5440.24], ["2026-11-10", 1440.63, 5086.24], ["2026-11-11", 4520.89, 5097.06], ["2026-11-12", 4300.02, 5311.59], ["2026-11-13", 4249.56, 5049.0], ["2026-11-14", 6901.33, 4693.63]], "cuisine": [["South Indian", 59703.81], ["Chinese", 57802.82], ["North Indian", 57068.68], ["Pizza", 55174.18], ["Biryani", 48169.26]], "funnel": [["App sessions", 3167], ["Reached checkout", 645], ["Ordered", 579]], "conv": {"android": [["2026-09-07", 9.68], ["2026-09-14", 20.41], ["2026-09-21", 21.54], ["2026-09-28", 15.0], ["2026-10-05", 16.48], ["2026-10-12", 15.34], ["2026-10-19", 13.46], ["2026-10-26", 16.22], ["2026-11-02", 19.08]], "ios": [["2026-09-07", 20.29], ["2026-09-14", 23.3], ["2026-09-21", 31.68], ["2026-09-28", 26.53], ["2026-10-05", 23.36], ["2026-10-12", 26.76], ["2026-10-19", 23.53], ["2026-10-26", 26.56], ["2026-11-02", 32.14]], "web": [["2026-09-07", 5.56], ["2026-09-14", 3.57], ["2026-09-21", 7.5], ["2026-09-28", 5.77], ["2026-10-05", 9.52], ["2026-10-12", 2.86], ["2026-10-19", 6.67], ["2026-10-26", 14.86], ["2026-11-02", 4.23]]}}, "Chennai": {"kpis": [{"key": "net_revenue", "label": "Net revenue", "fmt": "inr", "value": 29507.53, "prev": 16759.17}, {"key": "orders", "label": "Orders", "fmt": "int", "value": 60.0, "prev": 38.0}, {"key": "aov", "label": "Average order value", "fmt": "inr", "value": 491.7922, "prev": 452.9505}, {"key": "cancellation_rate", "label": "Cancellation rate", "fmt": "pct_bad", "value": 0.0323, "prev": 0.1364}, {"key": "late_delivery_rate", "label": "Late deliveries (> 60 min)", "fmt": "pct_bad", "value": 0.1833, "prev": 0.1892}, {"key": "conversion_rate", "label": "Session conversion", "fmt": "pct", "value": 0.1737, "prev": 0.1306}], "daily": [["2026-09-01", 444.07, null], ["2026-09-02", 2427.48, null], ["2026-09-03", 0.0, null], ["2026-09-04", 1367.34, null], ["2026-09-05", 2299.26, null], ["2026-09-06", 1065.37, null], ["2026-09-07", 977.76, 1225.9], ["2026-09-08", 3207.97, 1620.74], ["2026-09-09", 1714.9, 1518.94], ["2026-09-10", 1474.27, 1729.55], ["2026-09-11", 3214.11, 1993.38], ["2026-09-12", 2287.57, 1991.71], ["2026-09-13", 4758.49, 2519.3], ["2026-09-14", 4319.24, 2996.65], ["2026-09-15", 1268.31, 2719.56], ["2026-09-16", 3070.67, 2913.24], ["2026-09-17", 2062.21, 2997.23], ["2026-09-18", 3515.73, 3040.32], ["2026-09-19", 2599.62, 3084.9], ["2026-09-20", 4343.05, 3025.55], ["2026-09-21", 2882.99, 2820.37], ["2026-09-22", 4326.8, 3257.3], ["2026-09-23", 3365.27, 3299.38], ["2026-09-24", 2572.13, 3372.23], ["2026-09-25", 1621.35, 3101.6], ["2026-09-26", 3101.38, 3173.28], ["2026-09-27", 3319.0, 3026.99], ["2026-09-28", 4205.69, 3215.95], ["2026-09-29", 3809.51, 3142.05], ["2026-09-30", 2374.55, 3000.52], ["2026-10-01", 4022.65, 3207.73], ["2026-10-02", 1557.42, 3198.6], ["2026-10-03", 3473.03, 3251.69], ["2026-10-04", 4857.22, 3471.44], ["2026-10-05", 4543.29, 3519.67], ["2026-10-06", 4045.81, 3553.42], ["2026-10-07", 1879.86, 3482.75], ["2026-10-08", 2514.97, 3267.37], ["2026-10-09", 2738.39, 3436.08], ["2026-10-10", 3561.32, 3448.69], ["2026-10-11", 3265.8, 3221.35], ["2026-10-12", 5195.71, 3314.55], ["2026-10-13", 4481.69, 3376.82], ["2026-10-14", 3121.42, 3554.19], ["2026-10-15", 4777.03, 3877.34], ["2026-10-16", 1793.88, 3742.41], ["2026-10-17", 4174.03, 3829.94], ["2026-10-18", 5046.71, 4084.35], ["2026-10-19", 3488.27, 3840.43], ["2026-10-20", 3159.05, 3651.48], ["2026-10-21", 6754.25, 4170.46], ["2026-10-22", 4877.26, 4184.78], ["2026-10-23", 6275.83, 4825.06], ["2026-10-24", 3459.11, 4722.93], ["2026-10-25", 7263.36, 5039.59], ["2026-10-26", 2294.21, 4869.01], ["2026-10-27", 3512.07, 4919.44], ["2026-10-28", 2667.72, 4335.65], ["2026-10-29", 4735.96, 4315.47], ["2026-10-30", 2837.38, 3824.26], ["2026-10-31", 711.83, 3431.79], ["2026-11-01", 0.0, 2394.17], ["2026-11-02", 5490.24, 2850.74], ["2026-11-03", 3227.99, 2810.16], ["2026-11-04", 6142.79, 3306.6], ["2026-11-05", 5999.98, 3487.17], ["2026-11-06", 2710.95, 3469.11], ["2026-11-07", 4309.46, 3983.06], ["2026-11-08", 1626.12, 4215.36], ["2026-11-09", 5249.36, 4180.95], ["2026-11-10", 5068.56, 4443.89], ["2026-11-11", 4077.34, 4148.82], ["2026-11-12", 4357.43, 3914.17], ["2026-11-13", 2190.5, 3839.82], ["2026-11-14", 4445.55, 3859.27]], "cuisine": [["Chinese", 55038.51], ["North Indian", 54882.15], ["Biryani", 49431.35], ["South Indian", 46536.59], ["Pizza", 44090.29]], "funnel": [["App sessions", 3139], ["Reached checkout", 591], ["Ordered", 520]], "conv": {"android": [["2026-09-07", 25.51], ["2026-09-14", 18.63], ["2026-09-21", 16.52], ["2026-09-28", 15.44], ["2026-10-05", 12.88], ["2026-10-12", 16.92], ["2026-10-19", 19.33], ["2026-10-26", 10.53], ["2026-11-02", 17.42]], "ios": [["2026-09-07", 15.56], ["2026-09-14", 25.71], ["2026-09-21", 23.44], ["2026-09-28", 22.62], ["2026-10-05", 25.3], ["2026-10-12", 23.42], ["2026-10-19", 22.54], ["2026-10-26", 18.92], ["2026-11-02", 24.29]], "web": [["2026-09-07", 5.17], ["2026-09-14", 8.11], ["2026-09-21", 9.09], ["2026-09-28", 7.04], ["2026-10-05", 12.0], ["2026-10-12", 11.36], ["2026-10-19", 15.38], ["2026-10-26", 9.46], ["2026-11-02", 5.88]]}}, "Hyderabad": {"kpis": [{"key": "net_revenue", "label": "Net revenue", "fmt": "inr", "value": 38523.15, "prev": 40339.07}, {"key": "orders", "label": "Orders", "fmt": "int", "value": 86.0, "prev": 75.0}, {"key": "aov", "label": "Average order value", "fmt": "inr", "value": 464.1343, "prev": 537.8543}, {"key": "cancellation_rate", "label": "Cancellation rate", "fmt": "pct_bad", "value": 0.0549, "prev": 0.0385}, {"key": "late_delivery_rate", "label": "Late deliveries (> 60 min)", "fmt": "pct_bad", "value": 0.1084, "prev": 0.1467}, {"key": "conversion_rate", "label": "Session conversion", "fmt": "pct", "value": 0.2162, "prev": 0.1871}], "daily": [["2026-09-03", 1194.39, null], ["2026-09-04", 172.15, null], ["2026-09-05", 1020.45, null], ["2026-09-06", 618.18, null], ["2026-09-07", 387.35, null], ["2026-09-08", 0.0, null], ["2026-09-09", 1232.58, 660.73], ["2026-09-10", 831.49, 608.89], ["2026-09-11", 2230.46, 902.93], ["2026-09-12", 2312.19, 1087.46], ["2026-09-13", 2434.3, 1346.91], ["2026-09-14", 1836.64, 1553.95], ["2026-09-15", 2110.34, 1855.43], ["2026-09-16", 3340.03, 2156.49], ["2026-09-17", 2862.0, 2446.57], ["2026-09-18", 2741.24, 2519.53], ["2026-09-19", 2865.72, 2598.61], ["2026-09-20", 2455.37, 2601.62], ["2026-09-21", 3091.77, 2780.92], ["2026-09-22", 998.93, 2622.15], ["2026-09-23", 4081.9, 2728.13], ["2026-09-24", 1134.71, 2481.38], ["2026-09-25", 3548.23, 2596.66], ["2026-09-26", 2937.91, 2606.97], ["2026-09-27", 3593.97, 2769.63], ["2026-09-28", 2777.0, 2724.66], ["2026-09-29", 1646.36, 2817.15], ["2026-09-30", 2952.84, 2655.86], ["2026-10-01", 3131.85, 2941.17], ["2026-10-02", 6088.06, 3304.0], ["2026-10-03", 2343.2, 3219.04], ["2026-10-04", 4314.17, 3321.93], ["2026-10-05", 5467.2, 3706.24], ["2026-10-06", 5143.57, 4205.84], ["2026-10-07", 3655.04, 4306.16], ["2026-10-08", 8852.12, 5123.34], ["2026-10-09", 2434.01, 4601.33], ["2026-10-10", 2846.56, 4673.24], ["2026-10-11", 4965.8, 4766.33], ["2026-10-12", 4656.11, 4650.46], ["2026-10-13", 2751.11, 4308.68], ["2026-10-14", 2198.21, 4100.56], ["2026-10-15", 4420.05, 3467.41], ["2026-10-16", 4976.88, 3830.67], ["2026-10-17", 3908.01, 3982.31], ["2026-10-18", 4588.3, 3928.38], ["2026-10-19", 8478.89, 4474.49], ["2026-10-20", 6097.61, 4952.56], ["2026-10-21", 4805.07, 5324.97], ["2026-10-22", 7901.54, 5822.33], ["2026-10-23", 5404.29, 5883.39], ["2026-10-24", 3417.25, 5813.28], ["2026-10-25", 2565.0, 5524.24], ["2026-10-26", 3126.22, 4759.57], ["2026-10-27", 7877.58, 5013.85], ["2026-10-28", 5467.59, 5108.5], ["2026-10-29", 5519.42, 4768.19], ["2026-10-30", 7628.1, 5085.88], ["2026-10-31", 4322.94, 5215.26], ["2026-11-01", 6397.22, 5762.72], ["2026-11-02", 4275.68, 5926.93], ["2026-11-03", 3656.39, 5323.91], ["2026-11-04", 9931.03, 5961.54], ["2026-11-05", 4055.45, 5752.4], ["2026-11-06", 5945.56, 5512.04], ["2026-11-07", 6417.96, 5811.33], ["2026-11-08", 4241.08, 5503.31], ["2026-11-09", 3417.23, 5380.67], ["2026-11-10", 5936.21, 5706.36], ["2026-11-11", 4335.08, 4906.94], ["2026-11-12", 7137.99, 5347.3], ["2026-11-13", 4380.25, 5123.69], ["2026-11-14", 8886.56, 5476.34]], "cuisine": [["Pizza", 61523.62], ["Biryani", 60336.82], ["Chinese", 57881.22], ["North Indian", 54415.46], ["South Indian", 51616.82]], "funnel": [["App sessions", 3183], ["Reached checkout", 659], ["Ordered", 573]], "conv": {"android": [["2026-09-07", 18.18], ["2026-09-14", 24.05], ["2026-09-21", 16.84], ["2026-09-28", 16.67], ["2026-10-05", 15.66], ["2026-10-12", 16.18], ["2026-10-19", 11.43], ["2026-10-26", 18.09], ["2026-11-02", 21.03]], "ios": [["2026-09-07", 19.15], ["2026-09-14", 24.07], ["2026-09-21", 29.23], ["2026-09-28", 17.59], ["2026-10-05", 26.0], ["2026-10-12", 25.64], ["2026-10-19", 28.91], ["2026-10-26", 25.17], ["2026-11-02", 25.88]], "web": [["2026-09-07", 5.56], ["2026-09-14", 7.89], ["2026-09-21", 6.25], ["2026-09-28", 8.62], ["2026-10-05", 5.45], ["2026-10-12", 5.77], ["2026-10-19", 20.0], ["2026-10-26", 5.97], ["2026-11-02", 10.71]]}}, "Pune": {"kpis": [{"key": "net_revenue", "label": "Net revenue", "fmt": "inr", "value": 29370.54, "prev": 23218.21}, {"key": "orders", "label": "Orders", "fmt": "int", "value": 58.0, "prev": 48.0}, {"key": "aov", "label": "Average order value", "fmt": "inr", "value": 515.2726, "prev": 494.0045}, {"key": "cancellation_rate", "label": "Cancellation rate", "fmt": "pct_bad", "value": 0.0794, "prev": 0.04}, {"key": "late_delivery_rate", "label": "Late deliveries (> 60 min)", "fmt": "pct_bad", "value": 0.1579, "prev": 0.0638}, {"key": "conversion_rate", "label": "Session conversion", "fmt": "pct", "value": 0.1641, "prev": 0.1629}], "daily": [["2026-09-02", 261.69, null], ["2026-09-03", 1350.3, null], ["2026-09-04", 2273.08, null], ["2026-09-05", 742.13, null], ["2026-09-06", 1940.74, null], ["2026-09-07", 0.0, null], ["2026-09-08", 207.89, 967.98], ["2026-09-09", 1648.64, 1166.11], ["2026-09-10", 1536.8, 1192.75], ["2026-09-11", 1984.99, 1151.6], ["2026-09-12", 1776.72, 1299.4], ["2026-09-13", 3472.64, 1518.24], ["2026-09-14", 1092.73, 1674.34], ["2026-09-15", 3001.28, 2073.4], ["2026-09-16", 3516.66, 2340.26], ["2026-09-17", 2001.63, 2406.66], ["2026-09-18", 3461.63, 2617.61], ["2026-09-19", 1628.58, 2596.45], ["2026-09-20", 2447.63, 2450.02], ["2026-09-21", 3405.34, 2780.39], ["2026-09-22", 2741.12, 2743.23], ["2026-09-23", 478.71, 2309.23], ["2026-09-24", 209.02, 2053.15], ["2026-09-25", 2944.34, 1979.25], ["2026-09-26", 1275.58, 1928.82], ["2026-09-27", 3147.25, 2028.77], ["2026-09-28", 679.57, 1639.37], ["2026-09-29", 3910.86, 1806.48], ["2026-09-30", 4947.35, 2444.85], ["2026-10-01", 2436.15, 2763.01], ["2026-10-02", 3663.99, 2865.82], ["2026-10-03", 4587.48, 3338.95], ["2026-10-04", 1603.4, 3118.4], ["2026-10-05", 2493.1, 3377.48], ["2026-10-06", 2311.01, 3148.93], ["2026-10-07", 4513.02, 3086.88], ["2026-10-08", 4169.47, 3334.5], ["2026-10-09", 2094.04, 3110.22], ["2026-10-10", 6073.17, 3322.46], ["2026-10-11", 4777.56, 3775.91], ["2026-10-12", 3800.8, 3962.72], ["2026-10-13", 694.15, 3731.74], ["2026-10-14", 5447.99, 3865.31], ["2026-10-15", 8883.25, 4538.71], ["2026-10-16", 4037.6, 4816.36], ["2026-10-17", 2969.68, 4373.0], ["2026-10-18", 6268.39, 4585.98], ["2026-10-19", 3674.76, 4567.97], ["2026-10-20", 4465.29, 5106.71], ["2026-10-21", 3027.14, 4760.87], ["2026-10-22", 4459.03, 4128.84], ["2026-10-23", 3404.49, 4038.4], ["2026-10-24", 3315.59, 4087.81], ["2026-10-25", 5265.63, 3944.56], ["2026-10-26", 2361.17, 3756.91], ["2026-10-27", 2159.75, 3427.54], ["2026-10-28", 4109.11, 3582.11], ["2026-10-29", 3020.02, 3376.54], ["2026-10-30", 4864.34, 3585.09], ["2026-10-31", 4468.42, 3749.78], ["2026-11-01", 2235.4, 3316.89], ["2026-11-02", 2889.12, 3392.31], ["2026-11-03", 3091.35, 3525.39], ["2026-11-04", 4535.38, 3586.29], ["2026-11-05", 7182.68, 4180.96], ["2026-11-06", 1404.98, 3686.76], ["2026-11-07", 5865.89, 3886.4], ["2026-11-08", 4401.14, 4195.79], ["2026-11-09", 7532.33, 4859.11], ["2026-11-10", 3177.78, 4871.45], ["2026-11-11", 4080.36, 4806.45], ["2026-11-12", 3074.97, 4219.64], ["2026-11-13", 3268.59, 4485.87], ["2026-11-14", 4701.49, 4319.52]], "cuisine": [["North Indian", 50827.57], ["South Indian", 50314.5], ["Biryani", 50243.14], ["Pizza", 46702.81], ["Chinese", 36857.33]], "funnel": [["App sessions", 2961], ["Reached checkout", 564], ["Ordered", 504]], "conv": {"android": [["2026-09-07", 21.82], ["2026-09-14", 21.18], ["2026-09-21", 12.5], ["2026-09-28", 17.39], ["2026-10-05", 16.91], ["2026-10-12", 20.19], ["2026-10-19", 15.83], ["2026-10-26", 14.04], ["2026-11-02", 20.19]], "ios": [["2026-09-07", 23.4], ["2026-09-14", 24.53], ["2026-09-21", 18.18], ["2026-09-28", 23.73], ["2026-10-05", 19.35], ["2026-10-12", 21.35], ["2026-10-19", 19.51], ["2026-10-26", 26.97], ["2026-11-02", 17.14]], "web": [["2026-09-07", 10.0], ["2026-09-14", 6.9], ["2026-09-21", 4.88], ["2026-09-28", 7.14], ["2026-10-05", 9.76], ["2026-10-12", 10.17], ["2026-10-19", 8.2], ["2026-10-26", 4.26], ["2026-11-02", 4.23]]}}}, "definitions": {"net_revenue": "Revenue FoodRun keeps. Delivered orders only; cancelled and refunded excluded. Finance's definition.", "orders": "Orders placed and not cancelled (refunded orders still count as orders).", "aov": "Average order value = net revenue / delivered orders.", "cancellation_rate": "Share of all orders that were cancelled.", "late_delivery_rate": "Share of delivered orders that took more than 60 minutes.", "conversion_rate": "Share of app sessions that ended in an order."}};
+const NS = "http://www.w3.org/2000/svg";
+const inr = v => "₹" + Math.round(v).toLocaleString("en-IN");
+const inrC = v => v >= 1e5 ? "₹" + (v/1e5).toFixed(v >= 1e6 ? 0 : 1) + "L" : v >= 1000 ? "₹" + Math.round(v/1000) + "K" : "₹" + Math.round(v);
+const pct = v => (v * 100).toFixed(1) + "%";
+const fmt = (f, v) => f === "inr" ? inr(v) : f === "int" ? Math.round(v).toLocaleString("en-IN") : pct(v);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const txt = (parent, x, y, s, cls, anchor) => { const t = el("text", {x, y, class: cls || "tick", "text-anchor": anchor || "start"}, parent); t.textContent = s; return t; };
+const tip = document.getElementById("tip");
+function showTip(ev, rows) {
+  tip.replaceChildren();
+  rows.forEach(([strong, rest], i) => { const d = document.createElement("div"); const b = document.createElement("b");
+    b.textContent = strong; d.appendChild(b); if (rest) d.appendChild(document.createTextNode(" " + rest)); tip.appendChild(d); });
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, ev.clientY - tip.offsetHeight - 10);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function table(id, head, rows) {
+  const t = document.createElement("table"); const tr = document.createElement("tr");
+  head.forEach(h => { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); }); t.appendChild(tr);
+  rows.forEach(r => { const tr = document.createElement("tr"); r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
+  document.getElementById(id).replaceChildren(t);
+}
+function legend(id, items) {
+  const box = document.getElementById(id); box.replaceChildren();
+  items.forEach(([name, color]) => { const s = document.createElement("span"); const i = document.createElement("i"); i.style.background = color;
+    s.appendChild(i); s.appendChild(document.createTextNode(name)); box.appendChild(s); });
+}
+const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+
+function lineChart(id, xs, series, yfmt, tipfmt) {
+  const W = 560, H = 240, L = 52, R = 70, T = 10, B = 26;
+  const box = document.getElementById(id); box.replaceChildren();
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img"}, box);
+  const all = series.flatMap(s => s.values.filter(v => v != null));
+  const stepY = niceStep(Math.max(...all) / 4), nTicks = Math.ceil(Math.max(...all) / stepY), ymax = stepY * nTicks;
+  const x = i => L + (W - L - R) * (xs.length === 1 ? 0.5 : i / (xs.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / ymax);
+  for (let k = 0; k <= nTicks; k++) { const v = stepY * k; el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css(k ? "--grid" : "--axis"), "stroke-width": 1}, svg);
+    txt(svg, L - 6, y(v) + 4, yfmt(v), "tick", "end"); }
+  const step = Math.ceil(xs.length / 6);
+  xs.forEach((d, i) => { if (i % step === 0) txt(svg, x(i), H - 8, d.slice(5), "tick", "middle"); });
+  series.forEach(s => {
+    let dstr = ""; s.values.forEach((v, i) => { if (v == null) return; dstr += (dstr && s.values[i-1] != null ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); });
+    el("path", {d: dstr, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    let li = s.values.length - 1; while (li > 0 && s.values[li] == null) li--;
+    el("circle", {cx: x(li), cy: y(s.values[li]), r: 4, fill: s.color, stroke: css("--surface-1"), "stroke-width": 2}, svg);
+    s.endY = y(s.values[li]); s.endX = x(li); s.endV = s.values[li];
+  });
+  const ends = series.map(s => ({s, y: s.endY})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 14) ends[i].y = ends[i-1].y + 14;
+  ends.forEach(e => txt(svg, e.s.endX + 8, e.y + 4, e.s.label + " " + yfmt(e.s.endV), "dlabel"));
+  const cross = el("line", {y1: T, y2: H - B, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden"}, svg);
+  const hit = el("rect", {x: L, y: T, width: W - L - R, height: H - T - B, class: "hit", tabindex: 0}, svg);
+  const move = ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - L) / (W - L - R) * (xs.length - 1))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    showTip(ev, [[xs[i], ""], ...series.map(s => [s.values[i] == null ? "–" : tipfmt(s.values[i]), s.label])]); };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+function barChart(id, rows, color, vfmt) {
+  const W = 560, rowH = 36, L = 130, R = 80, H = rows.length * rowH + 8;
+  const box = document.getElementById(id); box.replaceChildren();
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img"}, box);
+  const max = Math.max(...rows.map(r => r[1]));
+  el("line", {x1: L, x2: L, y1: 0, y2: H - 8, stroke: css("--axis"), "stroke-width": 1}, svg);
+  rows.forEach(([name, v], i) => {
+    const w = (W - L - R) * v / max, y0 = i * rowH + 6, h = 22;
+    txt(svg, L - 8, y0 + h / 2 + 4, name, "tick", "end");
+    const p = el("path", {d: `M${L} ${y0}H${L + w - 4}a4 4 0 0 1 4 4V${y0 + h - 4}a4 4 0 0 1 -4 4H${L}Z`, fill: color}, svg);
+    txt(svg, L + w + 6, y0 + h / 2 + 4, vfmt(v), "dlabel");
+    const hit = el("rect", {x: L, y: y0 - 6, width: W - L, height: rowH, class: "hit", tabindex: 0}, svg);
+    hit.addEventListener("pointermove", ev => showTip(ev, [[vfmt(v), name]])); hit.addEventListener("pointerleave", hideTip);
+  });
+}
+
+function render(city) {
+  const C = D.cities[city];
+  const kp = document.getElementById("kpis"); kp.replaceChildren();
+  C.kpis.forEach(k => {
+    const card = document.createElement("div"); card.className = "card kpi"; card.title = D.definitions[k.key] || "";
+    const lab = document.createElement("div"); lab.className = "label"; lab.textContent = k.label;
+    const val = document.createElement("div"); val.className = "value"; val.textContent = fmt(k.fmt, k.value);
+    const del = document.createElement("div");
+    const ch = k.fmt.startsWith("pct") ? (k.value - k.prev) * 100 : (k.value - k.prev) / k.prev * 100;
+    const better = k.fmt === "pct_bad" ? ch < 0 : ch > 0;
+    const flat = Math.abs(ch) < 0.05;
+    del.className = "delta " + (flat ? "flat" : better ? "good" : "bad");
+    del.textContent = (flat ? "■ " : ch > 0 ? "▲ " : "▼ ") + (k.fmt.startsWith("pct") ? Math.abs(ch).toFixed(1) + " pts" : Math.abs(ch).toFixed(1) + "%") + " vs previous week";
+    card.append(lab, val, del); kp.appendChild(card);
+  });
+  const xs = C.daily.map(r => r[0]);
+  const s1 = css("--series-1"), s2 = css("--series-2"), s3 = css("--series-3");
+  lineChart("c_daily", xs, [{label: "Daily", color: s1, values: C.daily.map(r => r[1])},
+                            {label: "7-day avg", color: s2, values: C.daily.map(r => r[2])}], inrC, inr);
+  legend("l_daily", [["Daily", s1], ["7-day average", s2]]);
+  table("t_daily", ["Day", "Net revenue", "7-day avg"], C.daily.map(r => [r[0], inr(r[1]), r[2] == null ? "–" : inr(r[2])]));
+  const plats = Object.keys(C.conv).sort(); const colors = [s1, s2, s3];
+  const wks = C.conv[plats[0]].map(p => p[0]);
+  lineChart("c_conv", wks, plats.map((p, i) => ({label: p, color: colors[i], values: C.conv[p].map(v => v[1])})),
+            v => v.toFixed(0) + "%", v => v.toFixed(1) + "%");
+  legend("l_conv", plats.map((p, i) => [p, colors[i]]));
+  table("t_conv", ["Week", ...plats], wks.map((w, i) => [w, ...plats.map(p => C.conv[p][i][1].toFixed(1) + "%")]));
+  barChart("c_cuisine", C.cuisine, s1, inrC);
+  table("t_cuisine", ["Cuisine", "Net revenue"], C.cuisine.map(r => [r[0], inr(r[1])]));
+  barChart("c_funnel", C.funnel, s1, v => v.toLocaleString("en-IN"));
+  table("t_funnel", ["Step", "Sessions", "% of sessions"], C.funnel.map(r => [r[0], r[1].toLocaleString("en-IN"), (100 * r[1] / C.funnel[0][1]).toFixed(1) + "%"]));
+}
+
+document.getElementById("weeklabel").textContent = `KPIs: week of ${D.week} vs week of ${D.prev_week}. Hover a tile for its definition.`;
+const fresh = document.getElementById("fresh");
+fresh.textContent = `Data up to ${D.max_order_ts} · loaded ${D.loaded_at}`;
+document.getElementById("foot").textContent = "All numbers come from metrics/metrics.yml (the semantic layer). Net revenue = delivered orders only.";
+const sel = document.getElementById("city");
+Object.keys(D.cities).forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+sel.addEventListener("change", () => render(sel.value));
+render("All");
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render(sel.value));
+</script>
+</body>
+</html>

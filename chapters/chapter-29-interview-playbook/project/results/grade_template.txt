@@ -1,0 +1,11 @@
+ 25/25  README sections
+ 10/10  Tests written (3+)  (6 tests)
+ 15/15  Tests pass  (6 passed in 0.74s)
+  5/5   Dependencies pinned
+ 10/10  No hard-coded secrets
+ 10/10  Rerun safety explained and tested
+ 10/10  Bad data handled (not dropped silently)
+  5/5   Logging, not only print
+  5/5   Sample output included
+  5/5   .gitignore for outputs and venv
+TOTAL 100/100  strong

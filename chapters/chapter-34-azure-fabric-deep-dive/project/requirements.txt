@@ -1,0 +1,14 @@
+# Chapter 34 labs. Python 3.11-3.13, Docker, Java 17+ (lab 04 runs Spark).
+azure-storage-blob>=12.20
+azure-eventhub>=5.12
+azure-eventhub-checkpointstoreblob-aio>=1.1
+azure-kusto-data>=4.6
+azure-kusto-ingest>=4.6
+pymssql>=2.3
+pyspark==4.0.1
+delta-spark==4.0.1
+deltalake>=1.0
+duckdb==2.0.1
+pandas>=2.2,<3
+pyarrow>=17
+pytest==9.2.0

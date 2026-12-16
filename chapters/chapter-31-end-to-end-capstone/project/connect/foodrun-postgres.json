@@ -1,0 +1,22 @@
+{
+  "name": "foodrun-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "foodrun",
+    "database.password": "foodrun",
+    "database.dbname": "foodrun",
+    "topic.prefix": "foodrun",
+    "table.include.list": "public.customers,public.restaurants,public.orders",
+    "publication.name": "foodrun_pub",
+    "publication.autocreate.mode": "disabled",
+    "slot.name": "foodrun_slot",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "connect",
+    "tombstones.on.delete": "false",
+    "heartbeat.interval.ms": "10000"
+  }
+}

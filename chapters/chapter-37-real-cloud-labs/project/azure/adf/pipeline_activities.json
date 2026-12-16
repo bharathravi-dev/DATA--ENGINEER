@@ -1,0 +1,61 @@
+[
+  {
+    "name": "ForEachDt",
+    "type": "ForEach",
+    "description": "One Copy per arrival-date folder. isSequential=false copies folders in parallel (batchCount caps it).",
+    "typeProperties": {
+      "items": { "value": "@json(pipeline().parameters.dt_list)", "type": "Expression" },
+      "isSequential": false,
+      "batchCount": 4,
+      "activities": [
+        {
+          "name": "CopyJsonToParquet",
+          "type": "Copy",
+          "policy": { "timeout": "0.00:20:00", "retry": 2, "retryIntervalInSeconds": 60 },
+          "typeProperties": {
+            "source": {
+              "type": "JsonSource",
+              "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false },
+              "formatSettings": { "type": "JsonReadSettings" }
+            },
+            "sink": {
+              "type": "ParquetSink",
+              "storeSettings": { "type": "AzureBlobFSWriteSettings", "copyBehavior": "PreserveHierarchy" },
+              "formatSettings": { "type": "ParquetWriteSettings" }
+            },
+            "enableStaging": false,
+            "dataIntegrationUnits": 2,
+            "translator": {
+              "type": "TabularTranslator",
+              "mappings": [
+                { "source": { "path": "$['event_id']" },      "sink": { "name": "event_id",      "type": "String" } },
+                { "source": { "path": "$['order_id']" },      "sink": { "name": "order_id",      "type": "String" } },
+                { "source": { "path": "$['restaurant_id']" }, "sink": { "name": "restaurant_id", "type": "Int32" } },
+                { "source": { "path": "$['rider_id']" },      "sink": { "name": "rider_id",      "type": "Int32" } },
+                { "source": { "path": "$['status']" },        "sink": { "name": "status",        "type": "String" } },
+                { "source": { "path": "$['amount']" },        "sink": { "name": "amount",        "type": "Decimal" } },
+                { "source": { "path": "$['event_ts']" },      "sink": { "name": "event_ts",      "type": "DateTime" } },
+                { "source": { "path": "$['placed_ts']" },     "sink": { "name": "placed_ts",     "type": "DateTime" } },
+                { "source": { "path": "$['delivered_ts']" },  "sink": { "name": "delivered_ts",  "type": "DateTime" } }
+              ]
+            }
+          },
+          "inputs": [
+            {
+              "referenceName": "ds_landing_order_events",
+              "type": "DatasetReference",
+              "parameters": { "dt_folder": { "value": "@concat('order_events/dt=', item())", "type": "Expression" } }
+            }
+          ],
+          "outputs": [
+            {
+              "referenceName": "ds_bronze_order_events",
+              "type": "DatasetReference",
+              "parameters": { "dt_folder": { "value": "@concat('order_events/dt=', item())", "type": "Expression" } }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

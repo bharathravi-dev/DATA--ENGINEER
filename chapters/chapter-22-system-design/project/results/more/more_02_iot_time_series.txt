@@ -1,0 +1,21 @@
+== Volume ==
+720,000 readings/hour = 17,280,000/day (200/s)
+
+== Storage per hour of data (Parquet, zstd, sorted by sensor, time) ==
+raw 10s           0.82 MB  -> 1 year:     7.2 GB
+1-min rollup      0.45 MB  -> 1 year:     3.9 GB
+1-hour rollup     0.02 MB  -> 1 year:     0.2 GB
+Typical policy: raw 30 days (hot), 1-min 1 year, 1-hour forever.
+
+== Late readings (device reconnects 15 min later) ==
+on time: 705,600  late: 14,400
+1-min buckets to recompute: 13,658 of 120,000 (11.4%) -> recompute only those buckets (MERGE by sensor_id, minute), not the hour
+
+== Alert: above 5 °C for 10 consecutive minutes ==
+sensor 0: from 19:20 for 20 min
+sensor 1: from 19:20 for 20 min
+sensor 2: from 19:20 for 20 min
+sensor 3: from 19:20 for 20 min
+sensor 4: from 19:20 for 20 min
+sensor 5: from 19:20 for 20 min
+6 alerts; sensor 7's 3-minute door-open blip correctly did not alert

@@ -1,0 +1,5 @@
+FAIL  reconcile net revenue to raw       dashboard 137,809.60 vs raw 133,795.73
+PASS  rollup == fact via semantic layer  max diff 0.0000
+FAIL  freshness                          newest order 2026-11-14 22:04:58, lag 121.9 h (limit 26 h)
+PASS  sanity ranges                      all KPIs in range
+FAIL  no missing days                    1 missing: [Timestamp('2026-09-11 00:00:00')]

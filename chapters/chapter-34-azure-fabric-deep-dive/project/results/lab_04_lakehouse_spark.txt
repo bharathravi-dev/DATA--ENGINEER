@@ -1,0 +1,10 @@
+1) bronze_orders: 1051 rows
+2) silver_orders: 1051 rows (partitioned by order_date); silver_order_items: 2617 rows
+   MERGE refunds run 1: rows updated 6, table version 0 -> 1, refunded rows 6
+   MERGE refunds run 2: rows updated 0, table version 1 -> 1, refunded rows 6
+3) gold_daily_city: 28 rows, ₹749,773.00; matches Python: True
+4) events_small: 80 parquet files after 40 appends; after OPTIMIZE ZORDER BY (city): 1 file(s) in the current version
+   history: v40 OPTIMIZE, v39 WRITE, v38 WRITE
+   time travel: version 5 had 600 rows; current has 4000
+   VACUUM ... RETAIN 168 HOURS DRY RUN: 0 files would be deleted now (old files are kept 7 days so time travel and running readers still work)
+5) append with a new column: refused: AnalysisException (schema mismatch); with mergeSchema=true: columns now ['event_id', 'city', 'value', 'tip']

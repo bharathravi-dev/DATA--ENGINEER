@@ -1,0 +1,11 @@
+  0/25  README sections  (missing: assumption, data quality, design, how to run, next, problem, trade-off)
+  0/10  Tests written (3+)  (0 tests)
+  0/15  Tests pass  (no tests to run)
+  0/5   Dependencies pinned
+  0/10  No hard-coded secrets  (1 found)
+  0/10  Rerun safety explained and tested
+  0/10  Bad data handled (not dropped silently)
+  0/5   Logging, not only print
+  0/5   Sample output included
+  0/5   .gitignore for outputs and venv
+TOTAL 0/100  weak

@@ -1,0 +1,2 @@
+wrote 1028 orders (2513 items) to data/out/orders.jsonl
+gross item value ₹770,331.00; delivered 961

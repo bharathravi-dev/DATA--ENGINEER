@@ -1,0 +1,46 @@
+✓ 1  Weekly active users per ISO week
+         week  wau
+   2026-08-31  125
+   2026-09-07  236
+   2026-09-14  329
+   2026-09-21  415
+✓ 2  % of users who ordered within 7 days of signup, by city
+        city  users  ordered_7d_pct
+   Bengaluru    357           44.26
+     Chennai    380           36.05
+   Hyderabad    392           38.52
+        Pune    371           37.47
+✓ 3  Sessions with add_to_cart but no view_restaurant before it
+    broken_sessions
+                  0
+✓ 4  Users whose first order was on their signup day, by platform
+   platform  same_day_buyers
+    android              132
+        ios              119
+        web               27
+✓ 5  Longest order-day streak per user (users with a streak of 2+)
+    user_id  longest_streak
+         18               2
+         41               2
+         48               2
+         78               2
+✓ 6  Restaurants whose November revenue (1-14) beat October (1-14) by more than 10%
+    restaurant_id     oct      nov  growth_pct
+                1 6953.87 10235.09       47.19
+                2 7677.71 10130.83       31.95
+                3 1839.58  4153.68      125.80
+                4 5071.58  7516.34       48.21
+✓ 7  Median days between first and second order, by platform
+   platform  repeaters  median_days
+    android        272         6.69
+        ios        243         5.03
+        web         46        10.00
+✓ 8  Peak order hour per city (ties -> earlier hour)
+        city  peak_hour  orders
+   Bengaluru         20     104
+     Chennai         13     100
+   Hyderabad         13     100
+        Pune         13     100
+✓ 9  PySpark top 2 restaurants per city
+✓ 10 PySpark users who never ordered
+ALL CORRECT

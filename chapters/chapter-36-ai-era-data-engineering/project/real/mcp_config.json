@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "foodrun-data": {
+      "command": "/path/to/project/.venv/bin/python",
+      "args": ["/path/to/project/foodrun_mcp.py"]
+    }
+  }
+}

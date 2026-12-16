@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: silver
+    description: Silver Delta tables published as Parquet snapshots by pipeline/publish.py.
+    meta:
+      external_location: "read_parquet('{{ env_var('FOODRUN_EXPORTS', 'exports') }}/{name}/*.parquet')"
+    tables:
+      - name: orders
+      - name: restaurants
+      - name: customers_scd2
+      - name: events
+      - name: events_quarantine
+      - name: ratings

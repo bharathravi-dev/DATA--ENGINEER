@@ -1,0 +1,8 @@
+1) snapshot phase: Postgres 200 orders ₹77,800.00 -> Paimon 200 orders ₹77,800.00: True
+2) app changes while the job runs: {'inserted': 30, 'refunded': 5, 'delivered_now': 10, 'deleted': 2}
+   Postgres 228 orders ₹85,372.00, refunded 5, placed 20
+   Paimon   228 orders ₹85,372.00, refunded 5, placed 20  -> equal: True
+   row-by-row comparison of all 228 rows: True
+3) Paimon snapshots so far: 6 {'APPEND': 6}: one APPEND per checkpoint that had data, (COMPACT snapshots appear when Paimon merges files)
+   audit_log, rows by change kind (deletes stay as -D records until compaction): {'+I': 213, '+U': 15, '-D': 2}
+4) cancelled the CDC job; the replication slot keeps the WAL position, so a restart resumes where it stopped

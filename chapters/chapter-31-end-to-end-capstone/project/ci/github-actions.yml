@@ -1,0 +1,54 @@
+# Copy to .github/workflows/capstone.yml at the repository root to run it on GitHub.
+name: capstone-ci
+on:
+  pull_request:
+    paths: ["chapters/chapter-31-end-to-end-capstone/**"]
+  push:
+    branches: [main]
+    paths: ["chapters/chapter-31-end-to-end-capstone/**"]
+
+defaults:
+  run:
+    working-directory: chapters/chapter-31-end-to-end-capstone/project
+
+jobs:
+  fast:
+    name: lint, unit tests, dbt parse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - run: pip install -r requirements.txt
+      - name: Airflow in its own venv (for the DAG import check)
+        run: |
+          python -m venv /tmp/af && /tmp/af/bin/pip install -q "apache-airflow==3.4.1" \
+            --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+      - run: ./ci/run_ci.sh
+        env: {AIRFLOW_PYTHON: /tmp/af/bin/python}
+
+  e2e:
+    name: end-to-end (Postgres + Kafka + Debezium + Spark + dbt)
+    needs: fast
+    if: github.event_name == 'push'          # slower: only after merge to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - run: pip install -r requirements.txt
+      - run: ./infra/up.sh
+      - run: ./run_demo.sh 2
+      - run: python -m pytest -q -m e2e tests
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstone-results
+          path: chapters/chapter-31-end-to-end-capstone/project/results/
+      - if: always()
+        run: ./infra/down.sh

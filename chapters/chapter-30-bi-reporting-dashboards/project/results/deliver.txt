@@ -1,0 +1,6 @@
+email: 'FoodRun weekly report: week of 2026-11-02' to leadership@foodrun.example, finance@foodrun.example
+  attachments: ['foodrun_weekly_2026-11-02.pdf', 'foodrun_weekly_2026-11-02.xlsx']
+  body: FoodRun week of 2026-11-02: net revenue ₹133,796 (+16.3% WoW), 277 orders, cancellations 6.7%. Weakest city this week: Hyderabad.
+
+The full report is attached...
+slack: status 200, text: FoodRun week of 2026-11-02: net revenue ₹133,796 (+16.3% WoW), 277 orders, cancellations 6.7%. Weakest city this week: Hyderabad.

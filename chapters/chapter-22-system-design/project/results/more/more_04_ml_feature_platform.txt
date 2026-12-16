@@ -1,0 +1,7 @@
+leaky (same-day average)       train AUC 0.804  offline test AUC 0.860  AUC on live features 0.824
+point-in-time (ASOF, 7 days)   train AUC 0.737  offline test AUC 0.824  AUC on live features 0.824
+
+The leaky model promised a higher test AUC than it delivers on live features; the point-in-time model
+reports the number production actually gets. (One feature, so live AUC is equal; with many features,
+leaky training also learns the wrong weights.)
+Rows: 40,000 orders; feature rows: 11,574

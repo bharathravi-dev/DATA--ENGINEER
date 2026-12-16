@@ -1,0 +1,19 @@
+roles a user acts with (primary role + everything below it):
+  ravi     DATA_ENGINEER  -> ['DATA_ENGINEER', 'LOADER']
+  meera    SOUTH_MANAGER  -> ['ANALYST', 'SOUTH_MANAGER']
+  etl_svc  LOADER         -> ['LOADER']
+  ceo      ANALYST        -> ['ANALYST']
+
+checks:
+  etl_svc  INSERT  RAW.ORDER_EVENTS   ALLOWED
+  etl_svc  SELECT  MARTS.ORDERS       denied
+  ravi     INSERT  RAW.ORDER_EVENTS   ALLOWED
+  ravi     SELECT  CORE.ORDERS        ALLOWED
+  meera    SELECT  MARTS.ORDERS       ALLOWED
+  meera    USAGE   WH_TRANSFORM       denied
+
+SELECT * FROM MARTS.ORDERS as each user (row access + masking policies):
+  ceo      [(1, 'Pune', '98******10'), (2, 'Chennai', '91******80'), (3, 'Bengaluru', '99******55')]
+  meera    [(2, 'Chennai', '91******80'), (3, 'Bengaluru', '99******55')]
+  ravi     ERROR ravi (DATA_ENGINEER): Object 'MARTS.ORDERS' does not exist or not authorized.
+  etl_svc  ERROR etl_svc (LOADER): Object 'MARTS.ORDERS' does not exist or not authorized.

@@ -1,0 +1,39 @@
+version: 2
+models:
+  - name: dim_restaurant
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+  - name: dim_customer
+    description: SCD2 customer dimension; one current row per customer.
+    columns:
+      - name: customer_sk
+        data_tests: [unique, not_null]
+  - name: fct_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [placed, delivered, cancelled, refunded]}
+      - name: restaurant_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_restaurant'), field: restaurant_id}
+      - name: customer_sk
+        description: Null would mean no customer version covers the order time.
+        data_tests: [not_null]
+      - name: stars
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5]}
+              config: {where: "stars is not null"}
+  - name: fct_events
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+  - name: agg_daily_city
+    data_tests:
+      - dbt_utils_free_unique_combo:
+          arguments: {columns: [order_date, city]}

@@ -1,0 +1,36 @@
+# Declarative Automation Bundle (formerly Databricks Asset Bundles) for the FoodRun pipeline.
+# Works on Databricks Free Edition: serverless only, one active pipeline per type.
+#
+#   databricks auth login --host https://<your-workspace>.cloud.databricks.com
+#   databricks bundle validate
+#   databricks bundle deploy  -t dev
+#   databricks bundle run     -t dev foodrun_daily       # job -> pipeline update
+#   databricks bundle destroy -t dev                     # removes pipeline, job and their tables
+#
+# NOT RUN here: needs a Free Edition workspace. tests/test_databricks.py checks the structure.
+bundle:
+  name: foodrun_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog (Free Edition gives you "workspace"; setup.sql creates "foodrun")
+    default: foodrun
+  schema:
+    default: lab
+  warehouse_id:
+    description: id of your one 2X-Small SQL warehouse (Free Edition allows one)
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+  alert_email:
+    description: who gets job failure emails
+    default: you@example.com
+
+targets:
+  dev:
+    mode: development   # prefixes names with [dev <you>], pauses schedules
+    default: true
+    workspace:
+      host: https://<your-workspace>.cloud.databricks.com

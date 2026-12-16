@@ -1,0 +1,17 @@
+1) 1049 events in, 361 'placed' kept; reduce emitted 361 running totals (one per input record: a stream never 'finishes' a group)
+   Bengaluru  final ₹ 56,192.00 from 127 orders  (127 updates)
+   Chennai    final ₹ 37,437.00 from  93 orders  (93 updates)
+   Hyderabad  final ₹ 39,598.00 from  82 orders  (82 updates)
+   Pune       final ₹ 26,374.00 from  59 orders  (59 updates)
+   matches Python: True. But only 352 distinct orders: 9 'placed' events were sent twice and counted twice (lab 04 removes them with keyed state)
+2) key_by sends each key to exactly one subtask (parallelism 2):
+   Bengaluru  -> subtask [1]
+   Chennai    -> subtask [0]
+   Hyderabad  -> subtask [0]
+   Pune       -> subtask [1]
+3) execution plan, nodes and how data moves between them:
+   [14] Source: Collection Source                      parallelism 1  input: -
+   [24] Filter, Map, _stream_key_by_map_operator       parallelism 2  input: REBALANCE
+   [25] Reduce, Map                                    parallelism 2  input: HASH
+   [21] Sink: Print to Std. Out                        parallelism 2  input: FORWARD
+   FORWARD edges can be chained into one task (no serialization); HASH edges (key_by) are network shuffles.

@@ -1,0 +1,5 @@
+history: [(0, 'WRITE'), (1, 'WRITE'), (2, 'WRITE')]
+total now (wrong): 4,590,000
+after RESTORE to version 1: 90,000
+after re-running 10:00 with fixed code: 135,000
+History is kept (the restore is a new commit), so the incident is auditable. Downstream tables built from v2 must be rebuilt too: use lineage to list them.

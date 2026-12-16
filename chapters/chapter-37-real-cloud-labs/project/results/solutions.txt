@@ -1,0 +1,7 @@
+Exercise 1: rider_on_time matches on 80 riders; worst rider 9 at 56.9% on time
+Exercise 2: all 4 mistakes fixed; the T-SQL now MATCHes on silver and both gold tables
+Exercise 3: 200 GB JSON scanned in full $22,000/month -> one dt partition $60 -> plus Parquet + column pruning $4.52
+Exercise 4: analyst policy: 5 statements, 0 lint findings, no access to raw/ or silver/
+Exercise 5: TARGET_LAG daily $3.00, hourly $72.00, 1 minute $2,160.00 a month (the minimum billing and auto-suspend dominate, not the 10 s of work)
+Exercise 6: 3 prefixes for 3 days; 1,811 events landed in a later dt= folder, which is why gold groups by placed date
+6/6 solutions passed

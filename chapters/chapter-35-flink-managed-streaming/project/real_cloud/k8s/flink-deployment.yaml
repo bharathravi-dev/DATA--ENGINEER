@@ -1,0 +1,34 @@
+# Flink Kubernetes Operator: an application-mode deployment of a FoodRun job. NOT RUN here.
+# helm repo add flink-operator-repo https://downloads.apache.org/flink/flink-kubernetes-operator-<version>/
+# helm install flink-kubernetes-operator flink-operator-repo/flink-kubernetes-operator
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: foodrun-live-ops
+spec:
+  image: registry.example.com/foodrun/flink-live-ops:1.4.0     # flink:2.2.2-java21 + job jar/py + connector jars
+  flinkVersion: v2_2
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "2"
+    state.backend.type: rocksdb
+    execution.checkpointing.interval: 60s
+    execution.checkpointing.dir: s3://foodrun-flink/checkpoints
+    execution.checkpointing.savepoint-dir: s3://foodrun-flink/savepoints
+    high-availability.type: kubernetes
+    high-availability.storageDir: s3://foodrun-flink/ha
+    restart-strategy.type: exponential-delay
+    job.autoscaler.enabled: "true"                    # operator scales parallelism from busy/backpressure metrics
+    job.autoscaler.target.utilization: "0.7"
+    job.autoscaler.stabilization.interval: 5m
+  jobManager:
+    resource: {memory: "2048m", cpu: 1}
+    replicas: 1                                        # HA standby comes from Kubernetes leader election
+  taskManager:
+    resource: {memory: "4096m", cpu: 2}
+  job:
+    jarURI: local:///opt/flink/usrlib/foodrun-live-ops.jar
+    parallelism: 4
+    upgradeMode: savepoint                             # spec change -> stop with savepoint -> redeploy -> restore
+    state: running
+    savepointTriggerNonce: 0                           # bump to take a manual savepoint

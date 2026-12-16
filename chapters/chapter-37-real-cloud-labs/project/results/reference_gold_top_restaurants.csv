@@ -1,0 +1,16 @@
+city,restaurant_id,name,revenue,rnk
+Bengaluru,26,Bowl Co 26,313728.8,1
+Bengaluru,36,Biryani House 36,309284.65,2
+Bengaluru,6,Biryani House 6,308325.71,3
+Chennai,17,Tandoor Hub 17,318875.41,1
+Chennai,47,Bowl Co 47,303271.45,2
+Chennai,22,Bowl Co 22,301792.53,3
+Hyderabad,38,Biryani House 38,294292.68,1
+Hyderabad,3,Tandoor Hub 3,292893.66,2
+Hyderabad,13,Bowl Co 13,291842.96,3
+Mumbai,9,Biryani House 9,326603.74,1
+Mumbai,39,Bowl Co 39,299073.12,2
+Mumbai,19,Biryani House 19,298288.62,3
+Pune,5,Biryani House 5,311185.92,1
+Pune,15,Biryani House 15,307129.02,2
+Pune,45,Bowl Co 45,306320.73,3

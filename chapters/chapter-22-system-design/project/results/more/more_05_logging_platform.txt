@@ -1,0 +1,12 @@
+== Measured on 200,000 lines ==
+avg JSON line 180 B; gzip ratio 6.2x; Parquet+zstd ratio 10.2x
+
+== Sizing: 48,000 lines/s ==
+raw: 745 GB/day; DEBUG is 60% of lines
+sample DEBUG at 10%: 343 GB/day
+
+== Monthly storage cost by tier (illustrative prices) ==
+hot: 7 days searchable                     $      937
+warm: days 8-30 Parquet, query on demand   $       18
+cold: 1 year Parquet, archive tier         $       52
+total                                      $    1,006   vs keeping 1 year of raw logs hot: $106,102

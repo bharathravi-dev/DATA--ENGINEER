@@ -1,0 +1,40 @@
+
+=== Exercise 1: T-SQL: top 2 SKUs per city (ROW_NUMBER)  [OK]
+Bengaluru  chicken biryani    193
+Bengaluru  masala dosa        186
+Chennai    masala dosa        185
+Chennai    filter coffee      172
+Hyderabad  veg biryani        185
+Hyderabad  gulab jamun        183
+Pune       idli               166
+Pune       veg biryani        166
+
+=== Exercise 2: T-SQL: revenue share by city with AT TIME ZONE  [OK]
+Bengaluru  ₹194,266.00   25.8%
+Hyderabad  ₹190,186.00   25.2%
+Chennai    ₹184,983.00   24.5%
+Pune       ₹184,475.00   24.5%
+
+=== Exercise 3: KQL: delivered orders and revenue per IST day  [OK]
+2026-12-01   153 orders  ₹126,399.00
+2026-12-02   139 orders  ₹105,341.00
+2026-12-03   143 orders  ₹105,653.00
+2026-12-04   121 orders  ₹93,658.00
+2026-12-05   146 orders  ₹111,739.00
+2026-12-06   126 orders  ₹95,705.00
+2026-12-07   143 orders  ₹115,415.00
+
+=== Exercise 4: KQL: busiest 3 IST hours  [OK]
+22:00 IST  189 orders
+21:00 IST  178 orders
+20:00 IST  175 orders
+
+=== Exercise 5: Delta: undo an UPDATE without WHERE with RESTORE  [OK]
+after the bad update: {'cancelled': 1051}
+after RESTORE TO VERSION 0: {'cancelled': 80, 'delivered': 971}
+history: v2 RESTORE, v1 UPDATE, v0 WRITE
+
+=== Exercise 6: T-SQL: finance role reads all rows, masked phones, no writes  [OK]
+priya (finance): 50 customers, 4 cities, phone shown as 'xxxx', UPDATE denied
+
+Summary: 6 of 6 exercises check out

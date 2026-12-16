@@ -24,6 +24,7 @@ The dbt labs run on a **real dbt-core project with DuckDB as the warehouse**, so
 | [09-dbt-databricks-snowflake-ci.md](09-dbt-databricks-snowflake-ci.md) ⭐⭐ | Profiles for cloud warehouses, adapter configs, environments, slim CI | lab 09 | 1 hr |
 | [10-ingestion-tools.md](10-ingestion-tools.md) | Fivetran, Airbyte, Glue, DMS, ADF; sync modes and their blind spots | lab 10 | 45 min |
 | [11-mini-project-foodrun-warehouse.md](11-mini-project-foodrun-warehouse.md) ⭐⭐ | **Mini project:** two syncs, verified marts, bad data stopped, idempotent reruns | project | 2 hrs |
+| [16-whats-new-2026.md](16-whats-new-2026.md) | 2026 updates: Snowflake Iceberg v3, Openflow, Datastream, Semantic View Autopilot, CoCo; dbt Fusion status | | 20 min |
 | [12-exercises.md](12-exercises.md) | 24 exercises | | |
 | [13-solutions.md](13-solutions.md) | Solutions (10 checked by a script) | | |
 | [14-interview-questions.md](14-interview-questions.md) | 26 interview questions + rapid-fire | | |

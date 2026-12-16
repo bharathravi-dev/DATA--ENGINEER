@@ -1,0 +1,12 @@
+batch 1: 726 orders, net revenue 776,601.82  (python 726, 776,601.82)  match: True
+COPY order_events.json: Copy executed with 0 files processed.
+COPY order_events_2026-12-08.json: LOADED
+batch 2: 746 orders, net revenue 790,351.26  (python 746, 790,351.26)  match: True
+rerun:   746 orders, net revenue 790,351.26  unchanged: True
+
+-- marts.daily_city_revenue, all days
+CITY       DELIVERED  REFUNDED  NET_REVENUE
+Bengaluru  167        9         189155.10  
+Chennai    177        10        209692.67  
+Hyderabad  174        5         213142.07  
+Pune       148        4         178361.42  

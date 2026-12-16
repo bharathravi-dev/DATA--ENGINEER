@@ -1,0 +1,33 @@
+1) revenue per SKU (UNNEST)
+   duckdb translation of the FROM clause: FROM orders AS o CROSS JOIN UNNEST(o.items) AS _t0(i)
+             sku  units  revenue
+margherita pizza  613.0 183287.0
+ chicken biryani  590.0 153400.0
+    paneer tikka  603.0 132660.0
+     veg biryani  513.0 107730.0
+   matches Python: True
+
+2) keep nesting: order totals with a correlated UNNEST subquery
+ order_id  n_items  total
+     1001        2 1290.0
+     1002        4 1388.0
+     1003        3  640.0
+   matches Python: True
+
+3) QUALIFY: latest status per order from a change feed with a duplicate
+ order_id    status                changed_at
+     1001 delivered 2026-12-01 07:20:00+00:00
+     1002  refunded 2026-12-02 09:00:00+00:00
+     1003    placed 2026-12-01 08:00:00+00:00
+
+4) MERGE into a current-state table, run twice
+   run 1: rows 0 -> 3
+   run 2: rows 3 -> 3
+
+5) ARRAY_AGG(STRUCT): top 3 SKUs per city as a nested column
+   Bengaluru  masala dosa (174), idli (167), paneer tikka (160)
+   Chennai    filter coffee (175), margherita pizza (156), veg biryani (148)
+   Hyderabad  paneer tikka (213), gulab jamun (198), margherita pizza (187)
+   Pune       filter coffee (195), margherita pizza (179), gulab jamun (162)
+
+checks passed: 5 of 5

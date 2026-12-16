@@ -1,0 +1,13 @@
+== Raw ==
+(67799, 63000) orders: (9000, 6135840.92)
+
+Duplicate click events removed: 4799; bot clicks removed: 3000
+Naive join (every click):       10655 attributions, revenue 7,238,587.45
+Last-click, deduped, no bots:   5560 attributions, revenue 3,796,125.67
+Naive over-attributes by 91%; every attributed order appears once: True
+Linear multi-touch credit total: 3,796,125.67 (equals last-click total: True)
+
+Top 3 ads by last-click revenue:
+  ad 137 orders 29 revenue 23229.3
+  ad 298 orders 31 revenue 23144.03
+  ad 6 orders 32 revenue 22884.55

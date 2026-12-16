@@ -1,0 +1,67 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRawAndCode",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/raw/*",
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/code/*"
+      ]
+    },
+    {
+      "Sid": "WriteSilver",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/silver/*",
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/rejects/*",
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1/tmp/*"
+      ]
+    },
+    {
+      "Sid": "List",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::foodrun-lab-111122223333-ap-south-1"
+      ]
+    },
+    {
+      "Sid": "Logs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:ap-south-1:111122223333:log-group:/aws-glue/*"
+      ]
+    },
+    {
+      "Sid": "Metrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": [
+        "*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "Glue"
+        }
+      }
+    }
+  ]
+}

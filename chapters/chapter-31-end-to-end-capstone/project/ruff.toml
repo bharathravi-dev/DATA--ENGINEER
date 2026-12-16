@@ -1,0 +1,10 @@
+line-length = 130
+target-version = "py311"
+exclude = ["connect/plugins", "lake", "warehouse/target", "warehouse/exports"]
+
+[lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E731", "E702"]
+
+[lint.per-file-ignores]
+"dashboard/build_dashboard.py" = ["E501"]   # the embedded HTML/JS template

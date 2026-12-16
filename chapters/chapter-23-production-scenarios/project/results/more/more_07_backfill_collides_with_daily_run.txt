@@ -1,0 +1,8 @@
+== Plain Parquet directory ==
+rows for 1 Dec: 1000 (expected 1040): 40 late orders silently lost
+
+== Delta table (optimistic concurrency) ==
+backfill commit rejected: Failed to commit transaction: Commit failed: a concurrent transactions added new data.
+after retry: 1040 rows for 1 Dec (late orders kept)
+
+Prevent: one writer per partition at a time (orchestrator pools/locks), backfills that skip dates the daily job owns, table formats with conflict detection, and row-count checks after backfills.
