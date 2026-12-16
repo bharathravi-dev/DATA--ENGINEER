@@ -14,6 +14,7 @@
 ### Part 1: Foundations
 | File | What you'll learn | Time |
 |---|---|---|
+| [00-big-picture.md](00-big-picture.md) | Start here, no code: client/server/network/database, the cloud, the four data roles, the data lifecycle, batch vs streaming | 45 min |
 | [01-introduction-to-databases.md](01-introduction-to-databases.md) | What a database is, the types (relational, NewSQL, NoSQL, graph, vector, time-series, warehouse, lakehouse), SQL sub-languages, data types | 2 hrs |
 | [02-setup-and-sample-data.md](02-setup-and-sample-data.md) | Install or open a database, load the practice data, understand the tables | 1–2 hrs |
 | [03-query-execution-order.md](03-query-execution-order.md) | How the database actually runs your query (the key to avoiding errors) | 1 hr |

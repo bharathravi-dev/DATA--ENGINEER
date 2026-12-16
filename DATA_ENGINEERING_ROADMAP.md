@@ -76,8 +76,8 @@
 
 | Chapter | What exists today (2026-12-15) | Start when |
 |---|---|---|
-| 0 Setup | Checklist in this file; setup lessons inside Ch 1, 2 and 3 | Week 1 |
-| 1 SQL 📝 | 19 lessons, playground, exercises, solutions, database handbook | Now |
+| 0 Setup | Checklist in this file; big-picture lesson (Ch 1 lesson 00); setup lessons inside Ch 1, 2 and 3 | Week 1 |
+| 1 SQL 📝 | 20 lessons (00–19), playground, exercises, solutions, database handbook | Now |
 | 2 Python 📝 | 22 lessons, mini ETL project, exercises, solutions | Now |
 | 3 Linux, Shell & Git 📝 | 21 lessons (Git in lesson 16), mini project | Now |
 | 4 Data Modeling 📝 | 20 lessons, case studies, exercises, solutions | Now |
@@ -193,6 +193,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 🟢 **Level:** Beginner. This matches the course's *Pre-requisite sessions* and *Software overview*. Do it once, in week 1.
 
 ### 0.1 The big picture (pre-requisite)
+> 📝 Lesson: [chapters/chapter-01-sql/00-big-picture.md](chapters/chapter-01-sql/00-big-picture.md) covers all five items below.
+
 - [ ] What a client, server, database, file and network are
 - [ ] What "the cloud" means: renting someone else's computers by the hour
 - [ ] Data engineer vs data analyst vs data scientist vs ML engineer: who does what
