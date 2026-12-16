@@ -1,0 +1,9 @@
+1) GROUP BY city on a stream emitted 718 changelog rows: {'+I': 4, '+U': 357, '-U': 357}
+   applying them gives the final counts {'Bengaluru': 127, 'Chennai': 93, 'Hyderabad': 82, 'Pune': 59}; matches Python: True
+   a sink for this must accept updates (upsert-kafka, JDBC with a primary key, Paimon); plain Kafka append can't
+2) ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proctime) = 1: 1030 events kept of 1049 (distinct event_ids: 1030) -> True
+3) interval join placed -> delivered within 45 min: 311 orders on time {'Bengaluru': 114, 'Chennai': 80, 'Hyderabad': 69, 'Pune': 48}; matches Python: True
+   state is kept only for the 45-minute interval (plus watermark delay), not forever like a regular join
+4) temporal join FOR SYSTEM_TIME AS OF o.ts: 352 orders priced; commission ₹28,130.93
+   orders per (city, rate): Bengaluru 15%: 29, Bengaluru 18%: 97, Chennai 18%: 90, Hyderabad 18%: 79, Pune 18%: 31, Pune 22%: 26
+   every order got the rate valid at its own event time (Pune 22% from 14:00 UTC, Bengaluru 15% from 14:15): True

@@ -1,0 +1,18 @@
+1) stop the ratings API
+    [20261208-68239b] bronze_api   FAILED (attempt 1): HTTPConnectionPool(host='127.0.0.1', port=8800): Max retries exceeded with url: /v1/ratings?updated_since=2026-12-08T19%3A19%3A58%2B00%3A00&until=2026-12-09T06%3A00%3A00%2B05%3A30&page=1 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8800): Failed to establish a new connection:
+    [20261208-68239b] bronze_api   FAILED (attempt 2): HTTPConnectionPool(host='127.0.0.1', port=8800): Max retries exceeded with url: /v1/ratings?updated_since=2026-12-08T19%3A19%3A58%2B00%3A00&until=2026-12-09T06%3A00%3A00%2B05%3A30&page=1 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8800): Failed to establish a new connection:
+    [20261208-68239b] bronze_api   FAILED (attempt 3): HTTPConnectionPool(host='127.0.0.1', port=8800): Max retries exceeded with url: /v1/ratings?updated_since=2026-12-08T19%3A19%3A58%2B00%3A00&until=2026-12-09T06%3A00%3A00%2B05%3A30&page=1 (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8800): Failed to establish a new connection:
+    ALERT [error] FoodRun pipeline failed at bronze_api for 2026-12-08
+   bronze_api exit code 1: 3 attempts, then an alert; the watermark did not move
+2) restart the API and rerun the task: it asks from the old watermark, so no ratings are skipped
+    [20261208-25b400] bronze_api   ok in  14.3s  fetched=9, retries=0, high_water=2026-12-08T20:19:58+00:00, asked_since=2026-12-08T19:19:58+00:00
+    [20261208-a9c4b1] silver       ok in  28.2s  orders_changes=0, restaurant_changes=0, customer_changes=0, event_messages=0, rating_records=9
+    [20261208-d84ec5] publish      ok in  42.4s  orders=1289, restaurants=40, customers_scd2=635, events=18226, events_quarantine=202, ratings=751, ratings_quarantine=9
+    [20261208-e91875] dbt_build    ok in   4.7s  dbt=ok
+      PASS  reconcile orders with Postgres   2026-12-08: source 162 orders / ₹92,342.91; warehouse 162 / ₹92,342.91
+      PASS  freshness                        newest order 2026-12-08 17:28 UTC, 7.0 h old (limit 26 h)
+      PASS  volume vs trailing mean          162 orders vs trailing mean 161 (+1%, limit ±50%)
+      PASS  event quarantine rate            202 quarantined of 18428 (1.10%, limit 3%)
+      PASS  dbt build                        26 nodes, 0 failed
+    [20261208-5dc40a] quality      ok in   0.3s  checks=5, warnings=0
+    [20261208-92c338] dashboard    ok in   0.2s  html=foodrun_ops_dashboard.html, days=8, checks_shown=5

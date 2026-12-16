@@ -1,0 +1,55 @@
+# FoodRun capstone: the source database, Kafka and Kafka Connect (Debezium).
+# Spark, dbt, the API and the dashboard run on your machine (see README).
+name: foodrun-capstone
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: foodrun
+      POSTGRES_PASSWORD: foodrun        # local only; real secrets come from a secret store
+      POSTGRES_DB: foodrun
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4", "-c", "max_wal_senders=4"]
+    ports: ["5433:5432"]
+    volumes:
+      - ./source/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodrun -d foodrun"]
+      interval: 3s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_NUM_PARTITIONS: 3
+    ports: ["9092:9092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list >/dev/null 2>&1"]
+      interval: 5s
+      retries: 30
+
+  connect:
+    image: apache/kafka:4.1.1
+    depends_on:
+      kafka: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    command: ["/opt/kafka/bin/connect-distributed.sh", "/opt/connect/connect-distributed.properties"]
+    ports: ["8083:8083"]
+    volumes:
+      - ./connect/connect-distributed.properties:/opt/connect/connect-distributed.properties:ro
+      - ./connect/plugins:/opt/connect/plugins:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/connector-plugins | grep -q PostgresConnector"]
+      interval: 5s
+      retries: 40

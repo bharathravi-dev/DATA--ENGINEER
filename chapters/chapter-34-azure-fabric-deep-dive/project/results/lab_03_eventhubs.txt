@@ -1,0 +1,8 @@
+1) sent 163 orders for 2026-12-01 with partition_key = city
+   Bengaluru  -> partition 0   40 events, in send order: True
+   Chennai    -> partition 0   45 events, in send order: True
+   Hyderabad  -> partition 3   48 events, in send order: True
+   Pune       -> partition 3   30 events, in send order: True
+2) consumer group 'lakehouse' read 163, 'realtime' read 163: independent cursors
+3) consumer A processed 60 events, checkpointing each one, then crashed
+   consumer B resumed from the checkpoints: 103 more events, overlap with A: 0; total 163 of 163

@@ -1,0 +1,5 @@
+users           1500 rows
+events         37376 rows
+orders          2176 rows
+assignments     1500 rows
+restaurants       40 rows

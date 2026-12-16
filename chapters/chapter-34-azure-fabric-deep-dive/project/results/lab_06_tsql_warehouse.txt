@@ -1,0 +1,13 @@
+1) star schema: dim_date 7 rows, dim_city 4, fact_orders 1051
+2) day 1 by city (rank, share, running total):
+     2026-12-01 Bengaluru  ₹34,764.00  rank 1   27.5%  running ₹34,764.00
+     2026-12-01 Hyderabad  ₹33,033.00  rank 2   26.1%  running ₹33,033.00
+     2026-12-01 Chennai    ₹31,207.00  rank 3   24.7%  running ₹31,207.00
+     2026-12-01 Pune       ₹27,395.00  rank 4   21.7%  running ₹27,395.00
+   running totals on the last day equal Python city totals: True
+3) MERGE run 1: 4 rows updated
+3) MERGE run 2: 0 rows updated
+4-5) the same query as each user:
+     dbo    Bengaluru 265, Chennai 255, Hyderabad 275, Pune 256      phone: 9800000399
+     meera  Bengaluru 265, Chennai 255                               phone: XXXXXX0262
+     arjun  Bengaluru 265, Chennai 255, Hyderabad 275, Pune 256      phone: 9800000399

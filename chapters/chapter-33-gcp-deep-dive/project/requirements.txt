@@ -1,0 +1,11 @@
+# Chapter 33 labs. Python 3.11-3.13. Docker for the Pub/Sub and Bigtable emulators.
+apache-beam[gcp]>=2.70
+google-cloud-pubsub>=2.25
+google-cloud-storage>=2.18
+google-cloud-bigtable>=2.26
+gcp-storage-emulator>=2024.8
+sqlglot>=26
+duckdb==2.0.1
+pandas>=2.2,<3
+pyarrow>=17
+pytest==9.2.0

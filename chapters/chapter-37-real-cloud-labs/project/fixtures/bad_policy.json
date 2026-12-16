@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "CopiedFromStackOverflow", "Effect": "Allow", "Action": "s3:*", "Resource": "*"},
+    {"Sid": "GlueEverything", "Effect": "Allow", "Action": ["glue:*", "athena:StartQueryExecution"], "Resource": "*"},
+    {"Sid": "LetItPass", "Effect": "Allow", "Action": ["iam:PassRole"], "Resource": "*"},
+    {"Sid": "Sneaky", "Effect": "Allow", "NotAction": ["iam:*"], "Resource": "*"}
+  ]
+}

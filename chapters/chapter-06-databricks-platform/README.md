@@ -50,6 +50,7 @@
 | [17-mini-project-foodrun-lakehouse.md](17-mini-project-foodrun-lakehouse.md) ⭐⭐ | **Mini project:** three days of messy FoodRun order files → bronze → silver (with a quarantine table) → three gold tables. Built once locally with PySpark (real run, real numbers) and once as Databricks code: Unity Catalog setup, Auto Loader, COPY INTO, a Lakeflow pipeline, a job and a bundle ([project/README.md](project/README.md)) |
 | [18-exercises.md](18-exercises.md) | 32 exercises: concepts, compute and ingestion, governance and orchestration, design and troubleshooting |
 | [19-solutions.md](19-solutions.md) | Solutions to every exercise and "Try it" question |
+| [22-whats-new-2026.md](22-whats-new-2026.md) | 2026 updates: Lakeflow Spark Declarative Pipelines rename, Lakebase, Lakehouse RT, Unity Catalog Metrics, Genie Code, AI Gateway, Catalog Federation |
 | [20-interview-questions.md](20-interview-questions.md) | 50 interview questions on the Databricks platform, with answers and a rapid-fire round |
 | [21-practice-plan-and-checklist.md](21-practice-plan-and-checklist.md) | 2-week plan and the roadmap checklist |
 

@@ -1,0 +1,12 @@
+A1 (P02) MAU as a sum of DAU: WRONG (75 rows vs 75 expected)
+    bug: Distinct users can't be summed: a user active on 10 days is counted 10 times. Also ROWS counts rows, not days.
+A2 (P05) Retention with an INNER JOIN: WRONG (68 rows vs 68 expected)
+    bug: The INNER JOIN keeps only users active on day 1 or 7, but the cohort size counts only them too, so retention is wildly inflated.
+A3 (P10) Streaks with RANK over all users: WRONG (0 rows vs 12 expected)
+    bug: RANK() has no PARTITION BY user_id, so the row number is shared across all users and the groups mean nothing.
+A4 (P11) Rolling 7 days without a calendar: WRONG (34 rows vs 72 expected)
+    bug: No calendar spine: ROWS BETWEEN 6 PRECEDING spans more than 7 days when a day has no orders. It looks right on the full data (orders every day) and breaks for one restaurant, which is exactly how it would pass a quick check and fail in production.
+A5 (P13) Top 3 with RANK and no tie-break: WRONG (12 rows vs 12 expected)
+    bug: It ranks on revenue rounded to the nearest thousand, so close restaurants tie and the order is wrong. RANK also has no tie-break, so the result can change between runs or return more than 3 rows.
+A6 (P17) A/B conversion over all sessions: WRONG (2 rows vs 2 expected)
+    bug: The denominator is all sessions, not sessions that reached checkout. The metric answers a different question.

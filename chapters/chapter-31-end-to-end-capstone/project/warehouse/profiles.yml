@@ -1,0 +1,7 @@
+foodrun:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FOODRUN_WAREHOUSE', 'foodrun.duckdb') }}"
+      threads: 4

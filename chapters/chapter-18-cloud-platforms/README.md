@@ -25,6 +25,7 @@ AWS and Azure run **locally on emulators**: moto (S3, IAM/STS, Glue Data Catalog
 | [10-networking-and-security-common.md](10-networking-and-security-common.md) ⭐ | VPC/VNet, private endpoints, least privilege, encryption, audit | | 45 min |
 | [11-cost-optimization.md](11-cost-optimization.md) ⭐ | Spot, autoscaling, auto-termination, storage tiers, network costs, FinOps | lab 11 | 30 min |
 | [12-mini-project-foodrun-landing.md](12-mini-project-foodrun-landing.md) ⭐⭐ | **Mini project:** event-driven S3 landing → curated Parquet + Glue, quarantine, idempotent replay, verified, least privilege, Azure DR copy | project | 2 hrs |
+| [17-whats-new-2026.md](17-whats-new-2026.md) | 2026 updates: Fabric Runtime 2.0 (Spark 4.1), materialized lake views, mirroring, migration assistants, OneLake | | 20 min |
 | [13-exercises.md](13-exercises.md) | 22 exercises | | |
 | [14-solutions.md](14-solutions.md) | Solutions (4 checked by a script) | | |
 | [15-interview-questions.md](15-interview-questions.md) | 26 interview questions + rapid-fire | | |

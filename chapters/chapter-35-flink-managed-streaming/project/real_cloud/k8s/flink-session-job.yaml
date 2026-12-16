@@ -1,0 +1,25 @@
+# Submit lab 05's SQL job to a session cluster managed by the operator. NOT RUN here.
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: foodrun-session
+spec:
+  image: flink:2.2.2-java21
+  flinkVersion: v2_2
+  serviceAccount: flink
+  flinkConfiguration: {taskmanager.numberOfTaskSlots: "2"}
+  jobManager: {resource: {memory: "1600m", cpu: 1}}
+  taskManager: {resource: {memory: "2048m", cpu: 1}}
+---
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkSessionJob
+metadata:
+  name: foodrun-orders
+spec:
+  deploymentName: foodrun-session
+  job:
+    # The SQL Runner example jar from the operator repo runs a .sql script; package jobs/orders_pipeline.sql with it.
+    jarURI: https://repo.example.com/foodrun/sql-runner-1.0.jar
+    args: ["/opt/flink/usrlib/sql-scripts/orders_pipeline.sql"]
+    parallelism: 2
+    upgradeMode: savepoint

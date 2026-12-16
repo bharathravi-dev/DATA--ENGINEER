@@ -1,0 +1,12 @@
+== Buggy: group by local wall-clock hour (offset dropped) ==
+hours in the day: 24, orders in the 01:00 bar: 120 (others: 60)
+total for 25 Oct: 1500 minutes of orders -> a 25-hour day
+
+== Fixed: bucket in UTC, label in local time with the offset ==
+                   ts_utc  orders     label
+2026-10-24 23:00:00+00:00      60 00:00 BST
+2026-10-25 00:00:00+00:00      60 01:00 BST
+2026-10-25 01:00:00+00:00      60 01:00 GMT
+2026-10-25 02:00:00+00:00      60 02:00 GMT
+
+Rules: store event time in UTC (TIMESTAMP WITH TIME ZONE / TIMESTAMP_LTZ); convert at the edge; define 'business day' explicitly (e.g. 05:00-05:00 local); test DST dates. India has no DST, but customers and partners abroad do, and servers in UTC shift IST reports by 5:30 if offsets are dropped.

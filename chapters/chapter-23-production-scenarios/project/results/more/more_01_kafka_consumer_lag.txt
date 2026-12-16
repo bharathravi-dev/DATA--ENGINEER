@@ -1,0 +1,13 @@
+== Symptom: total lag after 30 minutes ==
+consumers= 3: total lag  7,062,909  worst partition 3 lag 4,173,795  
+consumers= 6: total lag  3,375,641  worst partition 3 lag 3,329,599  
+consumers=12: total lag  1,979,880  worst partition 3 lag 1,979,880  
+consumers=24: total lag  1,980,288  worst partition 3 lag 1,980,288  (consumers beyond 12 sit idle)
+
+Diagnosis: partition 3 gets 2,600 rec/s but one consumer handles 1,500 rec/s; adding consumers past
+12 cannot help (max one consumer per partition). Total produce rate: 7000 rec/s
+
+== Fixes ==
+faster per-record processing (batch DB writes): 1,500 -> 4,000 rec/s on the hot partition: catch-up of a 5,000,000 backlog at 1,400 rec/s spare = 60 min
+re-key: salt the hot chain's key over 4 partitions (2,600 -> 650 each): every partition now under capacity; ordering only per salted key (check consumers can accept that)
+Also: alert on lag in time (seconds behind), not only offsets; check consumer rebalances and GC pauses.

@@ -1,0 +1,25 @@
+
+=== Exercise 1: delivered orders per city per 15-minute window  [OK]
+24 windows; busiest: 14:30 UTC Bengaluru 37, 14:45 UTC Bengaluru 28, 14:00 UTC Bengaluru 23
+
+=== Exercise 2: SESSION windows per order, 25-minute gap  [OK]
+75 of 352 orders split into 2+ sessions (a gap of more than 25 min between two events)
+
+=== Exercise 3: window Top-N: top 2 cities by revenue per 15 minutes  [OK]
+13:30 UTC #1 Bengaluru  ₹15,809
+13:30 UTC #2 Chennai    ₹8,522
+13:45 UTC #1 Bengaluru  ₹11,618
+13:45 UTC #2 Hyderabad  ₹11,319
+14:00 UTC #1 Bengaluru  ₹16,905
+14:00 UTC #2 Hyderabad  ₹9,227
+
+=== Exercise 4: watermark 30 s: events dropped by 5-minute windows  [OK]
+counted 358 of 361 placed events; dropped 3 (5 s watermark dropped 4, 10 min dropped 0)
+
+=== Exercise 5: OVER window: customers ordering repeatedly within 60 minutes  [OK]
+59 customers ordered 2+ times in an hour, 5 ordered 3+ times
+
+=== Exercise 6: upsert-kafka sink: latest value per key = the answer  [OK]
+352 messages on the topic (one per update); last value per city: {'Bengaluru': 126, 'Chennai': 90, 'Hyderabad': 79, 'Pune': 57}
+
+Summary: 6 of 6 exercises check out

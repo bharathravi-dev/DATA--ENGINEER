@@ -1,0 +1,31 @@
+== Runs (model claude-opus-5-5, simulated) ==
+run                     rows  unique  cache_hits  api_calls  retries  repaired  dlq  in_tok  out_tok  usd   
+----------------------  ----  ------  ----------  ---------  -------  --------  ---  ------  -------  ------
+1 day-1 backfill        1321  876     0           939        69       93        6    127781  27156    1.0542
+2 day-2 incremental     679   520     185         360        28       35        3    49948   10585    0.4115
+3 re-run (nothing new)  0     0       0           0          0        0         0    0       0        0.0000
+4 prompt v2 (all rows)  2000  1209    0           1320       123      134       12   178732  37987    1.4747
+
+Retries in run 1 by reason: {'rate_limit': 33, 'invalid_json': 12, 'schema': 24, 'server': 0}
+v1 labelled rows: 1991, dead-letter rows: 9, total 2000 of 2000
+Dead-letter sample:
+review_id  error   text                                                        
+---------  ------  ------------------------------------------------------------
+r00058     schema  The veg thali was undercooked in the middle.                
+r00446     schema  The veg thali was undercooked in the middle. Ordered from Be
+r00486     schema  Waited 90 mins, app kept showing 'arriving soon'. yaar.     
+
+Agreement with gold labels (simulated model): category 97.3%, sentiment 97.5%, refund 100.0%
+
+== Concurrency (fresh cache, 2,000 rows) ==
+concurrency=1   calls=1291  wall= 6.95s
+concurrency=16  calls=1291  wall= 0.50s
+concurrency=64  calls=1291  wall= 0.16s
+
+== Cost projection: 1,000,000 reviews/month ==
+avg tokens per call: 141 in / 30 out; duplicate rate seen: 34%
+model              no_cache_usd  with_cache_usd  cache_plus_batch_usd  cache_plus_batch_inr
+-----------------  ------------  --------------  --------------------  --------------------
+claude-opus-5-5    1,164         772             386                   32,795              
+claude-sonnet-5-5  582           386             193                   16,397              
+claude-haiku-5-5   29            19              10                    820                 

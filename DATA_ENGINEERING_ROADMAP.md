@@ -52,6 +52,17 @@
   - [Chapter 26: Non-functional Requirements](#chapter-26-non-functional-requirements)
   - [Chapter 27: Platform Engineering & Operating Model](#chapter-27-platform-engineering--operating-model)
   - [Chapter 28: Architect Skills Beyond Technology](#chapter-28-architect-skills-beyond-technology)
+- [Part H: Gap-Fill Chapters (added after the 2026 course audit)](#part-h-gap-fill-chapters-added-after-the-2026-course-audit)
+  - [Chapter 29: Interview Playbook](#chapter-29-interview-playbook)
+  - [Chapter 30: BI, Reporting & Dashboards](#chapter-30-bi-reporting--dashboards)
+  - [Chapter 31: End-to-end Capstone](#chapter-31-end-to-end-capstone)
+  - [Chapter 32: Snowflake](#chapter-32-snowflake)
+  - [Chapter 33: GCP Deep Dive](#chapter-33-gcp-deep-dive)
+  - [Chapter 34: Azure & Fabric Deep Dive](#chapter-34-azure--fabric-deep-dive)
+  - [Chapter 35: Flink & Managed Streaming](#chapter-35-flink--managed-streaming)
+  - [Chapter 36: AI-Era Data Engineering](#chapter-36-ai-era-data-engineering)
+  - [Chapter 37: Real-Cloud Labs](#chapter-37-real-cloud-labs)
+  - [Chapter 38: Extra Skills](#chapter-38-extra-skills)
 - [Certifications](#certifications)
 - [Portfolio Project Ideas](#portfolio-project-ideas)
 - [Parallel Study Timeline](#parallel-study-timeline)
@@ -61,12 +72,12 @@
 
 # Start Here: Can I Start?
 
-**Yes.** Start today with Chapter 0, then Chapters 1–4. They don't depend on any course class. Every chapter, 1 to 28, now has detailed notes with lessons, a mini project, exercises, solutions and interview questions. From Chapter 7 on, each chapter also has a `project/` folder of labs that were run locally on 2026-12-15, with their outputs saved in `project/results/`. Study Chapters 5 onward alongside the matching course classes.
+**Yes.** Start today with Chapter 0, then Chapters 1–4. They don't depend on any course class. Every chapter, 1 to 38, now has detailed notes with lessons, a mini project, exercises, solutions and interview questions. From Chapter 7 on, each chapter also has a `project/` folder of labs that were run locally on 2026-12-15, with their outputs saved in `project/results/`. Study Chapters 5 onward alongside the matching course classes.
 
 | Chapter | What exists today (2026-12-15) | Start when |
 |---|---|---|
-| 0 Setup | Checklist in this file; setup lessons inside Ch 1, 2 and 3 | Week 1 |
-| 1 SQL 📝 | 19 lessons, playground, exercises, solutions, database handbook | Now |
+| 0 Setup | Checklist in this file; big-picture lesson (Ch 1 lesson 00); setup lessons inside Ch 1, 2 and 3 | Week 1 |
+| 1 SQL 📝 | 20 lessons (00–19), playground, exercises, solutions, database handbook | Now |
 | 2 Python 📝 | 22 lessons, mini ETL project, exercises, solutions | Now |
 | 3 Linux, Shell & Git 📝 | 21 lessons (Git in lesson 16), mini project | Now |
 | 4 Data Modeling 📝 | 20 lessons, case studies, exercises, solutions | Now |
@@ -76,8 +87,18 @@
 | 13–21 Streaming, orchestration, cloud, DevOps, quality, AI 📝 | Lessons and labs on real local Kafka, Cassandra, Airflow, dbt, cloud emulators, Docker, Terraform, pgvector | Course Phase 3 |
 | 22–24 Interviews 📝 | System design mock with a checker, 12 production scenarios, 43 DSA problems, behavioral stories | Before interviews |
 | 25–28 Architect 📝 | Labs for patterns, NFRs, platform engineering and architect skills; FoodRun design doc capstone | After you're working as a data engineer |
+| 29 Interview Playbook 📝 | Interview loops at top companies, product-analytics SQL, take-homes, AI-assisted screens, offers; master index of every interview question in the course | Before interviews |
+| 30 BI, Reporting & Dashboards 📝 | Gold marts, a semantic layer, dashboards, scheduled Excel/PDF/email/Slack reports, row-level security | After Ch 17 |
+| 31 End-to-end Capstone 📝 | Postgres → Debezium → Kafka → Spark/Delta → dbt → Airflow → dashboard, with failure drills and write-audit-publish | After Ch 20 |
+| 32 Snowflake 📝 | Warehouses and credits, loading, streams/tasks, dynamic tables, governance, cost, SnowPro map | With Ch 17 |
+| 33 GCP Deep Dive 📝 | GCS, BigQuery in depth, Pub/Sub, Dataflow/Beam, Bigtable, Composer, Dataproc, Professional Data Engineer map | If you pick GCP in Ch 18 |
+| 34 Azure & Fabric Deep Dive 📝 | ADLS, ADF, Event Hubs, Fabric lakehouse/warehouse/Real-Time Intelligence, Synapse migration, DP-700 map | If you pick Azure in Ch 18 |
+| 35 Flink & Managed Streaming 📝 | Flink SQL and DataStream, state and checkpoints, CDC, Paimon, managed Flink and Kafka services | After Ch 14 |
+| 36 AI-Era Data Engineering 📝 | LLM pipelines with caching/retries/DLQ, evals as a gate, AI SQL, text-to-SQL guard rails, MCP servers, AI gateway, AI code review | After Ch 21 |
+| 37 Real-Cloud Labs 📝 | One pipeline on AWS, Azure + Fabric, GCP, Databricks Free Edition and Snowflake trial, with budgets, teardown and cost estimates | After Ch 18, with a budget set |
+| 38 Extra Skills 📝 | Scala/Java Spark, Polars/DuckDB/Arrow, choosing the engine, PCI/HIPAA/SOX/RBI/DPDP, Dagster/Prefect/SQLMesh, Excel/fixed-width/SFTP ingestion | Any time after Ch 12 |
 
-**Order of study:** Ch 0 → Ch 1 SQL (daily) + Ch 2 Python → Ch 3 → Ch 4 → Ch 5 (already written, so it can be read before the course gets to it). Then follow the course: Phase 1 (Ch 5–7, where Ch 5 is now a review) → Phase 2 (Ch 8–12) → Resume (Part D) → Phase 3 (Ch 13–21) → Interviews (Part F) → Architect (Part G).
+**Order of study:** Ch 0 → Ch 1 SQL (daily) + Ch 2 Python → Ch 3 → Ch 4 → Ch 5 (already written, so it can be read before the course gets to it). Then follow the course: Phase 1 (Ch 5–7, where Ch 5 is now a review) → Phase 2 (Ch 8–12) → Resume (Part D) → Phase 3 (Ch 13–21) → Interviews (Part F) → Architect (Part G). Fit the gap-fill chapters (Part H, Ch 29–38) in where their "Start when" says.
 
 ---
 
@@ -172,6 +193,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 🟢 **Level:** Beginner. This matches the course's *Pre-requisite sessions* and *Software overview*. Do it once, in week 1.
 
 ### 0.1 The big picture (pre-requisite)
+> 📝 Lesson: [chapters/chapter-01-sql/00-big-picture.md](chapters/chapter-01-sql/00-big-picture.md) covers all five items below.
+
 - [ ] What a client, server, database, file and network are
 - [ ] What "the cloud" means: renting someone else's computers by the hour
 - [ ] Data engineer vs data analyst vs data scientist vs ML engineer: who does what
@@ -992,6 +1015,85 @@ Prepare clear answers for:
 2. Write a one-page design doc for **FoodRun's** data platform (orders, riders, restaurants, payments), from 1,000 to 10 million orders a day, with a cost estimate
 3. Critique a public reference architecture from the Databricks, AWS, Azure or GCP architecture centres
 4. Optional, later: a cloud architect certification (for example AWS Solutions Architect, Azure Solutions Architect Expert, GCP Professional Cloud Architect). ⚠️ VERIFY current names and exam codes before booking
+
+---
+
+# Part H: Gap-Fill Chapters (added after the 2026 course audit)
+
+➕ Not in the course. These chapters fill the gaps found by the [course gap report](COURSE_GAP_REPORT.md) (2026-12-15): interviews, BI, a capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era data engineering, real-cloud labs and extra enterprise skills. Each has lessons, labs run locally, a mini project, exercises, solutions and interview questions. The "Start when" column in [Start Here](#start-here-can-i-start) says where each one fits.
+
+## Chapter 29: Interview Playbook
+
+> 📝 Detailed notes: [chapters/chapter-29-interview-playbook/README.md](chapters/chapter-29-interview-playbook/README.md)
+- [ ] Product-analytics SQL: funnels, retention cohorts, DAU/MAU, sessionisation, A/B test metrics
+- [ ] The interview loop: recruiter screen, SQL/Python, system design, data modeling, behavioral, AI-assisted rounds
+- [ ] Take-home assignments: scope, tests, README, time box
+- [ ] Offer negotiation and levelling
+
+## Chapter 30: BI, Reporting & Dashboards
+
+> 📝 Detailed notes: [chapters/chapter-30-bi-reporting-dashboards/README.md](chapters/chapter-30-bi-reporting-dashboards/README.md)
+- [ ] Gold marts and a semantic layer (metrics defined once)
+- [ ] Dashboard design for the audience; scheduled reports (Excel, PDF, email, Slack)
+- [ ] Row-level security and report testing
+
+## Chapter 31: End-to-end Capstone
+
+> 📝 Detailed notes: [chapters/chapter-31-end-to-end-capstone/README.md](chapters/chapter-31-end-to-end-capstone/README.md)
+- [ ] Build and run one platform end to end: CDC → streaming → lakehouse → dbt → orchestration → BI
+- [ ] Failure drills: late data, schema change, replay, bad deploy
+- [ ] Write-audit-publish and a runbook
+
+## Chapter 32: Snowflake
+
+> 📝 Detailed notes: [chapters/chapter-32-snowflake/README.md](chapters/chapter-32-snowflake/README.md)
+- [ ] Snowflake architecture, warehouses and credits, resource monitors
+- [ ] Loading (COPY, Snowpipe), streams and tasks, dynamic tables
+- [ ] RBAC, masking and row access policies, cost queries
+
+## Chapter 33: GCP Deep Dive
+
+> 📝 Detailed notes: [chapters/chapter-33-gcp-deep-dive/README.md](chapters/chapter-33-gcp-deep-dive/README.md)
+- [ ] BigQuery storage/compute, partitioning and clustering, slots and editions
+- [ ] Pub/Sub, Dataflow (Beam), Bigtable, Composer, Dataproc
+- [ ] IAM and cost controls on GCP
+
+## Chapter 34: Azure & Fabric Deep Dive
+
+> 📝 Detailed notes: [chapters/chapter-34-azure-fabric-deep-dive/README.md](chapters/chapter-34-azure-fabric-deep-dive/README.md)
+- [ ] ADLS Gen2, ADF, Event Hubs, Azure Databricks
+- [ ] Fabric lakehouse, warehouse, OneLake shortcuts and mirroring, Real-Time Intelligence
+- [ ] DP-700 skills map
+
+## Chapter 35: Flink & Managed Streaming
+
+> 📝 Detailed notes: [chapters/chapter-35-flink-managed-streaming/README.md](chapters/chapter-35-flink-managed-streaming/README.md)
+- [ ] Flink SQL and DataStream API, watermarks, state, checkpoints and savepoints
+- [ ] Flink CDC and Paimon; exactly-once sinks
+- [ ] Managed Flink and Kafka services and when to choose them
+
+## Chapter 36: AI-Era Data Engineering
+
+> 📝 Detailed notes: [chapters/chapter-36-ai-era-data-engineering/README.md](chapters/chapter-36-ai-era-data-engineering/README.md)
+- [ ] LLM calls in pipelines: caching, retries, dead-letter queues, cost
+- [ ] Evaluations as a release gate; text-to-SQL guard rails vs a semantic layer
+- [ ] MCP servers, AI gateways, AI-assisted code review
+
+## Chapter 37: Real-Cloud Labs
+
+> 📝 Detailed notes: [chapters/chapter-37-real-cloud-labs/README.md](chapters/chapter-37-real-cloud-labs/README.md)
+- [ ] Safe accounts: MFA, budgets, tags, teardown
+- [ ] The same pipeline on five platforms; SQL dialect differences
+- [ ] Estimating cost and reading the bill; portfolio evidence
+
+## Chapter 38: Extra Skills
+
+> 📝 Detailed notes: [chapters/chapter-38-extra-skills/README.md](chapters/chapter-38-extra-skills/README.md)
+- [ ] Read and write Scala/Java Spark
+- [ ] Polars, DuckDB and Arrow; when not to use Spark
+- [ ] Regulated data: PCI DSS, HIPAA, SOX, RBI, DPDP Act, GDPR
+- [ ] Dagster, Prefect, Kestra, SQLMesh, dbt Fusion
+- [ ] Enterprise files: Excel, legacy CSV, fixed-width, SFTP, SAP, Salesforce
 
 ---
 

@@ -1,0 +1,9 @@
+$ airflow dags test foodrun_platform 2026-12-09   (Airflow 3.4.1)
+tasks run: 'bronze_api' 'bronze_kafka' 'silver' 'publish' 'dbt_build' 'quality' 'dashboard'
+tasks succeeded: 7
+  PASS  reconcile orders with Postgres   2026-12-09: source 142 orders / ₹85,834.23; warehouse 142 / ₹85,834.23
+  PASS  freshness                        newest order 2026-12-09 17:20 UTC, 7.2 h old (limit 26 h)
+  PASS  volume vs trailing mean          142 orders vs trailing mean 159 (-11%, limit ±50%)
+  PASS  event quarantine rate            224 quarantined of 20439 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+DagRun Finished: dag_id=foodrun_platform, logical_date=2026-12-09 00:00:00+00:00, run_duration=117.670051, state=success

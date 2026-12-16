@@ -1,0 +1,9 @@
+1) after insert of 1,2 and update of 1: [(1, 'delivered', 'INSERT', False), (2, 'placed', 'INSERT', False)]
+   SELECT again, offset unchanged:       2 rows
+2) MERGE INTO fact FROM stream consumed 2 rows; stream now has data: False
+3) update of 2 and delete of 1:          [(1, 'delivered', 'DELETE', False), (2, 'placed', 'DELETE', True), (2, 'cancelled', 'INSERT', True)]
+4) task WHEN SYSTEM$STREAM_HAS_DATA, every minute:
+   minute 0 RUN 3
+   minute 1 SKIPPED (no warehouse started) 0
+   minute 2 SKIPPED (no warehouse started) 0
+   minute 3 RUN 1

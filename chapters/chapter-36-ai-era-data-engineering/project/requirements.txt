@@ -1,0 +1,11 @@
+# Chapter 36 (tested with Python 3.13)
+pydantic==2.14.4
+scikit-learn==1.10.0
+duckdb==2.0.1
+pandas
+sqlglot==30.40.0
+mcp==2.3.0
+PyYAML==6.0.5
+pytest==9.2.0
+# only for the NOT RUN files in real/
+anthropic==2.21.0

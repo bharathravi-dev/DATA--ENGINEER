@@ -1,0 +1,7 @@
+1) produced 629 events, job be4890da running with 2 TaskManagers; 2 checkpoints completed
+2) killed foodrun-flink-taskmanager-2 (it ran the job's tasks) while producing 210 more events: job restarted 1 time(s) from the last checkpoint, running again after 22 s on the surviving TaskManager
+3) stopped with savepoint /savepoints/savepoint-be4890-03021ea67115
+   produced the last 210 events while it was down; new job b8f98a3c restored from the savepoint
+4) orders_out (read_committed): 1049 records for 1049 input events (the input itself has 19 duplicate sends, kept as sent); each input exactly once: True
+   orders_out (read_uncommitted): 1189 records, 140 more: rows written by transactions that were aborted at the crash and replayed
+   city_5min: 48 window rows, duplicate windows: 0; equal to Python for every window closed by the final watermark: True

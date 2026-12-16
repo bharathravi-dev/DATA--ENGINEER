@@ -1,0 +1,13 @@
+1) ingested 31207 raw JSON records; update policy parsed 31205 into AppEvents (2 without an event name were left behind in RawEvents)
+2) events by name: app_open 12000, view_menu 8429, add_to_cart 5094, checkout 3415, order_placed 2267
+   orders per hour (first 4): 06:00Z 88, 07:00Z 245, 08:00Z 217, 09:00Z 194
+3) funnel by platform (sessions -> menu -> cart -> checkout -> ordered, conversion %; dcount estimate):
+     android   6537 ->  4601 ->  2802 ->  1867 ->  1232   18.8%   dcount 6584
+     ios       3601 ->  2524 ->  1540 ->  1036 ->   693   19.2%   dcount 3606
+     web       1862 ->  1304 ->   752 ->   512 ->   342   18.4%   dcount 1862
+   count_distinct matches Python exactly: True; dcount (HyperLogLog) is off by up to 0.7%, fine for dashboards, not for billing
+4) latest status with arg_max: {'delivered': 2260, 'refunded': 7}; materialized view OrderLatest: {'delivered': 2260, 'refunded': 7}
+5) anomalies in checkouts per 10 minutes (the planted payment outage was 10:30-11:00 UTC):
+     10:30Z  checkouts 12  flag -1
+     10:40Z  checkouts 0  flag -1
+     10:50Z  checkouts 0  flag -1

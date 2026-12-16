@@ -1,0 +1,6 @@
+fakesnow==0.14.1
+snowflake-connector-python>=3.12
+snowflake-snowpark-python>=1.30
+duckdb==2.0.1
+pandas>=2.2,<3
+pytest==9.2.0

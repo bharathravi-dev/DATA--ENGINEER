@@ -1,0 +1,16 @@
+resources:
+  pipelines:
+    foodrun_pipeline:
+      name: foodrun_pipeline
+      serverless: true          # Free Edition has no classic clusters
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      channel: CURRENT
+      photon: true
+      continuous: false         # triggered: runs once and stops, so it bills only while running
+      development: true
+      libraries:
+        - file:
+            path: ../src/foodrun_pipeline.sql
+      configuration:
+        foodrun.landing: /Volumes/${var.catalog}/raw/landing

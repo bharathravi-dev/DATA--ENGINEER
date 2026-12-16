@@ -1,0 +1,103 @@
+{
+  "runs": 20,
+  "raw_mb": 14.0,
+  "rows": [
+    {
+      "platform": "AWS",
+      "per_run": 0.029589999999999998,
+      "month": 0.5926049999999999,
+      "parts": {
+        "Glue (2 DPU Flex)": 0.028999999999999998,
+        "Athena": 0.00029,
+        "Step Functions": 0.00030000000000000003
+      },
+      "storage_month": 0.000805
+    },
+    {
+      "platform": "GCP",
+      "per_run": 0.0,
+      "month": 0.000805,
+      "parts": {
+        "BigQuery queries": 0.0,
+        "Workflows": 0.0
+      },
+      "storage_month": 0.000805
+    },
+    {
+      "platform": "Azure + Fabric trial",
+      "per_run": 0.07566666666666666,
+      "month": 1.5140683333333331,
+      "parts": {
+        "ADF orchestration": 0.009,
+        "ADF copy (DIU)": 0.06666666666666667,
+        "Fabric warehouse (trial)": 0.0
+      },
+      "storage_month": 0.0007350000000000001
+    },
+    {
+      "platform": "Databricks Free Edition",
+      "per_run": 0.0,
+      "month": 0.0,
+      "parts": {
+        "serverless (free, fair-use quota)": 0.0
+      },
+      "storage_month": 0.0
+    },
+    {
+      "platform": "Snowflake trial",
+      "per_run": 0.15000000000000002,
+      "month": 3.0008050000000006,
+      "parts": {
+        "XS warehouse": 0.15000000000000002
+      },
+      "storage_month": 0.000805
+    }
+  ],
+  "forgotten": [
+    {
+      "platform": "AWS",
+      "what": "NAT gateway left in a lab VPC (before data transfer)",
+      "usd_30_days": 32.4
+    },
+    {
+      "platform": "AWS",
+      "what": "Redshift Serverless with the 4 RPU base, idle",
+      "usd_30_days": 0.0
+    },
+    {
+      "platform": "AWS",
+      "what": "Redshift Serverless hit by a dashboard every 5 min (60 s minimum each, 4 RPU)",
+      "usd_30_days": 216.0
+    },
+    {
+      "platform": "GCP",
+      "what": "Cloud Composer 3 small environment (ASSUMED idle DCUs)",
+      "usd_30_days": 259.2
+    },
+    {
+      "platform": "Azure",
+      "what": "Paid Fabric F2 capacity never paused",
+      "usd_30_days": 259.2
+    },
+    {
+      "platform": "Azure",
+      "what": "Azure Databricks all-purpose cluster with no auto-termination (ASSUMED rate)",
+      "usd_30_days": 540.0
+    },
+    {
+      "platform": "Snowflake",
+      "what": "Dynamic table with TARGET_LAG = '1 hour' (60 s minimum + 60 s auto-suspend per refresh)",
+      "usd_30_days": 72.0
+    },
+    {
+      "platform": "Snowflake",
+      "what": "Dynamic table with TARGET_LAG = '1 minute' (warehouse never suspends)",
+      "usd_30_days": 2160.0
+    },
+    {
+      "platform": "Databricks Free",
+      "what": "anything",
+      "usd_30_days": 0.0
+    }
+  ]
+}

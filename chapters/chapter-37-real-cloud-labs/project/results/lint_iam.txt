@@ -1,0 +1,10 @@
+aws/iam/glue_role_policy.json: OK
+aws/iam/sfn_role_policy.json: OK
+fixtures/bad_policy.json: 7 findings
+    CopiedFromStackOverflow: STAR_ACTION s3:*
+    CopiedFromStackOverflow: STAR_RESOURCE on s3:* without a Condition
+    GlueEverything: STAR_ACTION glue:*
+    GlueEverything: STAR_RESOURCE on glue:*, athena:StartQueryExecution without a Condition
+    LetItPass: STAR_RESOURCE on iam:PassRole without a Condition
+    LetItPass: PASSROLE_STAR iam:PassRole on *
+    Sneaky: NOTACTION allows every action not listed

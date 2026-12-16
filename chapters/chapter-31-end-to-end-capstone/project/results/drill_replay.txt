@@ -1,0 +1,7 @@
+1) warehouse now: 1127 orders, ₹647,496.71
+2) delete the silver_orders checkpoint, so silver re-reads ALL of bronze (every CDC event again)
+    [20261207-678268] silver       ok in  33.3s  orders_changes=2291, restaurant_changes=0, customer_changes=0, event_messages=0, rating_records=0
+    [20261207-8374d4] publish      ok in  32.8s  orders=1127, restaurants=40, customers_scd2=630, events=15943, events_quarantine=177, ratings=652, ratings_quarantine=7
+    [20261207-b9c78d] dbt_build    ok in   4.0s  dbt=ok
+3) warehouse after replay: 1127 orders, ₹647,496.71
+   identical: True  (MERGE on order_id + 'only if newer LSN' makes replays harmless)

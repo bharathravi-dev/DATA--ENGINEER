@@ -1,0 +1,29 @@
+// Fabric Eventhouse / Azure Data Explorer. NOT RUN here (lab 07 runs the same ideas on the Kusto emulator).
+.create table RawEvents (Raw: dynamic)
+.create table RawEvents ingestion json mapping 'RawMapping' '[{"column":"Raw","Properties":{"Path":"$"}}]'
+
+.create table AppEvents (Timestamp: datetime, SessionId: string, Platform: string, EventName: string, UserId: long, OrderId: long)
+
+.create-or-alter function ParseRaw() {
+    RawEvents
+    | project Timestamp = todatetime(Raw.ts), SessionId = tostring(Raw.session), Platform = tostring(Raw.platform),
+              EventName = tostring(Raw.event), UserId = tolong(Raw.user), OrderId = tolong(Raw.order_id)
+    | where isnotempty(EventName)
+}
+.alter table AppEvents policy update @'[{"IsEnabled": true, "Source": "RawEvents", "Query": "ParseRaw()", "IsTransactional": true}]'
+
+// Keep raw 7 days, typed data 1 year; keep 30 days in hot cache (SSD) for fast queries
+.alter-merge table RawEvents policy retention softdelete = 7d
+.alter-merge table AppEvents policy retention softdelete = 365d
+.alter table AppEvents policy caching hot = 30d
+
+// Latest status per order, maintained incrementally
+.create materialized-view with (backfill=true) OrderLatest on table OrderStatus
+{ OrderStatus | summarize arg_max(ChangedAt, *) by OrderId }
+
+// A real-time dashboard tile: checkouts per 5 minutes today, with anomalies
+AppEvents
+| where Timestamp > startofday(now()) and EventName == 'checkout'
+| make-series n = count() default = 0 on Timestamp step 5m
+| extend anomalies = series_decompose_anomalies(n, 2.5)
+| render anomalychart with (anomalycolumns = anomalies)

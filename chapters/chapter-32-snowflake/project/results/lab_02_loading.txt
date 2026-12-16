@@ -1,0 +1,17 @@
+
+-- files in the stage (PUT gzips them)
+name                          size   md5                               last_modified                
+landing/customers.csv.gz      2234   09ca42b8c321de9272fc67cf03b5bbd2  Tue, 15 Dec 2026 21:42:24 GMT
+landing/order_events.json.gz  43804  5e4cfd35178faf8ec9ff3a2d9efd44ce  Tue, 15 Dec 2026 21:42:24 GMT
+
+-- COPY INTO results (file, status, rows_parsed, rows_loaded, ...)
+   ('landing/order_events.json.gz', 'LOADED', 1488, 1488)
+   ('landing/customers.csv.gz', 'LOADED', 300, 300)
+
+-- the same COPY again: Copy executed with 0 files processed.
+
+-- rows after two COPY commands
+EVENT_ROWS
+1488      
+CUSTOMERS
+300      

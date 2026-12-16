@@ -166,7 +166,7 @@ All regular indexes are B-tree indexes stored in WiredTiger. Index *types* (sing
 | Enterprise Advanced + Ops Manager | Self-hosted automation, monitoring and backup. | Native (paid edition / license) |
 | MongoDB Atlas | Fully managed on AWS, Azure, Google Cloud. **Atlas Core** = classic coupled compute+storage (Free, Flex, Dedicated M10+). **Atlas Infinite** = separated compute and storage, public preview in 2026, runs 9.x on Auto Upgrades. | Managed-service only |
 
-> Compatibility note: Amazon DocumentDB and Azure Cosmos DB for MongoDB implement the MongoDB wire protocol but are different engines. Their configuration, limits and cost levers differ; nothing in this guide should be assumed to apply to them. See [../../nosql/cosmosdb/README.md](../../nosql/cosmosdb/README.md) for Cosmos DB.
+> Compatibility note: Amazon DocumentDB and Azure Cosmos DB for MongoDB implement the MongoDB wire protocol but are different engines. Their configuration, limits and cost levers differ; nothing in this guide should be assumed to apply to them. See the [Cosmos DB command file](../../nosql/cosmosdb.md) (full guide planned).
 
 ### A.12 Architecture diagram
 
@@ -2110,7 +2110,7 @@ App side: `insertMany`/`bulkWrite` with `ordered: false` in batches; `w: "majori
 MongoDB is an operational database; **large-scale OLAP belongs in a warehouse or lakehouse.** The right pattern is to isolate analytics from OLTP and offload the heavy work:
 - **Atlas analytics nodes** (own tier, `readPreferenceTags: nodeType:ANALYTICS`) or a self-managed **hidden / priority-0 tagged member** for in-place aggregations.
 - **On-demand materialized views** (`$merge`) for recurring rollups.
-- **Export** via the Spark connector, Kafka connector/Debezium, or Atlas Data Federation `$out` to Parquet in object storage, then query in Spark/Databricks, BigQuery, Snowflake, etc. See [../../sql/spark-sql-databricks/README.md](../../sql/spark-sql-databricks/README.md).
+- **Export** via the Spark connector, Kafka connector/Debezium, or Atlas Data Federation `$out` to Parquet in object storage, then query in Spark/Databricks, BigQuery, Snowflake, etc. See the [Spark SQL / Databricks command file](../../sql/spark-sql-databricks.md) (full guide planned).
 
 ```yaml
 # analytics member (hidden, priority 0) — changes vs medium

@@ -1,0 +1,5 @@
+PASS  reconcile net revenue to raw       dashboard 133,795.73 vs raw 133,795.73
+PASS  rollup == fact via semantic layer  max diff 0.0000
+PASS  freshness                          newest order 2026-11-14 22:04:58, lag 2.0 h (limit 26 h)
+PASS  sanity ranges                      all KPIs in range
+PASS  no missing days                    0 missing

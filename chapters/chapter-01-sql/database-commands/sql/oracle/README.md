@@ -1,6 +1,6 @@
 # Oracle Database — Architecture, Configuration & Efficiency Guide
 
-> Commands reference: [oracle.md](./oracle.md)
+> Commands reference: [oracle.md](../oracle.md)
 > Versions covered: Oracle Database 12c Release 2 (12.2) through 23ai (23.1). Enterprise Edition focus; Standard Edition noted where differences. Last verified: 2026-12-10
 
 ## ⚡ Efficiency at a Glance

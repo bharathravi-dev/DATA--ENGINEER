@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+connect/plugins/
+lake/
+warehouse/exports/
+warehouse/target/
+warehouse/logs/
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+logs/
+spark-warehouse/
+metastore_db/
+derby.log
+results/ratings_api.log

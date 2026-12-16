@@ -2206,7 +2206,7 @@ Schema practices matter more than settings here: monotonic primary keys, as few 
 
 **Fit:** MySQL/InnoDB is a row store with single-threaded query execution. It is the wrong engine for heavy analytics. The right alternatives are:
 - **MySQL HeatWave** (Managed-service only) to keep MySQL compatibility with an in-memory columnar engine.
-- **CDC to a columnar store** (ClickHouse, a cloud warehouse, a lakehouse) with Debezium/DMS (see [../mysql.md](../mysql.md) section 8 and the [ClickHouse guide](../../warehouses/clickhouse/README.md)).
+- **CDC to a columnar store** (ClickHouse, a cloud warehouse, a lakehouse) with Debezium/DMS (see [../mysql.md](../mysql.md) section 8 and the [ClickHouse command file](../../warehouses/clickhouse.md) (full guide planned)).
 
 If you must report on MySQL, do it on a **dedicated reporting replica**:
 

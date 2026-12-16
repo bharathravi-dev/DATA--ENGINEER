@@ -1,0 +1,34 @@
+Filter context: city = Pune, date = 2026-11-12
+
+Net Revenue
+  DAX: Net Revenue = CALCULATE ( SUM ( fct_orders[amount] ), fct_orders[status] = "delivered" )
+  SQL result: 3074.97
+
+Delivered Orders
+  DAX: Delivered Orders = CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[status] = "delivered" )
+  SQL result: 8
+
+AOV
+  DAX: AOV = DIVIDE ( [Net Revenue], [Delivered Orders] )   -- DIVIDE returns BLANK, not an error, on 0
+  SQL result: 384.3712
+
+Net Revenue 7d (rolling)
+  DAX: Net Revenue 7d = CALCULATE ( [Net Revenue], DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -7, DAY ) )
+  SQL result: 29537.45
+
+Net Revenue MTD
+  DAX: Net Revenue MTD = TOTALMTD ( [Net Revenue], dim_date[date] )
+  SQL result: 49471.38
+
+Net Revenue same day last week
+  DAX: Net Revenue LW = CALCULATE ( [Net Revenue], DATEADD ( dim_date[date], -7, DAY ) )
+  SQL result: 7182.68
+
+% of all cities (that day)
+  DAX: City Share = DIVIDE ( [Net Revenue], CALCULATE ( [Net Revenue], ALL ( dim_restaurant[city] ) ) )
+  SQL result: 0.163
+
+Cuisine rank in city (all time)
+  DAX: Cuisine Rank = RANKX ( ALL ( dim_restaurant[cuisine] ), [Net Revenue] )   -- evaluated per cuisine row
+  SQL result: [('North Indian', 1), ('South Indian', 2), ('Biryani', 3), ('Pizza', 4), ('Chinese', 5)]
+

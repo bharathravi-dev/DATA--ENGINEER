@@ -1,0 +1,106 @@
+== business day 2026-12-01
+{'day': '2026-12-01', 'orders': 174, 'refunds_of_previous_day': 0, 'customers_moved': 5}
+2026-12-01: sent 2497 messages to app.events
+[20261201-60f370] bronze_kafka ok in  18.9s  new_rows=3492
+[20261201-60f370] bronze_api   ok in   3.3s  fetched=105, retries=1, high_water=2026-12-01T20:04:29+00:00, asked_since=2025-12-31T23:00:00+00:00
+[20261201-60f370] silver       ok in  38.7s  orders_changes=350, restaurant_changes=40, customer_changes=605, event_messages=2497, rating_records=105
+[20261201-60f370] publish      ok in  14.6s  orders=174, restaurants=40, customers_scd2=600, events=2446, events_quarantine=27, ratings=104, ratings_quarantine=1
+[20261201-60f370] dbt_build    ok in   6.2s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-01: source 174 orders / ₹104,751.70; warehouse 174 / ₹104,751.70
+  PASS  freshness                        newest order 2026-12-01 17:21 UTC, 7.1 h old (limit 26 h)
+  PASS  volume vs trailing mean          174 orders (no history yet)
+  PASS  event quarantine rate            27 quarantined of 2473 (1.09%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261201-60f370] quality      ok in   0.6s  checks=5, warnings=0
+[20261201-60f370] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=1, checks_shown=5
+== business day 2026-12-02
+{'day': '2026-12-02', 'orders': 146, 'refunds_of_previous_day': 4, 'customers_moved': 5}
+2026-12-02: sent 2115 messages to app.events
+[20261202-f589f7] bronze_kafka ok in  20.1s  new_rows=2418
+[20261202-f589f7] bronze_api   ok in   3.1s  fetched=107, retries=1, high_water=2026-12-02T20:16:36+00:00, asked_since=2026-12-01T19:04:29+00:00
+[20261202-f589f7] silver       ok in  26.6s  orders_changes=298, restaurant_changes=0, customer_changes=5, event_messages=2115, rating_records=107
+[20261202-f589f7] publish      ok in  13.1s  orders=320, restaurants=40, customers_scd2=605, events=4518, events_quarantine=50, ratings=192, ratings_quarantine=1
+[20261202-f589f7] dbt_build    ok in   4.1s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-02: source 146 orders / ₹84,278.16; warehouse 146 / ₹84,278.16
+  PASS  freshness                        newest order 2026-12-02 17:26 UTC, 7.1 h old (limit 26 h)
+  PASS  volume vs trailing mean          146 orders vs trailing mean 174 (-16%, limit ±50%)
+  PASS  event quarantine rate            50 quarantined of 4568 (1.09%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261202-f589f7] quality      ok in   0.5s  checks=5, warnings=0
+[20261202-f589f7] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=2, checks_shown=5
+== business day 2026-12-03
+{'day': '2026-12-03', 'orders': 152, 'refunds_of_previous_day': 3, 'customers_moved': 5}
+2026-12-03: sent 2180 messages to app.events
+[20261203-4fc48e] bronze_kafka ok in  19.3s  new_rows=2494
+[20261203-4fc48e] bronze_api   ok in   1.7s  fetched=95, retries=0, high_water=2026-12-03T20:11:26+00:00, asked_since=2026-12-02T19:16:36+00:00
+[20261203-4fc48e] silver       ok in  21.7s  orders_changes=309, restaurant_changes=0, customer_changes=5, event_messages=2180, rating_records=95
+[20261203-4fc48e] publish      ok in  14.6s  orders=472, restaurants=40, customers_scd2=610, events=6653, events_quarantine=74, ratings=279, ratings_quarantine=1
+[20261203-4fc48e] dbt_build    ok in   4.6s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-03: source 152 orders / ₹87,561.12; warehouse 152 / ₹87,561.12
+  PASS  freshness                        newest order 2026-12-03 17:27 UTC, 7.0 h old (limit 26 h)
+  PASS  volume vs trailing mean          152 orders vs trailing mean 160 (-5%, limit ±50%)
+  PASS  event quarantine rate            74 quarantined of 6727 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261203-4fc48e] quality      ok in   0.8s  checks=5, warnings=0
+[20261203-4fc48e] dashboard    ok in   0.1s  html=foodrun_ops_dashboard.html, days=3, checks_shown=5
+== business day 2026-12-04
+{'day': '2026-12-04', 'orders': 157, 'refunds_of_previous_day': 4, 'customers_moved': 5}
+2026-12-04: sent 2273 messages to app.events
+[20261204-116680] bronze_kafka ok in  26.1s  new_rows=2598
+[20261204-116680] bronze_api   ok in   2.4s  fetched=94, retries=0, high_water=2026-12-04T20:20:18+00:00, asked_since=2026-12-03T19:11:26+00:00
+[20261204-116680] silver       ok in  24.9s  orders_changes=320, restaurant_changes=0, customer_changes=5, event_messages=2273, rating_records=94
+[20261204-116680] publish      ok in  16.4s  orders=629, restaurants=40, customers_scd2=615, events=8879, events_quarantine=99, ratings=361, ratings_quarantine=3
+[20261204-116680] dbt_build    ok in   4.8s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-04: source 157 orders / ₹93,271.51; warehouse 157 / ₹93,271.51
+  PASS  freshness                        newest order 2026-12-04 17:29 UTC, 7.0 h old (limit 26 h)
+  PASS  volume vs trailing mean          157 orders vs trailing mean 157 (-0%, limit ±50%)
+  PASS  event quarantine rate            99 quarantined of 8978 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261204-116680] quality      ok in   0.6s  checks=5, warnings=0
+[20261204-116680] dashboard    ok in   0.1s  html=foodrun_ops_dashboard.html, days=4, checks_shown=5
+== business day 2026-12-05
+{'day': '2026-12-05', 'orders': 169, 'refunds_of_previous_day': 4, 'customers_moved': 5}
+2026-12-05: sent 2432 messages to app.events
+[20261205-0a368f] bronze_kafka ok in  22.3s  new_rows=2781
+[20261205-0a368f] bronze_api   ok in   3.1s  fetched=106, retries=1, high_water=2026-12-05T20:03:33+00:00, asked_since=2026-12-04T19:20:18+00:00
+[20261205-0a368f] silver       ok in  27.1s  orders_changes=344, restaurant_changes=0, customer_changes=5, event_messages=2432, rating_records=106
+[20261205-0a368f] publish      ok in  17.1s  orders=798, restaurants=40, customers_scd2=620, events=11262, events_quarantine=125, ratings=458, ratings_quarantine=5
+[20261205-0a368f] dbt_build    ok in   5.6s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-05: source 169 orders / ₹96,705.43; warehouse 169 / ₹96,705.43
+  PASS  freshness                        newest order 2026-12-05 17:26 UTC, 7.1 h old (limit 26 h)
+  PASS  volume vs trailing mean          169 orders vs trailing mean 157 (+7%, limit ±50%)
+  PASS  event quarantine rate            125 quarantined of 11387 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261205-0a368f] quality      ok in   0.6s  checks=5, warnings=0
+[20261205-0a368f] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=5, checks_shown=5
+== business day 2026-12-06
+{'day': '2026-12-06', 'orders': 152, 'refunds_of_previous_day': 4, 'customers_moved': 5}
+2026-12-06: sent 2187 messages to app.events
+[20261206-b0a3e6] bronze_kafka ok in  26.5s  new_rows=2502
+[20261206-b0a3e6] bronze_api   ok in   1.9s  fetched=94, retries=0, high_water=2026-12-06T20:24:56+00:00, asked_since=2026-12-05T19:03:33+00:00
+[20261206-b0a3e6] silver       ok in  21.6s  orders_changes=310, restaurant_changes=0, customer_changes=5, event_messages=2187, rating_records=94
+[20261206-b0a3e6] publish      ok in  14.2s  orders=950, restaurants=40, customers_scd2=625, events=13404, events_quarantine=149, ratings=543, ratings_quarantine=6
+[20261206-b0a3e6] dbt_build    ok in   4.4s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-06: source 152 orders / ₹89,004.93; warehouse 152 / ₹89,004.93
+  PASS  freshness                        newest order 2026-12-06 17:28 UTC, 7.0 h old (limit 26 h)
+  PASS  volume vs trailing mean          152 orders vs trailing mean 160 (-5%, limit ±50%)
+  PASS  event quarantine rate            149 quarantined of 13553 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261206-b0a3e6] quality      ok in   0.6s  checks=5, warnings=0
+[20261206-b0a3e6] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=6, checks_shown=5
+== business day 2026-12-07
+{'day': '2026-12-07', 'orders': 177, 'refunds_of_previous_day': 4, 'customers_moved': 5}
+2026-12-07: sent 2592 messages to app.events
+[20261207-ca80f4] bronze_kafka ok in  21.4s  new_rows=2957
+[20261207-ca80f4] bronze_api   ok in   2.6s  fetched=125, retries=1, high_water=2026-12-07T20:31:19+00:00, asked_since=2026-12-06T19:24:56+00:00
+[20261207-ca80f4] silver       ok in  22.0s  orders_changes=360, restaurant_changes=0, customer_changes=5, event_messages=2592, rating_records=125
+[20261207-ca80f4] publish      ok in  15.1s  orders=1127, restaurants=40, customers_scd2=630, events=15943, events_quarantine=177, ratings=652, ratings_quarantine=7
+[20261207-ca80f4] dbt_build    ok in   4.5s  dbt=ok
+  PASS  reconcile orders with Postgres   2026-12-07: source 177 orders / ₹107,240.47; warehouse 177 / ₹107,240.47
+  PASS  freshness                        newest order 2026-12-07 17:27 UTC, 7.0 h old (limit 26 h)
+  PASS  volume vs trailing mean          177 orders vs trailing mean 158 (+12%, limit ±50%)
+  PASS  event quarantine rate            177 quarantined of 16120 (1.10%, limit 3%)
+  PASS  dbt build                        26 nodes, 0 failed
+[20261207-ca80f4] quality      ok in   0.6s  checks=5, warnings=0
+[20261207-ca80f4] dashboard    ok in   0.0s  html=foodrun_ops_dashboard.html, days=7, checks_shown=5
+3 passed, 10 deselected in 0.47s

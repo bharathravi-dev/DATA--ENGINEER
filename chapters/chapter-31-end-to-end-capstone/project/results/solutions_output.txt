@@ -1,0 +1,43 @@
+
+=== Exercise 1: Revenue by city at order time vs current city  [OK]
+     city  revenue_city_at_order  revenue_current_city
+Bengaluru              154587.64             145474.27
+  Chennai              169496.53             173287.35
+Hyderabad              164636.64             161479.28
+     Pune              155475.55             163955.46
+orders whose customer has since moved city: 48
+
+=== Exercise 2: Orders refunded after their order day (late-arriving changes)  [OK]
+order_date  refunded_later
+2026-12-01               4
+2026-12-02               3
+2026-12-03               4
+2026-12-04               4
+2026-12-05               4
+2026-12-06               4
+2026-12-07               5
+
+=== Exercise 4: Conversion by platform from fct_events equals agg_funnel_daily  [OK]
+platform  sessions  ordered  conversion
+ android      4726    767.0      0.1623
+     ios      2566    428.0      0.1668
+     web      1294    236.0      0.1824
+
+=== Exercise 5: Restaurants with >= 10 ratings and average < 3.8  [OK]
+ restaurant_id restaurant_name      cuisine  ratings  avg_stars
+             1   Restaurant 01 North Indian       15       3.40
+            21   Restaurant 21 North Indian       17       3.59
+             5   Restaurant 05      Biryani       27       3.63
+            37   Restaurant 37 South Indian       10       3.70
+            19   Restaurant 19        Pizza       26       3.73
+            29   Restaurant 29        Pizza       16       3.75
+             2   Restaurant 02 South Indian       18       3.78
+
+=== Exercise 9: Bronze consumer lag per partition (0 after a run)  [OK]
+                     topic  checkpoint   end  lag
+                app.events       20636 20636    0
+  foodrun.public.customers         650   650    0
+     foodrun.public.orders        3202  3202    0
+foodrun.public.restaurants          40    40    0
+
+Summary: 5 of 5 exercises check out

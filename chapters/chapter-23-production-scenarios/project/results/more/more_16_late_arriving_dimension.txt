@@ -1,0 +1,5 @@
+orders total 4,000,000; inner join to dimension 3,840,000  (4% missing)
+known restaurants: 9,600 orders, 3,840,000
+unknown member (-1): 400 orders, 160,000
+after the dimension arrives and unknowns are re-keyed: 0 rows still unknown; totals match: True
+Rule: facts never disappear because a dimension is late; LEFT JOIN + unknown member + a reprocessing step; alert when unknowns stay above zero for more than a day.

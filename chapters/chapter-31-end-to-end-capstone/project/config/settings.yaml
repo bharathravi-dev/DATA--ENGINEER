@@ -1,0 +1,21 @@
+# One place for every setting the pipeline needs. Secrets are NOT here:
+# they come from environment variables (filled by a secret store in production).
+lake_dir: lake                     # Delta tables: lake/bronze, lake/silver; checkpoints: lake/_checkpoints
+warehouse_db: warehouse/foodrun.duckdb
+exports_dir: warehouse/exports     # silver snapshots the warehouse reads
+kafka:
+  bootstrap_env: KAFKA_BOOTSTRAP   # default localhost:9092
+  topics_pattern: "foodrun\\.public\\..*|app\\.events"
+postgres:
+  dsn_env: FOODRUN_PG_DSN          # default postgresql://foodrun:foodrun@localhost:5433/foodrun
+ratings_api:
+  url_env: RATINGS_API_URL         # default http://127.0.0.1:8800
+  token_env: RATINGS_API_TOKEN
+  max_retries: 5
+business_timezone: Asia/Kolkata
+slas:
+  freshness_hours: 26              # newest order in the warehouse vs the run's "now"
+  max_quarantine_rate: 0.03        # bad events / all events
+  volume_change_limit: 0.5         # orders today vs trailing mean, +-50%
+alerts:
+  slack_webhook_env: SLACK_WEBHOOK_URL   # unset -> alerts go to results/alerts.jsonl

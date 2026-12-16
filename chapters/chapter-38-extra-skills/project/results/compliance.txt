@@ -1,0 +1,14 @@
+PCI tickets: 2000 tickets, 112 card numbers found with Luhn; a 'long digit string' rule flags 143 tickets (fake order ids too); after redaction 0 remain
+  example: Ticket 19: refund please, I paid with card 378282*****0005 on order o-00019
+PCI tokens: 1000 payments -> 4 distinct tokens for 4 distinct cards; tokens passing Luhn: 0; last 4 kept: True
+  detokenize as analyst: refused (analyst.priya may not detokenize)
+  detokenize as settlement job: ok (ends 1111); access log: [('analyst.priya', 0), ('settlement.job', 1)]
+HIPAA: removed/replaced ['dob', 'email', 'mrn', 'name', 'order_date', 'phone', 'street', 'zip']; restricted ZIP3 rows set to 000: 101
+  k-anonymity on (age, zip3, year): k=1 with exact age; k=1 after 10-year age bands (21 groups still smaller than 5)
+  suppress rows in groups under 5: 60 of 400 rows withheld -> k=5
+SOX: chain intact before edit: True
+  after editing entry 1's approver: broken at entries [1]
+  after also recomputing entry 1's hash: broken at entries [2] (the next link no longer matches)
+  SoD: #1 hotfix fx rates: approved by its own author/deployer (ravi)
+  SoD: #3 late adjustment: no change ticket
+  SoD: #3 late adjustment: not approved

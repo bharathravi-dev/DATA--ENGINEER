@@ -1,0 +1,10 @@
+# Local checks for Chapter 37 (no cloud account needed)
+duckdb>=1.4
+sqlglot>=30
+pandas<3          # pyspark 4.0 testing helpers are not ready for pandas 3
+pyarrow
+pyspark==4.0.1    # runs the Glue job locally (Glue 5.1 itself is Spark 3.5.6)
+moto[s3,glue,stepfunctions,iam,budgets,athena,sts]>=5.1
+boto3
+PyYAML
+pytest

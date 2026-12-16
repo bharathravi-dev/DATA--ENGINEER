@@ -1,0 +1,9 @@
+== Table: 900,000 orders, 90 daily partitions; 100 deletion requests ==
+one at a time : 100 commits, 1384 files rewritten,   7.3s, rows left for those customers: 0
+weekly batch  :   1 commits,   90 files rewritten,   0.2s, rows left for those customers: 0
+Deleted rows still exist in old files until VACUUM removes files older than the retention period;
+the deletion SLA must include VACUUM (and backups, replicas, downstream copies).
+
+== Crypto-shredding ==
+customer 46275's key deleted; decrypted phones: ['<unreadable>', '9000021981', '9000039594', '9000011958', '9000056650']
+Rows stay (aggregates and history intact), PII is unrecoverable everywhere the ciphertext was copied.

@@ -1,0 +1,26 @@
+file                      severity  rule  finding                                                                                              
+------------------------  --------  ----  -----------------------------------------------------------------------------------------------------
+01_city_revenue.sql       WARN      S3    SELECT * in a final query: schema changes break consumers                                            
+01_city_revenue.sql       BLOCK     S4    join without a join condition (cartesian product)                                                    
+02_cleanup_test_rows.sql  BLOCK     S1    DELETE without WHERE touches every row                                                               
+03_active_customers.sql   WARN      S5    NOT IN (subquery) returns nothing if the subquery has a NULL; use NOT EXISTS                         
+04_fix_status.sql         BLOCK     S1    UPDATE without WHERE touches every row                                                               
+05_daily_orders.sql       WARN      S6    function on filter column 'ordered_at' can block partition pruning; compare the raw column to a range
+07_reviews_etl.py         BLOCK     P1    hard-coded secret in 'db_password' (line 7)                                                          
+07_reviews_etl.py         WARN      P8    Python UDF 'to_upper' is slower than built-ins (F.upper exists)                                      
+07_reviews_etl.py         WARN      P3    .collect() pulls the whole dataset to the driver (line 19)                                           
+07_reviews_etl.py         WARN      P4    .toPandas() on an unbounded DataFrame (line 21)                                                      
+07_reviews_etl.py         BLOCK     P5    crossJoin (line 22)                                                                                  
+07_reviews_etl.py         WARN      P6    inferSchema on raw data: types drift between runs (line 9)                                           
+07_reviews_etl.py         WARN      P7    overwrite without dynamic partition overwrite deletes other partitions (line 23)                     
+
+file                      block  warn  verdict     
+------------------------  -----  ----  ------------
+01_city_revenue.sql       1      1     REJECT      
+02_cleanup_test_rows.sql  1      0     REJECT      
+03_active_customers.sql   0      1     NEEDS REVIEW
+04_fix_status.sql         1      0     REJECT      
+05_daily_orders.sql       0      1     NEEDS REVIEW
+06_gmv_by_city_good.sql   0      0     OK          
+07_reviews_etl.py         2      5     REJECT      
+08_good_job.py            0      0     OK          

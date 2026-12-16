@@ -1,0 +1,13 @@
+== Replication lag (= data lost if the primary region dies now) ==
+average change rate ~ 250 MB/s; dinner peak 600 MB/s for 4 hours; rare 20 GB bulk loads
+link 400 MB/s: p50 0s  p99 7460s  max 7700s
+link 700 MB/s: p50 0s  p99 24s  max 55s
+RPO target 5 min: a link sized for the average fails at peak. Size for the peak, check p99 and max.
+
+== Transfer ==
+40 TB lake, 2% changes/day -> 24,000 GB/month cross-region -> $480/month at an assumed $0.02/GB (plus a second copy of storage)
+
+== Active-active conflict (one order, two regions) ==
+row-level last-writer-wins keeps only: status=delivered -> the tip update is lost
+field-level merge keeps: {'status': 'delivered', 'tip': '50'}
+Prefer: single writer per entity (home region by city), or CRDT/field-level rules; analytics usually active-passive.

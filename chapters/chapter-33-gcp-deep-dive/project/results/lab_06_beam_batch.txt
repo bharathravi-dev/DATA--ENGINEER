@@ -1,0 +1,17 @@
+dead letters: 3
+    {"raw": "{\"order_id\": 9999, \"items\": [", "error": "JSONDecodeError"}
+    {"raw": "{\"order_id\": 9998, \"status\": \"delivered\"}", "error": "KeyError"}
+    {"raw": "not json at all", "error": "JSONDecodeError"}
+
+revenue per IST day and city (first 8 rows):
+order_date      city  revenue  orders
+2026-12-01 Bengaluru    30535      38
+2026-12-01   Chennai    21134      29
+2026-12-01 Hyderabad    37422      50
+2026-12-01      Pune    29777      39
+2026-12-02 Bengaluru    27737      35
+2026-12-02   Chennai    22245      30
+2026-12-02 Hyderabad    34380      41
+2026-12-02      Pune    26785      31
+
+28 rows; total ₹719,627.00 from 961 delivered orders; matches pandas: True

@@ -1,0 +1,14 @@
+300 dashboard queries a day, each 40 s on XS
+
+size   suspend  query s  resumes  billed min  credits  USD/day
+XS         600     40.0        3       293.8      4.9    14.69
+XS          60     40.0       18       229.3     3.82    11.46
+S           60     20.0       47       177.7     5.92    17.77
+M           60     10.0       56       166.6    11.11    33.33
+L           60      5.0       60       161.2    21.49    64.48
+XL          60      2.5       70       158.5    42.26   126.79
+
+One nightly 2-hour XS job (7,200 s on XS):
+  XS  runs  120.0 min,  2.02 credits, $6.05
+  M   runs   30.0 min,  2.07 credits, $6.2
+  XL  runs    7.5 min,  2.27 credits, $6.8

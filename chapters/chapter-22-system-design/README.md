@@ -27,10 +27,25 @@ A framework and an estimation lesson, then the roadmap's six designs, each with 
 | [12-interview-questions.md](12-interview-questions.md) | 10 design prompts, 15 in-round questions, rapid-fire | | |
 | [13-practice-plan-and-checklist.md](13-practice-plan-and-checklist.md) | 7-day plan and roadmap checklist | | |
 
+### Part 2: more designs (added after the gap report)
+Seven more designs with labs, plus pivot drills: [more-designs/README.md](more-designs/README.md).
+
+| File | Design | Lab |
+|---|---|---|
+| [more-designs/01-ad-click-attribution.md](more-designs/01-ad-click-attribution.md) | Ad-click attribution with dedup and bot filtering | more_01 |
+| [more-designs/02-iot-time-series-platform.md](more-designs/02-iot-time-series-platform.md) | IoT / time-series platform | more_02 |
+| [more-designs/03-multi-tenant-saas-analytics.md](more-designs/03-multi-tenant-saas-analytics.md) | Multi-tenant SaaS analytics | more_03 |
+| [more-designs/04-ml-feature-platform.md](more-designs/04-ml-feature-platform.md) | ML feature platform, point-in-time joins | more_04 |
+| [more-designs/05-logging-observability-platform.md](more-designs/05-logging-observability-platform.md) | Logging and observability platform | more_05 |
+| [more-designs/06-gdpr-deletion-at-scale.md](more-designs/06-gdpr-deletion-at-scale.md) | GDPR / DPDP deletion at scale | more_06 |
+| [more-designs/07-multi-region-data-platform.md](more-designs/07-multi-region-data-platform.md) | Multi-region, residency and DR | more_07 |
+| [more-designs/08-pivots-during-a-design-round.md](more-designs/08-pivots-during-a-design-round.md) | Handling pivots mid-round | drills |
+
 ## How to use this chapter
 1. `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
 2. `./run_labs.sh` runs the 7 labs (about 30 seconds; lab 02 writes ~3M events to `work/`).
 3. `./run_local.sh` runs the 9 tests, the design review of the sample design, and the checked solutions.
+4. Part 2: `pip install -r requirements-more.txt && ./run_more_labs.sh` runs the 7 more-design labs (about 30 seconds).
 No Docker, cloud account or cluster needed.
 
 ## Where this connects

@@ -46,7 +46,7 @@ project/
 │   ├── 01_create_tables.hql     external CSV table, managed ORC table, bucketed table, Parquet copy
 │   ├── 02_queries.hql           business questions Q1–Q8
 │   └── 03_acid_optional.hql     UPDATE / DELETE demo; may fail, and that's fine
-├── results/                     outputs land here; git ignores it
+├── results/                     outputs land here; the 100,000-order run is committed
 ├── run_local.sh                 runs Parts 1–2
 └── run_hive_docker.sh           runs Parts 3–5
 ```
@@ -140,7 +140,7 @@ cat data/orders_sample.csv | python3 mapreduce/mapper_city_count.py | sort | pyt
 
 ## `run_hive_docker.sh`: Hive in Docker
 
-> **Tested end to end on apache/hive:4.0.0 (2026-12-13).** All four `.hql` files ran, and the Hive results matched the numbers in lessons 10 and 14 (those were first worked out with Python on the same data). The output is saved to `results/hive_output.txt`, which git ignores. If something fails, start with the notes at the top of the script.
+> **Tested end to end on apache/hive:4.0.0 (2026-12-13).** All four `.hql` files ran, and the Hive results matched the numbers in lessons 10 and 14 (those were first worked out with Python on the same data). The output is saved to `results/hive_output.txt`, and the output from that test run is committed so you can compare it with your own run. If something fails, start with the notes at the top of the script.
 
 **You need:** Docker, about 1–2 GB of free memory, an internet connection the first time (to download the image), and `data/generated/` from `run_local.sh`.
 
@@ -173,7 +173,9 @@ docker rm -f hive4
 
 ## Git and generated files
 
-`.gitignore` keeps `data/generated/` and `results/` out of git. Both can be rebuilt at any time with `./run_local.sh`, and the 1-million-order data is too big to commit.
+`.gitignore` keeps `data/generated/` out of git. You can rebuild it at any time with `./run_local.sh`, and the 1-million-order data is too big to commit.
+
+`results/` **is** committed. It holds the output of the 100,000-order run (`city_count.tsv`, `city_revenue.tsv`) and the Hive test run (`hive_output.txt`), so you can check your numbers without running anything. Running the scripts again overwrites these files. If you ran with 1 million orders, `git diff` will show changed numbers; `git checkout -- results/` puts the committed copies back.
 
 ---
 

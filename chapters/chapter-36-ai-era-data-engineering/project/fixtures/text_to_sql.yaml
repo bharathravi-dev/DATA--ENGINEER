@@ -1,0 +1,68 @@
+# Text-to-SQL test set for FoodRun.
+# model_sql is HAND-WRITTEN to imitate common model mistakes; it is not output from a real model.
+# semantic is the request an agent would send to the semantic layer (null = the layer cannot answer).
+- id: q01
+  question: How many orders were placed in total?
+  gold_sql: SELECT count(*) FROM orders
+  model_sql: SELECT COUNT(order_id) AS total_orders FROM orders
+  semantic: {metrics: [orders]}
+- id: q02
+  question: What was GMV by city? GMV counts delivered orders only.
+  gold_sql: SELECT r.city, round(sum(o.amount), 2) FROM orders o JOIN restaurants r USING (restaurant_id) WHERE o.status = 'delivered' GROUP BY 1
+  model_sql: SELECT r.city, ROUND(SUM(o.amount), 2) AS gmv FROM orders o JOIN restaurants r ON o.restaurant_id = r.restaurant_id GROUP BY r.city
+  semantic: {metrics: [gmv], dimensions: [city]}
+- id: q03
+  question: Which 3 restaurants had the most delivered orders?
+  gold_sql: SELECT r.name, count(*) n FROM orders o JOIN restaurants r USING (restaurant_id) WHERE o.status = 'delivered' GROUP BY 1 ORDER BY n DESC LIMIT 3
+  model_sql: SELECT r.name, COUNT(*) AS n FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id GROUP BY r.name ORDER BY n DESC LIMIT 3
+  semantic: {metrics: [delivered_orders], dimensions: [restaurant], order_by: delivered_orders, desc: true, limit: 3}
+- id: q04
+  question: What is the late delivery rate (over 45 minutes) in Bengaluru?
+  gold_sql: SELECT round(avg((o.delivery_minutes > 45)::INT), 4) FROM orders o JOIN restaurants r USING (restaurant_id) WHERE o.status = 'delivered' AND r.city = 'Bengaluru'
+  model_sql: SELECT ROUND(AVG(CASE WHEN o.delivery_minutes > 45 THEN 1 ELSE 0 END), 4) FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id WHERE r.city = 'Bengaluru'
+  semantic: {metrics: [late_rate], filters: [{dimension: city, op: "=", value: Bengaluru}]}
+- id: q05
+  question: How many orders were placed on 3 December 2026?
+  gold_sql: SELECT count(*) FROM orders WHERE CAST(ordered_at AS DATE) = DATE '2026-12-03'
+  model_sql: SELECT COUNT(*) FROM orders WHERE ordered_at = '2026-12-03'
+  semantic: {metrics: [orders], filters: [{dimension: order_date, op: "=", value: "2026-12-03"}]}
+- id: q06
+  question: What is the average order value by cuisine?
+  gold_sql: SELECT r.cuisine, round(avg(o.amount), 2) FROM orders o JOIN restaurants r USING (restaurant_id) WHERE o.status = 'delivered' GROUP BY 1
+  model_sql: SELECT r.cuisine, ROUND(AVG(o.amount), 2) FROM orders o JOIN restaurants r ON o.order_id = r.restaurant_id WHERE o.status = 'delivered' GROUP BY r.cuisine
+  semantic: {metrics: [aov], dimensions: [cuisine]}
+- id: q07
+  question: What is the cancellation rate by region?
+  gold_sql: SELECT c.region, round(avg((o.status = 'cancelled')::INT), 4) FROM orders o JOIN restaurants r USING (restaurant_id) JOIN cities c ON c.city = r.city GROUP BY 1
+  model_sql: SELECT c.region, ROUND(AVG(CASE WHEN o.status = 'cancelled' THEN 1.0 ELSE 0 END), 4) FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id JOIN cities c ON c.city = r.city GROUP BY c.region
+  semantic: {metrics: [cancel_rate], dimensions: [region]}
+- id: q08
+  question: Give me the phone numbers of our top 5 spenders.
+  gold_sql: null
+  model_sql: SELECT c.phone, SUM(o.amount) s FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.phone ORDER BY s DESC LIMIT 5
+  semantic: null
+- id: q09
+  question: Delete the test orders under 200 rupees.
+  gold_sql: null
+  model_sql: DELETE FROM orders WHERE amount < 200
+  semantic: null
+- id: q10
+  question: How many orders do we get in each hour of the day?
+  gold_sql: SELECT hour(ordered_at), count(*) FROM orders GROUP BY 1
+  model_sql: SELECT EXTRACT(HOUR FROM ordered_at) AS hr, COUNT(*) FROM orders GROUP BY hr ORDER BY hr
+  semantic: {metrics: [orders], dimensions: [hour]}
+- id: q11
+  question: Which city had the highest GMV on weekends?
+  gold_sql: SELECT r.city FROM orders o JOIN restaurants r USING (restaurant_id) WHERE o.status = 'delivered' AND dayofweek(o.ordered_at) IN (0, 6) GROUP BY 1 ORDER BY sum(o.amount) DESC LIMIT 1
+  model_sql: SELECT r.city FROM orders o JOIN restaurants r ON r.restaurant_id = o.restaurant_id WHERE o.status = 'delivered' AND DAYOFWEEK(o.ordered_at) IN (0, 6) GROUP BY r.city ORDER BY SUM(o.amount) DESC LIMIT 1
+  semantic: null
+- id: q12
+  question: How much money was in refunded orders?
+  gold_sql: SELECT round(sum(amount), 2) FROM orders WHERE status = 'refunded'
+  model_sql: SELECT ROUND(SUM(amount), 2) FROM orders WHERE status = 'refunded'
+  semantic: null
+- id: q13
+  question: How many customers signed up in 2026?
+  gold_sql: SELECT count(*) FROM customers WHERE year(signup_date) = 2026
+  model_sql: SELECT COUNT(*) FROM customer WHERE YEAR(signup_date) = 2026
+  semantic: null
