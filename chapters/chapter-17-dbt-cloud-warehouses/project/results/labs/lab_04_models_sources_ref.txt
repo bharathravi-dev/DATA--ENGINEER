@@ -1,0 +1,27 @@
+== dbt parses the project: every ref() and source() becomes an edge in the DAG ==
+    dim_customers, dim_restaurants, fct_orders, int_orders_enriched, mart_city_daily_revenue, stg_customers, stg_orders, stg_restaurants, city_regions, restaurants_snapshot, foodrun_app.customers, foodrun_app.orders, foodrun_app.restaurants
+
+== graph selectors ==
+    --select +mart_city_daily_revenue           -> ['fct_orders', 'int_orders_enriched', 'mart_city_daily_revenue', 'stg_orders', 'restaurants_snapshot']
+    --select stg_orders+                        -> ['dim_customers', 'fct_orders', 'int_orders_enriched', 'mart_city_daily_revenue', 'stg_orders']
+    --select source:foodrun_app.restaurants+    -> ['dim_restaurants', 'fct_orders', 'int_orders_enriched', 'mart_city_daily_revenue', 'stg_restaurants', 'restaurants_snapshot']
+    --select tag:none_here                      -> nothing selected
+
+== dbt run --select +fct_orders (builds fct_orders and everything upstream) ==
+    1 of 2 OK created sql view model staging.stg_orders ............................ [OK in 0.07s]
+    2 of 2 OK created sql incremental model marts.fct_orders ....................... [OK 3000 in 0.09s]
+    Done. PASS=2 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2
+
+== compiled SQL: stg_orders (macro expanded, source() resolved) ==
+        select * from "foodrun"."raw"."orders"
+        round(cast(amount_cents as decimal(18, 2)) / 100, 2) as amount_rupees,
+    from source
+
+== compiled SQL: fct_orders (the ephemeral int_orders_enriched is inlined as a CTE) ==
+    with __dbt__cte__int_orders_enriched as (
+    -- ephemeral: inlined as a CTE into the models that ref() it; never created in the warehouse
+    --
+    -- Point-in-time join: each order gets the restaurant's city AS IT WAS when the order was placed, from the SCD2
+    -- snapshot. Joining to the *current* dimension instead would make an incremental fct_orders inconsistent: old rows
+    -- keep the city from the day they were loaded, while a --full-refresh would rewrite them with today's city.
+    ...

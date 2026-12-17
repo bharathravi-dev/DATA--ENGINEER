@@ -1,0 +1,23 @@
+== 1. Save modes ==
+    errorifexists (first write) : rows 100
+    errorifexists (again)       : [PATH_ALREADY_EXISTS] Path file:.../project ...
+    ignore                      : rows 100 (silently did nothing)
+    append                      : rows 150
+    overwrite                   : rows 10
+
+== 2. partitionBy(order_date) ==
+    folders: ['order_date=2026-03-01', 'order_date=2026-03-02', 'order_date=2026-03-03', 'order_date=2026-03-04', 'order_date=2026-03-05', 'order_date=2026-03-06', 'order_date=2026-03-07']
+    files per folder: 4 (one per writing task that had rows for that date)
+    PartitionFilters: [isnotnull(order_date#124), (order_date#124 = 2026-03-03)]
+
+== 3. Static vs dynamic partition overwrite ==
+    static (default) overwrite of one day -> folders left: 1 (the other 6 days are GONE)
+    dynamic overwrite of one day          -> folders left: 7 | 3 March revenue now: 1357.0
+
+== 4. bucketBy: pre-shuffled tables for joins ==
+    bucketed join  : Exchange operators = 0 | SortMergeJoin: True
+    unbucketed join: Exchange operators = 2
+
+== 5. Writer options worth knowing ==
+    csv files: ['part-00000-2a1e4988-ca25-4859-a645-db2337a14f55-c000.csv.gz']
+    maxRecordsPerFile=4000 on 10,000 rows -> 3 files

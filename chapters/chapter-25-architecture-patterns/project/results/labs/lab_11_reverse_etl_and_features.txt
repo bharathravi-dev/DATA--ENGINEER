@@ -1,0 +1,15 @@
+
+== A. Reverse ETL: Gold segments -> CRM ==
+  gold table: 3,000 customers, segments {'regular': 2238, 'occasional': 387, 'vip': 375}
+  run 1: sent 3,000 rows, 2 retried batches after 429; CRM has 3,000 contacts
+  run 2 (nothing changed): sent 0 rows
+  run 3 (after 300 new orders): sent 258 changed rows; 75 customers changed segment
+  CRM matches Gold exactly. Total API calls 19, throttled 2.
+
+== B. Feature serving: point-in-time correctness ==
+  naive join (same hour's average, which includes this order): corr 0.88, error 3.46 min
+  point-in-time ASOF join (latest value published BEFORE the order): corr 0.69, error 5.87 min
+  rows with a feature: naive 40,000, pit 39,722 (first hour per restaurant has no history)
+  The naive model looks better offline and is worse in production, because at prediction time the
+  current hour isn't finished. Feature stores do the ASOF join for training and serve the latest
+  published value online, so training and serving see the same thing.

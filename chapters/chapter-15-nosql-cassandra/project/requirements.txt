@@ -1,0 +1,4 @@
+cassandra-driver>=3.29
+mongomock>=4.1
+fakeredis>=2.20
+pytest>=8

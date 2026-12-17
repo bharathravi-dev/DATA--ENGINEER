@@ -1,0 +1,31 @@
+# FoodRun's metric definitions: ONE place where "revenue" is defined (lesson 09).
+# Reviewed by finance (owner of net_revenue) and analytics engineering. Change via pull request only.
+source:
+  table: order_events
+  alias: o
+  always_filter: "o.restaurant_id NOT IN (1, 2)"     # QA test restaurants are never revenue
+joins:
+  restaurants: "LEFT JOIN restaurants r ON r.restaurant_id = o.restaurant_id"
+dimensions:
+  day:        {sql: "CAST(o.event_time AS DATE)"}
+  month:      {sql: "date_trunc('month', o.event_time)"}
+  city:       {sql: "o.city"}
+  cuisine:    {sql: "r.cuisine", join: restaurants}
+  restaurant: {sql: "r.name", join: restaurants}
+measures:
+  delivered_amount: {sql: "SUM(o.amount) FILTER (WHERE o.type = 'delivered')"}
+  refunds:          {sql: "COALESCE(SUM(o.amount) FILTER (WHERE o.type = 'refunded'), 0)"}
+  delivered_orders: {sql: "COUNT(*) FILTER (WHERE o.type = 'delivered')"}
+metrics:
+  net_revenue:
+    owner: finance
+    description: Delivered order value minus refunds, by the day the event happened. Excludes QA restaurants.
+    expr: "delivered_amount - refunds"
+  delivered_orders:
+    owner: ops
+    description: Number of delivered orders.
+    expr: "delivered_orders"
+  average_order_value:
+    owner: finance
+    description: net_revenue / delivered_orders, computed from totals (never an average of averages).
+    expr: "(delivered_amount - refunds) / NULLIF(delivered_orders, 0)"

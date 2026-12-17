@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ReadLanding", "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::foodrun-lake-dev/landing/orders/*"},
+    {"Sid": "WriteCuratedAndQuarantine", "Effect": "Allow", "Action": "s3:PutObject",
+     "Resource": ["arn:aws:s3:::foodrun-lake-dev/curated/orders/*", "arn:aws:s3:::foodrun-lake-dev/quarantine/orders/*"]},
+    {"Sid": "CatalogPartitions", "Effect": "Allow", "Action": ["glue:GetTable", "glue:CreatePartition"],
+     "Resource": ["arn:aws:glue:ap-south-1:123456789012:catalog",
+                  "arn:aws:glue:ap-south-1:123456789012:database/foodrun_curated",
+                  "arn:aws:glue:ap-south-1:123456789012:table/foodrun_curated/orders"]},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+     "Resource": "arn:aws:logs:ap-south-1:123456789012:log-group:/aws/lambda/foodrun-landing-handler:*"}
+  ]
+}

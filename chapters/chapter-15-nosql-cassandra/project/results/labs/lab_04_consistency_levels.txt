@@ -1,0 +1,37 @@
+== 1. Consistency levels vs nodes down (RF = 3, QUORUM = 2) ==
+  3 of 3 nodes up
+    ONE: write ok, read ok
+    TWO: write ok, read ok
+    QUORUM: write ok, read ok
+    ALL: write ok, read ok
+  2 of 3 up (node 3 stopped)
+    ONE: write ok, read ok
+    TWO: write ok, read ok
+    QUORUM: write ok, read ok
+    ALL: write Unavailable, read Unavailable
+  1 of 3 up (nodes 2 and 3 stopped)
+    ONE: write ok, read ok
+    TWO: write Unavailable, read Unavailable
+    QUORUM: write Unavailable, read Unavailable
+    ALL: write Unavailable, read Unavailable
+  Unavailable = the coordinator knows too few replicas are alive and refuses before trying.
+
+== 2. A stale read ==
+  all 3 up: balance 800 written at ALL
+  node 3 down: UPDATE balance = 950 at ONE (nodes 1 and 2 get it; hints off, so node 3 never will)
+  node 3 back, nodes 1 and 2 down: read at ONE -> balance=800 note='v1'   STALE
+  all up, read at QUORUM via node 3 -> balance=950 note='v2'   newest timestamp wins
+  (W=ONE + R=QUORUM = 3, not > RF 3: not guaranteed in general. It worked because the ONE write still went to
+   every LIVE replica (1 and 2), so any 2 replicas include one with v2. If the write had reached only one node, a
+   QUORUM read of node 3 + the other could return v1.
+   QUORUM writes + QUORUM reads (2 + 2 > 3) always overlap in at least one replica: strong consistency.)
+
+== 3. Read repair ==
+  nodes 1 and 2 down again, read at ONE from node 3 -> balance=950 note='v2'
+  The QUORUM read saw the replicas disagree and wrote the newest value back to node 3 before answering
+  (blocking read repair). Full repair of everything: nodetool repair, run regularly (within gc_grace_seconds).
+
+== 4. Lightweight transactions (Paxos) ==
+  customer 1 claims WELCOME50: applied=True; customer 2 tries the same: applied=False, existing owner=1
+  redeem (IF uses_left = 1): first applied=True, second applied=False (uses_left now 0)
+  latency: plain write 4.8 ms vs LWT 18.4 ms (Paxos needs ~4 round trips): use only where you need it

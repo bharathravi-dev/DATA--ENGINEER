@@ -1,0 +1,41 @@
+version: 2
+models:
+  - name: fct_orders
+    description: "{{ doc('fct_orders') }}"
+    config:
+      contract:
+        enforced: false
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: restaurant_city
+        data_tests:
+          - not_null:
+              config:
+                severity: warn               # warn, don't fail the build
+  - name: dim_customers
+    description: One row per customer with lifetime metrics.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+  - name: dim_restaurants
+    description: Current version of each restaurant (from the snapshot).
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+  - name: mart_city_daily_revenue
+    description: Delivered revenue per day and city, split by payment method. Feeds the city ops dashboard.
+    data_tests:
+      - dbt_utils_style_unique_combination:
+          arguments:
+            columns: ['order_date', 'city']
+
+exposures:
+  - name: city_ops_dashboard
+    type: dashboard
+    maturity: high
+    owner: {name: Data Engineering, email: data@example.com}
+    description: Daily revenue by city for city operations managers.
+    depends_on:
+      - ref('mart_city_daily_revenue')

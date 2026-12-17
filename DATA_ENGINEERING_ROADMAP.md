@@ -61,9 +61,9 @@
 
 # Start Here: Can I Start?
 
-**Yes.** Start today with Chapter 0, then Chapters 1–4. They don't depend on any course class and they're fully written. Chapter 5 (Hadoop & Hive) is written too: study it just before the course's first Phase 1 classes.
+**Yes.** Start today with Chapter 0, then Chapters 1–4. They don't depend on any course class. Every chapter, 1 to 28, now has detailed notes with lessons, a mini project, exercises, solutions and interview questions. From Chapter 7 on, each chapter also has a `project/` folder of labs that were run locally on 2026-12-15, with their outputs saved in `project/results/`. Study Chapters 5 onward alongside the matching course classes.
 
-| Chapter | What exists today (2026-12-12) | Start when |
+| Chapter | What exists today (2026-12-15) | Start when |
 |---|---|---|
 | 0 Setup | Checklist in this file; setup lessons inside Ch 1, 2 and 3 | Week 1 |
 | 1 SQL 📝 | 19 lessons, playground, exercises, solutions, database handbook | Now |
@@ -71,8 +71,11 @@
 | 3 Linux, Shell & Git 📝 | 21 lessons (Git in lesson 16), mini project | Now |
 | 4 Data Modeling 📝 | 20 lessons, case studies, exercises, solutions | Now |
 | 5 Hadoop & Hive 📝 | 13 lessons, MapReduce + Hive mini project, exercises, solutions, 50 interview questions | After Ch 4, before course Phase 1 |
-| 6–24 | Topic checklist in this file; detailed notes get written chapter by chapter, **before** the matching course class | With the course |
-| 25–28 Architect | Topic checklist in this file | After you're working as a data engineer |
+| 6 Databricks 📝 | 16 lessons, FoodRun lakehouse mini project, exercises, solutions, 50 interview questions | Course Phase 1 |
+| 7–12 Delta, Spark, cloud 📝 | Lessons, labs (local PySpark + Delta), mini projects, Project 1 guide (Ch 7), Project 2 guide and resume (Ch 12) | Course Phase 1–2 |
+| 13–21 Streaming, orchestration, cloud, DevOps, quality, AI 📝 | Lessons and labs on real local Kafka, Cassandra, Airflow, dbt, cloud emulators, Docker, Terraform, pgvector | Course Phase 3 |
+| 22–24 Interviews 📝 | System design mock with a checker, 12 production scenarios, 43 DSA problems, behavioral stories | Before interviews |
+| 25–28 Architect 📝 | Labs for patterns, NFRs, platform engineering and architect skills; FoodRun design doc capstone | After you're working as a data engineer |
 
 **Order of study:** Ch 0 → Ch 1 SQL (daily) + Ch 2 Python → Ch 3 → Ch 4 → Ch 5 (already written, so it can be read before the course gets to it). Then follow the course: Phase 1 (Ch 5–7, where Ch 5 is now a review) → Phase 2 (Ch 8–12) → Resume (Part D) → Phase 3 (Ch 13–21) → Interviews (Part F) → Architect (Part G).
 
@@ -198,6 +201,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 1: SQL ⭐
 
+> 📝 Detailed notes: [chapters/chapter-01-sql/README.md](chapters/chapter-01-sql/README.md)
+
 **Why:** It's the most important filter in data engineering interviews.
 
 ### 1.1 Basics
@@ -245,6 +250,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 2: Python for Data Engineering ⭐
 
+> 📝 Detailed notes: [chapters/chapter-02-python/README.md](chapters/chapter-02-python/README.md)
+
 ### 2.1 Core Python
 - [ ] Data types, lists, tuples, sets, dicts
 - [ ] List, dict and set comprehensions
@@ -279,6 +286,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 3: Linux, Shell & Git
 
+> 📝 Detailed notes: [chapters/chapter-03-linux-shell/README.md](chapters/chapter-03-linux-shell/README.md)
+
 ### 3.1 Linux
 - [ ] File system navigation: `ls`, `cd`, `pwd`, `find`
 - [ ] File operations: `cp`, `mv`, `rm`, `mkdir`, `chmod`, `chown`
@@ -300,6 +309,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 4: Data Modeling & Warehousing Concepts ⭐
+
+> 📝 Detailed notes: [chapters/chapter-04-data-modeling/README.md](chapters/chapter-04-data-modeling/README.md)
 
 **Why:** This is what separates senior engineers from juniors in interviews.
 
@@ -335,6 +346,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 5: Big Data Evolution, Hadoop & Hive
 
+> 📝 Detailed notes: [chapters/chapter-05-big-data-hadoop-hive/README.md](chapters/chapter-05-big-data-hadoop-hive/README.md)
+
 ### 5.1 Big data evolution 🎓
 - [ ] The 5 Vs of big data
 - [ ] Vertical vs horizontal scaling
@@ -357,6 +370,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 6: Databricks Platform
+
+> 📝 Detailed notes: [chapters/chapter-06-databricks-platform/README.md](chapters/chapter-06-databricks-platform/README.md)
 
 ### 6.1 Databricks intro 🎓
 - [ ] Workspace, notebooks, clusters (all-purpose vs job clusters)
@@ -392,6 +407,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 7: Lakehouse, Delta Lake & File Formats ⭐
+
+> 📝 Detailed notes: [chapters/chapter-07-lakehouse-delta-lake/README.md](chapters/chapter-07-lakehouse-delta-lake/README.md)
 
 ### 7.1 File formats ➕
 - [ ] Row vs columnar storage
@@ -432,6 +449,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 8: Spark Architecture & Core
 
+> 📝 Detailed notes: [chapters/chapter-08-spark-architecture-core/README.md](chapters/chapter-08-spark-architecture-core/README.md)
+
 ### 8.1 Spark theory 🎓
 - [ ] Spark architecture: driver, executors, cluster manager
 - [ ] SparkSession vs SparkContext
@@ -452,6 +471,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 9: Spark DataFrames & Spark SQL
+
+> 📝 Detailed notes: [chapters/chapter-09-spark-dataframes-sql/README.md](chapters/chapter-09-spark-dataframes-sql/README.md)
 
 ### 9.1 DataFrame basics 🎓
 - [ ] Creating DataFrames, defining schemas (`StructType`)
@@ -482,6 +503,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 10: Semi-structured & Complex Data
 
+> 📝 Detailed notes: [chapters/chapter-10-semi-structured-complex-data/README.md](chapters/chapter-10-semi-structured-complex-data/README.md)
+
 ### 10.1 Semi-structured data 🎓
 - [ ] Reading nested JSON, multiline JSON
 - [ ] XML parsing
@@ -498,6 +521,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 11: Spark Performance Tuning ⭐⭐
+
+> 📝 Detailed notes: [chapters/chapter-11-spark-performance-tuning/README.md](chapters/chapter-11-spark-performance-tuning/README.md)
 
 **Why:** This is where experienced candidates win. It's mostly not in the course roadmap, so study it on your own.
 
@@ -544,6 +569,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 12: Spark on Cloud, APIs & Integrations
+
+> 📝 Detailed notes: [chapters/chapter-12-spark-cloud-apis-integrations/README.md](chapters/chapter-12-spark-cloud-apis-integrations/README.md)
 
 ### 12.1 Cloud deployment 🎓
 - [ ] Spark on Databricks, AWS EMR, GCP Dataproc, Azure Synapse / HDInsight
@@ -594,6 +621,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 13: Kafka & Event Streaming
 
+> 📝 Detailed notes: [chapters/chapter-13-kafka-event-streaming/README.md](chapters/chapter-13-kafka-event-streaming/README.md)
+
 ### 13.1 Kafka fundamentals 🎓
 - [ ] Batch vs streaming, pub/sub model
 - [ ] Brokers, topics, partitions, offsets
@@ -613,6 +642,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 14: Spark Structured Streaming & CDC
+
+> 📝 Detailed notes: [chapters/chapter-14-structured-streaming-cdc/README.md](chapters/chapter-14-structured-streaming-cdc/README.md)
 
 ### 14.1 Structured Streaming 🎓
 - [ ] Micro-batch model, `readStream` / `writeStream`
@@ -634,6 +665,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 15: NoSQL (Cassandra, optional)
 
+> 📝 Detailed notes: [chapters/chapter-15-nosql-cassandra/README.md](chapters/chapter-15-nosql-cassandra/README.md)
+
 🎓 (optional)
 - [ ] SQL vs NoSQL; types: key-value, document, column-family, graph
 - [ ] Cassandra architecture: ring, partition key, clustering key
@@ -644,6 +677,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 16: Orchestration with Airflow ⭐
+
+> 📝 Detailed notes: [chapters/chapter-16-airflow-orchestration/README.md](chapters/chapter-16-airflow-orchestration/README.md)
 
 ### 16.1 Airflow basics 🎓
 - [ ] Architecture: scheduler, webserver, executor, metadata DB, workers
@@ -667,6 +702,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 17: Modern Data Stack, dbt & Cloud Warehouses
 
+> 📝 Detailed notes: [chapters/chapter-17-dbt-cloud-warehouses/README.md](chapters/chapter-17-dbt-cloud-warehouses/README.md)
+
 ➕ Not in the course, but very common in job descriptions.
 
 ### 17.1 Cloud data warehouses
@@ -689,6 +726,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 18: Cloud Platform, Pick ONE and Go Deep
+
+> 📝 Detailed notes: [chapters/chapter-18-cloud-platforms/README.md](chapters/chapter-18-cloud-platforms/README.md)
 
 🎓 The course covers all 3. **Go deep on one** (Azure + Databricks has the most openings in India, with AWS second). Learn just the service mapping for the others.
 
@@ -748,6 +787,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 19: DevOps for Data (CI/CD, Docker, Terraform)
 
+> 📝 Detailed notes: [chapters/chapter-19-devops-for-data/README.md](chapters/chapter-19-devops-for-data/README.md)
+
 ➕ Not in the course.
 
 - [ ] **Docker:** images, containers, Dockerfile, docker-compose (run Kafka and Airflow locally)
@@ -760,6 +801,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 ---
 
 ## Chapter 20: Data Quality, Governance & Observability
+
+> 📝 Detailed notes: [chapters/chapter-20-data-quality-governance-observability/README.md](chapters/chapter-20-data-quality-governance-observability/README.md)
 
 ➕ Not in the course; it comes up in senior-level conversations.
 
@@ -786,6 +829,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 21: AI for Data Engineers (LLM, RAG)
 
+> 📝 Detailed notes: [chapters/chapter-21-ai-for-data-engineers/README.md](chapters/chapter-21-ai-for-data-engineers/README.md)
+
 🎓 Covered in Phase 3.
 
 - [ ] LLM basics: tokens, prompts, embeddings
@@ -802,6 +847,8 @@ These are **not in the course roadmap**, but almost every interview tests them.
 
 ## Chapter 22: Data Engineering System Design ⭐
 
+> 📝 Detailed notes: [chapters/chapter-22-system-design/README.md](chapters/chapter-22-system-design/README.md)
+
 Practice designing these end to end (ingestion → storage → processing → serving → monitoring):
 - [ ] Batch pipeline for 1 billion events per day
 - [ ] Real-time clickstream analytics
@@ -815,6 +862,8 @@ Practice designing these end to end (ingestion → storage → processing → se
 ---
 
 ## Chapter 23: Production Scenario Questions ⭐
+
+> 📝 Detailed notes: [chapters/chapter-23-production-scenarios/README.md](chapters/chapter-23-production-scenarios/README.md)
 
 Prepare clear answers for:
 - [ ] A pipeline failed halfway. How do you rerun it without duplicates? (idempotency)
@@ -833,6 +882,8 @@ Prepare clear answers for:
 ---
 
 ## Chapter 24: DSA Basics & Behavioral Rounds
+
+> 📝 Detailed notes: [chapters/chapter-24-dsa-behavioral/README.md](chapters/chapter-24-dsa-behavioral/README.md)
 
 ### 24.1 DSA (for product companies)
 - [ ] Arrays, strings, hashmaps, sets
@@ -853,6 +904,8 @@ Prepare clear answers for:
 🟠 **Level:** Architect. ➕ Not in the course. Read it lightly now so the words feel familiar. Study it properly once you've shipped pipelines at work. Each chapter builds on everything before it.
 
 ## Chapter 25: Architecture Patterns & Trade-offs
+
+> 📝 Detailed notes: [chapters/chapter-25-architecture-patterns/README.md](chapters/chapter-25-architecture-patterns/README.md)
 
 ### 25.1 Reference architectures
 - [ ] Lambda vs Kappa vs lakehouse (batch and streaming on one platform)
@@ -881,6 +934,8 @@ Prepare clear answers for:
 
 ## Chapter 26: Non-functional Requirements
 
+> 📝 Detailed notes: [chapters/chapter-26-non-functional-requirements/README.md](chapters/chapter-26-non-functional-requirements/README.md)
+
 ### 26.1 Scale and capacity estimation
 - [ ] Back-of-the-envelope sizing: events/day × bytes/event → storage per day and per year
 - [ ] Throughput, latency and freshness targets
@@ -908,6 +963,8 @@ Prepare clear answers for:
 ---
 
 ## Chapter 27: Platform Engineering & Operating Model
+
+> 📝 Detailed notes: [chapters/chapter-27-platform-engineering/README.md](chapters/chapter-27-platform-engineering/README.md)
 - [ ] Building an internal data platform: templates, "golden paths", self-serve ingestion
 - [ ] Environment layout: dev / test / prod, multiple workspaces and cloud accounts
 - [ ] Infrastructure as code at scale: Terraform modules, policy as code
@@ -921,6 +978,8 @@ Prepare clear answers for:
 ---
 
 ## Chapter 28: Architect Skills Beyond Technology
+
+> 📝 Detailed notes: [chapters/chapter-28-architect-skills/README.md](chapters/chapter-28-architect-skills/README.md)
 - [ ] Turning a business problem into requirements: who uses it, how fresh, how correct, how big, what budget
 - [ ] Clear diagrams: C4 model (context → container → component) and data-flow diagrams
 - [ ] Writing design docs and explaining trade-offs to non-technical people

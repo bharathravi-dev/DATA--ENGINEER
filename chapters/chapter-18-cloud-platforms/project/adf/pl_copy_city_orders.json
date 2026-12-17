@@ -1,0 +1,46 @@
+{
+  "name": "pl_copy_city_orders",
+  "properties": {
+    "parameters": {
+      "runDate": {"type": "string", "defaultValue": "2026-03-01"},
+      "sinkContainer": {"type": "string", "defaultValue": "lake"}
+    },
+    "activities": [
+      {
+        "name": "LookupCities",
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {"type": "JsonSource"},
+          "dataset": {"referenceName": "ds_blob_json", "parameters": {"container": "control", "path": "cities.json"}},
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "ForEachCity",
+        "type": "ForEach",
+        "dependsOn": [{"activity": "LookupCities", "dependencyConditions": ["Succeeded"]}],
+        "typeProperties": {
+          "items": {"value": "@activity('LookupCities').output.value", "type": "Expression"},
+          "isSequential": false,
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "CopyCityFile",
+              "type": "Copy",
+              "typeProperties": {
+                "source": {"type": "DelimitedTextSource"},
+                "sink": {"type": "DelimitedTextSink"}
+              },
+              "inputs": [{"referenceName": "ds_blob_csv", "parameters": {
+                "container": "landing",
+                "path": {"value": "@concat(item().city, '/orders_', formatDateTime(pipeline().parameters.runDate, 'yyyyMMdd'), '.csv')", "type": "Expression"}}}],
+              "outputs": [{"referenceName": "ds_blob_csv", "parameters": {
+                "container": {"value": "@pipeline().parameters.sinkContainer", "type": "Expression"},
+                "path": {"value": "@concat('raw/orders/ingest_date=', pipeline().parameters.runDate, '/city=', toLower(item().city), '/orders.csv')", "type": "Expression"}}}]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

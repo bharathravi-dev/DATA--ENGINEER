@@ -1,0 +1,32 @@
+
+-- Exercise 1: halve click bytes (send fewer fields): lake storage at 10M orders/day, 3 years
+  28.2 TB -> 20.7 TB (27% less)
+
+-- Exercise 2: partitions if each consumer handles 4,000 events/s
+  peak 31,019 ev/s -> 16 partitions (was 32 at 2,000 ev/s per consumer)
+
+-- Exercise 5: 99.9% monthly freshness SLO: budget and the burn rate that empties it in 2 days
+  budget 43.2 bad minutes per 30 days; burn rate 15x empties it in 2 days (= 1.5% of minutes bad)
+
+-- Exercise 7: make a daily Gold write idempotent with a partition overwrite
+  3 runs -> 2 rows, total 300.0
+
+-- Exercise 9: restore throughput needed for a 6 TB tier-2 restore within a 4-hour RTO
+  2.18 TB/hour -> RTO 240 min
+
+-- Exercise 11: worst-case total backoff for 5 tries, base 0.2 s, cap 10 s (full jitter upper bound)
+  waits up to [0.4, 0.8, 1.6, 3.2] -> at most 6.0 s per message
+
+-- Exercise 13: a bucket policy that passes the linter
+  issues: none
+
+-- Exercise 14: load the JDBC password from the environment instead of the URL
+  findings: none
+
+-- Exercise 16: month-2 cost per 1k orders without the city-ops trigger mistake
+  actual 1.142; without the mistake 1.034 (target 1.10)
+
+-- Exercise 17: serverless break-even when serverless costs 3x per hour
+  8 busy hours/day (33% utilisation)
+
+all checked solutions passed

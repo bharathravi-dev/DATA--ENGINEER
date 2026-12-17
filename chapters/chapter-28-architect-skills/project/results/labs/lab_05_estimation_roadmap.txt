@@ -1,0 +1,29 @@
+
+== 1. One number vs a range ==
+  sum of 'most likely' (one person, one task at a time): 75 working days
+  critical path with 'most likely' (parallel work):      31 days: landing_zone -> ci_and_iac -> rider_stream -> feature_tables
+  Monte Carlo over 5,000 runs:  P10 35  P50 39  P85 44  P95 46 days
+  P50 is 8 days later than the 'most likely' critical path: pessimistic tails add up,
+  optimistic ones don't. Commit to P85, plan to P50, and say both out loud.
+
+== 2. Phased roadmap ==
+  Phase 1: Finance gets daily net revenue (replaces part of the spreadsheet)
+           tasks: landing_zone, ci_and_iac, orders_cdc, orders_silver, finance_gold
+           done by working day P50 29 / P85 32
+  Phase 2: Finance reconciliation + city ops live zone dashboard
+           tasks: settlement_recon, rider_stream, ops_dashboard, catalog_lineage
+           done by working day P50 36 / P85 40
+  Phase 3: Data science features + other teams onboard through the golden path
+           tasks: feature_tables, golden_path_kit
+           done by working day P50 40 / P85 44
+  Each phase ends in something a named user can use, so value arrives early and the plan can change.
+
+== 3. How many people? ==
+  The critical path assumes every independent task runs in parallel. With a real team size:
+    1 engineer(s):   75 working days
+    2 engineer(s):   42 working days
+    3 engineer(s):   36 working days
+    4 engineer(s):   31 working days
+    6 engineer(s):   31 working days
+  Going from 1 to 3 people cuts most of the time; from 4 people on, the critical path (31 days) is the floor.
+  Real teams also pay onboarding and coordination costs (Brooks's law), which this model leaves out.

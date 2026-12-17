@@ -1,0 +1,28 @@
+== 1. The command ==
+    .../spark-submit \
+      --master local[2] \
+      --name foodrun-daily-revenue \
+      --driver-memory 1g \
+      --conf spark.sql.shuffle.partitions=8 \
+      --conf spark.sql.adaptive.enabled=true \
+      --conf spark.executor.memory=2g \
+      --py-files .../submit_helpers.py \
+      .../submit_job.py \
+      --run-date 2026-03-01 \
+      --rows 200000
+
+== 2. The job's own output ==
+    spark.app.name                   = foodrun-daily-revenue
+    spark.master                     = local[2]
+    spark.driver.memory              = 1g
+    spark.executor.memory            = 2g
+    spark.sql.shuffle.partitions     = 8
+    spark.sql.adaptive.enabled       = true
+    spark.submit.pyFiles             = submit_helpers.py
+    run_date=2026-03-01 rows=200000 cities=7 first={'city_id': 0, 'revenue': 17128342.0, 'revenue_gst': 17984759.1}
+    default parallelism=2
+
+    exit code 0 (schedulers like Airflow/Workflows decide success from this)
+
+== 3. A failing job returns a non-zero exit code ==
+    exit code 2; the job said: bad --run-date 'not-a-date'

@@ -1,0 +1,8 @@
+snapshots:
+  - name: restaurants_snapshot
+    relation: source('foodrun_app', 'restaurants')
+    description: SCD type 2 history of restaurants (city changes, renames).
+    config:
+      unique_key: id
+      strategy: timestamp
+      updated_at: updated_at

@@ -1,0 +1,18 @@
+# Scores are FoodRun-specific judgement (2026-12). Change them and re-run.
+question: What serves the restaurant-partner dashboard (sub-second, 50k restaurants, 500 queries/s)?
+context: Each restaurant sees its own orders, ratings and payouts for the last 90 days, refreshed within a minute.
+criteria:
+  query_latency_p95:  {weight: 5, minimum: 3}
+  concurrency:        {weight: 4, minimum: 3}
+  freshness:          {weight: 3}
+  ops_burden:         {weight: 3}
+  cost:               {weight: 3}
+options:
+  Lakehouse SQL warehouse:
+    scores: {query_latency_p95: 3, concurrency: 2, freshness: 3, ops_burden: 5, cost: 3}
+  ClickHouse:
+    scores: {query_latency_p95: 5, concurrency: 4, freshness: 4, ops_burden: 3, cost: 4}
+  Apache Pinot:
+    scores: {query_latency_p95: 5, concurrency: 5, freshness: 5, ops_burden: 2, cost: 3}
+  Apache Druid:
+    scores: {query_latency_p95: 4, concurrency: 4, freshness: 5, ops_burden: 2, cost: 3}

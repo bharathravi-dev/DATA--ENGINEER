@@ -1,0 +1,28 @@
+== l09_append: backfill 1 (reprocess_behavior=none) id=1 ==
+== l09_append: backfill 2 (reprocess_behavior=completed) id=2 ==
+    backfill__2026-03-02T0 loaded 2026-03-02: table now has 300 rows for that day
+    backfill__2026-03-01T0 loaded 2026-03-01: table now has 300 rows for that day
+    backfill__2026-03-03T0 loaded 2026-03-03: table now has 300 rows for that day
+    backfill__2026-03-04T0 loaded 2026-03-04: table now has 300 rows for that day
+    backfill__2026-03-05T0 loaded 2026-03-05: table now has 300 rows for that day
+    backfill__2026-03-01T0 loaded 2026-03-01: table now has 600 rows for that day
+    backfill__2026-03-03T0 loaded 2026-03-03: table now has 600 rows for that day
+    backfill__2026-03-04T0 loaded 2026-03-04: table now has 600 rows for that day
+    backfill__2026-03-05T0 loaded 2026-03-05: table now has 600 rows for that day
+    l09_append: 2700 rows in the table for 5 days x 300 orders (expected 1500)
+
+== l09_partition: backfill 1 (reprocess_behavior=none) id=3 ==
+== l09_partition: backfill 2 (reprocess_behavior=completed) id=4 ==
+    backfill__2026-03-01T0 loaded 2026-03-01: table now has 300 rows for that day
+    backfill__2026-03-02T0 loaded 2026-03-02: table now has 300 rows for that day
+    backfill__2026-03-03T0 loaded 2026-03-03: table now has 300 rows for that day
+    backfill__2026-03-04T0 loaded 2026-03-04: table now has 300 rows for that day
+    backfill__2026-03-05T0 loaded 2026-03-05: table now has 300 rows for that day
+    backfill__2026-03-02T0 loaded 2026-03-02: table now has 300 rows for that day
+    backfill__2026-03-01T0 loaded 2026-03-01: table now has 300 rows for that day
+    backfill__2026-03-03T0 loaded 2026-03-03: table now has 300 rows for that day
+    backfill__2026-03-04T0 loaded 2026-03-04: table now has 300 rows for that day
+    backfill__2026-03-05T0 loaded 2026-03-05: table now has 300 rows for that day
+    l09_partition: 1500 rows in the table for 5 days x 300 orders (expected 1500)
+
+    run types: ['backfill']

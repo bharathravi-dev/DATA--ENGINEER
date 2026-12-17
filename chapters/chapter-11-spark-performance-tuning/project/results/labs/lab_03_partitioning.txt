@@ -1,0 +1,20 @@
+orders parquet on disk: 40.4 MB in 4 files
+
+== 1. Input partitions are decided by file size (spark.sql.files.maxPartitionBytes) ==
+    maxPartitionBytes=128m  -> 4 input partitions
+    maxPartitionBytes=8m    -> 8 input partitions
+    maxPartitionBytes=1m    -> 44 input partitions
+
+== 2. repartition vs coalesce (from 200 shuffle partitions down to 8) ==
+    repartition(8) then write            3.52s | stages  3 | tasks  212 | input   20.4 MB | shuffle    9.1 MB | spill       0 B | slowest stage: 4 tasks, median 1.18s, max 1.22s
+    coalesce(8) then write               1.27s | stages  2 | tasks   12 | input   20.4 MB | shuffle    7.0 MB | spill       0 B | slowest stage: 4 tasks, median 0.60s, max 0.62s
+    files written: repartition 8, coalesce 8
+    coalesce(1) (one task does it all)   1.01s | stages  2 | tasks    5 | input   20.4 MB | shuffle    7.0 MB | spill       0 B | slowest stage: 4 tasks, median 0.43s, max 0.44s
+    repartition(1)                       1.17s | stages  3 | tasks  205 | input   20.4 MB | shuffle    8.9 MB | spill       0 B | slowest stage: 4 tasks, median 0.30s, max 0.31s
+
+== 3. spark.sql.shuffle.partitions for a 200,000-key aggregation + sort ==
+    shuffle.partitions=2000              4.67s | stages  2 | tasks 2004 | input   20.4 MB | shuffle    8.3 MB | spill       0 B | slowest stage: 4 tasks, median 0.52s, max 0.56s
+    shuffle.partitions=200               0.83s | stages  2 | tasks  204 | input   20.4 MB | shuffle    7.0 MB | spill       0 B | slowest stage: 4 tasks, median 0.33s, max 0.38s
+    shuffle.partitions=16                0.49s | stages  2 | tasks   20 | input   20.4 MB | shuffle    6.9 MB | spill       0 B | slowest stage: 4 tasks, median 0.27s, max 0.30s
+    shuffle.partitions=4                 0.38s | stages  2 | tasks    8 | input   20.4 MB | shuffle    6.9 MB | spill       0 B | slowest stage: 4 tasks, median 0.26s, max 0.27s
+    200 + AQE coalescing                 0.51s | stages  2 | tasks    8 | input   20.4 MB | shuffle    7.0 MB | spill       0 B | slowest stage: 4 tasks, median 0.27s, max 0.28s

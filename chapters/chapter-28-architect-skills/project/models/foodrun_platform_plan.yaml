@@ -1,0 +1,18 @@
+# Lesson 05: the FoodRun platform build, as tasks with three-point estimates in working days
+# (optimistic, most likely, pessimistic) and dependencies. Phases group tasks by what a user gets.
+tasks:
+  landing_zone:      {est: [5, 8, 15],  deps: [],                               phase: 1}
+  ci_and_iac:        {est: [3, 5, 10],  deps: [landing_zone],                   phase: 1}
+  orders_cdc:        {est: [4, 6, 12],  deps: [landing_zone],                   phase: 1}
+  orders_silver:     {est: [3, 5, 8],   deps: [orders_cdc, ci_and_iac],         phase: 1}
+  finance_gold:      {est: [4, 6, 10],  deps: [orders_silver],                  phase: 1}
+  settlement_recon:  {est: [3, 5, 12],  deps: [finance_gold],                   phase: 2}
+  rider_stream:      {est: [6, 10, 20], deps: [landing_zone, ci_and_iac],       phase: 2}
+  ops_dashboard:     {est: [3, 5, 9],   deps: [rider_stream, orders_silver],    phase: 2}
+  catalog_lineage:   {est: [3, 5, 10],  deps: [orders_silver],                  phase: 2}
+  feature_tables:    {est: [5, 8, 15],  deps: [rider_stream, orders_silver],    phase: 3}
+  golden_path_kit:   {est: [8, 12, 25], deps: [ci_and_iac, orders_silver],      phase: 3}
+phases:
+  1: "Finance gets daily net revenue (replaces part of the spreadsheet)"
+  2: "Finance reconciliation + city ops live zone dashboard"
+  3: "Data science features + other teams onboard through the golden path"

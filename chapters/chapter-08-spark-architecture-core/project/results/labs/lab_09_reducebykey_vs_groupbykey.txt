@@ -1,0 +1,4 @@
+== Total spend per customer: 1,000,000 orders, 5,000 customers, 8 partitions ==
+    groupByKey().mapValues(sum)        shuffle write=2.5 MB    records shuffled=576       time=0.93 s  customers=5000 top=(2757, 116845)
+    reduceByKey(add)                   shuffle write=281.6 KB  records shuffled=576       time=0.60 s  customers=5000 top=(2757, 116845)
+    DataFrame groupBy().sum()          shuffle write=380.4 KB  records shuffled=40000     time=0.37 s  customers=5000 top=(2757, 116845)

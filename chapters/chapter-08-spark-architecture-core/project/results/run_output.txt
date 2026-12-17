@@ -1,0 +1,39 @@
+== 0. make the input once: 1,000,000 orders as Parquet ==
+    wrote work/orders_1m.parquet: 8 files, 14.1 MB
+== 1. DataFrame API, shuffle.partitions=8 ==
+    master=local[4]  deployMode=client  driver.memory=2g  shuffle.partitions=8  AQE=false
+    city         delivered      revenue   top restaurant
+    Bangalore      352295    119900820   Punjab Dhaba (65879529)
+    Chennai        105613     22697114   Chennai Tiffins (22697114)
+    Hyderabad      176635    101647351   Biryani Junction (101647351)
+    Mumbai         245944    146641104   Slice Street (110629688)
+    heavy customers (230+ orders): 102
+    jobs=5  stages=11  tasks=58  shuffle write=169.6 KB  time=5.2 s
+== 2. RDD API (Python lambdas) ==
+    master=local[4]  deployMode=client  driver.memory=2g  shuffle.partitions=200  AQE=false
+    city         delivered      revenue   top restaurant
+    Bangalore      352295    119900820   Punjab Dhaba (65879529)
+    Chennai        105613     22697114   Chennai Tiffins (22697114)
+    Hyderabad      176635    101647351   Biryani Junction (101647351)
+    Mumbai         245944    146641104   Slice Street (110629688)
+    heavy customers (230+ orders): 102
+    jobs=5  stages=9  tasks=33  shuffle write=95.9 KB  time=13.5 s
+== 3. DataFrame API, shuffle.partitions=200 (the default) ==
+    master=local[4]  deployMode=client  driver.memory=2g  shuffle.partitions=200  AQE=false
+    city         delivered      revenue   top restaurant
+    Bangalore      352295    119900820   Punjab Dhaba (65879529)
+    Chennai        105613     22697114   Chennai Tiffins (22697114)
+    Hyderabad      176635    101647351   Biryani Junction (101647351)
+    Mumbai         245944    146641104   Slice Street (110629688)
+    heavy customers (230+ orders): 102
+    jobs=5  stages=11  tasks=1018  shuffle write=306.2 KB  time=9.8 s
+== 4. DataFrame API, shuffle.partitions=200 but AQE on ==
+    master=local[4]  deployMode=client  driver.memory=2g  shuffle.partitions=200  AQE=true
+    city         delivered      revenue   top restaurant
+    Bangalore      352295    119900820   Punjab Dhaba (65879529)
+    Chennai        105613     22697114   Chennai Tiffins (22697114)
+    Hyderabad      176635    101647351   Biryani Junction (101647351)
+    Mumbai         245944    146641104   Slice Street (110629688)
+    heavy customers (230+ orders): 102
+    jobs=11  stages=11  tasks=23  shuffle write=294.9 KB  time=5.6 s
+Done.

@@ -1,0 +1,7 @@
+pyspark==4.0.*
+delta-spark==4.0.*   # must match the Spark version
+pyarrow>=15
+pandas>=2,<3         # pyspark 4.0 testing helpers break on pandas 3
+duckdb>=1.0          # lab 10: stands in for a cloud warehouse
+pytest>=8
+# The SQLite JDBC driver (org.xerial:sqlite-jdbc) is downloaded by Spark from Maven Central on first run.

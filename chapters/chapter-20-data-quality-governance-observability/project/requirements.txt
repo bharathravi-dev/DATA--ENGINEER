@@ -1,0 +1,14 @@
+# Chapter 20. Tested with Python 3.13 on 2026-12-15 (versions in the README).
+great_expectations>=1.5
+soda-core-duckdb>=3.5
+setuptools            # soda-core 3.x still imports distutils, removed from Python 3.12+
+duckdb
+pandas
+pyarrow
+deltalake>=1.0
+cryptography
+openlineage-python>=1.30
+sqlglot>=26
+prometheus_client
+pyyaml
+pytest

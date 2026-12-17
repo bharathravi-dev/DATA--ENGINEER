@@ -1,0 +1,59 @@
+### 1. make landing files
+wrote 10070 order rows (+6 malformed) into 7 daily files under .../project/landing/orders
+
+### 2. run the ETL
+{
+  "raw_rows": 10076,
+  "quarantined": 6,
+  "good_rows": 10070,
+  "clean_orders": 10000,
+  "unmatched_restaurants": 0
+}
+
+city_daily (first 8 rows):
++----------+---------+------+---------+--------+----------+---------+
+|order_date|     city|orders|delivered| revenue|cancel_pct|customers|
++----------+---------+------+---------+--------+----------+---------+
+|2026-03-01|Bangalore|   586|      508|176954.0|       8.9|      350|
+|2026-03-01|  Chennai|   178|      168| 35663.0|       4.5|      156|
+|2026-03-01|Hyderabad|   276|      241|140106.0|       8.0|      215|
+|2026-03-01|   Mumbai|   387|      330|201846.0|       9.6|      274|
+|2026-03-02|Bangalore|   605|      531|187064.0|       8.3|      359|
+|2026-03-02|  Chennai|   186|      156| 34018.0|      10.2|      156|
+|2026-03-02|Hyderabad|   279|      249|145078.0|       6.1|      218|
+|2026-03-02|   Mumbai|   413|      350|206622.0|      10.2|      280|
++----------+---------+------+---------+--------+----------+---------+
+only showing top 8 rows
+top restaurant per city:
++---------+----------------+---------+----+
+|     city|      restaurant|  revenue|rank|
++---------+----------------+---------+----+
+|Bangalore|    Punjab Dhaba| 682956.0|   1|
+|  Chennai| Chennai Tiffins| 233096.0|   1|
+|Hyderabad|Biryani Junction|1036873.0|   1|
+|   Mumbai|    Slice Street|1113449.0|   1|
++---------+----------------+---------+----+
+
+quarantine reasons:
++-----------+-----+
+|problem    |count|
++-----------+-----+
+|unparseable|6    |
++-----------+-----+
+
+### 3. output folders
+output
+output/city_daily
+output/orders
+output/orders/order_date=2026-03-01
+output/orders/order_date=2026-03-02
+output/orders/order_date=2026-03-03
+output/orders/order_date=2026-03-04
+output/orders/order_date=2026-03-05
+output/orders/order_date=2026-03-06
+output/orders/order_date=2026-03-07
+output/quarantine
+output/top_restaurants
+
+### 4. unit tests
+7 passed in 10.76s

@@ -1,0 +1,33 @@
+
+== 1 + 2. Central board vs risk-based routing (same 420 change requests, 60 days) ==
+  model       auto  steward  board  p50 days  p90 days  still queued
+  central        0        0    420        70       122             0
+  federated    151      212     57         1         2             0
+  what reaches the board in the federated model: add PII column 15, grant access to confidential data 9, share data with a partner 9, breaking schema change 6, ...
+  (a 'small' change still goes to the board when it fails policy checks or feeds several critical consumers)
+  Central: 60 days of requests take the board ~28 weeks to clear at 15 a meeting.
+  The board's capacity (15/week) is fixed. Sending it only high-risk changes is what makes it keep up,
+  and the board gets MORE time per risky change, so control goes up while lead time goes down.
+
+== Safety check: did anything risky get auto-approved? ==
+  risky changes auto-approved: 0
+
+== 3. RACI for platform decisions (R responsible, A accountable, C consulted, I informed) ==
+  decision                             domain te data stew platform   security governanc
+  define a data product's schema               R         A         C         I         I
+  grant access to confidential data            C         R         I         C         A
+  classify a new column                        R         A         I         C         I
+  golden-path module upgrades                  C         I         A         C         I
+  break-glass access to prod                   I         I         R         A         A
+  retire a dataset                             R         A         C         I         I
+  problems found:
+    - golden-path module upgrades: no one responsible (someone must do the work)
+    - break-glass access to prod: 2 accountable (exactly one is needed)
+  (grant access has R=steward, A=board: legal, but slow; lesson 08 asks whether A belongs with the steward.)
+
+== 4. Exception register: waivers expire ==
+  W-01 KMS encryption   marketing.exports  EXPIRED 17 days ago -> enforce the rule
+  W-02 freshness SLO    riders.shifts      expires in 30 days -> remind owner
+  W-03 PII masking      support.tickets    no owner
+  W-04 required tags    legacy.hive_dump   never expires
+  A waiver without an owner and an expiry date is not an exception, it is a new (unwritten) policy.

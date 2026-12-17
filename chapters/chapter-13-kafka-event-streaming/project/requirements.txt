@@ -1,0 +1,4 @@
+confluent-kafka>=2.5   # Python client (wraps librdkafka); wheels for macOS/Linux/Windows
+fastavro>=1.9          # Avro encoding (lab 08)
+pytest>=8
+# Kafka itself is downloaded by ./kafka/start_cluster.sh (Apache Kafka 4.1.1, needs Java 17+).

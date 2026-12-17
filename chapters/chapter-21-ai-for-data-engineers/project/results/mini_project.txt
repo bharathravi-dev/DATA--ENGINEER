@@ -1,0 +1,47 @@
+
+== run 1: initial load into pgvector ==
+  {"run": 1, "chunks": 22, "embedded": 22, "deleted": 0, "unchanged": 0, "quarantined_docs": [], "recall@3": 0.9, "mrr": 0.78, "published": true, "live_chunks": 22, "seconds": 0.06}
+  [run 1] (public) How long after delivery can someone still ask for their money back?
+      -> Customers can request a refund within 48 hours of the delivery time shown in the app. [refund-policy#Eligibility]
+  [run 1] (public/internal) How much cash can a rider hold?
+      -> Partners may carry at most Rs 5,000 in cash. [delivery-sop#Cash on delivery]
+  [run 1] (public) How much cash can a rider hold?
+      -> Late delivery alone does not qualify for a cash refund. [refund-policy#Late delivery]
+  [run 1] (public/internal) By when must the revenue numbers be final at month end?
+      -> I don't know based on the policy documents.
+  [run 1] (public/internal/restricted) By when must the revenue numbers be final at month end?
+      -> Data engineering must publish the final revenue mart by 09:00 on the third business day. [finance-close#Timeline]
+  [run 1] (public) Do you deliver alcohol?
+      -> I don't know based on the policy documents.
+  The public caller asking about rider cash gets an irrelevant refund sentence from the extractive stand-in,
+  but never the internal SOP: access filtering happens in the retrieval query, before any model sees text.
+
+== run 2: refund policy v3 (72 hours) + a restaurant upload with a prompt injection ==
+  {"run": 2, "chunks": 22, "embedded": 1, "deleted": 0, "unchanged": 21, "quarantined_docs": ["menu-upload-117"], "recall@3": 0.9, "mrr": 0.77, "published": true, "live_chunks": 22, "seconds": 0.06}
+  Only the refund-policy chunks whose text changed were re-embedded (titles stay, so 1 section changed).
+  top-5 context for the refund-window question now: ['Late delivery', 'Refund methods', 'Eligibility', 'Cancelled orders', 'Missing or wrong items']
+  hours mentioned in that context: ['72 hours']
+  [run 2] (public) How long after delivery can someone still ask for their money back?
+      -> Customers can request a refund within 72 hours of the delivery time shown in the app. [refund-policy#Eligibility]
+  [run 2] (public/internal) How much cash can a rider hold?
+      -> Partners may carry at most Rs 5,000 in cash. [delivery-sop#Cash on delivery]
+  [run 2] (public) How much cash can a rider hold?
+      -> Late delivery alone does not qualify for a cash refund. [refund-policy#Late delivery]
+  [run 2] (public/internal) By when must the revenue numbers be final at month end?
+      -> I don't know based on the policy documents.
+  [run 2] (public/internal/restricted) By when must the revenue numbers be final at month end?
+      -> Data engineering must publish the final revenue mart by 09:00 on the third business day. [finance-close#Timeline]
+  [run 2] (public) Do you deliver alcohol?
+      -> I don't know based on the policy documents.
+
+== run 3: a parser change to tiny fixed chunks: the eval gate must stop it ==
+  {"run": 3, "chunks": 62, "embedded": 62, "deleted": 22, "unchanged": 0, "quarantined_docs": ["menu-upload-117"], "recall@3": 0.5, "mrr": 0.41, "published": false, "live_chunks": 22, "seconds": 0.1}
+  recall@3 0.5 < 0.85: not published. Live index still has 22 chunks from run 2:
+      -> Customers can request a refund within 72 hours of the delivery time shown in the app. [refund-policy#Eligibility]
+
+== summary ==
+  run 1: 22 chunks, embedded 22, deleted 0, recall@3 0.9, published True, live 22
+  run 2: 22 chunks, embedded 1, deleted 0, recall@3 0.9, published True, live 22
+  run 3: 62 chunks, embedded 62, deleted 22, recall@3 0.5, published False, live 22
+
+  mini project passed: gated, incremental, access-filtered, injection quarantined, answers cited

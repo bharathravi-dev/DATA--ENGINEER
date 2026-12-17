@@ -1,0 +1,5 @@
+    6 tasks, defaults (parallelism 32, max_active_tasks 16)    -> run took   4.0 s (success)
+    6 tasks, max_active_tasks=2                                -> run took  11.1 s (success)
+    4 tasks in pool warehouse_pool (1 slot)                    -> run took  15.1 s (success)
+
+    Each task sleeps 3 s. Wall time ~ ceil(tasks / allowed concurrency) x 3 s + scheduling overhead.

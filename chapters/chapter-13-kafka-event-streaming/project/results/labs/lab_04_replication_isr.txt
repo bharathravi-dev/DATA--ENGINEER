@@ -1,0 +1,33 @@
+== 1. All three brokers up ==
+    metadata:
+      partition 0: leader  1 replicas [1, 2, 3] isr [1, 2, 3]
+      partition 1: leader  2 replicas [2, 3, 1] isr [1, 2, 3]
+      partition 2: leader  3 replicas [3, 1, 2] isr [1, 2, 3]
+    acks=all: 5/5 delivered
+
+== 2. Stop broker 3 ==
+    metadata (broker 3 gone from every ISR, its leaderships moved):
+      partition 0: leader  1 replicas [1, 2, 3] isr [1, 2]
+      partition 1: leader  2 replicas [2, 3, 1] isr [1, 2]
+      partition 2: leader  1 replicas [3, 1, 2] isr [1, 2]
+    acks=all: 5/5 delivered
+
+== 3. Stop broker 2 as well: only broker 1 is left ==
+    metadata:
+      partition 0: leader  1 replicas [1, 2, 3] isr [1]
+      partition 1: leader  1 replicas [2, 3, 1] isr [1]
+      partition 2: leader  1 replicas [3, 1, 2] isr [1]
+    acks=all: 0/5 delivered, errors: ['_MSG_TIMED_OUT']
+    acks=  1: 5/5 delivered
+    acks=all refuses writes it can't replicate to min.insync.replicas brokers; acks=1 accepts them on one copy only.
+    (With 2 of 3 controllers down the KRaft quorum is lost too: existing leaders keep serving, but no new elections.)
+
+== 4. Restart brokers 2 and 3 ==
+    Waiting for the cluster. ready: 3 brokers on localhost:9092,9093,9094
+    metadata (followers caught up and rejoined the ISR; leadership returns to preferred replicas later, automatically):
+      partition 0: leader  1 replicas [1, 2, 3] isr [1, 2, 3]
+      partition 1: leader  1 replicas [2, 3, 1] isr [1, 2, 3]
+      partition 2: leader  1 replicas [3, 1, 2] isr [1, 2, 3]
+    acks=all: 5/5 delivered
+
+    messages in the topic: 20 (5 healthy + 5 one-down + 5 acks=1 + 5 recovered; the acks=all two-down batch was rejected)

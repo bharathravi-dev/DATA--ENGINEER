@@ -1,0 +1,27 @@
+
+== 1. Build the layers ==
+  bronze             40,824 rows
+  silver             39,617 rows
+  silver_rejects         65 rows
+  gold_city_daily        12 rows
+
+== 2. Reconciliation contract: every Bronze row is accounted for ==
+  bronze rows                   40,824
+  - exact duplicates removed     1,142
+  - rejected: missing_city          25
+  - rejected: negative_amount       40
+  = silver rows                 39,617
+  balanced: Bronze = duplicates + rejects + Silver. Unexplained loss would fail the run.
+
+== 3. Layer registry + run log -> SLA report ==
+  now = 03:20, day closed at 00:00
+  table                    owner                   due   done  status
+  bronze.orders            ingestion-platform   00:30  00:22  ok
+  silver.orders            orders-domain        01:30  02:21  BREACHED by 51 min
+  gold.city_daily          analytics-eng        03:00     --  BREACHED (not done)
+  gold.restaurant_payouts  finance-data         04:00     --  at risk: upstream late
+
+  Who to notify:
+   silver.orders (owner orders-domain) -> impacts ['gold.city_daily', 'CEO dashboard', 'city ops weekly', 'gold.restaurant_payouts', 'payouts job (money!)']
+   gold.city_daily (owner analytics-eng) -> impacts ['CEO dashboard', 'city ops weekly']
+  The owner of the FIRST breach (silver) gets paged; gold owners get a heads-up, not a page.

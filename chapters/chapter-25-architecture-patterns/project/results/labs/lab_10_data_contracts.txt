@@ -1,0 +1,37 @@
+
+== 1. Today's batch vs contract v1 ==
+  9,928 rows, violations: none
+
+== 2. The app release nobody told the data team about ==
+  - missing columns ['amount']
+  - undeclared columns ['amount_inr'] (add them to the contract first)
+  - event_id: 5 duplicate values
+  - type: values not in contract ['partially_refunded']
+  - city: 12 nulls in a required column
+  - stale: newest event is 60 min old, contract says 30
+  Had they kept the column name, the unit change is still caught by the range rule:
+  - amount: 7050 values above 50000 (unit change?)
+  The batch is quarantined, not loaded: dashboards keep yesterday's correct numbers instead of
+  showing revenue 100x too high. The orders team is paged, because they own the contract.
+
+== 3. Producer CI: compare contract versions before the release ships ==
+  v1.0.0 -> v1.1.0:
+    BREAKING  'city' may now be null
+    BREAKING  'type' new values ['partially_refunded'] (consumers' CASE/IF logic must handle them)
+    BREAKING  column 'amount' removed (or renamed)
+    compatible column 'amount_inr' added (required)
+    compatible column 'tip' added (optional)
+    FAIL: breaking changes need a major version bump (1.0.0 -> 2.0.0)
+  v1.0.0 -> v2.0.0:
+    BREAKING  'city' may now be null
+    BREAKING  'type' new values ['partially_refunded'] (consumers' CASE/IF logic must handle them)
+    BREAKING  column 'amount' removed (or renamed)
+    compatible column 'amount_inr' added (required)
+    compatible column 'tip' added (optional)
+    PASS as a new major version 2.0.0: publish it alongside v1 and tell consumers ['analytics-eng', 'finance-data', 'fraud-team']
+
+== 4. Migration: both versions live for a while ==
+  v1 view valid against v1: True
+  v2 view valid against v2: True
+  Week 0: publish orders_v2 next to orders_v1 (expand). Weeks 1-4: consumers move (migrate),
+  tracked in the catalog's lineage. Week 5: retire orders_v1 once lineage shows no readers (contract).

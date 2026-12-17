@@ -1,0 +1,33 @@
+
+== 1. the prompt: schema, rules and the question ==
+  You write DuckDB SQL. Use only these tables and columns:
+  orders(order_id INT, customer_id INT, city TEXT, amount DOUBLE, status TEXT, ordered_at TIMESTAMP)
+  delivery_attempts(order_id INT, attempt INT, outcome TEXT)
+  Rules: SELECT only. status values are lower case ('delivered', 'cancelled', 'refunded').
+  ordered_at is a timestamp; filter months with >= start AND < next month start.
+  One row per order in orders; delivery_attempts has several rows per order.
+  Question: Delivered revenue and distinct customers per city for March 2026. Return only SQL.
+
+== 2. validate every candidate ==
+  A: PASS
+  B: FAIL test: got {'Delhi': (700.0, 1), 'Pune': (1560.0, 2)}, expected {'Delhi': (700.0, 1), 'Pune': (930.0, 2)}
+  C: REJECT schema check: Column 'total_amount' could not be resolved. Line: 1, Col: 29
+  D: FAIL test: got {}, expected {'Delhi': (700.0, 1), 'Pune': (930.0, 2)}
+  E: REJECT not read-only: Delete statement
+
+  A  correct.
+  B  join fan-out: orders 1 and 6 have two delivery attempts, so their amounts are counted twice (Pune 1,560 vs 930).
+     Runs fine, looks plausible: only a test against known numbers catches it.
+  C  hallucinated column total_amount: caught by the schema check before anything runs. (Its month(ordered_at) = 3
+     would also include March of every year.)
+  D  'Delivered' never matches (values are lower case) and BETWEEN ... '2026-03-31' drops orders after midnight
+     on the 31st: the result is empty, so the test fails.
+  E  not a SELECT: refused. Give the assistant a read-only role too; the harness is not the only defence.
+
+== 3. the habits that make assistants safe and useful ==
+  - Give schema, sample values and rules in the prompt (or connect the assistant to the catalog: Databricks
+    Assistant / Genie, Snowflake Cortex Analyst, Amazon Q in QuickSight / Redshift, GitHub Copilot in the IDE).
+  - Never run generated SQL with write permissions; review it like a junior's pull request.
+  - Test against numbers you trust (a reconciliation total, a hand-computed small case, a dbt test).
+  - Ask for an explanation of the query and for the edge cases it handles (nulls, time zones, duplicates).
+  - The same applies to PySpark: generated code that runs is not code that's right; unit-test it (Ch 9).

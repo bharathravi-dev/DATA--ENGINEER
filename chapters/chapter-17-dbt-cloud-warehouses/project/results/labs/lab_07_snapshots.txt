@@ -1,0 +1,15 @@
+    1 of 1 OK snapshotted snapshots.restaurants_snapshot ........................... [OK 30 in 0.09s]
+== after the first snapshot ==
+    (5, 'Restaurant 5', 'Pune', datetime.datetime(2026, 1, 1, 0, 0), None)
+
+== day 2: the source table is UPDATED in place (restaurant 5 moves to Hyderabad) and restaurant 31 opens ==
+    raw.restaurants now: [(5, 'Hyderabad', datetime.datetime(2026, 3, 5, 9, 0)), (31, 'Pune', datetime.datetime(2026, 3, 4, 8, 0))]
+    1 of 1 OK snapshotted snapshots.restaurants_snapshot ........................... [OK 2 in 0.17s]
+== after the second snapshot ==
+    (5, 'Restaurant 5', 'Pune', datetime.datetime(2026, 1, 1, 0, 0), datetime.datetime(2026, 3, 5, 9, 0))
+    (5, 'Restaurant 5', 'Hyderabad', datetime.datetime(2026, 3, 5, 9, 0), None)
+    (31, 'Restaurant 31', 'Pune', datetime.datetime(2026, 3, 4, 8, 0), None)
+
+    The old row got dbt_valid_to; a new current row (dbt_valid_to NULL) was added. History the source no longer has.
+    dim_restaurants (current rows only): [(5, 'Hyderabad'), (31, 'Pune')]
+    point-in-time query: where was restaurant 5 on 2026-03-03? [('Pune',)]

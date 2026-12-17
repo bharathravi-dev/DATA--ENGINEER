@@ -1,0 +1,25 @@
+# Lesson 01. The first version is what the business said. The second is what came out of a requirements interview.
+requirements:
+  - id: city-ops-v0
+    ask: "City ops needs a real-time dashboard of orders so they can react fast."
+    users: "city ops"
+  - id: city-ops-v1
+    ask: "City ops managers see order volume, delays and rider supply per city zone to move riders before queues build."
+    users: "40 city ops managers in 6 cities, in the ops dashboard, 07:00-02:00"
+    freshness: "p95 under 2 minutes from order event to dashboard; above 5 minutes the dashboard shows a stale banner"
+    correctness: "counts within 1% of the orders DB at end of day; late events up to 30 minutes are included"
+    volume: "1M orders/day now, 10M/day in 2 years; 30 days hot, 2 years in Gold"
+    budget: "under 1,500 USD/month at 1M orders/day; cost per 1,000 orders stays flat as volume grows"
+  - id: finance-v0
+    ask: "Finance wants accurate revenue numbers from all data, ASAP."
+  - id: finance-v1
+    ask: "Finance closes the month with net revenue per restaurant and city, matching settlements."
+    users: "6 finance analysts and the CFO deck, monthly close plus a daily check"
+    freshness: "daily by 07:00 IST; month-end close by day 2, 10:00"
+    correctness: "exact to the rupee against payment settlements; differences above 0 go to a reconciliation report"
+    volume: "1M orders/day; 7 years retention for audit"
+    budget: "under 400 USD/month; one analyst-day saved per close"
+  - id: ml-v0
+    ask: "Data science wants a scalable, highly available feature store."
+    users: "ETA model team (4 people)"
+    volume: "lots"

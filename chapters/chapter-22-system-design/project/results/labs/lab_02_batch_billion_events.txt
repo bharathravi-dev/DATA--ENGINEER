@@ -1,0 +1,26 @@
+
+== 1. landing: raw files as the app servers write them (scaled: 1M events/day instead of 1B) ==
+  3,030,037 events (1% duplicates from client retries, 2% arrive 1-30 hours late) in 154 small files
+
+== 2. the daily job: read one ingest day, dedupe, write by EVENT date, overwrite only those partitions ==
+  ingest 2026-03-01: rewrote event-date partitions ['2026-03-01']
+  ingest 2026-03-02: rewrote event-date partitions ['2026-03-01', '2026-03-02']
+  ingest 2026-03-03: rewrote event-date partitions ['2026-03-01', '2026-03-02', '2026-03-03']
+  ingest 2026-03-04: rewrote event-date partitions ['2026-03-02', '2026-03-03']
+  ingest 2026-03-05: rewrote event-date partitions ['2026-03-03']
+  silver rows per event date: [('2026-03-01', 1000000), ('2026-03-02', 1000000), ('2026-03-03', 1000000)]
+
+== 3. rerun a day (the job failed halfway, or someone clicked retry): nothing changes ==
+  same counts after rerun: True
+  duplicate event_ids in silver: 0; distinct events in landing: 3,000,000
+  Trap avoided: a rerun of 03-02 that read only data ingested up to 03-02 would silently drop the late events
+  that arrived on 03-03 and 03-04. The job reads everything up to the high-water mark instead.
+
+== 4. late data: events from 03-01 that arrived on 03-02 are in the 03-01 partition ==
+  11,843 events with event_date 2026-03-01 were ingested on 2026-03-02: the 03-02 run rewrote partition 03-01 too
+  Partition by EVENT date for analytics, track INGEST date for processing; reprocess touched partitions.
+
+== 5. small files: query the landing zone vs the compacted silver table ==
+  landing: 154 files, 17 ms per query; silver: 3 files, 5 ms per query
+  At 1B events/day the landing zone can be 100k+ files a day: each costs a list/open/footer read. Compact to
+  ~128 MB-1 GB files (Delta OPTIMIZE, auto-compaction, Iceberg rewrite_data_files) and cluster on query keys.

@@ -1,0 +1,36 @@
+Spark UI for this run: http://192.0.2.2:4040 (open it while the lab runs; add input() before spark.stop() to keep it)
+
+== 1. Jobs and stages for one query (what the Jobs/Stages tabs show) ==
+    stage 2   tasks    4 | input   27.2 KB | shuffle read       0 B write       0 B | task time min/med/max 0.32/0.32/0.32 s
+    stage 3   tasks    4 | input   25.7 MB | shuffle read       0 B write   33.2 MB | task time min/med/max 1.84/1.85/1.86 s
+    stage 4   tasks  200 | input       0 B | shuffle read   33.2 MB write   92.6 KB | task time min/med/max 0.01/0.03/0.18 s
+    stage 5   tasks  200 | input       0 B | shuffle read   92.6 KB write       0 B | task time min/med/max 0.00/0.00/0.02 s
+    executors tab: [('driver', 4, '434.4 MB')] (local mode: one 'driver' executor)
+
+== 2. explain('formatted'): the physical plan, read bottom-up ==
+    == Physical Plan ==
+    *(4) HashAggregate(keys=[city#19], functions=[sum(total_amount#12), count(distinct customer_id#9)])
+    +- Exchange hashpartitioning(city#19, 200), ENSURE_REQUIREMENTS, [plan_id=86]
+       +- *(3) HashAggregate(keys=[city#19], functions=[merge_sum(total_amount#12), partial_count(distinct customer_id#9)])
+          +- *(3) HashAggregate(keys=[city#19, customer_id#9], functions=[merge_sum(total_amount#12)])
+             +- Exchange hashpartitioning(city#19, customer_id#9, 200), ENSURE_REQUIREMENTS, [plan_id=81]
+                +- *(2) HashAggregate(keys=[city#19, customer_id#9], functions=[partial_sum(total_amount#12)])
+                   +- *(2) Project [customer_id#9, total_amount#12, city#19]
+                      +- *(2) BroadcastHashJoin [restaurant_id#8], [restaurant_id#18], Inner, BuildRight, false
+                         :- *(2) Project [restaurant_id#8, customer_id#9, total_amount#12]
+                         :  +- *(2) Filter ((isnotnull(status#11) AND (status#11 = DELIVERED)) AND isnotnull(restaurant_id#8))
+                         :     +- *(2) ColumnarToRow
+                         :        +- FileScan parquet [restaurant_id#8,customer_id#9,status#11,total_amount#12] Batched: true, DataFilters: [isnotnull(status#11), (status#11 = DELIVERED), isnotnull(restaurant_id#8)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:... PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,DELIVERED), IsNotNull(restaurant_id)], ReadSchema: struct<restaurant_id:int,customer_id:int,status:string,total_amount:double>
+                         +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=75]
+                            +- *(1) Filter isnotnull(restaurant_id#18)
+                               +- *(1) ColumnarToRow
+                                  +- FileScan parquet [restaurant_id#18,city#19] Batched: true, DataFilters: [isnotnull(restaurant_id#18)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:... PartitionFilters: [], PushedFilters: [IsNotNull(restaurant_id)], ReadSchema: struct<restaurant_id:int,city:string>
+    
+
+== 3. Things to look for in a plan ==
+    PushedFilters      yes   filter pushed into the Parquet reader
+    BroadcastHashJoin  yes   no shuffle for the big side
+    SortMergeJoin      no    both sides shuffled and sorted
+    Exchange           yes   a shuffle boundary (new stage)
+    HashAggregate      yes   aggregation (partial before shuffle, final after)
+    ReadSchema         yes   columns actually read

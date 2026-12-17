@@ -1,0 +1,35 @@
+== 1. The topic as the cluster sees it (kafka-topics.sh --describe) ==
+    Topic: foodrun.orders.lab02  TopicId: 96pBruBaTtusu9KiOkNLXw  PartitionCount: 3  ReplicationFactor: 3  Configs: min.insy
+    Topic: foodrun.orders.lab02  Partition: 0  Leader: 3  Replicas: 3,1,2  Isr: 3,1,2  Elr:   LastKnownElr:
+    Topic: foodrun.orders.lab02  Partition: 1  Leader: 1  Replicas: 1,2,3  Isr: 1,2,3  Elr:   LastKnownElr:
+    Topic: foodrun.orders.lab02  Partition: 2  Leader: 2  Replicas: 2,3,1  Isr: 2,3,1  Elr:   LastKnownElr:
+
+== 2. Produce 9 events WITH keys (restaurant id): same key -> same partition, offsets count up per partition ==
+    order-1  key=r1  -> partition 1 offset 0
+    order-2  key=r2  -> partition 2 offset 0
+    order-3  key=r3  -> partition 0 offset 0
+    order-4  key=r1  -> partition 1 offset 1
+    order-5  key=r1  -> partition 1 offset 2
+    order-6  key=r2  -> partition 2 offset 1
+    order-7  key=r4  -> partition 2 offset 2
+    order-8  key=r5  -> partition 2 offset 3
+    order-9  key=r1  -> partition 1 offset 3
+
+== 3. Produce 9 events WITHOUT keys: spread over partitions (sticky per batch), no per-key ordering ==
+    partitions used: [2, 2, 2, 2, 2, 1, 1, 1, 1]
+
+== 4. Low / high watermarks per partition (log start offset, next offset to be written) ==
+    partition 0: low=0 high=1 -> 1 messages
+    partition 1: low=0 high=8 -> 8 messages
+    partition 2: low=0 high=9 -> 9 messages
+
+== 5. Reading: order is guaranteed only WITHIN a partition ==
+    read 18 messages; arrival order of partitions: [2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+    partition 0: ['0:order-3']
+    partition 1: ['0:order-1', '1:order-4', '2:order-5', '3:order-9', '4:anon-6', '5:anon-7', '6:anon-8', '7:anon-9']
+    partition 2: ['0:order-2', '1:order-6', '2:order-7', '3:order-8', '4:anon-1', '5:anon-2', '6:anon-3', '7:anon-4', '8:anon-5']
+
+== 6. Offsets are just positions: seek back and re-read (Kafka keeps data after it's read) ==
+    re-read partition 1 (key r1's partition) from offset 1: [(1, 'r1', 'order-4'), (2, 'r1', 'order-5'), (3, 'r1', 'order-9'), (4, None, 'anon-6'), (5, None, 'anon-7'), (6, None, 'anon-8'), (7, None, 'anon-9')]
+
+    leaders per partition: [(0, 3), (1, 1), (2, 2)]  (spread across brokers 1-3)

@@ -1,0 +1,19 @@
+# A first draft with the mistakes reviewers usually find. lab_02 checks it.
+system: {name: FoodRun Data Platform, description: "the platform"}
+people:
+  - {name: City ops, description: "ops"}
+external:
+  - {name: Orders DB, description: "Postgres"}
+  - {name: Marketing CRM, description: "campaigns"}
+context_relations:
+  - {from: Orders DB, to: FoodRun Data Platform, label: "data"}
+  - {from: FoodRun Data Platform, to: City ops, label: "dashboard"}
+containers:
+  - {name: Kafka, tech: Kafka, owner: platform}
+  - {name: Lakehouse, tech: Delta}
+  - {name: ML platform, tech: "?", owner: ds}
+  - {name: Dashboards, tech: BI, owner: analytics}
+flows:
+  - {from: Orders DB, to: Kafka, what: orders, protocol: CDC, classification: confidential, volume: "1M/day"}
+  - {from: Kafka, to: Lakehouse, what: events}
+  - {from: Lakehouse, to: Dashboard, what: Gold, protocol: SQL, classification: internal, volume: "2 GB/day"}

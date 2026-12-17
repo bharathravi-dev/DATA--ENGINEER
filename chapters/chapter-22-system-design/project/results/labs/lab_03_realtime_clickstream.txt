@@ -1,0 +1,21 @@
+
+== 1. processing-time counting (bucket by when the event arrived): simple and wrong ==
+  61,190 arrivals (1,190 duplicates); absolute error vs truth: 3,316 events
+
+== 2. event-time windows with a watermark: the trade-off between latency and completeness ==
+  watermark   5s: results final   5s after the window ends; 1581 late events dropped; error 1319; dedup state 1,129 ids
+  watermark  60s: results final  60s after the window ends; 1203 late events dropped; error 1175; dedup state 2,026 ids
+  watermark 600s: results final 600s after the window ends;  699 late events dropped; error  683; dedup state 10,899 ids
+  Longer watermark = more complete but later results and more state (memory). 2% of events here arrive
+  2-30 minutes late (phones offline), so no reasonable watermark catches all of them.
+
+== 3. the fix for the stragglers: dead-letter late events, then correct with batch ==
+  streaming (60s watermark) error 1175 of 60,000 events: 98.0% right within ~1 minute; the missing ones are the late stragglers
+  nightly batch recompute from the raw event log (Bronze): error 0; it overwrites yesterday's aggregates
+  That's the pragmatic design: a stream for freshness, the raw log kept so batch can restate history exactly.
+  (With Delta/Iceberg the same job can run as streaming and as batch on one table: lesson 25 calls this kappa-ish.)
+
+== 4. what the dashboard reads ==
+  checkouts per city in the last hour: {'Mumbai': 807, 'Hyderabad': 787, 'Bengaluru': 786, 'Pune': 766, 'Delhi': 758, 'Chennai': 753}
+  Serving: pre-aggregated windows in a low-latency store (Druid/Pinot/ClickHouse, or a Delta gold table with
+  a SQL warehouse for ~minute freshness). Never let the dashboard scan raw events.

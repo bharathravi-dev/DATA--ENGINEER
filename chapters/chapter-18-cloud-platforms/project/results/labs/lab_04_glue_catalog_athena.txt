@@ -1,0 +1,23 @@
+== 28,000 orders written to s3://foodrun-lake-dev/curated/orders/ (14 days x 5 cities) ==
+
+== 1. catalog: database + table definition (schema, format, location, partition keys) ==
+    table: orders | columns: ['order_id', 'restaurant_id', 'amount', 'status', 'ordered_at'] | partition keys: ['order_date', 'city']
+    partitions registered so far: 0
+    -> a query now would find NO data: files exist, but the catalog doesn't know the partitions
+
+== 2. 'crawl': list S3 prefixes and register missing partitions (what a Glue crawler or MSCK REPAIR does) ==
+    registered 70 partitions, e.g. ['2026-03-01', 'Bengaluru'] -> s3://foodrun-lake-dev/curated/orders/order_date=2026-03-01/city=Bengaluru/
+    Alternatives: partition projection (Athena computes partitions from a pattern, no catalog entries),
+    or table formats (Iceberg/Delta) that track files in their own metadata, no partition registration at all.
+
+== 3. query: ask the catalog for matching partitions, read only those (Athena-style) ==
+    SELECT sum(amount) ... (no filter)                   partitions  70/70  scanned   0.72 MB  revenue  20,361,940.46
+    ... WHERE order_date = '2026-03-10'                  partitions   5/70  scanned   0.05 MB  revenue   1,438,909.41
+    ... WHERE order_date = '2026-03-10' AND city = 'Pune' partitions   1/70  scanned   0.01 MB  revenue     275,995.03
+    check vs Python on the source rows (2026-03-10, Pune): 275,995.03 -> match: True
+    Athena: about USD 5 per TB scanned, 10 MB minimum per query ⚠️ VERIFY. Parquet + partitions + selecting only
+    needed columns are what keep it cheap; CSV/JSON scans every byte of every file.
+
+Glue jobs (serverless Spark) and EMR (managed Spark/Hadoop clusters, EMR Serverless, EMR on EKS) read the same
+catalog: spark.sql("SELECT ... FROM foodrun_curated.orders") works once the cluster uses Glue as its metastore.
+See the NOT RUN job script in lesson 04.

@@ -1,0 +1,21 @@
+== 1. build the naive image (python:3.12 full, copies everything, runs as root) ==
+  sha256:8f19caca516d9251ceff3f6ed70010f7787d308cc3df8b84706911696db38831
+== 2. build the production image (app/Dockerfile) ==
+  sha256:daff65030baab5f5dff4bfe00d2b63f4e10b6577184f806a729bce33c019e3b7
+
+== 3. compare ==
+    foodrun-etl:naive  size   1664 MB   runs as root   gcc inside: yes  build-context files in /app: 19
+    foodrun-etl:1.0.0  size    196 MB   runs as etl    gcc inside: no   build-context files in /app: 0
+    The naive image ships a compiler toolchain (a bigger attack surface), source and build files, and runs as root.
+    .dockerignore already kept tests, caches and .git out of both builds.
+
+== 4. run it: data via a mounted volume, configuration via environment variables ==
+$ docker run --rm -v /home/user/work/chapters/chapter-19-devops-for-data/project/work/data:/data:ro -e FOODRUN_ENV=lab foodrun-etl:1.0.0 --input /data/orders_2026-03-01.csv --dry-run
+  2026-12-15 09:33:17,763 INFO foodrun_etl {"event": "parsed", "env": "lab", "version": "1.0.0", "input": "/data/orders_2026-03-01.csv", "rows": 3, "rejected": 0, "cells": 2}
+    exit code 0; the same image runs in dev, CI and prod, only the env vars and mounts change.
+
+== 5. layer cache: change only application code and rebuild ==
+    steps reused from cache: 8; steps re-run: the COPY src layer and everything after it
+    Order Dockerfile steps from least to most frequently changing (base, OS packages, dependencies, code)
+    so a code change doesn't reinstall everything. Here dependencies are built with the code into wheels;
+    in bigger projects COPY a requirements/lock file first and install dependencies in their own layer.

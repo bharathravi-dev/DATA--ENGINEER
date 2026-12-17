@@ -1,0 +1,17 @@
+== 1. Session and context ==
+    spark.version          : 4.0.5
+    master                 : local[4]   (local[4] = 4 worker threads in this one JVM)
+    app name / id          : lab02 / local-1797308258291
+    defaultParallelism     : 4
+    spark.sql.shuffle.partitions: 8
+    Spark UI               : http://192.0.2.2:4040
+
+== 2. Executors (from the monitoring API) ==
+    id=driver  cores=4  maxMemory=434 MB  activeTasks=0
+    (on a real cluster you would see 'driver' plus one row per executor)
+
+== 3. Two sessions, one context ==
+    same SparkContext?     : True
+    'nums' visible in s1?  : True
+    'nums' visible in s2?  : False
+    shuffle.partitions s1/s2: 8 / 3

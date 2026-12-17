@@ -1,0 +1,19 @@
+
+== 1. the source: FoodRun's restaurants table in Postgres, with 5,000 changes ==
+  5,000 change events; source now has 378 rows (122 deleted)
+
+== 2. what arrives: at-least-once delivery, partitioned by key, consumed in batches ==
+  5,300 events incl. 300 duplicates, shuffled, in 6 micro-batches
+
+== 3. naive apply (last arrival wins) vs MERGE by LSN ==
+  naive: 408 rows differ from the source
+  MERGE by LSN with tombstones: 0 rows differ from the source
+
+== 4. idempotency: replay every batch again (a consumer restarted from an old offset) ==
+  after a full replay: 0 rows differ; table version unchanged for already-applied events
+  Tombstones are purged later (e.g. after 7 days) once no older event can still arrive.
+
+== 5. SCD2 history from the same log (who had which commission when) ==
+  4,878 versions; restaurant 42's first versions (valid from LSN, valid to LSN): [(42, 686.0, 'Mumbai', 18.0), (686, 994.0, 'Chennai', 12.0), (994, 1700.0, 'Delhi', 18.0), (1700, 3022.0, 'Bengaluru', 15.0)]
+  In production: Debezium -> Kafka -> Spark/DLT; the LSN (or the source commit timestamp + LSN) is the ordering key;
+  Databricks APPLY CHANGES / AUTO CDC does steps 3-5 with SEQUENCE BY (Ch 14).

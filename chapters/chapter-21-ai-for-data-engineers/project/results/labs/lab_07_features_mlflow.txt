@@ -1,0 +1,33 @@
+2026/12/15 10:27:27 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /home/user/venv-ai/lib/python3.13/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+
+== 1. data: 60 days of orders; label = delivered more than 40 minutes after ordering ==
+  6000 orders, 40 restaurants, late rate 15.0%; train = days 0-44, test = days 45-59
+
+== 2. features: leaky vs point-in-time ==
+ day  restaurant_id  rest_avg_leaky  rest_avg_7d  late
+   4              0            46.3        25.60     1
+  23              0            24.8        27.74     0
+  24              0            13.6        27.67     0
+2026/12/15 10:27:28 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/12/15 10:27:28 INFO mlflow.store.db.utils: Updating database tables
+  leaky          offline test AUC 0.888   with features as served in production 0.827
+  point_in_time  offline test AUC 0.825   with features as served in production 0.825
+  The leaky model promised 0.888 offline and delivers 0.827 once it only gets the features production
+  can compute: the offline number was false. The point-in-time model's estimate (0.825) is honest.
+  Feature stores (Databricks Feature Engineering in UC, SageMaker / Vertex AI Feature Store, Feast) prevent
+  this with timestamped feature tables and point-in-time lookups for training, and the same definitions online.
+
+== 3. MLflow: compare runs, register the point-in-time model, promote it with an alias ==
+tags.mlflow.runName  metrics.auc_offline_test  metrics.auc_production
+              leaky                     0.888                   0.827
+      point_in_time                     0.825                   0.825
+Successfully registered model 'foodrun_late_delivery'.
+Created version '1' of model 'foodrun_late_delivery'.
+  registered foodrun_late_delivery version 1, alias 'champion' -> v1
+  loaded models:/foodrun_late_delivery@champion; P(late) for 3 test orders: [0.096, 0.251, 0.409]
+  Serving code always loads by alias, so promoting a new version (or rolling back) is a metadata change.
+
+== 4. drift: is this week's data like the training data? ==
+  distance_km PSI, normal week: 0.005
+  distance_km PSI, after launching a far suburb: 0.224
+  Rule of thumb: < 0.1 stable, 0.1-0.25 watch, > 0.25 investigate / retrain. Same monitors as Ch 20, on features.

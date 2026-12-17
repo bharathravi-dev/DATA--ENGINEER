@@ -1,0 +1,60 @@
+== 1. the workflow ==
+    triggers: ['pull_request', 'push'] | default token permissions: {'contents': 'read'}
+    job lint-test        needs -            steps 5  actions ['actions/checkout', 'actions/setup-python']
+    job integration      needs lint-test    steps 4  actions ['actions/checkout', 'actions/setup-python']
+    job build-image      needs integration  steps 4  actions ['actions/checkout', 'docker/setup-buildx-action', 'docker/login-action', 'docker/build-push-action']
+    job terraform-check  needs -            steps 4  actions ['actions/checkout', 'hashicorp/setup-terraform']
+    graph: lint-test -> integration -> build-image ; terraform-check runs in parallel
+
+== 2. run lint-test and integration locally ==
+$ /home/user/venv-cloud/bin/python /home/user/work/chapters/chapter-19-devops-for-data/project/ci_runner.py /home/user/work/chapters/chapter-19-devops-for-data/project/ci/github-workflows/ci.yml lint-test integration
+  workflow 'ci', triggers: ['pull_request', 'push'], jobs: ['lint-test', 'integration', 'build-image', 'terraform-check']
+  
+  === job lint-test (needs: -) ===
+    [1] actions/checkout@v4: uses actions/checkout@v4 (skipped locally)
+    [2] actions/setup-python@v5: uses actions/setup-python@v5 (skipped locally)
+    [3] Install: ok in 2.4s
+              Uninstalling foodrun-etl-1.0.0:
+                Successfully uninstalled foodrun-etl-1.0.0
+          Successfully installed foodrun-etl-1.0.0
+    [4] Lint: ok in 0.0s
+          All checks passed!
+          7 files already formatted
+    [5] Unit tests: ok in 0.2s
+          ....                                                                     [100%]
+          4 passed, 1 deselected in 0.02s
+  === job lint-test: success ===
+  
+  === job integration (needs: lint-test) ===
+      service postgres: postgres:17-alpine (healthy)
+    [1] actions/checkout@v4: uses actions/checkout@v4 (skipped locally)
+    [2] actions/setup-python@v5: uses actions/setup-python@v5 (skipped locally)
+    [3] Install: ok in 1.9s
+              Uninstalling foodrun-etl-1.0.0:
+                Successfully uninstalled foodrun-etl-1.0.0
+          Successfully installed foodrun-etl-1.0.0
+    [4] Integration tests: ok in 0.4s
+          .                                                                        [100%]
+          1 passed, 4 deselected in 0.18s
+  === job integration: success ===
+
+== 3. a pull request adds an unused import and a badly formatted line ==
+$ /home/user/venv-cloud/bin/python /home/user/work/chapters/chapter-19-devops-for-data/project/ci_runner.py /home/user/work/chapters/chapter-19-devops-for-data/project/ci/github-workflows/ci.yml lint-test integration
+  workflow 'ci', triggers: ['pull_request', 'push'], jobs: ['lint-test', 'integration', 'build-image', 'terraform-check']
+  
+  === job lint-test (needs: -) ===
+    [1] actions/checkout@v4: uses actions/checkout@v4 (skipped locally)
+    [2] actions/setup-python@v5: uses actions/setup-python@v5 (skipped locally)
+    [3] Install: ok in 1.9s
+              Uninstalling foodrun-etl-1.0.0:
+                Successfully uninstalled foodrun-etl-1.0.0
+          Successfully installed foodrun-etl-1.0.0
+    [4] Lint: FAILED (1) in 0.0s
+            |
+          Found 2 errors.
+          [*] 2 fixable with `--fix`.
+  === job lint-test: failure ===
+  stopping: later jobs need this one
+
+With branch protection requiring the 'lint-test' and 'integration' checks, this PR can't be merged until fixed.
+Run the same checks before pushing with pre-commit (see .pre-commit-config.yaml): fast feedback, green CI.

@@ -1,0 +1,19 @@
+driver/executor JVM max heap available for Spark: 434.4 MB (unified memory = (heap - 300 MB) x spark.memory.fraction 0.6)
+
+== 1. cache() and persist(level): size and reuse speed ==
+    no cache, run 1                      2.00s | stages  2 | tasks    8 | input    5.4 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 0.70s, max 0.70s
+    no cache, run 2                      0.44s | stages  2 | tasks    8 | input    5.4 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 0.23s, max 0.24s
+    MEMORY_AND_DISK (cache()), 1st (fills)   2.25s | stages  2 | tasks    8 | input   40.7 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 2.05s, max 2.05s
+    MEMORY_AND_DISK (cache()), 2nd (reuses)   0.23s | stages  2 | tasks    8 | input   37.3 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 0.12s, max 0.13s
+        storage tab: Disk Memory Serialized 1x Replicated | partitions cached 4/4 | memory 37.3 MB | disk 0 B
+    DISK_ONLY, 1st (fills)               1.56s | stages  2 | tasks    8 | input   40.7 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 1.44s, max 1.44s
+    DISK_ONLY, 2nd (reuses)              0.22s | stages  2 | tasks    8 | input   37.3 MB | shuffle    2.0 KB | spill       0 B | slowest stage: 4 tasks, median 0.12s, max 0.12s
+        storage tab: Disk Serialized 1x Replicated | partitions cached 4/4 | memory 0 B | disk 37.3 MB
+
+== 2. Spill: a wide sort with too little memory per task ==
+    sort 4M wide rows, 4 partitions      3.92s | stages  3 | tasks   12 | input   81.4 MB | shuffle   91.4 MB | spill   65.9 MB | slowest stage: 4 tasks, median 2.29s, max 2.33s
+    same sort, 64 partitions             2.76s | stages  3 | tasks   72 | input   81.4 MB | shuffle   89.0 MB | spill       0 B | slowest stage: 4 tasks, median 0.77s, max 0.80s
+
+== 3. Driver-side failure: collect() more than spark.driver.maxResultSize (8 MB here) ==
+    FAILED: Total size of serialized results of 2 tasks (14.8 MiB) is bigger than spark.driver.maxResultSize (8.0 MiB)
+    fix: don't collect big results; write them, or aggregate first. (Raising maxResultSize just moves the OOM.)

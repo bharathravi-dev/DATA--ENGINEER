@@ -1,0 +1,36 @@
+
+== 1. Code review: docs/pr_daily_revenue.py ==
+  issue (blocking) pr_daily_revenue.py:5: a credential is in the code. Read it from the secret store (Ch 26 lesson 09); rotate it if this was ever pushed.
+  issue (blocking) pr_daily_revenue.py:13: appending makes re-runs double the day's revenue. How would you make this safe to re-run? (overwrite the day or MERGE on (day, city), Ch 26 lesson 05)
+  suggestion (major) pr_daily_revenue.py:9: SELECT * reads every column and every day, then filters in pandas. Push the date filter and the columns into SQL.
+  question (major) pr_daily_revenue.py:11: refunds count as 0 here. Finance's rule (design doc) subtracts refunds. Which is intended? A unit test would pin it.
+  suggestion (major) pr_daily_revenue.py: no tests. One unit test for the net-amount rule and one for a re-run would catch both issues above.
+  + 2 smaller points, in one comment:
+      line 11: row-by-row apply is slow at 1M rows; a vectorised expression (np.where or SQL CASE) does the same.
+      line 3: duckdb is imported but not used.
+
+  Order matters: the two blocking issues (a secret, double-counting on re-run) first. Questions instead of
+  orders where the author can find the answer. Nits grouped in one line, so they don't drown the rest.
+
+== 2. Design review: lead with the few things that change the design ==
+  The linter found 20 doc problems and 8 diagram problems. Don't send 28 comments.
+  Send three:
+    1. What problem, for whom? Start from Finance's close, with numbers (freshness, correctness, budget).
+    2. Compare at least two options, including the simplest. Why streaming, if Finance needs 07:00?
+    3. What will this NOT do? The scope (feature store, vector DB, 'all data') is three projects.
+  Then attach the full lint output (7 missing pieces) for the author to work through.
+
+== 3. From review to mentoring: a growth plan ==
+  skill                        now  target
+  SQL                            4       4
+  Python                         3       4
+  testing                        1       3   <- focus
+  data modelling                 3       3
+  idempotency/reliability        1       3   <- focus
+  security                       2       3
+  writing design docs            2       3
+  estimating                     2       3
+  Next 6 weeks (two gaps at a time, both tied to real work):
+    - testing: add unit + re-run tests to this PR, then to one more pipeline (Ch 2 L16, Ch 27 lesson 04)
+    - idempotency/reliability: fix the append, then own one backfill end to end with a runbook
+  Review the plan every two weeks; the review comments above become the first lessons.

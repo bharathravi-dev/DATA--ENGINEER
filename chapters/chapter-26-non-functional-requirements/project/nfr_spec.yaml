@@ -1,0 +1,41 @@
+# FoodRun data platform: non-functional requirements (lesson 13 mini project).
+# Targets are decisions made with stakeholders; evidence comes from measurements (labs, production).
+system: FoodRun data platform
+scale:
+  orders_per_day_now: 1000000
+  orders_per_day_target: 10000000        # 3-year plan
+  peak_factor: 4
+streams:                                 # events per order, bytes per raw event (lab 01 measured / assumed)
+  orders: [2, 205]
+  rider_pings: [40, 180]
+  app_clicks: [25, 350]
+capacity:
+  compression_ratio: 7.3                 # lab 01, zstd vs JSON
+  lake_years: 3
+  lake_budget_tb: 40                     # storage the finance plan allows at target scale
+  kafka_partitions_planned: 24
+  consumer_events_per_sec: 2000
+  partition_mb_per_sec: 5
+freshness:
+  city_ops_target_sec: 300
+  stages_sec: {app_to_kafka: 15, trigger_wait: 30, processing: 20, delta_commit: 10, dashboard_cache: 60}
+  margin_min_sec: 60                     # at least this much unallocated, for peaks
+reliability:
+  slos:
+    gold.city_daily:      {objective: 0.95, window_days: 30, measured: 0.933}    # lab 03 part A
+    city_ops.freshness:   {objective: 0.99, window_days: 30, measured: 0.9937}   # lab 03 part B
+  dr_tiers:                               # required worst-case RPO / RTO in minutes
+    tier1_money:   {tables: [payouts, refunds, ledger], rpo_min: 15, rto_min: 120, strategy: replication}
+    tier2_core:    {tables: [orders_silver, gold_city_daily], rpo_min: 120, rto_min: 1440, strategy: hourly}
+    tier3_bulk:    {tables: [clickstream, rider_pings], rpo_min: 1500, rto_min: 2880, strategy: daily}
+  dr_strategies:
+    replication: {interval_min: 0, lag_min: 5, restore_tb_per_hour: null, tb: 2}
+    hourly:      {interval_min: 60, lag_min: 10, restore_tb_per_hour: 2.0, tb: 6}
+    daily:       {interval_min: 1440, lag_min: 60, restore_tb_per_hour: 2.0, tb: 30}
+security:
+  buckets_file: security/bucket_policies.json
+  max_untagged_spend_pct: 5
+  measured_untagged_spend_pct: 13.1      # lab 09
+cost:
+  target_per_1k_orders: 1.10
+  measured_per_1k_orders: 1.142          # lab 09, days 31-60

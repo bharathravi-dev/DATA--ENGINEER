@@ -1,0 +1,48 @@
+== 1. Three ways to define a schema ==
+    inferred    struct<id:bigint,name:string,amount:double> | id nullable: True
+    DDL string  struct<id:int,name:string,amount:double> | id nullable: True
+    StructType  struct<id:int,name:string,amount:double> | id nullable: False
+
+== 2. The orders DataFrame ==
+root
+ |-- order_id: long (nullable = true)
+ |-- order_ts: timestamp (nullable = true)
+ |-- restaurant_id: integer (nullable = true)
+ |-- customer_id: integer (nullable = true)
+ |-- status: string (nullable = true)
+ |-- payment_method: string (nullable = true)
+ |-- items: integer (nullable = true)
+ |-- total_amount: double (nullable = true)
+ |-- coupon: string (nullable = true)
+
+    rows: 10000 | columns: 9
++--------+-------------------+-------------+-----------+---------+--------------+-----+------------+------+
+|order_id|order_ts           |restaurant_id|customer_id|status   |payment_method|items|total_amount|coupon|
++--------+-------------------+-------------+-----------+---------+--------------+-----+------------+------+
+|1       |2026-03-02 15:11:15|2            |275        |DELIVERED|CARD          |5    |119.0       |NULL  |
+|2       |2026-03-02 08:40:57|6            |124        |DELIVERED|UPI           |4    |250.0       |NULL  |
+|3       |2026-03-01 12:03:50|5            |32         |DELIVERED|CARD          |4    |105.0       |NULL  |
++--------+-------------------+-------------+-----------+---------+--------------+-----+------------+------+
+only showing top 3 rows
+== 3. select, withColumn, filter, drop, alias ==
++--------+----------+------+-----+------+
+|order_id|order_date|amount|  gst|  size|
++--------+----------+------+-----+------+
+|       6|2026-03-05| 664.0| 33.2| large|
+|       9|2026-03-04| 598.0| 29.9|medium|
+|      10|2026-03-05| 785.0|39.25|medium|
+|      16|2026-03-07| 874.0| 43.7|medium|
+|      17|2026-03-02| 667.0|33.35| small|
++--------+----------+------+-----+------+
+only showing top 5 rows
+    delivered orders >= 500: 3257
+    basket size mix (by item count): {'medium': 1115, 'large': 1613, 'small': 529}
+
+== 4. Column expressions are objects; selectExpr takes SQL ==
++--------+--------+---------+
+|order_id|with_tax|        s|
++--------+--------+---------+
+|       1|  124.95|DELIVERED|
+|       2|   262.5|DELIVERED|
++--------+--------+---------+
+only showing top 2 rows

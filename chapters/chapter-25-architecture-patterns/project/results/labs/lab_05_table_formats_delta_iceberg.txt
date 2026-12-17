@@ -1,0 +1,46 @@
+batch1 2000 rows, batch2 1000 rows, batch3 50 rows with new column 'tip'
+
+== Delta Lake (delta-rs) ==
+  version 2, rows now 3050, columns ['order_id', 'restaurant_id', 'city', 'amount', 'tip']
+  time travel to version 0: 2000 rows
+   v0: WRITE
+   v1: WRITE
+   v2: WRITE
+  files on disk:
+    _delta_log/00000000000000000000.json  (1,537 B)
+    _delta_log/00000000000000000001.json  (910 B)
+    _delta_log/00000000000000000002.json  (1,579 B)
+    part-00000-52b18329-ae27-4c04-8430-dd5269543550-c000.snappy.parquet  (15,086 B)
+    part-00000-ae451e16-3699-407b-9db9-46815bf9fc6e-c000.snappy.parquet  (2,628 B)
+    part-00000-f43954f6-8cc7-4499-9761-ac8df0e51ef5-c000.snappy.parquet  (28,180 B)
+
+== Apache Iceberg (pyiceberg + SQLite catalog) ==
+  3 snapshots, rows now 3050, columns ['order_id', 'restaurant_id', 'city', 'amount', 'tip']
+  time travel to first snapshot: 2000 rows
+   snapshot 5703028234406716062: append, added rows 2000
+   snapshot 7549388722355415701: append, added rows 1000
+   snapshot 3186434714606348736: append, added rows 50
+  old snapshot read with today's schema still works: columns ['order_id', 'restaurant_id', 'city', 'amount']
+  catalog: a pointer table in SQLite says where the current metadata.json is:
+    foodrun.orders -> .../foodrun/orders/metadata/00004-363a6181-eb4e-48a9-a1f4-69962011dcd8.metadata.json
+  files on disk:
+    foodrun/orders/data/00000-0-07254363-f0a1-4674-9a95-5d42a6472ca8.parquet  (20,372 B)
+    foodrun/orders/data/00000-0-5047f8ca-960f-47e7-b571-6cc70578bfee.parquet  (11,144 B)
+    foodrun/orders/data/00000-0-8df5451d-5b77-461d-9547-cc35817336c7.parquet  (2,852 B)
+    foodrun/orders/metadata/00000-ccc35f9b-49dc-4730-a773-024a73ba9b86.metadata.json  (894 B)
+    foodrun/orders/metadata/00001-ddc37ce8-81de-4e72-a99b-1aed4f97dcea.metadata.json  (1,862 B)
+    foodrun/orders/metadata/00002-c0e54026-9536-4152-8f05-390fd345918b.metadata.json  (2,774 B)
+    foodrun/orders/metadata/00003-60ad95ee-68a5-4393-9ce4-570c2e12f25e.metadata.json  (3,365 B)
+    foodrun/orders/metadata/00004-363a6181-eb4e-48a9-a1f4-69962011dcd8.metadata.json  (4,274 B)
+    foodrun/orders/metadata/07254363-f0a1-4674-9a95-5d42a6472ca8-m0.avro  (4,526 B)
+    foodrun/orders/metadata/5047f8ca-960f-47e7-b571-6cc70578bfee-m0.avro  (4,526 B)
+    foodrun/orders/metadata/8df5451d-5b77-461d-9547-cc35817336c7-m0.avro  (4,590 B)
+    foodrun/orders/metadata/snap-3186434714606348736-0-8df5451d-5b77-461d-9547-cc35817336c7.avro  (1,966 B)
+    foodrun/orders/metadata/snap-5703028234406716062-0-07254363-f0a1-4674-9a95-5d42a6472ca8.avro  (1,835 B)
+    foodrun/orders/metadata/snap-7549388722355415701-0-5047f8ca-960f-47e7-b571-6cc70578bfee.avro  (1,914 B)
+
+== Same data, same answers ==
+  total amount: Delta 2,495,962.73  Iceberg 2,495,962.73
+  Data files are plain Parquet in both. The difference is the metadata layer:
+  Delta = ordered JSON commit log in _delta_log/; Iceberg = metadata.json -> manifest list -> manifests,
+  with a catalog holding the pointer to the current metadata file.

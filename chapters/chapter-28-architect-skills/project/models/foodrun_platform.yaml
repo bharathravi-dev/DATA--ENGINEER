@@ -1,0 +1,37 @@
+# Lesson 02: FoodRun's data platform as a model. tools/diagrams.py renders it and checks it.
+system: {name: FoodRun Data Platform, description: "Lakehouse: ingestion, Bronze/Silver/Gold, serving"}
+people:
+  - {name: City ops, description: "moves riders between zones"}
+  - {name: Finance, description: "monthly close, daily revenue"}
+  - {name: Data scientists, description: "ETA and demand models"}
+external:
+  - {name: Orders DB, description: "Postgres, the app's source of truth"}
+  - {name: Rider app, description: "GPS pings and shift events"}
+  - {name: Payment gateway, description: "settlement files"}
+context_relations:
+  - {from: Orders DB, to: FoodRun Data Platform, label: "order changes (CDC)"}
+  - {from: Rider app, to: FoodRun Data Platform, label: "pings, shifts"}
+  - {from: Payment gateway, to: FoodRun Data Platform, label: "daily settlements"}
+  - {from: FoodRun Data Platform, to: City ops, label: "live zone dashboard"}
+  - {from: FoodRun Data Platform, to: Finance, label: "revenue, reconciliation"}
+  - {from: FoodRun Data Platform, to: Data scientists, label: "features"}
+containers:
+  - {name: CDC connector, tech: "Debezium on Kafka Connect", owner: platform}
+  - {name: Kafka, tech: "3 brokers, 7 days retention", owner: platform}
+  - {name: Stream jobs, tech: "Spark Structured Streaming", owner: orders-team}
+  - {name: Lakehouse, tech: "Delta tables on object storage", owner: platform}
+  - {name: Batch jobs, tech: "dbt + Spark, Airflow", owner: finance-data}
+  - {name: Serving, tech: "SQL warehouse + BI", owner: analytics}
+flows:
+  - {from: Orders DB, to: CDC connector, what: order rows, protocol: "WAL / logical replication", classification: confidential, volume: "1M rows/day"}
+  - {from: CDC connector, to: Kafka, what: order change events, protocol: "Kafka, Avro", classification: confidential, volume: "3M events/day"}
+  - {from: Rider app, to: Kafka, what: GPS pings, protocol: "HTTPS -> Kafka, JSON", classification: restricted, volume: "200M events/day"}
+  - {from: Kafka, to: Stream jobs, what: events, protocol: "Kafka consumer", classification: restricted, volume: "203M events/day"}
+  - {from: Stream jobs, to: Lakehouse, what: Bronze/Silver tables, protocol: "Delta writes", classification: restricted, volume: "60 GB/day"}
+  - {from: Payment gateway, to: Lakehouse, what: settlement files, protocol: "SFTP -> object storage, CSV", classification: confidential, volume: "1 file/day"}
+  - {from: Lakehouse, to: Batch jobs, what: Silver tables, protocol: "Delta reads", classification: confidential, volume: "60 GB/day"}
+  - {from: Batch jobs, to: Lakehouse, what: Gold tables, protocol: "Delta MERGE", classification: confidential, volume: "2 GB/day"}
+  - {from: Lakehouse, to: Serving, what: Gold tables, protocol: "SQL", classification: internal, volume: "2 GB/day"}
+  - {from: Serving, to: City ops, what: zone dashboard, protocol: "HTTPS", classification: internal, volume: "40 users"}
+  - {from: Serving, to: Finance, what: revenue reports, protocol: "HTTPS", classification: confidential, volume: "6 users"}
+  - {from: Lakehouse, to: Data scientists, what: features, protocol: "Delta reads", classification: confidential, volume: "5 TB/week"}

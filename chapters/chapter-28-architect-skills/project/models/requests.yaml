@@ -1,0 +1,13 @@
+# Lesson 08: requests that reached the data platform team in one week. lab_07 triages them.
+capacity_days_this_quarter: 60
+committed_days: 41          # the phased roadmap already uses this much
+requests:
+  - {id: R1, who: CFO, ask: "Revenue by marketing channel in the monthly deck", value: 8, effort_days: 6, risk: 1, aligned: true}
+  - {id: R2, who: Head of marketing, ask: "Live campaign dashboard refreshed every second", value: 4, effort_days: 25, risk: 3, aligned: false,
+     underlying_need: "know by lunch whether a morning campaign is working"}
+  - {id: R3, who: City ops lead, ask: "Add rain data to the zone dashboard", value: 7, effort_days: 4, risk: 1, aligned: true}
+  - {id: R4, who: Sales VP, ask: "Give partner restaurants direct read access to the orders table", value: 6, effort_days: 3, risk: 5, aligned: false,
+     underlying_need: "restaurants want their own order trends"}
+  - {id: R5, who: Data science lead, ask: "A second cloud for a GPU service", value: 5, effort_days: 30, risk: 4, aligned: false,
+     underlying_need: "faster model training for the ETA model"}
+  - {id: R6, who: Finance analyst, ask: "Export of refunds by reason, one-off", value: 3, effort_days: 0.5, risk: 1, aligned: true}

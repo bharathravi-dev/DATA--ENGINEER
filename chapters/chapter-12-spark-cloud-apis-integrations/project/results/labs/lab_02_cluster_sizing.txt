@@ -1,0 +1,18 @@
+== 1. Executor layout per node (5 cores per executor, 1 core + 1 GB left for OS/daemons) ==
+    m-16x64 (general purpose)      3 executors x 5 cores | --executor-memory 19g  overhead ~2.0g | unified memory/core ~2.2 GB
+    r-16x128 (memory optimised)    3 executors x 5 cores | --executor-memory 38g  overhead ~4.3g | unified memory/core ~4.5 GB
+    c-16x32 (compute optimised)    3 executors x 5 cores | --executor-memory 9g  overhead ~1.3g | unified memory/core ~1.0 GB
+
+== 2. How many cores for a job? (target ~128 MB per task, 2-3 waves of tasks) ==
+    input    10 GB ->     80 tasks of 128 MB ->    27 cores for 3 waves -> ~2 nodes of 15 usable cores
+    input   100 GB ->    800 tasks of 128 MB ->   267 cores for 3 waves -> ~18 nodes of 15 usable cores
+    input  1000 GB ->   8000 tasks of 128 MB ->  2667 cores for 3 waves -> ~178 nodes of 15 usable cores
+
+== 3. Cost of one daily run (illustrative prices; platform fee added as a % on top) ==
+    10 nodes x 2.0 h (before tuning)     VM $ 15.40 + platform ~$ 7.70 = $ 23.10/run  -> $ 693.00/month
+    10 nodes x 0.5 h (after tuning)      VM $  3.85 + platform ~$ 1.93 = $  5.78/run  -> $ 173.25/month
+    4 nodes x 1.0 h (smaller cluster)    VM $  3.08 + platform ~$ 1.54 = $  4.62/run  -> $ 138.60/month
+
+== 4. Spot / preemptible workers (illustrative 60% discount, some re-run risk) ==
+    10 on-demand nodes, 1 h: $7.70   | driver on-demand + 9 spot workers: $3.54 (54% cheaper)
+    Rule: keep the driver on-demand; use spot for workers of batch jobs that can retry; not for tight-SLA streaming.

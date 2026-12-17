@@ -1,0 +1,33 @@
+== loaded 3000 orders into 3 query tables with logged batches in 14.7s ==
+
+== Q1: customer 42's orders, newest first (one partition) ==
+    2026-03-11 12:28 order 25 restaurant 12 amount 285.42
+    2026-03-10 03:58 order 2253 restaurant 10 amount 263.23
+    2026-03-08 23:27 order 2859 restaurant 8 amount 864.46
+
+== Q2: restaurant 1, 2026-03-05, between 12:00 and 14:00 (one partition, clustering range) ==
+    2 orders, first: 12:03 order 1840
+
+== Q3: order 7's status timeline ==
+    2026-03-06 06:22 PLACED
+    2026-03-06 06:34 PICKED_UP
+    2026-03-06 06:53 DELIVERED
+
+== What you CAN'T do: query by a non-key column ==
+    WHERE restaurant_id = 3 -> Cannot execute this query as it might involve data filtering and thus may have unpredictable performance. If you want to execute this query despite t
+    with ALLOW FILTERING: 94 rows, but it scanned all 3000 rows on every node (58 ms here; on a billion-row table it times out)
+    partition key half missing (no day) -> Cannot execute this query as it might involve data filtering and thus may have unpredictable performance. If 
+
+== Storage-attached index (SAI, new in Cassandra 5.0) for an occasional secondary lookup ==
+    WHERE restaurant_id = 3 now works without ALLOW FILTERING: 94 rows
+    Still fans out to every node; best combined with the partition key, e.g. WHERE customer_id=? AND restaurant_id=?
+
+== Partition size: why Q2's table is bucketed by day ==
+    unbucketed (restaurant_id): biggest partition = restaurant 1 with 866 rows, grows forever
+    bucketed (restaurant_id, day): biggest partition = 70 rows (restaurant 1, 2026-03-09); bounded by one day
+    tablestats restaurant_unbucketed: Compacted partition maximum bytes: 2759
+    Rule of thumb: keep partitions under ~100 MB and ~100k rows; pick a bucket (day, hour, month) that keeps them there.
+
+== TTL: rider locations that expire by themselves ==
+    inserted with TTL 2s; ttl(lat) = 2
+    after 3 s: [] (expired: becomes a tombstone, removed at compaction)

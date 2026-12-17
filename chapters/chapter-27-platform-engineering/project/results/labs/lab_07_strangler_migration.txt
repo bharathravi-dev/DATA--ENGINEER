@@ -1,0 +1,18 @@
+
+== 1-2. Parallel run, 15 days (14 days of orders + late events), daily reconciliation ==
+  city_revenue         days 15  max diff 0.0000%  bad days 0
+  restaurant_payouts   days 15  max diff 0.4000%  bad days 3 (2026-03-04, 2026-03-09, 2026-03-14)
+  rider_kpis           days 15  max diff 0.0000%  bad days 0
+
+== 3. Cutover gate, per dataset ==
+  city_revenue         gate PASS -> route to NEW
+  restaurant_payouts   gate FAIL -> stays on LEGACY, fix and restart the clock
+  rider_kpis           gate PASS -> route to NEW
+  routing table: {'city_revenue': 'new', 'restaurant_payouts': 'legacy', 'rider_kpis': 'new'}
+  Consumers read through a view/alias that follows the routing table, so a cutover is a metadata change.
+
+== 4. A regression after cutover -> rollback by flipping the route ==
+  day 15 city_revenue: new vs legacy diff 5.83% (legacy still runs during the safety period)
+  ROLLBACK: city_revenue -> legacy in one config change. Routes now {'city_revenue': 'legacy', 'restaurant_payouts': 'legacy', 'rider_kpis': 'new'}
+  Keep legacy running (read-only, cheaper schedule) for a safety period after each cutover; decommission
+  only when every dataset has been on NEW for the agreed period and lineage shows no legacy readers.

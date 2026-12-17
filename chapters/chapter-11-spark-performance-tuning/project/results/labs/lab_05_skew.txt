@@ -1,0 +1,19 @@
+== 1. Detect: the key distribution ==
+    restaurant    1:   2399128 orders (60.0%)
+    restaurant  397:      4175 orders (0.1%)
+    restaurant  895:      4170 orders (0.1%)
+
+== 2. Skewed sort-merge join: one task does most of the work ==
+    skewed SMJ (AQE off)                 3.13s | stages  4 | tasks   37 | input   24.3 MB | shuffle   37.3 MB | spill       0 B | slowest stage: 16 tasks, median 0.09s, max 1.64s
+
+== 3. Fix A: salting ==
+    salted SMJ (16 salts)                2.68s | stages  4 | tasks   85 | input   24.6 MB | shuffle   47.3 MB | spill       0 B | slowest stage: 16 tasks, median 0.30s, max 0.70s
+
+== 4. Fix B: AQE skew join (spark.sql.adaptive.skewJoin.enabled) ==
+    AQE skew join                        1.30s | stages  4 | tasks   40 | input   24.3 MB | shuffle   37.3 MB | spill       0 B | slowest stage: 4 tasks, median 0.35s, max 0.44s
+
+== 5. Fix C: broadcast the small side (no shuffle, so no skewed partition) ==
+    broadcast hash join                  0.95s | stages  3 | tasks   21 | input   24.3 MB | shuffle     316 B | spill       0 B | slowest stage: 4 tasks, median 0.51s, max 0.54s
+
+== 6. Same answer every way? ==
+    Row(count(1)=80000000, sum(price)=15600000000.0, sum(total_amount)=42370122920.0, max(order_id)=3999999) Row(count(1)=80000000, sum(price)=15600000000.0, sum(total_amount)=42370122920.0, max(order_id)=3999999)

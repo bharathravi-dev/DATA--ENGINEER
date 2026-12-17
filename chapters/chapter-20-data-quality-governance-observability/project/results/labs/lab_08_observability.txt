@@ -1,0 +1,69 @@
+
+== 1. structured logs: one JSON object per event, with run context ==
+  {"ts": "2026-12-15T10:04:54", "level": "INFO", "logger": "foodrun.orders_daily", "msg": "started", "pipeline": "orders_daily", "run_id": "e1436f20", "order_date": "2026-03-04"}
+  {"ts": "2026-12-15T10:04:54", "level": "INFO", "logger": "foodrun.orders_daily", "msg": "loaded", "pipeline": "orders_daily", "run_id": "e1436f20", "order_date": "2026-03-04", "rows_in": 1327, "rows_valid": 1174, "rows_quarantined": 153, "duration_s": 41.2}
+  {"ts": "2026-12-15T10:04:54", "level": "WARNING", "logger": "foodrun.orders_daily", "msg": "quarantine rate high", "pipeline": "orders_daily", "run_id": "e1436f20", "order_date": "2026-03-04", "quarantine_rate": 0.115, "threshold": 0.02}
+  Searchable by run_id/order_date in CloudWatch Logs Insights, Azure Log Analytics (KQL), Loki or Datadog.
+  Never log PII or secrets; log counts, ids and timings.
+
+== 2. a run table: every run's outcome, row counts and timings ==
+order_date           landed_at  rows             finished_at
+2026-03-04 2026-03-05 02:25:00  1327 2026-03-05 02:25:33.270
+2026-03-05 2026-03-06 02:27:00  1239 2026-03-06 02:27:32.390
+2026-03-06 2026-03-07 02:32:00   490 2026-03-07 02:32:24.900
+2026-03-07 2026-03-08 09:40:00  1435 2026-03-08 09:40:34.350
+
+== 3. metrics in Prometheus format (scraped, graphed in Grafana, alerted on) ==
+  foodrun_rows_processed_total{outcome="valid",pipeline="orders_daily"} 1174.0
+  foodrun_rows_processed_total{outcome="quarantined",pipeline="orders_daily"} 153.0
+  foodrun_table_last_success_timestamp_seconds{table="silver.orders"} 1.77296283435e+09
+  foodrun_run_duration_seconds_count{pipeline="orders_daily"} 1.0
+  foodrun_run_duration_seconds_sum{pipeline="orders_daily"} 41.2
+  Alert rule example: time() - foodrun_table_last_success_timestamp_seconds > 8*3600  -> stale table
+
+== 4. freshness monitor (SLA: a day's data lands by 06:00 the next morning) ==
+  2026-03-07: LATE by 3.7 h (landed 09:40)
+  34 of 35 days on time
+
+== 5. volume monitor: naive z-score vs same-weekday baseline ==
+  day         rows  z(last 14d)  naive  weekday-median  ratio  seasonal
+  2026-02-27   1293       +0.03  ok               1181   1.09  ok
+  2026-02-28   1574       +1.89  ok               1501   1.05  ok
+  2026-03-01   1496       +1.25  ok               1529   0.98  ok
+  2026-03-02   1193       -0.65  ok               1207   0.99  ok
+  2026-03-03   1170       -0.79  ok               1168   1.00  ok
+  2026-03-04   1327       +0.18  ok               1146   1.16  ok
+  2026-03-05   1239       -0.46  ok               1228   1.01  ok
+  2026-03-06    490       -5.24  ALERT            1223   0.40  ALERT
+  2026-03-07   1435       +0.66  ok               1524   0.94  ok
+  Both flag 2026-03-06, the upstream outage the row checks missed in lab 01. But weekends are ~25% busier,
+  so the naive score sits near +1.9 on a normal Saturday (2026-02-28): a 1.8-sigma threshold would page every
+  weekend, and a real weekend drop would hide inside the spread. The same-weekday ratio stays near 1.0 on
+  normal days whatever the weekday.
+
+== 6. distribution monitor: share of non-positive amounts and mean amount per day ==
+  order_date  nonpos_pct  mean_amount
+  2026-02-28        0.00        755.3
+  2026-03-01        0.00        764.0
+  2026-03-02        0.00        771.3
+  2026-03-03        9.49        628.5
+  2026-03-04        0.00        763.5
+  2026-03-05        0.00        755.1
+  2026-03-06        0.00        767.9
+  2026-03-07        0.00        745.9
+  The 2026-03-03 sign bug moves both. Monitoring a few cheap statistics per column (null %, distinct,
+  min/max/mean, category shares) is what Monte Carlo, Soda anomaly checks and Lakehouse Monitoring automate.
+
+== 7. SLOs and error budgets (last 30 days) ==
+  freshness: silver.orders ready by 06:00    SLI 96.7% vs target 95%; budget 1.5 bad days, used 1 (66.7%)
+  quality: no blocking check failed          SLI 93.3% vs target 95%; budget 1.5 bad days, used 2 (133.3%)
+  Freshness used 67% of its budget with one late day. Quality spent 133%: over budget, so reliability
+  work (fix the deploy process that caused the sign bug, make loads idempotent) comes before new features.
+
+== 8. alert routing: severity decides who gets woken up ==
+  critical freshness        silver.orders      -> page on-call (PagerDuty/Opsgenie)
+  high     volume           raw.orders         -> team channel + ticket
+  warning  orphan_customers silver.orders      -> team channel
+  info     row_count        mart_city_revenue  -> dashboard only
+  5 raw alerts, 4 after dedup. Page only for SLO-threatening problems with a runbook link; everything
+  else goes to a channel or a ticket, or alert fatigue makes people ignore the pages that matter.

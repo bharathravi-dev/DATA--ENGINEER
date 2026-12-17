@@ -1,0 +1,28 @@
+
+== 1. Incremental index refresh with content hashes ==
+  initial build:  {'added': 40, 'changed': 0, 'deleted': 0, 'unchanged': 0}  embed calls so far: 40
+  nightly refresh: {'added': 1, 'changed': 2, 'deleted': 1, 'unchanged': 37}  new embed calls: 3
+  a full rebuild would have embedded 40 docs; incremental embedded 3.
+  At 10M help/knowledge chunks and a nightly full rebuild, that difference is the embedding bill.
+
+== 2. Evaluation gate before a new index or embedder ships ==
+  recall@3 current index (512 dims): 90%
+  recall@3 candidate (16 dims, cheaper):  60%
+  gate (no more than 5 points worse): FAIL -> keep the current index
+
+== 3. Guardrails as a platform service ==
+  before: Customer at +91-98765 43210, mail test.user@example.com, paid with 4111 1111 1111 1111 and wants a refund.
+  after:  Customer at <PHONE>, mail <EMAIL>, paid with <CARD> and wants a refund.
+  retrieved 3 chunks, dropped 1 with an injection pattern before the prompt
+  (pattern lists catch the obvious cases only; the platform also limits what tools an LLM may call. ⚠️ VERIFY
+   with a dedicated classifier for production.)
+
+== 4. LLM cost control: cache, routing, budgets ==
+  5,000 requests, everything on the large model, no cache: $43.62
+  with response cache (3,299 hits) + routing easy tasks to the small model: $8.71 (80% less)
+    analytics  $  7.682 of $10.00 budget  ok
+    marketing  $  1.027 of $ 0.80 budget  OVER -> throttle to small model / alert owner
+    support    $  0.004 of $ 0.50 budget  ok
+  Caveat: support here asks only 10 distinct questions, so exact-match caching is unrealistically good.
+  Real hit rates are lower; semantic caching (match on embedding similarity) recovers some of it.
+  Same pattern as FinOps (Ch 26): meter per team, show the bill, cap it, and make the cheap path the default.

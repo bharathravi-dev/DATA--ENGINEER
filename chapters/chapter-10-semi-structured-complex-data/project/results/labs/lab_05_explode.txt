@@ -1,0 +1,49 @@
+== 1. explode: one row per item ==
+    orders: 5000 | item rows: 10148
++--------+---------+---+-----+
+|order_id|      sku|qty|price|
++--------+---------+---+-----+
+|       1|CT-PONGAL|  2| 70.0|
+|       2| BR-RAITA|  2| 60.0|
+|       3|  PZ-COKE|  2| 60.0|
+|       4|  PZ-COKE|  1| 60.0|
+|       5| PD-LASSI|  2| 80.0|
++--------+---------+---+-----+
+only showing top 5 rows
+== 2. explode drops rows whose array is empty or NULL; explode_outer keeps them ==
+    item rows                     : 10148
+    item rows with no addons      : 6132
+    explode(addons)       -> rows : 6053
+    explode_outer(addons) -> rows : 12185
+
+== 3. posexplode: keep the position (line number in the basket) ==
++--------+-------+---------+
+|order_id|line_no|      sku|
++--------+-------+---------+
+|       1|      0|CT-PONGAL|
+|       2|      0| BR-RAITA|
++--------+-------+---------+
+
+== 4. inline: explode an array of structs straight into columns ==
++--------+--------------------+------+-----+---+---------+
+|order_id|              addons|  name|price|qty|      sku|
++--------+--------------------+------+-----+---+---------+
+|       1|[extra_cheese, le...|Pongal| 70.0|  2|CT-PONGAL|
+|       2|                  []| Raita| 60.0|  2| BR-RAITA|
+|       3|                  []|  Coke| 60.0|  2|  PZ-COKE|
++--------+--------------------+------+-----+---+---------+
+only showing top 3 rows
+== 5. Two explodes = a cross product (the classic bug) ==
+    rows after exploding items AND tag keys: 22362 (items x tags per order)
+
+== 6. Revenue per SKU from nested data ==
++---------+---------------+----+--------+
+|      sku|           name| qty| revenue|
++---------+---------------+----+--------+
+|  PZ-FARM|      Farmhouse|1139|454461.0|
+|PD-BUTTER| Butter Chicken|1243|422620.0|
+|   BR-CHK|Chicken Biryani|1102|352640.0|
+|  GB-BOWL|    Quinoa Bowl|1027|328640.0|
+|  PZ-MARG|     Margherita|1092|326508.0|
++---------+---------------+----+--------+
+only showing top 5 rows

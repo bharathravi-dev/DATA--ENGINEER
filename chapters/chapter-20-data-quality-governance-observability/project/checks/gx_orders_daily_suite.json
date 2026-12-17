@@ -1,0 +1,104 @@
+{
+  "name": "orders_daily",
+  "id": "87941dcb-5f16-401e-b8b2-c524c8d6bf95",
+  "expectations": [
+    {
+      "type": "expect_table_columns_to_match_ordered_list",
+      "kwargs": {
+        "column_list": [
+          "order_id",
+          "customer_id",
+          "restaurant_id",
+          "city",
+          "amount",
+          "status",
+          "ordered_at",
+          "delivered_at"
+        ]
+      },
+      "meta": {},
+      "id": "c801c428-3fe5-45f0-ab82-079f8f7639c9",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 800,
+        "max_value": 2500
+      },
+      "meta": {},
+      "id": "9789bf7e-8915-4640-ad52-17e0345839d6",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "order_id"
+      },
+      "meta": {},
+      "id": "010238c6-0f12-406f-8af5-69db91ae2bc2",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "order_id"
+      },
+      "meta": {},
+      "id": "44c54f16-6958-49fe-a089-6a615c629637",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "city",
+        "mostly": 0.99
+      },
+      "meta": {},
+      "id": "81eefe2d-dbbb-4db0-a76b-0cc1a9e54e26",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "amount",
+        "min_value": 0.01,
+        "max_value": 20000.0
+      },
+      "meta": {},
+      "id": "626c5bfc-5c89-4bb6-b235-6d89e51781ca",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "status",
+        "value_set": [
+          "delivered",
+          "cancelled",
+          "refunded"
+        ]
+      },
+      "meta": {},
+      "id": "edae16a4-e593-4c56-be0e-53ed805f719d",
+      "severity": "critical"
+    },
+    {
+      "type": "expect_column_pair_values_a_to_be_greater_than_b",
+      "kwargs": {
+        "column_A": "delivered_at",
+        "column_B": "ordered_at",
+        "mostly": 0.99,
+        "or_equal": true,
+        "ignore_row_if": "either_value_is_missing"
+      },
+      "meta": {},
+      "id": "b3a3bcde-6626-4788-9d62-bb5f2f65ce3f",
+      "severity": "critical"
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "notes": null
+}

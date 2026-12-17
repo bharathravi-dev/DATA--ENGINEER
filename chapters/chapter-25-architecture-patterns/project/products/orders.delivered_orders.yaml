@@ -1,0 +1,21 @@
+name: delivered_orders
+domain: orders
+version: 2.1.0
+owner: orders-domain-team
+contact: "#orders-data"
+description: One row per delivered order, deduplicated, with net amount after refunds.
+classification: confidential
+inputs: []
+output_port:
+  format: delta
+  location: catalog.orders.delivered_orders
+  columns:
+    - {name: order_id, type: bigint, pii: false}
+    - {name: customer_id, type: bigint, pii: true, masking: hash}
+    - {name: restaurant_id, type: bigint, pii: false}
+    - {name: city, type: string, pii: false}
+    - {name: net_amount, type: "decimal(10,2)", pii: false}
+    - {name: delivered_at, type: timestamp, pii: false}
+slo:
+  freshness_minutes: 60
+  completeness_pct: 99.9

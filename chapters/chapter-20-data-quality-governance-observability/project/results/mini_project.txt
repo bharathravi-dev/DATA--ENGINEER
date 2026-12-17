@@ -1,0 +1,52 @@
+
+== 1. daily runs 2026-03-01 .. 2026-03-07 ==
+  day        fresh      volume                  in valid quar   rate  gold
+  2026-03-01 ok         1496 (0.98x)          1496  1491    5   0.3%  published 6 cities
+  2026-03-02 ok         1193 (0.99x)          1193  1189    4   0.3%  published 6 cities
+  2026-03-03 ok         1170 (1.00x)          1170  1052  118  10.1%  HELD
+  2026-03-04 ok         1327 (1.16x)          1327  1174  153  11.5%  HELD
+  2026-03-05 ok         1239 (1.01x)          1239  1234    5   0.4%  published 6 cities
+  2026-03-06 ok         490 (0.40x) SUSPECT    490   490    0   0.0%  published 6 cities (suspect)
+  2026-03-07 LATE 3.7h  1435 (0.94x)          1435  1430    5   0.3%  published 6 cities
+
+== 2. alerts (deduplicated, routed by severity) ==
+  2026-03-03  high     quarantine_rate  silver.orders    -> team channel + ticket
+  2026-03-04  high     quarantine_rate  silver.orders    -> team channel + ticket
+  2026-03-06  high     volume           raw.orders       -> team channel + ticket
+  2026-03-07  critical freshness        raw.orders       -> page on-call (PagerDuty/Opsgenie)
+
+== 3. triage: what's in quarantine for the held days ==
+  order_date         reasons   n
+  2026-03-03 amount_positive 110
+  2026-03-04   duplicate_key 150
+  2026-03-04: 150 duplicates from a retried upstream load. The rows are dropped as duplicates, the
+  remaining data is correct, so after review the owner approves publishing (override, logged).
+  2026-03-03: 111 negative amounts from a bad upstream deploy: wait for the source fix.
+
+== 4. backfill: approve 2026-03-04 after review, reprocess 2026-03-03 with the corrected amounts ==
+  2026-03-04 -> published 6 cities (approved override)
+  2026-03-03 backfill: quarantined 8 (0.7%) -> published 6 cities
+
+== 5. gold customer value: no raw PII leaves silver ==
+  columns: ['customer_id', 'orders', 'lifetime_value', 'email_hash', 'email_masked']
+  PII classifier on gold columns: no raw PII detected  (masked values don't match the email pattern)
+
+== 6. erasure request: customer 42 ==
+  silver rows for 42 before: 2; rows in silver, quarantine and gold after delete + vacuum: 0
+
+== 7. verify gold against an independent recomputation from raw ==
+  cells expected 42, gold 42, mismatches 0
+  total revenue 5,541,410.03
+
+== 8. idempotency: rerun every day, gold must not change ==
+  gold fingerprint before ('c7c0c959156834c9', 42), after rerun ('c7c0c959156834c9', 42): identical
+
+== 9. SLOs for the week, lineage and metrics ==
+  freshness by 06:00           6/7 days = 86% (target 95%)
+  gold published on first run  5/7 days = 71% (target 95%)
+  OpenLineage events: 16 (8 COMPLETE), e.g. outputs [('silver.orders', 1162), ('quarantine.orders', 8)]
+  foodrun_rows_total{outcome="valid"} 9222.0
+  foodrun_rows_total{outcome="quarantined"} 298.0
+  foodrun_gold_latest_order_date 2.0260307e+07
+
+  mini project passed: gold verified, PII protected, erasure verified, idempotent

@@ -1,0 +1,25 @@
+
+== 1. Review the draft model ==
+  - flow 'events' (Kafka -> Lakehouse): no protocol
+  - flow 'events' (Kafka -> Lakehouse): no classification
+  - flow 'events' (Kafka -> Lakehouse): no volume
+  - flow 'Gold': unknown to 'Dashboard'
+  - container 'Lakehouse' has no owner
+  - container 'ML platform' has no flows (remove it or draw its connections)
+  - container 'Dashboards' has no flows (remove it or draw its connections)
+  - external system 'Marketing CRM' appears in no context relation
+  8 problems: unknown boxes, flows with no protocol or classification, orphan boxes, no owners.
+
+== 2. Render the reviewed model ==
+  model passes all checks; wrote results/foodrun_diagrams.md (open it on GitHub or in VS Code to see the diagrams)
+
+  Level 1 (context), first lines:
+    flowchart LR
+      City_ops(["👤 City ops<br/><small>moves riders between zones</small>"])
+      Finance(["👤 Finance<br/><small>monthly close, daily revenue</small>"])
+      Data_scientists(["👤 Data scientists<br/><small>ETA and demand models</small>"])
+      FoodRun_Data_Platform["FoodRun Data Platform<br/><small>Lakehouse: ingestion, Bronze/Silver/Gold, serving</small>"]
+      Orders_DB["Orders DB<br/><small>external</small>"]:::ext
+
+  10 of 12 flows carry confidential or restricted data: those hops need encryption,
+  access control and audit (Ch 26). The data-flow diagram shows a security reviewer exactly where.

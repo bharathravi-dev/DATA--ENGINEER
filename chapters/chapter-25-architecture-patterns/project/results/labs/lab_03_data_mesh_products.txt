@@ -1,0 +1,35 @@
+
+== 1. Governance check of every published product ==
+product                      owner                errors  warns
+marketing.campaign_costs     growth-analytics          0      1
+orders.delivered_orders      orders-domain-team        0      0
+payments.settlements         -                         7      0
+riders.rider_shifts          rider-ops-data            0      0
+  [WARN] marketing.campaign_costs: version 0.x: consumers should expect breaking changes
+  [ERROR] payments.settlements: missing required field 'owner'
+  [ERROR] payments.settlements: version '1.2' is not semantic (MAJOR.MINOR.PATCH)
+  [ERROR] payments.settlements: output format 'csv' not allowed (use ['delta', 'iceberg'])
+  [ERROR] payments.settlements: output must be registered in the catalog, not a raw path (discoverable + governed)
+  [ERROR] payments.settlements: PII column 'bank_account' has no masking policy
+  [ERROR] payments.settlements: no freshness SLO
+  [ERROR] payments.settlements: dependency cycle: marketing.campaign_costs -> payments.settlements -> marketing.campaign_costs
+
+  7 errors: the platform blocks publishing until they're fixed.
+
+== 2. Catalog: what a consumer searching for 'order' sees ==
+  orders.delivered_orders v2.1.0  owner=orders-domain-team  freshness SLO=60 min
+    One row per delivered order, deduplicated, with net amount after refunds.
+    columns: order_id, customer_id, restaurant_id, city, net_amount, delivered_at
+
+== 3. Cross-domain lineage ==
+  payments.settlements         -> marketing.campaign_costs
+  orders.delivered_orders      -> payments.settlements
+  marketing.campaign_costs     -> payments.settlements
+  orders.delivered_orders      -> riders.rider_shifts
+  payments.settlements reads marketing.campaign_costs, which reads payments.settlements:
+  a cycle. Neither can be rebuilt from scratch, and a bad change loops forever.
+
+== 4. Payments fixes its product ==
+  settlements issues after fix: none
+  graph errors left in the mesh: none
+  The platform team wrote the rules once; each domain fixed its own product.

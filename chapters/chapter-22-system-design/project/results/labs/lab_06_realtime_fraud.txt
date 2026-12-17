@@ -1,0 +1,20 @@
+
+== 1. a day of payments with three injected fraud patterns ==
+  60,660 payments, 660 fraudulent (1.09%)
+
+== 2. score every payment as it arrives ==
+  scoring latency per payment: p50 2.5 µs, p99 6.3 µs (in-process)
+  In production the budget is ~50-200 ms end to end for the payment API: state lookups (Redis/DynamoDB),
+  a model call, and the network dominate, not the arithmetic.
+
+== 3. how good is it? ==
+  flagged 2,556: precision 18.2%, recall 70.6%
+    card_testing       caught 323/480
+    impossible_travel  caught 98/120
+    big_spike          caught 45/60
+  false positives: 2090 genuine payments sent to review/block (3.48% of genuine)
+  'block' alone (score >= 80): 10 payments, precision 30.0%, recall 0.5%
+  Thresholds trade fraud losses against blocked genuine customers and review-team cost: a business decision.
+  The first payments of each card-testing burst and of each trip get through: velocity rules need history.
+  That's why real systems combine rules with a model trained on labelled outcomes (chargebacks arrive weeks
+  later: the label pipeline is a data engineering problem too) and send 'review' to humans.

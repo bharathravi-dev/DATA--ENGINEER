@@ -1,0 +1,31 @@
+== 1. Produced 8853 events (3000 orders + bad events) in 0.61s, keyed by order_id ==
+    per partition: [1533, 1385, 1505, 1515, 1452, 1463]
+
+== 2. Consumer group run ==
+    assignment worker-2: partitions [2, 3]
+    assignment worker-3: partitions [4, 5]
+    assignment worker-1: partitions [0, 1]
+    assignment worker-1: partitions [0, 1]
+    assignment worker-3: partitions [4, 5]
+    assignment worker-2b: partitions [2, 3]
+    assignment worker-2b: partitions [0, 1, 2, 3, 4, 5]
+    crashed: [('worker-2', 700)]  (died mid-batch; that batch and its offsets were rolled back)
+    processed per worker: {'worker-1': 2918, 'worker-3': 2915, 'worker-2': 700, 'worker-2b': 2320}
+    applied 8836, duplicates ignored 0, sent to DLQ 17
+
+== 3. Result vs ground truth (delivered revenue per city) ==
+    Bengaluru  lake    423501.96  truth    423501.96  OK
+    Chennai    lake    423247.06  truth    423247.06  OK
+    Hyderabad  lake    450494.88  truth    450494.88  OK
+    Mumbai     lake    431270.27  truth    431270.27  OK
+    Pune       lake    444651.39  truth    444651.39  OK
+    all match: True | orders in table 3000 of 3000
+
+== 4. Dead-letter queue: 17 events ==
+    b'{not json'                                 error=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) from=1:83
+    b'{"order_id": 1000000000, "seq": 1, "stat'  error=invalid transition None -> DELIVERED from=1:163
+    b'{not json'                                 error=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) from=1:257
+    b'{"order_id": 1000000000, "seq": 1, "stat'  error=invalid transition None -> DELIVERED from=1:344
+== tests ==
+.....                                                                    [100%]
+5 passed in 19.91s

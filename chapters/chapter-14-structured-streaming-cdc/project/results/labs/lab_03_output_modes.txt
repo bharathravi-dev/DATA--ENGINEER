@@ -1,0 +1,14 @@
+== For each mode: what the sink receives after each micro-batch ==
+  complete:
+    batch 0: [('Chennai', 1, 200.0), ('Pune', 1, 100.0)]
+    batch 1: [('Chennai', 1, 200.0), ('Pune', 2, 150.0)]
+    batch 2: [('Chennai', 1, 200.0), ('Mumbai', 1, 70.0), ('Pune', 3, 180.0)]
+  update:
+    batch 0: [('Chennai', 1, 200.0), ('Pune', 1, 100.0)]
+    batch 1: [('Pune', 2, 150.0)]
+    batch 2: [('Mumbai', 1, 70.0), ('Pune', 3, 180.0)]
+  append: REJECTED -> AnalysisException: [STREAMING_OUTPUT_MODE.UNSUPPORTED_OPERATION] Invalid streaming output mode: append. This output mode is not supported for streaming aggregations with
+
+  complete = whole result table every time (small aggregates only; needs all state).
+  update   = only rows that changed in this batch (upsert them into the sink: foreachBatch + MERGE).
+  append   = only final rows that will never change: for aggregations that needs a watermark (lesson 06).

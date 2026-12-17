@@ -1,0 +1,10 @@
+  exercise  2: classification rule adds exactly one violation for the bad tag
+  exercise  5: prod config = {'spark': {'executors': 20, 'memory': '4g'}, 'alerts': {'pager': True}, 'sample_pct': 100}
+  exercise  7: restricted data and PII never auto-approve, whatever the score
+  exercise  9: validator finds 2 A, 0 A and missing R
+  exercise 11: refresh plan {'embed': ['b', 'd'], 'delete': ['c']}
+  exercise 13: recall@2 current 100%, candidate 50% -> blocked
+  exercise 14: 3M requests/month: $27,000 naive vs $3,558 with 30% cache hits and 15% on the large model
+  exercise 16: gate needs 7 clean days; rollback is a routing change, not a redeploy
+  exercise 18: remote dashboards $16,200/month vs Gold replica $61/month
+all checked solutions pass

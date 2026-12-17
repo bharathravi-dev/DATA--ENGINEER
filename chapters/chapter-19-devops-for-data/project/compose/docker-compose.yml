@@ -1,0 +1,61 @@
+# Local stack for FoodRun's ETL: a Postgres "warehouse", the ETL job, and a test runner.
+#   docker compose -f compose/docker-compose.yml up -d postgres
+#   docker compose -f compose/docker-compose.yml run --rm etl --input /data/orders_2026-03-01.csv
+#   docker compose -f compose/docker-compose.yml run --rm tests
+#   docker compose -f compose/docker-compose.yml down -v
+name: foodrun
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: foodrun
+      POSTGRES_USER: foodrun
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password     # secret from a file, not a plain env var
+    secrets: [pg_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data                     # named volume: data survives container restarts
+    ports:
+      - "127.0.0.1:55432:5432"                              # only reachable from this machine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foodrun -d foodrun"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  etl:
+    image: foodrun-etl:${ETL_TAG:-1.0.0}
+    build: ../app
+    depends_on:
+      postgres:
+        condition: service_healthy                          # wait until Postgres accepts connections
+    environment:
+      FOODRUN_ENV: compose
+      FOODRUN_DSN: postgresql://foodrun:${PG_PASSWORD:-local-dev-only}@postgres:5432/foodrun   # "postgres" = service name (compose DNS)
+    volumes:
+      - ../work/data:/data:ro
+    profiles: [job]                                         # not started by "up"; run it on demand
+
+  tests:
+    image: python:3.12-slim
+    depends_on:
+      postgres:
+        condition: service_healthy
+    working_dir: /app
+    volumes:
+      - ../app:/app:ro
+      - ../work/wheels:/wheels:ro
+    environment:
+      FOODRUN_DSN: postgresql://foodrun:${PG_PASSWORD:-local-dev-only}@postgres:5432/foodrun
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: >
+      sh -c "pip install -q --no-index --find-links /wheels 'psycopg[binary]' pytest &&
+             PYTHONPATH=src python -m pytest -q -p no:cacheprovider tests"
+    profiles: [test]
+
+secrets:
+  pg_password:
+    file: ../work/pg_password.txt
+
+volumes:
+  pgdata:

@@ -1,0 +1,34 @@
+== 1. flatten(): structs only ==
+    columns: 17
+      event_id                             string
+      event_ts                             string
+      event_type                           string
+      order__customer__address__geo__lat   double
+      order__customer__address__geo__lon   double
+      order__customer__address__pin        string
+      order__customer__city                string
+      order__customer__id                  bigint
+      order__items                         array<struct<addons:array<string>,name:string,price:double,q
+      order__order_id                      bigint
+      order__payment__coupon               string
+      order__payment__method               string
+      order__restaurant__id                bigint
+      order__restaurant__name              string
+      tags__app_version                    string
+      tags__experiment                     string
+      tags__platform                       string
+    rows: 5000
+
+== 2. flatten(explode_arrays=True): structs AND arrays of structs ==
+    columns: 21 | rows: 10148 (one per item)
++---------------+-----------------+-----------------+----------------------------------+
+|order__order_id|order__items__sku|order__items__qty|order__customer__address__geo__lat|
++---------------+-----------------+-----------------+----------------------------------+
+|              1|        CT-PONGAL|                2|                             13.08|
+|              2|         BR-RAITA|                2|                             17.38|
+|              3|          PZ-COKE|                2|                             19.07|
++---------------+-----------------+-----------------+----------------------------------+
+only showing top 3 rows
+== 3. Why a blind flatten is risky ==
+    struct 'tags' became ['tags__app_version', 'tags__experiment', 'tags__platform'] -> a new tag key tomorrow = a new column
+    grain changed: order-level columns are repeated on every item row -> sum of order_id-level counts would be wrong: 10148 rows vs 5000 orders

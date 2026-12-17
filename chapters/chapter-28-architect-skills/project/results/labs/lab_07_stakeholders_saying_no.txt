@@ -1,0 +1,35 @@
+
+== 1. Stakeholder map (power, interest on 1-5) ==
+  CFO                  power 5  interest 4  -> manage closely: co-design, regular reviews
+  Head of marketing    power 4  interest 5  -> manage closely: co-design, regular reviews
+  City ops lead        power 3  interest 5  -> keep informed: demos, release notes
+  Sales VP             power 4  interest 2  -> keep satisfied: short updates, involve on risks
+  Data science lead    power 3  interest 4  -> keep informed: demos, release notes
+  Security officer     power 5  interest 2  -> keep satisfied: short updates, involve on risks
+  Finance analyst      power 1  interest 5  -> keep informed: demos, release notes
+  The security officer has little interest until something goes wrong, and can stop a launch: keep them
+  satisfied early (review the data-flow diagram from lab 02 with them) instead of surprising them late.
+
+== 2. Triage this week's requests ==
+  capacity left this quarter: 19 days
+  R6 Finance analyst    yes      small and aligned: do it, don't schedule it
+  R4 Sales VP           no       it breaks a security or privacy rule as asked
+  R3 City ops lead      yes      aligned with the roadmap and fits
+  R1 CFO                yes      aligned with the roadmap and fits
+  R5 Data science lead  not now  it needs 30 days, 8.5 are left, and it isn't on the roadmap
+  R2 Head of marketing  not now  it needs 25 days, 8.5 are left, and it isn't on the roadmap
+  capacity left after yeses: 8.5 days
+
+== 3. Saying no well: the need behind the ask, and an alternative ==
+  R4 'Give partner restaurants direct read access to the orders table'
+     need: restaurants want their own order trends
+     answer: NO, because it breaks a security or privacy rule as asked. Instead: a restaurant-scoped data product: aggregated trends per restaurant, shared through the partner portal, no PII and no raw table access.
+  R5 'A second cloud for a GPU service'
+     need: faster model training for the ETA model
+     answer: NOT NOW, because it needs 30 days, 8.5 are left, and it isn't on the roadmap. Instead: a managed GPU training service in our current cloud, or a scoped ADR if a second cloud is truly needed (Ch 27 lesson 06).
+  R2 'Live campaign dashboard refreshed every second'
+     need: know by lunch whether a morning campaign is working
+     answer: NOT NOW, because it needs 25 days, 8.5 are left, and it isn't on the roadmap. Instead: a campaign dashboard refreshed every 15 minutes from the existing stream (3 days), which answers 'is it working by lunch'.
+
+  The pattern: acknowledge the goal, give the reason in their terms (cost, risk, what else would slip),
+  offer an alternative that meets the real need, and say who can change the priority.

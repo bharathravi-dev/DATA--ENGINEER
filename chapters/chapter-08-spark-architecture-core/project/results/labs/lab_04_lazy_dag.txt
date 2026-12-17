@@ -1,0 +1,24 @@
+== 1. Build transformations ==
+    5 transformations built in 0.574 s; jobs run so far: 0
+
+== 2. Now an action ==
+    collect() took 4.64 s; jobs run so far: 2
+      Bangalore      25050371
+      Mumbai         30988045
+
+== 3. The plan Spark made (physical plan) ==
+== Physical Plan ==
+*(3) Sort [city#3 ASC NULLS FIRST], true, 0
++- Exchange rangepartitioning(city#3 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=32]
+   +- *(2) HashAggregate(keys=[city#3], functions=[sum(amount_with_tax#10)])
+      +- Exchange hashpartitioning(city#3, 8), ENSURE_REQUIREMENTS, [plan_id=28]
+         +- *(1) HashAggregate(keys=[city#3], functions=[partial_sum(amount_with_tax#10)])
+            +- *(1) Project [city#3, (cast(total_amount#9 as double) * 1.05) AS amount_with_tax#10]
+               +- *(1) Filter (isnotnull(status#6) AND ((status#6 = DELIVERED) AND city#3 IN (Mumbai,Bangalore)))
+                  +- *(1) Scan ExistingRDD[order_id#0L,order_ts#1,order_date#2,city#3,restaurant_id#4,customer_id#5,status#6,payment_method#7,items#8,total_amount#9]
+
+
+== 4. Two actions on the same DataFrame ==
+    two count() calls without cache -> 2 new jobs (all the work, twice)
+    with cache()                    -> 3 new jobs; 2nd count read cached data
+    storage level: Disk Memory Deserialized 1x Replicated

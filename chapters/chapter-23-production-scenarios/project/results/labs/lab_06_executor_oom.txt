@@ -1,0 +1,27 @@
+
+== 1. driver OOM: collect() pulls the whole dataset into one JVM ==
+  failed as expected (maxResultSize): : org.apache.spark.SparkException: Job aborted due to stage failure: Total size of serialized results of 1 tasks (26.6 MiB) is bigger than spark.driver.maxResultSize (16.
+  Fix: never collect big data. Aggregate in Spark and collect the small result, write to a table, or use
+  toLocalIterator()/limit for inspection. maxResultSize is the guard that turns a crash into a clear error.
+
+== 2. one huge group: collect_list per restaurant with 60% of rows on one key ==
+  survived on this JVM; largest list has 1,799,874 elements held in ONE task's memory
+  spill during the job: memory 118 MB, disk 11 MB
+  At production size the skewed task's array no longer fits: 'Container killed by YARN for exceeding memory
+  limits' / 'ExecutorLostFailure (... OOMKilled)' / java.lang.OutOfMemoryError: Java heap space.
+
+== 3. the fix: don't build giant per-key objects; aggregate what you need ==
+  restaurant 1: 1,799,874 orders, ~205,385 customers; spill 0 MB
+
+== 4. spill: a wide sort with little memory per task ==
+  sorting 3M rows in 2 tasks: memory spilled 302 MB, disk 130 MB
+  same sort in 32 tasks: memory spilled 151 MB
+  Spill is the warning before OOM: more, smaller partitions (shuffle partitions / AQE), less data per row,
+  fewer cached DataFrames. Only then more memory per executor (or fewer cores per executor).
+
+== 5. checklist for an OOM ticket ==
+  - Which JVM died? Driver (collect, toPandas, big broadcast, too many tasks/files to track) or executor?
+  - Which stage and task? One task (skew) or all tasks (partitions too big, memory too small)?
+  - Spill and GC time in the stage? Python UDF memory (container overhead, not heap)?
+  - What changed: data volume, a new join, a broadcast hint, a cache(), a library upgrade?
+  - Fix the cause (skew, collect, partition size), then tune memory/overhead as the last step.

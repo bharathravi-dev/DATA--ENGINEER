@@ -1,0 +1,16 @@
+# Scores are FoodRun-specific judgement (2026-12). Change them and re-run.
+question: Which engine for FoodRun's live order and rider-location streams?
+context: Need a city ops dashboard under 1 minute old and a fraud rule under 5 seconds; team knows Spark.
+criteria:
+  latency_fit:        {weight: 4, minimum: 3}
+  stateful_features:  {weight: 3}     # event-time windows, timers, large keyed state
+  team_skills:        {weight: 4}
+  ops_burden:         {weight: 3}     # 5 = least work to run
+  lakehouse_sink:     {weight: 3}     # writing Delta tables cleanly
+options:
+  Spark Structured Streaming:
+    scores: {latency_fit: 3, stateful_features: 3, team_skills: 5, ops_burden: 4, lakehouse_sink: 5}
+  Apache Flink:
+    scores: {latency_fit: 5, stateful_features: 5, team_skills: 2, ops_burden: 2, lakehouse_sink: 3}
+  Kafka Streams:
+    scores: {latency_fit: 5, stateful_features: 4, team_skills: 2, ops_burden: 3, lakehouse_sink: 1}

@@ -1,0 +1,72 @@
+== 1. Struct: dot access, getField, select struct.*, build with struct() ==
++---+----------------+
+| id|            name|
++---+----------------+
+|  1|Biryani Junction|
+|  2|    Udupi Upahar|
+|  3|    Punjab Dhaba|
+|  4|    Slice Street|
+|  5| Chennai Tiffins|
+|  6|      Green Bowl|
++---+----------------+
+
++---------+
+|        s|
++---------+
+|{1, CASH}|
+|{2, CARD}|
++---------+
+only showing top 2 rows
+== 2. Changing a field inside a struct: withField / dropFields ==
+root
+ |-- payment: struct (nullable = true)
+ |    |-- method: string (nullable = true)
+
++-------+
+|payment|
++-------+
+| {cash}|
+| {card}|
++-------+
+only showing top 2 rows
+== 3. Array: size, index, element_at, array_contains, sort_array ==
++--------+---+---------+---------+--------+-----------+
+|event_id|n  |first_sku|last_sku |has_coke|prices_desc|
++--------+---+---------+---------+--------+-----------+
+|e-000001|1  |CT-PONGAL|CT-PONGAL|false   |[70.0]     |
+|e-000002|1  |BR-RAITA |BR-RAITA |false   |[60.0]     |
+|e-000003|1  |PZ-COKE  |PZ-COKE  |true    |[60.0]     |
+|e-000004|1  |PZ-COKE  |PZ-COKE  |true    |[60.0]     |
++--------+---+---------+---------+--------+-----------+
+only showing top 4 rows
+    order.items.sku on an array of structs returns an ARRAY of skus: [('sku', 'array<string>')]
+    distinct basket sizes: [1, 2, 3]
+    items[5] on a short array -> [INVALID_ARRAY_INDEX] The index 5 is out of bounds. The array has 1 elements. Use the SQL function ` ...
+    try_element_at(items, 6) -> None
+
+== 4. Map: keys, values, lookup, explode a map ==
++--------+-----------------------+--------+----------+
+|event_id|keys                   |platform|experiment|
++--------+-----------------------+--------+----------+
+|e-000001|[app_version, platform]|ios     |NULL      |
+|e-000002|[app_version, platform]|android |NULL      |
+|e-000003|[app_version, platform]|ios     |NULL      |
+|e-000004|[app_version, platform]|android |NULL      |
++--------+-----------------------+--------+----------+
+only showing top 4 rows
++-----------+-----+
+|        key|count|
++-----------+-----+
+|app_version| 5000|
+| experiment| 1040|
+|   platform| 5000|
++-----------+-----+
+
+    experiment counts: {'free_delivery': 534, 'new_checkout': 506, None: 3960}
+== 5. Building arrays and maps ==
++---------+-----------------------+--------------+----------------+------------------+
+|a        |m                      |geo           |m2              |z                 |
++---------+-----------------------+--------------+----------------+------------------+
+|[1, 2, 3]|{UPI -> 58, CARD -> 25}|{19.07, 72.87}|{a -> 1, b -> 2}|[{x, 10}, {y, 20}]|
++---------+-----------------------+--------------+----------------+------------------+
+

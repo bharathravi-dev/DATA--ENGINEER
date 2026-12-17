@@ -1,0 +1,12 @@
+== 1. Stream-static join: enrich orders with the restaurants Delta table ==
+    batch 1: [(1, 'Dosa Corner'), (2, 'Biryani House'), (3, None)]
+    after adding restaurant 3 and order 4: [(1, 'Dosa Corner'), (2, 'Biryani House'), (3, None), (4, 'Pizza Planet')]
+    Order 3 stays unmatched (it was joined before restaurant 3 existed); order 4 sees the new row. Stream-static
+    joins don't revisit old results: late-arriving dimension rows need a different design (lesson 12, mini project).
+
+== 2. Stream-stream join: orders x deliveries, delivered within 60 minutes ==
+    run 1: [(1, 'rd-7', '10:00', '10:35')]
+    order 1 matched (35 min). Order 2's delivery came after 89 min: outside the condition, so no match.
+    run 2 (later events move the watermark to 12:30, the minimum of both streams): [(1, 'rd-7', '10:00', '10:35'), (2, None, '10:01', None), (3, None, '10:02', None), (4, None, '10:05', None), (99, 'rd-1', '13:00', '13:20')]
+    Now unmatched orders 2, 3, 4 are emitted with NULL rider: the watermark guarantees no delivery can still
+    match them. Without watermarks + a time bound, Spark would have to keep every order in state forever.

@@ -1,0 +1,23 @@
+
+== 1-2. Policy matrix generated from classification + role ==
+  role                   order_id           city         amount customer_phone  customer_name     card_last4
+  analyst                   allow          allow          allow           mask           mask           deny
+  finance_analyst           allow          allow          allow          allow          allow          allow
+  support_pune              allow          allow          allow          allow          allow           deny
+  ml_training_sp            allow          allow          allow           mask           mask           deny
+  Nobody wrote this matrix by hand. Classify a new column once, and every role's access follows.
+
+== 3. Enforce with views: masking and row filters ==
+  analyst          rows  2000  {'order_id': 1, 'city': 'Mumbai', 'amount': 618.58, 'customer_phone': 'be34d2c772', 'customer_name': '85a4b24dde'}
+  finance_analyst  rows  2000  {'order_id': 1, 'city': 'Mumbai', 'amount': 618.58, 'customer_phone': '+91-9860381235', 'customer_name': 'Customer 1', 'card_last4': '2069'}
+  support_pune     rows   325  {'order_id': 4, 'city': 'Pune', 'amount': 998.62, 'customer_phone': '+91-9871623890', 'customer_name': 'Customer 4'}
+  ml_training_sp   rows  2000  {'order_id': 1, 'city': 'Mumbai', 'amount': 618.58, 'customer_phone': 'be34d2c772', 'customer_name': '85a4b24dde'}
+  In Unity Catalog / Snowflake / BigQuery the same thing is a column mask + row filter policy on the
+  table itself, so no one can bypass it by querying the raw table (they have no grant on it).
+
+== 4. Audit: who read what, and what that tells us ==
+  unused grants: analyst -> ['payouts'] (no reads in 90 days): revoke
+  unusual read volume: lee read 40,400 rows in a day vs median 1,080: investigate
+  service principal misuse: human 'ravi' used ml_training_sp on day 60
+  Audit logs answer 'who read customer phone numbers last month?'. Keep them in a separate, append-only
+  account that data engineers can't edit (Ch 20 lesson 06).

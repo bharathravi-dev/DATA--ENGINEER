@@ -1,0 +1,25 @@
+
+== A. Batch SLI/SLO: gold.city_daily ready by 07:00 ==
+  30-day window ending    on time     SLI  budget (days)  used  status
+  2026-01-30                28/30   93.3%            1.5     2  BUDGET SPENT: freeze risky changes, fix reliability
+  2026-02-14                29/30   96.7%            1.5     1  ok
+  2026-03-01                29/30   96.7%            1.5     1  ok
+  2026-03-16                28/30   93.3%            1.5     2  BUDGET SPENT: freeze risky changes, fix reliability
+  2026-03-31                28/30   93.3%            1.5     2  BUDGET SPENT: freeze risky changes, fix reliability
+  95% of 30 days = 1.5 days of budget: one late day is fine, two spend it. Choose SLOs knowing this.
+
+== B. Streaming freshness SLO with burn-rate alerts ==
+  30 days = 43,200 minutes; SLO 99% -> error budget 432 bad minutes
+  bad minutes this month: 272 (63% of budget)
+  fast burn    (  60 min &   5 min windows, burn > 14.4) -> PAGE   first fired: day 20 18:09
+  medium burn  ( 360 min &  30 min windows, burn >  6.0) -> PAGE   first fired: day 20 18:22
+  slow burn    (4320 min & 360 min windows, burn >  1.0) -> TICKET first fired: day  9 05:44
+  incident started day 20 18:00; the fast-burn page fired 9 min later, the slow leak on day 8 raised only a ticket.
+  Why two windows: the long one proves the burn is real, the short one makes the alert stop
+  quickly after recovery. Why burn rate: '14.4x for 1 hour' = 2% of the monthly budget gone in an hour.
+
+== C. SLA vs SLO vs SLI ==
+  SLI  what we measure   share of minutes with freshness < 5 min        99.370% this month
+  SLO  internal target   99% over 30 days                               engineering decisions + alerts use this
+  SLA  external promise  95% over a calendar month, credits if missed   looser than the SLO on purpose
+  If the SLA were as tight as the SLO, every missed SLO would cost money. The gap is the safety margin.

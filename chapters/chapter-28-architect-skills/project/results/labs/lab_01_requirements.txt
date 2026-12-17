@@ -1,0 +1,47 @@
+
+== 1. Requirements lint: v0 (what was said) vs v1 (after the interview) ==
+
+  city-ops-v0: 7 problems
+    [no number] users: 'city ops' has no number. Who uses it, and how many? (role, count, tool)
+    [missing] freshness: How old may the newest data be when it is read? (minutes/hours, percentile)
+    [missing] correctness: What error is acceptable, and what happens to late or wrong data? (tolerance, reconciliation)
+    [missing] volume: How big now and in 2 years? (events/day, GB/day, retention)
+    [missing] budget: What may it cost per month or per unit? (currency, unit)
+    [vague] 'real-time': Ask: within how many seconds or minutes, at which percentile, and what happens if late?
+    [vague] 'fast': Ask: how fast, measured how (p95 query time, freshness)?
+
+  city-ops-v1: PASS
+
+  finance-v0: 8 problems
+    [missing] users: Who uses it, and how many? (role, count, tool)
+    [missing] freshness: How old may the newest data be when it is read? (minutes/hours, percentile)
+    [missing] correctness: What error is acceptable, and what happens to late or wrong data? (tolerance, reconciliation)
+    [missing] volume: How big now and in 2 years? (events/day, GB/day, retention)
+    [missing] budget: What may it cost per month or per unit? (currency, unit)
+    [vague] 'accurate': Ask: what tolerance, against which source of truth?
+    [vague] 'asap': Ask: what date, and what happens if it slips?
+    [vague] 'all data': Ask: which sources, fields and history are actually needed?
+
+  finance-v1: PASS
+
+  ml-v0: 6 problems
+    [missing] freshness: How old may the newest data be when it is read? (minutes/hours, percentile)
+    [missing] correctness: What error is acceptable, and what happens to late or wrong data? (tolerance, reconciliation)
+    [no number] volume: 'lots' has no number. How big now and in 2 years? (events/day, GB/day, retention)
+    [missing] budget: What may it cost per month or per unit? (currency, unit)
+    [vague] 'scalable': Ask: to what volume, by when?
+    [vague] 'highly available': Ask: what availability target per month, and what RTO/RPO?
+
+== 2. From requirements to design numbers (city-ops-v1) ==
+  order events: 1,000,000/day x 3 events/order = 35/s average, 139/s at dinner peak (x4)
+  in 2 years (10M/day): 1,389/s peak -> size partitions for this now (Ch 26 lesson 02)
+  freshness budget for p95 < 2 minutes:
+    ingest (CDC -> Kafka)        15 s
+    stream trigger interval      30 s
+    processing                   20 s
+    Delta commit                 10 s
+    dashboard cache refresh      30 s
+    total                       105 s  (margin 15 s)
+
+  'Real-time' became '2 minutes p95, stale banner above 5'. That number decides the design: a 1-minute
+  micro-batch stream is enough; a sub-second system would cost far more and nobody asked for it.

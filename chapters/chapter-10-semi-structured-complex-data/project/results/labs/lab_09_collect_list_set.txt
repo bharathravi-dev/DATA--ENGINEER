@@ -1,0 +1,33 @@
+== 1. collect_list keeps duplicates and (no guaranteed) order; collect_set dedups ==
++-----------+------+-----+------------------------------------------+
+|customer_id|n_list|n_set|first_4_sorted                            |
++-----------+------+-----+------------------------------------------+
+|1          |27    |16   |[BR-CHK, BR-RAITA, BR-VEG, CT-COFFEE]     |
+|2          |22    |13   |[BR-RAITA, CT-COFFEE, CT-PONGAL, CT-POORI]|
+|3          |17    |11   |[BR-CHK, BR-RAITA, BR-VEG, CT-COFFEE]     |
++-----------+------+-----+------------------------------------------+
+only showing top 3 rows
+== 2. Ordered list: sort an array of structs, or collect after a window ==
++--------+---------------------------------------------------------+
+|order_id|by_price                                                 |
++--------+---------------------------------------------------------+
+|5       |[{340.0, PD-BUTTER}, {80.0, PD-LASSI}, {50.0, PD-NAAN}]  |
+|9       |[{320.0, GB-BOWL}, {260.0, GB-CAESAR}, {140.0, GB-JUICE}]|
+|14      |[{320.0, GB-BOWL}, {260.0, GB-CAESAR}, {140.0, GB-JUICE}]|
++--------+---------------------------------------------------------+
+only showing top 3 rows
+== 3. Rebuild nested data (the reverse of explode) ==
+root
+ |-- order_id: long (nullable = true)
+ |-- customer_id: long (nullable = true)
+ |-- items: array (nullable = false)
+ |    |-- element: struct (containsNull = false)
+ |    |    |-- sku: string (nullable = true)
+ |    |    |-- qty: long (nullable = true)
+ |    |    |-- price: double (nullable = true)
+ |-- total: double (nullable = true)
+
+    rows: 5000 (back to one per order)
+== 4. The memory trap ==
+    largest list per customer: 43 elements; fine here.
+    collect_list on a key with 50 million rows builds a 50-million-element array in ONE task -> OOM.

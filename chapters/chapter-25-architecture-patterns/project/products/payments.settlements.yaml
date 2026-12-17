@@ -1,0 +1,17 @@
+name: settlements
+domain: payments
+version: "1.2"
+owner: ""
+contact: "#payments"
+description: Daily settlement per restaurant.
+classification: restricted
+inputs: [orders.delivered_orders, marketing.campaign_costs]
+output_port:
+  format: csv
+  location: s3://foodrun-payments-exports/settlements/
+  columns:
+    - {name: restaurant_id, type: bigint, pii: false}
+    - {name: bank_account, type: string, pii: true}
+    - {name: payout_amount, type: "decimal(12,2)", pii: false}
+slo:
+  completeness_pct: 100

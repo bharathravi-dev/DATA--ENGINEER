@@ -1,0 +1,38 @@
+
+== 1. one query, five dimensions, last 7 days ==
+order_date  rows  complete%  valid%  consistent%  unique% landed timeliness
+2026-03-01  1496      99.67  100.00        99.53    100.0  02:23    on time
+2026-03-02  1193      99.66  100.00        99.66    100.0  02:26    on time
+2026-03-03  1170      99.32   90.51        99.23    100.0  02:37    on time
+2026-03-04  1327      99.77  100.00        99.40     88.7  02:25    on time
+2026-03-05  1239      99.60  100.00        99.60    100.0  02:27    on time
+2026-03-06   490     100.00  100.00        98.98    100.0  02:32    on time
+2026-03-07  1435      99.65  100.00        99.51    100.0  09:40       LATE
+
+== 2. thresholds turn numbers into pass/fail ==
+  2026-03-01  OK    
+  2026-03-02  OK    
+  2026-03-03  FAIL  valid%=90.51
+  2026-03-04  FAIL  unique%=88.7
+  2026-03-05  OK    
+  2026-03-06  FAIL  consistent%=98.98
+  2026-03-07  FAIL  timeliness=landed 09:40
+  2026-03-06 'fails' consistency with 5 bad rows out of 490: a percentage threshold on a small day is noisy.
+  Real suites combine a rate with a minimum count, or use warn and fail levels (lab 03).
+
+== 3. what the failures are: drill down ==
+  2026-03-03 negative amounts: 111
+  2026-03-04 duplicated order_ids: 150
+  orphan customer_ids (all days): 84
+  delivered before ordered (all days): 111
+
+== 4. completeness at the record level: reconcile with the source's control totals ==
+  2026-03-01  source  1496  lake  1496  match
+  2026-03-02  source  1193  lake  1193  match
+  2026-03-03  source  1170  lake  1170  match
+  2026-03-04  source  1327  lake  1327  match
+  2026-03-05  source  1239  lake  1239  match
+  2026-03-06  source   490  lake   490  match
+  2026-03-07  source  1435  lake  1435  match
+  Every file arrived whole. Note 2026-03-06: 490 rows matches the source, so the drop happened upstream,
+  and no row-level check catches it. Only a volume monitor compared with history does (lab 08).

@@ -1,0 +1,29 @@
+== run 1 (default params: 5 cities): success ==
+    discover                     success          try 1  0.2s
+    tag[0]                       success          try 1  0.1s
+    tag[1]                       success          try 1  0.2s
+    process[1]                   success          try 1  0.4s
+    process[2]                   success          try 1  0.4s
+    process[0]                   success          try 1  0.4s
+    process[3]                   success          try 1  0.5s
+    process[4]                   success          try 1  0.4s
+    summarize                    success          try 1  0.1s
+    discover: found 5 files at runtime
+    summarize: 5 mapped results, total revenue 308208.36
+       Chennai  79 orders 64322.42
+       Delhi    76 orders 64446.84
+       Kochi    80 orders 52548.58
+       Mumbai   79 orders 63108.99
+       Pune     78 orders 63781.53
+
+== run 2 (conf cities = Pune, Delhi): success ==
+    tag[0]                       success          try 1  0.2s
+    discover                     success          try 1  0.1s
+    tag[1]                       success          try 1  0.2s
+    process[0]                   success          try 1  0.2s
+    process[1]                   success          try 1  0.2s
+    summarize                    success          try 1  0.1s
+    discover: found 2 files at runtime
+    summarize: 2 mapped results, total revenue 118427.56
+       Delhi    77 orders 54364.03
+       Pune     79 orders 64063.53

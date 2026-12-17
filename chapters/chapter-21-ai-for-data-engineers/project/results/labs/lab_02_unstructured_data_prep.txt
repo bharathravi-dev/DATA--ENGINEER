@@ -1,0 +1,36 @@
+
+== 1. raw extraction: what pypdf gives you ==
+  delivery-sop.pdf: 2 pages. Start of page 2, raw:
+    | FoodRun Internal | Delivery Partner Operating Procedure | v3 (2026-01-15)
+    | Confidential: internal    Page 2
+    | Cash on delivery
+    | Partners may carry at most Rs 5,000 in cash. Above
+    | that limit the app blocks new cash orders until the
+    | partner deposits cash at a hub or through UPI.
+  Running header and footer land in the middle of the text; every visual line ends with a line break.
+
+== 2. clean: drop headers/footers, rebuild paragraphs and sections ==
+  6 PDFs, 149 raw lines, 20 header/footer lines removed
+  section headings recovered exactly in 6 of 6 documents (checked against the source text)
+  'Cash on delivery' paragraph, rebuilt across the page break:
+    Partners may carry at most Rs 5,000 in cash. Above that limit the app blocks new cash orders until the partner deposits cash at a hub or through UPI.
+  Always measure your parser against a few documents you know; layout heuristics break silently.
+
+== 3. tables lose their structure in plain text ==
+  onboarding 'Commission table' as extracted: 'Tier Commission Period New 12% first 90 days Standard 18% after 90 days'
+  Fix: extract tables separately (pdfplumber, Camelot, AWS Textract, Azure Document Intelligence,
+  Databricks ai_parse_document) and store them as Markdown rows, e.g. '| New | 12% | first 90 days |'.
+
+== 4. scrub PII before it reaches an index or a model ==
+  before: Escalate close blockers to the finance controller, Priya Menon, at priya.menon@example.com or +91 98450 12345, and to the data platform on-call.
+  after:  Escalate close blockers to the finance controller, Priya Menon, at [EMAIL] or [PHONE], and to the data platform on-call.
+  Names need NER (spaCy, Presidio, Comprehend, Azure AI Language) or a lookup; regexes catch emails/phones.
+
+== 5. versions: keep only the current one ==
+  6 files, 'Customer Refund Policy' appears twice; v1 is marked superseded -> indexing 5
+  Indexing both is a classic RAG bug: v1 says 24 hours, v2 says 48, and the model may quote either.
+
+== 6. chunks with metadata, as JSONL (the hand-off to the embedding job) ==
+  22 chunks -> work/chunks.jsonl; one example:
+  {"id": "data-retention#Scope", "doc_id": "data-retention", "section": "Scope", "text": "Data Retention and Privacy Standard. Scope. This standard covers customer, partner and restaurant personal data in all FoodRun systems, including the data lake, warehouse, logs and backups.", "hash": "84265cc62fe ...
+  The content hash lets the next run re-embed only changed chunks (mini project).

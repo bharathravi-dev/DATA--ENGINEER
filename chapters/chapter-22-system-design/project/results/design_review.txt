@@ -1,0 +1,14 @@
+  [x] requirements (functional + non-functional)
+  [x] volume (numbers with units)
+  [x] storage estimate
+  [x] latency / freshness target
+  [x] schema evolution
+  [x] failure handling
+  [x] idempotency
+  [x] cost
+  [x] security
+  [x] monitoring
+  [x] diagram
+  [x] trade-offs / alternatives
+  [x] backfill / replay
+  13/13 covered in foodrun_platform.md

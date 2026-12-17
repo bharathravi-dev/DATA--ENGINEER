@@ -1,0 +1,18 @@
+
+== append: run crashes after 2 of 3 cities, then the scheduler retries the whole job ==
+  run 1 failed: executor lost while loading Mumbai; rows so far: 20,000
+  after retry: 50,000 rows (expected 30,000), duplicate order_ids: 20,000
+
+== replaceWhere: run crashes after 2 of 3 cities, then the scheduler retries the whole job ==
+  run 1 failed: executor lost while loading Mumbai; rows so far: 20,000
+  after retry: 30,000 rows (expected 30,000), duplicate order_ids: 0
+
+== merge: run crashes after 2 of 3 cities, then the scheduler retries the whole job ==
+  run 1 failed: executor lost while loading Mumbai; rows so far: 20,000
+  after retry: 30,000 rows (expected 30,000), duplicate order_ids: 0
+
+== why each write is safe on its own ==
+  Delta history of the replaceWhere table: [(0, 'WRITE'), (1, 'WRITE'), (2, 'WRITE'), (3, 'WRITE'), (4, 'WRITE')]
+  Each write is one atomic commit: a crash mid-write leaves no partial files visible. The danger is a JOB made
+  of several writes. Make every write idempotent (overwrite its slice or MERGE on a key) and a retry of the
+  whole job is harmless. Append is only safe with a dedup key or a 'already loaded' check (e.g. txnAppId/txnVersion).

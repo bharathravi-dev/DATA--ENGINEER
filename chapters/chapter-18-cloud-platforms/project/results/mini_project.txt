@@ -1,0 +1,21 @@
+== 1. infrastructure ==
+    bucket foodrun-lake-dev (public access blocked, versioning, lifecycle), Glue table foodrun_curated.orders, role foodrun-landing-handler
+
+== 2. three days of city drops -> S3 events -> handler ==
+    15 files processed: 4491 rows curated, 9 quarantined, 15 partitions registered
+    quarantine example: order_id=abc errors=parse from landing/orders/Bengaluru/orders 2026-03-03.csv
+
+== 3. replay all events (duplicate delivery) ==
+    curated objects / partitions before (15, 15), after replay (15, 15) -> idempotent: True
+
+== 4. query through the catalog and verify ==
+    15 partitions, delivered revenue 3,224,000.02 vs Python 3,224,000.02, mismatched cells: 0
+
+== 5. IAM: the handler's policy allows exactly what it uses ==
+    5 needed actions allowed: True; 5 other actions denied: True
+
+== 6. copy curated to Azure Blob and verify ==
+    15 objects copied S3 -> Azure Blob, sha256 identical: True
+    (on the real clouds: AzCopy can read from S3 directly, or Azure Data Factory / Storage Mover; S3 Replication for AWS-to-AWS)
+
+MINI PROJECT PASSED

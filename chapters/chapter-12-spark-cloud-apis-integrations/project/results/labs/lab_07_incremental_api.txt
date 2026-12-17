@@ -1,0 +1,23 @@
+== A_full_refresh ==
+    day 1: fetched 2500 (13 req) ins 2500 upd   0
+    day 2: fetched 2550 (13 req) ins   50 upd 300
+    day 3: fetched 2550 (13 req) ins    0 upd 100
+    day 4: fetched 2550 (13 req) ins    0 upd 101
+    silver rows 2550 | restaurant 7 rating in lake 1.0 vs partner 1.0 -> OK
+== B_watermark_only ==
+    day 1: fetched 2500 (13 req) ins 2500 upd   0
+    day 2: fetched  350 ( 2 req) ins   50 upd 300
+    day 3: fetched  100 ( 1 req) ins    0 upd 100
+    day 4: fetched  100 ( 1 req) ins    0 upd 100
+    silver rows 2550 | restaurant 7 rating in lake 4.1 vs partner 1.0 -> MISSED the late update
+== C_watermark_overlap_10min ==
+    day 1: fetched 2500 (13 req) ins 2500 upd   0
+    day 2: fetched  880 ( 5 req) ins   50 upd 300
+    day 3: fetched  440 ( 3 req) ins    0 upd 100
+    day 4: fetched  196 ( 1 req) ins    0 upd 101
+    silver rows 2550 | restaurant 7 rating in lake 1.0 vs partner 1.0 -> OK
+
+== Re-running the same day is harmless (MERGE only updates when the incoming row is newer) ==
+    re-run 1: fetched 600 -> inserted 0, updated 0
+    re-run 2: fetched 600 -> inserted 0, updated 0
+    silver rows still 2500

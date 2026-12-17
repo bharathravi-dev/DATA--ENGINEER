@@ -1,0 +1,29 @@
+
+== 1. FAISS: exact search vs approximate nearest neighbour (ANN) on 50,000 x 128 vectors ==
+  Flat (exact)                   build  0.00s  query  0.182 ms  recall@10 1.000
+  IVF (256 lists)  nprobe=1      build  0.57s  query  0.006 ms  recall@10 0.916
+  IVF (256 lists)  nprobe=8      build  0.57s  query  0.011 ms  recall@10 1.000
+  IVF (256 lists)  nprobe=32     build  0.57s  query  0.035 ms  recall@10 1.000
+  HNSW (M=32)      efSearch=16   build  0.61s  query  0.006 ms  recall@10 0.973
+  HNSW (M=32)      efSearch=64   build  0.61s  query  0.011 ms  recall@10 0.993
+  HNSW (M=32)      efSearch=256  build  0.61s  query  0.032 ms  recall@10 0.998
+  ANN trades a little recall for speed: tune nprobe / efSearch against your recall target.
+  Under ~100k vectors, exact search is often fast enough and simplest. Product quantization (IVFPQ)
+  compresses vectors when memory is the limit.
+
+== 2. pgvector: vectors inside Postgres, next to your metadata ==
+  $ CREATE EXTENSION vector;  pgvector 1.0.0
+  inserted 22 chunks; created an HNSW index with vector_cosine_ops
+  audience ['public']:
+      ('refund-policy', 'Cancelled orders', 'public', 0.005)
+      ('refund-policy', 'Missing or wrong items', 'public', 0.001)
+      ('refund-policy', 'Eligibility', 'public', 0.001)
+  audience ['public', 'internal', 'restricted']:
+      ('finance-close', 'Timeline', 'restricted', 0.907)
+      ('data-retention', 'Access', 'internal', 0.347)
+      ('finance-close', 'Reconciliation', 'restricted', 0.289)
+  plan: Limit  (cost=12.16..20.43 rows=1 width=112) | ->  Index Scan using chunks_embedding_idx on chunks  (cost=12.16..20.43 rows=1 width=112)
+  A support bot for customers queries with audience ['public'] and never sees the finance runbook.
+  <=> is cosine distance (<-> L2, <#> negative inner product). The filter and the vector search run in
+  one SQL query, with transactions, joins and backups you already have: pgvector's main selling point.
+  (container removed)

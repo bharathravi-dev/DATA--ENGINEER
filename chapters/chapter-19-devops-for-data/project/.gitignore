@@ -1,0 +1,12 @@
+work/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+app/build/
+app/dist/
+terraform/**/.terraform/
+terraform/**/*.tfstate
+terraform/**/*.tfstate.backup
+terraform/**/tfplan
+.terraform.lock.hcl

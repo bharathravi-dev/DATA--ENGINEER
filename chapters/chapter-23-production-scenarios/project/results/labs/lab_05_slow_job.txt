@@ -1,0 +1,24 @@
+
+== 1. baseline (last month): uniform restaurants ==
+  uniform                            2.0s   join tasks: n=16, median 371,662 rows, max 510,822 rows (max/median 1x)
+
+== 2. this month: 60% of orders on restaurant 1 (a promotion) ==
+  skewed                             3.2s   join tasks: n=16, median 150,750 rows, max 3,707,970 rows (max/median 25x)
+  diagnosis: one task does most of the work; the key: restaurant 1 has 3,599,798 of 6,000,000 rows
+  On 4 laptop cores the wall-clock gap is small. On a cluster, 199 tasks finish in seconds and the one skewed
+  task runs for an hour: the job takes as long as its slowest task. Look at max vs median task time per stage.
+
+== 3. fixes for skew ==
+  AQE skew join on                   1.9s
+  broadcast the small dimension      0.8s
+  Broadcasting the 1,000-row dimension removes the skewed shuffle join entirely; AQE splits skewed partitions
+  when both sides are big. Salting is the manual fallback (Ch 11).
+
+== 4. the other usual suspect: small files ==
+  3000 tiny files: 3.9s to scan; after OPTIMIZE: 1.2s
+  Diagnose in the Spark UI: number of tasks in the scan stage and 'files read' in the SQL tab; fix at the writer
+  (repartition/coalesce, optimized writes, auto-compaction) and with OPTIMIZE.
+
+== 5. the method ==
+  Compare with a good run: input size, row counts, number of files, tasks per stage, task time distribution,
+  spill, shuffle size, and what changed (data volume, code deploy, cluster config, upstream writer).

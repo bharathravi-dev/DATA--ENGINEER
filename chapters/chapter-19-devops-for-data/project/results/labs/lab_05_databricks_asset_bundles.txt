@@ -1,0 +1,31 @@
+== 1. files ==
+    bundle/databricks.yml
+    bundle/resources/foodrun_daily.job.yml
+    bundle/src/ingest_orders.py
+
+== 2. target dev (mode: development) ==
+    workspace      https://adb-1111111111111111.11.azuredatabricks.net
+    runs as        {'user': 'bharath@example.com'}
+    job name       [dev bharath] foodrun-daily-dev
+    schedule       0 30 2 * * ? PAUSED
+    cluster        Standard_D4ds_v5 x 2 workers, SPOT_WITH_FALLBACK_AZURE
+    catalog param  foodrun_dev
+    tasks          ingest -> city_revenue -> dbt_marts
+    dbt command    dbt build --target dev
+
+== 2. target prod (mode: production) ==
+    workspace      https://adb-2222222222222222.22.azuredatabricks.net
+    runs as        {'service_principal_name': '00000000-0000-0000-0000-000000000000'}
+    job name       foodrun-daily-prod
+    schedule       0 30 2 * * ? UNPAUSED
+    cluster        Standard_D4ds_v5 x 8 workers, SPOT_WITH_FALLBACK_AZURE
+    catalog param  foodrun
+    tasks          ingest -> city_revenue -> dbt_marts
+    dbt command    dbt build --target prod
+
+== 3. a target without a required variable fails validation ==
+    error: no value for variables ['warehouse_id'] in target dev
+
+In CI (lesson 04 / mini project): `databricks bundle validate -t prod` on every PR, `databricks bundle deploy -t prod`
+after merge, authenticated as a service principal with OAuth (workload identity federation from GitHub Actions
+avoids storing a secret). Bundles replace hand-clicked jobs: reviewable, versioned, the same in every workspace.

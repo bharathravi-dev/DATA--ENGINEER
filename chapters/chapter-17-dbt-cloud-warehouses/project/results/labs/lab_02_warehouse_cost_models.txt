@@ -1,0 +1,21 @@
+== Snowflake: you pay while a warehouse is RUNNING, not per query ==
+    ELT on M, BI warehouse S running 12 h/day                            USD     2,700 / month
+    same, BI warehouse auto-suspends after 60 s idle -> ~4 busy h/day    USD     1,260 / month
+    oversized: ELT on XL, BI on L 12 h/day                               USD    10,800 / month
+
+== BigQuery on-demand: you pay for BYTES READ, so table design is the cost lever ==
+    dashboards scan the whole table (no partition filter)                USD 1,500,004 / month
+    partitioned by order_date, dashboards read the last 7 of ~700 days   USD    15,004 / month
+    ... and clustered by city, dashboards filter one of 8 cities         USD     1,879 / month
+
+== BigQuery editions: you pay for SLOT capacity, so a predictable bill ==
+    100 slots baseline, 24 h                                             USD     4,320 / month
+    autoscale: 100 slots for 10 busy hours                               USD     1,800 / month
+
+Takeaways an architect should be able to say out loud:
+  * On-demand bytes pricing punishes full scans: partition + cluster first, require partition filters
+    (BigQuery: require_partition_filter = true), never SELECT * on wide fact tables.
+  * Compute-time pricing punishes idle compute: auto-suspend, right-size, separate ELT and BI warehouses so
+    one cannot starve the other, and use resource monitors / budgets.
+  * When query volume is high and steady, reserved capacity (slots, reserved nodes) beats on-demand.
+  * Storage is usually the small line item; compute is the big one.

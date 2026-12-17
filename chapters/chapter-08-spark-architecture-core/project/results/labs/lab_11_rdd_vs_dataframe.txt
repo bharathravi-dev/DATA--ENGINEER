@@ -1,0 +1,11 @@
+== Delivered revenue per city, 1,000,000 orders ==
+    same answer? True
+      Bangalore     119900820
+      Chennai        22697114
+      Hyderabad     101647351
+      Mumbai        146641104
+    RDD + Python lambdas : 0.51 s
+    DataFrame            : 0.21 s  (2.4x faster)
+    cached in memory (Storage tab):
+      ParallelCollectionRDD                                        20.7 MB
+      Exchange RoundRobinPartitioning(8), REPARTITION_BY_NUM, [pla 29.2 MB

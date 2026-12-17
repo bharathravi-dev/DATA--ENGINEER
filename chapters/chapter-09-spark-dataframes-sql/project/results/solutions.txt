@@ -1,0 +1,176 @@
+
+== Exercise 1: customers schema with non-nullable id ==
+    struct<customer_id:int,name:string,city:string,signup_date:date,phone:string> | customer_id nullable: False
+
+== Exercise 2: peak-hour orders (12-14 or 19-21) ==
+    peak orders: 4068
+
+== Exercise 3: average items per order by status, sorted ==
++----------------+---------+----+
+|          status|avg_items|   n|
++----------------+---------+----+
+|       CANCELLED|     3.53| 793|
+|       DELIVERED|      3.5|8801|
+|OUT_FOR_DELIVERY|     3.41| 406|
++----------------+---------+----+
+
+
+== Exercise 4: revenue and orders per city and payment method ==
++---------+--------------+------+--------+
+|     city|payment_method|orders| revenue|
++---------+--------------+------+--------+
+|Bangalore|           UPI|  2077|714222.0|
+|Bangalore|          CARD|   866|294926.0|
+|Bangalore|          CASH|   529|187957.0|
+|Bangalore|          NULL|    60| 19932.0|
+|  Chennai|           UPI|   640|139194.0|
+|  Chennai|          CARD|   253| 54265.0|
+|  Chennai|          CASH|   162| 35658.0|
+|  Chennai|          NULL|    24|  5254.0|
++---------+--------------+------+--------+
+only showing top 8 rows
+
+== Exercise 5: coupon usage % per restaurant ==
++----------------+----------+
+|      restaurant|coupon_pct|
++----------------+----------+
+| Chennai Tiffins|      16.8|
+|    Slice Street|      15.8|
+|    Punjab Dhaba|      15.5|
+|    Udupi Upahar|      14.9|
+|Biryani Junction|      14.6|
+|      Green Bowl|      14.4|
++----------------+----------+
+
+
+== Exercise 6: customers who never ordered (anti join) ==
+    never ordered: 0 | customers who ordered: 500
+
+== Exercise 7: left join orders -> customers keeps 10,000 rows ==
+    rows after left join: 10000 (customer_id is unique in customers)
+
+== Exercise 8: join row explosion: join on city instead of id ==
+    rows when joining orders to customers on CITY: 1,269,715
+
+== Exercise 9: unionByName with a missing column ==
+    [(1, 'DELIVERED'), (2, 'DELIVERED'), (1, None)]
+
+== Exercise 10: non-UPI orders with and without NULL payments ==
+    != 'UPI'               : 3963
+    != 'UPI' or NULL        : 4150
+
+== Exercise 11: orders per IST date vs UTC date ==
++----------+----+----------+----+
+|     d_utc| utc|     d_ist| ist|
++----------+----+----------+----+
+|2026-03-01|1427|2026-03-01| 997|
+|2026-03-02|1483|2026-03-02|1443|
+|2026-03-03|1357|2026-03-03|1432|
+|2026-03-04|1436|2026-03-04|1373|
+|2026-03-05|1407|2026-03-05|1448|
+|2026-03-06|1452|2026-03-06|1423|
+|2026-03-07|1438|2026-03-07|1451|
+|      NULL|NULL|2026-03-08| 433|
++----------+----+----------+----+
+
+
+== Exercise 12: top 3 customers by revenue per city, ties share rank ==
++---------+-----------+------+---+
+|     city|customer_id|   rev| rk|
++---------+-----------+------+---+
+|Bangalore|         69|6021.0|  1|
+|Bangalore|        141|5469.0|  2|
+|Bangalore|        337|5270.0|  3|
+|  Chennai|        308|2177.0|  1|
+|  Chennai|          5|1704.0|  2|
+|  Chennai|         27|1461.0|  3|
+|Hyderabad|         39|6904.0|  1|
+|Hyderabad|        146|5781.0|  2|
+|Hyderabad|         56|5538.0|  3|
+|   Mumbai|        328|9512.0|  1|
+|   Mumbai|        411|9393.0|  2|
+|   Mumbai|        164|7687.0|  3|
++---------+-----------+------+---+
+
+
+== Exercise 13: median gap in hours between a customer's orders ==
+    median gap (hours): 4.0
+
+== Exercise 14: day-over-day revenue change % per city ==
++-------+----------+-------+-------+
+|   city|         d|    rev|dod_pct|
++-------+----------+-------+-------+
+|Chennai|2026-03-01|35848.0|   NULL|
+|Chennai|2026-03-02|34018.0|   -5.1|
+|Chennai|2026-03-03|33633.0|   -1.1|
+|Chennai|2026-03-04|30482.0|   -9.4|
+|Chennai|2026-03-05|32308.0|    6.0|
+|Chennai|2026-03-06|35058.0|    8.5|
+|Chennai|2026-03-07|33024.0|   -5.8|
++-------+----------+-------+-------+
+
+
+== Exercise 15: restaurant share of its city's revenue ==
++---------+----------------+---------+---------+
+|     city|      restaurant|      rev|share_pct|
++---------+----------------+---------+---------+
+|Bangalore|    Punjab Dhaba| 685681.0|     56.3|
+|Bangalore|    Udupi Upahar| 531356.0|     43.7|
+|  Chennai| Chennai Tiffins| 234371.0|    100.0|
+|Hyderabad|Biryani Junction|1038278.0|    100.0|
+|   Mumbai|    Slice Street|1117211.0|     76.8|
+|   Mumbai|      Green Bowl| 336843.0|     23.2|
++---------+----------------+---------+---------+
+
+
+== Exercise 16: dropDuplicates is not deterministic; row_number is ==
+    amounts kept for order 1 across 3 partitionings with dropDuplicates: [119.0, 120.0]
+
+== Exercise 17: SQL version of top-2 orders per restaurant ==
++-------------+--------+------------+
+|restaurant_id|order_id|total_amount|
++-------------+--------+------------+
+|            1|    4718|       900.0|
+|            1|      20|       899.0|
+|            2|     835|       400.0|
+|            2|    1641|       400.0|
++-------------+--------+------------+
+only showing top 4 rows
+
+== Exercise 18: parameterized SQL function ==
+    orders above 1000: 238
+
+== Exercise 19: partitionBy after repartition(200) vs repartition(col) ==
+    repartition(200)           -> 1399 files
+    repartition('order_date')  -> 7 files
+
+== Exercise 20: PERMISSIVE without _corrupt_record ==
+    [(1, 250.0), (2, None)] <- row 2 looks like a real NULL amount
+
+== Exercise 21: quoted comma in CSV ==
+    default: [('6', '1,200.0', 'DELIVERED')]
+
+== Exercise 22: phone mask with built-ins (no UDF) ==
++----------+----------+
+|     phone|    masked|
++----------+----------+
+|9601051017|XXXXXX1017|
+|9203905758|XXXXXX5758|
++----------+----------+
+only showing top 2 rows
+
+== Exercise 23: filter on a UDF blocks pushdown ==
+    built-in     PushedFilters: [IsNotNull(status)]
+    plain column PushedFilters: [IsNotNull(status), EqualTo(status,DELIVERED)]
+    udf          PushedFilters: []
+
+== Exercise 24: ANSI off: bad cast becomes NULL ==
+    None
+
+== Exercise 25: count(*) vs count(col) vs avg with NULL amounts ==
++----+--------+-----+-------------+
+|rows|non_null|  avg|avg_null_as_0|
++----+--------+-----+-------------+
+|   3|       2|150.0|        100.0|
++----+--------+-----+-------------+
+

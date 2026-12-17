@@ -1,0 +1,35 @@
+== 1. start Postgres and wait for the healthcheck ==
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml up -d --wait postgres
+   Container foodrun-postgres-1 Started 
+   Container foodrun-postgres-1 Waiting 
+   Container foodrun-postgres-1 Healthy
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml ps --format table {{.Service}}	{{.Status}}
+  SERVICE    STATUS
+  postgres   Up 2 seconds (healthy)
+
+== 2. run the ETL image as a one-off job (twice: the upsert makes it idempotent) ==
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml --profile job run --rm etl --input /data/orders_2026-03-01.csv
+  2026-12-15 09:33:23,443 INFO foodrun_etl {"event": "parsed", "env": "compose", "version": "1.0.0", "input": "/data/orders_2026-03-01.csv", "rows": 4, "rejected": 0, "cells": 2}
+  2026-12-15 09:33:23,743 INFO foodrun_etl {"event": "loaded", "env": "compose", "cells": 2}
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml --profile job run --rm etl --input /data/orders_2026-03-01.csv
+  2026-12-15 09:33:24,499 INFO foodrun_etl {"event": "parsed", "env": "compose", "version": "1.0.0", "input": "/data/orders_2026-03-01.csv", "rows": 4, "rejected": 0, "cells": 2}
+  2026-12-15 09:33:24,746 INFO foodrun_etl {"event": "loaded", "env": "compose", "cells": 2}
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml exec -T postgres psql -U foodrun -d foodrun -c SELECT order_date, city, orders, revenue FROM daily_city_revenue ORDER BY city
+   order_date | city  | orders | revenue 
+  ------------+-------+--------+---------
+   2026-03-01 | Delhi |      1 |   70.00
+   2026-03-01 | Pune  |      2 |  150.00
+  (2 rows)
+
+== 3. integration tests in a container on the compose network ==
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml --profile test run --rm tests
+  5 passed in 0.32s
+
+== 4. the named volume keeps data across container restarts ==
+    rows after restart: 2
+    (the integration test dropped and recreated the table, so it now holds the test's 2 rows)
+
+== 5. clean up: down -v removes containers, the network and the volume ==
+$ docker compose -f /home/user/work/chapters/chapter-19-devops-for-data/project/compose/docker-compose.yml down -v
+   Volume foodrun_pgdata Removed 
+   Network foodrun_default Removed

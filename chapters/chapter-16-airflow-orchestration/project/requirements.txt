@@ -1,0 +1,5 @@
+# Airflow must be installed with its constraints file (pins ~200 dependencies to tested versions):
+#   pip install "apache-airflow==3.4.1" --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.13.txt
+# (replace 3.13 with your Python version: python3 --version). Then:
+duckdb>=1.1
+pytest>=8

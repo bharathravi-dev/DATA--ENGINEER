@@ -1,0 +1,29 @@
+
+== 1. Lineage from run events ==
+  25 run events -> 28 edges; sample event:
+  {"eventType": "COMPLETE", "job": {"name": "orders_silver"}, "inputs": [{"name": "bronze.orders_raw"}], "outputs": [{"name": "silver.orders"}]}
+
+== 2. Catalog health KPIs (what the platform team reports monthly) ==
+  owner set           21/30    70%  ##############
+  description         20/30    67%  #############
+  classification      22/30    73%  ##############
+  lineage captured    30/30   100%  ####################
+  gold certified      10/20    50%  ##########
+  Targets go in the platform OKRs (e.g. 100% owner, 95% classification). Lineage is 100% because it is
+  emitted by the jobs; the rest depends on people, so the golden path makes those fields mandatory.
+
+== 3. Blast radius: a breaking change to silver.orders ==
+  7 downstream tables; critical: ['gold.ml_eta_features', 'gold.restaurant_payouts', 'gold.ceo_dashboard']
+  owners to notify: ['UNOWNED', 'analytics-team', 'orders-team', 'payments-team', 'riders-team']
+  An unowned downstream table means nobody can approve the change: fix ownership first.
+
+== 4. Stale tables -> deprecation candidates ==
+  gold.payments_by_city      no human/BI read for  95 days,  661.2 GB, feeds 0 table(s)
+  silver.orders              no human/BI read for 140 days,  657.3 GB, feeds 7 table(s)
+  bronze.marketing_raw       no human/BI read for 400 days,  655.0 GB, feeds 4 table(s)
+  gold.orders_by_city        no human/BI read for  95 days,  601.8 GB, feeds 0 table(s)
+  gold.restaurants_by_city   no human/BI read for 400 days,  589.6 GB, feeds 0 table(s)
+  gold.riders_by_city        no human/BI read for 400 days,  556.6 GB, feeds 0 table(s)
+  9 candidates, 4,872 GB. Process: mark deprecated in the catalog ->
+  notify owners and downstream -> revoke reads for 30 days (scream test) -> archive -> delete.
+  silver.orders looks stale to people but feeds 7 tables: job reads count. Check lineage before deleting.

@@ -1,0 +1,124 @@
+
+== Exercise 1: orders per city using dot notation ==
++---------+-----+
+|     city|count|
++---------+-----+
+|Bangalore| 1762|
+|   Mumbai| 1601|
+|  Chennai|  821|
+|Hyderabad|  816|
++---------+-----+
+
+
+== Exercise 2: multi-line file of one object (not an array) ==
+    default  : ['_corrupt_record']
+    multiLine: [Row(event_id='e-000001', order_id=1)]
+
+== Exercise 3: orders with more than 2 items ==
+    1733
+
+== Exercise 4: orders containing any 'Filter Coffee' ==
+    1136
+
+== Exercise 5: lowercase payment.method inside the struct with withField ==
++------+------+
+|coupon|method|
++------+------+
+|  NULL|  cash|
+|  NULL|  card|
++------+------+
+only showing top 2 rows
+
+== Exercise 6: count of each addon across all items ==
++------------+-----+
+|       addon|count|
++------------+-----+
+|    less_oil| 1526|
+| extra_spicy| 1516|
+|    no_onion| 1513|
+|extra_cheese| 1498|
++------------+-----+
+
+
+== Exercise 7: items with no addons, counted two ways ==
+    size(addons) = 0         : 6132
+    explode_outer -> NULL col: 6132
+
+== Exercise 8: most common first item (line 1) per restaurant ==
++----------------+--------------+-----+---+
+|restaurant      |first_item    |count|rk |
++----------------+--------------+-----+---+
+|Biryani Junction|Raita         |282  |1  |
+|Chennai Tiffins |Poori Masala  |290  |1  |
+|Green Bowl      |Caesar Salad  |276  |1  |
+|Punjab Dhaba    |Butter Chicken|327  |1  |
+|Slice Street    |Coke          |288  |1  |
+|Udupi Upahar    |Filter Coffee |304  |1  |
++----------------+--------------+-----+---+
+
+
+== Exercise 9: average basket value per platform (tags.platform) with aggregate() ==
++--------+----------+----+
+|platform|avg_basket|   n|
++--------+----------+----+
+| android|     651.4|1686|
+|     ios|     660.6|1699|
+|     web|     668.7|1615|
++--------+----------+----+
+
+
+== Exercise 10: orders where every item is under 100 rupees (forall) ==
+    2129
+
+== Exercise 11: apply a 10% discount to every price, keep the struct shape (transform + withField) ==
++--------+------+
+|order_id| price|
++--------+------+
+|       1|[63.0]|
+|       2|[54.0]|
+|       3|[54.0]|
++--------+------+
+only showing top 3 rows
+
+== Exercise 12: get_json_object vs from_json on a JSON string column ==
+    get_json_object qty type: [('q', 'string')]
+    from_json qty type      : [('q', 'int')]
+
+== Exercise 13: parse_json + variant_get vs from_json (row counts with experiment) ==
+    experiment present (VARIANT): 1040
+
+== Exercise 14: customer's distinct SKUs, sorted, and how many ==
++---+---+--------------------------+
+|cid|n  |first3                    |
++---+---+--------------------------+
+|94 |18 |[BR-CHK, BR-RAITA, BR-VEG]|
+|181|18 |[BR-CHK, BR-RAITA, BR-VEG]|
+|308|18 |[BR-CHK, BR-RAITA, BR-VEG]|
++---+---+--------------------------+
+only showing top 3 rows
+
+== Exercise 15: rebuild nested orders from flat rows, then to_json ==
++----------------------------------------------------+
+|json                                                |
++----------------------------------------------------+
+|{"order_id":1,"items":[{"sku":"CT-PONGAL","qty":2}]}|
+|{"order_id":10,"items":[{"sku":"PZ-MARG","qty":2}]} |
++----------------------------------------------------+
+only showing top 2 rows
+
+== Exercise 16: map_filter / transform_values on tags ==
++---------------------+-------------------------------------------+
+|no_version           |upper                                      |
++---------------------+-------------------------------------------+
+|{platform -> ios}    |{app_version -> 5.2.1, platform -> IOS}    |
+|{platform -> android}|{app_version -> 5.2.1, platform -> ANDROID}|
++---------------------+-------------------------------------------+
+only showing top 2 rows
+
+== Exercise 17: XML: menu items cheaper than 100 ==
++-------+----+------+
+|   _sku|name|_VALUE|
++-------+----+------+
+|PZ-COKE|Coke|    60|
++-------+----+------+
+

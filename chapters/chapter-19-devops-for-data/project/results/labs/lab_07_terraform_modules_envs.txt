@@ -1,0 +1,26 @@
+== 1. apply dev and prod from the same module (about a minute each on the emulator) ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev apply -input=false -auto-approve -no-color
+  Apply complete! Resources: 8 added, 0 changed, 0 destroyed.
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/prod apply -input=false -auto-approve -no-color
+  Apply complete! Resources: 8 added, 0 changed, 0 destroyed.
+
+== 2. same code, different settings ==
+    foodrun-lake-dev : raw expires after  7 days, tags env=dev team=data-platform
+    foodrun-lake-prod: raw expires after 90 days, tags env=prod team=data-platform
+    state files: ['dev/terraform.tfstate', 'prod/terraform.tfstate'] (one per environment: a broken dev apply can't touch prod's state)
+
+== 3. variable validation catches mistakes at plan time ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/work/tf-bad-env plan -input=false -no-color
+  Error: Invalid value for variable
+  env must be dev, test or prod.
+
+== 4. destroy: dev may be torn down, prod protects its data ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev destroy -input=false -auto-approve -no-color
+  Destroy complete! Resources: 8 destroyed.
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/prod destroy -input=false -auto-approve -no-color
+  Error: deleting S3 Bucket (foodrun-lake-prod): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: gZM3Q85asEXiX0i2h6ahG8ysSs3U2XTucNCDEtASKq7bbMBFBMio, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+    prod destroy exit code 1; buckets left: ['foodrun-tfstate', 'foodrun-lake-prod']
+    but the rest of prod is GONE: glue databases [], roles []
+    destroy deletes in dependency order and stops at the first error: a partial destroy.
+    prod has force_destroy = false, so a non-empty lake bucket can't be deleted by Terraform. Add
+    lifecycle { prevent_destroy = true } on critical resources and require approval for prod applies (lesson 08).

@@ -1,0 +1,33 @@
+== first sync (incremental dedup, empty state = everything) ==
+    rows read: 5
+    after sync 1                                         warehouse: [(1, 'placed'), (2, 'placed'), (3, 'placed'), (4, 'placed'), (5, 'placed')]
+    state: {"orders": {"cursor": "2026-03-01 10:05:00"}}
+
+== source changes: order 2 delivered, order 6 created ==
+    rows read: 2 (only the 2 changed rows, thanks to the cursor)
+    after sync 2                                         warehouse: [(1, 'placed'), (2, 'delivered'), (3, 'placed'), (4, 'placed'), (5, 'placed'), (6, 'placed')]
+
+== blind spot 1: a HARD DELETE in the source ==
+    rows read: 0
+    order 3 still in the warehouse                       warehouse: [(1, 'placed'), (2, 'delivered'), (3, 'placed'), (4, 'placed'), (5, 'placed'), (6, 'placed')]
+    -> cursor-based sync cannot see deletes. Fixes: soft deletes (deleted_at column) in the app, periodic
+       full refresh, or log-based CDC (Fivetran/Airbyte read the WAL/binlog, as in Chapter 14).
+
+== blind spot 2: an update that does NOT bump updated_at (a bug or a manual SQL fix in the app DB) ==
+    rows read: 0
+    warehouse amount for order 4: 400 | source: 9999
+
+== blind spot 3: a transaction that commits late with an OLDER updated_at than the saved cursor ==
+    rows read: 0 -> order 7 is missed forever
+    -> fix: re-read a lookback window (updated_at > cursor - 10 minutes) and dedup on the primary key
+
+== a full refresh repairs all three, at the cost of re-reading everything ==
+    rows read: 6
+    after full refresh                                   warehouse: [(1, 'placed'), (2, 'delivered'), (4, 'placed'), (5, 'placed'), (6, 'placed'), (7, 'placed')]
+    order 4 amount now: 9999
+
+Choosing a tool (details in lesson 10):
+  * Fivetran: managed SaaS, hundreds of connectors, priced on monthly active rows (⚠️ VERIFY pricing model)
+  * Airbyte: open source (self-host) or cloud, write your own connectors with the CDK
+  * AWS Glue / DMS, Azure Data Factory, GCP Datastream: cloud-native, cheap inside their own cloud
+  * Custom code (like this lab): only when no connector exists or volume makes per-row pricing too expensive

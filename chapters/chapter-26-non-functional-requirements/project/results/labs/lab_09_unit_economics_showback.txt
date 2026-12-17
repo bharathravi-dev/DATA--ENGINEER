@@ -1,0 +1,27 @@
+
+== 1. Untagged spend ==
+  total 75,600; untagged 9,941 (13.1%)
+   old-hive-cluster   emr       5,667
+   ml-gpu-adhoc       ec2       4,274
+  Untagged = unowned = nobody turns it off. Enforce tags at creation (policy, lab 10), not by asking.
+
+== 2. Showback by team, shared platform cost allocated by compute usage ==
+  team          direct  + shared   = total
+  ops           18,087     8,233    26,320
+  orders        12,178     5,544    17,722
+  analytics      9,551     4,348    13,899
+  finance        5,304     2,415     7,719
+  Showback = show teams this. Chargeback = actually bill their budget. Start with showback;
+  allocation rules (by usage, by headcount, by data volume) are a negotiation, write them down.
+
+== 3. Unit economics ==
+  days 1-30: per 1k orders 1.103  per TB 434  per dashboard query 0.129
+  days 31-60: per 1k orders 1.142  per TB 439  per dashboard query 0.151
+  city_ops_stream daily cost: 237 before day 40 -> 430 after; orders didn't 1.8x
+  Total cost rising with volume is fine. Cost PER ORDER rising is a signal: here a trigger interval change.
+
+== 4. Budget guardrail: forecast and alert ==
+  Feb day  7: spent    8,498, forecast   33,991 vs budget 35,000  ok
+  Feb day 14: spent   17,878, forecast   35,756 vs budget 35,000  ALERT: forecast over budget
+  Feb day 21: spent   27,844, forecast   37,126 vs budget 35,000  ALERT: forecast over budget
+  The forecast alert on day 14 leaves two weeks to act; an 'over budget' alert on day 27 leaves none.

@@ -1,0 +1,19 @@
+== 1. Coalescing shuffle partitions ==
+    AQE off, 200 partitions              3.07s | stages  2 | tasks  204 | input   10.0 MB | shuffle   87.2 KB | spill       0 B | slowest stage: 4 tasks, median 0.90s, max 0.90s
+    AQE on                               0.41s | stages  2 | tasks    5 | input   10.0 MB | shuffle   87.2 KB | spill       0 B | slowest stage: 4 tasks, median 0.17s, max 0.18s
+
+== 2. Switching sort-merge -> broadcast at runtime ==
+    customers estimated at 787.3 KB > 300 KB threshold, and Spark (no column stats) assumes a filter keeps the same size
+    AQE false                            1.44s | stages  3 | tasks  208 | input   41.6 MB | shuffle  150.8 KB | spill       0 B | slowest stage: 4 tasks, median 0.44s, max 0.44s
+        plan before run: SortMergeJoin | after run: SortMergeJoin
+    AQE true                             0.47s | stages  4 | tasks   10 | input   41.6 MB | shuffle  150.8 KB | spill       0 B | slowest stage: 4 tasks, median 0.23s, max 0.23s
+        plan before run: SortMergeJoin | after run: BroadcastHashJoin (isFinalPlan=true)
+
+== 3. Key AQE settings and their values here ==
+    spark.sql.adaptive.enabled                                 true
+    spark.sql.adaptive.coalescePartitions.enabled              true
+    spark.sql.adaptive.advisoryPartitionSizeInBytes            67108864b
+    spark.sql.adaptive.skewJoin.enabled                        true
+    spark.sql.adaptive.skewJoin.skewedPartitionFactor          5.0
+    spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes 268435456b
+    spark.sql.adaptive.autoBroadcastJoinThreshold              None

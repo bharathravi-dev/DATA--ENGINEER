@@ -1,0 +1,39 @@
+
+== 1. default: Delta enforces the schema and rejects the write ==
+  rejected: [_LEGACY_ERROR_TEMP_DELTA_0007] A schema mismatch detected when writing to the Delta table (Table ID: ef400db2-60cf-4df6-851f-34bcba31ea3e).
+  Good: a silent schema change is stopped at the door instead of corrupting the table.
+
+== 2. mergeSchema: additive changes accepted... and the rename becomes silent data loss ==
++--------+------+------+-------+------------+----+
+|order_id|  city|amount| coupon|total_amount| tip|
++--------+------+------+-------+------------+----+
+|       1|  Pune| 450.0|WELCOME|        NULL|NULL|
+|       2| Delhi| 300.0|   NULL|        NULL|NULL|
+|       3|  Pune|  NULL|   NULL|       520.0|20.0|
+|       4|Mumbai|  NULL|   NULL|       610.0| 0.0|
++--------+------+------+-------+------------+----+
+
+  sum(amount) = 750.0: the new orders' amounts went into a NEW column; every revenue report is now short.
+  mergeSchema is right for additions (tip), wrong as a blanket setting: a rename looks like add + drop.
+
+== 3. a contract check before loading: classify every difference ==
+  added {'total_amount': 'double', 'tip': 'double'}; removed {'amount': 'double', 'coupon': 'string'}; retyped {}; possible renames [('amount', 'total_amount')]
+  Policy: additive and nullable -> accept (mergeSchema); removed or retyped -> hold and ask the producer;
+  possible rename -> hold, confirm, then map it explicitly.
+
+== 4. the fix: map the rename, keep the history, add the new column ==
++--------+------+------+-------+----+
+|order_id|  city|amount| coupon| tip|
++--------+------+------+-------+----+
+|       1|  Pune| 450.0|WELCOME|NULL|
+|       2| Delhi| 300.0|   NULL|NULL|
+|       3|  Pune| 520.0|   NULL|20.0|
+|       4|Mumbai| 610.0|   NULL| 0.0|
++--------+------+------+-------+----+
+
+  sum(amount) = 1880.0 (all four orders); schema: ['order_id', 'city', 'amount', 'coupon', 'tip']
+
+== 5. renaming a column in your own Delta table without rewriting data ==
+  columns now: ['order_id', 'city', 'total_amount', 'coupon', 'tip']
+  Column mapping makes RENAME/DROP COLUMN metadata-only. Readers on old names break, so treat it as a
+  breaking change: announce it, keep a view with the old name for a deprecation period.

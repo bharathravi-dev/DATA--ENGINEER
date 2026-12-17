@@ -1,0 +1,12 @@
+== Add 5% GST to 2,000,000 amounts, then sum (best of 3) ==
+    built-in: round(amount * 1.05, 2)    0.25 s  (1.0x the built-in)
+    pandas UDF (Arrow, vectorized)       0.35 s  (1.4x the built-in)
+    Python UDF (row at a time)           0.88 s  (3.6x the built-in)
+
+== Plans ==
+    built-in   Project <- InMemoryTableScan <- InMemoryRelation <- *(1) <- *(1)
+    pandas UDF Project <- ArrowEvalPython <- InMemoryTableScan <- InMemoryRelation <- *(1) <- *(1)
+    Python UDF Project <- BatchEvalPython <- InMemoryTableScan <- InMemoryRelation <- *(1) <- *(1)
+
+== Same answer? ==
+    1048950000.0 1048950000.0 1048950000.0

@@ -1,0 +1,38 @@
+{
+  "Comment": "FoodRun daily: Glue ingest, then EMR Spark transform, alert on failure",
+  "StartAt": "IngestWithGlue",
+  "States": {
+    "IngestWithGlue": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {"JobName": "foodrun-ingest-orders", "Arguments": {"--run_date.$": "$.run_date"}},
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 300, "MaxAttempts": 2, "BackoffRate": 2.0}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "NotifyFailure"}],
+      "ResultPath": "$.glue",
+      "Next": "TransformOnEMR"
+    },
+    "TransformOnEMR": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::elasticmapreduce:addStep.sync",
+      "Parameters": {
+        "ClusterId": "j-EXAMPLECLUSTER",
+        "Step": {
+          "Name": "build_gold",
+          "ActionOnFailure": "CONTINUE",
+          "HadoopJarStep": {"Jar": "command-runner.jar", "Args.$": "States.Array('spark-submit', '--deploy-mode', 'cluster', 's3://foodrun-code/build_gold.py', '--run-date', $.run_date)"}
+        }
+      },
+      "Retry": [{"ErrorEquals": ["States.ALL"], "IntervalSeconds": 600, "MaxAttempts": 1}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "NotifyFailure"}],
+      "Next": "Done"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {"TopicArn": "arn:aws:sns:ap-south-1:123456789012:data-alerts", "Message.$": "States.Format('FoodRun daily failed for {}', $.run_date)"},
+      "Next": "Failed"
+    },
+    "Failed": {"Type": "Fail"},
+    "Done": {"Type": "Succeed"}
+  }
+}

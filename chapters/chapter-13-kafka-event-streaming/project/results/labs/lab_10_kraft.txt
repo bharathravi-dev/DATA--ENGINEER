@@ -1,0 +1,25 @@
+== 1. The metadata quorum (kafka-metadata-quorum.sh describe --status) ==
+    ClusterId       sRu6rRo_S3WEbv8WRTzQyw
+    LeaderId        1
+    LeaderEpoch     7
+    HighWatermark   3180
+    MaxFollowerLag  0
+    voters          ['1', '2', '3']  (3 controllers: the quorum survives 1 failure; 5 would survive 2)
+
+== 2. Every controller replicates the metadata log (describe --replication) ==
+    NodeId  DirectoryId  LogEndOffset  Lag  LastFetchTimestamp  LastCaughtUpTimestamp  Status  
+    1  AAAAAAAAAAAAAAAAAAAAAA  3184  0  1797315663773  1797315663773  Leader  
+    2  AAAAAAAAAAAAAAAAAAAAAA  3184  0  1797315663628  1797315663628  Follower  
+    3  AAAAAAAAAAAAAAAAAAAAAA  3184  0  1797315663625  1797315663625  Follower  
+
+== 3. Stop the active controller (node 1) ==
+    new leader: node 2, epoch 7 -> 8
+    creating a topic still works (metadata changes need a quorum: 2 of 3 controllers)
+
+== 4. Restart it: it rejoins as a follower and catches up ==
+    Waiting for the cluster. ready: 3 brokers on localhost:9092,9093,9094
+    leader stays node 2; MaxFollowerLag 0
+
+    In ZooKeeper days metadata lived in a separate ZooKeeper ensemble and the controller loaded it on failover
+    (slow with many partitions). KRaft keeps metadata in a replicated log inside Kafka: one system to run,
+    faster failover, millions of partitions. Kafka 4.0 removed ZooKeeper mode completely.

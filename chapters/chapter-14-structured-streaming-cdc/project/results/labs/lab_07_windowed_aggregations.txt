@@ -1,0 +1,27 @@
+== tumbling_10min ==
+    c1 [10:00-10:10) events=3
+    c1 [10:30-10:40) events=2
+    c2 [10:00-10:10) events=2
+    c2 [10:10-10:20) events=2
+    Fixed, non-overlapping buckets: every event in exactly one window. Use for per-period metrics.
+
+== sliding_10min_every_5 ==
+    c1 [09:55-10:05) events=2
+    c1 [10:00-10:10) events=3
+    c1 [10:05-10:15) events=1
+    c1 [10:25-10:35) events=2
+    c1 [10:30-10:40) events=2
+    c2 [10:00-10:10) events=2
+    c2 [10:05-10:15) events=3
+    c2 [10:10-10:20) events=2
+    c2 [10:15-10:25) events=1
+    Overlapping windows: each event counts in (length / slide) = 2 windows. Use for moving averages.
+
+== session_gap_10min ==
+    c1 [10:00-10:17) events=3
+    c1 [10:30-10:43) events=2
+    c2 [10:05-10:28) events=4
+    A session ends after 10 minutes of inactivity: c1 has two sessions (10:00-10:17 and 10:30-10:43),
+    c2 one long one. Window length depends on the data. Use for user sessions, rider shifts, device bursts.
+    Session windows need append mode in Spark 4.0: a session is emitted once the watermark passes its end,
+    which is why the lab sends a 'clock' event at 11:30 (watermark 11:15). In production time moves on by itself.

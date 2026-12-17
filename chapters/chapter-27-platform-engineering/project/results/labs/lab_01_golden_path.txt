@@ -1,0 +1,41 @@
+
+== 1. Source systems ==
+  orders.db: 2,000 orders; restaurants.csv: 200 rows
+
+== 2. Scaffold two data products (one command each) ==
+  $ python -m platform_kit.cli new --domain orders --name placed-orders --source sqlite ...
+    work/lab01/products/orders.placed-orders
+    work/lab01/products/restaurants.directory
+     orders.placed-orders/.github/workflows/ci.yml
+     orders.placed-orders/RUNBOOK.md
+     orders.placed-orders/infra/main.tf
+     orders.placed-orders/ingest.yaml
+     orders.placed-orders/product.yaml
+     orders.placed-orders/tests/test_product.py
+     orders.placed-orders/transform.sql
+
+== 3. Run: ingest -> Bronze, transform -> Silver, checks ==
+  orders run 1: {'ingested': 2000, 'silver_rows': 2000, 'failures': []}
+  orders run 2: {'ingested': 517, 'silver_rows': 2500, 'failures': []}
+  only rows changed since the last watermark were read (517: 500 new + updated old ones);
+  Silver keeps the latest version of each order.
+  restaurants:  {'ingested': 200, 'silver_rows': 200, 'failures': []}
+
+== 4. Production readiness review (automated) ==
+  ✓ owner and contact set
+  ✗ description written (no TODO)
+  ✓ classification set
+  ✓ every PII column masked
+  ✓ freshness SLO defined
+  ✓ runbook exists
+  ✓ CI workflow exists
+  ✓ infra uses the golden-path module
+  ✓ tests pass
+  ✓ data checks pass on a real run
+  ✗ version >= 1.0.0 for prod
+  after the team writes the description and releases 1.0.0: 11/11 pass
+
+== 5. Who wrote what ==
+  team-specific config + SQL: 11 lines; generated scaffold: 95 lines; platform code: 386 lines
+  The team reviews ~10 lines that are about THEIR data. Ingestion, idempotency, lineage columns, checks,
+  CI, infra and the runbook come from the platform, maintained once for every team.

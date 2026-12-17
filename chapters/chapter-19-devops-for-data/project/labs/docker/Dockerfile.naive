@@ -1,0 +1,6 @@
+# The "first attempt" Dockerfile most people write. Lab 01 compares it with app/Dockerfile.
+FROM python:3.12
+COPY . /app
+WORKDIR /app
+RUN pip install .
+CMD ["foodrun-etl", "--help"]

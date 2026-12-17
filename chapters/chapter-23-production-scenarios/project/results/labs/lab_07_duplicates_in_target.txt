@@ -1,0 +1,28 @@
+
+== 1. detect: uniqueness check on the business key ==
+  11,110 rows, 10,000 distinct order_ids -> 1,110 extra rows
+
+== 2. classify: what do the duplicate groups have in common? ==
++-----------------+----+------+------+-----------+
+|_batch           |rows|min_id|max_id|restaurants|
++-----------------+----+------+------+-----------+
+|b1               |1070|6     |10000 |50         |
+|b1-retry         |1000|9001  |10000 |50         |
+|enrich           |80  |6     |1956  |1          |
+|stream-redelivery|30  |5000  |5029  |30         |
++-----------------+----+------+------+-----------+
+
+  b1-retry: one contiguous id range, one batch, ingested 14 minutes later -> a retried append (scenario 1)
+  enrich: only restaurant 7 -> a join fan-out: the dimension has 2 rows for that key
+  stream-redelivery: 30 ids, identical payload, later ingest time -> at-least-once delivery without dedup
+  Evidence lives in audit columns (_batch, _ingested_at, source file) and DESCRIBE HISTORY. Add them everywhere.
+
+== 3. clean: keep one row per key, deterministically, in one atomic commit ==
+  after: 10,000 rows, 10,000 distinct; time travel keeps the old version for audit
+
+== 4. prevent: make the writes idempotent and test the key ==
+  redelivered again, written with MERGE (insert if not exists): 10,000 rows
+  - Retried batches: MERGE or replaceWhere instead of append; or idempotent append with txnAppId/txnVersion.
+  - Joins: assert dimension keys are unique (or filter is_current) before joining; test row counts before/after.
+  - Streams: dropDuplicatesWithinWatermark / MERGE on event id in foreachBatch.
+  - Always: a uniqueness test on the business key after every load (dbt unique, GX, Ch 20 rules).

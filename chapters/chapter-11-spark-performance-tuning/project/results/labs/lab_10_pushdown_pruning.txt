@@ -1,0 +1,21 @@
+== 1. Column pruning: bytes read for 9 columns vs 2 ==
+    select * (all columns)               2.07s | stages  1 | tasks    4 | input   40.7 MB | shuffle       0 B | spill       0 B | slowest stage: 4 tasks, median 1.13s, max 1.33s
+    select order_id, total_amount        0.26s | stages  1 | tasks    4 | input   20.5 MB | shuffle       0 B | spill       0 B | slowest stage: 4 tasks, median 0.18s, max 0.18s
+
+== 2. Predicate pushdown: row groups skipped by min/max stats ==
+    filter amount > 970, unsorted file   0.51s | stages  1 | tasks    4 | input   41.0 MB | shuffle       0 B | spill       0 B | slowest stage: 4 tasks, median 0.35s, max 0.37s
+    filter amount > 970, sorted file     0.14s | stages  1 | tasks    4 | input  815.7 KB | shuffle       0 B | spill       0 B | slowest stage: 4 tasks, median 0.04s, max 0.07s
+    PushedFilters: [IsNotNull(total_amount), GreaterThan(total_amount,970.0)]
+    (pushdown happens in both; it only SAVES I/O when min/max stats let row groups be skipped: sorted data)
+
+== 3. Partition pruning: filter on the partition column ==
+    all 28 dates                         0.61s | stages  2 | tasks    5 | input    6.2 MB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.26s, max 0.27s
+    order_date = '2026-03-03'            0.13s | stages  2 | tasks    5 | input  228.8 KB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.01s, max 0.01s
+
+== 4. Dynamic partition pruning: the filter is on the OTHER table ==
+    filter kind = 'weekend'  DPP false   0.71s | stages  3 | tasks    9 | input    6.3 MB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.34s, max 0.35s
+    filter kind = 'weekend'  DPP true    0.33s | stages  3 | tasks    9 | input    1.8 MB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.14s, max 0.14s
+    filter kind = 'weekend' -> plan contains dynamicpruning: True
+    filter is_weekend        DPP false   0.42s | stages  3 | tasks    9 | input    6.3 MB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.20s, max 0.25s
+    filter is_weekend        DPP true    0.40s | stages  3 | tasks    9 | input    6.3 MB | shuffle     224 B | spill       0 B | slowest stage: 4 tasks, median 0.24s, max 0.25s
+    filter is_weekend -> plan contains dynamicpruning: False

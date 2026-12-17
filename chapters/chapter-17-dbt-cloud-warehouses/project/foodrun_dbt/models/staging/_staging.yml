@@ -1,0 +1,39 @@
+version: 2
+models:
+  - name: stg_orders
+    description: One row per order, cleaned and typed. Amounts in rupees.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'delivered', 'cancelled', 'refunded']
+      - name: amount_rupees
+        data_tests: [positive_value]          # custom generic test in tests/generic/
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+  - name: stg_restaurants
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: test_stg_orders_converts_cents_and_lowercases_status
+    model: stg_orders
+    given:
+      - input: source('foodrun_app', 'orders')
+        rows:
+          - {id: 1, customer_id: 1, restaurant_id: 1, ordered_at: '2026-03-01 10:00:00', amount_cents: 12345, status: 'DELIVERED', payment_method: upi, updated_at: '2026-03-01 10:40:00'}
+    expect:
+      rows:
+        - {order_id: 1, order_date: '2026-03-01', amount_rupees: 123.45, status: 'delivered'}

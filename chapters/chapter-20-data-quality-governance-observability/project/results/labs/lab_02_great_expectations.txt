@@ -1,0 +1,25 @@
+
+== 1. context, data source, asset, batch definition ==
+  data source 'foodrun' (pandas) -> asset 'orders_daily' -> batch definition 'one_day'
+  With Spark or SQL: add_spark / add_postgres / add_databricks_sql, and batch by a date column.
+
+== 2. the expectation suite ==
+  8 expectations, saved to checks/gx_orders_daily_suite.json
+
+== 3. validate four days ==
+
+  2026-03-02: success=True  8/8 passed
+
+  2026-03-03: success=False  7/8 passed
+    FAIL expect_column_values_to_be_between amount: unexpected 111 (9.49%), sample [-503.59, -842.66, -1073.06]
+
+  2026-03-04: success=False  7/8 passed
+    FAIL expect_column_values_to_be_unique order_id: unexpected 300 (22.61%), sample [1039906, 1039907, 1039909]
+
+  2026-03-06: success=False  7/8 passed
+    FAIL expect_table_row_count_to_be_between : observed 490
+
+== 4. checkpoint: validation + actions (what runs in a pipeline) ==
+  checkpoint on 2026-03-02: success=True
+  Actions you'd add: UpdateDataDocsAction (HTML report), SlackNotificationAction, or your own.
+  In the pipeline: if not result.success -> stop the load or quarantine the batch (lab 04).

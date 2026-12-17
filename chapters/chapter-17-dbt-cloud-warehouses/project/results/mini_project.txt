@@ -1,0 +1,30 @@
+== 1. day 1 sync + dbt build ==
+    Done. PASS=32 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=33
+    fct_orders rows: 3000
+
+== 2. day 2 sync + snapshot + build ==
+    Done. PASS=32 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=33
+    fct_orders rows: 5000 | source rows: 5000
+    refunded in fct_orders: 25
+    snapshot restaurant 5: (5, 'Pune', datetime.datetime(2026, 1, 1, 0, 0), datetime.datetime(2026, 3, 5, 9, 0))
+    snapshot restaurant 5: (5, 'Hyderabad', datetime.datetime(2026, 3, 5, 9, 0), None)
+
+== 3. verify the mart against Python ==
+    cells: truth 26, mart 26, mismatches 0
+    total revenue: truth 3,526,314.13  mart 3,526,314.13
+    MATCH
+
+== 3b. incremental vs full refresh give the same mart (thanks to the point-in-time join) ==
+    identical: True
+
+== 4. bad sync: tests must catch it ==
+    dbt build exit code: 1 (non-zero = the orchestrator stops downstream tasks)
+    Done. PASS=19 WARN=0 ERROR=3 SKIP=11 NO-OP=0 REUSED=0 TOTAL=33
+    test_failures.accepted_values_stg_orders_ee7058958138399a3ef7d6643c10cb65: 1 row(s)
+    test_failures.positive_value_stg_orders_amount_rupees: 1 row(s)
+    test_failures.relationships_stg_orders_96411fe0c89b49c3f4da955dfd358ba0: 1 row(s)
+
+== 5. remove the bad rows (fix at source), rebuild, then rebuild again: nothing changes ==
+    after rebuild: (26, 3526314.13) | after second build: (26, 3526314.13) | identical: True
+
+MINI PROJECT PASSED

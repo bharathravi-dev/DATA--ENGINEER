@@ -1,0 +1,20 @@
+name: rider_shifts
+domain: riders
+version: 1.0.3
+owner: rider-ops-data
+contact: "#rider-data"
+description: One row per rider shift with online minutes, deliveries and earnings.
+classification: confidential
+inputs: [orders.delivered_orders]
+output_port:
+  format: delta
+  location: catalog.riders.rider_shifts
+  columns:
+    - {name: shift_id, type: bigint, pii: false}
+    - {name: rider_id, type: bigint, pii: true, masking: hash}
+    - {name: rider_phone, type: string, pii: true, masking: redact}
+    - {name: online_minutes, type: int, pii: false}
+    - {name: deliveries, type: int, pii: false}
+slo:
+  freshness_minutes: 240
+  completeness_pct: 99.5

@@ -1,0 +1,22 @@
+
+== 1. as published on 03-04 ==
+   [('2026-03-01', (60000, 31796718.0)), ('2026-03-02', (60000, 31676222.0)), ('2026-03-03', (53961, 28681826.0)), ('2026-03-04', (60000, 31712084.0)), ('2026-03-05', (60000, 31847638.0))]
+
+== 2. 03-05: the partner's file for 03-03 lands (10% of that day's orders) ==
+  late rows: 6,039; event dates affected: ['2026-03-03']
+
+== 3. recompute only the affected partitions (idempotent, replaceWhere) ==
+   2026-03-01: (60000, 31796718.0) -> (60000, 31796718.0)
+   2026-03-02: (60000, 31676222.0) -> (60000, 31676222.0)
+   2026-03-03: (53961, 28681826.0) -> (60000, 31868090.0)  <- restated
+   2026-03-04: (60000, 31712084.0) -> (60000, 31712084.0)
+   2026-03-05: (60000, 31847638.0) -> (60000, 31847638.0)
+  latest gold commit: v1 WRITE predicate=order_date IN ('2026-03-03')
+
+== 4. what a stream with a 1-day watermark would have done ==
+  The late rows are 2 days behind the max event time seen, so a 1-day watermark drops them (Ch 14).
+  Either widen the watermark (more state), or route late rows to a side table and restate with batch, as above.
+
+== 5. the communication part ==
+  Tell consumers: which dates changed, by how much, why; publish a 'restated' flag/date per partition;
+  agree a lateness policy (e.g. numbers final after 3 days) so finance knows when a day is closed.

@@ -1,0 +1,28 @@
+
+== exercise 5: PAN and Aadhaar scrubbing ==
+  Owner PAN [PAN], Aadhaar [AADHAAR], phone [PHONE], mail [EMAIL] Order 1234 ok.
+
+== exercise 7: recall@3 and MRR on a toy example ==
+  recall@3 = 0.75 (q1 rank 1, q2 rank 3, q3 rank 4 = miss, q4 rank 2), MRR = 0.521
+
+== exercise 9: held-out questions (never used to tune the glossary or the answerer) ==
+  bm25               recall@3 0.88  MRR 0.91  misses ['What happens if a rider has a crash during a delivery?']
+  hybrid             recall@3 1.00  MRR 0.88  misses []
+  hybrid + glossary  recall@3 1.00  MRR 0.85  misses []
+  tuned golden set: 1.00. Report the held-out number; with only 8 questions one miss moves recall by 0.125,
+  so grow the held-out set from real user questions (logs) before trusting small differences.
+
+== exercise 12: SQL guard ==
+  ALLOW ok                           SELECT city, COUNT(*) FROM orders GROUP BY city LIMIT 1000
+  BLOCK more than one statement      SELECT * FROM orders; DROP TABLE orders
+  BLOCK not read-only (Update)       UPDATE orders SET amount = 0
+  BLOCK unknown tables ['salaries']  SELECT * FROM salaries
+  ALLOW ok                           WITH x AS (SELECT * FROM orders) SELECT * FROM x LIMIT 5
+
+== exercise 16: PSI ==
+  same distribution PSI 0.004 (< 0.1: stable); shifted by 1.5 km PSI 2.841 (> 0.25: investigate)
+
+== exercise 18: incremental plan ==
+  embed ['p#A', 'p#D'], delete ['p#C'], unchanged 1
+
+all checked solutions passed

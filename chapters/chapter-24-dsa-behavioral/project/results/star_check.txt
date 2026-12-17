@@ -1,0 +1,10 @@
+  [x] has Situation
+  [x] has Task
+  [x] has Action
+  [x] has Result
+  [x] Result has a number (%, time, money, count)
+  [x] 'I' >= 'we' in Action (I=9, we=0)
+  [x] Action is the longest part
+  [x] has a lesson / what you'd do differently
+  [x] speaking time 1.5-3 min (~2.5 min)
+  9/9 for example_story_late_data.md

@@ -1,0 +1,14 @@
+# Local profile: DuckDB file in ../work. For Snowflake / BigQuery / Databricks see lesson 09 (NOT RUN examples).
+foodrun:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FOODRUN_DUCKDB', '../work/foodrun.duckdb') }}"
+      schema: main
+      threads: 4
+    ci:                       # used by lab 09: a pull request builds into its own database
+      type: duckdb
+      path: "{{ env_var('FOODRUN_CI_DUCKDB', '../work/ci.duckdb') }}"
+      schema: main
+      threads: 4

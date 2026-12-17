@@ -1,0 +1,8 @@
+== 1. Continuous-running triggers on a 50 rows/s source ==
+    default (ASAP)         batches in 8 s:   8 | rows per batch [50, 50, 50, 50, 50, 50]...
+    processingTime=3s      batches in 8 s:   3 | rows per batch [100, 150]
+
+== 2. availableNow: process everything available (in several batches if limits apply), then STOP ==
+    6 files, maxFilesPerTrigger=2 -> 3 batches [2, 2, 2], then the query ended by itself after 7.9s
+    Use it for 'streaming as incremental batch': schedule the job hourly/daily, pay only while it runs,
+    keep exactly-once bookkeeping from the checkpoint. trigger(once=True) is the deprecated version (one big batch).

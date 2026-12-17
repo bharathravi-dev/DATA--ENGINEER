@@ -1,0 +1,16 @@
+version: 2
+sources:
+  - name: foodrun_app
+    description: Operational tables landed by the ingestion tool (ingest.py stands in for Fivetran/Airbyte).
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    tables:
+      - name: orders
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: customers
+      - name: restaurants

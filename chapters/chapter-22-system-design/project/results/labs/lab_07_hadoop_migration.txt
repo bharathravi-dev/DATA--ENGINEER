@@ -1,0 +1,22 @@
+
+== 1. the legacy Hive table: orders partitioned by dt=YYYYMMDD, strings everywhere ==
+  50,000 rows in 10 partitions; amount is a string, '' means null, timestamps are IST
+
+== 2. the migration job (with three realistic bugs) ==
+  copied with a type-converting CTAS; the cloud table is what the new pipelines will read
+
+== 3. reconciliation, level 1: row counts per partition ==
+  partitions with different counts: [('20260307', 5000, 4500)]
+
+== 4. level 2: column sums and null counts per partition ==
+  first partitions with different sums or null counts (dt, hive sum, cloud sum, hive nulls, cloud nulls): [('20260301', 5227640.92, 5227640.92, 714, 0), ('20260302', 5251223.09, 5251223.09, 716, 0), ('20260303', 5220274.84, 5220274.84, 698, 0)]
+
+== 5. level 3: order-independent row hashes (catches value changes that keep counts and sums) ==
+  partitions whose row-hash differs (expected values computed with the correct rules): 10 of 10
+  sample diff: order 0100000 at 2026-03-01 12:41:00 IST became 2026-03-01 07:41:00 UTC (should be 30 minutes earlier)
+
+== 6. fix, re-copy, re-reconcile ==
+  partitions that still differ: 0
+  Only now do consumers move, one at a time (strangler pattern), with the old system kept read-only as fallback.
+  Reconcile at three levels: counts (cheap, catches lost files), sums/nulls (catches type and null bugs),
+  row hashes (catches value changes). Run it daily during the parallel run, not once.

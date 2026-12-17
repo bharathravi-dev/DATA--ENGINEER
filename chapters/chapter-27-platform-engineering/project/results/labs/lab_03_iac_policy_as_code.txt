@@ -1,0 +1,25 @@
+
+== 1-2. Plan the infrastructure ==
+  terraform plan: Plan: 13 to add, 0 to change, 0 to destroy.
+  module.marketing_exports     3 resources: s3_bucket, s3_bucket_public_access_block, s3_bucket_versioning
+  module.orders_delivered      5 resources: kms_key, s3_bucket, s3_bucket_public_access_block, s3_bucket_server_side_encryption_configuration, s3_bucket_versioning
+  module.riders_shifts         5 resources: kms_key, s3_bucket, s3_bucket_public_access_block, s3_bucket_server_side_encryption_configuration, s3_bucket_versioning
+  Same module, same shape for every product. marketing_exports has 2 fewer resources: it turned off
+  encryption with a variable. Modules make the right thing easy; policies make the wrong thing impossible.
+
+== 3. Policy gate (what CI runs between plan and apply) ==
+  OPA (Rego) and the Python mirror agree: True
+  opa test policies/: PASS: 4/4
+  DENY module.marketing_exports.aws_s3_bucket.this: no KMS encryption configuration (customer-managed key required)
+  DENY module.marketing_exports.aws_s3_bucket.this: tag 'owner' is missing or empty
+  DENY module.marketing_exports.aws_s3_bucket_public_access_block.this: block_public_acls must be true (no public data buckets)
+  DENY module.marketing_exports.aws_s3_bucket_public_access_block.this: block_public_policy must be true (no public data buckets)
+  DENY module.marketing_exports.aws_s3_bucket_public_access_block.this: ignore_public_acls must be true (no public data buckets)
+  DENY module.marketing_exports.aws_s3_bucket_public_access_block.this: restrict_public_buckets must be true (no public data buckets)
+  6 violations, all in marketing_exports: the pipeline stops before apply; the other two products
+  are unaffected because each product has its own plan/state in a real setup (one root module per product).
+
+== 4. The fix ==
+  after setting owner, public_read=false, kms_encryption=true: no violations
+  In real life the team edits main.tf, re-plans, and the same gate passes. Exceptions are code too:
+  an allow-list file reviewed by the platform team, with an expiry date.

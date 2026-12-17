@@ -1,0 +1,22 @@
+== 1. Where the 'same' write goes on each cloud ==
+    AWS S3                 s3a://foodrun-lake/silver/orders/
+    Azure ADLS Gen2        abfss://lake@foodrunacct.dfs.core.windows.net/silver/orders/
+    GCP GCS                gs://foodrun-lake/silver/orders/
+    Databricks UC volume   /Volumes/main/foodrun/raw/orders/
+
+== 2. partitionBy layout and file counts ==
+    default: 12 files, 4.1 MB | folders: ['order_date=2026-03-01', 'order_date=2026-03-02', 'order_date=2026-03-03']
+    _SUCCESS marker written: True  (downstream jobs on plain Parquet wait for it)
+    repartition('order_date') first: 3 files (one per date)
+    + maxRecordsPerFile=100000: 12 files (caps huge files without changing parallelism)
+
+== 3. Delta instead of plain Parquet: the commit is the log entry, not _SUCCESS ==
+    log files: ['00000000000000000000.json', '00000000000000000001.json']
+    Readers see version 0 or version 1, never a half-written append. On S3, Delta needs a commit coordinator for
+    multi-cluster writers (DynamoDB LogStore in OSS; Databricks handles it) ⚠️ VERIFY for your platform.
+
+== 4. Loading a warehouse: Spark writes a stage, the warehouse bulk-loads it ==
+    COPY loaded 12 rows into the warehouse table, revenue 599500000.0
+    sample: [(datetime.date(2026, 3, 1), 'Bengaluru', 83334, 49833732.0), (datetime.date(2026, 3, 1), 'Chennai', 83333, 49916633.0)]
+    Same idea on each cloud: Snowflake COPY INTO from a stage, Redshift COPY from S3, BigQuery load job from GCS,
+    Synapse COPY INTO from ADLS. Connectors (lesson 09) do exactly this under the hood for big writes.

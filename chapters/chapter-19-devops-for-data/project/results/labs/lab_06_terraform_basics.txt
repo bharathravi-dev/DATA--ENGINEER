@@ -1,0 +1,74 @@
+== 0. bootstrap: the bucket that will hold Terraform state (local state for this one) ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/bootstrap init -input=false -no-color
+  Terraform has been successfully initialized!
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/bootstrap apply -auto-approve -input=false -no-color
+  Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+== 1. init: download providers, configure the S3 backend ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev init -input=false -reconfigure -backend-config=../../local.s3.tfbackend -no-color
+  Initializing the backend...
+  Successfully configured the backend "s3"! Terraform will automatically
+  use this backend unless the backend configuration changes.
+  Terraform has been successfully initialized!
+
+== 2. plan: what will change? ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev plan -input=false -out=tfplan -no-color
+    # module.lake.aws_glue_catalog_database.curated will be created
+    # module.lake.aws_iam_role.etl will be created
+    # module.lake.aws_iam_role_policy.etl will be created
+    # module.lake.aws_s3_bucket.lake will be created
+    # module.lake.aws_s3_bucket_lifecycle_configuration.lake will be created
+    # module.lake.aws_s3_bucket_public_access_block.lake will be created
+    # module.lake.aws_s3_bucket_server_side_encryption_configuration.lake will be created
+    # module.lake.aws_s3_bucket_versioning.lake will be created
+  Plan: 8 to add, 0 to change, 0 to destroy.
+
+== 3. apply the saved plan (exactly what was reviewed) ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev apply -input=false tfplan -no-color
+  Apply complete! Resources: 8 added, 0 changed, 0 destroyed.
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev output -json lake -no-color
+  {"bucket_arn":"arn:aws:s3:::foodrun-lake-dev","bucket_name":"foodrun-lake-dev","etl_role_arn":"arn:aws:iam::123456789012:role/foodrun-etl-dev","glue_database":"foodrun_curated_dev"}
+
+== 4. state: Terraform's record of what it manages, stored in S3 ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev state list -no-color
+  module.lake.data.aws_iam_policy_document.assume_glue
+  module.lake.data.aws_iam_policy_document.etl
+  module.lake.aws_glue_catalog_database.curated
+  module.lake.aws_iam_role.etl
+  module.lake.aws_iam_role_policy.etl
+  module.lake.aws_s3_bucket.lake
+  module.lake.aws_s3_bucket_lifecycle_configuration.lake
+  module.lake.aws_s3_bucket_public_access_block.lake
+  module.lake.aws_s3_bucket_server_side_encryption_configuration.lake
+  module.lake.aws_s3_bucket_versioning.lake
+    s3://foodrun-tfstate/dev/terraform.tfstate: serial 2, 10 resources, terraform 1.17.3
+    State can contain secrets (passwords, keys): encrypt the bucket, restrict access, never commit it to git.
+
+== 5. run plan again: it should say 'No changes' (declarative + idempotent) ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev plan -input=false -detailed-exitcode -no-color
+            + "env"        = "dev"
+            + "env"         = "dev"
+  Plan: 0 to add, 2 to change, 0 to destroy.
+    Emulator gap: moto ignores tags sent inside CreateBucket, so the first plan wants to add them (real AWS
+    stores them and shows No changes). One more apply sets them with PutBucketTagging; then it converges:
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev apply -input=false -auto-approve -no-color
+  Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev plan -input=false -detailed-exitcode -no-color
+  No changes. Your infrastructure matches the configuration.
+
+== 6. drift: someone suspends versioning in the console ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev plan -input=false -detailed-exitcode -no-color
+            ~ status     = "Suspended" -> "Enabled"
+  Plan: 0 to add, 1 to change, 0 to destroy.
+    plan exit code 2 (2 = changes present). A scheduled 'plan -detailed-exitcode' job detects drift like this.
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev apply -input=false -auto-approve -no-color
+  Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+    versioning now: Enabled
+
+== 7. locking: while one apply holds the lock, a second one must wait ==
+$ /home/user/tools/terraform -chdir=/home/user/work/chapters/chapter-19-devops-for-data/project/terraform/envs/dev plan -input=false -lock-timeout=3s -no-color
+  Error: Error acquiring the state lock
+    Operation: OperationTypeApply
+    Who:       colleague@laptop
+    (use_lockfile = true writes <key>.tflock with a conditional PUT; 'terraform force-unlock <ID>' only if a crashed
+    run left a stale lock and you're sure nobody is running)
