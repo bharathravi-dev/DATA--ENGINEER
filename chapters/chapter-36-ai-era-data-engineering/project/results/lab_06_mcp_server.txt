@@ -19,8 +19,8 @@ guarded SQL: SELECT r.cuisine, COUNT(*) AS n FROM orders AS o JOIN restaurants A
 cuisine       n  
 ------------  ---
 Chinese       918
-Street Food   914
 South Indian  914
+Street Food   914
 
 3) search_reviews('call me') -> PII redacted
   r01997 Pune: Found a hair in my idli. Disgusting. Ordered from Pune. Call me on [PHONE].

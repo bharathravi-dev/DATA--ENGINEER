@@ -60,7 +60,7 @@ async def in_process(out):
                            ("query_metrics", {"metrics": ["profit"]}),
                            ("describe_table", {"name": "salaries"})]:
             r = await c.call_tool(name, args)
-            out.append(f"  {name}{json.dumps(args)} -> is_error={r.is_error}: {text_of(r).replace("Error executing tool ", "")[:100]}")
+            out.append(f"  {name}{json.dumps(args)} -> is_error={r.is_error}: {text_of(r).replace('Error executing tool ', '')[:100]}")
 
         r = await c.read_resource("foodrun://schema")
         out.append("\n5) Resource foodrun://schema, customers columns: "

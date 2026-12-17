@@ -41,7 +41,7 @@ def apply_rules(con, source_sql, rules, key="order_id", batch_id="batch"):
     col_list = ", ".join(cols)
     con.execute(f"CREATE OR REPLACE TEMP TABLE _valid AS SELECT {col_list} FROM _checked WHERE NOT ({any_drop})")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE _quarantine AS
-        SELECT {col_list}, list_filter([{reasons}], x -> x IS NOT NULL) AS reasons,
+        SELECT {col_list}, list_filter([{reasons}], lambda x: x IS NOT NULL) AS reasons,
                '{batch_id}' AS batch_id, now() AS quarantined_at
         FROM _checked WHERE {any_drop}""")
     metrics["rows_valid"] = con.execute("SELECT count(*) FROM _valid").fetchone()[0]

@@ -78,7 +78,7 @@ print("  catalog: a pointer table in SQLite says where the current metadata.json
 import sqlite3
 for row in sqlite3.connect(base / "iceberg_catalog.db").execute(
         "SELECT table_namespace, table_name, metadata_location FROM iceberg_tables"):
-    print(f"    {row[0]}.{row[1]} -> .../{row[2].split("iceberg_warehouse/")[1]}")
+    print(f"    {row[0]}.{row[1]} -> .../{row[2].split('iceberg_warehouse/')[1]}")
 print("  files on disk:")
 tree(wh)
 

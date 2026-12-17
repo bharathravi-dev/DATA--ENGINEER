@@ -4,6 +4,24 @@
 > Method: I read every chapter's lesson list and ran keyword counts over the full text. Then I compared the course with 2026 job postings, interview loops and platform releases (sources at the end).
 > This is a report only. Nothing in the course was changed.
 
+> **Status update (2026-12-17).** Since this audit, most of the gaps below have been filled. The rest of the report is kept as it was written.
+>
+> | Gap # | Filled by |
+> |---|---|
+> | 1 BI and dashboards | [Ch 30](chapters/chapter-30-bi-reporting-dashboards/) |
+> | 2 End-to-end capstone | [Ch 31](chapters/chapter-31-end-to-end-capstone/) |
+> | 3 Product SQL, 4 Interview playbook | [Ch 29](chapters/chapter-29-interview-playbook/) |
+> | 5 Real-cloud hands-on | [Ch 37](chapters/chapter-37-real-cloud-labs/) |
+> | 6 Snowflake | [Ch 32](chapters/chapter-32-snowflake/) |
+> | 7 GCP | [Ch 33](chapters/chapter-33-gcp-deep-dive/) |
+> | 8 Azure and Fabric | [Ch 34](chapters/chapter-34-azure-fabric-deep-dive/) |
+> | 9 Streaming beyond Spark | [Ch 35](chapters/chapter-35-flink-managed-streaming/) |
+> | 10 AI-era data engineering | [Ch 36](chapters/chapter-36-ai-era-data-engineering/) |
+> | 11 Production scenarios | [Ch 23 more-scenarios](chapters/chapter-23-production-scenarios/more-scenarios/) (18 more) |
+> | 12 System design breadth | [Ch 22 more-designs](chapters/chapter-22-system-design/more-designs/) (8 more) |
+> | 13 Ch 1 database handbook | **Partly.** Broken links are fixed, but [PROGRESS.md](chapters/chapter-01-sql/database-commands/PROGRESS.md) still shows 8 drafted, 9 in progress and 8 todo. |
+> | 14–18 Nice to have | [Ch 38](chapters/chapter-38-extra-skills/) |
+
 ---
 
 ## 1. Verdict

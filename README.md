@@ -67,10 +67,10 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 
 | Level | Roadmap chapters | Matches the course |
 |---|---|---|
-| 🟢 Beginner | 0–5: setup, SQL, Python, Linux, modeling, big data basics | Pre-requisites, start of Phase 1 |
-| 🔵 Intermediate (job-ready) | 6–12: Databricks, Delta, Spark, tuning, cloud deployment; Projects 1 & 2; resume | Phase 1, Phase 2, Resume |
-| 🟣 Advanced | 13–24: Kafka, streaming, Airflow, cloud tracks, DevOps, data quality, AI/RAG, interviews | Phase 3, plus extras |
-| 🟠 Architect | 25–28: architecture patterns, non-functional requirements, platform engineering, leadership | Beyond the course |
+| 🟢 Beginner | 0–5: setup, SQL, Python, Linux, modeling, big data basics. Track it daily in [BEGINNER_PROGRESS_TRACKER.md](BEGINNER_PROGRESS_TRACKER.md) | Pre-requisites, start of Phase 1 |
+| 🔵 Intermediate (job-ready) | 6–12: Databricks, Delta, Spark, tuning, cloud deployment; Projects 1 & 2; resume. Track it daily in [INTERMEDIATE_PROGRESS_TRACKER.md](INTERMEDIATE_PROGRESS_TRACKER.md) | Phase 1, Phase 2, Resume |
+| 🟣 Advanced | 13–24: Kafka, streaming, Airflow, cloud tracks, DevOps, data quality, AI/RAG, interviews. Track it daily in [ADVANCED_PROGRESS_TRACKER.md](ADVANCED_PROGRESS_TRACKER.md) | Phase 3, plus extras |
+| 🟠 Architect | 25–28: architecture patterns, non-functional requirements, platform engineering, leadership | Beyond the course. Track it daily in [ARCHITECT_PROGRESS_TRACKER.md](ARCHITECT_PROGRESS_TRACKER.md) |
 | ➕ Gap fill | 29–38: interviews, BI, capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era, real cloud, extra skills | Beyond the course |
 
 ## Status
@@ -80,7 +80,7 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 | Roadmap Ch 0–38 (topic checklists) | ✅ Complete |
 | Detailed notes, Ch 1–6 | ✅ Written |
 | Detailed notes, Ch 7–28 | ✅ Written, with labs run locally on 2026-12-15 (cloud-only steps marked ⚠️ VERIFY or NOT RUN) |
-| Detailed notes, Ch 29–38 (gap fill) | ✅ Written, with labs run locally on 2026-12-15/16 |
+| Detailed notes, Ch 29–38 (gap fill) | ✅ Written, with labs run locally on 2026-12-15/16. Track it daily in [GAP_FILL_PROGRESS_TRACKER.md](GAP_FILL_PROGRESS_TRACKER.md) |
 | 2026 updates | ✅ Ch 6, 17 and 18 have a "What's new in 2026" lesson |
 
 [ADDITIONAL_SYLLABUS.md](ADDITIONAL_SYLLABUS.md) is a shorter list of only the topics the course doesn't cover. It uses its own chapter numbers; the roadmap's numbers are the master.

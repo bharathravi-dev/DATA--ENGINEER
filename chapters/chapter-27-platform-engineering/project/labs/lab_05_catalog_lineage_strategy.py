@@ -102,7 +102,7 @@ stale = sorted([(n, t) for n, t in tables.items() if t["last_read_days"] > 90 an
                key=lambda x: -x[1]["size_gb"])
 for nme, t in stale[:6]:
     feeds = downstream(nme)
-    print(f"  {nme:<26} no human/BI read for {t["last_read_days"]:>3} days, {t['size_gb']:>6,.1f} GB, "
+    print(f"  {nme:<26} no human/BI read for {t['last_read_days']:>3} days, {t['size_gb']:>6,.1f} GB, "
           f"feeds {len(feeds)} table(s)")
 print(f"  {len(stale)} candidates, {sum(t['size_gb'] for _, t in stale):,.0f} GB. Process: mark deprecated in the catalog ->")
 print("  notify owners and downstream -> revoke reads for 30 days (scream test) -> archive -> delete.")

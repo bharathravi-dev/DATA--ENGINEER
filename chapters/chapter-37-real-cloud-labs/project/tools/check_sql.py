@@ -76,9 +76,12 @@ def compare(got: pd.DataFrame, want: pd.DataFrame) -> list[str]:
             diff = (pd.to_numeric(g, errors="coerce").astype(float) - pd.to_numeric(w, errors="coerce").astype(float)).abs()
             if (diff.fillna(0) > 0.011).any() or (g.isna() != w.isna()).any():
                 problems.append(f"column {c}: max diff {diff.max():.4f}")
-        elif not (g.astype(str).values == w.astype(str).values).all():
-            bad = (g.astype(str).values != w.astype(str).values).sum()
-            problems.append(f"column {c}: {bad} values differ")
+        else:
+            # both-missing counts as equal (pandas 3 keeps NaN in astype(str), and NaN != NaN)
+            both_na = g.isna().values & w.isna().values
+            bad = ((g.astype(str).values != w.astype(str).values) & ~both_na).sum()
+            if bad:
+                problems.append(f"column {c}: {bad} values differ")
     return problems
 
 

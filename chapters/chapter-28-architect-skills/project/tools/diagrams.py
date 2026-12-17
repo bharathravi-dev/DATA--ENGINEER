@@ -24,7 +24,7 @@ def context(m):
     for e in m["external"]:
         lines.append(f'  {_id(e["name"])}["{e["name"]}<br/><small>external</small>"]:::ext')
     for r in m["context_relations"]:
-        lines.append(f'  {_id(r["from"])} -->|"{r['label']}"| {_id(r["to"])}')
+        lines.append(f'  {_id(r["from"])} -->|"{r["label"]}"| {_id(r["to"])}')
     lines.append("  classDef ext fill:#eee,stroke:#999,color:#333")
     return "\n".join(lines)
 
@@ -41,7 +41,7 @@ def container(m):
     for p in m["people"]:
         lines.append(f'  {_id(p["name"])}(["👤 {p["name"]}"])')
     for f in m["flows"]:
-        lines.append(f'  {_id(f["from"])} -->|"{f['what']}<br/>{f['protocol']}"| {_id(f["to"])}')
+        lines.append(f'  {_id(f["from"])} -->|"{f["what"]}<br/>{f["protocol"]}"| {_id(f["to"])}')
     lines.append("  classDef ext fill:#eee,stroke:#999,color:#333")
     return "\n".join(lines)
 

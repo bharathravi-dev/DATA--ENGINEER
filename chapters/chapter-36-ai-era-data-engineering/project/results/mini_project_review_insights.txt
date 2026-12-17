@@ -28,8 +28,8 @@ city       category       reviews  refund_requests
 ---------  -------------  -------  ---------------
 Hyderabad  late_delivery  88       21             
 Pune       late_delivery  83       14             
-Bengaluru  late_delivery  78       16             
 Delhi      late_delivery  78       12             
+Bengaluru  late_delivery  78       16             
 Chennai    late_delivery  75       19             
 Mumbai     late_delivery  74       9              
 Q: Late-delivery rate from orders (to compare with complaints)

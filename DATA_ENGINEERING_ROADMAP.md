@@ -108,10 +108,10 @@ You climb one level at a time. Don't skip ahead: every level uses what the one b
 
 | Level | You can… | Chapters | Proof you've reached it |
 |---|---|---|---|
-| 🟢 **Beginner** | Write SQL queries, write small Python scripts, use the terminal, explain tables, keys and star schemas | 0–4, 5 | Ch 1–5 exercises done without the solutions |
-| 🔵 **Intermediate** (job-ready junior) | Build a batch pipeline end to end on Databricks and Spark: ingest → Bronze / Silver / Gold → scheduled job | 6–12, Project 1 & 2, Part D | Both course projects on GitHub with READMEs; Databricks Associate cert |
-| 🟣 **Advanced** (mid / senior) | Add streaming, orchestration, one cloud in depth, CI/CD, data quality and tuning; answer design and scenario interviews | 13–24 | A streaming or CDC portfolio project; you can explain a tuning story with numbers |
-| 🟠 **Architect** | Design a whole data platform across teams: choose technologies, justify trade-offs, plan for cost, security, reliability and governance | 25–28 | Written design docs and ADRs; designs reviewed by others |
+| 🟢 **Beginner** | Write SQL queries, write small Python scripts, use the terminal, explain tables, keys and star schemas | 0–4, 5 | Ch 1–5 exercises done without the solutions. Daily tracker: [BEGINNER_PROGRESS_TRACKER.md](BEGINNER_PROGRESS_TRACKER.md) |
+| 🔵 **Intermediate** (job-ready junior) | Build a batch pipeline end to end on Databricks and Spark: ingest → Bronze / Silver / Gold → scheduled job | 6–12, Project 1 & 2, Part D | Both course projects on GitHub with READMEs; Databricks Associate cert. Daily tracker: [INTERMEDIATE_PROGRESS_TRACKER.md](INTERMEDIATE_PROGRESS_TRACKER.md) |
+| 🟣 **Advanced** (mid / senior) | Add streaming, orchestration, one cloud in depth, CI/CD, data quality and tuning; answer design and scenario interviews | 13–24 | A streaming or CDC portfolio project; you can explain a tuning story with numbers. Daily tracker: [ADVANCED_PROGRESS_TRACKER.md](ADVANCED_PROGRESS_TRACKER.md) |
+| 🟠 **Architect** | Design a whole data platform across teams: choose technologies, justify trade-offs, plan for cost, security, reliability and governance | 25–28 | Written design docs and ADRs; designs reviewed by others. Daily tracker: [ARCHITECT_PROGRESS_TRACKER.md](ARCHITECT_PROGRESS_TRACKER.md) |
 
 > **Being honest about the architect step:** the knowledge is all listed here, but architects are trusted because they've **run pipelines in production and fixed them at 2 a.m.** Treat Part G as a map you read lightly now and study properly once you're on the job.
 
@@ -1020,7 +1020,7 @@ Prepare clear answers for:
 
 # Part H: Gap-Fill Chapters (added after the 2026 course audit)
 
-➕ Not in the course. These chapters fill the gaps found by the [course gap report](COURSE_GAP_REPORT.md) (2026-12-15): interviews, BI, a capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era data engineering, real-cloud labs and extra enterprise skills. Each has lessons, labs run locally, a mini project, exercises, solutions and interview questions. The "Start when" column in [Start Here](#start-here-can-i-start) says where each one fits.
+➕ Not in the course. These chapters fill the gaps found by the [course gap report](COURSE_GAP_REPORT.md) (2026-12-15): interviews, BI, a capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era data engineering, real-cloud labs and extra enterprise skills. Each has lessons, labs run locally, a mini project, exercises, solutions and interview questions. The "Start when" column in [Start Here](#start-here-can-i-start) says where each one fits. Track them daily in [GAP_FILL_PROGRESS_TRACKER.md](GAP_FILL_PROGRESS_TRACKER.md).
 
 ## Chapter 29: Interview Playbook
 
@@ -1152,6 +1152,16 @@ Build **2–3 production-grade projects** on GitHub, beyond the course projects:
 - [ ] **Weekly:** one LinkedIn post or blog post about something you learned
 - [ ] **Weekly:** one mock interview (with a friend or peer group)
 - [ ] **Monthly:** review this checklist and update progress
+
+> **Beginner level (Ch 0–5):** use [BEGINNER_PROGRESS_TRACKER.md](BEGINNER_PROGRESS_TRACKER.md) and add `--level beginner` to the command below.
+>
+> **Intermediate level (Ch 6–12):** use [INTERMEDIATE_PROGRESS_TRACKER.md](INTERMEDIATE_PROGRESS_TRACKER.md) and add `--level intermediate` to the command below.
+>
+> **Advanced level (Ch 13–24):** mark what you finished each day in [ADVANCED_PROGRESS_TRACKER.md](ADVANCED_PROGRESS_TRACKER.md), then run `python3 tools/progress.py --log "..." --hours N --push` to save and push it.
+>
+> **Architect level (Ch 25–28):** use [ARCHITECT_PROGRESS_TRACKER.md](ARCHITECT_PROGRESS_TRACKER.md) and add `--level architect` to the command above.
+>
+> **Gap-fill chapters (Ch 29–38):** use [GAP_FILL_PROGRESS_TRACKER.md](GAP_FILL_PROGRESS_TRACKER.md) and add `--level gapfill` to the command above.
 
 ---
 
