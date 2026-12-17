@@ -1,0 +1,59 @@
+== 1. Filter written last; where does Catalyst put it? ==
+== Parsed Logical Plan ==
+'Project ['order_id, 'name, 'total_amount]
++- Filter (city#3 = Mumbai)
+   +- Project [restaurant_id#4, order_id#0L, order_ts#1, order_date#2, city#3, customer_id#5, status#6, payment_method#7, items#8, total_amount#9, name#11, (total_amount#9 > 800) AS big#12]
+      +- Project [restaurant_id#4, order_id#0L, order_ts#1, order_date#2, city#3, customer_id#5, status#6, payment_method#7, items#8, total_amount#9, name#11]
+         +- Join Inner, (restaurant_id#4 = restaurant_id#10)
+            :- LogicalRDD [order_id#0L, order_ts#1, order_date#2, city#3, restaurant_id#4, customer_id#5, status#6, payment_method#7, items#8, total_amount#9], false
+            +- LogicalRDD [restaurant_id#10, name#11], false
+
+== Analyzed Logical Plan ==
+order_id: bigint, name: string, total_amount: int
+Project [order_id#0L, name#11, total_amount#9]
++- Filter (city#3 = Mumbai)
+   +- Project [restaurant_id#4, order_id#0L, order_ts#1, order_date#2, city#3, customer_id#5, status#6, payment_method#7, items#8, total_amount#9, name#11, (total_amount#9 > 800) AS big#12]
+      +- Project [restaurant_id#4, order_id#0L, order_ts#1, order_date#2, city#3, customer_id#5, status#6, payment_method#7, items#8, total_amount#9, name#11]
+         +- Join Inner, (restaurant_id#4 = restaurant_id#10)
+            :- LogicalRDD [order_id#0L, order_ts#1, order_date#2, city#3, restaurant_id#4, customer_id#5, status#6, payment_method#7, items#8, total_amount#9], false
+            +- LogicalRDD [restaurant_id#10, name#11], false
+
+== Optimized Logical Plan ==
+Project [order_id#0L, name#11, total_amount#9]
++- Join Inner, (restaurant_id#4 = restaurant_id#10)
+   :- Project [order_id#0L, restaurant_id#4, total_amount#9]
+   :  +- Filter ((isnotnull(city#3) AND (city#3 = Mumbai)) AND isnotnull(restaurant_id#4))
+   :     +- LogicalRDD [order_id#0L, order_ts#1, order_date#2, city#3, restaurant_id#4, customer_id#5, status#6, payment_method#7, items#8, total_amount#9], false
+   +- Filter isnotnull(restaurant_id#10)
+      +- LogicalRDD [restaurant_id#10, name#11], false
+
+== Physical Plan ==
+*(5) Project [order_id#0L, name#11, total_amount#9]
++- *(5) SortMergeJoin [restaurant_id#4], [restaurant_id#10], Inner
+   :- *(2) Sort [restaurant_id#4 ASC NULLS FIRST], false, 0
+   :  +- Exchange hashpartitioning(restaurant_id#4, 8), ENSURE_REQUIREMENTS, [plan_id=35]
+   :     +- *(1) Project [order_id#0L, restaurant_id#4, total_amount#9]
+   :        +- *(1) Filter ((isnotnull(city#3) AND (city#3 = Mumbai)) AND isnotnull(restaurant_id#4))
+   :           +- *(1) Scan ExistingRDD[order_id#0L,order_ts#1,order_date#2,city#3,restaurant_id#4,customer_id#5,status#6,payment_method#7,items#8,total_amount#9]
+   +- *(4) Sort [restaurant_id#10 ASC NULLS FIRST], false, 0
+      +- Exchange hashpartitioning(restaurant_id#10, 8), ENSURE_REQUIREMENTS, [plan_id=41]
+         +- *(3) Filter isnotnull(restaurant_id#10)
+            +- *(3) Scan ExistingRDD[restaurant_id#10,name#11]
+
+== 2. Parquet scan: pushed filters and pruned columns ==
+    PushedFilters: [IsNotNull(city), IsNotNull(total_amount), EqualTo(city,Mumbai), GreaterThan(total_amount,800)]
+    ReadSchema: struct<order_id:bigint,city:string,total_amount:int>]
+
+== 3. Same filter as a Python UDF ==
+    +- BatchEvalPython [<lambda>(city#27)#34], [pythonUDF0#36]
+    PushedFilters: []
+
+== 4. Whole-stage codegen markers ==
+== Physical Plan ==
+*(2) HashAggregate(keys=[city#40], functions=[sum(total_amount#46)])
++- Exchange hashpartitioning(city#40, 8), ENSURE_REQUIREMENTS, [plan_id=142]
+   +- *(1) HashAggregate(keys=[city#40], functions=[partial_sum(total_amount#46)])
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [city#40,total_amount#46] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:.../project..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<city:string,total_amount:int>
+
+

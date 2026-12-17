@@ -1,0 +1,25 @@
+
+== 1. Same decision, two audiences ==
+  for engineers  words= 56  sentences=1  words/sentence= 56.0  reading ease= -16.2  jargon=12
+      'cdc' -> say 'copying changes from the app database as they happen'
+      'dag' -> say 'the job schedule'
+      'delta' -> say 'the table format'
+      'egress' -> say 'data transfer fees'
+      'idempotent' -> say 'safe to re-run'
+      'kafka' -> say 'an event pipeline'
+      'lakehouse' -> say 'the central data store'
+      'latency' -> say 'delay'
+      'merge' -> say 'update'
+      'micro-batch' -> say 'small batches every minute'
+      'slo' -> say 'our internal target'
+      'spark' -> say 'the processing engine'
+  for the CFO    words= 62  sentences=5  words/sentence= 12.4  reading ease=  72.8  jargon=0
+  Reading ease: 60+ is plain English, below 30 is academic. The CFO version leads with the need,
+  gives two numbers the CFO cares about (money and time), names the option given up, and recommends.
+
+== 2. Translate the trade-off table ==
+  option             numbers ready    right to the rupee?     per month time to build  risk
+  Nightly batch      every 7 am       yes                       210 USD       6 weeks  low
+  Live streaming     within minutes   yes, by next morning    1,300 USD      10 weeks  higher
+  Keep spreadsheets  once a month     no                              0        1 week  people risk
+  Same facts, business words. Keep the engineering table in the design doc's appendix for reviewers.

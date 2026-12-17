@@ -1,0 +1,15 @@
+== 1. 4M orders x 1,000 restaurants ==
+    default (auto broadcast) [BroadcastHashJoin]   1.92s | stages  3 | tasks   24 | input   10.1 MB | shuffle    1.6 KB | spill       0 B | slowest stage: 4 tasks, median 0.54s, max 0.56s
+    hint merge (sort-merge) [SortMergeJoin]   1.86s | stages  4 | tasks   40 | input   10.1 MB | shuffle   25.8 MB | spill       0 B | slowest stage: 16 tasks, median 0.22s, max 0.53s
+    hint shuffle_hash [ShuffledHashJoin]   1.21s | stages  4 | tasks   40 | input   10.1 MB | shuffle   25.8 MB | spill       0 B | slowest stage: 4 tasks, median 0.40s, max 0.43s
+
+== 2. 4M orders x 200,000 customers (~1.5 MB on disk) ==
+    default [BroadcastHashJoin]          0.65s | stages  3 | tasks   24 | input   21.3 MB | shuffle     373 B | spill       0 B | slowest stage: 4 tasks, median 0.24s, max 0.24s
+    F.broadcast(customers) [BroadcastHashJoin]   0.55s | stages  3 | tasks   24 | input   21.3 MB | shuffle     373 B | spill       0 B | slowest stage: 4 tasks, median 0.25s, max 0.26s
+    hint shuffle_hash [ShuffledHashJoin]   1.03s | stages  4 | tasks   40 | input   21.3 MB | shuffle   34.5 MB | spill       0 B | slowest stage: 4 tasks, median 0.28s, max 0.30s
+
+== 3. What decides auto-broadcast: size estimate vs threshold (10 MB default) ==
+    restaurants  estimated    13.4 KB  -> broadcastable
+    customers    estimated   787.3 KB  -> broadcastable
+    orders       estimated    40.4 MB  -> too big
+    note: the estimate is the IN-MEMORY size Spark predicts from file size and types, not the compressed file size

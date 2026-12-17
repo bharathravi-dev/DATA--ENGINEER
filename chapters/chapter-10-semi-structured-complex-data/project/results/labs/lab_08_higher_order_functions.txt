@@ -1,0 +1,34 @@
+== 1. transform / filter / exists / forall / aggregate ==
++--------+---------------------+------------+---------+----------+------------+
+|order_id|line_totals          |premium_skus|any_addon|all_single|basket_total|
++--------+---------------------+------------+---------+----------+------------+
+|1       |[140.0]              |[]          |true     |false     |140.0       |
+|2       |[120.0]              |[]          |false    |false     |120.0       |
+|3       |[120.0]              |[]          |false    |false     |120.0       |
+|4       |[60.0]               |[]          |false    |true      |60.0        |
+|5       |[160.0, 150.0, 340.0]|[PD-BUTTER] |true     |false     |650.0       |
++--------+---------------------+------------+---------+----------+------------+
+only showing top 5 rows
+== 2. Same in SQL lambda syntax ==
++--------+------------+--------+
+|order_id|basket_total|names   |
++--------+------------+--------+
+|1       |140.0       |[PONGAL]|
+|2       |120.0       |[RAITA] |
+|3       |120.0       |[COKE]  |
++--------+------------+--------+
+
+== 3. Basket total: HOF vs explode+groupBy vs Python UDF (best of 3) ==
+    orders: 160000
+    aggregate() HOF    0.29 s
+    explode + groupBy  0.35 s
+    Python UDF         0.96 s
+    (explode+groupBy multiplies rows and shuffles; the HOF stays inside each row, no shuffle)
+
+== 4. Other array functions worth knowing ==
++---------+---------+---+---+---------+------+---+---------------+
+|d        |u        |i  |e  |f        |s     |j  |seq            |
++---------+---------+---+---+---------+------+---+---------------+
+|[1, 2, 3]|[1, 2, 3]|[2]|[1]|[1, 2, 3]|[2, 3]|a|b|[1, 2, 3, 4, 5]|
++---------+---------+---+---+---------+------+---+---------------+
+

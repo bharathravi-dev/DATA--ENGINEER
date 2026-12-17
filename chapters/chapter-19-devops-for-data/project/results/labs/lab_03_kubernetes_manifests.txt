@@ -1,0 +1,46 @@
+== 1. kubectl can generate manifests without a cluster (a quick way to get the YAML right) ==
+$ /home/user/tools/kubectl create job foodrun-etl-manual --image=foodrun-etl:1.0.0 --dry-run=client -o yaml -- foodrun-etl --input /data/orders.csv
+  apiVersion: batch/v1
+  kind: Job
+  metadata:
+    name: foodrun-etl-manual
+  spec:
+    template:
+      metadata: {}
+      spec:
+        containers:
+        - command:
+          - foodrun-etl
+          - --input
+          - /data/orders.csv
+          image: foodrun-etl:1.0.0
+          name: foodrun-etl-manual
+          resources: {}
+        restartPolicy: Never
+  status: {}
+$ /home/user/tools/kubectl create cronjob foodrun-etl-nightly --image=foodrun-etl:1.0.0 --schedule=30 2 * * * --dry-run=client -o name
+  cronjob.batch/foodrun-etl-nightly
+
+== 2. the production manifest: objects in k8s/foodrun-etl.yaml ==
+    v1         Namespace  -             foodrun-data
+    v1         ConfigMap  foodrun-data  foodrun-etl-config
+    v1         Secret     foodrun-data  foodrun-db
+    batch/v1   CronJob    foodrun-data  foodrun-etl-nightly
+    (kubectl apply --dry-run=client still needs a cluster for API discovery; with one, add --dry-run=server
+    to validate against the real schema and admission policies without creating anything)
+
+== 3. policy checks (what Kyverno / OPA Gatekeeper / conftest enforce in CI or at admission) ==
+$ /home/user/venv-cloud/bin/python /home/user/work/chapters/chapter-19-devops-for-data/project/k8s_policy.py /home/user/work/chapters/chapter-19-devops-for-data/project/k8s/foodrun-etl.yaml /home/user/work/chapters/chapter-19-devops-for-data/project/k8s/bad-job.yaml
+  ok   /home/user/work/chapters/chapter-19-devops-for-data/project/k8s/foodrun-etl.yaml CronJob/foodrun-etl-nightly
+  FAIL /home/user/work/chapters/chapter-19-devops-for-data/project/k8s/bad-job.yaml Job/quick-fix
+       - container etl: image 'foodrun-etl:latest' is not pinned (use a version tag or digest)
+       - container etl: no resource requests/limits
+       - container etl: may run as root (set runAsNonRoot)
+       - container etl: env FOODRUN_DSN has a literal secret (use secretKeyRef)
+
+Kubernetes objects a data engineer meets:
+  Pod (one or more containers) < Deployment (long-running, replicas, rolling updates) | Job (run to completion)
+  | CronJob (Jobs on a schedule) ; Service (stable network name) ; ConfigMap / Secret (configuration) ;
+  PersistentVolumeClaim (storage) ; ServiceAccount (identity, bound to a cloud role via IRSA / workload identity)
+Data tools that run on Kubernetes: Spark (spark-submit --master k8s://, Spark Operator), Airflow KubernetesExecutor
+and KubernetesPodOperator, Kafka (Strimzi), Flink operator, Trino. Managed: EKS, AKS, GKE.

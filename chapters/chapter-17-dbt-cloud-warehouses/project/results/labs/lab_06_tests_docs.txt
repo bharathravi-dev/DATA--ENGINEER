@@ -1,0 +1,32 @@
+== clean data: dbt build ==
+    Done. PASS=32 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=33
+
+== the ingestion tool lands 3 bad rows (negative amount, unknown status, unknown customer) ==
+    4 of 7 FAIL 1 positive_value_stg_orders_amount_rupees .......................... [FAIL 1 in 0.17s]
+    1 of 7 FAIL 1 accepted_values_stg_orders_status__placed__delivered__cancelled__refunded  [FAIL 1 in 0.18s]
+    2 of 7 FAIL 1 assert_mart_revenue_matches_orders ............................... [FAIL 1 in 0.22s]
+    5 of 7 FAIL 1 relationships_stg_orders_customer_id__customer_id__ref_stg_customers_  [FAIL 1 in 0.14s]
+    Done. PASS=3 WARN=0 ERROR=4 SKIP=0 NO-OP=0 REUSED=0 TOTAL=7
+    exit code 1: a CI job or Airflow task would fail here
+
+== store_failures: the failing rows are saved in schema test_failures ==
+    test_failures.accepted_values_stg_orders_ee7058958138399a3ef7d6643c10cb65: 1 row(s) -> ('lost_in_space', 1)
+    test_failures.assert_mart_revenue_matches_orders: 1 row(s) -> (2141761.35, 2141881.35)
+    test_failures.positive_value_stg_orders_amount_rupees: 1 row(s) -> (900001, 1, 1, datetime.datetime(2026, 3, 5, 12, 0), datetime.date(2026, 3, 5), -5.0, 'delivered', 'upi', datetime.datetime(2026, 3, 5, 12, 0))
+    test_failures.relationships_stg_orders_96411fe0c89b49c3f4da955dfd358ba0: 1 row(s) -> (99999,)
+
+== unit test (fixed input rows -> expected output, no warehouse data needed) ==
+    1 of 1 PASS stg_orders::test_stg_orders_converts_cents_and_lowercases_status ... [PASS in 0.12s]
+    Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+
+== source freshness (_loaded_at vs now) ==
+    1 of 3 ERROR STALE freshness of foodrun_app.customers .......................... [ERROR STALE in 0.04s]
+    2 of 3 ERROR STALE freshness of foodrun_app.orders ............................. [ERROR STALE in 0.05s]
+    3 of 3 ERROR STALE freshness of foodrun_app.restaurants ........................ [ERROR STALE in 0.05s]
+    (the sample data was 'loaded' in March 2026, so every source is stale today)
+
+== docs: dbt docs generate writes manifest.json + catalog.json (dbt docs serve shows the site and lineage graph) ==
+    Catalog written to /home/user/work/chapters/chapter-17-dbt-cloud-warehouses/project/foodrun_dbt/target/catalog.json
+    catalog: 31 relations documented; manifest: 33 nodes, 1 exposure
+    fct_orders description (from a docs block): 'One row per order, incrementally maintained.'
+    fct_orders depends on: ['model.foodrun.int_orders_enriched']

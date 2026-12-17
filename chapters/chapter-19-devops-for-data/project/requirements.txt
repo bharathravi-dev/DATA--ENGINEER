@@ -1,0 +1,8 @@
+# Chapter 19 lab tooling (the app's own dependencies are in app/pyproject.toml).
+# Also needed: Docker (Docker Desktop / Colima / Podman with docker CLI) and Terraform >= 1.10.
+moto[server,s3,iam,glue,sts]>=5.1
+boto3>=1.35
+pyyaml>=6
+pytest>=8
+ruff>=0.6
+-e ./app[dev]

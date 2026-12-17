@@ -1,0 +1,8 @@
+work/
+foodrun_dbt/target/
+foodrun_dbt/logs/
+foodrun_dbt/dbt_packages/
+foodrun_dbt/.user.yml
+logs/
+__pycache__/
+.pytest_cache/

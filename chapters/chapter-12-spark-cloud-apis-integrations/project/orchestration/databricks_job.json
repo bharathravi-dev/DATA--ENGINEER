@@ -1,0 +1,48 @@
+{
+  "name": "foodrun-daily-revenue",
+  "tags": {"team": "data-eng", "cost_center": "foodrun-analytics"},
+  "schedule": {"quartz_cron_expression": "0 30 1 * * ?", "timezone_id": "Asia/Kolkata", "pause_status": "UNPAUSED"},
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 7200,
+  "email_notifications": {"on_failure": ["data-alerts@example.com"]},
+  "parameters": [{"name": "run_date", "default": "{{job.start_time.iso_date}}"}],
+  "job_clusters": [
+    {
+      "job_cluster_key": "etl",
+      "new_cluster": {
+        "spark_version": "16.4.x-scala2.13",
+        "node_type_id": "m6gd.xlarge",
+        "autoscale": {"min_workers": 2, "max_workers": 8},
+        "runtime_engine": "PHOTON",
+        "aws_attributes": {"availability": "SPOT_WITH_FALLBACK", "first_on_demand": 1},
+        "spark_conf": {"spark.sql.shuffle.partitions": "auto"}
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "ingest_ratings_api",
+      "job_cluster_key": "etl",
+      "python_wheel_task": {"package_name": "foodrun_pipelines", "entry_point": "ingest_ratings", "parameters": ["--run-date", "{{job.parameters.run_date}}"]},
+      "max_retries": 2, "min_retry_interval_millis": 300000
+    },
+    {
+      "task_key": "ingest_orders_jdbc",
+      "job_cluster_key": "etl",
+      "notebook_task": {"notebook_path": "/Repos/foodrun/pipelines/ingest_orders", "base_parameters": {"run_date": "{{job.parameters.run_date}}"}},
+      "max_retries": 2, "min_retry_interval_millis": 300000
+    },
+    {
+      "task_key": "build_gold",
+      "depends_on": [{"task_key": "ingest_ratings_api"}, {"task_key": "ingest_orders_jdbc"}],
+      "job_cluster_key": "etl",
+      "spark_python_task": {"python_file": "pipelines/build_gold.py", "parameters": ["--run-date", "{{job.parameters.run_date}}"]}
+    },
+    {
+      "task_key": "quality_checks",
+      "depends_on": [{"task_key": "build_gold"}],
+      "job_cluster_key": "etl",
+      "sql_task": {"file": {"path": "checks/gold_checks.sql"}, "warehouse_id": "<sql-warehouse-id>"}
+    }
+  ]
+}

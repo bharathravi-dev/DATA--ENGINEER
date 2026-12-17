@@ -1,0 +1,20 @@
+== 1. What the Kafka source gives you ==
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+
+
+== 2. Bronze: raw records into Delta in 4 micro-batches [98, 99, 98, 6] (maxOffsetsPerTrigger=100) ==
+    rows 301, per partition [(0, 119), (1, 87), (2, 95)]
+
+== 3. Silver: parsed from the bronze Delta stream: 300 rows (the bad record has order_id NULL and was filtered) ==
+    [Row(order_id=1, city='Chennai', amount=237.0, ts=datetime.datetime(2026, 3, 1, 10, 1), offset=0), Row(order_id=2, city='Mumbai', amount=274.0, ts=datetime.datetime(2026, 3, 1, 10, 2), offset=0)]
+
+== 4. Kafka as a sink: big orders to another topic (needs key/value columns) ==
+    97 records in foodrun.orders-big.lab14 (orders with amount >= 1000: 97)
+    Kafka sink is at-least-once: a retried micro-batch can write duplicates. Delta sinks are exactly-once.

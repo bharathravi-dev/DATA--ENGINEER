@@ -1,0 +1,25 @@
+== Day 1: first (full) load ==
+  ratings API : from None -> fetched  2500 in 14 requests | silver inserted 2500, updated 0
+  orders JDBC : 1=1 -> fetched 200000 | silver inserted 200000, updated 0 | 4 JDBC partitions
+  state saved : {'ratings_watermark': '2026-03-01T06:41:40Z', 'orders_watermark': '2026-03-01 23:59:59'}
+
+== Day 2: partner changes 300 ratings + 50 new restaurants; app adds 50k orders, refunds 2k old ones ==
+  ratings API : from 2026-03-01T06:31:40Z -> fetched   880 in 5 requests | silver inserted 50, updated 300
+  orders JDBC : updated_at > '2026-03-01 23:49:59' -> fetched  53311 | silver inserted 50000, updated 2000 | 4 JDBC partitions
+
+== Day 2 again (re-run after a 'failure'): nothing new, nothing doubled ==
+  ratings API : from 2026-03-02T05:55:50Z -> fetched   350 in 2 requests | silver inserted 0, updated 0
+  orders JDBC : updated_at > '2026-03-02 23:49:55' -> fetched    368 | silver inserted 0, updated 0 | 4 JDBC partitions
+
+== Checks against the sources ==
+  silver.orders rows 250000 (source 250000) | duplicates by order_id: 0
+  refunded orders now REFUNDED in silver: 2000 of 2000
+  silver.ratings rows 2550 (partner has 2550) | bronze.ratings rows (all raw pulls) 3730
+  gold delivered orders 198178 vs source 198178 | revenue 156750682.04 vs source 156750682.04 | match: True
+  gold sample:
+    2026-03-01 restaurant  65: 366 orders, revenue 294826.57, rating 2.7 (low)
+    2026-03-01 restaurant  55: 359 orders, revenue 291787.46, rating 3.4 (low)
+    2026-03-01 restaurant 299: 361 orders, revenue 289485.17, rating 4.2 (good)
+== tests ==
+.......                                                                  [100%]
+7 passed in 43.29s

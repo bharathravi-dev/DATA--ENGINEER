@@ -1,0 +1,13 @@
+query                                                      layout      row groups  MB scanned
+SELECT * (all columns, no filter)                          unsorted      24 / 24         21.2
+SELECT * (all columns, no filter)                          clustered     24 / 24         20.8
+SELECT sum(amount) (one column)                            unsorted      24 / 24         11.9
+SELECT sum(amount) (one column)                            clustered     24 / 24         11.9
+... WHERE order_date = '2026-03-15'                        unsorted      24 / 24         12.7
+... WHERE order_date = '2026-03-15'                        clustered      1 / 24          0.5
+... WHERE order_date = '2026-03-15' AND city = 'Pune'      unsorted      24 / 24         13.2
+... WHERE order_date = '2026-03-15' AND city = 'Pune'      clustered      1 / 24          0.5
+
+At BigQuery on-demand pricing (USD 6.25 per TiB scanned, ⚠️ VERIFY current price), scanning 1 TiB vs the
+clustered date+city slice above is the difference between dollars and fractions of a cent per query.
+Columnar storage skips unneeded columns; partitioning/clustering skips blocks. Both cut cost and time.

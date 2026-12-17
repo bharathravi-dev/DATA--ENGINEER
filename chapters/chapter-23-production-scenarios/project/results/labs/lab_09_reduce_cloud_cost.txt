@@ -1,0 +1,29 @@
+
+== 1. where the money goes (one month) ==
+  compute $250,572 (97%), storage $7,314 (3%), total $257,886
+       kind  jobs      usd
+      batch    29 158957.0
+     stream     5  66355.0
+interactive     6  25260.0
+   team     usd
+    ops 82793.0
+     ml 72989.0
+ growth 60645.0
+finance 34145.0
+  Without tags per team/job you can't do this breakdown: tagging is step zero (Ch 26).
+
+== 2. size each saving from the data ==
+  $   58,410  22.6%  spot workers for batch (on-demand driver)
+  $   55,873  21.7%  hourly jobs that only feed daily reports -> daily
+  $   48,459  18.8%  delete jobs nobody reads (0 consumers in 30 days)
+  $   40,858  15.8%  right-size low-CPU batch jobs (halve workers if CPU < 35%)
+  $   15,597   6.0%  auto-terminate idle interactive clusters
+  $    3,482   1.4%  bronze older than 30 days -> cool tier; expire old snapshots (VACUUM)
+  (Savings overlap: spot and right-sizing on the same job don't simply add. Apply in order and recompute.)
+
+== 3. a plan to reach 30%, cheapest-risk first ==
+  + auto-terminate idle interactive clusters                           cumulative  6.0%
+  + delete jobs nobody reads (0 consumers in 30 days)                  cumulative 22.0%
+  + bronze older than 30 days -> cool tier; expire old snapshots (VACUUM) cumulative 23.2%
+  + spot workers for batch (on-demand driver)                          cumulative 42.4%
+  plan saves about $109,395/month (42%); check SLAs after each step; set budgets and alerts so it stays saved

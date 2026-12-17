@@ -1,0 +1,13 @@
+== run failed ==
+    too_slow                     failed           try 1  3.1s
+    always_fails                 failed           try 2  0.1s
+    flaky_api_call               success          try 3  0.1s
+
+== callbacks (stand-ins for Slack / PagerDuty) ==
+    ALERT(retry) always_fails try 1 failed: bad input file: column 'amount' missing
+    ALERT(retry) flaky_api_call try 1 failed: partner API timeout (attempt 1)
+    ALERT(failure) too_slow gave up after try 1: post to Slack/PagerDuty here
+    ALERT(failure) always_fails gave up after try 2: post to Slack/PagerDuty here
+    ALERT(retry) flaky_api_call try 2 failed: partner API timeout (attempt 2)
+    flaky_api_call succeeded on attempt 3
+    success callback: flaky_api_call

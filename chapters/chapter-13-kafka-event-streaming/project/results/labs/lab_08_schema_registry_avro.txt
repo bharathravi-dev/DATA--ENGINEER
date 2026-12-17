@@ -1,0 +1,17 @@
+== 1. Register v1, then evolve ==
+    v1 registered with id 1
+    v2 (+ optional coupon_code with default null) accepted, id 2
+    v3 (+ delivery_fee without default) REJECTED: incompatible with v2: ["new field 'delivery_fee' has no default"]
+    v3 (city string -> int) REJECTED: incompatible with v2: ["field 'city' changed type string -> int"]
+
+== 2. Size: Avro binary vs JSON for the same record ==
+    JSON 86 bytes vs Avro 28 bytes (5 of them are the header); field names aren't repeated in Avro
+    header bytes: 00 00 00 00 01 -> magic 0, schema id 1
+
+== 3. Through Kafka: old and new producers write, a v2 consumer reads both ==
+    written with schema id 1, read as v2: {'order_id': 1234567, 'restaurant_id': 42, 'total_amount': 349.5, 'city': 'Bengaluru', 'coupon_code': None}
+    written with schema id 2, read as v2: {'order_id': 1234568, 'restaurant_id': 42, 'total_amount': 349.5, 'city': 'Bengaluru', 'coupon_code': 'FIRST50'}
+    The v1 message gets coupon_code=None from the default: that's what BACKWARD compatibility buys.
+
+    Compatibility modes: BACKWARD (default; upgrade consumers first), FORWARD (upgrade producers first),
+    FULL (both), *_TRANSITIVE (against all versions, not just the last), NONE.

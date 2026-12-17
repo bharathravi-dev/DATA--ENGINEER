@@ -1,0 +1,28 @@
+== nightly ETL: 20 workers x 3 h ==
+    all on-demand                                              USD    1,440/month  ( 100%)
+    driver + 2 workers on-demand, 18 workers spot              USD      873/month  (  61%)
+    spot + right-sized to 12 workers (job was I/O bound)       USD      622/month  (  43%)
+    Risk: spot nodes can be reclaimed with ~2 min notice (AWS) / 30 s (GCP, Azure). Spark recomputes lost tasks,
+    so keep the DRIVER on-demand, use spot for stateless workers, enable fallback to on-demand, and avoid spot for
+    streaming jobs with tight latency SLAs.
+
+== interactive cluster used by analysts 09:00-18:00 on workdays ==
+    8 nodes, never terminated                                          USD    4,608/month
+    8 nodes, auto-terminate after 30 min idle (workday hours only)     USD    1,267/month
+    autoscale 2-8 nodes + auto-terminate                               USD      634/month
+    Or a serverless SQL warehouse / serverless compute: billed per use, starts in seconds.
+
+== storage: 200 TB of raw order files, growing 5 TB/month, rarely read after 30 days ==
+    everything in hot storage                                   USD    4,600/month
+    lifecycle: 30 d hot -> IA, 90 d -> archive-instant, 1 y -> deep USD      559/month
+    Watch out: retrieval fees, minimum storage durations (early deletion charges), per-object transition fees
+    (millions of tiny files can cost more to transition than they save: compact first), and deep-archive
+    restore times of hours. Keep curated Parquet/Delta in hot; tier the raw landing zone.
+
+Checklist that applies on AWS, Azure and GCP:
+  compute  spot for workers, right-size (look at CPU/memory/spill metrics), autoscaling, auto-termination,
+           serverless for spiky work, reserved/savings plans for the steady baseline
+  storage  lifecycle tiers, delete temp/staging data, compact small files, compress (Parquet + zstd/snappy)
+  network  keep compute in the same region as data (cross-region and internet egress cost money), use private
+           endpoints / gateway endpoints (S3 gateway endpoints are free; NAT gateway data processing is not)
+  people   tags/labels on every resource, budgets and alerts, a monthly cost review per team (FinOps)

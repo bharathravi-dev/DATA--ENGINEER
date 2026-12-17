@@ -1,0 +1,51 @@
+== 1. A string column holding JSON ==
++--------------------------------------------------------------------------------------------------------------+
+|                                                                                                          json|
++--------------------------------------------------------------------------------------------------------------+
+|{"event_id": "e-000001", "event_type": "order_placed", "event_ts": "2026-03-03T06:40:12Z", "order": {"order...|
++--------------------------------------------------------------------------------------------------------------+
+only showing top 1 row
+== 2. get_json_object: pull one field with a JSONPath, no schema ==
++--------+---------+---------+----------+
+|order_id|     city|first_sku|experiment|
++--------+---------+---------+----------+
+|       1|  Chennai|CT-PONGAL|      NULL|
+|       2|Hyderabad| BR-RAITA|      NULL|
+|       3|   Mumbai|  PZ-COKE|      NULL|
++--------+---------+---------+----------+
+only showing top 3 rows
+    (every result is a STRING)
+== 3. schema_of_json + from_json: parse once with a schema ==
+    schema_of_json(sample): STRUCT<event_id: STRING, event_ts: STRING, event_type: STRING, order: STRUCT<customer: STRUCT<address: STRUCT<geo: STRUC ...
+    parsed columns: ['event_id', 'event_ts', 'event_type', 'order', 'tags']
+    does the inferred schema contain 'experiment'? False -> the first event had no experiment tag, so tags.experiment is LOST for all 5000 rows
+
+== 4. from_json with a bad row: NULL (PERMISSIVE), or an error (FAILFAST) ==
++----------------+------+
+|json            |p     |
++----------------+------+
+|{"order_id": 1} |{1}   |
+|{"order_id": "x"|{NULL}|
++----------------+------+
+
+    FAILFAST -> Py4JJavaError [MALFORMED_RECORD_IN_PARSING.WITHOUT_SUGGESTION] Malformed records are detected in record parsing: [null].
+
+== 5. to_json: struct back to a string (for Kafka, APIs, logs) ==
++------------------------------------------+
+|payload                                   |
++------------------------------------------+
+|{"order_id":1,"payment":{"method":"CASH"}}|
+|{"order_id":2,"payment":{"method":"CARD"}}|
++------------------------------------------+
+only showing top 2 rows
+== 6. VARIANT (Spark 4.0): parse once, query any path, no schema ==
+    type: [('v', 'variant')]
++--------+-----------+-------------+
+|order_id|first_price|   experiment|
++--------+-----------+-------------+
+|       5|       80.0| new_checkout|
+|       6|      250.0|free_delivery|
+|      10|      299.0| new_checkout|
++--------+-----------+-------------+
+only showing top 3 rows
+    schema_of_variant: OBJECT<event_id: STRING, event_ts: STRING, event_type: STRING, order: OBJECT<customer: OBJECT<address: OBJECT<geo: OBJEC ...

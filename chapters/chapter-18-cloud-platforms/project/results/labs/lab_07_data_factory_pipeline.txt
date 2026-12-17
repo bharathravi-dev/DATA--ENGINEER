@@ -1,0 +1,31 @@
+== setup: a control list of cities, and one CSV per city in the landing container (as a partner SFTP drop would) ==
+    landing: ['Bengaluru/orders_20260301.csv', 'Chennai/orders_20260301.csv', 'Delhi/orders_20260301.csv', 'Mumbai/orders_20260301.csv', 'Pune/orders_20260301.csv']
+
+== the trigger computes runDate = yesterday of the scheduled time ==
+    @formatDateTime(addDays(trigger().scheduledTime, -1), 'yyyy-MM-dd')
+    scheduledTime 2026-03-02T02:00:00 -> runDate 2026-03-01
+
+== dynamic content in the Copy activity, evaluated for item {city: 'Pune'} ==
+    @concat(item().city, '/orders_', formatDateTime(pipeline().parameters.runDate, 'yyyyMMdd'), '.csv')
+      -> Pune/orders_20260301.csv
+    @concat('raw/orders/ingest_date=', pipeline().parameters.runDate, '/city=', toLower(item().city), '/orders.csv')
+      -> raw/orders/ingest_date=2026-03-01/city=pune/orders.csv
+
+== run the pipeline ==
+  Lookup   LookupCities: 5 rows from control/cities.json
+  ForEach  ForEachCity: 5 items, up to 4 in parallel
+  Copy     landing/Delhi/orders_20260301.csv  ->  lake/raw/orders/ingest_date=2026-03-01/city=delhi/orders.csv  (8651 bytes)
+  Copy     landing/Pune/orders_20260301.csv  ->  lake/raw/orders/ingest_date=2026-03-01/city=pune/orders.csv  (10974 bytes)
+  Copy     landing/Chennai/orders_20260301.csv  ->  lake/raw/orders/ingest_date=2026-03-01/city=chennai/orders.csv  (11373 bytes)
+  Copy     landing/Mumbai/orders_20260301.csv  ->  lake/raw/orders/ingest_date=2026-03-01/city=mumbai/orders.csv  (10193 bytes)
+  Copy     landing/Bengaluru/orders_20260301.csv  ->  lake/raw/orders/ingest_date=2026-03-01/city=bengaluru/orders.csv  (11178 bytes)
+
+    rows in lake/raw/orders/ingest_date=2026-03-01/: 1000 (source 1000) -> match: True
+
+On Azure the same JSON is authored in ADF Studio (or deployed from git via ARM/Bicep/Terraform). The pieces:
+  linked service = connection (storage account, SQL DB, via managed identity + Key Vault secrets)
+  dataset        = a parameterized pointer to data in a linked service (container + path + format)
+  activity       = Copy / Lookup / ForEach / If / Databricks notebook or job / stored procedure / web ...
+  integration runtime = where it runs: Azure IR (managed), self-hosted IR (reach on-prem), Azure-SSIS IR
+  trigger        = schedule, tumbling window (backfill-friendly, one run per window), storage event, custom event
+⚠️ NOT RUN on Azure: adf_runner.py implements only what this pipeline uses.

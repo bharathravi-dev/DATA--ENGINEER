@@ -1,0 +1,43 @@
+name: foodrun
+version: "1.0.0"
+config-version: 2
+profile: foodrun
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  min_order_rupees: 0          # orders at or below this are excluded from revenue (dbt run --vars '{min_order_rupees: 100}')
+
+models:
+  foodrun:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  foodrun:
+    +schema: reference
+
+snapshots:
+  foodrun:
+    +schema: snapshots
+
+data_tests:
+  foodrun:
+    +store_failures: true      # failing rows are saved in a table you can query
+    +schema: test_failures
+
+flags:
+  send_anonymous_usage_stats: false

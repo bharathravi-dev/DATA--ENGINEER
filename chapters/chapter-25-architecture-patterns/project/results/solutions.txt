@@ -1,0 +1,31 @@
+
+-- Exercise 1: speed layer with refunds but still no QA exclusion: the gap is exactly QA revenue
+  speed 16,676,616.93  truth 16,511,250.06  gap 165,366.87  QA revenue 165,366.87
+
+-- Exercise 3: reject orders for unknown restaurants; reconciliation still balances
+  bronze 9912 = rejects 17 + silver 9895
+
+-- Exercise 5: a restaurants.menu_items product that passes every policy
+  issues: none
+
+-- Exercise 8: delete in Delta and Iceberg, then time travel to before the delete
+  Delta: 100 -> 83   Iceberg: 100 -> 83
+
+-- Exercise 9: SUM and COUNT roll up; AVG doesn't
+  Pune true avg 491.61; from sum/count 491.61; avg of minute avgs 522.26
+
+-- Exercise 10: the engineer cost at which BUILD beats managed SaaS at 50M rows/month
+  build beats SaaS at 50M rows/month when a loaded engineer-year costs under about 79,472 USD (illustrative prices)
+
+-- Exercise 13: add gmv and refund_rate to the semantic layer
+  gmv 6,401,761.76  net 5,295,914.81  refund rate 2.013%
+
+-- Exercise 14: classify six contract changes
+  a: add optional column 'coupon_code' compatible
+  b: drop column 'city'              BREAKING
+  c: amount float -> string          BREAKING
+  d: order_id int -> bigint          compatible
+  e: stop sending 'cancelled'        compatible
+  f: raise amount max to 100000      BREAKING
+
+all checked solutions passed

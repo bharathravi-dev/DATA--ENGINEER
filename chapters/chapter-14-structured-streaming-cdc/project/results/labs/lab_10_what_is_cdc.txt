@@ -1,0 +1,24 @@
+== initial load: 3 restaurants ==
+
+== changes made in the source between two syncs ==
+    update 1 rating 4.3
+    update 1 rating 2.0
+    update 1 rating 4.5
+    delete 3
+    insert 4 Momo Point
+
+== query-based CDC: SELECT * FROM restaurants WHERE updated_at > last_watermark ==
+    (1, 'Dosa Corner', 'Pune', 4.5, '2026-03-01 10:00:06')
+    (4, 'Momo Point', 'Pune', 4.0, '2026-03-01 10:00:07')
+    Sees only the CURRENT state of changed rows: restaurant 1 once (4.5), restaurant 4.
+    Misses: the delete of 3 (the row is gone), the intermediate 4.3 and 2.0, and any change that doesn't touch
+    updated_at. It also loads the source DB with repeated queries.
+
+== log-based CDC: read the database's change log after LSN 3 ==
+    lsn  4 op=u before=4.1 after=('Dosa Corner', 4.3)
+    lsn  5 op=u before=4.3 after=('Dosa Corner', 2.0)
+    lsn  6 op=u before=2.0 after=('Dosa Corner', 4.5)
+    lsn  7 op=d before=3.9 after=None
+    lsn  8 op=c before=None after=('Momo Point', 4.0)
+    Every change in commit order, deletes included, with before and after images, without querying the table.
+    That's what Debezium reads from Postgres' WAL / MySQL's binlog (here: SQLite triggers stand in for the WAL).

@@ -1,0 +1,18 @@
+
+== v1: crash on any error ==
+  stopped at offset 2 after 2 messages: Transient: enrichment API 503
+
+== v2: retry every error forever (capped here at 1,000 tries) ==
+  blocked at offset 237 after 237 messages: a poison message never succeeds, and the
+  partition's consumer lag grows until someone notices. Freshness SLO gone (lesson 04).
+
+== v3: classify, retry with exponential backoff + jitter, dead-letter the rest ==
+  processed 9,947, retries 626, simulated backoff 227 s total, DLQ 53 {'exhausted': 1, 'poison': 52}
+  Every message is accounted for: processed + dead-lettered = input. The stream never stopped.
+  A DLQ record keeps the original message, the error and the attempt count, e.g.:
+  {"msg": {"offset": 2, "order_id": 2, "amount": 850.23, "city": "Pune"}, "error": "enrichment API 503", "kind": "exhausted", "tries": 5}
+
+== Fix the parser, replay the DLQ ==
+  replayed 53 of 53; still failing 0
+  Rules: alert on DLQ growth (it's an SLI), give the DLQ an owner, make the sink idempotent so a replay
+  can't double-count (lab 04), and keep DLQ records long enough to fix the bug and replay.

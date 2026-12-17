@@ -1,0 +1,34 @@
+# SodaCL checks for one day's orders (table orders_day). Run by lab 03; in production: soda scan -d foodrun -c configuration.yml orders.yml
+checks for orders_day:
+  # volume
+  - row_count between 800 and 2500
+  # schema: fail if a required column disappears or changes type, warn on new columns
+  - schema:
+      fail:
+        when required column missing: [order_id, customer_id, city, amount, status, ordered_at]
+        when wrong column type:
+          order_id: bigint
+          amount: double
+      warn:
+        when forbidden column present: [email, phone]
+  # completeness, with warn and fail levels
+  - missing_percent(city):
+      warn: when > 0.5%
+      fail: when > 2%
+  # uniqueness
+  - duplicate_count(order_id) = 0
+  # validity
+  - invalid_count(status) = 0:
+      valid values: [delivered, cancelled, refunded]
+  - min(amount) > 0
+  - failed rows:
+      name: delivered before ordered
+      fail condition: delivered_at < ordered_at
+      warn: when > 0
+      fail: when > 20
+  # consistency with another table
+  # (reference checks are pass/fail only; this one fails on a handful of orphans every day: see the lesson)
+  - values in (customer_id) must exist in customers (customer_id):
+      name: customer exists
+  # freshness: newest order must be recent relative to ${NOW}
+  - freshness(ordered_at) < 1d

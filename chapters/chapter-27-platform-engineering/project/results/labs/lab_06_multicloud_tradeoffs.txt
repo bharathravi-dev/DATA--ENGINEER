@@ -1,0 +1,30 @@
+
+== A. Data gravity: an analytics team in cloud B reads FoodRun's lake in cloud A ==
+  pattern                                               GB moved/month  egress/month
+  dashboards scan 200 GB of Gold, 30x a day                    180,000        16,200
+  ML training reads 5 TB of features weekly                     20,000         1,800
+  replicate Gold once (300 GB) + daily delta (10 GB)               600            54
+  replicate whole lake (30 TB) + daily delta (1 TB)             60,000         5,400
+  Querying across clouds repeatedly costs far more than replicating the small, hot subset once
+  (Gold replica incl. storage: about 61/month vs 16,200 for remote dashboards).
+  Compute goes to the data, not the other way round. Zero-copy sharing protocols help but still bill egress.
+
+== B. What 'run on every cloud' really costs ==
+  item                                          1 cloud  2 clouds
+  platform engineers to keep 2 stacks equal           3       6.0
+  IaC modules per cloud                               1       2.0
+  security baselines + audits                         1       2.0
+  on-call rotations                                   1       2.0
+  training / hiring breadth                           1       1.5
+  Using lowest-common-denominator services to stay portable also means giving up each cloud's best
+  managed services, which is usually where the productivity was.
+
+== C. A decision rule ==
+  regulation or a customer contract requires it (data residency, sovereign cloud)    -> yes
+  an acquisition brought a second cloud                                              -> yes
+  one specific service is far better elsewhere (e.g. an AI service)                  -> for that workload only
+  on-prem data must stay on-prem (hybrid)                                            -> yes
+  'avoid lock-in' in general                                                         -> no
+  negotiating leverage with the vendor                                               -> rarely worth a second platform
+  Default: one primary cloud, open formats (Delta/Iceberg) and IaC for the exit plan; add a second
+  cloud for a named reason, scoped to the workloads that need it. Record it in an ADR (Ch 25).

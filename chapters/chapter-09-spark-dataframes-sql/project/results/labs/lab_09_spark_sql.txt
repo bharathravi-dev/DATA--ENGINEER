@@ -1,0 +1,33 @@
+== 1. SQL on a temp view (top restaurant per city) ==
++---------+----------------+---------+---+
+|     city|            name|  revenue|rnk|
++---------+----------------+---------+---+
+|   Mumbai|    Slice Street|1117211.0|  1|
+|Hyderabad|Biryani Junction|1038278.0|  1|
+|Bangalore|    Punjab Dhaba| 685681.0|  1|
+|  Chennai| Chennai Tiffins| 234371.0|  1|
++---------+----------------+---------+---+
+
+== 2. SQL result is a DataFrame; DataFrame becomes a view ==
++---+
+|  n|
++---+
+|  2|
++---+
+
+    spark.sql(...) and spark.table(...) return: DataFrame
+== 3. Same plan either way ==
+    optimized plans identical (ignoring ids/aliases)? True
+
+== 4. Temp view vs global temp view ==
+    new session sees temp view 'orders'?           False
+    new session sees global_temp.g_orders? count = 10000
+    catalog tables in this session: ['big_restaurants', 'orders', 'restaurants']
+
+== 5. Parameterized SQL (safe from SQL injection) ==
++---+
+|  n|
++---+
+|892|
++---+
+

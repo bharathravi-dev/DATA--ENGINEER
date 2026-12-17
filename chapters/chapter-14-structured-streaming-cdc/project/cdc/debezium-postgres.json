@@ -1,0 +1,24 @@
+{
+  "_comment": "Example Debezium Postgres source connector for Kafka Connect. NOT RUN in this course (needs Postgres with wal_level=logical and a Connect cluster). POST it to http://connect:8083/connectors.",
+  "name": "foodrun-postgres-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "${file:/secrets/pg.properties:password}",
+    "database.dbname": "foodrun",
+    "topic.prefix": "foodrun",
+    "table.include.list": "public.restaurants,public.orders",
+    "slot.name": "foodrun_cdc",
+    "publication.autocreate.mode": "filtered",
+    "snapshot.mode": "initial",
+    "tombstones.on.delete": "true",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "heartbeat.interval.ms": "10000"
+  }
+}

@@ -1,0 +1,25 @@
+
+== 1. Load the order log into the event store ==
+  9,903 events in 5,000 streams
+  agent B rejected: order-3024: version 3 already exists. Re-read the stream, see the refund, don't refund twice.
+
+== 2. State = fold(events); time travel = fold up to a time ==
+  order-3024 history: placed@00:08, delivered@00:25, refunded@23:50
+  now:              {'status': 'delivered', 'amount': 286.45, 'refunded': 100.0, 'version': 3}
+  one minute after placing: {'status': 'placed', 'amount': 286.45, 'refunded': 0.0, 'version': 1}
+  An audit question like 'what state was this order in at that minute?' is answered from the store,
+  not from backups.
+
+== 3. CQRS: projections build read models from the same events ==
+  rm_order_status:   9,904 events applied
+  rm_restaurant_day: 9,904 events applied
+  order status read model: {'cancelled': 532, 'delivered': 4206, 'placed': 262}
+  new order written; read model has it? False  <- eventual consistency
+  after projection catches up? True
+
+== 4. Fix the projection bug by rebuilding the read model ==
+  total net revenue: buggy read model 3,453,490.83; rebuilt 3,300,579.47; from events 3,300,579.47
+  The events were never wrong, only the view. Delete the view, replay, done.
+
+== 5. Snapshots for long streams ==
+  fold 20,000 events: 41.2 ms; from snapshot (+100 events): 0.2 ms; same state

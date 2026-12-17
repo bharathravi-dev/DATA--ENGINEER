@@ -1,0 +1,27 @@
+== 1. production build, save its state ==
+    saved work/prod_state/manifest.json
+
+== 2. the pull request: add avg_order_value to mart_city_daily_revenue ==
+
+== 3. what does the PR change? ==
+    exposure:foodrun.city_ops_dashboard
+    foodrun.marts.mart_city_daily_revenue
+    foodrun.assert_mart_revenue_matches_orders
+    foodrun.marts.dbt_utils_style_unique_combination_mart_city_daily_revenue_order_date__city
+    (every other model is unchanged, so CI does not need to build it)
+
+== 4. clone prod into the CI database ==
+    copied foodrun.duckdb -> ci.duckdb (on Snowflake: zero-copy CLONE, on BigQuery: table clones / snapshots)
+
+== 5. slim CI build ==
+    1 of 4 OK created sql table model marts.mart_city_daily_revenue ................ [OK 15 in 0.16s]
+    3 of 4 PASS assert_mart_revenue_matches_orders ................................. [PASS in 0.09s]
+    4 of 4 PASS dbt_utils_style_unique_combination_mart_city_daily_revenue_order_date__city  [PASS in 0.10s]
+    Done. PASS=3 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=4
+
+    prod mart has avg_order_value? False
+    ci   mart has avg_order_value? True
+
+In a real setup the orchestrator (GitHub Actions, dbt Cloud CI job) runs step 5 on every pull request, downloads
+prod's manifest.json from the last deploy, and drops the CI schema when the PR closes. After merge, the deploy job
+builds the same selection in prod. ⚠️ NOT RUN against a cloud warehouse here: only the DuckDB targets are real.

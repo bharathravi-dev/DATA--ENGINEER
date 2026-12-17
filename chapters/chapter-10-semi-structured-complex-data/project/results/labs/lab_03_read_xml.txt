@@ -1,0 +1,50 @@
+== 1. rowTag = restaurant ==
+root
+ |-- _city: string (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+ |-- _id: long (nullable = true)
+ |-- item: array (nullable = true)
+ |    |-- element: struct (containsNull = true)
+ |    |    |-- _sku: string (nullable = true)
+ |    |    |-- name: string (nullable = true)
+ |    |    |-- price: struct (nullable = true)
+ |    |    |    |-- _VALUE: long (nullable = true)
+ |    |    |    |-- _currency: string (nullable = true)
+ |    |    |-- veg: boolean (nullable = true)
+ |-- name: string (nullable = true)
+
++----+---------+----------------+-------+
+|_id |_city    |name            |n_items|
++----+---------+----------------+-------+
+|4   |Mumbai   |Slice Street    |3      |
+|1   |Hyderabad|Biryani Junction|1      |
+|NULL|NULL     |NULL            |NULL   |
++----+---------+----------------+-------+
+
+== 2. Attributes become _columns, element text with attributes becomes _VALUE ==
++-------------+-------+---------------+-----+--------+-----+
+|restaurant_id|_sku   |name           |price|currency|veg  |
++-------------+-------+---------------+-----+--------+-----+
+|4            |PZ-MARG|Margherita     |299  |INR     |true |
+|4            |PZ-FARM|Farmhouse      |399  |INR     |true |
+|4            |PZ-COKE|Coke           |60   |INR     |NULL |
+|1            |BR-CHK |Chicken Biryani|320  |INR     |false|
++-------------+-------+---------------+-----+--------+-----+
+
+== 3. rowTag = item (one row per item, parent context lost) ==
++-------+---------------+------+
+|   _sku|           name|_VALUE|
++-------+---------------+------+
+|PZ-MARG|     Margherita|   299|
+|PZ-FARM|      Farmhouse|   399|
+|PZ-COKE|           Coke|    60|
+| BR-CHK|Chicken Biryani|   320|
++-------+---------------+------+
+
+== 4. from_xml on a string column (XML inside a CSV/Kafka value) ==
++-------+---+
+|    sku|qty|
++-------+---+
+|UD-DOSA|  2|
++-------+---+
+

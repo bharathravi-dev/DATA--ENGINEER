@@ -1,0 +1,20 @@
+== run: success ==
+    config                       success          try 1  0.1s
+    count_orders                 success          try 1  0.1s
+    jinja_templates              success          try 1  0.2s
+    classic_pull                 success          try 1  0.2s
+    connection_info              success          try 1  0.1s
+
+== notes ==
+    Variable foodrun_cities=['Pune', 'Chennai', 'Mumbai'] min_order_amount=50.0 not_set_anywhere='fallback'
+    count_orders got cfg from XCom, counted 146 valid orders for 2026-03-02
+    Connection foodrun_warehouse: conn_type=duckdb host='' uri=...ct/work/foodrun/warehouse.duckdb
+    classic PythonOperator pulled n=146, cities=['Pune', 'Chennai', 'Mumbai']
+    BashOperator (Jinja): orders=146 min=50 ds=2026-03-02
+
+== the XComs stored in the metadata DB for this run ==
+    config.return_value = {'cities': ['Pune', 'Chennai', 'Mumbai'], 'min_amount': 50.0}
+    count_orders.return_value = 146
+
+    Variables/Connections came from AIRFLOW_VAR_* / AIRFLOW_CONN_* env vars (airflow_env.sh): they are NOT
+    in the DB: GET /variables -> 0 entries. Secrets backends work the same way.

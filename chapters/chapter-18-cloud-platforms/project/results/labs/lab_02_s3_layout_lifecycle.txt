@@ -1,0 +1,31 @@
+== bucket foodrun-lake-dev: public access blocked, default SSE-KMS encryption ==
+
+== 1. layout: raw JSON as it lands, curated Parquet partitioned by date and city ==
+    60 objects, e.g.
+      raw/orders/ingest_date=2026-03-01/orders_2026-03-01.json
+      raw/orders/ingest_date=2026-03-02/orders_2026-03-02.json
+      curated/orders/order_date=2026-03-01/city=Bengaluru/part-0.parquet
+      curated/orders/order_date=2026-03-01/city=Chennai/part-0.parquet
+    S3 has no folders: 'raw/orders/ingest_date=2026-03-01/' is just a key prefix. List by prefix + delimiter:
+      ['curated/orders/order_date=2026-03-01/', 'curated/orders/order_date=2026-03-02/', 'curated/orders/order_date=2026-03-03/'] ...
+
+== 2. an engine reads the layout and prunes partitions from the path ==
+    schema from paths + files: ['order_id', 'restaurant_id', 'amount', 'status', 'ordered_at', 'order_date', 'city']
+    WHERE order_date='2026-03-05' AND city='Pune': 1 of 50 files opened, 407 rows, revenue 327,255.10
+
+== 3. small files: same data as 1 file per day vs 1 object per order ==
+    300 orders as 300 objects = 300 PUT requests now and 300 GET requests per read; one file = 1 + 1.
+    At ~USD 0.005 per 1,000 PUTs (⚠️ VERIFY), 10 M tiny files/day is ~USD 50/day in requests alone, plus slow listing.
+    Fix: batch before writing (Firehose buffering, Spark coalesce, Delta OPTIMIZE, Ch 7 and 11).
+
+== 4. storage classes and a lifecycle rule ==
+    raw-to-cold      {"Expiration": {"Days": 2555}, "Transitions": [{"Days": 30, "StorageClass": "STANDARD_IA"}, {"Days": 90, "StorageClass": "GLACIER_IR"}, {"Days": 365, "StorageClass": "DEEP_ARCHIVE"}]}
+    tmp-cleanup      {"Expiration": {"Days": 1}}
+    abort-multipart  {"AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}}
+    (moto stores the rules but does not age objects; on AWS the transitions happen automatically)
+    object written straight to GLACIER_IR: GLACIER_IR
+
+== 5. versioning: overwrite and delete are recoverable ==
+    versions: 2 | delete markers: 1
+    restore the first version: Pune,West
+    Pair versioning with a lifecycle rule for NoncurrentVersionExpiration, or old versions are kept (and billed) forever.

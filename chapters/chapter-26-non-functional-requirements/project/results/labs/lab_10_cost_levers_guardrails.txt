@@ -1,0 +1,41 @@
+
+== A. Storage tiers and lifecycle (100 TB lake, 12 months) ==
+  all hot                                  2,300 / month
+  lifecycle: hot/cool/archive                912 / month
+  over-eager: archive after 30 days        1,856 / month
+  The sensible lifecycle saves about 60%. Archiving the 1-6 month band, which is still read, costs
+  1,504/month vs 736 hot: retrieval fees dominate. Check access logs before writing lifecycle rules.
+
+== B. Right-sizing from utilisation (14 days of metrics) ==
+  cluster         workers    cpu    mem  recommendation
+  orders-etl           16    22%    30%  -> 7 workers (saves 56%)
+  payouts               8    71%    65%  keep
+  bi-warehouse         10    35%    80%  keep; memory-bound: use memory-optimised nodes, not more nodes
+  ml-feature           32    12%    18%  -> 8 workers (saves 75%)
+  Size to the busiest resource at ~70% peak. Check after the change: a job that now spills to disk
+  can cost more than the nodes you removed (Ch 11).
+
+== C. Spot vs on-demand for a 2-hour nightly batch (simulated 365 nights) ==
+  interruption chance   5%: spot   2,619 vs on-demand   7,300 (+64% saved), runs over 3 h: 9
+  interruption chance  20%: spot   2,900 vs on-demand   7,300 (+60% saved), runs over 3 h: 49
+  interruption chance  50%: spot   4,011 vs on-demand   7,300 (+45% saved), runs over 3 h: 136
+  Spot wins on cost even with interruptions, but late runs can break the SLO (lesson 04). Common setup:
+  on-demand driver + spot workers with fallback, and checkpointed or idempotent stages so retries resume.
+
+== D. Serverless vs provisioned: break-even utilisation ==
+   busy hours/day  provisioned  serverless  cheaper
+                1         24.0         2.2  serverless
+                4         24.0         8.8  serverless
+                8         24.0        17.6  serverless
+               11         24.0        24.2  provisioned
+               16         24.0        35.2  provisioned
+               24         24.0        52.8  provisioned
+  break-even at 10.9 busy hours/day (45% utilisation). Spiky BI and dev work: serverless. Always-on streams: provisioned.
+
+== E. Guardrails: lint cluster definitions against the platform's policy ==
+  orders-etl   ok
+  ml-explore   BLOCKED: workers 64 > 20; auto-termination 0 min (must be 1-60); node type p4d.24xlarge not allowed (GPU needs an approved exception); missing tags ['env', 'pipeline']
+  adhoc-asha   BLOCKED: auto-termination 240 min (must be 1-60); missing tags ['env', 'pipeline', 'team']
+  Databricks cluster policies, AWS SCPs / Azure Policy, warehouse resource monitors and query timeouts
+  enforce this at creation time. Guardrails beat reminders: the cheapest cluster is one that can't be
+  created wrong.

@@ -1,0 +1,35 @@
+======================================================================
+MongoDB: documents (one restaurant with its menu embedded)
+======================================================================
+documents can differ: only restaurant 2 has a 'delivery' sub-document
+
+find Pune restaurants with rating >= 4, only name and rating:
+    {'name': 'Dosa Corner', 'rating': 4.5}
+
+find restaurants having any menu item under 100 (query inside an embedded array):
+    ['Dosa Corner']
+
+find by tag (array contains): ['Dosa Corner', 'Pizza Planet']
+
+update_one with $set + $push -> {'rating': 4.1, 'menu': [{'item': 'Margherita'}, {'item': 'Farmhouse'}, {'item': 'Garlic Bread'}]}
+
+aggregation pipeline: average menu price per city
+    Chennai  avg 280.0 over 1 items
+    Pune     avg 177.8 over 5 items
+
+indexes: ['_id_', 'city_1_rating_-1']
+same as SQL: WHERE city=? ORDER BY rating DESC uses the compound index (city asc, rating desc)
+
+======================================================================
+Redis: in-memory key-value with data structures
+======================================================================
+1. cache-aside: ['miss', 'hit', 'hit'] -> database called 1 time, TTL 300 s
+2. atomic counters: {'orders:today:Chennai': '3', 'orders:today:Pune': '5'}
+3. sorted set top 3: [('Momo Point', 4.7), ('Dosa Corner', 4.5), ('Biryani House', 4.4)]
+4. hash: {'lat': '18.52', 'lon': '73.85', 'status': 'delivering', 'order': '9001'} | expires in 60 s
+5. rate limit (3/min): [True, True, True, False, False]
+6. list as queue: LPOP -> order 9001 confirmed | remaining 1
+   stream (XADD/XRANGE): [{'order_id': '9001', 'status': 'PLACED'}, {'order_id': '9001', 'status': 'DELIVERED'}]
+
+Redis keeps everything in RAM: great for caches, counters, sessions, rate limits, leaderboards;
+not your system of record unless persistence (RDB/AOF) and replication are configured.

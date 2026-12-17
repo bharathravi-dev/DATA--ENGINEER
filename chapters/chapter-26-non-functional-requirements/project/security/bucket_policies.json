@@ -1,0 +1,52 @@
+{
+  "foodrun-lake-prod": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:role/lake-writer"
+        },
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::foodrun-lake-prod/*",
+        "Condition": {
+          "StringEquals": {
+            "aws:SourceVpce": "vpce-0abc"
+          }
+        }
+      },
+      {
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": "arn:aws:s3:::foodrun-lake-prod/*",
+        "Condition": {
+          "Bool": {
+            "aws:SecureTransport": "false"
+          }
+        }
+      }
+    ]
+  },
+  "foodrun-exports": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::foodrun-exports/*"
+      }
+    ]
+  },
+  "foodrun-ml-scratch": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": "s3:*",
+        "Resource": "arn:aws:s3:::foodrun-ml-scratch/*"
+      }
+    ]
+  }
+}

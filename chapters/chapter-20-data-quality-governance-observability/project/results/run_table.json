@@ -1,0 +1,98 @@
+[
+  {
+    "order_date": "2026-03-01",
+    "run": "daily",
+    "run_id": "6697f6bd",
+    "fresh": "ok",
+    "volume": "1496 (0.98x)",
+    "rows_in": 1496,
+    "valid": 1491,
+    "quarantined": 5,
+    "q_rate": "0.3%",
+    "gold": "published 6 cities"
+  },
+  {
+    "order_date": "2026-03-02",
+    "run": "daily",
+    "run_id": "cab7939d",
+    "fresh": "ok",
+    "volume": "1193 (0.99x)",
+    "rows_in": 1193,
+    "valid": 1189,
+    "quarantined": 4,
+    "q_rate": "0.3%",
+    "gold": "published 6 cities"
+  },
+  {
+    "order_date": "2026-03-03",
+    "run": "daily",
+    "run_id": "ac3689e0",
+    "fresh": "ok",
+    "volume": "1170 (1.00x)",
+    "rows_in": 1170,
+    "valid": 1052,
+    "quarantined": 118,
+    "q_rate": "10.1%",
+    "gold": "HELD"
+  },
+  {
+    "order_date": "2026-03-04",
+    "run": "daily",
+    "run_id": "b9f28240",
+    "fresh": "ok",
+    "volume": "1327 (1.16x)",
+    "rows_in": 1327,
+    "valid": 1174,
+    "quarantined": 153,
+    "q_rate": "11.5%",
+    "gold": "HELD"
+  },
+  {
+    "order_date": "2026-03-05",
+    "run": "daily",
+    "run_id": "a4fa5a99",
+    "fresh": "ok",
+    "volume": "1239 (1.01x)",
+    "rows_in": 1239,
+    "valid": 1234,
+    "quarantined": 5,
+    "q_rate": "0.4%",
+    "gold": "published 6 cities"
+  },
+  {
+    "order_date": "2026-03-06",
+    "run": "daily",
+    "run_id": "487aaf53",
+    "fresh": "ok",
+    "volume": "490 (0.40x) SUSPECT",
+    "rows_in": 490,
+    "valid": 490,
+    "quarantined": 0,
+    "q_rate": "0.0%",
+    "gold": "published 6 cities (suspect)"
+  },
+  {
+    "order_date": "2026-03-07",
+    "run": "daily",
+    "run_id": "c1fe0eeb",
+    "fresh": "LATE 3.7h",
+    "volume": "1435 (0.94x)",
+    "rows_in": 1435,
+    "valid": 1430,
+    "quarantined": 5,
+    "q_rate": "0.3%",
+    "gold": "published 6 cities"
+  },
+  {
+    "order_date": "2026-03-03",
+    "run": "backfill",
+    "run_id": "189a2eb0",
+    "fresh": "ok",
+    "volume": "1170 (1.00x)",
+    "rows_in": 1170,
+    "valid": 1162,
+    "quarantined": 8,
+    "q_rate": "0.7%",
+    "gold": "published 6 cities"
+  }
+]

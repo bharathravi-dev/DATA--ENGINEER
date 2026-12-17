@@ -1,0 +1,25 @@
+
+== A. End-to-end latency model (event happens -> visible on dashboard) ==
+  mode                    p50 s    p99 s  runs/day  cluster
+  batch hourly           2098.5   3863.5        24  on demand
+  batch every 15 min      572.0   1011.6        96  on demand
+  micro-batch 30 s         22.9     37.7     2,880  24x7
+  micro-batch 1 s           1.1      1.6    86,400  24x7
+  record-at-a-time          0.1      0.1 per event  24x7
+  Latency is roughly half the trigger interval + processing time. Going from minutes to seconds
+  moves you from 'on demand' to '24x7 cluster', which is the real cost step (lesson 06 table).
+
+== B. Per-record writes vs one batch write (measured) ==
+  5,000 one-row inserts: 5.002s (1,000 rows/s)
+  one 5,000-row insert:  0.0125s (401,483 rows/s), 402x faster
+  Analytic stores and lake tables want big batches. Record-at-a-time engines (Flink) keep state in
+  memory/RocksDB and write out in batches; per-event sinks need a store built for it (Kafka, KV stores).
+
+== C. Real-time OLAP: raw scan vs ingestion-time rollup ==
+  raw rows 5,000,000; rollup rows 8,640 (579x fewer); rollup built in 0.06s
+  last-hour per-minute chart: raw    11.8 ms   rollup    1.2 ms
+  whole-day revenue by city:  raw    34.7 ms   rollup    1.0 ms
+  same answers. What you lose: you can't filter by customer_id any more (it was rolled away).
+  distinct customers: exact 1,835,825 (57 ms), HyperLogLog 1,811,388 (7 ms), error 1.33%
+  Sketches (HLL, theta) can be stored in the rollup and merged, so 'unique users per city per hour'
+  survives rollup. That is how Druid and Pinot serve distinct counts in milliseconds.

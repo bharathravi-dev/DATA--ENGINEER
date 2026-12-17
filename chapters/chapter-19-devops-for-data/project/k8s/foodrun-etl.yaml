@@ -1,0 +1,70 @@
+# FoodRun ETL on Kubernetes: namespace, config, secret reference, a one-off Job and a nightly CronJob.
+# ⚠️ NOT RUN on a cluster here (nested containers aren't allowed in the lab machine); checked by lab 03.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: foodrun-data
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: foodrun-etl-config
+  namespace: foodrun-data
+data:
+  FOODRUN_ENV: prod
+---
+# In production the secret is synced from a secret manager (External Secrets Operator / CSI driver), not committed.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: foodrun-db
+  namespace: foodrun-data
+type: Opaque
+stringData:
+  FOODRUN_DSN: postgresql://etl:CHANGE_ME@warehouse.foodrun.internal:5432/foodrun
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: foodrun-etl-nightly
+  namespace: foodrun-data
+spec:
+  schedule: "30 2 * * *"            # 02:30 every day
+  timeZone: Asia/Kolkata
+  concurrencyPolicy: Forbid          # never two runs at once
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2                # retries
+      activeDeadlineSeconds: 3600    # kill a hung run
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels: {app: foodrun-etl}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: foodrun-etl          # bound to a cloud role (IRSA / workload identity)
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+          containers:
+            - name: etl
+              image: registry.example.com/foodrun-etl:1.0.0     # pinned tag (or digest), never :latest
+              args: ["--input", "/data/orders.csv"]
+              envFrom:
+                - configMapRef: {name: foodrun-etl-config}
+                - secretRef: {name: foodrun-db}
+              resources:
+                requests: {cpu: 250m, memory: 256Mi}
+                limits: {memory: 512Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: ["ALL"]}
+              volumeMounts:
+                - {name: data, mountPath: /data, readOnly: true}
+          volumes:
+            - name: data
+              persistentVolumeClaim: {claimName: foodrun-landing}

@@ -1,0 +1,8 @@
+       n |  has_duplicate O(n^2)   set O(n) |  window k=500 O(nk)  sliding O(n) |  two_sum O(n^2)  hashmap O(n)
+     500 |                0.004s    0.0000s |              0.000s       0.0000s |          0.004s       0.0000s
+   2,000 |                0.067s    0.0001s |              0.007s       0.0002s |          0.091s       0.0003s
+   8,000 |                1.256s    0.0007s |              0.023s       0.0005s |          1.036s       0.0007s
+
+Each 4x increase in n makes the O(n^2) columns ~16x slower and the O(n) columns ~4x slower.
+At 8,000 rows the difference is seconds; at 8 million (a modest Spark partition) O(n^2) never finishes.
+The same thinking explains Spark: a cross join is O(n*m); a hash join is O(n+m); a sort is O(n log n).

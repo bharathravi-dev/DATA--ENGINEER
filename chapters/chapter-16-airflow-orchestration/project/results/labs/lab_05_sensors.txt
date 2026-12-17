@@ -1,0 +1,15 @@
+== 18 s in, no file yet: sensor states ==
+    wait_deferrable    deferred
+    wait_poke          running
+    wait_times_out     skipped
+    wait_reschedule    up_for_reschedule
+    process            None
+
+== the upstream export lands (landing/2026-03-03/_SUCCESS) ==
+== run success ==
+    wait_deferrable              success          try 1  17.2s
+    wait_poke                    success          try 1  18.1s
+    wait_times_out               skipped          try 1  0.1s
+    wait_reschedule              success          try 1  0.1s
+    process                      success          try 1  0.1s
+    landing for 2026-03-03 is complete: processing

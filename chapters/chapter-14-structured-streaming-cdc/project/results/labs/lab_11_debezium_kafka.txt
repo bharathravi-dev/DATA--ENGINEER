@@ -1,0 +1,44 @@
+== 6 changes in the source log -> published to foodrun.cdc.restaurants.lab14 (+1 tombstone for the delete) ==
+
+== one full envelope (the update of restaurant 1) ==
+{
+  "op": "u",
+  "ts_ms": 1797317297000,
+  "before": {
+    "restaurant_id": 1,
+    "name": "Dosa Corner",
+    "city": "Pune",
+    "rating": 4.1,
+    "updated_at": "2026-03-01 10:00:01"
+  },
+  "after": {
+    "restaurant_id": 1,
+    "name": "Dosa Corner",
+    "city": "Pune",
+    "rating": 4.5,
+    "updated_at": "2026-03-01 10:00:04"
+  },
+  "source": {
+    "db": "foodrun",
+    "table": "restaurants",
+    "lsn": 4
+  }
+}
+
+== what a consumer sees, per partition (order is guaranteed only inside a partition) ==
+    p0 off 0 key={"restaurant_id": 2}  op=c lsn=2 after=4.4
+    p0 off 1 key={"restaurant_id": 3}  op=c lsn=3 after=3.9
+    p0 off 2 key={"restaurant_id": 2}  op=u lsn=5 after=4.4
+    p0 off 3 key={"restaurant_id": 3}  op=d lsn=6 after=None
+    p0 off 4 key={"restaurant_id": 3}  TOMBSTONE (value=null)
+    p1 off 0 key={"restaurant_id": 1}  op=c lsn=1 after=4.1
+    p1 off 1 key={"restaurant_id": 1}  op=u lsn=4 after=4.5
+
+    every key lives in exactly one partition: True
+
+== op codes ==
+    c = create (insert)
+    u = update: before + after
+    d = delete: before only, after=null
+    r = read: a row from the initial snapshot
+    The tombstone after a delete lets log compaction drop the key entirely once compaction runs.

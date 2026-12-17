@@ -1,0 +1,28 @@
+
+== 1. Rendered configs ==
+  key                                                dev                              test                              prod
+  alerts.channel                        #data-alerts-dev                 #data-alerts-test                 #data-alerts-prod
+  alerts.page                                      False                             False                              True
+  cluster.spot                                      True                              True                             False
+  cluster.workers                                      1                                 2                                 8
+  data.mode                                    synthetic                     masked_sample                              real
+  data.sample_pct                                   None                                 5                              None
+  lake.account                            foodrundevlake                   foodruntestlake                   foodrunprodlake
+  lake.catalog                                       dev                              test                              prod
+  schedule                                          None                         0 2 * * *                         0 2 * * *
+  source.jdbc_host                orders-db.dev.internal           orders-db.test.internal           orders-db.prod.internal
+  source.secret_ref          kv://dev/orders-db-password      kv://test/orders-db-password      kv://prod/orders-db-password
+  (only keys that differ are shown; everything else is identical by construction)
+
+== 2. Promotion checks: test -> prod ==
+  rendered prod: all checks pass
+  BLOCK prod source.secret_ref contains a secret value (use a secret reference)
+  BLOCK prod lake.catalog points at a non-prod resource: dev
+  BLOCK schedule differs between test and prod (0 2 * * * vs */5 * * * *): prod would run untested config
+  Accounts/workspaces per environment give a hard boundary too: a dev identity has no grant in prod.
+
+== 3. Data in non-prod ==
+  prod 7,912 rows -> test: 396 rows (5% sample), phones masked, e.g. 0aeb027925a5
+  event-type mix, prod vs test sample: placed 51%/51%, delivered 43%/42%, cancelled 5%/4%, refunded 2%/3%
+  dev gets synthetic data (common.order_events): engineers never need prod PII to write code.
+  Masking keys differ per environment, so test hashes can't be joined back to prod hashes.

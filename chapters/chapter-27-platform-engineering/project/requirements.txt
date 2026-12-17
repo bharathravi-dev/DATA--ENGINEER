@@ -1,0 +1,11 @@
+# Chapter 27 labs. Tested 2026-12-15 with Python 3.13 and these versions.
+duckdb==2.0.1
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+deltalake==1.7.0
+PyYAML==6.0.5
+pytest==9.2.0
+# Optional tools for lab 03 (the lab falls back to Python without them):
+#   terraform 1.17.x   https://developer.hashicorp.com/terraform/install
+#   opa 1.23.x         brew install opa

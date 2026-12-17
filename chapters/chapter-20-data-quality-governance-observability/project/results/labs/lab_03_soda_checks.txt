@@ -1,0 +1,54 @@
+
+== 1. the checks file: checks/soda/orders.yml ==
+    - row_count between 800 and 2500
+    - schema:
+    - missing_percent(city):
+    - duplicate_count(order_id) = 0
+    - invalid_count(status) = 0:
+    - min(amount) > 0
+    - failed rows:
+    - values in (customer_id) must exist in customers (customer_id):
+    - freshness(ordered_at) < 1d
+
+== 2. scan orders for 2026-03-02 ==
+  pass  row_count between 800 and 2500  (value 1193)
+  pass  Schema Check
+  warn  delivered before ordered  (value 1)
+  fail  customer exists  (value 3)
+  pass  missing_percent(city) warn when > 0.5% fail when > 2%  (value 0.34)
+  pass  duplicate_count(order_id) = 0  (value 0)
+  pass  invalid_count(status) = 0  (value 0)
+  pass  min(amount) > 0  (value 120.41)
+  pass  freshness(ordered_at) < 1d  (value 373000)
+  exit code 2  (0 all pass, 1 warnings, 2 failures, 3 errors)
+
+== 2. scan orders for 2026-03-03 ==
+  pass  row_count between 800 and 2500  (value 1170)
+  pass  Schema Check
+  warn  delivered before ordered  (value 4)
+  fail  customer exists  (value 5)
+  warn  missing_percent(city) warn when > 0.5% fail when > 2%  (value 0.68)
+  pass  duplicate_count(order_id) = 0  (value 0)
+  pass  invalid_count(status) = 0  (value 0)
+  fail  min(amount) > 0  (value -1388.99)
+  pass  freshness(ordered_at) < 1d  (value 597000)
+  exit code 2  (0 all pass, 1 warnings, 2 failures, 3 errors)
+
+== 2. scan orders for 2026-03-04 ==
+  pass  row_count between 800 and 2500  (value 1327)
+  pass  Schema Check
+  warn  delivered before ordered  (value 2)
+  fail  customer exists  (value 6)
+  pass  missing_percent(city) warn when > 0.5% fail when > 2%  (value 0.23)
+  fail  duplicate_count(order_id) = 0  (value 150)
+  pass  invalid_count(status) = 0  (value 0)
+  pass  min(amount) > 0  (value 120.51)
+  pass  freshness(ordered_at) < 1d  (value 412000)
+  exit code 2  (0 all pass, 1 warnings, 2 failures, 3 errors)
+
+== 3. failed-rows samples help triage ==
+ order_id          ordered_at        delivered_at
+  1040455 2026-03-04 13:21:13 2026-03-04 12:36:13
+  1040570 2026-03-04 21:54:24 2026-03-04 21:13:24
+
+  Soda Cloud (paid) adds anomaly detection, history and alerting; Soda Core runs the same checks for free.

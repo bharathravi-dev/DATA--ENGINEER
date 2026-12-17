@@ -1,0 +1,21 @@
+
+== A. Rerun the same day twice ==
+  append:              total   1,766,858.12  (truth 883,429.06)  <- doubled
+  overwrite partition: total     883,429.06  idempotent
+  MERGE on (day, city): total    883,429.06  idempotent
+  Rule: a job's output must be a function of its input window, not of how many times it ran.
+
+== B. Exactly-once from a stream: commit the batch id with the data ==
+  batch 2: committed
+  batch 3: committed
+  batch 3: skipped (already committed)  <- retry after crash
+  batch 4: committed
+  batch 5: committed
+  sink total 26,902,627.85 = source total 26,902,627.85; last committed batch id 15
+  At-least-once delivery + an idempotent sink keyed by batch id = effectively exactly-once.
+
+== C. Backfill 30 days, in any order, any number of times ==
+  30 days backfilled twice (in order, then shuffled): 180 rows, identical both times;
+  table version now 59 (60 commits), old versions kept for time travel.
+  Because each day overwrites only its own partition, days can run in parallel on separate clusters
+  (on cloud storage with a proper commit coordinator; concurrent local writers are not shown here).

@@ -1,0 +1,33 @@
+{
+  "name": "pl_foodrun_daily",
+  "properties": {
+    "parameters": {"run_date": {"type": "string"}},
+    "activities": [
+      {
+        "name": "Copy orders from SQL Server",
+        "type": "Copy",
+        "inputs": [{"referenceName": "ds_sqlserver_orders", "type": "DatasetReference"}],
+        "outputs": [{"referenceName": "ds_adls_bronze_orders", "type": "DatasetReference", "parameters": {"run_date": "@pipeline().parameters.run_date"}}],
+        "typeProperties": {
+          "source": {"type": "SqlServerSource", "sqlReaderQuery": "SELECT * FROM dbo.orders WHERE updated_at >= '@{pipeline().parameters.run_date}'"},
+          "sink": {"type": "ParquetSink"}
+        },
+        "policy": {"retry": 2, "retryIntervalInSeconds": 300, "timeout": "0.02:00:00"}
+      },
+      {
+        "name": "Run Databricks transform",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "Copy orders from SQL Server", "dependencyConditions": ["Succeeded"]}],
+        "linkedServiceName": {"referenceName": "ls_databricks_jobcluster", "type": "LinkedServiceReference"},
+        "typeProperties": {"notebookPath": "/Repos/foodrun/pipelines/build_gold", "baseParameters": {"run_date": "@pipeline().parameters.run_date"}},
+        "policy": {"retry": 1, "retryIntervalInSeconds": 600, "timeout": "0.03:00:00"}
+      },
+      {
+        "name": "Alert on failure",
+        "type": "WebActivity",
+        "dependsOn": [{"activity": "Run Databricks transform", "dependencyConditions": ["Failed"]}],
+        "typeProperties": {"url": "https://example.com/alert-webhook", "method": "POST", "body": {"pipeline": "@pipeline().Pipeline", "run_id": "@pipeline().RunId"}}
+      }
+    ]
+  }
+}

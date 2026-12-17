@@ -1,0 +1,16 @@
+# Scores are FoodRun-specific judgement (2026-12). Change them and re-run.
+question: Build or buy ingestion for 25 SaaS and database sources?
+context: Sources are Postgres (orders), MySQL (restaurants), Stripe-like payments API, Salesforce, Zendesk, 20 smaller APIs.
+criteria:
+  time_to_value:     {weight: 4}
+  cost_3yr:          {weight: 4}      # 5 = cheapest (see lab 07 TCO)
+  control_custom:    {weight: 2}      # odd APIs, custom CDC needs
+  ops_burden:        {weight: 3}      # 5 = least work
+  data_residency:    {weight: 3, minimum: 3}   # data must stay in our cloud region
+options:
+  Build in-house (Python + Spark):
+    scores: {time_to_value: 1, cost_3yr: 3, control_custom: 5, ops_burden: 1, data_residency: 5}
+  Managed SaaS connector tool:
+    scores: {time_to_value: 5, cost_3yr: 2, control_custom: 2, ops_burden: 5, data_residency: 3}
+  Self-hosted open-source connectors:
+    scores: {time_to_value: 4, cost_3yr: 4, control_custom: 4, ops_burden: 2, data_residency: 5}

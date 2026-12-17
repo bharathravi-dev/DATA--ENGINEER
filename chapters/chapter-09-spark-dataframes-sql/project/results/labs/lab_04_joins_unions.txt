@@ -1,0 +1,31 @@
+== 1. Join types: customers (1,2,3) vs orders for customers (1,1,3,4) ==
+    inner       3 rows  [(1, 'Asha', 101), (1, 'Asha', 102), (3, 'Meena', 103)]
+    left        4 rows  [(1, 'Asha', 101), (1, 'Asha', 102), (2, 'Ravi', None), (3, 'Meena', 103)]
+    right       4 rows  [(1, 'Asha', 101), (1, 'Asha', 102), (3, 'Meena', 103), (4, None, 104)]
+    full        5 rows  [(1, 'Asha', 101), (1, 'Asha', 102), (2, 'Ravi', None), (3, 'Meena', 103), (4, None, 104)]
+    left_semi   2 rows  [(1, 'Asha'), (3, 'Meena')]
+    left_anti   1 rows  [(2, 'Ravi')]
+    cross      12 rows  [(1, 'Asha', 1, 101), (1, 'Asha', 1, 102), (1, 'Asha', 3, 103), (1, 'Asha', 4, 104), (2, 'Ravi', 1, 101), (2, 'Ravi', 1, 102), ...]
+
+== 2. Duplicate column names after a join on an expression ==
+    columns: ['customer_id', 'name', 'customer_id', 'order_id']
+    select('customer_id') -> [AMBIGUOUS_REFERENCE] Reference `customer_id` is ambiguous, could be: [`customer_id`, `customer_id`]. SQLSTATE: 42704
+    fix 1: join on the column NAME  -> ['customer_id', 'name', 'order_id']
+    fix 2: aliases                 -> ['customer_id', 'name', 'order_id']
+
+== 3. Join strategies: what Spark picks ==
+    orders x restaurants (6 rows, built in Python): SortMergeJoin
+        why? Spark's size estimate for restaurants = 9,223,372,036,854,775,807 bytes (unknown -> huge)
+    orders x restaurants read from Parquet         : BroadcastHashJoin
+        size estimate now = 5,554 bytes (< 10 MB threshold -> broadcast)
+    Parquet table, auto-broadcast OFF              : SortMergeJoin
+    with F.broadcast() hint                        : BroadcastHashJoin
+    with .hint('shuffle_hash')                     : ShuffledHashJoin
+    non-equi join (amount between lo and hi)       : BroadcastNestedLoopJoin
+    non-equi join, no hint, broadcast OFF          : CartesianProduct
+
+== 4. union vs unionByName ==
+    union (by position)      : [CAST_INVALID_INPUT] The value 'UPI' of the type "STRING" cannot be cast to "BIGINT" because it is malformed.  ...
+    unionByName              : [(1, 'UPI'), (2, 'CARD')]
+    unionByName(allowMissingColumns=True): [(1, 'UPI', None), (3, 'CASH', 'WELCOME50')]
+    union keeps duplicates   : 2 rows; .distinct() -> 1

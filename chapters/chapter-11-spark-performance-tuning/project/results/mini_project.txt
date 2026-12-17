@@ -1,0 +1,18 @@
+    running baseline
+      [baseline] joined rows: 4000000
+    running tuned
+    running baseline
+      [baseline] joined rows: 4000000
+    running tuned
+
+    metric (best of 2 runs)          baseline        tuned
+    wall time                         15.84 s       3.37 s
+    stages                                 13            7
+    tasks                                 628           19
+    input read                        22.2 MB     177.1 MB
+    shuffle written                   47.3 MB     123.2 KB
+    spill to disk                     25.0 MB          0 B
+    slowest single task                5.58 s       1.94 s
+    speed-up: 4.7x
+    same city_daily rows from both versions: True (168 rows)
+    same top 10 restaurants: True | #1: (1, 'Restaurant 1', 1223078670.45)

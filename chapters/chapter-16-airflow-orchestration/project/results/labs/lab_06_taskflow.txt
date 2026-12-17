@@ -1,0 +1,12 @@
+== run success ==
+    extract                      success          try 1  0.1s
+    split                        success          try 1  0.1s
+    stats.total                  success          try 1  0.1s
+    bash_step                    success          try 1  0.2s
+    stats.per_city               success          try 1  0.2s
+    report                       success          try 1  0.1s
+    done                         success          try 1  -
+    extract: 300 rows (passed to the next task as XCom)
+    report: total=229411.3 per_city={'Pune': 98, 'Chennai': 99, 'Mumbai': 97} rejected=6
+
+    XCom keys pushed by split (multiple_outputs=True): ['bad_count', 'good', 'return_value']

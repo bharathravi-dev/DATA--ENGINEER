@@ -1,0 +1,32 @@
+
+== 1. two Delta tables hold the subject's data ==
+  customers v0: customer 42 present; silver_orders v2: 2 orders with email
+  Where else? lab 05's lineage says email flows to stg_customers and mart_customer_value; plus raw files,
+  Kafka topics, backups, exports, logs. An erasure request is a search across all of them.
+
+== 2. DELETE the subject ==
+  customers: version 1, rows for 42 now: 0
+  silver_orders: version 3, rows for 42 now: 0
+
+== 3. but time travel still returns it, and the old files are still on disk ==
+  customers VERSION AS OF 0 -> 1 row, email diya.singh42@example.com
+  parquet files in the table folder: 2; files still containing customer 42: ['part-00000-14082ce']
+
+== 4. VACUUM removes files no longer referenced by the current version ==
+  vacuum customers: removed 1 files
+  vacuum silver_orders: removed 1 files
+  VERSION AS OF 0 now fails: FileNotFoundError
+  files still containing customer 42: 0
+  In production: keep the default 7-day retention (readers and time travel need it) and run VACUUM on a schedule
+  so erased data disappears within your documented window (e.g. 30 days). Databricks with deletion vectors
+  only marks rows: run REORG TABLE ... APPLY (PURGE) before VACUUM so the files are actually rewritten.
+
+== 5. crypto-shredding: encrypt PII with a per-subject key, delete the key to erase every copy ==
+  encrypted email for 42 (in tables, Kafka, backups...): nzeLDcLki2IaRhntwZyqE8IaK4C9...
+  customer 42: key deleted -> ciphertext is unrecoverable in every copy, including backups
+  customer 43: aarav.reddy43@example.com
+  Cost: every read decrypts (keep a key cache), joins on email need a keyed hash column instead (lab 06).
+
+== 6. what to keep: erase personal data, keep facts you're obliged to keep ==
+  Tax law may require keeping invoices: keep order_id, amount, date; drop or pseudonymise customer fields.
+  catalog-tagged PII columns to cover in the erasure job: ['mart_customer_value.email', 'raw_customers.email', 'raw_customers.name', 'raw_customers.phone', 'stg_customers.email', 'stg_customers.name', 'stg_customers.phone']

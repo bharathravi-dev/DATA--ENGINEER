@@ -1,0 +1,20 @@
+== ex5: Glue job policy ==
+    s3:GetObject           foodrun-lake-prod/curated/orders/order_date=2026 Allow        ok
+    s3:PutObject           foodrun-lake-prod/gold/city_revenue/x.parquet    Allow        ok
+    s3:PutObject           foodrun-lake-prod/curated/orders/x.parquet       ImplicitDeny ok
+    s3:ListBucket          foodrun-lake-prod                                Allow        ok
+    s3:ListBucket          foodrun-lake-prod                                ImplicitDeny ok
+    glue:UpdateTable       table/foodrun_gold/city_revenue                  Allow        ok
+    glue:DeleteTable       table/foodrun_gold/city_revenue                  ImplicitDeny ok
+    kms:Decrypt            key/lake-key                                     Allow        ok
+
+== ex9: which shard gets 'Hyderabad'? ==
+    md5 = 3506148626209426486115369268362730032; shard 0 ends at 170141183460469231731687303715884105727 -> computed shardId-000000000000
+    emulator says: shardId-000000000000
+
+== ex13: copy only tier-1 cities (the Filter condition, evaluated per item) ==
+    Filter items=@activity('LookupCities').output.value condition=@equals(item().tier, 1)
+    -> ['Pune', 'Chennai'] (then ForEach over @activity('FilterTier1').output.value)
+
+== ex19: all 20 workers on Spot, driver on-demand ==
+    workers USD 810 + driver USD 72 = USD 882/month (vs 1,440 + driver all on-demand)

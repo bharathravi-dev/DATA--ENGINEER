@@ -1,0 +1,30 @@
+
+== 1. OLTP source (normalised, current state only) ==
+  6,145 orders, 15,353 order items, 800 customers (120 changed city/tier during March), 60 products
+
+== 2. star schema: declare the grain first ==
+  fact_order_line: one row per order line (order_id, product_id). Additive measures: qty, gross, discount, net.
+  dim_date             31 rows
+  dim_customer        920 rows
+  dim_product          60 rows
+  fact_order_line  15,353 rows
+
+== 3. business questions ==
+     city  net_revenue  orders
+     Pune    1233654.0    1130
+    Delhi    1075740.0     986
+  Chennai    1016802.0     951
+   Mumbai     976122.0     918
+Bengaluru     966568.0     906
+Hyderabad     860108.0     794
+ is_weekend  avg_order_value
+      False           1077.3
+       True           1080.1
+  revenue by tier AT THE TIME OF THE ORDER (SCD2): [('gold', 450986.0), ('silver', 5678008.0)]
+  same question with a type-1 (current values only) customer table:  [('gold', 844154.0), ('silver', 5284840.0)]
+  Type-1 credits every upgraded customer's earlier silver orders to gold. Which one is 'right' is a business
+  question; the design must make both answerable (SCD2 + current flag).
+
+== 4. reconciliation: the warehouse must match the source ==
+  source net 6,635,216.00 over 15,353 lines; fact 6,635,216.00 over 15,353 lines
+  Row counts equal (no line lost or doubled by the SCD2 join); totals equal within rounding.

@@ -1,0 +1,11 @@
+  exercise  2: ml-v1 passes the requirements lint
+  exercise  4: trigger interval up to 115 s (use 60-90 s and keep the rest as margin)
+  exercise  6: a person with no incoming flow is flagged
+  exercise  8: finance doc has 2 non-goals; a one-bullet section fails
+  exercise 10: reading ease 8.3 -> 73.2, jargon 9 -> 0
+  exercise 12: PERT mean 11.0 d (sd 2.3), triangular mean 12.0 d: both above the 'likely' 10
+  exercise 13: 2 engineers: 42 working days with 'most likely' durations (3 engineers: 36)
+  exercise 15: collect() flagged as major
+  exercise 17: with 70 days, 18.5 remain after the yeses: the 3-day R2 alternative fits; R5 (30 d) still doesn't
+  exercise 19: 10M/day: 5,977 -> 5,013 USD/month; per 1,000 orders 0.0199 -> 0.0167 (prices: 0.2 USD/worker-hour, placeholders)
+all checked solutions pass

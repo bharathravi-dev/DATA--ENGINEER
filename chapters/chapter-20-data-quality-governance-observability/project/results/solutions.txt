@@ -1,0 +1,9 @@
+ex05 orphans on 2026-03-02: 3; valid rows warn=1189 drop=1186
+ex11 downstream of raw_orders.amount: ['mart_city_revenue.revenue', 'mart_customer_value.lifetime_value', 'stg_orders.amount']
+ex14 quasi-identifiers (city, year(signup_date)): k = 13, groups smaller than 5: 0
+ex14 quasi-identifiers (city, signup_date): k = 1, groups smaller than 5: 1583
+ex18 threshold 0.10: 2 alerts ['03-04', '03-06']
+ex18 threshold 0.20: 1 alerts ['03-06']
+ex18 threshold 0.35: 1 alerts ['03-06']
+ex20 target 99%: budget 0.3 days, one late day uses 333.3%
+all solution checks passed

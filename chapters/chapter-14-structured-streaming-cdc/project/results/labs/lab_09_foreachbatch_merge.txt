@@ -1,0 +1,12 @@
+== micro-batches: (batch id, input events, rows inserted, rows updated) ==
+    (0, 4, 3, 0)
+    (1, 3, 0, 2)
+
+== silver table: one row per order, latest status ==
+    order 1: DELIVERED  seq 3
+    order 2: CANCELLED  seq 2
+    order 3: CREATED    seq 1
+
+    The replayed old ACCEPTED event for order 1 didn't overwrite DELIVERED (seq check).
+    Idempotency: if a batch is retried after a crash, the same MERGE runs again with the same data and changes
+    nothing. For non-idempotent writes inside foreachBatch use txnAppId/txnVersion (lab 05) or batch_id bookkeeping.

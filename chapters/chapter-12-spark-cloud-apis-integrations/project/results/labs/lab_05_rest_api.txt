@@ -1,0 +1,26 @@
+== 1. Auth: a wrong token is a 401, and 401 is NOT retried ==
+    APIError: 401 for http://127.0.0.1:44211/v1/ratings?limit=1: b'{"error...
+
+== 2. Cursor pagination (follow next_cursor until it is null) ==
+    pages=13 rows=2500 unique ids=2500 requests=13
+    first row: {'restaurant_id': 1, 'rating': 3.6, 'review_count': 36, 'tags': ['budget', 'family'], 'updated_at': '2026-03-01T06:00:01Z'}
+    limit=5000 is capped by the server at 500: 500 rows returned
+
+== 3. Rate limit (5 req/s) and every 7th call failing with 503 ==
+    no retries: failed after 6 requests -> 429 for http://127.0.0.1:41129/v1/ratings?lim...
+    with retries: rows=2500 requests=35 retries=10 waited=6.4s wall=6.5s
+    server saw status codes: {200: 30, 429: 6, 503: 5}
+
+== 4. Page-number pagination fetched by Spark executors in parallel (100 ms per call) ==
+    1 partition(s): 25 pages -> 2500 rows in 2.74s (25 API calls)
+    4 partition(s): 25 pages -> 2500 rows in 0.94s (25 API calls)
+root
+ |-- restaurant_id: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- review_count: integer (nullable = true)
+ |-- tags: array (nullable = true)
+ |    |-- element: string (containsNull = true)
+ |-- updated_at: string (nullable = true)
+
+    Cap parallelism to what the API allows: 4 partitions = up to 4 concurrent callers. 400 partitions would be
+    a self-made DDoS and a 429 storm. Cursor pagination can't be parallelised like this (each page needs the previous one).

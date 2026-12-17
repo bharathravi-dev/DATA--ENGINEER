@@ -1,0 +1,22 @@
+== 1. Crash after 12 messages, then restart ==
+    at-most-once (commit, then process)
+      first run processed 12, after restart 7 -> total 19, unique 19, missing 1, duplicates 0
+    at-least-once (process, then commit every 5)
+      first run processed 12, after restart 10 -> total 22, unique 20, missing 0, duplicates 2
+    At-most-once loses the message that was committed but never processed; at-least-once re-processes
+    everything since the last commit. Real pipelines choose at-least-once + idempotent processing (upsert by key).
+
+== 2. Idempotent producer: retries can't create duplicates or reorder ==
+    enable.idempotence=true implies acks=all, retries, max.in.flight<=5; the broker drops re-sent batches
+    using (producer id, sequence number). librdkafka's default is false; Java's is true since Kafka 3.0.
+    produced 3 messages with an idempotent producer: OK
+
+== 3. Transactions: aborted writes are invisible to read_committed consumers ==
+    read_committed   sees ['committed-0', 'committed-1', 'committed-2']
+    read_uncommitted sees ['committed-0', 'committed-1', 'committed-2', 'aborted-0', 'aborted-1', 'aborted-2']
+
+== 4. Exactly-once consume-transform-produce: output records + input offsets in ONE transaction ==
+    run 1 committed 10 then crashed, run 2 committed 13: output has 23 records, 23 unique
+    first/last: ORDER-0+GST ... IDEMPOTENT-2+GST
+    Exactly-once holds inside Kafka (Kafka in -> Kafka out). Writing to an external system needs idempotent
+    writes or storing offsets together with the results (mini project).

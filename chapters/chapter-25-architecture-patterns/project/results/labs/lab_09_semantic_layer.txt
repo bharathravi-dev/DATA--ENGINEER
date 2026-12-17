@@ -1,0 +1,37 @@
+
+== 1. Three teams, three numbers ==
+  marketing (GMV: every order placed)           24,312,781.88
+  ops (delivered, incl. QA restaurants)         20,125,198.64
+  finance (delivered - refunds, excl. QA)       19,520,180.93
+  Same word, three numbers: the CEO sees two of them in one meeting and trusts neither.
+
+== 2. One definition, compiled ==
+  SELECT o.city AS city, ROUND((SUM(o.amount) FILTER (WHERE o.type = 'delivered')) - (COALESCE(SUM(o.amount) FILTER (WHERE o.type = 'refunded'), 0)), 2) AS net_revenue, ROUND((COUNT(*) FILTER (WHERE o.type = 'delivered')), 2) AS delivered_orders, ROUND(((SUM(o.amount) FILTER (WHERE o.type = 'delivered')) - (COALESCE(SUM(o.amount) FILTER (WHERE o.type = 'refunded'), 0))) / NULLIF((COUNT(*) FILTER (WHERE o.type = 'delivered')), 0), 2) AS average_order_value
+  FROM order_events o
+  WHERE (o.restaurant_id NOT IN (1, 2)) AND (CAST(o.event_time AS DATE) = DATE '2026-03-01')
+  GROUP BY 1
+  ORDER BY 1
+  Bengaluru  net  2,868,424.47   orders  3633   AOV  789.55
+  Chennai    net  3,144,693.85   orders  3933   AOV  799.57
+  Delhi      net  2,712,120.25   orders  3395   AOV  798.86
+  Hyderabad  net  3,697,941.37   orders  4671   AOV  791.68
+  Mumbai     net  4,446,280.21   orders  5596   AOV  794.55
+  Pune       net  2,650,720.78   orders  3325   AOV  797.21
+  total net revenue 19,520,180.93 = the finance definition, now the ONLY definition
+  Marketing's number isn't wrong, it's a different metric: add it as 'gmv', with its own name.
+
+== 3. A new dimension without new SQL ==
+  Pune / Biryani         201,977.80
+  Pune / Chinese         188,652.14
+  Pune / Desserts        707,781.33
+  Pune / North Indian    505,712.76
+  Pune / Pizza           691,816.36
+  Pune / South Indian    398,075.32
+  asking for an undefined metric fails loudly: "not defined in the semantic layer: ['revenue']"
+
+== 4. Ratio metrics: never average the averages ==
+  average of the per-city AOVs: 793.66
+  AOV from totals (correct):    793.54
+  They differ because cities have different order counts (small here because the made-up cities are
+  similar; with real, skewed cities the gap is much bigger). The semantic layer stores the ratio as
+  sum/sum, so any rollup (city -> country) stays right.

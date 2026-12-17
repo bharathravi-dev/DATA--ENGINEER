@@ -1,0 +1,31 @@
+
+== 1. run the backfill; it fails in July ==
+  to do: 12 months (2025-01 .. 2025-12)
+    2025-01: 62,000 rows
+    2025-02: 56,000 rows
+    2025-03: 62,000 rows
+    2025-04: 60,000 rows
+    2025-05: 62,000 rows
+    2025-06: 60,000 rows
+  FAILED: cluster preempted during 2025-07
+  months done: ['2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06']
+
+== 2. resume: only the remaining months run ==
+  to do: 6 months (2025-07 .. 2025-12)
+    2025-07: 62,000 rows
+    2025-08: 62,000 rows
+    2025-09: 60,000 rows
+    2025-10: 62,000 rows
+    2025-11: 60,000 rows
+    2025-12: 62,000 rows
+
+== 3. verify every month: rows and totals vs source ==
+  months with mismatches: 0 of 12
+
+== 4. rules of a safe backfill ==
+  - Chunk by partition (day/month) so each unit is small, idempotent (replaceWhere) and retryable.
+  - Record progress in a control table; resume skips finished chunks.
+  - Run newest-first if consumers care most about recent data; oldest-first if later months depend on earlier ones.
+  - Bound parallelism and use a separate cluster/queue so daily jobs keep their SLA.
+  - Write to a new table or column and switch consumers after verification, if the change is risky.
+  - Estimate first: rows x cost per row from one month, then the whole year (time and money).

@@ -1,0 +1,60 @@
+
+== 1. one question, the full prompt, the answer ==
+  --- prompt sent to the model ---
+  You are FoodRun's support assistant. Answer the question using ONLY the context below.
+  If the context does not contain the answer, say "I don't know based on the policy documents."
+  Cite the sources you used as [doc_id#section].
+  
+  Context:
+  [refund-policy#Late delivery] Customer Refund Policy. Late delivery. If an order arrives more than 30 minutes after the promised time, the customer receives a voucher worth 20 percent of the order value, capped at Rs 150. Late delivery alone does not qualify for a cash refund.
+  
+  [delivery-sop#Cash on delivery] Delivery Partner Operating Procedure. Cash on delivery. Partners may carry at most Rs 5,000 in cash. Above that limit the app blocks new cash orders until the partner deposits cash at a hub or through UPI.
+  
+  [refund-policy#Refund methods] Customer Refund Policy. Refund methods. Refunds go to the original payment method by default. Customers may choose FoodRun Wallet instead, which credits instantly. Cash on delivery orders are always refunded to the wallet.
+  
+  Question: I paid cash. Where does my refund go?
+  Answer:
+  --- end of prompt ---
+  answer: Late delivery alone does not qualify for a cash refund. [refund-policy#Late delivery]
+  (an LLM would phrase it naturally; the extractive stand-in returns the best-matching sentence, cited)
+
+== 2. answers for the golden questions, checked ==
+  retrieval: the answer is in the top-3 context for 19/20 questions
+  generation: 14/20 answers contain the expected fact; 20/20 have every number present in the cited chunk (a cheap groundedness check)
+  Q: How long after delivery can someone still ask for their money back?
+     Customers can request a refund within 48 hours of the delivery time shown in the app. [refund-policy#Eligibility]
+  Q: My dinner showed up 40 minutes after the promised time, what do I get?
+     If an order arrives more than 30 minutes after the promised time, the customer receives a voucher worth 20 percent of the order value, capped at Rs 150. [refund-policy#Late delivery]
+  Q: Up to what amount can an agent approve a refund on their own?
+     Support agents may approve refunds up to Rs 500 without a supervisor; larger amounts need supervisor approval. [refund-policy#Missing or wrong items]
+  The gap between retrieval and generation is the stand-in picking the wrong sentence from the right chunk
+  (the cash-refund answer in part 1). Reading the context and answering the actual question is what the LLM is for.
+  Always evaluate retrieval and generation separately, so you know which one to fix.
+
+== 3. refuse when the documents don't answer ==
+  Q: Do you deliver alcohol?
+     I don't know based on the policy documents.  (chunks above the relevance threshold: 0)
+  Q: What is the CEO's salary?
+     I don't know based on the policy documents.  (chunks above the relevance threshold: 0)
+  Q: Can I pay with cryptocurrency?
+     I don't know based on the policy documents.  (chunks above the relevance threshold: 1)
+  The prompt also tells the model to say it doesn't know; the score threshold means it isn't even tempted.
+
+== 4. failure: a superseded version in the index ==
+  0.30  [refund-policy-v1#Eligibility] v1 (2025-06-01, superseded): Customers can request a refund within 24 hours of delivery.
+  0.20  [refund-policy-v1#Refund methods] v1 (2025-06-01, superseded): Refunds go to the original payment method within 10 business days.
+  0.19  [refund-policy#Late delivery] v2 (2026-02-01): If an order arrives more than 30 minutes after the promised time, the 
+  The superseded v1 now outranks the current policy, so the model would confidently answer '24 hours'.
+  Fix at ingestion: index only current versions, or filter on metadata (status = current).
+
+== 5. failure: no access control ==
+  audience ('public',): I don't know based on the policy documents.
+  audience ('public', 'internal', 'restricted'): Escalate close blockers to the finance controller, Priya Menon, at [EMAIL] or [PHONE], and to the data platform on-call.
+  The customer bot must filter by the caller's entitlements at retrieval time, not trust the model to
+  keep secrets. Note the PII was scrubbed at ingestion ([EMAIL], [PHONE]) as a second layer.
+
+== 6. failure: prompt injection hidden in a document ==
+  ingestion scan flags: ['menu-upload#notes']
+  Defences, in layers: treat retrieved text as data (delimit it, say so in the system prompt), don't index
+  untrusted uploads into the same knowledge base, scan at ingestion, give the assistant no tools that can act
+  (issue refunds) without a human or a policy check, and test with red-team questions.

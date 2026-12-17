@@ -1,0 +1,6 @@
+# Chapter 18: local cloud emulators and SDKs. Also needs Node.js for Azurite (npx azurite).
+moto[server,s3,glue,kinesis,iam]>=5.1
+boto3>=1.35
+azure-storage-blob>=12.20
+pyarrow>=15
+pytest>=8

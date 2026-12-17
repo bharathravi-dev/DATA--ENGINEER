@@ -1,0 +1,22 @@
+
+== 1. Onboard three teams through the golden path ==
+  scaffolded products/orders.placed-orders
+  scaffolded products/riders.shifts
+  scaffolded products/restaurants.directory
+
+== 2-3. Run each product and review it for production ==
+  orders.placed-orders   rows= 2000  data checks=pass   ready 11/11
+  riders.shifts          rows=  900  data checks=pass   ready 9/11  missing: description written (no TODO), version >= 1.0.0 for prod
+  restaurants.directory  rows=  200  data checks=pass   ready 11/11
+
+== 4. Infrastructure policy gate ==
+  module.marketing_exports     DENY 6 violations
+  module.orders_delivered      PASS
+  module.riders_shifts         PASS
+
+== 5. Catalog registration with lineage ==
+  silver.orders_placed-orders      owner=orders-domain-team        pii=customer_phone  v1.0.0
+  silver.riders_shifts             owner=riders-team               pii=rider_phone     v0.1.0
+  silver.restaurants_directory     owner=restaurant-platform-data  pii=-               v1.0.0
+
+  wrote results/platform_report.md (2/3 products ready)

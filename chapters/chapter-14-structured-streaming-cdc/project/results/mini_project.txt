@@ -1,0 +1,32 @@
+== run 1: 20 restaurants via CDC, 4,000 orders 12:00-14:00 ==
+    cdc events: 20, order messages: 4075
+    tables: {'bronze_orders': 4075, 'silver_orders': 4000, 'gold_city_revenue_15m': 35, 'dim_restaurants': 20}
+    gold has only windows that the watermark (max event time - 10 min, about 13:50) has closed.
+
+== run 2 (new SparkSession = restart from checkpoints) ==
+    source changes: restaurant 2 moves to Hyderabad, restaurant 7 is deleted, restaurant 21 opens in Pune
+    cdc events: 3, order messages: 2587 (incl. 40 late events from 12:30-13:00)
+    tables: {'bronze_orders': 6662, 'silver_orders': 6500, 'gold_city_revenue_15m': 75, 'dim_restaurants': 20}
+
+== run 3: one order at 18:00 moves the watermark to 17:50 so every earlier window closes ==
+    tables: {'bronze_orders': 6663, 'silver_orders': 6501, 'gold_city_revenue_15m': 82, 'dim_restaurants': 20}
+    latest closed window in gold ends at 2026-03-01 15:30:00; the 18:00 window stays open (its state waits in the checkpoint)
+
+== run 4: no new data (idempotency check) ==
+    unchanged: True
+
+== checks against ground truth ==
+    order messages sent: 6663  (duplicates 122, late 40)
+    silver rows: 6501, distinct order_ids: 6501, expected: 6501, match: True
+    every silver row has the city the restaurant had when the order arrived: True
+    gold windows: 82, expected: 82, all equal: True
+    gold revenue 5,161,306.66 = truth 5,161,306.66
+    revenue by city (gold):
+      Bengaluru    979,133.23
+      Chennai    1,027,463.93
+      Delhi      1,025,313.23
+      Hyderabad     87,375.66
+      Mumbai       824,354.40
+      Pune       1,113,985.28
+      UNKNOWN      103,680.93
+    dim_restaurants rows: 20 (source: 20)

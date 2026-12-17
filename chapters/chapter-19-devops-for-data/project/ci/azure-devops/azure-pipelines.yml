@@ -1,0 +1,104 @@
+# The same CI/CD as ci/github-workflows/ in Azure DevOps Pipelines. ⚠️ NOT RUN (needs an Azure DevOps org).
+# Stages: CI (lint, unit, integration, image) -> deploy dev -> deploy prod (approval set on the 'foodrun-prod'
+# environment in Azure DevOps: Pipelines > Environments > Approvals and checks).
+trigger:
+  branches: {include: [main]}
+pr:
+  branches: {include: [main]}
+
+variables:
+  pythonVersion: "3.12"
+
+stages:
+  - stage: CI
+    jobs:
+      - job: lint_test
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(pythonVersion)}
+          - script: pip install -e ".[dev]"
+            workingDirectory: app
+            displayName: Install
+          - script: ruff check . && ruff format --check .
+            workingDirectory: app
+            displayName: Lint
+          - script: python -m pytest -q -m "not integration" --junitxml=test-results.xml
+            workingDirectory: app
+            displayName: Unit tests
+          - task: PublishTestResults@2
+            condition: always()
+            inputs: {testResultsFiles: app/test-results.xml}
+
+      - job: integration
+        dependsOn: lint_test
+        pool: {vmImage: ubuntu-latest}
+        services:
+          postgres: postgres
+        variables:
+          FOODRUN_DSN: postgresql://foodrun:ci-only@localhost:5432/foodrun
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(pythonVersion)}
+          - script: pip install -e ".[dev]" && python -m pytest -q -m integration
+            workingDirectory: app
+            displayName: Integration tests
+
+      - job: image
+        dependsOn: integration
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: Docker@2
+            inputs:
+              containerRegistry: acr-foodrun          # service connection (workload identity federation)
+              repository: foodrun-etl
+              command: buildAndPush
+              Dockerfile: app/Dockerfile
+              tags: $(Build.SourceVersion)
+
+  - stage: DeployDev
+    dependsOn: CI
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: terraform_dev
+        environment: foodrun-dev
+        pool: {vmImage: ubuntu-latest}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: arm-foodrun-dev   # service connection, no stored secret
+                    scriptType: bash
+                    addSpnToEnvironment: true
+                    inlineScript: |
+                      cd terraform/envs/dev
+                      terraform init -input=false && terraform plan -out=tfplan && terraform apply tfplan
+
+  - stage: DeployProd
+    dependsOn: DeployDev
+    jobs:
+      - deployment: terraform_prod
+        environment: foodrun-prod                 # approvals and checks are configured on this environment
+        pool: {vmImage: ubuntu-latest}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: arm-foodrun-prod
+                    scriptType: bash
+                    inlineScript: |
+                      cd terraform/envs/prod
+                      terraform init -input=false && terraform plan -out=tfplan && terraform apply tfplan
+
+resources:
+  containers:
+    - container: postgres
+      image: postgres:17-alpine
+      ports: ["5432:5432"]
+      env: {POSTGRES_DB: foodrun, POSTGRES_USER: foodrun, POSTGRES_PASSWORD: ci-only}

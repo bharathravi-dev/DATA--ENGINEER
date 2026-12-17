@@ -1,0 +1,50 @@
+== 1. backfill 03-01..03-06 (03-04 has a corrupted Mumbai file) ==
+    run states: {'2026-03-01': 'success', '2026-03-02': 'success', '2026-03-03': 'success', '2026-03-04': 'failed', '2026-03-05': 'success', '2026-03-06': 'success', '2026-12-14': 'running'}
+    failed run tasks: {'wait_for_landing': 'success', 'list_city_files': 'success', 'load_city[0]': 'success', 'load_city[1]': 'success', 'load_city[2]': 'success', 'check_row_counts': 'failed', 'build_daily_revenue': 'upstream_failed'}
+
+== 2. fix the file upstream, re-run only failed days ==
+    run states: {'2026-03-01': 'success', '2026-03-02': 'success', '2026-03-03': 'success', '2026-03-04': 'success', '2026-03-05': 'success', '2026-03-06': 'success', '2026-12-14': 'running'}
+
+== 3. trigger 03-07 before its files exist ==
+    after 15 s: {'wait_for_landing': 'deferred', 'build_daily_revenue': None, 'check_row_counts': None, 'list_city_files': None, 'load_city': None}
+    files landed -> success
+
+== 4. re-run 03-02 (already loaded) ==
+    re-run state: success
+    orders table before (4103, 3149986.78), after (4103, 3149986.78): unchanged = True
+
+== 5. checks ==
+    daily_city_revenue rows 21, expected 21, all equal: True
+    total revenue 3,149,986.78 = truth 3,149,986.78
+    report DAG runs (asset-triggered): 8, states ['success']
+
+== pipeline notes (alerts, quality gates, revenue) ==
+    2026-03-01 quality ok: 588 rows, 12 rejected
+    2026-03-01 revenue: Chennai 195/144,189.79, Mumbai 196/146,908.53, Pune 197/154,570.24
+    2026-03-03 quality ok: 589 rows, 11 rejected
+    2026-03-02 quality ok: 577 rows, 23 rejected
+    2026-03-03 revenue: Chennai 197/156,966.50, Mumbai 196/148,428.32, Pune 196/157,951.23
+    2026-03-02 revenue: Chennai 191/147,537.81, Mumbai 192/156,162.71, Pune 194/147,224.84
+    2026-03-05 quality ok: 587 rows, 13 rejected
+    2026-03-05 revenue: Chennai 195/147,568.83, Mumbai 195/143,794.56, Pune 197/160,639.53
+    2026-03-06 quality ok: 585 rows, 15 rejected
+    ALERT check_row_counts failed for 2026-03-04 (try 1): quality gate: {'city': 'Mumbai', 'loaded': 136, 'rejected': 
+    2026-03-06 revenue: Chennai 195/151,742.63, Mumbai 196/151,136.85, Pune 194/147,418.61
+    2026-03-04 quality ok: 584 rows, 16 rejected
+    2026-03-04 revenue: Chennai 193/144,099.31, Mumbai 194/153,747.03, Pune 197/153,451.68
+    2026-03-07 quality ok: 593 rows, 7 rejected
+    2026-03-07 revenue: Chennai 197/148,150.30, Mumbai 198/141,306.34, Pune 198/146,991.14
+    2026-03-02 quality ok: 577 rows, 23 rejected
+    2026-03-02 revenue: Chennai 191/147,537.81, Mumbai 192/156,162.71, Pune 194/147,224.84
+
+== report DAG ==
+    report refreshed: 2 days in daily_city_revenue, total revenue 909,014.61
+    report refreshed: 3 days in daily_city_revenue, total revenue 1,359,939.97
+    report refreshed: 3 days in daily_city_revenue, total revenue 1,359,939.97
+    report refreshed: 4 days in daily_city_revenue, total revenue 1,811,942.89
+    report refreshed: 5 days in daily_city_revenue, total revenue 2,262,240.98
+    report refreshed: 6 days in daily_city_revenue, total revenue 2,713,539.00
+    report refreshed: 7 days in daily_city_revenue, total revenue 3,149,986.78
+    report refreshed: 7 days in daily_city_revenue, total revenue 3,149,986.78
+
+(cleanup: marked the automatic run for 2026-12-14 failed; it was still waiting for files)

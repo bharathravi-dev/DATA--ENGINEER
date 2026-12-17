@@ -1,0 +1,48 @@
+
+== 1. tokens: train a small BPE tokenizer on FoodRun's documents ==
+  vocabulary size 600 (real LLM tokenizers: ~32k to 200k+)
+   8 words ->  10 tokens  ['C', 'ustomers', '_can', '_request', '_a', '_refund', '_within', '_48', '_hours', '.']
+   8 words ->  15 tokens  ['C', 'ont', 'ac', 'tl', 'ess', '_delivery', '_photo', 's', '_are', '_de', 'leted', '_after'] ...
+   3 words ->  18 tokens  ['Re', 'im', 'b', 'ur', 'se', 'ment', '_e', 'li', 'gi', 'bili', 'ty', '_n'] ...
+   8 words ->  94 tokens  ['à', '¤', 'Ĺ', 'à', '¥', 'į', 'à', '¤', '°', 'à', '¤', '¾'] ...
+   5 words ->  24 tokens  ['O', 'r', 'd', 'er', '_1', '0', '3', '9', '9', '0', '6', '_c'] ...
+  Common words in the training text become one token; rare words, numbers and other scripts cost many.
+  That's why the same text in Hindi or with long ids can cost several times more tokens in a real model.
+
+== 2. context window and cost: budget a RAG prompt ==
+  window 8000 tokens - answer 500 - prompt/question 150 = room for 61 chunks of ~120 tokens
+  5 chunks per question, 200-token answers, at 3.0/15.0 per 1M in/out tokens: 0.00525 per question, 525 per 100k questions/month
+  Retrieval quality decides how few chunks you need; fewer, better chunks are cheaper and more accurate.
+
+== 3. temperature and top-p: how the next token is sampled ==
+  temperature 0.2: 48=1.00  24=0.00  72=0.00  within=0.00  seven=0.00
+  temperature 1.0: 48=0.73  24=0.16  72=0.06  within=0.04  seven=0.02
+  temperature 2.0: 48=0.47  24=0.22  72=0.13  within=0.10  seven=0.07
+  top-p 0.9 at temperature 1.0 keeps only ['48', '24', '72']; the rest can never be sampled
+  For extraction, SQL generation and RAG answers use temperature 0 (or low): you want the most likely answer.
+
+== 4. anatomy of a prompt ==
+  [system]      role and rules: "You are FoodRun's support assistant. Answer only from the context."
+  [context]     retrieved chunks with ids, so the answer can cite them
+  [examples]    1-3 worked examples of input -> desired output (few-shot), when format matters
+  [task]        the question / the instruction
+  [format]      "Return JSON: {"answer": str, "sources": [str]}"; or use the API's structured output / tool schema
+  Put instructions before the data, delimit untrusted text clearly, and never let retrieved text override rules.
+
+== 5. embeddings: text -> vector; similar meaning -> nearby vectors ==
+  'When will I get my money back?'
+      +0.00  Eligibility
+      +0.00  Missing or wrong items
+      +0.00  Late delivery
+  'How late can my food be before I get a voucher?'
+      +0.93  Late delivery
+      +0.37  Pickup
+      +0.01  Refund methods
+  'rider cash limit'
+      +0.99  Cash on delivery
+      +0.28  Refund methods
+      +0.15  Late delivery
+  'money back' shares no word with any document, so every score is 0: the vocabulary-mismatch problem.
+  Cosine similarity = dot product of normalised vectors. These LSA vectors (24 dims, fit on 25 sections) only
+  know word co-occurrence in this corpus; neural embedding models (Titan, OpenAI, Cohere, bge, e5; 384-3072
+  dims) are trained on billions of sentences and match paraphrases like 'money back' = 'refund' far better.

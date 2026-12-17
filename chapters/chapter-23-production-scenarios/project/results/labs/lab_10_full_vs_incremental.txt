@@ -1,0 +1,15 @@
+
+== after 7 days of changes on a 100k-row table ==
+  method                    rows read  rows wrong
+  full reload                 712,600           0
+  incremental (updated_at)       10,487         481
+  CDC (log-based)              10,990           0
+  incremental: 350 deleted customers still present, plus updates without a new updated_at were missed
+
+== when to use which ==
+  Full load: small tables (dimensions up to a few million rows), sources without reliable change tracking,
+    or as a periodic 'reset' that catches whatever incremental missed (e.g. weekly full + daily incremental).
+  Incremental by watermark: append-only facts (events, orders by created_at); trustworthy updated_at;
+    add soft deletes at the source or a periodic full compare of keys to catch deletes.
+  CDC: large, frequently updated tables where deletes and every change matter; costs more to run.
+  Always reconcile counts with the source to catch drift whichever method you pick.

@@ -1,0 +1,51 @@
+# Databricks Asset Bundle for FoodRun's daily pipeline. ⚠️ NOT RUN against a workspace here.
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev        # personal copy, prefixed with your name, schedules paused
+#   databricks bundle run      -t dev foodrun_daily
+#   databricks bundle deploy   -t prod       # from CI, as a service principal
+bundle:
+  name: foodrun_pipeline
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog to write to
+    default: foodrun_dev
+  warehouse_id:
+    description: SQL warehouse for the dbt / SQL tasks
+  alert_email:
+    default: data-alerts@example.com
+
+artifacts:
+  foodrun_etl_wheel:
+    type: whl
+    path: ../app                      # builds the same package the Docker image contains
+
+targets:
+  dev:
+    mode: development                 # prefixes names with [dev <user>], pauses schedules, per-user paths
+    default: true
+    workspace:
+      host: https://adb-1111111111111111.11.azuredatabricks.net
+    variables:
+      warehouse_id: dev-warehouse-id
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-2222222222222222.22.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 00000000-0000-0000-0000-000000000000   # deployments and runs as a service principal
+    variables:
+      catalog: foodrun
+      warehouse_id: prod-warehouse-id
+    resources:
+      jobs:
+        foodrun_daily:
+          job_clusters:
+            - job_cluster_key: etl
+              new_cluster:
+                num_workers: 8        # prod overrides the cluster size

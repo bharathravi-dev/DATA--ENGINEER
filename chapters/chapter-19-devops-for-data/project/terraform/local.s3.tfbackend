@@ -1,0 +1,10 @@
+# Backend settings for the local emulator only:  terraform init -backend-config=../../local.s3.tfbackend
+endpoints = {
+  s3 = "http://127.0.0.1:5000"
+}
+use_path_style              = true
+skip_credentials_validation = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+access_key                  = "testing"
+secret_key                  = "testing"

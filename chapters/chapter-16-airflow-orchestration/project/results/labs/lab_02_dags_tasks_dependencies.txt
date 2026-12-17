@@ -1,0 +1,20 @@
+== run manual__2026-12-15T08:01:21.938287+00:00: failed ==
+    start                        success          try 1  -
+    extract_pune                 success          try 1  3.7s
+    extract_mumbai               success          try 1  3.7s
+    extract_chennai              failed           try 1  3.7s
+    weekday_or_weekend           success          try 1  3.8s
+    weekday_report               skipped          try 0  -
+    load_all                     upstream_failed  try 0  -
+    weekend_promo                success          try 1  -
+    partial_report               upstream_failed  try 0  -
+    after_branch                 success          try 1  -
+    cleanup                      success          try 1  0.1s
+    alert_on_failure             success          try 1  0.2s
+
+== what the tasks noted ==
+    extract Pune ok
+    extract Mumbai ok
+    branch: Sat -> weekend_promo
+    cleanup always runs
+    alert: at least one extract failed

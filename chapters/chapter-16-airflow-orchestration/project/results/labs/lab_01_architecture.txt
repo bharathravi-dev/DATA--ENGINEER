@@ -1,0 +1,21 @@
+== components (GET /api/v2/monitor/health) ==
+    metadatabase     healthy
+    scheduler        healthy
+    triggerer        healthy
+    dag_processor    healthy
+    + api-server (answering this request; serves the UI and the Task Execution API workers report to)
+
+== configuration ==
+    [core] executor = LocalExecutor
+    [core] parallelism = 32
+    [core] max_active_tasks_per_dag = 16
+    [core] max_active_runs_per_dag = 16
+    [database] sql_alchemy_conn = .../work/airflow/airflow.db
+    [core] dags_folder = .../chapter-16-airflow-orchestration/project/dags
+    [scheduler] catchup_by_default = False
+
+== what the dag-processor parsed ==
+    19 DAGs, import errors: 0
+    paused at creation: 19 of 19
+
+    Airflow 3.4.1

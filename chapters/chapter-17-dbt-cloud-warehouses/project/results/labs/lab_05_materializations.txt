@@ -1,0 +1,29 @@
+== what exists in the warehouse after dbt build ==
+    marts.dim_customers                  BASE TABLE
+    marts.dim_restaurants                BASE TABLE
+    marts.fct_orders                     BASE TABLE
+    marts.mart_city_daily_revenue        BASE TABLE
+    reference.city_regions               BASE TABLE
+    snapshots.restaurants_snapshot       BASE TABLE
+    staging.stg_customers                VIEW
+    staging.stg_orders                   VIEW
+    staging.stg_restaurants              VIEW
+    int_orders_enriched: not in the list (ephemeral = a CTE inside fct_orders)
+
+== incremental fct_orders: day 1 ==
+    rows: 3000
+
+== ingestion day 2: 2,000 new orders + 25 old orders refunded (updated in place) ==
+    1 of 2 START sql table model marts.dim_restaurants ............................. [RUN]
+    2 of 2 START sql incremental model marts.fct_orders ............................ [RUN]
+    1 of 2 OK created sql table model marts.dim_restaurants ........................ [OK 31 in 0.20s]
+    2 of 2 OK created sql incremental model marts.fct_orders ....................... [OK 2025 in 0.27s]
+    the incremental run used a MERGE on order_id with a filter on updated_at: True
+    compiled filter: where updated_at > (select coalesce(max(updated_at), '1900-01-01') from "foodrun"."marts"."fct_orders")
+    rows: 5000 | refunded: 25
+    same counts as the source? (5000, 25)
+
+== --full-refresh rebuilds it from scratch (needed after logic changes that affect old rows) ==
+    1 of 1 START sql incremental model marts.fct_orders ............................ [RUN]
+    1 of 1 OK created sql incremental model marts.fct_orders ....................... [OK 5000 in 0.17s]
+    rows: 5000

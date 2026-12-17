@@ -1,0 +1,6 @@
+pyspark==4.0.*
+delta-spark==4.0.*
+confluent-kafka>=2.6
+pyarrow>=15
+pandas<3
+pytest>=8

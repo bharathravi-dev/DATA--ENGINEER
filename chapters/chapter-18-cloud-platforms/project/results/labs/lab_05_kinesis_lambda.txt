@@ -1,0 +1,20 @@
+== stream foodrun-orders: 2 shards, each owns a range of the 128-bit MD5 hash space ==
+    shardId-000000000000                                         0 .. 170141183460469231731687303715884105727
+    shardId-000000000001   170141183460469231731687303715884105728 .. 340282366920938463463374607431768211455
+
+== put 500 orders, partition key = city ==
+    failed puts: 0 (on AWS, retry the failed ones: throttling at 1 MB/s or 1,000 records/s per shard)
+    shardId-000000000000: cities ['Chennai', 'Pune']
+    shardId-000000000001: cities ['Bengaluru', 'Delhi', 'Mumbai']
+    md5('Pune') = 157960709353893197552719426628128056440 -> lands in the shard whose range contains it
+    All events of one city go to one shard, so per-city order is kept; a hot city = a hot shard.
+
+== consume: read each shard from TRIM_HORIZON and hand batches of 100 to the Lambda handler ==
+    shardId-000000000001 batch 0: batchItemFailures = [{'itemIdentifier': '7'}]
+    processed 499 good records, 1 reported as failed
+    S3: 6 batch files, 499 records -> matches: True
+
+On AWS the event source mapping polls the shards, invokes the function with batches, retries failed records
+(bisect / partial failures), and sends poison records to an on-failure destination (SQS/SNS/S3) after
+MaximumRetryAttempts. Kinesis Data Firehose is the no-code alternative: buffer by size/time and write Parquet to S3.
+MSK (managed Kafka) is the choice when you want the Kafka API and ecosystem (Chapter 13).

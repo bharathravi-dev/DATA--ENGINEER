@@ -1,0 +1,24 @@
+
+== A. Three strategies, 1,000 simulated failures (lake = 30 TB, ⚠️ illustrative throughputs) ==
+  strategy                          RPO p50  RPO max      RTO  storage cost
+  daily backup, other region          753 m   1499 m   16.2 h  1.05x
+  hourly incremental copy              39 m     70 m   16.2 h  1.10x
+  continuous replication (async)        5 m      5 m    1.3 h  2.00x
+  Restoring 30 TB is the RTO killer. Replication cuts RTO from 16 h to about 1 h (now people and
+  decisions dominate) but doubles storage.
+  Pick per table: payouts and ledgers get replication; clickstream can take the daily backup.
+
+== B. Real Delta tables: replicate, corrupt, restore, fail over ==
+  primary v5: 23,766 rows; secondary v5: 23,766 rows
+
+  1) A buggy job overwrites the table with one city's data:
+     primary 3,265 rows, secondary 3,265 rows  <- the bad write was replicated
+     RESTORE to the previous version: primary 23,766 rows in 15 ms (metadata only); secondary 23,766
+     Replication protects against losing a region, NOT against bad writes. Versions/backups do that,
+     so retention of old versions (VACUUM settings) is part of the DR plan.
+
+  2) Region A is lost while the replicator is 1 commit behind:
+     secondary serves 23,766 rows (v7) after 7 ms; lost: the last commit (500 rows)
+     RPO = the replication lag at the moment of failure. Those 500 rows must be replayed from the
+     source (Kafka retention, Ch 13), which is why source retention must be longer than replication lag.
+     RTO in real life is dominated by people and DNS/config changes, not by this read: rehearse it.

@@ -1,0 +1,31 @@
+
+== Lint docs/weak_design.md ==
+  183 words, 6 sections
+  [missing section] Goals
+  [missing section] Non-goals
+  [missing section] Decision
+  [missing section] Cost
+  [missing section] Risks
+  [missing section] Open questions
+  [long summary] 135 words; a reader decides in 120
+  [one option] compare at least two real options in a table (doing nothing counts)
+  [requirement without a number] - Real-time
+  [requirement without a number] - Accurate
+  [requirement without a number] - Scalable to any volume
+  [big-bang rollout] split delivery into phases, each with an exit criterion
+  [vague word] 'real-time'
+  [vague word] 'fast'
+  [vague word] 'accurate'
+  [vague word] 'scalable'
+  [vague word] 'secure'
+  [vague word] 'asap'
+  [vague word] 'all data'
+  [vague word] 'highly available'
+  -> 20 problem(s): send back before review
+
+== Lint docs/finance_revenue_design.md ==
+  713 words, 12 sections
+  -> PASS: ready for human review
+
+  The weak doc lists technology; the good one starts from Finance's problem, compares three options
+  (including doing nothing) on the same columns, and says what it will NOT do.

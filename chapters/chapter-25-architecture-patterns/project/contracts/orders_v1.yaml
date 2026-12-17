@@ -1,0 +1,18 @@
+id: orders.order_events
+version: 1.0.0
+owner: orders-domain-team
+consumers: [analytics-eng, finance-data, fraud-team]
+description: Every order lifecycle event from the FoodRun app, one row per event.
+semantics:
+  amount: Order value in rupees including taxes, excluding tip. For 'refunded' it is the refunded amount.
+  event_time: When it happened on the device, UTC.
+schema:
+  - {name: event_id, type: int, required: true, unique: true}
+  - {name: order_id, type: int, required: true}
+  - {name: type, type: string, required: true, enum: [placed, delivered, cancelled, refunded]}
+  - {name: restaurant_id, type: int, required: true}
+  - {name: city, type: string, required: true}
+  - {name: amount, type: float, required: true, min: 0, max: 50000}
+  - {name: event_time, type: timestamp, required: true}
+quality:
+  freshness_minutes: 30

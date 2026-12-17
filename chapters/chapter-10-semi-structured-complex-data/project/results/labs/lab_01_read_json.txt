@@ -1,0 +1,56 @@
+== 1. JSON Lines (one object per line): inferred schema ==
+root
+ |-- event_id: string (nullable = true)
+ |-- event_ts: string (nullable = true)
+ |-- event_type: string (nullable = true)
+ |-- order: struct (nullable = true)
+ |    |-- customer: struct (nullable = true)
+ |    |    |-- address: struct (nullable = true)
+ |    |    |    |-- geo: struct (nullable = true)
+ |    |    |    |    |-- lat: double (nullable = true)
+ |    |    |    |    |-- lon: double (nullable = true)
+ |    |    |    |-- pin: string (nullable = true)
+ |    |    |-- city: string (nullable = true)
+ |    |    |-- id: long (nullable = true)
+ |    |-- items: array (nullable = true)
+ |    |    |-- element: struct (containsNull = true)
+ |    |    |    |-- addons: array (nullable = true)
+ |    |    |    |    |-- element: string (containsNull = true)
+ |    |    |    |-- name: string (nullable = true)
+ |    |    |    |-- price: double (nullable = true)
+ |    |    |    |-- qty: long (nullable = true)
+ |    |    |    |-- sku: string (nullable = true)
+ |    |-- order_id: long (nullable = true)
+ |    |-- payment: struct (nullable = true)
+ |    |    |-- coupon: string (nullable = true)
+ |    |    |-- method: string (nullable = true)
+ |    |-- restaurant: struct (nullable = true)
+ |    |    |-- id: long (nullable = true)
+ |    |    |-- name: string (nullable = true)
+ |-- tags: struct (nullable = true)
+ |    |-- app_version: string (nullable = true)
+ |    |-- experiment: string (nullable = true)
+ |    |-- platform: string (nullable = true)
+
+    rows: 5000
+== 2. Dot notation reaches into structs ==
++--------+--------+---------+-----+-------+----------------------+
+|event_id|order_id|city     |lat  |n_items|tags                  |
++--------+--------+---------+-----+-------+----------------------+
+|e-000001|1       |Chennai  |13.08|1      |{5.2.1, NULL, ios}    |
+|e-000002|2       |Hyderabad|17.38|1      |{5.2.1, NULL, android}|
+|e-000003|3       |Mumbai   |19.07|1      |{5.1.0, NULL, ios}    |
++--------+--------+---------+-----+-------+----------------------+
+only showing top 3 rows
+== 3. Multi-line JSON (a pretty-printed array) ==
+    without multiLine: columns = ['_corrupt_record'] (every line is a broken record)
+    with multiLine   : 3 rows
+
+== 4. Inferred vs explicit schema ==
+    inferred : 0.36s  event_ts type = string, tags type = struct<app_version:string,experiment:str
+    explicit : 0.22s  event_ts type = timestamp, tags type = map<string,string>
+    inference made 'tags' a STRUCT with a field per key seen: ['app_version', 'experiment', 'platform']
+
+== 5. Schema drift: a new field appears in tomorrow's file ==
+    inferred : delivery_fee in schema? True
+    explicit : delivery_fee in schema? False (silently ignored)

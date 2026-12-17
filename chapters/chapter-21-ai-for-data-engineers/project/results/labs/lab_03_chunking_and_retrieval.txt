@@ -1,0 +1,30 @@
+
+== 1. chunk counts ==
+  fixed 300 chars, 50 overlap   19 chunks, average  255 chars
+  fixed 120 chars, 20 overlap   43 chunks, average  115 chars
+  2-sentence windows            27 chunks, average  142 chars
+  section + title prefix        22 chunks, average  220 chars
+
+== 2. recall@3 / MRR for each chunking x retrieval method (20 golden questions) ==
+  chunking                        tfidf dense      lsa dense           bm25   hybrid (rrf)
+  fixed 300 chars, 50 overlap     0.70 / 0.62    0.70 / 0.60    0.75 / 0.67    0.75 / 0.67
+  fixed 120 chars, 20 overlap     0.55 / 0.53    0.55 / 0.53    0.80 / 0.63    0.60 / 0.56
+  2-sentence windows              0.65 / 0.64    0.65 / 0.63    0.70 / 0.70    0.70 / 0.67
+  section + title prefix          0.70 / 0.65    0.70 / 0.65    0.85 / 0.76    0.70 / 0.69
+
+== 3. add query rewriting with a domain glossary (section chunks) ==
+  example: 'How much cash can a rider hold? delivery partner'
+  tfidf dense    recall@3 0.95  MRR 0.82  misses 1
+  lsa dense      recall@3 0.95  MRR 0.84  misses 1
+  bm25           recall@3 1.00  MRR 0.90  misses 0
+  hybrid (rrf)   recall@3 1.00  MRR 0.84  misses 0
+  Caution: the glossary was written after looking at these misses, so 1.00 is optimistic (tuned on the
+  test set). Keep a held-out set of questions you never tune on; exercise 9 asks you to write one.
+
+== 4. what still fails ==
+  best: section + title prefix + query rewriting with hybrid (rrf): recall@3 1.00
+  Questions use customers' words ('rider', 'money back', 'paid'); documents use policy words ('delivery partner',
+  'refund', 'payout'). Lexical methods can't bridge that; query rewriting or neural embeddings can.
+  Section chunks with the title and heading prefixed keep each answer whole and carry context words (the
+  'contextual chunk header' trick). Small fixed chunks cut answers in half. Evaluate on your own golden set:
+  there is no universally best chunk size or retriever.

@@ -1,0 +1,27 @@
+119,081 events in the log; 108,293 arrived by 2026-03-02 20:00
+
+== Lambda: batch layer + speed layer ==
+  2026-03-01: dashboard  19,491,093.90   truth  19,490,613.05   gap      +480.85
+  2026-03-02: dashboard  17,071,398.27   truth  16,511,250.06   gap  +560,148.21
+  Tonight's batch run recomputes day 2 with the correct logic, so the dashboard number for
+  2026-03-02 will jump by -560,148.21 overnight. Users notice jumps.
+  Root cause: the same rule lives in two codebases, and they drift.
+
+== Kappa: one code path, reprocess by replaying the log ==
+  v1 (forgot QA test restaurants), 2026-03-02: 16,676,616.93  vs truth 16,511,250.06
+  v2 replayed 108,293 events in 0.07s (1,555,466 events/s) and matches the truth for both days
+  Then swap the dashboard to read v2's output and retire v1. No second codebase to keep in sync.
+  The catch: you must KEEP the whole log (Kafka tiered storage or a lake copy) and replay must be fast.
+
+== Lakehouse: streaming appends to one Delta table, one SQL definition reads it ==
+  44 micro-batches appended; table version 43; 44 data files
+  2026-03-01:  19,490,613.05  matches truth
+  2026-03-02:  16,511,250.06  matches truth
+  The 'batch' report and the 'live' dashboard are the same view over the same table.
+  Freshness is limited by the micro-batch interval (here 1 hour; minutes in real life).
+
+== Summary ==
+  pattern    code paths  reprocessing                 day-2 gap vs truth
+  lambda     2           rerun batch, speed drifts           +560,148.21
+  kappa      1           replay the log                            +0.00
+  lakehouse  1 (SQL)     re-run SQL / time travel                  +0.00

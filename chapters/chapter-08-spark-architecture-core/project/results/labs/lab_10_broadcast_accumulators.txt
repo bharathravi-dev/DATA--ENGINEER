@@ -1,0 +1,11 @@
+== 1. Broadcast a lookup table ==
+    first 3: [('Udupi Upahar', 138), ('Udupi Upahar', 125), ('Udupi Upahar', 388)]
+    revenue by restaurant: [('Slice Street', 12621839), ('Biryani Junction', 11378991), ('Punjab Dhaba', 7452626)]
+    (a plain closure would ship `lookup` inside EVERY task; broadcast ships it once per executor)
+
+== 2. Accumulator for bad rows ==
+    good rows: 3000 | bad rows counted by accumulator: 2000
+
+== 3. The trap: two actions, no cache ==
+    after 2 actions without cache: bad2 = 4000 (expected 2000: counted twice)
+    after 2 actions WITH cache   : bad3 = 2000

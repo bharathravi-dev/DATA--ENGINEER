@@ -1,0 +1,16 @@
+# Scores are FoodRun-specific judgement (2026-12), not universal truth. Change them and re-run.
+question: Which open table format for FoodRun's lakehouse?
+context: Databricks is the main engine (Ch 6); finance wants to query some tables from Snowflake; team of 6.
+criteria:
+  main_engine_support:  {weight: 5, minimum: 3}   # Databricks / Spark features (liquid clustering, DLT, UC)
+  multi_engine_reads:   {weight: 3}               # Snowflake, Trino, DuckDB reading the same tables
+  streaming_upserts:    {weight: 3}               # MERGE / CDC at minute latency
+  team_skills:          {weight: 2}
+  ecosystem_maturity:   {weight: 2}
+options:
+  Delta Lake:
+    scores: {main_engine_support: 5, multi_engine_reads: 4, streaming_upserts: 4, team_skills: 5, ecosystem_maturity: 5}
+  Apache Iceberg:
+    scores: {main_engine_support: 4, multi_engine_reads: 5, streaming_upserts: 3, team_skills: 2, ecosystem_maturity: 5}
+  Apache Hudi:
+    scores: {main_engine_support: 3, multi_engine_reads: 3, streaming_upserts: 5, team_skills: 1, ecosystem_maturity: 3}

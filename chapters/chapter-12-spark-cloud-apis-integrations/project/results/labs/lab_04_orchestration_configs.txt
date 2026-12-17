@@ -1,0 +1,22 @@
+== 1. Databricks Workflows job (Jobs API 2.1 JSON) ==
+    schedule: 0 30 1 * * ? (Asia/Kolkata), max_concurrent_runs=1
+    tasks: 4, missing dependencies: none
+    run order: ingest_ratings_api -> ingest_orders_jdbc -> build_gold -> quality_checks
+    run in parallel at the start: ['ingest_ratings_api', 'ingest_orders_jdbc']
+    job cluster: autoscale {'min_workers': 2, 'max_workers': 8}, engine PHOTON, SPOT_WITH_FALLBACK
+
+== 2. Azure Data Factory pipeline ==
+    Copy               Copy orders from SQL Server      after: start
+    DatabricksNotebook Run Databricks transform         after: Copy orders from SQL Server [Succeeded]
+    WebActivity        Alert on failure                 after: Run Databricks transform [Failed]
+
+== 3. AWS Step Functions state machine (ASL) ==
+    states: ['IngestWithGlue', 'TransformOnEMR', 'NotifyFailure', 'Failed', 'Done']
+    unreachable states: none
+    IngestWithGlue   glue:startJobRun.sync            retries=2 on error -> NotifyFailure
+    TransformOnEMR   elasticmapreduce:addStep.sync    retries=1 on error -> NotifyFailure
+    NotifyFailure    sns:publish                      retries=0 on error -> -
+
+== 4. Python files (Composer DAG, Glue job): syntax check only ==
+    composer_dag.py      parses OK (imports need airflow / awsglue, so not executed)
+    glue_job.py          parses OK (imports need airflow / awsglue, so not executed)

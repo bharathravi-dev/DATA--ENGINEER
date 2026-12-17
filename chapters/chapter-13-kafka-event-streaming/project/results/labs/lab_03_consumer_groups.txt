@@ -1,0 +1,26 @@
+== 0. A 6-partition topic ==
+
+== 1. Three members in ONE group split the 6 partitions; a fourth group reads everything on its own ==
+    group is stable; produced 600 events
+    group lab03-billing   worker-1: partitions [0, 1] -> 201 events
+    group lab03-billing   worker-2: partitions [2, 3] -> 192 events
+    group lab03-billing   worker-3: partitions [4, 5] -> 207 events
+    group lab03-billing   total 600 events (each event processed by exactly one member)
+    group lab03-analytics 1 member: 600 events (a separate group gets its own copy of the stream)
+
+== 2. A rebalance: a member leaves, its partitions move to the others ==
+    while both are in the group: {'worker-A': [0, 1, 2], 'worker-B': [3, 4, 5]}
+    after worker-B left:        {'worker-A': [0, 1, 2, 3, 4, 5], 'worker-B': []}
+    events per member: {'worker-A': 292, 'worker-B': 308} | total 600, unique 600, re-processed 0
+    Nothing lost. Offsets are committed every 50 events and on every revoke, so few or no events are processed twice;
+    without the commit in on_revoke, everything since the last commit would be redone by the new owner (at-least-once).
+
+== 3. Lag = latest offset - committed offset, per partition ==
+             GROUP          TOPIC      PARTITION CURRENT-OFFSET LOG-END-OFFSET            LAG
+    lab03-analytics foodrun.orders.lab03              0             98            150             52
+    lab03-analytics foodrun.orders.lab03              1            103            153             50
+    lab03-analytics foodrun.orders.lab03              2             91            142             51
+    lab03-analytics foodrun.orders.lab03              3            101            149             48
+    lab03-analytics foodrun.orders.lab03              4            106            151             45
+    lab03-analytics foodrun.orders.lab03              5            101            155             54
+    300 new events arrived after the analytics group stopped: that's its lag. Lag growing over time = consumers too slow.

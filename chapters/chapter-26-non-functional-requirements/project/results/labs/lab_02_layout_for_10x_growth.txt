@@ -1,0 +1,28 @@
+
+== A. Partition schemes vs scale (orders table only) ==
+  scheme                         1x (1M/day, 6 cities)      10x (10M/day, 40 cities)   100x (100M/day, 200 cities)
+  date                         1 x      56.0 MB small!       1 x     560.0 MB     ok       1 x   5,600.0 MB     ok
+  date + city                  6 x       9.3 MB small!      40 x      14.0 MB small!     200 x      28.0 MB small!
+  date + hour                 24 x       2.3 MB small!      24 x      23.3 MB small!      24 x     233.3 MB     ok
+  date + restaurant_id     5,000 x       0.0 MB small!  50,000 x       0.0 MB small! 300,000 x       0.0 MB small!
+  At 1x even daily partitions are small: don't partition yet (or use month) and rely on clustering.
+  'date' becomes right at 10x and stays fine at 100x. City and hour stay too small until ~100x;
+  restaurant_id never works. Partition coarse, and CLUSTER inside files for everything else.
+
+== B. Measured: clustering inside files lets readers skip row groups ==
+  layout                           row groups  scanned (rid=1234)  scanned (day=7,rid=1234)  query ms
+  random order                            100        100 (100%)              100 (100%)      11.3
+  sorted by restaurant_id                 100          1 (  1%)                1 (  1%)       2.3
+  sorted by (day, restaurant_id)          100         59 ( 59%)                3 (  3%)       6.0
+  Random order: every row group's min..max covers restaurant 1234, so nothing can be skipped.
+  Sorted: one or two row groups. This is what Z-ORDER / liquid clustering do for you (Ch 7 lessons 10-11),
+  and it keeps working at 10x because it doesn't create more partitions. Note the (day, restaurant_id)
+  sort only helps queries that filter on day first: a linear sort serves its leading column. Z-order
+  and liquid clustering interleave columns so both filters skip reasonably well.
+
+== C. Partitioning by restaurant_id: the file explosion ==
+    5,000 restaurants x   365 days =    1,825,000 directories (at least one file each)
+   50,000 restaurants x   365 days =   18,250,000 directories (at least one file each)
+   50,000 restaurants x 1,095 days =   54,750,000 directories (at least one file each)
+  Object-store listing, Delta log size and planning time all grow with file count. At tens of
+  millions of files, query planning alone takes minutes. (A real cluster limit; not reproduced here.)

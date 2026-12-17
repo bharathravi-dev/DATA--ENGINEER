@@ -1,0 +1,16 @@
+# A Job with the usual mistakes. Lab 03's policy check should flag them.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: quick-fix
+  namespace: foodrun-data
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: etl
+          image: foodrun-etl:latest
+          env:
+            - name: FOODRUN_DSN
+              value: postgresql://etl:SuperSecret123@warehouse:5432/foodrun

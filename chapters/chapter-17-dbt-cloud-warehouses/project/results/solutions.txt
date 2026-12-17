@@ -1,0 +1,18 @@
+== ex4
+  date+city filter, 10k-row groups: 2 / 120 groups, 0.20 MB (vs 1 / 24 groups, 0.5 MB with 50k rows); file size 20.4 MB vs 20.8 MB
+== ex5
+  on-demand cost per dashboard query: USD 0.01562; slots: USD 4,320/month
+  break-even: 9,216 queries/day
+== ex13 + ex14
+  current filter, late order loaded? False
+  3-day lookback, late order loaded? True | duplicates: 0
+  ex14 ignore: new_col in table? False (run succeeded, column silently not added)
+== ex15 + ex16 + ex19
+  ex15/16: ['of 35 PASS not_in_future_stg_orders_ordered_at .............'] ['of 35 PASS assert_no_customer_over_50_orders_a_day .........']
+  ex19 dev : select * from "sol"."staging"."stg_orders" limit 10
+  ex19 ci  : select * from "sol_ci"."staging"."stg_orders"
+== ex18
+  ex18 check strategy: (5, 'Pune', datetime.datetime(2026, 12, 15, 8, 34, 41, 845208), datetime.datetime(2026, 12, 15, 8, 34, 47, 92317))
+  ex18 check strategy: (5, 'Hyderabad', datetime.datetime(2026, 12, 15, 8, 34, 47, 92317), None)
+== ex22
+  ex22 models selected: ['dim_customers', 'fct_orders', 'int_orders_enriched', 'mart_city_daily_revenue', 'stg_orders']

@@ -1,0 +1,8 @@
+# Chapter 25 labs. Tested 2026-12-15 with Python 3.13 and these versions.
+duckdb==2.0.1
+pandas==3.1.2
+pyarrow==26.0.1
+deltalake==1.7.0
+pyiceberg[sql-sqlite,pyarrow]==0.12.0
+PyYAML==6.0.5
+pytest==9.2.0

@@ -1,0 +1,55 @@
+
+== 1. Lint the existing ADRs ==
+  ok   0001-use-delta-lake-as-the-table-format.md
+  ok   0002-use-spark-structured-streaming-for-order-streams.md
+  ok   0003-buy-standard-connectors-build-the-rest.md
+  ok   0004-serve-the-partner-dashboard-from-a-real-time-olap-store.md
+
+== 2. A new ADR from the template ==
+  created 0005-move-the-fraud-rule-to-a-record-at-a-time-engine.md
+  ok   0001-use-delta-lake-as-the-table-format.md
+  ok   0002-use-spark-structured-streaming-for-order-streams.md
+  ok   0003-buy-standard-connectors-build-the-rest.md
+  ok   0004-serve-the-partner-dashboard-from-a-real-time-olap-store.md
+  FAIL 0005-move-the-fraud-rule-to-a-record-at-a-time-engine.md
+       - section 'Context' is missing or still has template placeholders
+       - section 'Options considered' is missing or still has template placeholders
+       - section 'Decision' is missing or still has template placeholders
+       - section 'Consequences' is missing or still has template placeholders
+  (the template fails on purpose: placeholders mean it isn't written yet)
+
+== 3. A rushed ADR ==
+  ok   0001-use-delta-lake-as-the-table-format.md
+  ok   0002-use-spark-structured-streaming-for-order-streams.md
+  ok   0003-buy-standard-connectors-build-the-rest.md
+  ok   0004-serve-the-partner-dashboard-from-a-real-time-olap-store.md
+  FAIL 0005-move-the-fraud-rule-to-a-record-at-a-time-engine.md
+       - section 'Context' is missing or still has template placeholders
+       - section 'Options considered' is missing or still has template placeholders
+       - section 'Decision' is missing or still has template placeholders
+       - section 'Consequences' is missing or still has template placeholders
+  FAIL 0006-use-kafka.md
+       - date must be YYYY-MM-DD
+       - list at least two options (a decision with one option is not a decision)
+       - consequences need a '### Negative' list: every choice has a cost
+
+== 4. Fill in ADR 0005 and supersede ADR 0002 ==
+  ADR 0002 status now: Superseded by ADR-0005
+  ADR 0005 header: - Supersedes: ADR-0002
+  ok   0001-use-delta-lake-as-the-table-format.md
+  ok   0002-use-spark-structured-streaming-for-order-streams.md
+  ok   0003-buy-standard-connectors-build-the-rest.md
+  ok   0004-serve-the-partner-dashboard-from-a-real-time-olap-store.md
+  ok   0005-move-the-fraud-rule-to-a-record-at-a-time-engine.md
+  Never edit an accepted ADR's decision: write a new one and link them. History is the point.
+
+== 5. Index ==
+# Architecture Decision Records
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-use-delta-lake-as-the-table-format.md) | Use Delta Lake as the table format | Accepted | 2026-12-15 |
+| [0002](0002-use-spark-structured-streaming-for-order-streams.md) | Use Spark Structured Streaming for order and rider streams | Superseded by ADR-0005 | 2026-12-15 |
+| [0003](0003-buy-standard-connectors-build-the-rest.md) | Buy connectors for standard sources, self-host the rest | Accepted | 2026-12-15 |
+| [0004](0004-serve-the-partner-dashboard-from-a-real-time-olap-store.md) | Serve the restaurant-partner dashboard from a real-time OLAP store | Proposed | 2026-12-15 |
+| [0005](0005-move-the-fraud-rule-to-a-record-at-a-time-engine.md) | Move the fraud rule to a record-at-a-time engine | Accepted | 2026-12-15 |

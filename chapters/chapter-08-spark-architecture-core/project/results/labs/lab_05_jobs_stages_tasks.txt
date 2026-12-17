@@ -1,0 +1,24 @@
+orders partitions: 4 | spark.sql.shuffle.partitions: 8
+
+== 1. narrow only: filter + withColumn ==
+    Exchange operators in plan: 1
+      +- Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=8]
+    stage 4   tasks=4   shuffle write=0 B       shuffle read=0 B       records shuffled=0
+
+== 2. one wide step: groupBy(city) ==
+    Exchange operators in plan: 2
+      +- Exchange hashpartitioning(city#3, 8), ENSURE_REQUIREMENTS, [plan_id=83]
+      +- Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=8]
+    stage 6   tasks=4   shuffle write=1.0 KB    shuffle read=0 B       records shuffled=16
+    stage 7   tasks=8   shuffle write=0 B       shuffle read=1.0 KB    records shuffled=0
+
+== 3. two wide steps: join restaurants, then groupBy(name) ==
+    Exchange operators in plan: 4
+      +- Exchange hashpartitioning(name#325, 8), ENSURE_REQUIREMENTS, [plan_id=183]
+      :  +- Exchange hashpartitioning(restaurant_id#4, 8), ENSURE_REQUIREMENTS, [plan_id=168]
+      :                    +- Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=8]
+      +- Exchange hashpartitioning(restaurant_id#324, 8), ENSURE_REQUIREMENTS, [plan_id=174]
+    stage 9   tasks=4   shuffle write=480 B     shuffle read=0 B       records shuffled=6
+    stage 10  tasks=4   shuffle write=2.4 MB    shuffle read=0 B       records shuffled=400000
+    stage 11  tasks=8   shuffle write=439 B     shuffle read=2.4 MB    records shuffled=6
+    stage 12  tasks=8   shuffle write=0 B       shuffle read=439 B     records shuffled=0

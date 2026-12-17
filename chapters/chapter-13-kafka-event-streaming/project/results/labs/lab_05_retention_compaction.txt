@@ -1,0 +1,14 @@
+== 1. Time-based retention: retention.ms=8000, segments roll every 2 s ==
+    after producing 50: watermarks (0, 50)
+    +10s: low=0 high=51  (51 messages still readable)
+    +10s: low=51 high=51  (0 messages still readable)
+    Old segments are deleted whole once all their messages are older than retention.ms. Offsets never restart:
+    the log start offset (low watermark) just moves forward. Consumers that were behind it lose that data.
+
+== 2. Log compaction: cleanup.policy=compact keeps the LATEST value for each key ==
+    produced 7 updates: [('r1', 'OPEN'), ('r2', 'OPEN'), ('r1', 'BUSY'), ('r3', 'OPEN'), ('r2', 'CLOSED'), ('r1', 'OPEN'), ('r3', None)]
+    after compaction, non-filler records: [(4, 'r2', 'CLOSED'), (5, 'r1', 'OPEN')]
+    (total records incl. filler: 7; the newest segment is never compacted, so the latest filler values stay)
+    a consumer rebuilding state from offset 0 gets: {'r2': 'CLOSED', 'r1': 'OPEN'}
+    r3's tombstone (value null) deletes the key; tombstones themselves are removed after delete.retention.ms.
+    Offsets of surviving records are unchanged, so there are gaps. This is how __consumer_offsets and changelog topics work.

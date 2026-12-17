@@ -1,0 +1,25 @@
+== evaluation: explicit Deny > Allow > implicit Deny ==
+    put a raw order file           s3:PutObject       -> Allow        (ReadWriteRawOrders)
+    read curated (not its job)     s3:GetObject       -> ImplicitDeny 
+    list raw/orders/               s3:ListBucket      -> Allow        (ListOnlyRawPrefix)
+    list the whole bucket          s3:ListBucket      -> ImplicitDeny 
+    delete a raw file              s3:DeleteObject    -> ExplicitDeny (NoDeletesEver)
+    put over plain HTTP            s3:PutObject       -> ExplicitDeny (DenyInsecureTransport)
+    drop a Glue table              glue:DeleteTable   -> ImplicitDeny 
+    ADMIN deletes over HTTPS       s3:DeleteObject    -> Allow        (AdminAll)
+    ADMIN reads over plain HTTP    s3:GetObject       -> ExplicitDeny (DenyInsecureTransport)
+
+== the same role created in AWS IAM (moto): a role, assumed by a service, no long-lived keys ==
+    role: arn:aws:iam::123456789012:role/foodrun-ingest-job
+    trust policy: who may assume it -> {'Service': 'glue.amazonaws.com'}
+    inline policies: ['ingest-least-privilege']
+    sts:AssumeRole -> temporary credentials, key id ASIA... expires 2026-12-15 09:44:47.819179+00:00
+
+Rules of thumb:
+  * Workloads use ROLES (EC2 instance profiles, Glue/EMR/Lambda execution roles, EKS IRSA / Pod Identity) and get
+    temporary credentials; humans use SSO (IAM Identity Center). No access keys in code or notebooks.
+  * Scope by action AND resource (bucket + prefix, table, key); add conditions (TLS, VPC endpoint, org id).
+  * Use explicit Deny for guardrails (no deletes, no unencrypted uploads); use SCPs for account-wide guardrails.
+  * Lake Formation (or Unity Catalog on Databricks) adds table/column/row permissions on top of S3 permissions.
+  * Access Analyzer can generate a least-privilege policy from CloudTrail activity. ⚠️ moto does not ENFORCE policies:
+    the decisions above come from iam_eval.py.

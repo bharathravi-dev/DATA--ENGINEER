@@ -1,0 +1,23 @@
+
+== 1. CI on a healthy pipeline ==
+  unit         PASS   0.29s  6 passed in 0.07s
+  integration  PASS   0.84s  2 passed in 0.52s
+  data         PASS   0.71s  3 passed in 0.43s
+
+== 2. Bug A: refunds added instead of subtracted (logic bug) ==
+  unit         FAIL   0.23s  1 failed, 5 passed in 0.05s
+  -> pipeline stops here (fail fast); later stages don't run
+
+== 3. Bug B: join to restaurants drops orders from new restaurants (integration bug) ==
+  unit         PASS   0.22s  6 passed in 0.04s
+  integration  FAIL   0.63s  2 failed in 0.36s
+  -> pipeline stops here (fail fast); later stages don't run
+
+== 4. Bug C: upstream sends duplicates; code is 'correct' but the data isn't (data bug) ==
+  unit         PASS   0.22s  6 passed in 0.04s
+  integration  PASS   0.61s  2 passed in 0.35s
+  data         FAIL   0.74s  2 failed, 1 passed in 0.42s
+  -> pipeline stops here (fail fast); later stages don't run
+
+  Each layer catches what the one below can't. Unit tests are cheap, so have many; integration tests
+  catch wiring; data tests catch the world changing, and they keep running in production after deploy.

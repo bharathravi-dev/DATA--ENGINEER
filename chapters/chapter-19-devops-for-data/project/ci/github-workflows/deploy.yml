@@ -1,0 +1,41 @@
+# CD for the FoodRun ETL infrastructure and image. In a real repository: .github/workflows/deploy.yml.
+# dev deploys automatically after CI on main; prod needs a human approval (GitHub environment protection rule).
+# AWS credentials come from OIDC federation: no access keys stored in GitHub. ⚠️ NOT RUN.
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write            # allows requesting the OIDC token for AWS
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      max-parallel: 1
+      matrix:
+        env: [dev, prod]     # dev first; prod waits for its environment's approval
+    environment: ${{ matrix.env }}
+    runs-on: ubuntu-latest
+    concurrency: deploy-${{ matrix.env }}      # never two deploys to the same environment at once
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}     # per-environment variable
+          aws-region: ap-south-1
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform apply
+        working-directory: terraform/envs/${{ matrix.env }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=tfplan
+          terraform apply -input=false tfplan
+      - name: Smoke test
+        run: ./scripts/smoke_test.sh ${{ matrix.env }}

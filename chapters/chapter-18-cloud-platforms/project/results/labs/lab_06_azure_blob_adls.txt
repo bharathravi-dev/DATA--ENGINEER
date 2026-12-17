@@ -1,0 +1,25 @@
+== account devstoreaccount1, container 'lake' (in ADLS Gen2 a container is a 'file system') ==
+
+== 1. write a Spark-style job output: 200 part files under a temporary directory ==
+    blobs under silver/orders/_temporary/: 200
+
+== 2. 'commit' = rename the directory to its final name ==
+    flat namespace (plain Blob storage): 400 operations (copy + delete per blob), 0.81s, NOT atomic:
+    a reader in the middle sees half the files; a crash leaves a mix of both directories.
+    ADLS Gen2 with hierarchical namespace: one metadata operation, atomic, regardless of file count.
+    That is why Spark/Databricks on Azure use ADLS Gen2 (HNS enabled) and abfss:// paths:
+      abfss://lake@foodrunlakeprod.dfs.core.windows.net/silver/orders/order_date=2026-03-01/
+    (Azurite emulates the Blob API only, not the dfs endpoint; the rename above is the flat-namespace path.)
+
+== 3. SAS token: read+list only, expires in 1 hour; Azure enforces it ==
+    list with SAS: 200 blobs
+    upload with SAS: refused -> 403 AuthorizationPermissionMismatch
+    In production prefer Entra ID (managed identities + RBAC roles like 'Storage Blob Data Reader') over
+    account keys and SAS; if SAS is needed, use a user delegation SAS (signed by Entra ID, not the account key).
+
+== 4. access tiers ==
+    set tier Cool     -> Cool
+    set tier Cold     -> Cold
+    set tier Archive  -> Archive
+    Hot > Cool (30 days min) > Cold (90) > Archive (180, offline: rehydrate takes hours) ⚠️ VERIFY minimums.
+    Lifecycle management policies move blobs between tiers by age, like S3 lifecycle rules.

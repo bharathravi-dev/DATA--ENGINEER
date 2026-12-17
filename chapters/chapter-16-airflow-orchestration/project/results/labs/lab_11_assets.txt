@@ -1,0 +1,5 @@
+== after the revenue producer: consumer runs = 0 (waiting for ratings too) ==
+== after the ratings producer: consumer runs = 1, run_type=asset_triggered, state=success ==
+    producer: updated foodrun://warehouse/daily_city_revenue for 2026-03-02
+    producer: updated foodrun://warehouse/ratings
+    consumer: dashboard refreshed, triggered by ['foodrun://warehouse/daily_city_revenue', 'foodrun://warehouse/ratings']

@@ -1,0 +1,27 @@
+== round 1: inserts, two updates to restaurant 1, a delete, in ONE micro-batch ==
+    lsn=6, restaurant_id=1, name=Dosa Corner, city=Pune, rating=4.6, updated_at=2026-03-01 10:00:06
+    lsn=2, restaurant_id=2, name=Biryani House, city=Chennai, rating=4.4, updated_at=2026-03-01 10:00:02
+    lsn=3, restaurant_id=3, name=Pizza Planet, city=Mumbai, rating=3.9, updated_at=2026-03-01 10:00:03
+    after round 1: delta has 3 rows, source has 3; equal = True
+
+== round 2: update, delete, re-insert, plus a STALE duplicate of an old event ==
+    re-sent stale event: lsn 5 restaurant 1 rating 4.3
+    lsn=6, restaurant_id=1, name=Dosa Corner, city=Pune, rating=4.6, updated_at=2026-03-01 10:00:06
+    lsn=8, restaurant_id=2, name=Biryani House, city=Bengaluru, rating=4.5, updated_at=2026-03-01 10:00:07
+    lsn=10, restaurant_id=5, name=Tandoor Tales, city=Delhi, rating=4.2, updated_at=2026-03-01 10:00:08
+    after round 2: delta has 3 rows, source has 3; equal = True
+    restaurant 1 kept rating 4.6: the MERGE only applies a change whose LSN is newer than the row's.
+
+== Delta change data feed: what changed in the target, for downstream (gold) jobs ==
+    _commit_version=0, _change_type=insert, restaurant_id=1, city=Pune, rating=4.6
+    _commit_version=0, _change_type=insert, restaurant_id=2, city=Chennai, rating=4.4
+    _commit_version=0, _change_type=insert, restaurant_id=3, city=Mumbai, rating=3.9
+    _commit_version=1, _change_type=update_postimage, restaurant_id=2, city=Bengaluru, rating=4.5
+    _commit_version=1, _change_type=update_preimage, restaurant_id=2, city=Chennai, rating=4.4
+    _commit_version=1, _change_type=delete, restaurant_id=3, city=Mumbai, rating=3.9
+    _commit_version=1, _change_type=insert, restaurant_id=5, city=Delhi, rating=4.2
+    version 0 = first batch (create); later versions show update_preimage/postimage pairs, inserts and deletes.
+
+== history ==
+    version=0, operation=WRITE, ins=None, upd=None, del=None
+    version=1, operation=MERGE, ins=1, upd=1, del=1

@@ -1,0 +1,27 @@
+== cluster: 3 node(s); keyspace foodrun_tracking with replication_factor 3; writes and reads at LOCAL_QUORUM ==
+    loaded 20,000 orders and 65,090 status events = 125,090 writes in 50.1s (2,496 writes/s from one Python process, concurrency 100)
+
+== the app's queries (each reads one partition) ==
+    Q1 customer 439: 4 orders, newest 2026-03-06 05:56 (order 124)
+    Q2 restaurant 1 on 2026-03-04: 356 orders, first 00:07, last 23:52
+    Q3 order 124 latest: DELIVERED; timeline (newest first): ['DELIVERED', 'PICKED_UP', 'ACCEPTED', 'PLACED']
+    Q4 rider 42 last position: (18.549, 73.850) at 07:24:13 (TTL 1 h, old points expire)
+    daily counter restaurant 1 on 2026-03-04: 356
+
+== latency over 200 random calls each (median / p99 ms) ==
+    Q1: 1.90 / 6.43
+    Q2: 2.40 / 9.36
+    Q3: 1.88 / 7.90
+
+== correctness vs ground truth (300 random orders) ==
+    {'Q1': '300/300', 'Q2': '300/300', 'Q3': '300/300', 'CNT': '300/300'}
+
+== node 3 down: the app keeps working at LOCAL_QUORUM (2 of 3 replicas) ==
+    wrote 100 new orders (400 writes) with a node down; reads: {'Q1': '300/300', 'Q2': '300/300', 'Q3': '300/300', 'CNT': '300/300'}
+    node 3 restarted; nodes 1 and 2 replay the hints they stored for it (missed writes)
+    reads at ALL (every replica must answer) after restart: {'Q1': '300/300', 'Q2': '300/300', 'Q3': '300/300', 'CNT': '300/300'}
+    the 100 orders written while node 3 was down, read at ALL: 100/100
+
+== what NOT to do ==
+    'all orders of restaurant 1' from orders_by_customer with ALLOW FILTERING: 2804 rows in 74 ms (full scan of every partition)
+    vs Q2, one partition per restaurant-day: the median above. The gap grows with table size; the scan doesn't scale.

@@ -1,0 +1,8 @@
+ex06 rejected: [('2', 'non-positive amount'), ('3', 'duplicate order_id'), ('4', 'parse error: InvalidOperation'), ('5', 'unknown status lost')]
+ex06 reject ratio 0.57 -> exit 2 (job fails)
+ex06 revenue: {'Pune': '100.00', 'Delhi': '70.00'}
+ex11 good CronJob: ok
+ex11 bad Job: ["container etl: image 'foodrun-etl:latest' is not pinned (use a version tag or digest)", 'container etl: no resource requests/limits', 'container etl: may run as root (set runAsNonRoot)', 'container etl: env FOODRUN_DSN has a literal secret (use secretKeyRef)', 'Job has no backoffLimit', 'Job has no activeDeadlineSeconds']
+ex14 test target: name=foodrun-daily-test workers=4 catalog=foodrun_test
+ex20 promotion: {('sha256:aaa', 'prod'): True, ('sha256:bbb', 'test'): False}
+all solution checks passed

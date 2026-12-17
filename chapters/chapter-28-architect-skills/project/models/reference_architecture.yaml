@@ -1,0 +1,16 @@
+# Lesson 09: notes taken while reading a public "streaming lakehouse" reference architecture from a cloud
+# architecture centre (generic, written for this lab). true = the reference shows or states it.
+name: "Streaming analytics lakehouse (vendor reference)"
+shows:
+  components_and_flows: true
+  managed_services_named: true
+  stated_requirements: false        # which freshness, volume, users it was designed for
+  scale_numbers: false
+  cost_estimate: false
+  failure_modes: false              # what happens when a stream job or region fails
+  security_boundaries: true
+  data_classification: false
+  ownership_and_operations: false   # who runs it, on-call, upgrades
+  alternatives_considered: false
+  exit_plan: false                  # open formats, portability
+  observability: true

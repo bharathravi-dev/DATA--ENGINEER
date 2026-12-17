@@ -1,0 +1,43 @@
+== 1. The ring: 3 nodes, 16 tokens (vnodes) each ==
+--  Address    Load      Tokens  Owns  Host ID                               Rack 
+UN  127.0.0.3  2.8 MiB   16      ?     36c6f79f-70e6-4e61-b6e6-17e22b2d14b5  rack1
+UN  127.0.0.2  1.23 MiB  16      ?     8977bca7-52e3-477f-991c-aea06497ec2a  rack1
+UN  127.0.0.1  2.71 MiB  16      ?     c182dbbf-370e-4742-a82f-042b0603dcba  rack1
+    48 token ranges in the ring; first five (node, token):
+      127.0.0.1    -8975603789776929535
+      127.0.0.3    -8565898093303145084
+      127.0.0.2    -8314908665240017435
+      127.0.0.1    -7896230982329327877
+      127.0.0.3    -7448659642431447489
+    Murmur3 tokens go from -2^63 to 2^63-1; each node owns the ranges ending at its tokens.
+
+== 2. Partition key -> token -> replicas (keyspace with replication_factor 2) ==
+    customer_id=1  token= -4069959284402364209  replicas=['127.0.0.2', '127.0.0.3']
+    customer_id=2  token= -3248873570005575792  replicas=['127.0.0.2', '127.0.0.3']
+    customer_id=3  token=  9010454139840013625  replicas=['127.0.0.1', '127.0.0.3']
+    customer_id=4  token= -2729420104000364805  replicas=['127.0.0.1', '127.0.0.3']
+    customer_id=5  token= -7509452495886106294  replicas=['127.0.0.2', '127.0.0.3']
+    customer_id=6  token=  2705480034054113608  replicas=['127.0.0.1', '127.0.0.3']
+    nodetool getendpoints foodrun_lab02 orders_by_customer 3 -> ['127.0.0.3', '127.0.0.1']
+    Every row of a partition lives together on the same RF nodes; different partitions spread over the ring.
+
+== 3. Inside a partition: rows sorted by the clustering key (order_time DESC) ==
+    2026-03-02 05:00  order  8  Pizza Planet
+    2026-03-02 00:00  order  7  Biryani House
+    2026-03-01 19:00  order  6  Dosa Corner
+    2026-03-01 14:00  order  5  Pizza Planet
+    range on the clustering key (one partition, contiguous slice):
+    2026-03-02 05:00  order 8
+    2026-03-02 00:00  order 7
+
+== 4. INSERT is an upsert; every cell has a write timestamp ==
+    same primary key inserted again -> one row: 'Dosa Corner (renamed)', amount 99, writetime 1797319182333141 (microseconds)
+    rows in partition 2: 4 (still 4)
+    Conflicts are resolved per cell by timestamp: last write wins.
+
+== 5. Write path: commit log + memtable, flush to immutable SSTables, compaction merges them ==
+    SSTables per node after 3 write+flush rounds: {1: 2, 2: 2, 3: 3}
+    e.g. node3: ['nb-1-big-Data.db', 'nb-2-big-Data.db', 'nb-3-big-Data.db']  (a node gets a new SSTable only if it holds data from that round)
+    after nodetool compact: {1: 1, 2: 1, 3: 1}
+    tablestats (node1): SSTable count: 1; Old SSTable count: 0; Number of partitions (estimate): 5; Local write count: 22; Compacted partition maximum bytes: 215
+    Writes never read before writing and never update files in place: that's why Cassandra writes are fast.

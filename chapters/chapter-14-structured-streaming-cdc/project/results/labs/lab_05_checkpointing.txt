@@ -1,0 +1,19 @@
+== 1. Run until the crash ==
+    query failed: [STREAM_FAILED] Query [id = 7ea56bfb-950a-47bf-b404-cc8c72329dfc, runId = 600d77ad-3f13-4bca-8a03-e378954f76dd...
+    table rows: 447 | checkpoint offsets/ batches ['0', '1', '2'] | commits/ batches ['0', '1']
+    Batch 2 is in offsets/ (planned) but not in commits/ (not finished): it will be re-run.
+
+== 2. Restart with the same checkpoint ==
+    table rows: 600 | distinct payment_id: 600 | source records: 600
+    Batch 2 was re-run with the same offsets; txnVersion=2 was already committed for txnAppId, so Delta skipped
+    the duplicate write. Exactly-once = replayable source + checkpointed offsets + idempotent sink.
+
+== 3. What's inside the checkpoint ==
+    offsets/4 line 1: v1
+    offsets/4 batch metadata keys: ['batchTimestampMs', 'batchWatermarkMs', 'conf']
+    offsets/4 Kafka positions: {"foodrun.payments.lab14":{"0":229,"1":177,"2":194}}
+    folders: ['commits', 'metadata', 'offsets', 'sources']  (state/ appears for stateful queries)
+
+== 4. Lose the checkpoint and the query starts over ==
+    table rows: 1200 for 600 payments -> duplicates. The checkpoint IS the job's memory: back it up with
+    the table, never share one between two queries, and keep it when you redeploy code.

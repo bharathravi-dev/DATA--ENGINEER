@@ -1,0 +1,38 @@
+
+== 1. the complaint: 'Revenue for 03-05 looks ~20% high and 03-07 ~20% low' ==
+business_date   revenue  orders
+   2026-03-01 3042067.0  3669.0
+   2026-03-02 3050962.0  3701.0
+   2026-03-03 3031110.0  3667.0
+   2026-03-04 3003928.0  3653.0
+   2026-03-05 3727752.0  4514.0
+   2026-03-06 3041964.0  3678.0
+   2026-03-07 2372864.0  2866.0
+
+== 2. clarify before touching anything ==
+  - Which metric, which filter, which dashboard? (revenue, all cities, the daily ops dashboard)
+  - Compared with what? (the payment gateway report / finance's spreadsheet / last week)
+  - Since when? (03-05 onward) -> what changed around then? (deploys, source changes, late data)
+
+== 3. walk the layers: same metric, same definition, each layer ==
+  date               source       silver         gold
+  2026-03-01      3,042,067    3,042,067    3,042,067
+  2026-03-02      3,050,962    3,050,962    3,050,962
+  2026-03-03      3,031,110    3,031,110    3,031,110
+  2026-03-04      3,003,928    3,003,928    3,003,928
+  2026-03-05      3,038,232    3,038,232    3,727,752   <- differs
+  2026-03-06      3,041,530    3,041,530    3,041,964   <- differs
+  2026-03-07      3,062,818    3,062,818    2,372,864   <- differs
+  Source and silver agree on every day; gold differs from 03-05 on: the bug is in the silver -> gold step.
+
+== 4. narrow it down inside gold ==
+  03-06 IST orders that gold put on 03-05... by IST hour: [(0, 163), (1, 159), (2, 156), (3, 146), (4, 146), (5, 67)]
+  Only orders between 00:00 and 05:30 IST move: that's a UTC vs IST date. The 03-06 refactor changed
+  the business-date expression to CAST(paid_at_utc AS DATE). Code review missed it; no test covered it.
+
+== 5. fix, backfill the affected days, verify, communicate ==
+  gold now matches the source for every day.
+  Incident note (short): 'Revenue 03-06 to 03-07 was misallocated between days (orders 00:00-05:30 IST counted on
+  the previous day) after a refactor on 03-06. Totals were right; daily split was wrong. Fixed and restated
+  03-05 to 03-07 at 11:20. Prevention: test for the IST business-date rule; reconciliation check source vs gold
+  per day, alerting on any difference.'

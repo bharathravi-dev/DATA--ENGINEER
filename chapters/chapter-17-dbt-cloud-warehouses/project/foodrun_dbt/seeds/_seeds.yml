@@ -1,0 +1,7 @@
+version: 2
+seeds:
+  - name: city_regions
+    description: Small static mapping of city to region, maintained by hand in git (what seeds are for).
+    columns:
+      - name: city
+        data_tests: [unique, not_null]

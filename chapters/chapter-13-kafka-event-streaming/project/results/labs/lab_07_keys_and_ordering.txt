@@ -1,0 +1,27 @@
+== 1. Same keys, two hash functions ==
+    order-1   murmur2 (Java default) -> p4   crc32 (librdkafka default) -> p1   <- differs
+    order-2   murmur2 (Java default) -> p3   crc32 (librdkafka default) -> p3
+    order-3   murmur2 (Java default) -> p3   crc32 (librdkafka default) -> p5   <- differs
+    order-4   murmur2 (Java default) -> p2   crc32 (librdkafka default) -> p2
+    order-5   murmur2 (Java default) -> p2   crc32 (librdkafka default) -> p4   <- differs
+    order-6   murmur2 (Java default) -> p3   crc32 (librdkafka default) -> p0   <- differs
+    order-7   murmur2 (Java default) -> p1   crc32 (librdkafka default) -> p2   <- differs
+    order-8   murmur2 (Java default) -> p5   crc32 (librdkafka default) -> p1   <- differs
+    Set partitioner=murmur2_random in non-Java producers that share topics with Java ones.
+
+== 2. Per-key ordering: each order's status events stay in order ==
+    40 orders; events of each order in the right sequence: 40/40
+    across partitions there is no global order: arrivals come in per-partition batches [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]...
+    (order-1's DELIVERED may be read before order-2's CREATED; that's fine, they're different keys)
+    Ordering needs: same key, same partition, and a producer that can't reorder on retry (idempotence or max.in.flight=1).
+
+== 3. Adding partitions moves keys ==
+    6 -> 8 partitions: 4/8 keys now go to a different partition: ['order-1', 'order-3', 'order-5', 'order-6']
+    New events for a moved key can be consumed before its older events in the old partition. Choose the partition
+    count up front (with headroom), or migrate to a new topic when ordering matters.
+
+== 4. A hot key = a hot partition ==
+    events per partition: {0: 552, 1: 492, 2: 420, 3: 3540, 4: 456, 5: 540}
+    One consumer handles the hot partition alone: it lags while others idle. Fixes: a better key (order_id instead of
+    restaurant_id if per-restaurant order isn't needed), or a composite key (restaurant_id + bucket) with the trade-off
+    that per-restaurant ordering is lost.

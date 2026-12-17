@@ -1,0 +1,49 @@
+
+== 1. classification: scan names and sample values for PII ==
+  raw_customers  owner crm-team     tags {'email': ['PII.email'], 'name': ['PII.name'], 'phone': ['PII.phone']}
+  raw_orders     owner orders-team  tags -
+
+== 2. column-level lineage parsed from the SQL models ==
+  stg_customers
+     customer_id     <- raw_customers.customer_id
+     name            <- raw_customers.name   <- tags ['PII.name']
+     email           <- raw_customers.email   <- tags ['PII.email']
+     phone           <- raw_customers.phone   <- tags ['PII.phone']
+     home_city       <- raw_customers.city
+     signup_date     <- raw_customers.signup_date
+  stg_orders
+     order_id        <- raw_orders.order_id
+     customer_id     <- raw_orders.customer_id
+     restaurant_id   <- raw_orders.restaurant_id
+     city            <- raw_orders.city
+     amount          <- raw_orders.amount
+     status          <- raw_orders.status
+     ordered_at      <- raw_orders.ordered_at
+     order_date      <- raw_orders.ordered_at
+  mart_city_revenue
+     order_date      <- stg_orders.order_date
+     city            <- stg_orders.city
+     orders          <- (computed, no column input)
+     revenue         <- stg_orders.amount
+  mart_customer_value
+     customer_id     <- stg_customers.customer_id
+     email           <- stg_customers.email   <- tags ['PII.email']
+     home_city       <- stg_customers.home_city
+     orders          <- stg_orders.order_id
+     lifetime_value  <- stg_orders.amount
+
+== 3. tags propagate: which published columns hold PII? ==
+  mart_customer_value: ['email'] -> needs masking or a restricted grant before it's shared
+  mart_city_revenue has no PII columns: safe to share widely.
+
+== 4. impact analysis: the CRM team wants to change raw_customers.city ==
+  affected: mart_customer_value.home_city  (owner analytics-team)
+  affected: stg_customers.home_city  (owner analytics-team)
+  root cause direction: mart_customer_value.lifetime_value comes from ['raw_orders.amount']
+
+== 5. OpenLineage: emit START/COMPLETE events for each model run ==
+  8 events written to work/openlineage_events.jsonl
+  last: COMPLETE job=build_mart_customer_value inputs=['stg_customers', 'stg_orders'] outputs=['mart_customer_value']
+  columnLineage of email: {'inputFields': [{'field': 'email', 'name': 'stg_customers', 'namespace': 'foodrun://lakehouse', 'transformations': []}]}
+  In production: HttpTransport to Marquez / DataHub / a cloud catalog. Airflow, Spark and dbt have
+  OpenLineage integrations that emit these automatically; Unity Catalog captures lineage natively.

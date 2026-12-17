@@ -1,0 +1,28 @@
+== 1. Default read: ONE partition, one connection, one task ==
+    partitions=1 rows per partition=[400000] (3.42s)
+
+== 2. Parallel read: partitionColumn + lowerBound + upperBound + numPartitions ==
+    bounds from the DB: 1..400000 | partitions=8 rows=[50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000] (1.18s)
+    Spark builds one query per partition: WHERE order_id < b1 / >= b1 AND < b2 / ... / >= b7 (first and last are open-ended)
+
+== 3. Bad bounds don't filter, they skew: rows outside the bounds all land in the first/last partition ==
+    bounds 1..50,000 on 400,000 ids -> rows per partition=[6252, 6249, 6249, 6249, 6249, 6249, 6249, 356254]
+    on restaurant_id 1..500 (uniform) -> [51135, 49983, 49568, 49802, 49596, 49416, 49318, 51182]  (fine; a skewed column would not be)
+
+== 4. predicates: you choose each partition's WHERE clause (good for dates / non-numeric keys) ==
+    4 time slices -> partitions=4 rows=[100690, 99752, 99537, 100021]
+
+== 5. Push work into the database: query / subquery, and filter pushdown ==
+    query option (aggregated in SQLite, 7 rows come back): [('city', 'string'), ('n', 'decimal(38,18)'), ('revenue', 'decimal(38,18)')]
+    [('Bengaluru', 45588, 35995146.27), ('Chennai', 45843, 36233790.09)] ...
+    Note the types: SQLite's driver reports computed columns as DECIMAL(38,18). Cast before writing to the lake.
+    DataFrame filter -> PushedFilters: [*IsNotNull(status), *EqualTo(status,CANCELLED)]  (runs as WHERE in the DB; only 2 columns selected)
+
+== 6. fetchsize: rows per network round trip (Oracle defaults to 10!, Postgres to all rows) ==
+    fetchsize=    10: 0.29s  (SQLite is local, so the gap is small; over a network it's large)
+    fetchsize= 10000: 0.23s  (SQLite is local, so the gap is small; over a network it's large)
+
+== 7. Writing back over JDBC: batchsize, numPartitions = number of connections, modes ==
+    wrote 500 rows (sum of orders 400000) in 0.52s with mode=overwrite
+    overwrite DROPs and re-creates the table (indexes and grants are lost) unless option truncate=true.
+    For upserts, write to a staging table then run MERGE / INSERT ... ON CONFLICT in the database.

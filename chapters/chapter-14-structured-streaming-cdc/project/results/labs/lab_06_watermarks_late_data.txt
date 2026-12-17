@@ -1,0 +1,21 @@
+== Round 1: events at 10:01, 10:04, 10:12 ==
+  after round 1
+    watermark after run: 10:07 | late rows dropped this run: 0
+    final windows written so far: []
+    max event time 10:12 -> watermark 10:07. Window 10:00-10:10 isn't final yet (watermark < 10:10): nothing written.
+
+== Round 2: events at 10:16, and 10:08 (late but within the watermark), and 10:22 ==
+  after round 2
+    watermark after run: 10:17 | late rows dropped this run: 0
+    final windows written so far: [('10:00', '10:10', 3, 250.0)]
+    10:08 >= watermark 10:07, so it still counted in 10:00-10:10. Max now 10:22 -> watermark 10:17:
+    10:00-10:10 is closed and written (3 orders). 10:10-10:20 stays open.
+
+== Round 3: an event at 10:03 (too late: watermark is 10:17) and one at 10:31 ==
+  after round 3
+    watermark after run: 10:26 | late rows dropped this run: 1
+    final windows written so far: [('10:00', '10:10', 3, 250.0), ('10:10', '10:20', 2, 200.0)]
+    10:03's window closed long ago: the event is dropped, not added. Max 10:31 -> watermark 10:26 closes 10:10-10:20.
+
+    Watermark = max event time seen - delay. It decides (1) when a window is final (append mode) and (2) when
+    state can be deleted. Bigger delay = more late data accepted, more state and later results.

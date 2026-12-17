@@ -1,0 +1,15 @@
+== 1. rate source (10 rows/s) -> running count, every 2 seconds ==
+    batch 0: input rows   0, input rate    0.0/s, processed     0.0/s, batch duration 1824 ms
+    batch 1: input rows  10, input rate    5.4/s, processed    16.6/s, batch duration 603 ms
+    batch 2: input rows  20, input rate   16.5/s, processed    45.7/s, batch duration 438 ms
+    batch 3: input rows  20, input rate   10.0/s, processed    58.3/s, batch duration 343 ms
+    batch 4: input rows  20, input rate   10.0/s, processed    67.3/s, batch duration 297 ms
+    result table: [(False, 35), (True, 35)]
+
+== 2. A folder as a stream: only new files are processed ==
+    run 1 (2 files): processed 5 rows -> table has 5
+    run 2 (no new files): processed 0 rows
+    run 3 (1 new file): processed 1 rows -> table has 6
+    checkpoint folders: ['commits', 'offsets', 'sources']
+    The same query code works for batch (spark.read) and streaming (spark.readStream): Spark runs it
+    incrementally over the 'unbounded table' and remembers what it has already processed in the checkpoint.

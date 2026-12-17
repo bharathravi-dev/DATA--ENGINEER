@@ -1,0 +1,21 @@
+== mart_city_daily_revenue.sql: the {% for m in methods %} loop, compiled ==
+    round(sum(amount_rupees), 2)               as revenue,
+    round(sum(case when payment_method = 'upi' then amount_rupees else 0 end), 2) as revenue_upi,
+    round(sum(case when payment_method = 'card' then amount_rupees else 0 end), 2) as revenue_card,
+    round(sum(case when payment_method = 'cash' then amount_rupees else 0 end), 2) as revenue_cash,
+    round(sum(case when payment_method = 'wallet' then amount_rupees else 0 end), 2) as revenue_wallet
+
+    sample row: (datetime.date(2026, 3, 1), 'Bengaluru', 122892.97, 26791.84, 30858.43, 28403.85, 36838.85)
+
+== var(): change the revenue rule without editing SQL ==
+    min_order_rupees=0   -> revenue 2,141,761.35 from 2703 orders
+    min_order_rupees=500 -> revenue 1,904,578.11 from 1895 orders
+
+== run-operation: call a macro directly (here: print GRANT statements for every mart table) ==
+    grant select on marts.dim_customers to role analyst;
+    grant select on marts.dim_restaurants to role analyst;
+    grant select on marts.fct_orders to role analyst;
+    grant select on marts.mart_city_daily_revenue to role analyst;
+
+== built-in context: target, this, env_var, is_incremental() ==
+    select 'dev' as target, 'duckdb' as adapter, round(cast(12345 as decimal(18, 2)) / 100, 2) as rupees

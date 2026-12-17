@@ -1,0 +1,36 @@
+== 1. The three modes on 5 rows (2 good, 3 bad) ==
+    PERMISSIVE     rows=5
+         (1, 2, 250.0, 'DELIVERED', None)
+         (2, 4, None, 'DELIVERED', '2,4,abc,DELIVERED')
+         (3, 1, 410.0, None, '3,1,410.0')
+         (4, 5, 99.5, 'CANCELLED', '4,5,99.5,CANCELLED,extra')
+         (5, 3, 600.0, 'DELIVERED', None)
+    DROPMALFORMED  rows=2
+         (1, 2, 250.0, 'DELIVERED', None)
+         (5, 3, 600.0, 'DELIVERED', None)
+    FAILFAST       FAILED: : org.apache.spark.SparkException: [FAILED_READ_FILE.NO_HINT] Encountered error while reading file file:///hom ...
+
+== 2. PERMISSIVE: split good and bad (cache first!) ==
+    good: 2 | bad: 3
++--------+------------------------+
+|order_id|_corrupt_record         |
++--------+------------------------+
+|2       |2,4,abc,DELIVERED       |
+|3       |3,1,410.0               |
+|4       |4,5,99.5,CANCELLED,extra|
++--------+------------------------+
+
+== 3. JSON with a broken line ==
+    inferred columns: ['_corrupt_record', 'order_id', 'status']
++--------------------------+--------+---------+
+|_corrupt_record           |order_id|status   |
++--------------------------+--------+---------+
+|NULL                      |1       |DELIVERED|
+|{"order_id": 2, "status": |NULL    |NULL     |
+|NULL                      |3       |CANCELLED|
++--------------------------+--------+---------+
+
+== 4. ANSI mode: casting bad strings ==
+    cast('abc' as double) -> [CAST_INVALID_INPUT] The value 'abc' of the type "STRING" cannot be cast to "DOUBLE" becau ...
+    try_cast instead      -> [12.5, None]
+    spark.sql.ansi.enabled = true

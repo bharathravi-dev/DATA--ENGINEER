@@ -1,0 +1,24 @@
+
+== 1. three ways to create small files ==
+  repartition(1000) before write    1,000 live files, avg   0.03 MB; scan 2.1s
+  30 micro-batch appends               60 live files, avg   0.36 MB; scan 0.6s
+  partitionBy(high-cardinality col)    500 live files, avg   0.01 MB; scan 1.2s
+  Targets: files of ~128 MB-1 GB; partition columns with low cardinality (date, not customer_id).
+
+== 2. fix at the writer ==
+  repartition(4) before write: 4 files, avg 6.0 MB; scan 0.5s
+  On Databricks: delta.autoOptimize.optimizeWrite / autoCompact table properties do this automatically.
+
+== 3. fix the existing table: OPTIMIZE (bin-packing), with Z-order/clustering for filters ==
+  over-partitioned table after OPTIMIZE: 1 live file(s) (avg 24.2 MB), 1,001 files still on disk; scan 1.3s -> 0.5s
+
+== 4. VACUUM removes files no longer referenced (after the retention period) ==
+Deleted 1000 files and directories in a total of 1 directories.
+  after VACUUM: 1 data file(s) on disk
+  Never RETAIN 0 HOURS in production: readers and time travel need the old files. Default 7 days.
+
+== 5. prevention checklist ==
+  - Size partitions so each write produces files near the target size (rows x bytes per row / target).
+  - Streams: longer trigger intervals, or auto compaction; compact daily for append-heavy tables.
+  - Partition by low-cardinality columns; use liquid clustering / Z-order for high-cardinality filters.
+  - Monitor numFiles and average file size per table (DESCRIBE DETAIL) and alert on regressions.

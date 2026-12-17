@@ -1,0 +1,18 @@
+name: campaign_costs
+domain: marketing
+version: 0.4.0
+owner: growth-analytics
+contact: "#growth-data"
+description: Spend per campaign per day, joined to settlements to compute restaurant-funded discounts.
+classification: internal
+inputs: [payments.settlements]
+output_port:
+  format: delta
+  location: catalog.marketing.campaign_costs
+  columns:
+    - {name: campaign_id, type: string, pii: false}
+    - {name: day, type: date, pii: false}
+    - {name: spend, type: "decimal(12,2)", pii: false}
+slo:
+  freshness_minutes: 1440
+  completeness_pct: 99.0
