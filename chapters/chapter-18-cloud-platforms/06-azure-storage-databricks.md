@@ -47,7 +47,7 @@ Databricks is a first-party Azure service (billing through Azure, Entra ID login
   ```
   No storage keys in notebooks, no mount points (legacy DBFS mounts are discouraged with UC).
 - **Compute**: all-purpose clusters (interactive), **job clusters** (created per job run, cheaper DBU rate), **SQL warehouses** (classic/pro/serverless for SQL and BI), **serverless** compute for notebooks/jobs. Policies restrict who can create what size.
-- **Jobs / Workflows**: multi-task DAGs (notebooks, Python wheels, SQL, dbt tasks), triggers on schedule, file arrival or table update, retries, repair runs. **Delta Live Tables / Lakeflow Declarative Pipelines** for declarative ETL with expectations. Deploy with **Databricks Asset Bundles** (Chapter 19).
+- **Lakeflow Jobs** (formerly Databricks Jobs / Workflows): multi-task DAGs (notebooks, Python wheels, SQL, dbt tasks), triggers on schedule, file arrival or table update, retries, repair runs. **Delta Live Tables / Lakeflow Declarative Pipelines** for declarative ETL with expectations. Deploy with **Databricks Asset Bundles** (Chapter 19).
 - **Cost**: DBUs (per compute type) + the Azure VMs for classic compute. Job clusters, auto-termination, Spot (Azure Spot VMs) for workers, and serverless for spiky use (lesson 11).
 - Everything from Chapters 7–14 (Delta, Spark tuning, Structured Streaming, Auto Loader for incremental file ingestion) runs here unchanged.
 

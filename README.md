@@ -5,8 +5,9 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 ## Start here
 
 1. **Read the plan:** [DATA_ENGINEERING_ROADMAP.md](DATA_ENGINEERING_ROADMAP.md). Read its *Start Here*, *Level Ladder* and *Course Syllabus Coverage Map* sections first.
-2. **Set up your laptop:** [Chapter 0 checklist](DATA_ENGINEERING_ROADMAP.md#chapter-0-prerequisites--software-setup-), in week 1.
-3. **Study the foundations** alongside course Phase 1:
+2. **Track your progress:** download [Data Engineering Notes - Progress Tracker.xlsx](Data%20Engineering%20Notes%20-%20Progress%20Tracker.xlsx) and keep it open as you study. It lists every lesson, exercise, project and handbook guide from Ch 0–38, with time estimates. Each row links to its page on GitHub. Set a row's Completion Status in the Lessons tab and the Dashboard tab updates itself.
+3. **Set up your laptop:** [Chapter 0 checklist](DATA_ENGINEERING_ROADMAP.md#chapter-0-prerequisites--software-setup-), in week 1.
+4. **Study the foundations** alongside course Phase 1:
 
 | # | Chapter | Open this | What's inside |
 |---|---|---|---|
@@ -17,7 +18,7 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 | 5 | Big Data, Hadoop & Hive | [chapters/chapter-05-big-data-hadoop-hive/](chapters/chapter-05-big-data-hadoop-hive/README.md) | 13 lessons, MapReduce + Hive mini project, 50 interview questions |
 | 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 16 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
 
-4. **Then follow the course** with the matching chapter. Every chapter from 7 on has the same shape: a README with a lesson table, numbered lessons, a mini project, exercises, solutions (some checked by code), interview questions and a practice plan with the roadmap checklist. The `project/` folder has runnable labs, and `./run_local.sh` runs its tests. Real outputs from a test run are in `project/results/`, so you can compare.
+5. **Then follow the course** with the matching chapter. Every chapter from 7 on has the same shape: a README with a lesson table, numbered lessons, a mini project, exercises, solutions (some checked by code), interview questions and a practice plan with the roadmap checklist. The `project/` folder has runnable labs, and `./run_local.sh` runs its tests. Real outputs from a test run are in `project/results/`, so you can compare.
 
 | # | Chapter | Open this | Mini project | Runs on your laptop with |
 |---|---|---|---|---|
@@ -44,7 +45,7 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 | 27 | Platform Engineering | [chapter-27](chapters/chapter-27-platform-engineering/README.md) | A golden-path CLI, Terraform + OPA policy gate, onboarding report | Python, delta-rs (Terraform and OPA optional) |
 | 28 | Architect Skills | [chapter-28](chapters/chapter-28-architect-skills/README.md) | FoodRun design doc, 1k to 10M orders/day, with cost | Python + PyYAML |
 
-5. **Fill the gaps** found by the [course gap report](COURSE_GAP_REPORT.md) (added 2026-12-16). Same chapter shape as above.
+6. **Fill the gaps** found by the [course gap report](COURSE_GAP_REPORT.md) (added 2026-12-16). Same chapter shape as above.
 
 | # | Chapter | Open this | Mini project | Runs on your laptop with |
 |---|---|---|---|---|
@@ -67,11 +68,13 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 
 | Level | Roadmap chapters | Matches the course |
 |---|---|---|
-| 🟢 Beginner | 0–5: setup, SQL, Python, Linux, modeling, big data basics. Track it daily in [BEGINNER_PROGRESS_TRACKER.md](BEGINNER_PROGRESS_TRACKER.md) | Pre-requisites, start of Phase 1 |
-| 🔵 Intermediate (job-ready) | 6–12: Databricks, Delta, Spark, tuning, cloud deployment; Projects 1 & 2; resume. Track it daily in [INTERMEDIATE_PROGRESS_TRACKER.md](INTERMEDIATE_PROGRESS_TRACKER.md) | Phase 1, Phase 2, Resume |
-| 🟣 Advanced | 13–24: Kafka, streaming, Airflow, cloud tracks, DevOps, data quality, AI/RAG, interviews. Track it daily in [ADVANCED_PROGRESS_TRACKER.md](ADVANCED_PROGRESS_TRACKER.md) | Phase 3, plus extras |
-| 🟠 Architect | 25–28: architecture patterns, non-functional requirements, platform engineering, leadership | Beyond the course. Track it daily in [ARCHITECT_PROGRESS_TRACKER.md](ARCHITECT_PROGRESS_TRACKER.md) |
-| ➕ Gap fill | 29–38: interviews, BI, capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era, real cloud, extra skills | Beyond the course |
+| 🟢 Beginner | 0–5: setup, SQL, Python, Linux, modeling, big data basics. Daily checklist (optional): [BEGINNER_PROGRESS_TRACKER.md](BEGINNER_PROGRESS_TRACKER.md) | Pre-requisites, start of Phase 1 |
+| 🔵 Intermediate (job-ready) | 6–12: Databricks, Delta, Spark, tuning, cloud deployment; Projects 1 & 2; resume. Daily checklist (optional): [INTERMEDIATE_PROGRESS_TRACKER.md](INTERMEDIATE_PROGRESS_TRACKER.md) | Phase 1, Phase 2, Resume |
+| 🟣 Advanced | 13–24: Kafka, streaming, Airflow, cloud tracks, DevOps, data quality, AI/RAG, interviews. Daily checklist (optional): [ADVANCED_PROGRESS_TRACKER.md](ADVANCED_PROGRESS_TRACKER.md) | Phase 3, plus extras |
+| 🟠 Architect | 25–28: architecture patterns, non-functional requirements, platform engineering, leadership | Beyond the course. Daily checklist (optional): [ARCHITECT_PROGRESS_TRACKER.md](ARCHITECT_PROGRESS_TRACKER.md) |
+| ➕ Gap fill | 29–38: interviews, BI, capstone, Snowflake, GCP, Azure/Fabric, Flink, AI-era, real cloud, extra skills. Daily checklist (optional): [GAP_FILL_PROGRESS_TRACKER.md](GAP_FILL_PROGRESS_TRACKER.md) | Beyond the course |
+
+The main tracker for all five levels is [Data Engineering Notes - Progress Tracker.xlsx](Data%20Engineering%20Notes%20-%20Progress%20Tracker.xlsx). The markdown checklists above are optional extras.
 
 ## Status
 
@@ -80,7 +83,7 @@ All practice data uses **FoodRun**, a made-up food-delivery app.
 | Roadmap Ch 0–38 (topic checklists) | ✅ Complete |
 | Detailed notes, Ch 1–6 | ✅ Written |
 | Detailed notes, Ch 7–28 | ✅ Written, with labs run locally on 2026-12-15 (cloud-only steps marked ⚠️ VERIFY or NOT RUN) |
-| Detailed notes, Ch 29–38 (gap fill) | ✅ Written, with labs run locally on 2026-12-15/16. Track it daily in [GAP_FILL_PROGRESS_TRACKER.md](GAP_FILL_PROGRESS_TRACKER.md) |
+| Detailed notes, Ch 29–38 (gap fill) | ✅ Written, with labs run locally on 2026-12-15/16 |
 | 2026 updates | ✅ Ch 6, 17 and 18 have a "What's new in 2026" lesson |
 
 [ADDITIONAL_SYLLABUS.md](ADDITIONAL_SYLLABUS.md) is a shorter list of only the topics the course doesn't cover. It uses its own chapter numbers; the roadmap's numbers are the master.

@@ -19,7 +19,7 @@
 > | 10 AI-era data engineering | [Ch 36](chapters/chapter-36-ai-era-data-engineering/) |
 > | 11 Production scenarios | [Ch 23 more-scenarios](chapters/chapter-23-production-scenarios/more-scenarios/) (18 more) |
 > | 12 System design breadth | [Ch 22 more-designs](chapters/chapter-22-system-design/more-designs/) (8 more) |
-> | 13 Ch 1 database handbook | **Partly.** Broken links are fixed, but [PROGRESS.md](chapters/chapter-01-sql/database-commands/PROGRESS.md) still shows 8 drafted, 9 in progress and 8 todo. |
+> | 13 Ch 1 database handbook | **Yes (2026-12-19).** All 25 guides are drafted in [PROGRESS.md](chapters/chapter-01-sql/database-commands/PROGRESS.md), `validate.sh` passes, and there are 0 broken links. Items marked `⚠️ VERIFY` still need checking against official docs. |
 > | 14–18 Nice to have | [Ch 38](chapters/chapter-38-extra-skills/) |
 
 ---
@@ -90,7 +90,7 @@ Snowflake, GCP and Fabric are thin compared with how often job postings ask for 
 | 10 | **AI-era data engineering** | Ch 21 focuses on RAG. MCP: 2 mentions. Text-to-SQL: 1. `ai_query` / AI SQL functions: 1 and 0. No LLM-in-pipeline at scale, AI gateways, or agent-ready data. | Lessons on LLM calls inside pipelines (classify/extract at scale, cost, evaluation), AI SQL functions (Databricks, Snowflake Cortex), text-to-SQL and semantic layers for agents, MCP servers over data, AI gateway governance, and using AI coding assistants safely (also helps with #4). |
 | 11 | **Production scenarios** | 12 incidents, 12 interview Qs. | 15–20 more: Kafka consumer lag, stuck Airflow scheduler, warehouse cost spike, source-vs-target reconciliation, DST/timezone bug, PII leak, a backfill colliding with the daily run, API rate limits, permission failures, how to communicate an SLA breach. |
 | 12 | **System design breadth** | 6 designs. | Add ad-click attribution with dedup, IoT/time-series, multi-tenant SaaS analytics, an ML feature platform, a logging/observability platform, GDPR deletion at scale, and multi-region. Add practice for "pivots" partway through a round. |
-| 13 | **Ch 1 database handbook unfinished** | PROGRESS.md: 9 guides drafted, 7 in progress, 9 todo (all warehouses and vector DBs). 64 broken links. | Finish the guides, or remove the dead links and mark them "planned". |
+| 13 | **Ch 1 database handbook unfinished** | **Fixed 2026-12-19:** all 25 guides drafted, 0 broken links, `validate.sh` PASS. ~1,800 `⚠️ VERIFY` marks remain for review. | Finish the guides, or remove the dead links and mark them "planned". |
 
 ### P2: Nice to have
 
@@ -128,7 +128,7 @@ These are worth a line in the relevant chapter, since interviewers like recent f
 | 5 | More scenarios and designs (#11, #12) | Senior-round depth |
 | 6 | AI-era lessons + Flink (#9, #10) | Differentiators |
 | 7 | Real-cloud lab track (#5) | Needs cloud accounts and a small budget |
-| 8 | Handbook finish (#13) and P2 items | Cleanup |
+| 8 | ~~Handbook finish (#13)~~ (done 2026-12-19) and P2 items | Cleanup |
 
 ---
 

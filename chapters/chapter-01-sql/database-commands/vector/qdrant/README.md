@@ -709,3 +709,845 @@ tls: { cert: /tls/tls.crt, key: /tls/tls.key, ca_cert: /tls/ca.crt, cert_ttl: 36
 **Official docs:** https://qdrant.tech/documentation/guides/configuration/ · https://github.com/qdrant/qdrant/blob/v1.20.4/config/config.yaml · https://qdrant.tech/documentation/concepts/collections/ · https://qdrant.tech/documentation/guides/administration/
 
 ---
+
+## D. Connection Management & Pooling
+
+Qdrant has no SQL session and nothing like PgBouncer. A client talks plain HTTP/1.1 (REST, port 6333) or HTTP/2 (gRPC, port 6334). "Pooling" therefore means **reusing HTTP keep-alive connections and gRPC channels inside your app**, plus sizing the server's worker pool.
+
+### D.1 The eight questions
+
+| # | Question | Supported? | How | Config | Command / check |
+|---|---|---|---|---|---|
+| 1 | Native pooling | **No server-side pooler.** The server handles each request on an actix-web (REST) or tonic (gRPC) worker. `Native` | Server workers are a thread pool, not a connection pool | `service.max_workers` (`0` = one per CPU) | `curl -s localhost:6333/telemetry \| jq '.result.requests'` |
+| 2 | External poolers | Not needed: HTTP/2 already multiplexes | — | — | — |
+| 3 | Proxies / load balancers | Yes: any L7 proxy (Envoy, NGINX, HAProxy, cloud LB). `External tool (OSS)` | Put a proxy in front of the nodes. Any node can take any request and forwards to the shard owner internally | Health check `GET /readyz` | `curl -s localhost:6333/readyz` |
+| 4 | Multiplexing | **Yes, over gRPC** (HTTP/2 streams). `Native` | One gRPC channel carries many concurrent calls | Client option `prefer_grpc=True` | — |
+| 5 | Idle / timeouts | Yes | Per-request timeout from the client. A server-side query cap comes from strict mode `max_timeout` (C.15) | `timeout=` in client; `service.max_request_size_mb` | — |
+| 6 | Driver reuse | Yes: **create one client per process and share it**. Every official client is thread-safe and pools connections internally | See D.2 | — | — |
+| 7 | Limits | Request size `service.max_request_size_mb` (default 32). Rate limit on updates: `update_rate_limit`. Collection count: `max_collections`. `Native` | See C.10, C.15 | — | 413 / 429 responses in logs |
+| 8 | Monitoring | REST and gRPC response counts and latency per endpoint in `/metrics` | Prometheus scrape | `service.enable_metrics` ⚠️ VERIFY key name; `/metrics` is on by default | `curl -s localhost:6333/metrics \| grep -E 'rest_responses\|grpc_responses'` |
+
+### D.2 Client reuse in each language
+
+Create the client **once** at start-up. Creating it per request costs a TCP + TLS handshake every time and can exhaust ephemeral ports.
+
+```python
+# Python (qdrant-client) - one shared client per process
+from qdrant_client import QdrantClient
+client = QdrantClient(url="https://<host>:6333", api_key="<api_key>",
+                      prefer_grpc=True, timeout=10)   # reuse everywhere
+```
+
+```javascript
+// Node (@qdrant/js-client-rest) - module-level singleton
+import { QdrantClient } from "@qdrant/js-client-rest";
+export const qdrant = new QdrantClient({ url: "https://<host>:6333", apiKey: process.env.QDRANT_API_KEY });
+```
+
+```go
+// Go (github.com/qdrant/go-client) - gRPC client, share the *Client
+client, err := qdrant.NewClient(&qdrant.Config{Host: "<host>", Port: 6334, APIKey: "<api_key>", UseTLS: true})
+defer client.Close()
+```
+
+```java
+// Java (io.qdrant:client) - QdrantClient wraps a gRPC ManagedChannel; keep one instance
+QdrantClient client = new QdrantClient(
+    QdrantGrpcClient.newBuilder("<host>", 6334, true).withApiKey("<api_key>").build());
+```
+
+```csharp
+// .NET (Qdrant.Client) - register as a singleton in DI
+builder.Services.AddSingleton(_ => new QdrantClient("<host>", https: true, apiKey: "<api_key>"));
+```
+
+### D.3 Sizing rule
+
+- **Server workers:** keep `max_workers: 0` (one per vCPU). Search work runs on its own pool (`max_search_threads`), so extra HTTP workers rarely help.
+- **Client concurrency:** in-flight requests per node ≈ `vCPU × 2` for searches. Above that, latency rises and throughput stays flat, because every search is CPU-bound on HNSW traversal.
+- **Uploads:** 2–4 parallel upload workers per node, each sending batches of 256–1,000 points. More workers only fight with the optimizer for CPU.
+
+**Why:** Qdrant is CPU- and memory-bound, not connection-bound. One HTTP/2 connection can carry hundreds of streams, so the limit is cores, not sockets.
+
+### D.4 Proxy example (Envoy-style idea, NGINX shown)
+
+```nginx
+upstream qdrant_grpc { server qdrant-0:6334; server qdrant-1:6334; server qdrant-2:6334; keepalive 64; }
+server {
+  listen 443 ssl http2;
+  ssl_certificate     /etc/nginx/tls/server.crt;
+  ssl_certificate_key /etc/nginx/tls/server.key;
+  location / { grpc_pass grpc://qdrant_grpc; grpc_read_timeout 30s; }
+}
+```
+
+> Qdrant Cloud gives each cluster a single endpoint with load balancing built in. `Managed-service only`.
+
+**Official docs:** https://qdrant.tech/documentation/interfaces/ · https://qdrant.tech/documentation/guides/configuration/ · https://qdrant.tech/documentation/guides/monitoring/
+
+---
+
+## E. Caching & Resource Optimization
+
+Qdrant has **no query-result cache**. Speed comes from keeping vectors, HNSW graphs and payload indexes in RAM or the OS page cache.
+
+| Mechanism | How it works | Native / external | Config | Enable / disable | Invalidation | TTL | Memory cost | Hit-ratio monitoring | When to use |
+|---|---|---|---|---|---|---|---|---|---|
+| In-RAM vectors | Vectors live in process memory | `Native` | `on_disk: false` per vector | Per collection / vector name | On update | None | `points × dims × 4 B` (float32) | `memory_*` metrics in `/metrics` | Small collections, lowest latency |
+| Memmap vectors + page cache | Vectors on disk; the OS caches hot pages | `Native` | `on_disk: true` | Per vector | OS evicts by LRU | None | Only what is hot | `node_exporter` page-cache / major faults | Collections bigger than RAM |
+| Quantized vectors in RAM | Compressed copy (int8 / binary / TurboQuant) stays in RAM; originals on disk for rescoring | `Native` | `quantization_config.*.always_ram: true` | Per collection | Rebuilt by optimizer | None | int8 = ¼, binary = 1/32 of float32 | Compare p95 latency with `rescore` on/off | Default for prod above a few million points |
+| HNSW graph in RAM | Graph links for search | `Native` | `hnsw_config.on_disk: false` | Per collection | Rebuilt on optimize | None | ≈ `points × m × 2 × 4 B` ⚠️ VERIFY formula | `/metrics` RSS | Keep in RAM unless very memory-tight |
+| Payload index in RAM / on disk | Filter lookups | `Native` | `on_disk: true` in index params (1.11+) | Per field | On update | None | Depends on cardinality | — | Large keyword indexes |
+| Memory tiers (1.19+) | `pinned` / `cached` / `cold` | `Native` | See A / C | Per collection | — | — | — | — | Mixed hot/cold tenants |
+| App-side cache | Cache final results (e.g. Redis) keyed by query + filter | `External tool (OSS)` | Your app | Your app | On menu update | Your choice (e.g. 300 s) | Small | App metrics | Repeated identical queries ("veg pizza Bangalore") |
+
+> Rule of thumb for FoodRun `menu_items` (2 M points × 768 d): float32 = ~6.1 GB. int8 in RAM = ~1.5 GB, originals on disk. Binary = ~190 MB, but recall drops without rescoring.
+
+**Official docs:** https://qdrant.tech/documentation/guides/optimize/ · https://qdrant.tech/documentation/guides/quantization/ · https://qdrant.tech/documentation/concepts/storage/
+
+---
+
+## F. Performance Tuning
+
+### F.1 Query optimization
+
+- **Filter on indexed payload fields only.** Create indexes **before** bulk load, so HNSW can build filter-aware links.
+- **Use the Query API** (`/points/query`, 1.10+) for hybrid search: dense + sparse with `prefetch` and fusion (`rrf` / `dbsf`).
+- **Return less data:** `with_payload` set to the fields you need, and `with_vectors: false`.
+- **Raise recall per request** with `params.hnsw_ef` (default = `ef_construct`). Cap it with strict mode `search_max_hnsw_ef`.
+
+```python
+from qdrant_client import models
+hits = client.query_points(
+    "menu_items",
+    prefetch=[
+        models.Prefetch(query=dense_vec, using="dish", limit=50),
+        models.Prefetch(query=models.SparseVector(indices=idx, values=val), using="bm25", limit=50),
+    ],
+    query=models.FusionQuery(fusion=models.Fusion.RRF),
+    query_filter=models.Filter(must=[
+        models.FieldCondition(key="city", match=models.MatchValue(value="Bangalore")),
+        models.FieldCondition(key="is_veg", match=models.MatchValue(value=True)),
+    ]),
+    with_payload=["name", "restaurant_id", "price_band"], limit=10)
+```
+
+### F.2 Index types
+
+| Index | Purpose | Notes |
+|---|---|---|
+| HNSW (dense) | ANN search | `m` 16, `ef_construct` 100, `full_scan_threshold` 10000 KB |
+| Sparse inverted index | BM25 / SPLADE | `sparse_vectors.<name>.index.on_disk` |
+| Multivector (1.10+) | ColBERT late interaction | `multivector_config.comparator: max_sim` |
+| Payload `keyword` | Exact match | Add `is_tenant: true` for tenant fields (1.11+) |
+| `integer` / `float` | Range + match | `integer` has `lookup` / `range` flags |
+| `bool`, `datetime`, `uuid`, `geo` | Typed filters | `geo` for "near me" |
+| `text` | Full-text match | Tokenizer: `word`, `whitespace`, `prefix`, `multilingual` |
+
+```bash
+curl -X PUT "localhost:6333/collections/menu_items/index" -H "api-key: <api_key>" \
+  -H 'Content-Type: application/json' \
+  -d '{"field_name":"city","field_schema":{"type":"keyword","is_tenant":true}}'
+```
+
+### F.3 Reading a search "plan"
+
+Qdrant has no `EXPLAIN`. Instead:
+
+1. Turn on `"timing"` in telemetry, or check the `time` field in each response.
+2. Compare HNSW with exact search (`params.exact: true`) on a sample. This gives recall@k.
+3. Check whether the planner used the payload index or full scan. Unindexed filters show up as slow requests and, with strict mode, are rejected.
+
+```python
+# Recall check: ANN vs exact on 100 sample queries
+ann   = client.query_points("menu_items", query=q, using="dish", limit=10).points
+exact = client.query_points("menu_items", query=q, using="dish", limit=10,
+                            search_params=models.SearchParams(exact=True)).points
+recall = len({p.id for p in ann} & {p.id for p in exact}) / 10   # aim ≥ 0.95
+```
+
+### F.4 Slow queries
+
+- Set `log_level: INFO`. Slow REST requests appear with their duration in the actix access log.
+- Use `/metrics` histograms `rest_responses_duration_seconds` ⚠️ VERIFY metric name per version.
+- Common causes: unindexed filter, `hnsw_ef` too high, `with_vectors: true`, huge `limit` / `offset` (use `scroll` with `offset` id instead).
+
+### F.5 Partitioning and sharding
+
+- `shard_number` at create time. Aim for **2–4 shards per node** so you can add nodes later.
+- **Custom sharding** (`sharding_method: custom`, 1.7+): one shard key per large tenant, e.g. `city`.
+- Small tenants: **one collection, payload partitioning** with `is_tenant` keyword. Do not create one collection per tenant.
+
+### F.6 Parallelism
+
+`max_search_threads`, `max_optimization_threads`, `optimizer_cpu_budget` (C.6). `default_segment_number` = CPUs for throughput; 2 for latency.
+
+### F.7 Bulk load
+
+1. Create collection with `hnsw_config.m: 0` (or `optimizers_config.indexing_threshold: 0`) to skip indexing during load.
+2. Create payload indexes.
+3. Upload with `client.upload_points(..., batch_size=512, parallel=4)` over gRPC.
+4. Set `m` back to 16 (or `indexing_threshold` to 10000). The optimizer builds HNSW once.
+5. Wait until `GET /collections/menu_items` shows `status: green`.
+
+### F.8 Vacuum / compaction
+
+The optimizer vacuums segments when deleted points exceed `deleted_threshold` (0.2) and `vacuum_min_vector_number` (1000). Merge optimizer keeps segment count near `default_segment_number`. No manual `VACUUM` command exists.
+
+### F.9 Statistics
+
+Not applicable: no cost-based optimizer statistics to collect. The query planner uses payload index cardinality estimates automatically.
+
+### F.10 Locking
+
+Writes to one segment are serialized. Use `ordering: weak` (default) for throughput, `medium`/`strong` only when you need read-your-write across replicas. `wait=true` blocks until applied (not until indexed).
+
+### F.11 Storage and compression
+
+Quantization (E), `on_disk` vectors, `float16` / `uint8` datatypes for vectors (1.9+), `inline_storage` (1.20), payload on disk (`on_disk_payload: true`).
+
+**Official docs:** https://qdrant.tech/documentation/guides/optimize/ · https://qdrant.tech/documentation/concepts/indexing/ · https://qdrant.tech/documentation/concepts/hybrid-queries/ · https://qdrant.tech/documentation/database-tutorials/bulk-upload/
+
+---
+
+## G. Scalability & High Availability
+
+| Topic | How | Built-in / external / paid |
+|---|---|---|
+| Replicas | `replication_factor` ≥ 2 per collection; reads go to any active replica | Built-in (OSS, needs distributed mode) |
+| Write safety | `write_consistency_factor` = how many replicas must ack | Built-in |
+| Sharding | `shard_number`, custom shard keys | Built-in |
+| Resharding (change shard count online) | Qdrant Cloud | Paid / managed |
+| Add node | Start with `--bootstrap <peer>`, then move shards (`POST /collections/<c>/cluster` `move_shard`) | Built-in |
+| Failover | Raft keeps cluster metadata; a dead replica is marked `Dead`, and requests go to live ones | Built-in |
+| Multi-region | No built-in cross-region replication. Run separate clusters and dual-write, or restore snapshots | External infra |
+| Backup | Collection snapshots and full-storage snapshots; S3 / GCS / Azure targets | Built-in |
+| PITR | **Not supported.** Recovery is to the latest snapshot | — |
+| Cloud backups | Scheduled backups in Qdrant Cloud console | Paid / managed |
+
+```bash
+# Snapshot a collection, then download it
+curl -X POST "localhost:6333/collections/menu_items/snapshots" -H "api-key: <api_key>"
+curl -o menu_items.snapshot "localhost:6333/collections/menu_items/snapshots/<snapshot_name>" -H "api-key: <api_key>"
+# Restore onto a node (same or new cluster)
+curl -X PUT "localhost:6333/collections/menu_items/snapshots/upload?priority=snapshot" \
+  -H "api-key: <api_key>" -F "snapshot=@menu_items.snapshot"
+```
+
+| Strategy | RPO | RTO | Notes |
+|---|---|---|---|
+| Replicas only (RF 2–3) | ~0 for node loss | Seconds (automatic) | No protection from bad deletes |
+| Hourly snapshots to object storage | Up to 1 h | Minutes to hours (size-dependent) | Re-embedding not needed |
+| Daily snapshots | Up to 24 h | Minutes to hours | Cheapest |
+| Rebuild from source of truth (Postgres + embedding job) | ~0 data loss | Hours (re-embedding cost) | Always keep this path |
+| Second cluster, dual-write | Seconds | Minutes (DNS switch) | Double cost |
+
+> ⚠️ Danger: `write_consistency_factor: 1` with `replication_factor: 2` acks after one replica. If that node dies before syncing, the write is lost until the other replica catches up through shard transfer.
+
+**Official docs:** https://qdrant.tech/documentation/guides/distributed_deployment/ · https://qdrant.tech/documentation/concepts/snapshots/ · https://qdrant.tech/documentation/cloud/backups/
+
+---
+
+## H. Resource Utilization & Cost Optimization
+
+### H.1 Signals
+
+| Signal | Over-provisioned | Under-provisioned | How to check |
+|---|---|---|---|
+| CPU | < 15 % average at peak | > 80 % sustained; optimizer never finishes | `node_exporter` / container CPU |
+| RAM (RSS) | < 40 % used with everything in RAM | OOM kills; > 90 % | `/metrics` memory gauges, `kubectl top pod` |
+| Page-cache faults | — | Major faults climbing while latency rises | `node_exporter` `node_vmstat_pgmajfault` |
+| Disk IOPS | < 10 % used | Queue depth > 4, latency > 5 ms on NVMe | `iostat -x 5` |
+| Collection status | — | `yellow` for hours (optimizer backlog) | `GET /collections/<c>` |
+| p95 search latency | Far under SLO | Above SLO at normal load | App metrics or `/metrics` histograms |
+
+### H.2 Right-sizing procedure
+
+1. Measure points, dims and datatype per collection (`GET /collections/<c>` → `points_count`, `config`).
+2. Estimate memory: `points × dims × bytes × 1.5` for float32 in RAM (×1.5 covers graph and overhead). ⚠️ VERIFY overhead factor on your data.
+3. Decide which parts stay in RAM (quantized vectors, HNSW) and which go to disk (originals, payload).
+4. Load-test with real FoodRun queries at 2× peak QPS.
+5. Shrink until p95 is near SLO, then add 30 % headroom.
+
+### H.3 Idle detection and auto-suspend
+
+- Self-hosted: no auto-suspend. Find idle collections from `/metrics` request counts per collection (⚠️ VERIFY per-collection labels) or from app logs, then snapshot and delete them.
+- Qdrant Cloud: **free clusters are suspended when idle** and later deleted if not resumed. `Managed-service only`. Paid clusters keep running.
+
+### H.4 Autoscaling
+
+- Vertical: Qdrant Cloud lets you resize nodes from the console. `Managed-service only`.
+- Horizontal: add nodes, then move shards. Only works well when you created extra shards up front (F.5).
+- Kubernetes HPA on CPU is a poor fit: new pods hold no shards until you move them.
+
+### H.5 Workload isolation
+
+- Separate collections for separate SLOs (`menu_items` search vs `restaurant_reviews` analytics).
+- Custom shard keys put a big tenant on its own shard.
+- Strict mode per collection caps `limit`, `hnsw_ef`, timeouts.
+- `update_rate_limit` (C.6) protects search from heavy writers.
+
+### H.6 Query cost controls
+
+Strict mode (C.15): `max_query_limit`, `max_timeout`, `search_max_hnsw_ef`, `search_allow_exact: false`, `unindexed_filtering_retrieve: false`, `search_max_oversampling`.
+
+### H.7 Storage lifecycle and egress
+
+- Delete old reviews by filter: `POST /collections/restaurant_reviews/points/delete` with a `created_at` range.
+- Snapshots: keep the last N in object storage; delete local snapshots after upload.
+- Egress: Cloud charges for traffic out of the region. Keep the app in the same region, return fewer payload fields, and never return vectors.
+
+### H.8 Waste Hunt
+
+| # | Check | Command |
+|---|---|---|
+| 1 | Collections with zero points | `curl -s localhost:6333/collections \| jq -r '.result.collections[].name' \| xargs -I{} sh -c 'echo {} $(curl -s localhost:6333/collections/{} \| jq .result.points_count)'` |
+| 2 | Float32 vectors kept in RAM on big collections | `curl -s localhost:6333/collections/menu_items \| jq '.result.config.params.vectors'` |
+| 3 | No quantization on > 1 M points | `jq '.result.config.quantization_config'` on the same call |
+| 4 | Vectors returned to the app | grep app code for `with_vectors=True` |
+| 5 | Unused payload indexes | `jq '.result.payload_schema'` vs filters used in code |
+| 6 | Old local snapshots | `curl -s localhost:6333/collections/menu_items/snapshots` |
+| 7 | One collection per tenant | Count collections; > 100 small ones = wasteful |
+| 8 | Replication factor 3 on dev | `jq '.result.config.params.replication_factor'` |
+| 9 | Too many segments (yellow status) | `jq '.result.segments_count, .result.status'` |
+| 10 | Deleted points not vacuumed | Compare `points_count` with `indexed_vectors_count` |
+| 11 | Idle free Cloud clusters | Cloud console → Clusters |
+| 12 | Oversized `limit` in requests | Strict mode `max_query_limit` rejections in logs |
+| 13 | Duplicate embeddings of same text | App-side: dedupe by content hash before upsert |
+| 14 | Wrong datatype (float32 where uint8/float16 fits) | `jq '.result.config.params.vectors.dish.datatype'` |
+
+**Official docs:** https://qdrant.tech/documentation/guides/capacity-planning/ · https://qdrant.tech/documentation/guides/optimize/ · https://qdrant.tech/documentation/cloud/
+
+---
+
+## I. Security & Access Management
+
+### I.1 Authentication
+
+| Method | Since | Label | Notes |
+|---|---|---|---|
+| Static API key (`service.api_key`) | 1.2 | `Native` | Full access. Sent as `api-key` header or `Authorization: Bearer` |
+| Read-only key (`read_only_api_key`) | 1.7 | `Native` | Search and read only |
+| Alternate key (`alt_api_key`) | 1.17 | `Native` | Lets you rotate keys without downtime |
+| JWT RBAC (`jwt_rbac: true`) | 1.9 | `Native` | Tokens signed with the API key; per-collection access and payload filters |
+| Internal auth (`enforce_internal_auth`) | 1.18 opt-in, default on in 1.20 | `Native` | Peers must present the API key on port 6335 |
+| Cloud IAM / SSO | — | `Managed-service only` | Console users, roles, database API keys per cluster |
+
+> When upgrading to 1.20 with an API key set, every peer needs the same `api_key`, or the cluster splits. Upgrade all nodes' config first.
+
+### I.2 RBAC with JWT — least-privilege example
+
+FoodRun's search service may read only `menu_items`, and only for its city.
+
+```python
+import jwt, time
+token = jwt.encode({
+    "exp": int(time.time()) + 3600,
+    "access": [{"collection": "menu_items", "access": "r",
+                "payload": {"city": "Bangalore"}}]   # forced filter
+}, "<api_key>", algorithm="HS256")
+client = QdrantClient(url="https://<host>:6333", api_key=token)
+```
+
+⚠️ VERIFY: the `payload` claim restricts reads to matching points; check behaviour on your version.
+
+### I.3 Encryption
+
+- In transit: TLS on REST, gRPC and p2p.
+
+```yaml
+service:
+  enable_tls: true
+cluster:
+  p2p:
+    enable_tls: true
+tls:
+  cert: ./tls/cert.pem
+  key: ./tls/key.pem
+  ca_cert: ./tls/cacert.pem
+  cert_ttl: 3600   # reload certs from disk every hour
+```
+
+- At rest: **no native encryption at rest** in OSS. Use encrypted volumes (LUKS, EBS/PD encryption). Qdrant Cloud encrypts disks. `External tool` / `Managed-service only`.
+
+### I.4 Secrets
+
+Pass keys via environment variables `QDRANT__SERVICE__API_KEY` and `QDRANT__SERVICE__READ_ONLY_API_KEY`, sourced from Vault, AWS Secrets Manager or Kubernetes Secrets. Never put them in `config.yaml` in git.
+
+### I.5 Network restrictions
+
+- Bind to a private interface (`service.host`). Expose only 6333/6334 to apps; 6335 only between nodes.
+- Kubernetes NetworkPolicy, security groups, or Cloud IP allow-lists (`Managed-service only`).
+- Set `enable_snapshot_url_recovery: false` so nobody can make the server fetch arbitrary URLs.
+
+### I.6 Audit
+
+Audit log (1.17+): records authenticated API calls with the caller and the collection.
+
+```yaml
+audit:
+  enabled: true
+  dir: ./audit
+  trust_forwarded_headers: false   # true only behind a trusted proxy
+```
+
+⚠️ VERIFY exact audit keys for your version against the config reference.
+
+### I.7 Masking, RLS, CLS, backup encryption
+
+- Masking / column-level security: not native. Return only needed `with_payload` fields; enforce in the app.
+- Row-level security: JWT `payload` claim (I.2) or a mandatory tenant filter (`require_tenant_filter` strict mode).
+- Backup encryption: snapshots are **not encrypted**. Use server-side encryption on the bucket (S3 SSE-KMS etc.).
+
+**Official docs:** https://qdrant.tech/documentation/guides/security/ · https://qdrant.tech/documentation/cloud/authentication/
+
+---
+
+## J. Monitoring & Observability
+
+### J.1 Endpoints
+
+| Endpoint | What |
+|---|---|
+| `GET /metrics` | Prometheus metrics (collections, points, requests, memory, cluster) |
+| `GET /telemetry?details_level=2` | JSON: per-collection, optimizer, request stats |
+| `GET /healthz`, `/livez`, `/readyz` | Kubernetes probes (`readyz` waits for shards to load) |
+| `GET /cluster`, `GET /collections/<c>/cluster` | Raft state, peers, shard states |
+| `GET /issues` | Detected problems, e.g. unindexed filter fields (1.11+) ⚠️ VERIFY |
+| Web UI `/dashboard` | Browse points, run queries |
+
+### J.2 Metrics and what bad looks like
+
+| Metric | Bad |
+|---|---|
+| Collection `status` | `yellow` > 1 h or `red` |
+| `collections_vector_total` vs expected | Unexpected drop |
+| REST / gRPC p95 duration | Above SLO |
+| 5xx response count | Any sustained rate |
+| Memory RSS | > 85 % of limit |
+| Shard state | Any `Dead`, `Partial` for long |
+| Optimizer running | Always on (backlog) |
+| `cluster_pending_operations_total` | Growing |
+
+### J.3 Tools
+
+- **Prometheus + Grafana:** Qdrant publishes a Grafana dashboard in the docs / GitHub. ⚠️ VERIFY the grafana.com dashboard ID before importing.
+- **Datadog:** official Qdrant integration (OpenMetrics-based). `External tool (commercial)`.
+- **OpenTelemetry:** scrape `/metrics` with the OTel Collector `prometheus` receiver.
+- **Qdrant Cloud:** built-in metrics tab and a Prometheus-compatible endpoint. `Managed-service only`.
+
+### J.4 Top 15 monitoring commands
+
+```bash
+H=localhost:6333; K="-H api-key:<api_key>"
+curl -s $K $H/readyz                                                     # 1 ready?
+curl -s $K $H/cluster | jq '.result.peers | length'                      # 2 peer count
+curl -s $K $H/cluster | jq '.result.raft_info'                           # 3 raft leader / term
+curl -s $K $H/collections | jq -r '.result.collections[].name'           # 4 collections
+curl -s $K $H/collections/menu_items | jq '.result.status'              # 5 green/yellow/red
+curl -s $K $H/collections/menu_items | jq '.result.points_count, .result.indexed_vectors_count'  # 6 indexing progress
+curl -s $K $H/collections/menu_items | jq '.result.segments_count'      # 7 segments
+curl -s $K $H/collections/menu_items/cluster | jq '.result.local_shards[] | {shard_id, state}'   # 8 shard states
+curl -s $K $H/collections/menu_items/cluster | jq '.result.shard_transfers'                       # 9 transfers
+curl -s $K $H/metrics | grep -E '^rest_responses_fail_total|^grpc_responses_fail_total'          # 10 errors
+curl -s $K $H/metrics | grep -i memory                                   # 11 memory
+curl -s $K "$H/telemetry?details_level=2" | jq '.result.collections'    # 12 per-collection stats
+curl -s $K $H/issues | jq                                                 # 13 detected issues
+curl -s $K $H/collections/menu_items/snapshots | jq '.result[-1]'       # 14 latest snapshot
+curl -s $K $H/ | jq '.version'                                            # 15 version
+```
+
+**Official docs:** https://qdrant.tech/documentation/guides/monitoring/ · https://qdrant.tech/documentation/guides/telemetry/
+
+---
+
+## K. Maintenance & Administration
+
+### K.1 Backup and restore
+
+- Collection snapshot: `POST /collections/<c>/snapshots` (G).
+- Full storage snapshot (all collections + aliases, single node): `POST /snapshots`.
+- Cluster: snapshot **each collection on each node that holds shards**, or use shard snapshots `POST /collections/<c>/shards/<id>/snapshots`.
+- Remote storage: set `storage.snapshots_config.snapshots_storage: s3` (1.10+; GCS/Azure 1.20).
+
+```yaml
+storage:
+  snapshots_config:
+    snapshots_storage: s3
+    s3_config:
+      bucket: foodrun-qdrant-snapshots
+      region: ap-south-1
+      access_key: <access_key>   # better: env var QDRANT__STORAGE__SNAPSHOTS_CONFIG__S3_CONFIG__ACCESS_KEY
+      secret_key: <secret_key>
+```
+
+### K.2 Migration
+
+- **Qdrant Migration tool** (`qdrant/migration`, Docker image): copies from Pinecone, Weaviate, Milvus, Chroma, pgvector, Elasticsearch, or another Qdrant. `External tool (OSS)` ⚠️ VERIFY the source list for your version.
+- Re-embedding is often simpler: stream rows from Postgres → embed → upsert.
+
+### K.3 Schema changes (blue/green with aliases)
+
+Changing vector size, distance or model needs a new collection. Use aliases so the app never notices:
+
+```bash
+curl -X POST "localhost:6333/collections/aliases" -H "api-key: <api_key>" -H 'Content-Type: application/json' -d '{
+  "actions": [
+    {"delete_alias": {"alias_name": "menu_items_live"}},
+    {"create_alias": {"collection_name": "menu_items_v2", "alias_name": "menu_items_live"}}
+  ]}'
+```
+
+Store the collection config as JSON in git and apply it from a deploy script. There is no Flyway/Liquibase equivalent.
+
+### K.4 Index maintenance and compaction
+
+Automatic (optimizer). To force a rebuild after changing HNSW params: `PATCH /collections/<c>` with new `hnsw_config`; the optimizer rebuilds segments in the background.
+
+### K.5 Health-check script
+
+```bash
+#!/usr/bin/env bash
+# qdrant-health.sh - exit 1 if anything is wrong
+set -euo pipefail
+H=${QDRANT_URL:-http://localhost:6333}; K="api-key: ${QDRANT_API_KEY:-}"
+curl -fsS -H "$K" "$H/readyz" >/dev/null || { echo "NOT READY"; exit 1; }
+bad=0
+for c in $(curl -fsS -H "$K" "$H/collections" | jq -r '.result.collections[].name'); do
+  s=$(curl -fsS -H "$K" "$H/collections/$c" | jq -r '.result.status')
+  [ "$s" = "green" ] || { echo "$c status=$s"; bad=1; }
+  dead=$(curl -fsS -H "$K" "$H/collections/$c/cluster" | jq '[.result.local_shards[]?, .result.remote_shards[]? | select(.state!="Active")] | length')
+  [ "$dead" = "0" ] || { echo "$c non-active shards=$dead"; bad=1; }
+done
+exit $bad
+```
+
+### K.6 Upgrades
+
+- Upgrade **one minor version at a time** (e.g. 1.18 → 1.19 → 1.20). Skipping minors is not supported for storage migration.
+- Rolling upgrade: one node at a time, wait for `readyz` and all shards `Active` before the next.
+- Take snapshots first. Read release notes for changed defaults (e.g. `enforce_internal_auth` in 1.20).
+
+### K.7 Schedule
+
+| Frequency | Task |
+|---|---|
+| Daily | Health script; check snapshots succeeded; review 5xx and latency |
+| Weekly | Recall check (F.3) on 100 sample queries; review `/issues`; prune old snapshots |
+| Monthly | Restore a snapshot into a test cluster; capacity review (H.2); check for new releases |
+| Quarterly | Rotate API keys using `alt_api_key`; DR drill |
+
+**Official docs:** https://qdrant.tech/documentation/concepts/snapshots/ · https://qdrant.tech/documentation/guides/administration/ · https://qdrant.tech/documentation/concepts/collections/#collection-aliases · https://github.com/qdrant/migration
+
+---
+
+## L. Extensions, Plugins & Ecosystem
+
+Qdrant has no plugin system. The ecosystem is clients and integrations.
+
+| Name | Category | Purpose | Install | License | Compatibility | Maintained by |
+|---|---|---|---|---|---|---|
+| qdrant-client (Python) | Client | REST + gRPC client, local mode | `pip install qdrant-client` | Apache-2.0 | Matches server minor | Qdrant |
+| @qdrant/js-client-rest | Client | Node / browser REST | `npm i @qdrant/js-client-rest` | Apache-2.0 | Same | Qdrant |
+| go-client | Client | gRPC | `go get github.com/qdrant/go-client` | Apache-2.0 | Same | Qdrant |
+| io.qdrant:client | Client | Java gRPC | Maven | Apache-2.0 | Same | Qdrant |
+| Qdrant.Client | Client | .NET gRPC | `dotnet add package Qdrant.Client` | Apache-2.0 | Same | Qdrant |
+| qdrant-client (Rust) | Client | Rust gRPC | `cargo add qdrant-client` | Apache-2.0 | Same | Qdrant |
+| FastEmbed | Embeddings | Local ONNX embeddings, BM25 / SPLADE sparse | `pip install fastembed` | Apache-2.0 | Any | Qdrant |
+| Qdrant Web UI | UI | Browse and query (`/dashboard`) | Bundled | Apache-2.0 | Bundled | Qdrant |
+| Helm chart | Deploy | Kubernetes install | `helm repo add qdrant https://qdrant.github.io/qdrant-helm` | Apache-2.0 | K8s 1.2x | Qdrant |
+| Qdrant Migration | Tooling | Copy data between vector DBs | Docker `registry.cloud.qdrant.io/library/qdrant-migration` ⚠️ VERIFY | Apache-2.0 | — | Qdrant |
+| LangChain `langchain-qdrant` | Framework | Vector store for RAG | `pip install langchain-qdrant` | MIT | — | LangChain + Qdrant |
+| LlamaIndex Qdrant | Framework | Vector store | `pip install llama-index-vector-stores-qdrant` | MIT | — | LlamaIndex |
+| Haystack `qdrant-haystack` | Framework | Document store | `pip install qdrant-haystack` | Apache-2.0 | — | deepset / community |
+| Spark connector | ETL | Write DataFrames to Qdrant | Maven `io.qdrant:spark` | Apache-2.0 | Spark 3.x | Qdrant |
+| Kafka sink | Streaming | Kafka Connect sink | Confluent Hub ⚠️ VERIFY | Apache-2.0 | — | Qdrant |
+| Airflow provider | Orchestration | `QdrantIngestOperator` | `pip install apache-airflow-providers-qdrant` | Apache-2.0 | Airflow 2.x | Apache Airflow |
+
+**Official docs:** https://qdrant.tech/documentation/interfaces/ · https://qdrant.tech/documentation/frameworks/ · https://qdrant.github.io/fastembed/
+
+---
+
+## M. Workload Profiles (Production-Ready Configurations)
+
+> These are **starting points**. Validate each with a load test on your own data and queries.
+
+### M.1 Local dev
+
+- **Assumptions:** laptop, < 100 k points, one developer.
+- **Config:** `docker run -p 6333:6333 -p 6334:6334 -v $PWD/qdrant_storage:/qdrant/storage qdrant/qdrant:v1.20.4`. Or `QdrantClient(":memory:")` local mode for unit tests.
+- **Changed:** nothing; defaults are fine. `telemetry_disabled: true` if you prefer.
+- **Trade-offs:** no auth, no TLS. Never expose the port.
+
+### M.2 Small prod
+
+- **Assumptions:** 1–5 M points, < 50 QPS, single node is acceptable, 4 vCPU / 16 GB.
+```yaml
+service: { api_key: ${QDRANT__SERVICE__API_KEY}, enable_tls: true }
+storage:
+  on_disk_payload: true
+  snapshots_config: { snapshots_storage: s3 }
+```
+Collection: int8 scalar quantization `always_ram: true`, originals `on_disk: true`.
+- **Changed:** auth, TLS, quantization, daily snapshots.
+- **Trade-offs:** no HA. Node loss = downtime until restore.
+
+### M.3 Medium prod
+
+- **Assumptions:** 10–50 M points, 100–500 QPS, 3 nodes × 8 vCPU / 32 GB.
+- **Config:** `cluster.enabled: true`; collections `shard_number: 6`, `replication_factor: 2`, `write_consistency_factor: 1`; JWT RBAC; strict mode on.
+- **Changed:** distributed mode, replicas, more shards than nodes for growth.
+- **Trade-offs:** 2× storage. Raft needs ≥ 3 nodes to survive one failure.
+
+### M.4 High-throughput
+
+- **Assumptions:** > 1,000 QPS search.
+- **Config:** `default_segment_number` = vCPUs, binary or TurboQuant quantization in RAM with `rescore: true` and `oversampling: 2.0`, `hnsw_ef` 64–128, gRPC clients, `replication_factor: 3` so reads spread.
+- **Changed:** more replicas (reads scale with replicas), compressed vectors.
+- **Trade-offs:** recall must be measured; more RAM for replicas.
+
+### M.5 Read-heavy, latency-focused
+
+- **Assumptions:** p95 < 20 ms, rare writes (menus change nightly).
+- **Config:** `default_segment_number: 2`, `max_segment_size_kb` large, HNSW and quantized vectors in RAM, payload index `city` with `is_tenant`.
+- **Changed:** fewer, bigger segments → fewer graphs per query.
+- **Trade-offs:** slower optimizer rebuilds after bulk updates.
+
+### M.6 Write-heavy
+
+- **Assumptions:** constant stream of new reviews (`restaurant_reviews`), 5k points/s.
+- **Config:** `indexing_threshold_kb` higher (e.g. 50000), `wal_capacity_mb: 128`, `ordering: weak`, `wait=False` on upserts, `update_rate_limit` to protect search, `max_optimization_threads` = ½ vCPU.
+- **Changed:** batch indexing instead of per-point.
+- **Trade-offs:** new points are found by plain (slower) search until indexed.
+
+### M.7 Analytics
+
+- **Does not fit well.** Qdrant is a serving store, not an analytics engine: no GROUP BY or joins. Use `scroll` to export to Parquet and analyse in DuckDB/Spark. The Facet API (1.12+) counts payload values for simple dashboards.
+
+**Official docs:** https://qdrant.tech/documentation/guides/optimize/ · https://qdrant.tech/documentation/guides/distributed_deployment/ · https://qdrant.tech/documentation/guides/multiple-partitions/
+
+---
+
+## N. Troubleshooting & Anti-Patterns
+
+Each issue: **Symptom → Diagnose → Root causes → Fix → Prevent.**
+
+### N.1 Connection exhaustion
+- **Symptom:** clients time out connecting; `too many open files` in logs.
+- **Diagnose:** `ss -tan | grep -c 6333`; `ulimit -n` inside the container.
+- **Root causes:** a new client per request; low file-descriptor limit.
+- **Fix:** reuse one client (D); raise `nofile` to 65536.
+- **Prevent:** connection reuse in code review; alert on open sockets.
+
+### N.2 High CPU
+- **Symptom:** CPU 90 %+, search latency rises.
+- **Diagnose:** `/metrics` → `collection_running_optimizations`; `/collections/<c>` → `optimizer_status`.
+- **Root causes:** optimizer rebuilding HNSW after a bulk load; `exact: true` searches; large `hnsw_ef`.
+- **Fix:** bulk-load with indexing off (F.6); cap `max_optimization_threads`; lower `hnsw_ef`.
+- **Prevent:** strict mode `search_max_hnsw_ef`, `search_allow_exact: false`.
+
+### N.3 High memory / OOM
+- **Symptom:** container restarts, exit 137.
+- **Diagnose:** `/telemetry?details_level=2` RAM per collection; `dmesg | grep -i oom`.
+- **Root causes:** all vectors in RAM at float32; HNSW build peaks; payload in RAM.
+- **Fix:** quantization + `on_disk: true` originals; `on_disk_payload: true`; `hnsw_config.on_disk: true`.
+- **Prevent:** size with E.2 formula; leave 30 % headroom.
+
+### N.4 Disk saturation
+- **Symptom:** high iowait; latency spikes; write errors.
+- **Diagnose:** `iostat -x 1`; `du -sh /qdrant/storage/*` ; `/qdrant/snapshots` size.
+- **Root causes:** memmap vectors on slow disk; old snapshots kept locally; deleted points not vacuumed.
+- **Fix:** NVMe/SSD; move snapshots to S3; let the vacuum optimizer run.
+- **Prevent:** disk alert at 75 %; snapshot retention.
+
+### N.5 Slow queries
+- **Symptom:** p95 search > target.
+- **Diagnose:** run the same query with `exact: true` vs ANN and compare time; check `indexed_vectors_count` vs `points_count`.
+- **Root causes:** filter on a field without a payload index; points not yet indexed; `limit` very large; `with_vectors: true`.
+- **Fix:** create payload index; wait for green; return only needed payload fields.
+- **Prevent:** strict mode `unindexed_filtering_retrieve: false`.
+
+### N.6 Lock contention (write vs search)
+- **Symptom:** search slows during heavy upserts.
+- **Diagnose:** correlate `rest_responses_duration_seconds` with upsert rate.
+- **Root causes:** optimizer and updates compete for CPU; `wait=true` with `ordering: strong`.
+- **Fix:** `update_rate_limit`; separate write window; `ordering: weak`.
+- **Prevent:** write-heavy profile (M.6).
+
+### N.7 Replication lag / inconsistency
+- **Symptom:** a point written is not found on some reads.
+- **Diagnose:** `/collections/<c>/cluster` shard states (`Partial`, `Recovery`).
+- **Root causes:** `write_consistency_factor: 1` with a slow replica; network partition.
+- **Fix:** read with `consistency: "majority"` for critical reads; raise write consistency.
+- **Prevent:** monitor shard states; healthy network between nodes.
+
+### N.8 Cache misses (page cache)
+- **Symptom:** first queries after restart are slow; steady disk reads.
+- **Diagnose:** `vmstat 1` (bi column); RAM vs `on_disk` data size.
+- **Root causes:** memmapped data larger than free RAM.
+- **Fix:** keep quantized vectors `always_ram: true`; add RAM; warm up with sample queries.
+- **Prevent:** capacity plan using E.2.
+
+### N.9 Connection leaks
+- **Symptom:** open sockets grow over days.
+- **Diagnose:** `ss -tanp | grep 6334 | wc -l` on the app host over time.
+- **Root causes:** gRPC channels created per request and never closed.
+- **Fix:** single shared client, closed on shutdown.
+- **Prevent:** lint rule / code review; dashboard for socket count.
+
+### N.10 Excessive indexing
+- **Symptom:** slow upserts, high RAM, many payload indexes.
+- **Diagnose:** `/collections/<c>` → `payload_schema`.
+- **Root causes:** indexing every payload field "just in case"; full-text index on long text.
+- **Fix:** drop unused indexes `DELETE /collections/<c>/index/<field>`.
+- **Prevent:** index only fields used in filters.
+
+### N.11 Poor partitioning
+- **Symptom:** one node hot, others idle; one tenant slows everyone.
+- **Diagnose:** `/collections/<c>/cluster` points per shard.
+- **Root causes:** custom shard key with skewed tenants; `shard_number` = 1 in a cluster.
+- **Fix:** more shards + rebalance (move shards); `is_tenant` payload index for many small tenants.
+- **Prevent:** model tenant sizes before choosing shard keys (F.5).
+
+### N.12 Unnecessary background jobs
+- **Symptom:** CPU busy with no traffic.
+- **Diagnose:** optimizer status; snapshot schedules; telemetry.
+- **Root causes:** frequent full re-uploads trigger rebuilds; snapshot cron too often.
+- **Fix:** upsert only changed points; snapshot daily, not hourly.
+- **Prevent:** change-data-capture feed instead of full reloads.
+
+### N.13 Collection status yellow / grey for long (Qdrant-specific)
+- **Symptom:** status stays `yellow` or `grey`.
+- **Diagnose:** `GET /collections/<c>` → `optimizer_status`; `/issues`.
+- **Root causes:** optimizer still running (yellow); optimizations paused after restart until next update (grey, 1.13+ ⚠️ VERIFY).
+- **Fix:** wait; for grey, trigger with an empty `PATCH /collections/<c>` `{"optimizers_config": {}}`.
+- **Prevent:** alert if yellow > 1 h.
+
+### N.14 Shard `Dead` after node loss (Qdrant-specific)
+- **Symptom:** `/cluster` shows shard state `Dead`.
+- **Diagnose:** `GET /collections/<c>/cluster`.
+- **Root causes:** node down with `replication_factor: 1`; disk lost.
+- **Fix:** with replicas, Qdrant recovers the shard from a healthy peer; without, restore from snapshot.
+- **Prevent:** `replication_factor` ≥ 2 in prod.
+
+### N.15 Wrong vector size or distance (Qdrant-specific)
+- **Symptom:** `Wrong input: Vector dimension error`; or results look random.
+- **Diagnose:** compare model output size with `GET /collections/<c>` config.
+- **Root causes:** model changed (768 → 1024) without new collection; dot product used on non-normalized vectors.
+- **Fix:** new collection + alias switch (K.3).
+- **Prevent:** store model name and version in collection metadata (1.17+ ⚠️ VERIFY) or in a config file.
+
+### Anti-patterns
+
+- One collection per tenant (thousands of collections) → use one collection + `is_tenant` index.
+- Storing full documents in payload → store IDs and short fields; keep text in Postgres/S3.
+- `exact: true` in production paths.
+- Public port 6333 without API key.
+
+**Official docs:** https://qdrant.tech/documentation/guides/common-errors/ · https://qdrant.tech/documentation/guides/optimize/ · https://qdrant.tech/documentation/guides/distributed_deployment/
+
+---
+
+## O. Quick Reference & Checklists
+
+### O.1 Admin commands
+
+| Task | Command |
+|---|---|
+| List collections | `curl -H "api-key: $K" $H/collections` |
+| Collection info | `curl -H "api-key: $K" $H/collections/menu_items` |
+| Create payload index | `curl -X PUT -H "api-key: $K" $H/collections/menu_items/index -d '{"field_name":"city","field_schema":"keyword"}'` |
+| Count points | `curl -X POST -H "api-key: $K" $H/collections/menu_items/points/count -d '{"exact":true}'` |
+| Snapshot | `curl -X POST -H "api-key: $K" $H/collections/menu_items/snapshots` |
+| Cluster status | `curl -H "api-key: $K" $H/cluster` |
+| Shard placement | `curl -H "api-key: $K" $H/collections/menu_items/cluster` |
+| Switch alias | see K.3 |
+| Delete by filter | `curl -X POST -H "api-key: $K" $H/collections/menu_items/points/delete -d '{"filter":{"must":[{"key":"restaurant_id","match":{"value":<id>}}]}}'` |
+| Metrics | `curl -H "api-key: $K" $H/metrics` |
+
+### O.2 Top 20 parameters
+
+| # | Parameter | Where | Why it matters |
+|---|---|---|---|
+| 1 | `hnsw_config.m` | collection | Graph links; recall vs RAM |
+| 2 | `hnsw_config.ef_construct` | collection | Build quality vs time |
+| 3 | `params.hnsw_ef` | query | Recall vs latency per query |
+| 4 | `quantization_config` | collection | RAM 4–32× smaller |
+| 5 | `quantization.always_ram` | collection | Keep compressed vectors in RAM |
+| 6 | `vectors.on_disk` | collection | Originals on disk |
+| 7 | `on_disk_payload` | config/collection | Payload RAM |
+| 8 | `hnsw_config.on_disk` | collection | Graph RAM |
+| 9 | `shard_number` | collection | Parallelism, growth |
+| 10 | `replication_factor` | collection | HA, read scale |
+| 11 | `write_consistency_factor` | collection | Durability vs speed |
+| 12 | `optimizers_config.indexing_threshold_kb` | collection | When HNSW is built |
+| 13 | `optimizers_config.default_segment_number` | collection | Latency vs throughput |
+| 14 | `optimizers_config.max_segment_size_kb` | collection | Segment size |
+| 15 | `optimizers_config.deleted_threshold` | collection | Vacuum trigger |
+| 16 | `max_optimization_threads` | config | CPU for background work |
+| 17 | `wal_config.wal_capacity_mb` | collection | Write buffering |
+| 18 | `service.api_key` / `jwt_rbac` | config | Security |
+| 19 | `strict_mode_config` | collection | Cost and abuse limits |
+| 20 | `storage.performance.max_search_threads` | config | Search CPU |
+
+### O.3 Checklists
+
+**Performance**
+- [ ] Payload index on every filtered field
+- [ ] Quantization on for > 1 M points, recall measured
+- [ ] Clients reused; gRPC for high QPS
+- [ ] Bulk loads with indexing deferred
+- [ ] `hnsw_ef` tuned against a recall target
+
+**Production readiness**
+- [ ] Version pinned (`qdrant/qdrant:v1.20.4`)
+- [ ] ≥ 3 nodes, `replication_factor` ≥ 2
+- [ ] Snapshots to S3, restore tested
+- [ ] Aliases used by the app
+- [ ] Load test done on a profile from M
+
+**Security**
+- [ ] API key or JWT RBAC on
+- [ ] TLS for clients and between nodes
+- [ ] Port 6333/6334/6335 not public
+- [ ] Keys in a secret manager, rotated
+- [ ] Encrypted volumes and snapshot bucket
+
+**Monitoring**
+- [ ] `/metrics` scraped by Prometheus
+- [ ] Alerts: status not green, shard not Active, p95 latency, RAM > 85 %, disk > 75 %
+- [ ] `/readyz` in load balancer health checks
+- [ ] Weekly recall check
+
+**Cost**
+- [ ] Quantization and on-disk originals reviewed
+- [ ] Unused collections and indexes removed
+- [ ] Snapshot retention set
+- [ ] Waste Hunt (H.8) run quarterly
+
+**Official docs:** https://qdrant.tech/documentation/guides/configuration/ · https://qdrant.tech/documentation/concepts/
+
+---
+
+## Sources
+
+- Qdrant documentation home — https://qdrant.tech/documentation/
+- Collections — https://qdrant.tech/documentation/concepts/collections/
+- Points — https://qdrant.tech/documentation/concepts/points/
+- Search and Query API — https://qdrant.tech/documentation/concepts/search/ · https://qdrant.tech/documentation/concepts/hybrid-queries/
+- Filtering — https://qdrant.tech/documentation/concepts/filtering/
+- Payload / indexing — https://qdrant.tech/documentation/concepts/payload/ · https://qdrant.tech/documentation/concepts/indexing/
+- Storage — https://qdrant.tech/documentation/concepts/storage/
+- Optimizer — https://qdrant.tech/documentation/concepts/optimizer/
+- Snapshots — https://qdrant.tech/documentation/concepts/snapshots/
+- Quantization — https://qdrant.tech/documentation/guides/quantization/
+- Optimize — https://qdrant.tech/documentation/guides/optimize/
+- Distributed deployment — https://qdrant.tech/documentation/guides/distributed_deployment/
+- Multitenancy — https://qdrant.tech/documentation/guides/multiple-partitions/
+- Security — https://qdrant.tech/documentation/guides/security/
+- Monitoring — https://qdrant.tech/documentation/guides/monitoring/
+- Configuration — https://qdrant.tech/documentation/guides/configuration/
+- Administration — https://qdrant.tech/documentation/guides/administration/
+- Common errors — https://qdrant.tech/documentation/guides/common-errors/
+- Qdrant Cloud — https://qdrant.tech/documentation/cloud/
+- Release notes — https://github.com/qdrant/qdrant/releases
