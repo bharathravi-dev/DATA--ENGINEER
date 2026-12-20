@@ -7,6 +7,17 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 1. **Read the plan:** [DATA_ENGINEERING_ROADMAP.md](DATA_ENGINEERING_ROADMAP.md). Read its *Start Here*, *Level Ladder* and *Course Syllabus Coverage Map* sections first.
 2. **Track your progress:** download [Data Engineering Notes - Progress Tracker.xlsx](Data%20Engineering%20Notes%20-%20Progress%20Tracker.xlsx) and keep it open as you study. It lists every lesson, exercise, project and handbook guide from Ch 0–38, with time estimates. Each row links to its page on GitHub. Set a row's Completion Status in the Lessons tab and the Progress Summary tab updates itself.
 3. **Set up your laptop:** [Chapter 0 checklist](DATA_ENGINEERING_ROADMAP.md#chapter-0-prerequisites--software-setup-), in week 1.
+   - **No setup yet? Practise in your browser.** These pages run SQL and Python right on the page, on a laptop or a phone. Nothing to install.
+
+     | Practise | Open this |
+     |---|---|
+     | SQL: all lessons, interactive | [SQL lessons](https://bharathravi-dev.github.io/DATA--ENGINEER/chapters/chapter-01-sql/interactive/index.html) |
+     | SQL: free playground (FoodRun data loaded) | [SQL playground](https://bharathravi-dev.github.io/DATA--ENGINEER/chapters/chapter-01-sql/interactive/sql-playground.html) |
+     | SQL: commands across databases | [Database commands explorer](https://bharathravi-dev.github.io/DATA--ENGINEER/chapters/chapter-01-sql/interactive/database-commands.html) |
+     | Python: all lessons, interactive | [Python lessons](https://bharathravi-dev.github.io/DATA--ENGINEER/chapters/chapter-02-python/interactive/index.html) |
+     | Python: free playground | [Python playground](https://bharathravi-dev.github.io/DATA--ENGINEER/chapters/chapter-02-python/interactive/python-playground.html) |
+
+     These links open the pages through GitHub Pages. Opening an `.html` file on github.com only shows its code, so use the links above. Your last query or code is kept in the browser you used, so it's there when you come back on the same device. It doesn't move to another device or browser, and clearing your browser data removes it, so copy anything you want to keep into your notes.
 4. **Study the foundations** alongside course Phase 1:
 
 | # | Chapter | Open this | What's inside |
