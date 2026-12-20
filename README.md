@@ -11,12 +11,12 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 
 | # | Chapter | Open this | What's inside |
 |---|---|---|---|
-| 1 | SQL | [chapters/chapter-01-sql/](chapters/chapter-01-sql/README.md) | 19 lessons, in-browser SQL playground, [database handbook](chapters/chapter-01-sql/database-commands/) (SQL, NoSQL, vector, graph, time-series) |
+| 1 | SQL | [chapters/chapter-01-sql/](chapters/chapter-01-sql/README.md) | 20 lessons (00–19), in-browser SQL playground, [database handbook](chapters/chapter-01-sql/database-commands/) (SQL, NoSQL, vector, graph, time-series) |
 | 2 | Python | [chapters/chapter-02-python/](chapters/chapter-02-python/README.md) | 22 lessons, mini ETL project |
 | 3 | Linux, Shell & Git | [chapters/chapter-03-linux-shell/](chapters/chapter-03-linux-shell/README.md) | 21 lessons, shell pipeline project |
 | 4 | Data Modeling | [chapters/chapter-04-data-modeling/](chapters/chapter-04-data-modeling/README.md) | 20 lessons, case studies |
-| 5 | Big Data, Hadoop & Hive | [chapters/chapter-05-big-data-hadoop-hive/](chapters/chapter-05-big-data-hadoop-hive/README.md) | 13 lessons, MapReduce + Hive mini project, 50 interview questions |
-| 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 16 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
+| 5 | Big Data, Hadoop & Hive | [chapters/chapter-05-big-data-hadoop-hive/](chapters/chapter-05-big-data-hadoop-hive/README.md) | 18 lessons, MapReduce + Hive mini project, 50 interview questions |
+| 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 22 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
 
 5. **Then follow the course** with the matching chapter. Every chapter from 7 on has the same shape: a README with a lesson table, numbered lessons, a mini project, exercises, solutions (some checked by code), interview questions and a practice plan with the roadmap checklist. The `project/` folder has runnable labs, and `./run_local.sh` runs its tests. Real outputs from a test run are in `project/results/`, so you can compare.
 
