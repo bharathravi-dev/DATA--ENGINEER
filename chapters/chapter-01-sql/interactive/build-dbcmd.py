@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Bundle ../database-commands/**/*.md into dbcmd-data.js for database-commands.html.
+"""Bundle ../database-commands/README.md and every <category>/<db>/01-commands.md
+into dbcmd-data.js for database-commands.html. (The long 02-architecture-guide.md
+files are not bundled; read them in the notes.)
 
 Run again whenever the notes change:  python3 build-dbcmd.py
 The page reads window.DBCMD from a plain <script> file, so it works opened from disk
@@ -14,14 +16,17 @@ GROUPS = [('', 'Start here'), ('sql', 'SQL engines'), ('warehouses', 'Warehouses
 files = []
 for folder, label in GROUPS:
     d = os.path.join(SRC, folder)
-    names = ['README.md'] if folder == '' else sorted(n for n in os.listdir(d) if n.endswith('.md'))
-    for n in names:
-        md = open(os.path.join(d, n), encoding='utf-8').read()
+    if folder == '':
+        entries = [('compare', 'README.md')]
+    else:
+        entries = [(db, db + '/01-commands.md') for db in sorted(os.listdir(d))
+                   if os.path.isfile(os.path.join(d, db, '01-commands.md'))]
+    for fid, rel in entries:
+        md = open(os.path.join(d, rel), encoding='utf-8').read()
         m = re.search(r'^#\s+(.+)$', md, re.M)
-        title = m.group(1).strip() if m else n[:-3]
-        fid = 'compare' if folder == '' else n[:-3]
+        title = m.group(1).strip() if m else fid
         short = 'Side-by-side comparison' if folder == '' else re.sub(r'\s+(Commands|Cheat ?sheet).*$', '', title, flags=re.I)
-        files.append({'id': fid, 'group': label, 'path': (folder + '/' if folder else '') + n,
+        files.append({'id': fid, 'group': label, 'path': (folder + '/' if folder else '') + rel,
                       'title': title, 'short': short, 'md': md})
 
 out = os.path.join(HERE, 'dbcmd-data.js')

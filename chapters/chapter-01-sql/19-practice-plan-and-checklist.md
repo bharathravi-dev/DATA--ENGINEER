@@ -11,12 +11,12 @@
 ## 6-week plan
 | Week | Topic files | Database commands (side track) | Online target |
 |---|---|---|---|
-| 1 | 01 Intro, 02 Setup, 03 Execution order, 04 SELECT, 05 NULL | [PostgreSQL](database-commands/sql/postgresql.md) | LeetCode SQL 50: the first 15 (select, basic joins) |
-| 2 | 06 GROUP BY, 07 Functions, 08 Joins | [MySQL](database-commands/sql/mysql.md), [SQL Server](database-commands/sql/sqlserver.md) | 15 more (aggregation, joins) |
-| 3 | 09 Subqueries/CTEs, 10 Window functions ⭐ | [Spark SQL / Databricks](database-commands/sql/spark-sql-databricks.md) | Finish SQL 50 + 10 window-function problems |
-| 4 | 11 Set ops/Pivot, 12 DDL/DML/MERGE, 13 Transactions | [Snowflake](database-commands/warehouses/snowflake.md) or [BigQuery](database-commands/warehouses/bigquery.md) or [Redshift](database-commands/warehouses/redshift.md) | DataLemur: 15 easy/medium |
-| 5 | 14 Performance, 15 Interview patterns ⭐ | [Oracle](database-commands/sql/oracle.md), [Hive](database-commands/sql/hive.md) | DataLemur/StrataScratch: 15 medium |
-| 6 | 16 Exercises (all), 18 Interview questions (aloud) | [Cassandra](database-commands/nosql/cassandra.md), [MongoDB](database-commands/nosql/mongodb.md), [Redis](database-commands/nosql/redis.md), [DynamoDB](database-commands/nosql/dynamodb.md) | 10 hard + 2 timed mock interviews |
+| 1 | 01 Intro, 02 Setup, 03 Execution order, 04 SELECT, 05 NULL | [PostgreSQL](database-commands/sql/postgresql/01-commands.md) | LeetCode SQL 50: the first 15 (select, basic joins) |
+| 2 | 06 GROUP BY, 07 Functions, 08 Joins | [MySQL](database-commands/sql/mysql/01-commands.md), [SQL Server](database-commands/sql/sqlserver/01-commands.md) | 15 more (aggregation, joins) |
+| 3 | 09 Subqueries/CTEs, 10 Window functions ⭐ | [Spark SQL / Databricks](database-commands/sql/spark-sql-databricks/01-commands.md) | Finish SQL 50 + 10 window-function problems |
+| 4 | 11 Set ops/Pivot, 12 DDL/DML/MERGE, 13 Transactions | [Snowflake](database-commands/warehouses/snowflake/01-commands.md) or [BigQuery](database-commands/warehouses/bigquery/01-commands.md) or [Redshift](database-commands/warehouses/redshift/01-commands.md) | DataLemur: 15 easy/medium |
+| 5 | 14 Performance, 15 Interview patterns ⭐ | [Oracle](database-commands/sql/oracle/01-commands.md), [Hive](database-commands/sql/hive/01-commands.md) | DataLemur/StrataScratch: 15 medium |
+| 6 | 16 Exercises (all), 18 Interview questions (aloud) | [Cassandra](database-commands/nosql/cassandra/01-commands.md), [MongoDB](database-commands/nosql/mongodb/01-commands.md), [Redis](database-commands/nosql/redis/01-commands.md), [DynamoDB](database-commands/nosql/dynamodb/01-commands.md) | 10 hard + 2 timed mock interviews |
 
 **After week 6:** 2 problems a day for maintenance, plus one mock SQL interview a week.
 

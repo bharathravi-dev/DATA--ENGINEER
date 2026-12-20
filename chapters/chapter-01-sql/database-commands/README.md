@@ -2,44 +2,55 @@
 
 > Use this page as a **quick translator** between databases. Each database also has its own detailed file:
 >
-> **SQL databases:** [PostgreSQL](sql/postgresql.md) · [MySQL](sql/mysql.md) · [SQL Server](sql/sqlserver.md) · [Oracle](sql/oracle.md) · [SQLite](sql/sqlite.md)
-> **Embedded analytics:** [DuckDB](sql/duckdb.md)
-> **Big data / query engines:** [Spark SQL & Databricks](sql/spark-sql-databricks.md) · [Hive](sql/hive.md) · [Trino / Presto / Athena](sql/trino-presto-athena.md)
-> **Warehouses:** [Snowflake](warehouses/snowflake.md) · [BigQuery](warehouses/bigquery.md) · [Redshift](warehouses/redshift.md) · [Azure Synapse / Fabric](warehouses/azure-synapse-fabric.md) · [ClickHouse](warehouses/clickhouse.md) · [Teradata](warehouses/teradata.md)
-> **NoSQL:** [Cassandra](nosql/cassandra.md) · [MongoDB](nosql/mongodb.md) · [Redis](nosql/redis.md) · [DynamoDB](nosql/dynamodb.md) · [Cosmos DB](nosql/cosmosdb.md) · [Elasticsearch](nosql/elasticsearch.md) · [HBase](nosql/hbase.md) · [Neo4j](nosql/neo4j.md)
-> **Vector:** [Qdrant](vector/qdrant.md) · [pgvector](vector/pgvector.md) (embeddings and similarity search; see lesson 01 §3.3.2)
+> **SQL databases:** [PostgreSQL](sql/postgresql/01-commands.md) · [MySQL](sql/mysql/01-commands.md) · [SQL Server](sql/sqlserver/01-commands.md) · [Oracle](sql/oracle/01-commands.md) · [SQLite](sql/sqlite/01-commands.md)
+> **Embedded analytics:** [DuckDB](sql/duckdb/01-commands.md)
+> **Big data / query engines:** [Spark SQL & Databricks](sql/spark-sql-databricks/01-commands.md) · [Hive](sql/hive/01-commands.md) · [Trino / Presto / Athena](sql/trino-presto-athena/01-commands.md)
+> **Warehouses:** [Snowflake](warehouses/snowflake/01-commands.md) · [BigQuery](warehouses/bigquery/01-commands.md) · [Redshift](warehouses/redshift/01-commands.md) · [Azure Synapse / Fabric](warehouses/azure-synapse-fabric/01-commands.md) · [ClickHouse](warehouses/clickhouse/01-commands.md) · [Teradata](warehouses/teradata/01-commands.md)
+> **NoSQL:** [Cassandra](nosql/cassandra/01-commands.md) · [MongoDB](nosql/mongodb/01-commands.md) · [Redis](nosql/redis/01-commands.md) · [DynamoDB](nosql/dynamodb/01-commands.md) · [Cosmos DB](nosql/cosmosdb/01-commands.md) · [Elasticsearch](nosql/elasticsearch/01-commands.md) · [HBase](nosql/hbase/01-commands.md) · [Neo4j](nosql/neo4j/01-commands.md)
+> **Vector:** [Qdrant](vector/qdrant/01-commands.md) · [pgvector](vector/pgvector/01-commands.md) (embeddings and similarity search; see lesson 01 §3.3.2)
 
 ## Database Navigation
 
-**How to use this handbook.** Each database has two documents. The **Commands** file (`<category>/<db>.md`) is the quick reference for day-to-day SQL, shell and API commands. The **Architecture & Configuration** guide (`<category>/<db>/README.md`) is the architect's view: how the engine works, which settings matter, connection pooling, caching, performance, high availability, security, cost, monitoring, maintenance, workload profiles, troubleshooting and checklists (sections A–O). Every guide opens with an **⚡ Efficiency at a Glance** table, so you can start there and go deeper only where you need to. Values marked `⚠️ VERIFY` could not be confirmed against official docs; check them before you rely on them in production.
+**How this handbook is organised.** Databases are grouped into four folders: `sql/`, `warehouses/`, `nosql/` and `vector/`. Each database has its own folder holding three files, read in this order:
+
+```
+sql/postgresql/
+├── README.md                  ← start page: what it is and where to go next
+├── 01-commands.md             ← step 1: quick reference for everyday commands (short)
+└── 02-architecture-guide.md   ← step 2: how it works inside, configuration, efficiency (long)
+```
+
+The `_maintainer/` folder holds tools for keeping the handbook up to date. Learners can skip it.
+
+**How to use this handbook.** Each database has two documents. The **Commands** file (`01-commands.md`) is the quick reference for day-to-day SQL, shell and API commands. The **Architecture & Configuration** guide (`02-architecture-guide.md`) is the architect's view: how the engine works, which settings matter, connection pooling, caching, performance, high availability, security, cost, monitoring, maintenance, workload profiles, troubleshooting and checklists (sections A–O). Every guide opens with an **⚡ Efficiency at a Glance** table, so you can start there and go deeper only where you need to. Values marked `⚠️ VERIFY` could not be confirmed against official docs; check them before you rely on them in production.
 
 | Category | Database | Commands | Architecture & Configuration | Key efficiency levers |
 |---|---|---|---|---|
-| SQL | PostgreSQL | [Commands](./sql/postgresql.md) | [Guide](./sql/postgresql/README.md) | PgBouncer, autovacuum, shared_buffers |
-| SQL | MySQL | [Commands](./sql/mysql.md) | [Guide](./sql/mysql/README.md) | innodb_buffer_pool_size, ProxySQL / Router pooling, redo log sizing |
-| SQL | SQL Server | [Commands](./sql/sqlserver.md) | [Guide](./sql/sqlserver/README.md) | max server memory, MAXDOP / cost threshold, Query Store |
-| SQL | Oracle | [Commands](./sql/oracle.md) | [Guide](./sql/oracle/README.md) | SGA/PGA sizing, connection pooling (DRCP/UCP), AWR-driven tuning |
-| SQL | SQLite | [Commands](./sql/sqlite.md) | [Guide](./sql/sqlite/README.md) | WAL mode, busy_timeout, batched transactions |
-| Embedded analytics | DuckDB | [Commands](./sql/duckdb.md) | [Guide](./sql/duckdb/README.md) | memory_limit / threads, Parquet with pushdown, persistent database files |
-| Big data / query engines | Spark SQL / Databricks | [Commands](./sql/spark-sql-databricks.md) | [Guide](./sql/spark-sql-databricks/README.md) | job/serverless compute + auto-termination, AQE + liquid clustering, cluster policies |
-| Big data / query engines | Hive | [Commands](./sql/hive.md) | [Guide](./sql/hive/README.md) | Tez/LLAP, ORC + partitioning, cost-based optimizer stats |
-| Big data / query engines | Trino / Presto / Athena | [Commands](./sql/trino-presto-athena.md) | [Guide](./sql/trino-presto-athena/README.md) | partition pruning + columnar formats, memory limits / resource groups, Athena workgroup scan limits |
-| Warehouses | Snowflake | [Commands](./warehouses/snowflake.md) | [Guide](./warehouses/snowflake/README.md) | auto-suspend + right-sized warehouses, resource monitors, clustering / pruning |
-| Warehouses | BigQuery | [Commands](./warehouses/bigquery.md) | [Guide](./warehouses/bigquery/README.md) | partitioning + clustering, editions / slot reservations, maximum bytes billed |
-| Warehouses | Redshift | [Commands](./warehouses/redshift.md) | [Guide](./warehouses/redshift/README.md) | dist/sort keys, auto WLM + concurrency scaling, Serverless base RPU / pause-resume |
-| Warehouses | Azure Synapse / Fabric | [Commands](./warehouses/azure-synapse-fabric.md) | [Guide](./warehouses/azure-synapse-fabric/README.md) | pause/resume + DWU sizing, hash distribution + CCI, Fabric capacity smoothing |
-| Warehouses | ClickHouse | [Commands](./warehouses/clickhouse.md) | [Guide](./warehouses/clickhouse/README.md) | ORDER BY key design, batched inserts / async inserts, codecs + TTL tiering |
-| Warehouses | Teradata | [Commands](./warehouses/teradata.md) | [Guide](./warehouses/teradata/README.md) | Primary Index distribution, collected statistics, TASM workload management |
-| NoSQL | Cassandra | [Commands](./nosql/cassandra.md) | [Guide](./nosql/cassandra/README.md) | bounded partitions + right compaction, token-aware driver + LOCAL_QUORUM, TTL + TWCS |
-| NoSQL | MongoDB | [Commands](./nosql/mongodb.md) | [Guide](./nosql/mongodb/README.md) | WiredTiger cache, driver pool sizing, ESR-rule indexes |
-| NoSQL | Redis | [Commands](./nosql/redis.md) | [Guide](./nosql/redis/README.md) | maxmemory + eviction policy, pipelining, persistence mode choice |
-| NoSQL | DynamoDB | [Commands](./nosql/dynamodb.md) | [Guide](./nosql/dynamodb/README.md) | high-cardinality keys + Query not Scan, capacity mode choice, projections + TTL |
-| NoSQL | Cosmos DB | [Commands](./nosql/cosmosdb.md) | [Guide](./nosql/cosmosdb/README.md) | partition key + capacity mode, trimmed indexing policy, singleton direct-mode client |
-| NoSQL | Elasticsearch | [Commands](./nosql/elasticsearch.md) | [Guide](./nosql/elasticsearch/README.md) | shard + heap sizing, ILM tiers + searchable snapshots, bulk size + refresh_interval |
-| NoSQL | HBase | [Commands](./nosql/hbase.md) | [Guide](./nosql/hbase/README.md) | row key design, BlockCache / MemStore sizing, compaction tuning |
-| NoSQL | Neo4j | [Commands](./nosql/neo4j.md) | [Guide](./nosql/neo4j/README.md) | page cache sizing, indexes on anchors + parameters, batched writes |
-| Vector | Qdrant | [Commands](./vector/qdrant.md) | [Guide](./vector/qdrant/README.md) | HNSW m / ef, quantization + on-disk vectors, payload indexes for filters |
-| Vector | pgvector | [Commands](./vector/pgvector.md) | [Guide](./vector/pgvector/README.md) | HNSW vs IVFFlat choice, maintenance_work_mem for builds, halfvec + iterative scans |
+| SQL | PostgreSQL | [Commands](./sql/postgresql/01-commands.md) | [Guide](./sql/postgresql/02-architecture-guide.md) | PgBouncer, autovacuum, shared_buffers |
+| SQL | MySQL | [Commands](./sql/mysql/01-commands.md) | [Guide](./sql/mysql/02-architecture-guide.md) | innodb_buffer_pool_size, ProxySQL / Router pooling, redo log sizing |
+| SQL | SQL Server | [Commands](./sql/sqlserver/01-commands.md) | [Guide](./sql/sqlserver/02-architecture-guide.md) | max server memory, MAXDOP / cost threshold, Query Store |
+| SQL | Oracle | [Commands](./sql/oracle/01-commands.md) | [Guide](./sql/oracle/02-architecture-guide.md) | SGA/PGA sizing, connection pooling (DRCP/UCP), AWR-driven tuning |
+| SQL | SQLite | [Commands](./sql/sqlite/01-commands.md) | [Guide](./sql/sqlite/02-architecture-guide.md) | WAL mode, busy_timeout, batched transactions |
+| Embedded analytics | DuckDB | [Commands](./sql/duckdb/01-commands.md) | [Guide](./sql/duckdb/02-architecture-guide.md) | memory_limit / threads, Parquet with pushdown, persistent database files |
+| Big data / query engines | Spark SQL / Databricks | [Commands](./sql/spark-sql-databricks/01-commands.md) | [Guide](./sql/spark-sql-databricks/02-architecture-guide.md) | job/serverless compute + auto-termination, AQE + liquid clustering, cluster policies |
+| Big data / query engines | Hive | [Commands](./sql/hive/01-commands.md) | [Guide](./sql/hive/02-architecture-guide.md) | Tez/LLAP, ORC + partitioning, cost-based optimizer stats |
+| Big data / query engines | Trino / Presto / Athena | [Commands](./sql/trino-presto-athena/01-commands.md) | [Guide](./sql/trino-presto-athena/02-architecture-guide.md) | partition pruning + columnar formats, memory limits / resource groups, Athena workgroup scan limits |
+| Warehouses | Snowflake | [Commands](./warehouses/snowflake/01-commands.md) | [Guide](./warehouses/snowflake/02-architecture-guide.md) | auto-suspend + right-sized warehouses, resource monitors, clustering / pruning |
+| Warehouses | BigQuery | [Commands](./warehouses/bigquery/01-commands.md) | [Guide](./warehouses/bigquery/02-architecture-guide.md) | partitioning + clustering, editions / slot reservations, maximum bytes billed |
+| Warehouses | Redshift | [Commands](./warehouses/redshift/01-commands.md) | [Guide](./warehouses/redshift/02-architecture-guide.md) | dist/sort keys, auto WLM + concurrency scaling, Serverless base RPU / pause-resume |
+| Warehouses | Azure Synapse / Fabric | [Commands](./warehouses/azure-synapse-fabric/01-commands.md) | [Guide](./warehouses/azure-synapse-fabric/02-architecture-guide.md) | pause/resume + DWU sizing, hash distribution + CCI, Fabric capacity smoothing |
+| Warehouses | ClickHouse | [Commands](./warehouses/clickhouse/01-commands.md) | [Guide](./warehouses/clickhouse/02-architecture-guide.md) | ORDER BY key design, batched inserts / async inserts, codecs + TTL tiering |
+| Warehouses | Teradata | [Commands](./warehouses/teradata/01-commands.md) | [Guide](./warehouses/teradata/02-architecture-guide.md) | Primary Index distribution, collected statistics, TASM workload management |
+| NoSQL | Cassandra | [Commands](./nosql/cassandra/01-commands.md) | [Guide](./nosql/cassandra/02-architecture-guide.md) | bounded partitions + right compaction, token-aware driver + LOCAL_QUORUM, TTL + TWCS |
+| NoSQL | MongoDB | [Commands](./nosql/mongodb/01-commands.md) | [Guide](./nosql/mongodb/02-architecture-guide.md) | WiredTiger cache, driver pool sizing, ESR-rule indexes |
+| NoSQL | Redis | [Commands](./nosql/redis/01-commands.md) | [Guide](./nosql/redis/02-architecture-guide.md) | maxmemory + eviction policy, pipelining, persistence mode choice |
+| NoSQL | DynamoDB | [Commands](./nosql/dynamodb/01-commands.md) | [Guide](./nosql/dynamodb/02-architecture-guide.md) | high-cardinality keys + Query not Scan, capacity mode choice, projections + TTL |
+| NoSQL | Cosmos DB | [Commands](./nosql/cosmosdb/01-commands.md) | [Guide](./nosql/cosmosdb/02-architecture-guide.md) | partition key + capacity mode, trimmed indexing policy, singleton direct-mode client |
+| NoSQL | Elasticsearch | [Commands](./nosql/elasticsearch/01-commands.md) | [Guide](./nosql/elasticsearch/02-architecture-guide.md) | shard + heap sizing, ILM tiers + searchable snapshots, bulk size + refresh_interval |
+| NoSQL | HBase | [Commands](./nosql/hbase/01-commands.md) | [Guide](./nosql/hbase/02-architecture-guide.md) | row key design, BlockCache / MemStore sizing, compaction tuning |
+| NoSQL | Neo4j | [Commands](./nosql/neo4j/01-commands.md) | [Guide](./nosql/neo4j/02-architecture-guide.md) | page cache sizing, indexes on anchors + parameters, batched writes |
+| Vector | Qdrant | [Commands](./vector/qdrant/01-commands.md) | [Guide](./vector/qdrant/02-architecture-guide.md) | HNSW m / ef, quantization + on-disk vectors, payload indexes for filters |
+| Vector | pgvector | [Commands](./vector/pgvector/01-commands.md) | [Guide](./vector/pgvector/02-architecture-guide.md) | HNSW vs IVFFlat choice, maintenance_work_mem for builds, halfvec + iterative scans |
 
 **Feature labels used in every guide:**
 

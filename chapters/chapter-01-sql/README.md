@@ -43,31 +43,31 @@
 | File | Database |
 |---|---|
 | [database-commands/README.md](database-commands/README.md) | **Start here:** side-by-side comparison of all databases |
-| [database-commands/sql/postgresql.md](database-commands/sql/postgresql.md) | PostgreSQL |
-| [database-commands/sql/mysql.md](database-commands/sql/mysql.md) | MySQL / MariaDB |
-| [database-commands/sql/sqlserver.md](database-commands/sql/sqlserver.md) | SQL Server / Azure SQL (T-SQL) |
-| [database-commands/sql/oracle.md](database-commands/sql/oracle.md) | Oracle (PL/SQL) |
-| [database-commands/sql/spark-sql-databricks.md](database-commands/sql/spark-sql-databricks.md) | Spark SQL / Databricks / Delta Lake |
-| [database-commands/sql/hive.md](database-commands/sql/hive.md) | Apache Hive (HiveQL) |
-| [database-commands/sql/sqlite.md](database-commands/sql/sqlite.md) | SQLite |
-| [database-commands/sql/duckdb.md](database-commands/sql/duckdb.md) | DuckDB |
-| [database-commands/sql/trino-presto-athena.md](database-commands/sql/trino-presto-athena.md) | Trino / Presto / Amazon Athena |
-| [database-commands/warehouses/snowflake.md](database-commands/warehouses/snowflake.md) | Snowflake |
-| [database-commands/warehouses/bigquery.md](database-commands/warehouses/bigquery.md) | Google BigQuery |
-| [database-commands/warehouses/redshift.md](database-commands/warehouses/redshift.md) | Amazon Redshift |
-| [database-commands/warehouses/azure-synapse-fabric.md](database-commands/warehouses/azure-synapse-fabric.md) | Azure Synapse Analytics / Microsoft Fabric Warehouse |
-| [database-commands/warehouses/clickhouse.md](database-commands/warehouses/clickhouse.md) | ClickHouse |
-| [database-commands/warehouses/teradata.md](database-commands/warehouses/teradata.md) | Teradata |
-| [database-commands/nosql/cassandra.md](database-commands/nosql/cassandra.md) | Apache Cassandra (CQL) |
-| [database-commands/nosql/mongodb.md](database-commands/nosql/mongodb.md) | MongoDB (MQL) |
-| [database-commands/nosql/redis.md](database-commands/nosql/redis.md) | Redis |
-| [database-commands/nosql/dynamodb.md](database-commands/nosql/dynamodb.md) | Amazon DynamoDB |
-| [database-commands/nosql/cosmosdb.md](database-commands/nosql/cosmosdb.md) | Azure Cosmos DB |
-| [database-commands/nosql/elasticsearch.md](database-commands/nosql/elasticsearch.md) | Elasticsearch / OpenSearch |
-| [database-commands/nosql/hbase.md](database-commands/nosql/hbase.md) | Apache HBase |
-| [database-commands/nosql/neo4j.md](database-commands/nosql/neo4j.md) | Neo4j (Cypher) |
-| [database-commands/vector/qdrant.md](database-commands/vector/qdrant.md) | Qdrant (vector database: REST + Python) |
-| [database-commands/vector/pgvector.md](database-commands/vector/pgvector.md) | pgvector (vector search inside PostgreSQL) |
+| [database-commands/sql/postgresql/01-commands.md](database-commands/sql/postgresql/01-commands.md) | PostgreSQL |
+| [database-commands/sql/mysql/01-commands.md](database-commands/sql/mysql/01-commands.md) | MySQL / MariaDB |
+| [database-commands/sql/sqlserver/01-commands.md](database-commands/sql/sqlserver/01-commands.md) | SQL Server / Azure SQL (T-SQL) |
+| [database-commands/sql/oracle/01-commands.md](database-commands/sql/oracle/01-commands.md) | Oracle (PL/SQL) |
+| [database-commands/sql/spark-sql-databricks/01-commands.md](database-commands/sql/spark-sql-databricks/01-commands.md) | Spark SQL / Databricks / Delta Lake |
+| [database-commands/sql/hive/01-commands.md](database-commands/sql/hive/01-commands.md) | Apache Hive (HiveQL) |
+| [database-commands/sql/sqlite/01-commands.md](database-commands/sql/sqlite/01-commands.md) | SQLite |
+| [database-commands/sql/duckdb/01-commands.md](database-commands/sql/duckdb/01-commands.md) | DuckDB |
+| [database-commands/sql/trino-presto-athena/01-commands.md](database-commands/sql/trino-presto-athena/01-commands.md) | Trino / Presto / Amazon Athena |
+| [database-commands/warehouses/snowflake/01-commands.md](database-commands/warehouses/snowflake/01-commands.md) | Snowflake |
+| [database-commands/warehouses/bigquery/01-commands.md](database-commands/warehouses/bigquery/01-commands.md) | Google BigQuery |
+| [database-commands/warehouses/redshift/01-commands.md](database-commands/warehouses/redshift/01-commands.md) | Amazon Redshift |
+| [database-commands/warehouses/azure-synapse-fabric/01-commands.md](database-commands/warehouses/azure-synapse-fabric/01-commands.md) | Azure Synapse Analytics / Microsoft Fabric Warehouse |
+| [database-commands/warehouses/clickhouse/01-commands.md](database-commands/warehouses/clickhouse/01-commands.md) | ClickHouse |
+| [database-commands/warehouses/teradata/01-commands.md](database-commands/warehouses/teradata/01-commands.md) | Teradata |
+| [database-commands/nosql/cassandra/01-commands.md](database-commands/nosql/cassandra/01-commands.md) | Apache Cassandra (CQL) |
+| [database-commands/nosql/mongodb/01-commands.md](database-commands/nosql/mongodb/01-commands.md) | MongoDB (MQL) |
+| [database-commands/nosql/redis/01-commands.md](database-commands/nosql/redis/01-commands.md) | Redis |
+| [database-commands/nosql/dynamodb/01-commands.md](database-commands/nosql/dynamodb/01-commands.md) | Amazon DynamoDB |
+| [database-commands/nosql/cosmosdb/01-commands.md](database-commands/nosql/cosmosdb/01-commands.md) | Azure Cosmos DB |
+| [database-commands/nosql/elasticsearch/01-commands.md](database-commands/nosql/elasticsearch/01-commands.md) | Elasticsearch / OpenSearch |
+| [database-commands/nosql/hbase/01-commands.md](database-commands/nosql/hbase/01-commands.md) | Apache HBase |
+| [database-commands/nosql/neo4j/01-commands.md](database-commands/nosql/neo4j/01-commands.md) | Neo4j (Cypher) |
+| [database-commands/vector/qdrant/01-commands.md](database-commands/vector/qdrant/01-commands.md) | Qdrant (vector database: REST + Python) |
+| [database-commands/vector/pgvector/01-commands.md](database-commands/vector/pgvector/01-commands.md) | pgvector (vector search inside PostgreSQL) |
 
 ### Part 5: Practice & interview
 | File | What it is |

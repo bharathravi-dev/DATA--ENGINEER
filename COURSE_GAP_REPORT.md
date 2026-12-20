@@ -19,7 +19,7 @@
 > | 10 AI-era data engineering | [Ch 36](chapters/chapter-36-ai-era-data-engineering/) |
 > | 11 Production scenarios | [Ch 23 more-scenarios](chapters/chapter-23-production-scenarios/more-scenarios/) (18 more) |
 > | 12 System design breadth | [Ch 22 more-designs](chapters/chapter-22-system-design/more-designs/) (8 more) |
-> | 13 Ch 1 database handbook | **Yes (2026-12-19).** All 25 guides are drafted in [PROGRESS.md](chapters/chapter-01-sql/database-commands/PROGRESS.md), `validate.sh` passes, and there are 0 broken links. Items marked `⚠️ VERIFY` still need checking against official docs. |
+> | 13 Ch 1 database handbook | **Yes (2026-12-19).** All 25 guides are drafted in [PROGRESS.md](chapters/chapter-01-sql/database-commands/_maintainer/PROGRESS.md), `validate.sh` passes, and there are 0 broken links. Items marked `⚠️ VERIFY` still need checking against official docs. |
 > | 14–18 Nice to have | [Ch 38](chapters/chapter-38-extra-skills/) |
 
 ---

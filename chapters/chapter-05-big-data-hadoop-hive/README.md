@@ -73,7 +73,7 @@
 ## Where this connects
 | Earlier | Later |
 |---|---|
-| Ch 1 SQL: everything you know about `SELECT`, `GROUP BY` and window functions works in HiveQL. The [Hive handbook page](../chapter-01-sql/database-commands/sql/hive.md) is a command reference | Ch 6 Databricks, Ch 8–9 Spark: Spark replaces MapReduce, and Databricks' Unity Catalog takes the place of the Hive metastore |
+| Ch 1 SQL: everything you know about `SELECT`, `GROUP BY` and window functions works in HiveQL. The [Hive handbook page](../chapter-01-sql/database-commands/sql/hive/01-commands.md) is a command reference | Ch 6 Databricks, Ch 8–9 Spark: Spark replaces MapReduce, and Databricks' Unity Catalog takes the place of the Hive metastore |
 | Ch 3 Linux: `cat`, `sort`, pipes. A MapReduce job is a big `cat \| map \| sort \| reduce` | Ch 7 Delta Lake: adds transactions on top of Parquet files laid out like Hive partitions |
 | Ch 4 Modeling: partitioning, file formats and the lakehouse idea | Ch 11 Performance: partition pruning, small files and data skew come back in Spark |
 

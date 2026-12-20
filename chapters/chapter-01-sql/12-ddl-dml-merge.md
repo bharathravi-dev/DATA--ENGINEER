@@ -299,7 +299,7 @@ from delta.tables import DeltaTable
    .execute())
 ```
 
-**Cassandra:** every `INSERT` is already an upsert (see [database-commands/nosql/cassandra.md](database-commands/nosql/cassandra.md)).
+**Cassandra:** every `INSERT` is already an upsert (see [database-commands/nosql/cassandra/01-commands.md](database-commands/nosql/cassandra/01-commands.md)).
 **MongoDB:** `updateOne(filter, {$set: …}, {upsert: true})`.
 
 ### 3.4 Idempotency (an interview favourite)

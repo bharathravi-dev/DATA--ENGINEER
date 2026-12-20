@@ -115,7 +115,7 @@ const byId=Object.fromEntries(FILES.map(f=>[f.id,f]));
 const byPath=Object.fromEntries(FILES.map(f=>[f.path,f]));
 
 /* ---------- link targets ---------- */
-const lessonFor=href=>{const m=href.match(/(?:^|\/)(\d\d)-[\w-]+\.md(#.*)?$/);if(!m)return null;const l=FR.LESSONS.find(x=>x[0]===m[1]);return l?FR.lessonHref(l):null};
+const lessonFor=href=>{if(/(?:^|\/)(?:01-commands|02-architecture-guide)\.md(#.*)?$/.test(href))return null;const m=href.match(/(?:^|\/)(\d\d)-[\w-]+\.md(#.*)?$/);if(!m)return null;const l=FR.LESSONS.find(x=>x[0]===m[1]);return l?FR.lessonHref(l):null};
 const linkFor=(href,from)=>{
   if(/^https?:\/\//.test(href))return {h:href,ext:true};
   if(href.startsWith('#'))return {h:'#'+from.id+'--'+href.slice(1)};

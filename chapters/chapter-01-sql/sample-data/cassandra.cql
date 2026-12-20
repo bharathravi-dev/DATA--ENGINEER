@@ -6,7 +6,7 @@
 -- IMPORTANT: Cassandra is NOT relational. There are no JOINs, and you can only
 -- filter efficiently on the PRIMARY KEY. So we design ONE TABLE PER QUERY and
 -- copy (denormalize) the same data into several tables.
--- See ../database-commands/cassandra.md for the full explanation.
+-- See ../database-commands/nosql/cassandra/01-commands.md for the full explanation.
 -- =====================================================================
 
 -- A keyspace is like a database/schema. SimpleStrategy + RF 1 is for a single-node laptop setup only.

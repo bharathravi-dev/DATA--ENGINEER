@@ -5,7 +5,7 @@
 //
 // MongoDB stores JSON-like DOCUMENTS in COLLECTIONS (≈ rows in tables).
 // Instead of a separate order_items table, the items are EMBEDDED inside each order.
-// See ../database-commands/mongodb.md for the full explanation.
+// See ../database-commands/nosql/mongodb/01-commands.md for the full explanation.
 // =====================================================================
 
 db = db.getSiblingDB("practice");   // same as: use practice

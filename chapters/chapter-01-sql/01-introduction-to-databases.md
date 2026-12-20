@@ -159,7 +159,7 @@ For one or two hops, SQL is fine. A graph database wins when the path is long or
 | Poor for | Big aggregations ("revenue per month for 5 years"). Use SQL or a warehouse for those |
 | Data engineer's job | Turn relational rows into nodes and relationships (`LOAD CSV`, the Neo4j Spark connector), and keep them in sync |
 
-Commands: [database-commands/nosql/neo4j.md](database-commands/nosql/neo4j.md).
+Commands: [database-commands/nosql/neo4j/01-commands.md](database-commands/nosql/neo4j/01-commands.md).
 
 #### 3.3.2 Vector databases (Qdrant, Pinecone, Weaviate, Milvus, Chroma, pgvector)
 **In plain words:** a vector database finds things that are **similar in meaning**, not things that match exactly. A FoodRun customer types *"crispy South Indian breakfast"*. No dish has those words, but Masala Dosa should come first. `LIKE '%breakfast%'` can't do that. A vector database can.
@@ -226,7 +226,7 @@ CREATE INDEX ON dish_vectors USING hnsw (embedding vector_cosine_ops);   -- ANN 
 
 **What the data engineer builds** is the pipeline around it: split documents into **chunks** → call the embedding model in batches → **upsert** vectors with their payload → keep them in sync when the source text changes (CDC) → **re-embed everything** when you change the model. Vectors from two different models can't be compared.
 
-Commands: [Qdrant](database-commands/vector/qdrant.md) · [pgvector](database-commands/vector/pgvector.md).
+Commands: [Qdrant](database-commands/vector/qdrant/01-commands.md) · [pgvector](database-commands/vector/pgvector/01-commands.md).
 
 #### 3.3.3 Time-series databases (InfluxDB, TimescaleDB, Prometheus, QuestDB)
 **In plain words:** time-series data is *"a value at a moment"*, arriving all the time and almost never updated. FoodRun example: each rider's phone sends its location and speed every 5 seconds.

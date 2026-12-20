@@ -24,7 +24,7 @@
 ### Cassandra example (from Chapter 1)
 Query: "a customer's orders, newest first" → `orders_by_customer`, `PRIMARY KEY ((customer_id), order_date, order_id) WITH CLUSTERING ORDER BY (order_date DESC)`.
 Query: "orders with a given status in a month" → a **second** table, `orders_by_status`, `PRIMARY KEY ((status, order_month), order_date, order_id)`.
-Both are written at the same time (a logged batch). [More: Chapter 1, cassandra.md](../chapter-01-sql/database-commands/nosql/cassandra.md)
+Both are written at the same time (a logged batch). [More: Chapter 1, cassandra commands](../chapter-01-sql/database-commands/nosql/cassandra/01-commands.md)
 
 ### Modeling steps for query-first stores
 1. List the **access patterns** (queries with their filters and sort order).
@@ -32,7 +32,7 @@ Both are written at the same time (a logged batch). [More: Chapter 1, cassandra.
 3. Choose the **clustering/sort key** for the required order and range filters.
 4. Denormalize: copy the attributes each query needs into its table.
 5. Plan how writes keep the copies consistent (batches, CDC, application logic).
-DynamoDB's **single-table design** takes this further: several entity types in one table, with generic `PK`/`SK` keys ([Chapter 1, dynamodb.md](../chapter-01-sql/database-commands/nosql/dynamodb.md)).
+DynamoDB's **single-table design** takes this further: several entity types in one table, with generic `PK`/`SK` keys ([Chapter 1, dynamodb commands](../chapter-01-sql/database-commands/nosql/dynamodb/01-commands.md)).
 
 ---
 
@@ -45,7 +45,7 @@ DynamoDB's **single-table design** takes this further: several entity types in o
 | One-to-few relationships | One-to-many (large) / many-to-many |
 | Atomic updates of parent + child are needed | Children are updated independently |
 
-Example: an `orders` document embeds its `items` array and a **snapshot** of the shipping address (as it was at order time: a "Type 2 in miniature"), while referencing `customer_id`. [Chapter 1, mongodb.md](../chapter-01-sql/database-commands/nosql/mongodb.md)
+Example: an `orders` document embeds its `items` array and a **snapshot** of the shipping address (as it was at order time: a "Type 2 in miniature"), while referencing `customer_id`. [Chapter 1, mongodb commands](../chapter-01-sql/database-commands/nosql/mongodb/01-commands.md)
 
 ---
 
