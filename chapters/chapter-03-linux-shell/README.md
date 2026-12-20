@@ -1,7 +1,7 @@
 # Chapter 3: Linux & Shell Scripting (+ Advanced Git)
 
 > Part of the [Additional Syllabus](../../ADDITIONAL_SYLLABUS.md) (topics not covered in the course).
-> Previous: [Chapter 2: Python for Data Engineering](../chapter-02-python/README.md)
+> Previous: [Chapter 2: Python for Data Engineering](../chapter-02-python/README.md) · Next: [Chapter 4: Data Modeling & Warehousing](../chapter-04-data-modeling/README.md)
 
 ## Why this chapter matters
 

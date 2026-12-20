@@ -1,7 +1,7 @@
 # Chapter 2: Python for Data Engineering
 
 > Part of the [Additional Syllabus](../../ADDITIONAL_SYLLABUS.md) (topics not covered in the course).
-> Previous: [Chapter 1: SQL & Databases](../chapter-01-sql/README.md)
+> Previous: [Chapter 1: SQL & Databases](../chapter-01-sql/README.md) · Next: [Chapter 3: Linux & Shell Scripting (+ Advanced Git)](../chapter-03-linux-shell/README.md)
 
 ## Why this chapter matters
 

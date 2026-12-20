@@ -1,7 +1,7 @@
 # Chapter 6: Databricks Platform
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-6-databricks-platform) (Phase 1, covered in the course 🎓).
-> Previous: [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md) · Next: [Chapter 7: Lakehouse, Delta Lake & File Formats](../../DATA_ENGINEERING_ROADMAP.md#chapter-7-lakehouse-delta-lake--file-formats-)
+> Previous: [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md) · Next: [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md)
 
 ## Why this chapter matters
 
