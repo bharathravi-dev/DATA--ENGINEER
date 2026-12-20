@@ -60,3 +60,7 @@ The order service writes to Postgres (system of record) and emits events (Ch 13)
 3. Add an hour bucket to `orders_by_restaurant_day` for restaurant 1 only; how does Q2 change?
 4. Stop node 2 *and* 3: which queries fail at LOCAL_QUORUM? Switch reads to ONE and retry.
 5. Add `orders_by_rider_day` and fill it from the status events where `rider_id` is set.
+
+---
+
+**Next:** [07: Exercises](07-exercises.md)

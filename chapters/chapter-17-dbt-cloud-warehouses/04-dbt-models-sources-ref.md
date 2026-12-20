@@ -103,3 +103,7 @@ dbt is a compiler: Jinja + SQL in, plain SQL out. When a model fails, read `targ
 
 ## 5. Interview answer
 > "dbt compiles SELECT-only models into DDL/DML in the warehouse. source() declares raw tables, ref() references other models, and those calls give dbt the DAG, the build order and environment-aware names. I organise models as staging (one per source, renames and casts), intermediate (shared joins) and marts (facts and dimensions), and use dbt build so each model is tested before its children run."
+
+---
+
+**Next:** [05: Materializations: view, table, incremental, ephemeral](05-materializations.md)

@@ -34,3 +34,7 @@ Dagster (asset-centric, strong typing and testing), Prefect (Python-first, dynam
 
 ## 4. Interview answer
 > "MWAA, Composer and Astronomer run the scheduler, workers, database and upgrades; I deploy DAGs to a bucket or as an image and keep secrets in the cloud secrets manager. I'm still responsible for DAG quality, dependency compatibility, sizing and cost, and testing upgrades. For a Databricks-only stack I might use Databricks Workflows instead, and Airflow when orchestrating across many systems."
+
+---
+
+**Next:** [14: Mini Project: Operating the FoodRun Daily Pipeline](14-mini-project-foodrun-daily.md)

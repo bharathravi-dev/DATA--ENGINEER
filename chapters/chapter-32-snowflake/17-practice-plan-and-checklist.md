@@ -30,3 +30,7 @@
 - [ ] I can compare Snowflake, Databricks and BigQuery for a given team
 - [ ] I finished the mini project and can describe it as a resume bullet
 - [ ] (Optional) I ran the trial-account scripts and cleaned up the trial
+
+---
+
+**Next chapter:** [Chapter 33: Google Cloud (GCP) Deep Dive](../chapter-33-gcp-deep-dive/README.md)

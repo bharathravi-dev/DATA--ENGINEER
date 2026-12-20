@@ -42,3 +42,7 @@ Course projects, the labs in this course (honestly described as projects, never 
 1. What share of the story should the Action be?
 2. Rewrite "We fixed the slow job" as an Action with a decision and an "I".
 3. Why is a number in the Result so important?
+
+---
+
+**Next:** [09: Your Story Bank: Challenge, Failure, Conflict, Ownership, Tight Deadline](09-story-bank.md)

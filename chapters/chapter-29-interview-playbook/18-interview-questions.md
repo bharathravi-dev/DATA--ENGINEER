@@ -112,3 +112,7 @@ Ask for the band first when you can; otherwise give a researched range whose bot
 
 **Q35 🟡 How do you compare two offers?** *(14)*
 Fixed pay first, then realistic variable, conservative equity, level, scope and learning, team, stack, on-call and stability.
+
+---
+
+**Next:** [19: Practice Plan and Checklist](19-practice-plan-and-checklist.md)

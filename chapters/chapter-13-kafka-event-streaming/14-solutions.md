@@ -88,3 +88,7 @@ def lag_snapshot(group=GROUP, topic=TOPIC, parts=6):
     return out
 ```
 Note: the mini project stores offsets in SQLite, not Kafka, so for it compute lag from `kafka_offsets` instead of `committed()`. Run it in a thread every 2 s while workers run.
+
+---
+
+**Next:** [15: Interview Questions](15-interview-questions.md)

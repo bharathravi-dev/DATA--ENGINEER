@@ -69,3 +69,7 @@ Delta refuses an append whose schema doesn't match (step 5). Choose explicitly: 
 1. Why did MERGE run 2 not create a new table version?
 2. A streaming job writes 2,000 files a day into a table. What do you schedule, and what do you never set VACUUM retention to?
 3. An analyst can SELECT a new lakehouse table in Spark but not yet from the SQL endpoint. What's going on?
+
+---
+
+**Next:** [05: Pipelines, Dataflows and Incremental Loads](05-pipelines-dataflows-incremental-loads.md)

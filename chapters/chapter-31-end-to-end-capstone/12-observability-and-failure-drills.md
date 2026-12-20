@@ -73,3 +73,7 @@ bronze_api ok  fetched=9, asked_since=2026-12-08T19:19:58+00:00   ← from the o
 1. Why did the reconcile check fail but not dbt tests during the CDC outage?
 2. What would happen to Postgres if the connector stayed paused for a week?
 3. Which signal tells you the pipeline is getting slower over weeks?
+
+---
+
+**Next:** [13: Taking It to the Cloud](13-taking-it-to-the-cloud.md)

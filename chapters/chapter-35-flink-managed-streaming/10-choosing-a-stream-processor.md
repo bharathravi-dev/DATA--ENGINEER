@@ -45,3 +45,7 @@ Cost and latency of LLM calls dominate; batch rows, cache results, and keep a no
 1. Give two cases where you would *not* choose Flink.
 2. What did Spark real-time mode change, and what can't it do yet?
 3. Sketch a pipeline that keeps a restaurant-search vector index fresh as menus change in Postgres.
+
+---
+
+**Next:** [11: Mini Project: FoodRun Live Operations](11-mini-project-foodrun-live-ops.md)

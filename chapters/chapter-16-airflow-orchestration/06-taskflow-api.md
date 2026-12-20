@@ -63,3 +63,7 @@ TaskFlow outputs (`XComArg`) can be passed into classic operators' templated fie
 
 ## 4. Interview answer
 > "TaskFlow turns Python functions into tasks; return values become XComs and calling one task with another's output creates the dependency. It reduces boilerplate, supports multiple_outputs, task groups and decorators like task.bash or task.virtualenv, and mixes freely with classic operators."
+
+---
+
+**Next:** [07: Dynamic Task Mapping](07-dynamic-task-mapping.md)

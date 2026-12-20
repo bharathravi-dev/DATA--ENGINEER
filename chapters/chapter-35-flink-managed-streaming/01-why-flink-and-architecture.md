@@ -61,3 +61,7 @@ Flink 2.0 (2025) removed the DataSet API, the Scala API and the legacy `SourceFu
 1. A job has parallelism 4 everywhere. How many slots does it need with slot sharing on?
 2. Why does chaining matter for performance?
 3. Application mode or session mode for a production fraud job, and why?
+
+---
+
+**Next:** [02: The DataStream API](02-datastream-api.md)

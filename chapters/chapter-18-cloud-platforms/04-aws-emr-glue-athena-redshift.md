@@ -76,3 +76,7 @@ Fine-grained permissions on catalog tables (database/table/column/row/cell, tag-
 
 ## 6. Interview answer
 > "The Glue Data Catalog is the metastore all AWS engines share; partitions must be registered (crawler, explicit API, MSCK) or computed with partition projection, unless you use Iceberg/Delta. For processing I use Glue jobs for scheduled serverless ETL, EMR (or EMR Serverless) when I need control, Spot pricing or long-running work, Athena for ad-hoc SQL on S3 billed by bytes scanned, and Redshift for high-concurrency BI. Lake Formation provides table- and column-level permissions on top of S3."
+
+---
+
+**Next:** [05: AWS Streaming and Serverless: Kinesis, MSK, Lambda, Bedrock](05-aws-kinesis-lambda-bedrock.md)

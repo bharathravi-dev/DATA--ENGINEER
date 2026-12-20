@@ -60,3 +60,7 @@ R4 (raw table access for partner restaurants) is a hard no because it breaks a p
 
 ## Interview angle
 "A senior leader demands something that doesn't fit your roadmap. What do you do?" Find the need behind the ask, show the cost and what would slip, offer an alternative that meets the need, and if it is still contested, take the trade-off to whoever owns the priority, together. Say no firmly when it breaks a security or privacy rule.
+
+---
+
+**Next:** [09 · The Architect Practice Ladder](09-architect-practice-ladder.md)

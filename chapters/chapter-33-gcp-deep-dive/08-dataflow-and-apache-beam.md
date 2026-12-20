@@ -70,3 +70,7 @@ Pune really had 5 orders in that window: 19:07 arrived late but within 5 minutes
 1. What is a watermark and what happens to an element that arrives after watermark + allowed lateness?
 2. Accumulating vs discarding: what must the sink do in each case?
 3. Why tag bad records instead of letting the exception fail the job?
+
+---
+
+**Next:** [09: Dataproc, Serverless Spark, Datastream and Kafka](09-dataproc-spark-and-cdc.md)

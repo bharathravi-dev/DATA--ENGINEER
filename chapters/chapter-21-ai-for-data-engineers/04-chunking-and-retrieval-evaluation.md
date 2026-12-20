@@ -67,3 +67,7 @@ Retrieve 20–50 candidates cheaply, then score each (question, chunk) pair with
 2. When does BM25 beat dense retrieval?
 3. Compute RRF scores for a chunk ranked 1st by dense and 4th by BM25.
 4. What's wrong with reporting recall measured on the questions you used to write the glossary?
+
+---
+
+**Next:** [05: Vector Databases: FAISS, pgvector, Pinecone, Databricks Vector Search](05-vector-databases.md)

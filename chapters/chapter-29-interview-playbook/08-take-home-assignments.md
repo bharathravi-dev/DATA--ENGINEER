@@ -62,3 +62,7 @@ Many companies discuss the take-home in the next round. Expect: "Walk me through
 1. What does a reviewer read first, and what must it contain?
 2. Name four traps commonly planted in take-home data.
 3. How do you prove your pipeline is rerun-safe?
+
+---
+
+**Next:** [09: AI-Assisted Interview Rounds](09-ai-assisted-rounds.md)

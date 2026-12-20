@@ -78,3 +78,7 @@ bq query --maximum_bytes_billed=10000000000 --use_legacy_sql=false '...'     # f
 
 ## 7. Interview answer
 > "BigQuery is serverless: queries run on slots and I don't size clusters. On-demand bills bytes scanned, so I partition by date, cluster by the common filters, require partition filters and set maximum_bytes_billed; for steady heavy use, editions with reserved and autoscaled slots give a predictable bill. I check cost with dry runs and INFORMATION_SCHEMA.JOBS."
+
+---
+
+**Next:** [03: Redshift, Synapse and Microsoft Fabric (overview)](03-redshift-synapse-fabric.md)

@@ -542,3 +542,7 @@ ORDER BY cur.customer_name;
 - **D4:** Facts silently disappear and the totals don't reconcile. Fix: a left join plus a `-1` unknown member, or an inferred member; monitor the counts.
 - **D5:** CTR is **non-additive**, so `AVG(ctr)` weights a 10-impression ad the same as a 1M-impression ad. Store `clicks` and `impressions`; compute `SUM(clicks) / SUM(impressions)`.
 - **D6:** Non-conformed dimensions mean three versions of the truth, and the facts can't be compared. Fix: one conformed `dim_customer`, built in the integration layer with a master customer key and a source cross-reference; all facts use it.
+
+---
+
+**Next:** [19: Interview Questions: Data Modeling & Warehousing](19-interview-questions.md)

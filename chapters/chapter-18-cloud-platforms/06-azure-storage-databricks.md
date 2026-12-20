@@ -53,3 +53,7 @@ Databricks is a first-party Azure service (billing through Azure, Entra ID login
 
 ## 5. Interview answer
 > "On Azure I store the lake in ADLS Gen2 with the hierarchical namespace, because Spark relies on atomic directory renames and ADLS adds ACLs. Access is Entra ID: managed identities with Storage Blob Data roles, ACLs where needed, user-delegation SAS only for temporary sharing, and shared-key access disabled. Databricks reaches storage through Unity Catalog storage credentials and external locations, with permissions as GRANTs on catalogs and tables; production runs on job clusters or serverless, deployed with Asset Bundles."
+
+---
+
+**Next:** [07: Azure Data Factory](07-azure-data-factory.md)

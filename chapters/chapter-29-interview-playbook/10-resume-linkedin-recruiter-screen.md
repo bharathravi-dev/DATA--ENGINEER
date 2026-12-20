@@ -63,3 +63,7 @@ Track applications in a sheet (company, role, date, stage, next step). Aim for 1
 1. Rewrite "Worked on Kafka pipelines" with the bullet formula.
 2. What do you ask the recruiter about the loop?
 3. Why must every skill listed be one you can be questioned on?
+
+---
+
+**Next:** [11: Revision Cheat Sheets (the Night Before)](11-revision-cheat-sheets.md)

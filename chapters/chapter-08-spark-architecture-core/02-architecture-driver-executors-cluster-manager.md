@@ -124,3 +124,7 @@ On a Databricks classic cluster, the "driver node" runs the driver and each "wor
 4. Why is losing a spot worker survivable but losing the driver isn't?
 
 Solutions: [14-solutions.md](14-solutions.md#02-architecture).
+
+---
+
+**Next:** [03: SparkSession vs SparkContext](03-sparksession-vs-sparkcontext.md)

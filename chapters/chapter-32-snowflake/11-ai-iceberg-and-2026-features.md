@@ -41,3 +41,7 @@ Why: one copy of data in your bucket, readable by Spark, Trino, Flink and Snowfl
 1. Name two pipeline steps you'd do with Cortex functions and one you wouldn't.
 2. Why might a company store tables as Iceberg instead of native Snowflake tables?
 3. What do semantic views add for natural-language questions?
+
+---
+
+**Next:** [12: Snowflake vs Databricks vs BigQuery (and Redshift, Fabric)](12-snowflake-vs-databricks-vs-bigquery.md)

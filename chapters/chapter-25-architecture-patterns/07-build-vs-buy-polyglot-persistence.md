@@ -71,3 +71,7 @@ The roadmap's tip: use the [Ch 1 database handbook](../chapter-01-sql/database-c
 
 ## Interview angle
 "Would you build or buy X?" Draw the cost curve: fixed people cost vs per-unit price, with the crossover and what moves it (salary, volume growth). Then name the factors that aren't cost: time to value, differentiation, residency and exit cost. Suggest splitting the decision by segment. For "which database?", start from the access pattern, and count the operational cost of each extra engine.
+
+---
+
+**Next:** [08 · Architecture Decision Records (ADRs)](08-architecture-decision-records.md)

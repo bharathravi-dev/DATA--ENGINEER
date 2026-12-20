@@ -16,3 +16,7 @@ Run `python common.py` first; exercise 6 needs Kafka (`infra/up.sh`). Exercises 
 | 10 | 🔴 | You must change a production job's aggregation key from `city` to `city, zone`. Plan the deployment so the dashboard has no gap and no double counting. | 05, 08 |
 | 11 | 🔴 | FoodRun asks: Flink, Spark Structured Streaming or Kafka Streams for (a) live ETA updates per order, (b) streaming the orders table into Delta every minute, (c) a coupon microservice reacting to cart events? Justify each. | 10 |
 | 12 | 🔴 | (Account) Deploy `real_cloud/aws_msf/` or run `real_cloud/confluent_cloud.sql` on the same events; compare window results with lab 03 and note the monthly cost. Clean up. | 09 |
+
+---
+
+**Next:** [13: Solutions](13-solutions.md)

@@ -47,3 +47,7 @@ Architect interviews reward a structure: **clarify → options → trade-offs �
 38. **Your model was great offline and poor online. Why?** Most likely training leakage: features joined from after the prediction time. Use point-in-time (ASOF) joins on publication time, and use a feature store so offline and online use the same definitions.
 39. **Offline vs online feature store?** Offline holds the history for training with point-in-time joins. Online holds the latest values in a low-latency store for inference. Both come from one feature definition.
 40. **Design FoodRun's platform in 5 minutes.** Lakehouse (Delta, ADR 0001) with medallion and domain owners. Spark streaming for ops and Flink only for fraud (ADRs 0002, 0005). Hybrid ingestion (ADR 0003). A semantic layer for metrics. Contracts on money tables. Real-time OLAP for partners (ADR 0004 pending a load test). Reverse ETL to the CRM. Then say what you'd revisit at 10× growth (Ch 26).
+
+---
+
+**Next:** [16 · Practice Plan and Checklist](16-practice-plan-and-checklist.md)

@@ -92,3 +92,7 @@ Less good: SQL/dbt-centric teams (dbt tests or Soda read more naturally), very s
 
 ## 7. Interview answer
 > "In GX I define an expectation suite per dataset in code or JSON, kept in git: schema, row count, not-null with a `mostly` tolerance where noise is acceptable, uniqueness on keys, ranges and sets, and cross-column rules. A checkpoint validates each new batch and runs actions like Data Docs and Slack alerts; in Airflow it's a task between load and publish, so a failure stops the bad batch. On FoodRun the suite flagged the negative-amount deploy, the duplicate load and the volume drop, each with counts and sample values for triage."
+
+---
+
+**Next:** [03: Soda Checks (SodaCL)](03-soda-checks.md)

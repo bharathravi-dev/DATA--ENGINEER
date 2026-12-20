@@ -79,3 +79,7 @@ Then start [Project 1](20-project-1-guide.md) alongside the course.
 - [ ] Mini project run, plus two extensions
 - [ ] 25 of 30 exercises done without looking at solutions
 - [ ] 35 of 45 interview questions answered out loud in under a minute each
+
+---
+
+**Next:** [20: Project 1 Guide: From Course Project to Portfolio Piece](20-project-1-guide.md)

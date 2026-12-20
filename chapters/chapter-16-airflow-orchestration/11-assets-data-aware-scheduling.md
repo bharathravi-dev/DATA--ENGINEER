@@ -43,3 +43,7 @@ The mini project uses the same idea: `foodrun_daily_report` runs every time `bui
 
 ## 4. Interview answer
 > "Assets make scheduling data-aware: a producer task declares an asset as an outlet and its success emits an event; consumer DAGs scheduled on that asset, or a combination with AND/OR logic, run when the data is updated instead of at a guessed time. It decouples teams and removes sensor polling between DAGs."
+
+---
+
+**Next:** [12: Triggering Databricks, EMR, Glue and dbt from Airflow](12-triggering-external-jobs.md)

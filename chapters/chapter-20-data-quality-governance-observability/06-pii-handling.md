@@ -84,3 +84,7 @@ Snowflake has masking and row access policies; BigQuery has policy tags with mas
 
 ## 7. Interview answer
 > "I classify PII on ingest and minimise what we keep. For joins I use keyed hashes with a pepper from the secret manager, because plain hashes of emails or phone numbers are trivially reversible with a dictionary: in my lab 500 of 500 were re-identified. Values someone legitimately needs back are tokenised or field-encrypted with envelope encryption through KMS. Analysts see dynamically masked columns through tag-based policies like Unity Catalog column masks or Lake Formation LF-tags, and non-prod gets synthetic data. Hashed data is still pseudonymous personal data, so it stays in scope for erasure."
+
+---
+
+**Next:** [07: GDPR, DPDP and the Right to Be Forgotten in a Lakehouse](07-gdpr-dpdp-right-to-be-forgotten.md)

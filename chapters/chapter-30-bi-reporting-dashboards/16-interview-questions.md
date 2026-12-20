@@ -114,3 +114,7 @@ Backend maps the signed-in partner to a tenant id; signed embed tokens or your o
 
 **Q35 🔴 How do you govern hundreds of dashboards?** *(12)*
 Certified datasets per domain, owners and review dates, dev/test/prod workspaces, lineage from source to dashboard, usage monitoring and archiving, and a metric catalog so new dashboards reuse definitions.
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

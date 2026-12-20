@@ -89,3 +89,7 @@ The lab: total spend per customer, 1,000,000 orders, 5,000 customers, 8 partitio
 4. When is `groupByKey` the right tool?
 
 Solutions: [14-solutions.md](14-solutions.md#09-reducebykey-vs-groupbykey).
+
+---
+
+**Next:** [10: Broadcast Variables and Accumulators](10-broadcast-variables-and-accumulators.md)

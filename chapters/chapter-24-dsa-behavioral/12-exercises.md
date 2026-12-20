@@ -25,3 +25,7 @@ Work in [project/](project/). ⭐ = core, ⭐⭐ = stretch. ✅ = checked agains
 18. Rewrite a "we" story into "I" without taking credit for others' work.
 19. ⭐ Run the mock interview loop (lesson 11) and score yourself on both rubrics.
 20. Write your answer to "Why data engineering?" and "Why this company?" in under 150 words each.
+
+---
+
+**Next:** [13: Solutions](13-solutions.md)

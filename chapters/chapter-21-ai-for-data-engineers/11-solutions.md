@@ -71,3 +71,7 @@ Drop `finance-close` from `docs` before run 4: the hash diff lists its 3 chunk i
 
 ## 22. 14 languages
 Tokens per question grow (non-Latin scripts), so budgets change; you need a multilingual embedding model (re-embed everything, versioned); the glossary is English-only; the eval set needs questions in each language; PII patterns differ by country; and the "current version" logic must handle 14 versions per policy (`language` in metadata and filters).
+
+---
+
+**Next:** [12: Interview Questions](12-interview-questions.md)

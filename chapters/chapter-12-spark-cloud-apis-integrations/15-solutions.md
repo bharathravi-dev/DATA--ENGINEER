@@ -93,3 +93,7 @@ dates = ", ".join(f"'{d}'" for d in touched)
 `ingest_orders` would need to return the changed rows (or their dates). Ratings changes affect every date of a restaurant, so either recompute those restaurants' rows too or keep rating out of the date-partitioned gold and join it at query time.
 
 **26.** Template: *Volumes*: 250k orders, 2,550 restaurants over 2 days. *Runs*: day 1 full (200k orders, 2,500 ratings), day 2 incremental (53k orders and 880 ratings read; 50k inserted, 2k updated), re-run changes 0 rows. *Correctness*: gold equals source (198,178 delivered orders, revenue 156,750,682.04). *Tests*: 7 passing. *Tuning*: (add your Ch 11-style before/after table).
+
+---
+
+**Next:** [16: Interview Questions](16-interview-questions.md)

@@ -32,3 +32,7 @@ The daily revenue table for 03-03 was published on 03-04 with 53,961 orders. On 
 1. Which two dates does every row need, and why?
 2. Write the query that finds partitions to restate.
 3. What do you tell finance if their closed month changes?
+
+---
+
+**Next:** [05: Backfilling One Year of Historical Data](05-backfill-one-year.md)

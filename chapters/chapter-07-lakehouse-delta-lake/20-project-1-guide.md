@@ -113,3 +113,7 @@ Streaming, CI/CD, data quality framework
 - [ ] SCD2 test cases pass
 - [ ] Grants, mask and row filter verified with a second user or group
 - [ ] README with diagram and real numbers pushed to GitHub
+
+---
+
+**Next chapter:** [Chapter 8: Spark Architecture & Core](../chapter-08-spark-architecture-core/README.md)

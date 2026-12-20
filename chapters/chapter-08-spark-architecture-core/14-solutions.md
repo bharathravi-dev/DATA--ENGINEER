@@ -160,3 +160,7 @@ Compare with `df.groupBy("restaurant_id").agg(F.avg("total_amount"))`; they shou
 **C6.** Serverless runs over Spark Connect, which has no `SparkContext`/RDD API. Rewrite with DataFrames: `spark.createDataFrame(data, schema)` instead of `parallelize`; `F.broadcast` joins instead of `sc.broadcast`.
 
 **C7.** "The job has to put all records for each customer in one place before it can add them up. With `groupByKey`, every single record travels across the network, and one machine has to hold all records of its customers in memory at once. Adding machines adds more senders but the same amount of data still has to move, and the busiest machine is still the bottleneck. Changing the method so each machine first adds up its own records (`reduceByKey`) cuts the traffic by 9× in our test."
+
+---
+
+**Next:** [15: Interview Questions: Spark Architecture & Core](15-interview-questions.md)

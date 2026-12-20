@@ -77,3 +77,7 @@ Lab 05's cluster uses RocksDB.
 1. Why did the first version of this lab miss 3 alerts, and what does the fix rely on?
 2. Which state type for "the last 20 GPS points of each rider"?
 3. A job's state grows 2 GB a day and never shrinks. What do you check first?
+
+---
+
+**Next:** [05: Checkpoints, Savepoints and Exactly-Once](05-checkpoints-savepoints-exactly-once.md)

@@ -65,3 +65,7 @@ The local runner adds the same retries, timing log (`lake/_runs/<run_id>.jsonl`)
 1. Why are `dbt_build` and `quality` not retried?
 2. What breaks if two days run at the same time?
 3. Why does every task take `--day` instead of using today's date?
+
+---
+
+**Next:** [10: Serving: the Operations Dashboard](10-serving-ops-dashboard.md)

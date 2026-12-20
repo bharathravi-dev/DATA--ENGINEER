@@ -43,3 +43,7 @@
 - *One consumer at 100% CPU, others idle* → hot key / hot partition.
 - *Compacted topic still has old values* → active segment not compacted yet, dirty ratio not reached.
 - *Python and Java services disagree on partition* → set murmur2 in librdkafka.
+
+---
+
+**Next:** [16: Practice Plan and Checklist](16-practice-plan-and-checklist.md)

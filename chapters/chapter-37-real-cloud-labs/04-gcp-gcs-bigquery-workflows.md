@@ -106,3 +106,7 @@ export TF_VAR_project_id=<project> TF_VAR_billing_account=<XXXXXX-XXXXXX-XXXXXX>
 1. Change silver to `CREATE TABLE IF NOT EXISTS` + `MERGE` on `order_id`, so a daily run processes only new `dt` folders.
 2. Run `bq query --dry_run` on `SELECT * FROM foodrun_silver.orders` and on `SELECT order_id, amount FROM foodrun_silver.orders WHERE order_date = '2026-12-03'`. Compare bytes.
 3. Replace the Cloud Scheduler job with an Eventarc trigger that starts the workflow when a new file lands in the bucket.
+
+---
+
+**Next:** [05: Databricks Free Edition: Unity Catalog, Auto Loader and Lakeflow](05-databricks-free-edition-lakeflow.md)

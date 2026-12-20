@@ -58,3 +58,7 @@ What emulators can't show: real performance, real enforcement of every permissio
 
 ## 5. Interview answer
 > "The clouds map closely: S3 / ADLS / GCS for storage, EMR-Glue / Databricks / Dataproc for Spark, Kinesis-MSK / Event Hubs / Pub/Sub for streaming, Redshift / Fabric / BigQuery for warehousing, IAM / Entra ID / Cloud IAM for identity. I've gone deep on <your cloud>; on the others I know the equivalent service and its main difference."
+
+---
+
+**Next:** [02: AWS S3 for Data Lakes](02-aws-s3.md)

@@ -102,3 +102,7 @@ openpyxl writes the formula; Excel computes it when the file opens. Finance can 
 13. Different definitions (gross vs net, refunds), time zone of the day boundary, late-arriving refunds and status changes, different snapshot times, currency rounding, filters (test orders, internal accounts).
 14. Measure with Performance Analyzer: find the slow visuals. Usually split the page, replace detail queries with a rollup, and remove high-cardinality slicers.
 15. "No filter means no restriction" when a user has no mapping; RLS defined in the warehouse but the BI tool imports a copy (or uses a service account) so the policy doesn't apply.
+
+---
+
+**Next:** [16: Interview Questions](16-interview-questions.md)

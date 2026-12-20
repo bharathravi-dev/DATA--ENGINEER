@@ -49,3 +49,7 @@ Tasks stuck in `queued`/`scheduled` usually hit one of these, or the executor ha
 
 ## 5. Interview answer
 > "LocalExecutor runs tasks as subprocesses on one machine; Celery runs them on a scalable worker fleet through a broker; Kubernetes starts a pod per task for isolation and per-task resources at the cost of startup latency. Throughput is also bounded by parallelism, max_active_tasks, max_active_runs and pools, which I use to protect shared systems like a warehouse."
+
+---
+
+**Next:** [11: Assets (Datasets): Data-aware Scheduling](11-assets-data-aware-scheduling.md)

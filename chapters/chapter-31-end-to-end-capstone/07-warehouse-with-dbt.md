@@ -76,3 +76,7 @@ dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .   # lineag
 1. Why can't `fct_orders` just use the customer's current city?
 2. What does `delete+insert` give you that `append` doesn't?
 3. Which test would catch a silver MERGE that duplicated orders?
+
+---
+
+**Next:** [08: Data Quality Gates](08-data-quality-gates.md)

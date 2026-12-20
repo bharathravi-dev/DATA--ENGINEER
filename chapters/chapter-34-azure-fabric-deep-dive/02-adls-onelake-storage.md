@@ -63,3 +63,7 @@ A lifecycle rule in `azure_real/00_setup.sh` moves `raw/` to Cool after 30 days 
 1. Why does the lab's rerun not create duplicates, and how would a timestamp in the file name break that?
 2. Why is a user-delegation SAS safer than a key-signed SAS?
 3. Why not put Delta tables in the Cool tier?
+
+---
+
+**Next:** [03: Event Hubs and Streaming Ingestion](03-event-hubs-and-streaming-ingestion.md)

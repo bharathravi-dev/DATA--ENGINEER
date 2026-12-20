@@ -67,3 +67,7 @@ The naive model looks great offline and disappoints in production, because at pr
 
 ## Interview angle
 "How do you get data back into the CRM?" Reverse ETL, diff-based, idempotent upserts by external ID, retries with backoff, state updated only after success. "Share data with a partner?" Use a sharing protocol over a dedicated, filtered, audited share instead of file exports. "Your model was great offline and poor online?" Check the training data for leakage, and use point-in-time joins on publication time.
+
+---
+
+**Next:** [12 · Mini Project: FoodRun Architecture Decision Pack](12-mini-project-foodrun-decision-pack.md)

@@ -39,3 +39,7 @@
 
 ## You have finished the course
 This is the last chapter. Go back to the [roadmap](../../DATA_ENGINEERING_ROADMAP.md) and tick off the phases, then use [Chapter 29: Interview Playbook](../chapter-29-interview-playbook/README.md) to plan your interview preparation, and [Chapter 31: End-to-End Capstone](../chapter-31-end-to-end-capstone/README.md) plus [Chapter 37: Real-Cloud Labs](../chapter-37-real-cloud-labs/README.md) as your portfolio.
+
+---
+
+**You've reached the end of all 38 chapters.** Back to the [main README](../../README.md).

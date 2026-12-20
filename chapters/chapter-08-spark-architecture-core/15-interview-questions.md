@@ -158,3 +158,7 @@ The driver builds a logical plan, Catalyst optimises it, the planner produces a 
 | One SparkContext per... | JVM / driver |
 | AQE on by default since | Spark 3.2 |
 | Removed cluster manager in Spark 4 | Mesos |
+
+---
+
+**Next:** [16: 1-Week Practice Plan & Completion Checklist](16-practice-plan-and-checklist.md)

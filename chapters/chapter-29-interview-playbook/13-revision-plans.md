@@ -54,3 +54,7 @@ Keep a file `missed.md`. For each miss write the question, the lesson link and a
 - Test your camera, mic, screen sharing and the coding tool's editor.
 - Keep water, a pen and paper for estimates and diagrams nearby.
 - After each round, write down what was asked. It helps the next round and the next company.
+
+---
+
+**Next:** [14: Offers and Negotiation](14-offers-and-negotiation.md)

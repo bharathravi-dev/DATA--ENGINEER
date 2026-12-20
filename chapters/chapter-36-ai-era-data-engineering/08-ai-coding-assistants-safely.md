@@ -55,3 +55,7 @@ Boilerplate (DDL, config, CI files), test cases, documentation and column descri
 1. Why can't a static checker catch "GMV should only count delivered orders"?
 2. `df.write.mode("overwrite").partitionBy("review_date")` without dynamic partition overwrite: what happens to yesterday's partition?
 3. Give two things an agent with shell access should never have.
+
+---
+
+**Next:** [09: Agent-Ready Data Platforms](09-agent-ready-data-platforms.md)

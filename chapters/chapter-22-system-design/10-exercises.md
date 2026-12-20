@@ -33,3 +33,7 @@ Work in [project/](project/). ⭐ = core, ⭐⭐ = stretch. ✅ = checked soluti
 20. ⭐⭐ Redesign FoodRun for 10M orders/day and 5-second ops freshness. List every change and its cost impact.
 21. ⭐⭐ Design a data platform for a ride-hailing company's surge pricing (needs supply/demand per area every 30 s). Present it to a friend in 10 minutes.
 22. Record yourself answering one follow-up from lesson 09 section 4. Listen back: did you state assumptions and trade-offs?
+
+---
+
+**Next:** [11: Solutions](11-solutions.md)

@@ -62,3 +62,7 @@ or `POST /api/v2/backfills` (what the lab does), or the UI's "Backfill" button. 
 
 ## 5. Interview answer
 > "An idempotent task gives the same result however many times it runs for the same logical date. I overwrite the partition for that date in a transaction, or MERGE on a key, and never use now() to decide what to load. Then backfills and retries are safe: in Airflow 3 I create a backfill for the date range with reprocess behaviour, limited by max_active_runs."
+
+---
+
+**Next:** [10: Executors: Local, Celery, Kubernetes (and Concurrency Controls)](10-executors.md)

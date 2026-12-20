@@ -41,3 +41,7 @@
 - [ ] You can argue against "multi-cloud to avoid lock-in" with numbers.
 - [ ] You can plan a strangler migration with a cutover gate and a rollback.
 - [ ] `./run_local.sh` passes on your machine.
+
+---
+
+**Next chapter:** [Chapter 28: Architect Skills Beyond Technology](../chapter-28-architect-skills/README.md)

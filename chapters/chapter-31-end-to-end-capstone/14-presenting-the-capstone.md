@@ -45,3 +45,7 @@
 1. Say your 30-second version out loud. Does it contain a number and a trade-off?
 2. Which drill would you demo to an interviewer for a senior role, and why?
 3. What is the weakest part of this design, in your own words?
+
+---
+
+**Next:** [15: Exercises (Extend the Platform)](15-exercises.md)

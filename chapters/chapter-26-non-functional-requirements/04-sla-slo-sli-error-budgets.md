@@ -57,3 +57,7 @@ The incident (day 20, 18:00) paged within 9 minutes. The slow leak on days 8–1
 
 ## Interview angle
 "How do you define reliability for a pipeline?" SLIs as good ÷ total (freshness, completeness), SLOs over a window, error budgets that decide when to freeze changes, multi-window burn-rate alerts so pages mean real budget loss, and an SLA looser than the SLO.
+
+---
+
+**Next:** [05 · Idempotency, End-to-End Exactly-Once, Replay and Backfill](05-idempotency-exactly-once-replay-backfill.md)

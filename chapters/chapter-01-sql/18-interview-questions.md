@@ -263,3 +263,7 @@ Databases that keep SQL and ACID transactions but spread the data over many node
 3. How would you design tables to store order status history so you can answer "what was the status on any date"? *(An SCD2 / status-history table with valid_from/valid_to.)*
 4. Your MERGE job failed halfway. Is the target corrupted? *(In ACID systems like Delta, Snowflake and SQL Server, no: the statement is atomic. Rerun it; MERGE is idempotent.)*
 5. How do you load 1 billion rows from Oracle into Databricks efficiently? *(Parallel JDBC reads with partitionColumn/bounds and fetchsize, or an export to files plus Auto Loader; incremental extraction after the first full load; Delta MERGE.)*
+
+---
+
+**Next:** [19: 6-Week Practice Plan & Completion Checklist](19-practice-plan-and-checklist.md)

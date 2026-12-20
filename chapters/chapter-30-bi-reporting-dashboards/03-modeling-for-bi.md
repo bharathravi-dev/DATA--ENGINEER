@@ -69,3 +69,7 @@ Power BI calls these **aggregations** (with automatic query redirection), Tablea
 1. Why must `dim_date` contain days with no orders?
 2. Which columns belong in a rollup table and which don't?
 3. Give two reasons to avoid bi-directional relationships.
+
+---
+
+**Next:** [04: The Semantic Layer: Define a Metric Once](04-semantic-layer.md)

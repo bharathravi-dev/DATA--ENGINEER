@@ -71,3 +71,7 @@ warehouse after replay: 1127 orders, ₹647,496.71   identical: True
 1. Without the `_lsn > t._lsn` guard, what can a replay do?
 2. Why does the SCD2 MERGE need each changed row twice?
 3. Why quarantine instead of dropping bad events?
+
+---
+
+**Next:** [07: The Warehouse with dbt](07-warehouse-with-dbt.md)

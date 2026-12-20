@@ -66,3 +66,7 @@ The time-zone bug is invisible to the first two levels; only the hash finds it. 
 2. Why did the time-zone bug pass counts and sums?
 3. How would you order migration waves?
 4. Estimate copy time for 800 TB over 10 Gbps, and what you'd do instead.
+
+---
+
+**Next:** [09: Mini Project: Design FoodRun's Data Platform (a Full Mock Interview)](09-mini-project-foodrun-platform-design.md)

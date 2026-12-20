@@ -57,3 +57,7 @@ This is the data mesh term (Ch 25 lesson 03) for what you just built: **global**
 
 ## Interview angle
 "How do you set up data governance without slowing everyone down?" Owners and stewards per domain, a clear RACI, standards enforced as code in the golden path, risk-based routing so only high-risk changes reach a board, hard stops for sensitive data, and an exception register with owners and expiry dates.
+
+---
+
+**Next:** [09 · The AI Data Platform: RAG at Scale, Index Refresh, Evaluation, Guardrails, Cost](09-ai-data-platform.md)

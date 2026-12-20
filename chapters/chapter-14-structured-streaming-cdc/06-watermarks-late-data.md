@@ -64,3 +64,7 @@ With **multiple streams** (joins, unions) the global watermark is the **minimum*
 
 ## 6. Interview answer
 > "The watermark is max event time minus an allowed delay. Late events after the watermark are still counted; older ones are dropped. It tells Spark when a window is final so append mode can emit it and state can be cleaned up. I pick the delay from measured lateness and keep raw data in bronze to fix the rare very-late event in batch."
+
+---
+
+**Next:** [07: Windowed Aggregations: Tumbling, Sliding, Session](07-windowed-aggregations.md)

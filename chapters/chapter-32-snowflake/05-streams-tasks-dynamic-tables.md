@@ -67,3 +67,7 @@ Snowflake works out the dependency graph and refreshes **incrementally** when th
 1. You ran `SELECT * FROM stream` twice and got the same rows both times. Why, and what actually advances the stream?
 2. Your task never ran. First thing to check?
 3. When can't a dynamic table refresh incrementally?
+
+---
+
+**Next:** [06: Performance: Pruning, Clustering, Caches and Warehouse Sizing](06-performance-and-pruning.md)

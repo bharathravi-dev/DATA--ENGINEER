@@ -56,3 +56,7 @@ Gen2 standard warehouses (newer hardware, faster DML/MERGE) cost more credits pe
 1. Why does a table loaded daily in time order often need no clustering key?
 2. A query spills 40 GB to remote storage on a Medium warehouse. What do you try?
 3. Search optimization or clustering for `WHERE customer_email = ?` on 5B rows?
+
+---
+
+**Next:** [07: Cost and FinOps](07-cost-and-finops.md)

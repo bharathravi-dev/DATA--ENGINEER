@@ -65,3 +65,7 @@ Log per request: user, agent, question, tools called with arguments, SQL execute
 1. An agent answered "GMV last week" with a number 8% too high. List three platform causes.
 2. Why pass the user's identity through instead of using one agent service account?
 3. What would you put in a `foodrun://freshness` resource?
+
+---
+
+**Next:** [10: Mini Project: FoodRun Review Insights](10-mini-project-foodrun-review-insights.md)

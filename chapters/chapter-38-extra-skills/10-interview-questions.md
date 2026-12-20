@@ -139,3 +139,7 @@ SAP: through supported extraction (ODP/CDS views via a connector, or SAP Datasph
 | Mainframe text encoding? | EBCDIC (e.g. cp037) |
 | SFTP "accept any host key"? | Never; pin it |
 | Salesforce bulk extracts? | Bulk API 2.0 |
+
+---
+
+**Next:** [11: Practice Plan and Checklist](11-practice-plan-and-checklist.md)

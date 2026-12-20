@@ -77,3 +77,7 @@ pip install -r requirements.txt
 
 ## 5. Interview answer
 > "Airflow has a dag-processor that parses DAG files into the metadata database, a scheduler that creates runs and queues ready tasks, an executor that decides where tasks run (local processes, Celery workers or Kubernetes pods), a triggerer for deferred async waits, and an API server for the UI and REST API. In Airflow 3 workers report through the Task Execution API instead of touching the database directly."
+
+---
+
+**Next:** [02: DAGs, Tasks, Operators, Dependencies and Trigger Rules](02-dags-tasks-operators.md)

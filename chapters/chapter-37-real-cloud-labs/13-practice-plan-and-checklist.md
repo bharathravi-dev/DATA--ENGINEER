@@ -29,3 +29,7 @@
 - [ ] I can estimate a pipeline's cost from unit prices and minimums, and read a bill to the line item
 - [ ] I tear down after every session and can prove it with an audit
 - [ ] I have a portfolio README with real evidence and a STAR story
+
+---
+
+**Next chapter:** [Chapter 38: Extra Skills](../chapter-38-extra-skills/README.md)

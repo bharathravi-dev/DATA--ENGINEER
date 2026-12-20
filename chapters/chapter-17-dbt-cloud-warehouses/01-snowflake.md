@@ -98,3 +98,7 @@ CREATE DYNAMIC TABLE marts.city_revenue TARGET_LAG = '15 minutes' WAREHOUSE = el
 
 ## 6. Interview answer
 > "Snowflake separates storage, compute and services. Data lives in immutable micro-partitions with min/max metadata, so filters prune partitions; clustering keys help only on big tables queried by the same columns. Compute is virtual warehouses billed per second, so auto-suspend and per-workload warehouses are the main cost levers. Immutability gives Time Travel and zero-copy clones, which I use for recovery and for cloning prod into CI. For ELT inside Snowflake there are Snowpipe for loading, Streams for change tracking, Tasks for scheduling and Dynamic Tables for declarative incremental results."
+
+---
+
+**Next:** [02: BigQuery](02-bigquery.md)

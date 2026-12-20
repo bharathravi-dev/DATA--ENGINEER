@@ -147,3 +147,7 @@ Shallow clone is available on Databricks and in open-source Delta for Delta-to-D
 4. After `RESTORE`, is `VERSION AS OF 4` still readable forever? What could make it disappear?
 
 Solutions: [17-solutions.md](17-solutions.md#07-time-travel-and-restore).
+
+---
+
+**Next:** [08: UPDATE, DELETE and MERGE](08-update-delete-merge.md)

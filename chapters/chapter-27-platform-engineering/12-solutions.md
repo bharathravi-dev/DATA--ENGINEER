@@ -52,3 +52,7 @@
 4. Otherwise print the owners to notify and the date reads will be revoked (today + 30 days).
 
 Add a test with a small lineage file.
+
+---
+
+**Next:** [13 · Interview Questions: Platform Engineering and Operating Model](13-interview-questions.md)

@@ -114,3 +114,7 @@ All three still need an **event id from the producer**, because the publisher it
 
 ## 12. On a real account 🔴
 Expect the console's bytes processed for `SELECT city, SUM(total) ... WHERE order_date >= ...` to match lab 04's rule (8 bytes per number, 2 + length per string). Small differences come from the 10 MB minimum per table and from cluster pruning not being in the estimate. Run `99_cleanup.sh` (or delete the project) and check the billing report the next day.
+
+---
+
+**Next:** [17: Interview Questions](17-interview-questions.md)

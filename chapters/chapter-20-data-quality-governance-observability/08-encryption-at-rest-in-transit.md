@@ -75,3 +75,7 @@ Parquet also supports **modular encryption** (column-level keys inside the file,
 
 ## 6. Interview answer
 > "At rest, every cloud encrypts storage by default; for sensitive data I use customer-managed KMS or Key Vault keys so access to the key is a second control with its own audit trail, with bucket keys to keep KMS costs down. In transit, TLS 1.2+ on every hop with certificate verification: bucket policies deny non-TLS requests, JDBC uses verify-full, Kafka uses SASL_SSL, and Spark RPC and shuffle encryption are on where the platform doesn't do it. I'm clear that encryption at rest doesn't stop someone with valid credentials, so least privilege, field-level protection for PII and audit are what really reduce risk."
+
+---
+
+**Next:** [09: Pipeline Monitoring, Logging and Alerting](09-pipeline-monitoring-logging-alerting.md)

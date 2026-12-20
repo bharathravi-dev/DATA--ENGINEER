@@ -30,3 +30,7 @@ Exercises marked ✅ have solutions checked by code in [solutions/solutions.py](
 ## Synthesis
 19. FoodRun runs a Hadoop cluster with nightly Hive jobs and a separate Storm job for live counts. Name the pattern, its biggest risk, and a three-step path to a lakehouse.
 20. A colleague proposes "Pinot, ClickHouse **and** Druid, to compare in production". Write the two-paragraph response you'd give in an architecture review.
+
+---
+
+**Next:** [14 · Solutions](14-solutions.md)

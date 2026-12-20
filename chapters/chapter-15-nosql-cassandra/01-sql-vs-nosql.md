@@ -46,3 +46,7 @@ Also common: **search engines** (Elasticsearch/OpenSearch: full-text, logs), **t
 
 ## 5. Interview answer
 > "I start from access patterns. Relational for transactions and flexible queries; key-value like Redis for sub-millisecond lookups and caching; document stores for flexible nested entities; wide-column like Cassandra for huge write volumes read by key with high availability; graph for relationship traversals. Analytics goes to a columnar lakehouse or warehouse, fed by CDC."
+
+---
+
+**Next:** [02: Cassandra Architecture: Ring, Partition Key, Clustering Key](02-cassandra-architecture.md)

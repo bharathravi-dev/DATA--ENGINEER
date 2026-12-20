@@ -111,3 +111,7 @@ FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY WHERE warehouse_name = '
 1. Change silver's lag to `'1 hour'` for one afternoon and watch `DYNAMIC_TABLE_REFRESH_HISTORY`. How many refreshes, and how many credits, by evening? Set it back.
 2. Re-run the `COPY INTO` and check the row count did not change. Then run it with `FORCE = TRUE` on a copy of the table. What happened?
 3. Write a task that calls `ALTER DYNAMIC TABLE silver.orders SUSPEND` every night at 23:00 IST, as a safety net for a forgotten lab.
+
+---
+
+**Next:** [07: Cost: Estimating Before You Build and Reading the Bill After](07-cost-estimation-and-reading-the-bill.md)

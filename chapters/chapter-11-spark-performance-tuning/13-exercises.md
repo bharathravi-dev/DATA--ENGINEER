@@ -48,3 +48,7 @@ Difficulty: 🟢 easy · 🟡 medium · 🔴 hard. Solutions: [14-solutions.md](
 ## H. Project (lesson 12)
 21. 🔴 Apply the mini project's fixes one at a time (B1 → B6) and record wall time after each. Which fix mattered most? Then rerun with `skew=False` and compare.
 22. 🔴 Write your own "slow job to fast job" interview story in 6 sentences: symptom, evidence, root cause, change, numbers, verification.
+
+---
+
+**Next:** [14: Solutions](14-solutions.md)

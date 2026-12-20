@@ -160,3 +160,7 @@ ex20 promotion: {('sha256:aaa', 'prod'): True, ('sha256:bbb', 'test'): False}
 5. Drop `amount` in a later release. Alternatively, expose a view that keeps the old name during the transition.
 
 **22.** Personal. A good write-up: what you broke, which stage caught it, the exact error line, and what would have happened in production without that stage.
+
+---
+
+**Next:** [12: Interview Questions](12-interview-questions.md)

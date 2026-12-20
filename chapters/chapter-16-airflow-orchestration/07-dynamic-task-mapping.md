@@ -43,3 +43,7 @@ The graph was decided at runtime by `discover`'s output. Triggering with `conf` 
 
 ## 4. Interview answer
 > "Dynamic task mapping expands a task at runtime into one instance per element of an upstream result, with partial for constant arguments; a downstream task receives all results. I use it for per-file or per-partition work, batch items when there are thousands, and cap concurrency with max_active_tis_per_dag."
+
+---
+
+**Next:** [08: Retries, SLAs and Alerting](08-retries-slas-alerting.md)

@@ -150,3 +150,7 @@ Schema changes are a **contract** question as much as a technical one. Ch 25 cov
 4. Why can `ADD COLUMNS` run without column mapping but `DROP COLUMN` can't?
 
 Solutions: [17-solutions.md](17-solutions.md#09-schema-enforcement-and-evolution).
+
+---
+
+**Next:** [10: OPTIMIZE, ZORDER and VACUUM](10-optimize-zorder-vacuum.md)

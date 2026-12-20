@@ -49,3 +49,7 @@ Names in this area change often; check the current Dataplex docs before an inter
 1. A row access policy and an authorized view can both hide rows. When would you pick each?
 2. Someone with legitimate read access copies a table to their personal project. What would have stopped it?
 3. Where do data quality rules live on GCP if you don't use Great Expectations or dbt tests?
+
+---
+
+**Next:** [12: Operational Stores: Bigtable, Spanner, Firestore, AlloyDB](12-operational-stores-bigtable-spanner.md)

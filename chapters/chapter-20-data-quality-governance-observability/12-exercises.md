@@ -31,3 +31,7 @@
 20. With a 99% freshness SLO over 30 days, what's the error budget? What happens to it after one late day, and what does that tell you about choosing targets?
 21. Define 3 SLOs for the `gold.city_revenue` data product, with SLIs and how you'd measure them from this chapter's run table.
 22. Make it yours: do one item from the mini project's "Make it yours" list and write a 5-line postmortem for the incident it simulates.
+
+---
+
+**Next:** [13: Solutions](13-solutions.md)

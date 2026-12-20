@@ -54,3 +54,7 @@ A test checks these equal the SQL MERGE pipeline from lesson 04.
 1. Where does `group_by().agg()` actually execute?
 2. When do you need a UDF instead of DataFrame functions?
 3. What's the risk of `to_pandas()` on a 200 GB table?
+
+---
+
+**Next:** [11: AI, Iceberg and Newer Features (2025–2026)](11-ai-iceberg-and-2026-features.md)

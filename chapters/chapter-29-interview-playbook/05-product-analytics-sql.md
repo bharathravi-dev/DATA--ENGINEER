@@ -137,3 +137,7 @@ Always say the denominator out loud before writing the query.
 2. Write the retention query's join condition for day 7. Why `LEFT JOIN`?
 3. What makes `day - ROW_NUMBER()` work for streaks?
 4. What do you check before trusting an A/B result?
+
+---
+
+**Next:** [06: Metric Diagnosis ("Orders Dropped 12%: Why?")](06-metric-diagnosis.md)

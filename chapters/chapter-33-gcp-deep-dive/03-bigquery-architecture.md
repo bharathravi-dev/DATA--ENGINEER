@@ -63,3 +63,7 @@ Lab 04 shows where the break-even is. Prices are US list prices on the [pricing 
 1. Why can BigQuery scale a single query to thousands of workers without you managing a cluster?
 2. A table is filtered by `order_date` and then by `customer_id`. How would you partition and cluster it?
 3. Why might rewriting a whole table nightly double your storage bill over time?
+
+---
+
+**Next:** [04: BigQuery SQL: Nested Data, QUALIFY and MERGE](04-bigquery-sql-nested-data.md)

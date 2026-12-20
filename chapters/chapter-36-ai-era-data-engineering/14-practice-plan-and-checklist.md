@@ -32,3 +32,7 @@
 1. Point the mini project at your own data: GitHub issues, app-store reviews or support tickets you are allowed to use, with a 200-row gold set you label yourself.
 2. Put the FoodRun MCP server behind Streamable HTTP with a simple token check and connect it to Claude Code.
 3. Implement the semantic layer in dbt (MetricFlow) or Cube and point `query_metrics` at it.
+
+---
+
+**Next chapter:** [Chapter 37: Real-Cloud Labs](../chapter-37-real-cloud-labs/README.md)

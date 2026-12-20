@@ -123,3 +123,7 @@ On AWS the same idea appears as Glue jobs in Terraform/CDK, on Azure as ADF pipe
 
 ## 7. Interview answer
 > "We define Databricks jobs as Asset Bundles in git: the job, its cluster, its tasks and the wheel it runs are YAML plus code, with one target per environment. Dev targets use development mode, so each engineer gets a prefixed, paused copy. Prod runs as a service principal with overrides only for what differs, like cluster size and catalog. CI validates the bundle on every PR and deploys it per environment after approval, authenticated with OIDC rather than tokens. Workspace infrastructure stays in Terraform; jobs live in bundles next to the code."
+
+---
+
+**Next:** [06: Terraform Basics: Providers, Resources, State](06-terraform-basics.md)

@@ -32,3 +32,7 @@ Problem → architecture → one hard part → result with numbers → what's ne
 2. Draw the diagram in under a minute, five times.
 3. Record the 2-minute version; cut anything that isn't problem, architecture, hard part, result or next.
 4. Ask a friend to interrupt you with "why?" at every box.
+
+---
+
+**Next:** [11: Mini Project: A Mock Interview Loop](11-mini-project-mock-interview-loop.md)

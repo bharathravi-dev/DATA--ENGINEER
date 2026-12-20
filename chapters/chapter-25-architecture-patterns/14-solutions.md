@@ -68,3 +68,7 @@ Code-checked solutions (✅) run with `python solutions/solutions.py`. Output fr
 **20** "Three engines in production means three systems to run, secure and staff. The decision matrix says the real disagreement is concurrency (ADR 0004), and we can measure that in a two-week load test without production risk.
 
 I propose a load test of Pinot and ClickHouse (Druid scored lowest) with the real query mix at 500 QPS. We then accept ADR 0004 with the winner, and record in its Negative section what we give up."
+
+---
+
+**Next:** [15 · Interview Questions: Architecture Patterns & Trade-offs](15-interview-questions.md)

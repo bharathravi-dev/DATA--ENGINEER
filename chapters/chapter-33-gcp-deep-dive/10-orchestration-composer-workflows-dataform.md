@@ -56,3 +56,7 @@ ${when(incremental(), `WHERE placed_at > (SELECT MAX(placed_at) FROM ${self()})`
 1. When is Workflows enough, and when do you need Composer?
 2. Why shouldn't an Airflow task load a 5 GB file into pandas on the worker?
 3. Dataform or dbt for a team using BigQuery and Snowflake?
+
+---
+
+**Next:** [11: Governance and Security on GCP](11-governance-and-security.md)

@@ -55,3 +55,7 @@ Read Part G lightly now and properly once you're working as a data engineer (see
 - [ ] You've written at least one ADR with a real "Negative" section and a review trigger.
 - [ ] You can explain why a close decision score means "measure", not "pick".
 - [ ] `./run_local.sh` passes on your machine.
+
+---
+
+**Next chapter:** [Chapter 26: Non-functional Requirements](../chapter-26-non-functional-requirements/README.md)

@@ -160,3 +160,7 @@ Keep the PR pipeline under about 10 minutes; move slow end-to-end runs to merges
 
 ## 7. Interview answer
 > "On every pull request CI runs lint, unit tests and integration tests against service containers, and validates the Terraform and the Databricks bundle; branch protection makes those checks required. On merge it builds the image once, tags it with the commit SHA and pushes it. CD deploys that same artifact to dev automatically and to prod after an environment approval, using OIDC federation so there are no stored cloud keys, with a concurrency lock per environment and a smoke test after each deploy. The same structure maps directly to Azure DevOps stages, environments and service connections."
+
+---
+
+**Next:** [05: Databricks Asset Bundles](05-databricks-asset-bundles.md)

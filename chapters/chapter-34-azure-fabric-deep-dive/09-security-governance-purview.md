@@ -53,3 +53,7 @@ Viewer role can read through the SQL endpoint but not files through Spark; Contr
 1. Why can a workspace Contributor see rows that SQL RLS hides, and how does OneLake security change that?
 2. Pick the control: (a) support sees last 4 digits of phone, (b) Pune manager sees only Pune, (c) interns never see `payments`.
 3. What is the difference between *Promoted* and *Certified*?
+
+---
+
+**Next:** [10: Lifecycle, CI/CD and Monitoring](10-lifecycle-cicd-monitoring.md)

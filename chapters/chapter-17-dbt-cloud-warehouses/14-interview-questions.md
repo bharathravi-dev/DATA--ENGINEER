@@ -49,3 +49,7 @@
 - `state:modified+`? *Changed nodes vs a saved manifest, and their descendants.*
 - What does a snapshot not capture? *Changes between two runs, and (by default) hard deletes.*
 - Fivetran pricing unit? *Monthly active rows ⚠️ VERIFY.*
+
+---
+
+**Next:** [15: Practice Plan and Checklist](15-practice-plan-and-checklist.md)

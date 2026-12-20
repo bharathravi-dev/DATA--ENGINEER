@@ -58,3 +58,7 @@ Recruiter → OA or phone screen (SQL + Python) → loop of 4–6:
 1. What is a Bar Raiser and why does it change how you answer?
 2. Define a north-star metric and two guardrails for FoodRun.
 3. What do you check first when reading an A/B test result?
+
+---
+
+**Next:** [04: IT Services, Consulting and GCC Loops](04-services-and-gcc-loops.md)

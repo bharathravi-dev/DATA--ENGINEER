@@ -68,3 +68,7 @@ Lab 03 translates one query (top 3 cities per month with `QUALIFY` and `LIMIT`) 
 
 ## 6. Interview answer
 > "All of them are MPP columnar engines that prune with min/max metadata; what differs is what you tune. In Redshift and Synapse dedicated pools I choose distribution (key, all/replicate, even/round robin) to keep joins local and sort keys for pruning. Fabric stores everything as Delta in OneLake and bills a shared capacity. When porting SQL I use dbt cross-database macros or a translator like sqlglot as a start, and I verify results on both systems."
+
+---
+
+**Next:** [04: dbt Models, Sources and ref()](04-dbt-models-sources-ref.md)

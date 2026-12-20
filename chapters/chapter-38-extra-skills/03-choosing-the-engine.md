@@ -55,3 +55,7 @@ The point to make in an interview: for small and medium data, **start-up time an
 - A 3 TB table, but the daily job reads one partition of 8 GB. Which engine and why?
 - Your team runs everything on Databricks. A new 500 MB daily file arrives. Would you still use Spark? What would you say to the team?
 - Why is "Spark took 10 seconds on 1 million rows" not a reason to drop Spark?
+
+---
+
+**Next:** [04: Regulated domains: payments, health, finance, banking and privacy law](04-regulated-domains-pci-hipaa-sox-banking.md)

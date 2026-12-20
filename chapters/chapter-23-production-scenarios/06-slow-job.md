@@ -39,3 +39,7 @@ One task does **25× the median work**, and a stage finishes only when its slowe
 1. Which single Spark UI metric points to skew?
 2. Why does broadcasting the dimension fix this skew completely?
 3. Name four things to compare with a good run.
+
+---
+
+**Next:** [07: Executor OOM Errors](07-executor-oom.md)

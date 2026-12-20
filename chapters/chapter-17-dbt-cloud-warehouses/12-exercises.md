@@ -33,3 +33,7 @@
 22. In lab 09, change `stg_orders` instead of the mart. Which models does `state:modified+` select? Why is that more than one?
 23. A Fivetran connector syncs `orders` with incremental dedup. The app team starts hard-deleting test orders. What do you see in the warehouse and how do you fix it?
 24. Design FoodRun's modern data stack: sources (Postgres app DB, Salesforce, Stripe, Kafka clickstream), ingestion, warehouse, dbt environments, orchestration, CI, data quality and cost controls. One page, with a diagram.
+
+---
+
+**Next:** [13: Solutions](13-solutions.md)

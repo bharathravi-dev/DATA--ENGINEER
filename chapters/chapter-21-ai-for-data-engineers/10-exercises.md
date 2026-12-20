@@ -35,3 +35,7 @@ Work in [project/](project/). ⭐ = core, ⭐⭐ = stretch. Exercises marked ✅
 20. ⭐⭐ In the mini project, add an answer-level gate: for each golden question the answer must contain the key phrase (or be "I don't know" for unanswerable ones). Publish only if both retrieval and answer gates pass.
 21. ⭐⭐ Add erasure to the mini project: removing `finance-close` from the corpus must remove its chunks from the live index in the next run. Prove it with an assertion and a test.
 22. ⭐⭐ Design question: the refund policy changes in 14 languages at once. What breaks in the pipeline (tokens, embeddings, glossary, eval set), and what do you change?
+
+---
+
+**Next:** [11: Solutions](11-solutions.md)

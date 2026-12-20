@@ -113,3 +113,7 @@ dbt Fusion is **NOT RUN here**. SQLMesh can also read a dbt project, which makes
 - What is the difference between a task and an asset? Why does it matter for backfills?
 - How does Dagster know `daily_city` depends on `orders`?
 - What does SQLMesh do differently from dbt when you change a model that ten others depend on?
+
+---
+
+**Next:** [06: Enterprise ingestion: Excel, legacy files, SFTP, SAP and Salesforce](06-enterprise-ingestion-excel-legacy-sftp.md)

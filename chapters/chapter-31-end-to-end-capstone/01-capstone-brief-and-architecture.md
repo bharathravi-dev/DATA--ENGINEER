@@ -62,3 +62,7 @@ The rendered diagram (Mermaid) is in [architecture.md](project/docs/architecture
 1. Which requirement forces SCD2, and which forces log-based CDC?
 2. Why is there a quality gate *between* dbt and the dashboard?
 3. Name the cloud equivalent of each box for one cloud you know.
+
+---
+
+**Next:** [02: The Local Stack (Docker Compose)](02-local-stack-docker-compose.md)

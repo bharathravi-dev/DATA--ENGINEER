@@ -110,3 +110,7 @@ Delta, Iceberg and Hudi all work this way. They differ in **how** the log is org
 3. List three things that would have to happen for a plain Parquet table to support a safe `DELETE WHERE customer_id = 42`.
 
 Solutions: [17-solutions.md](17-solutions.md#05-why-table-formats-exist).
+
+---
+
+**Next:** [06: The Transaction Log and ACID](06-transaction-log-and-acid.md)

@@ -45,3 +45,7 @@ Then a regression appears after cutover: on day 15 the new `city_revenue` job lo
 
 ## Interview angle
 "How would you migrate a Hadoop platform to the cloud?" Inventory with lineage, landing zone first, waves of datasets, strangler routing via views, parallel runs with daily reconciliation, a per-dataset cutover gate with agreed tolerances, rollback by flipping routes, decommission when nobody reads legacy.
+
+---
+
+**Next:** [08 · Governance Operating Model: Owners, Stewards, Review Boards](08-governance-operating-model.md)

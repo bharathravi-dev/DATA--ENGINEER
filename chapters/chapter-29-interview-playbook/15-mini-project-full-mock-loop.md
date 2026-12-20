@@ -53,3 +53,7 @@ Fill the "Debrief" section at the end of the file:
 ## 6. Extension
 - Run the gcc and service tracks too. If you're applying to all three kinds of company, the mix of rounds is different.
 - Swap roles: interview a friend with a generated loop. Scoring someone else teaches you what a good answer sounds like.
+
+---
+
+**Next:** [16: Exercises](16-exercises.md)

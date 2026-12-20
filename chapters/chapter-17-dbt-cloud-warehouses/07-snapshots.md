@@ -88,3 +88,7 @@ Kimball calls this SCD2 with a surrogate key; in a classic star schema you would
 
 ## 5. Interview answer
 > "A dbt snapshot builds an SCD2 table from a source that only keeps current state: the timestamp strategy uses updated_at, the check strategy compares columns. Each version has dbt_valid_from and dbt_valid_to; the current dimension filters dbt_valid_to is null, and facts use a point-in-time join so history is attributed correctly. Snapshots only capture states that exist when they run, so for every intermediate change I'd build SCD2 from CDC events. And I never drop a snapshot: it holds history nobody else has."
+
+---
+
+**Next:** [08: Jinja and Macros](08-jinja-macros.md)

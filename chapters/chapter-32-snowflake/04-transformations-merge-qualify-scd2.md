@@ -71,3 +71,7 @@ Wrap both in `BEGIN ... COMMIT` so readers never see a customer with no current 
 1. What error do you get if the MERGE source has two rows for one key, and how do you prevent it?
 2. Why does the SCD2 INSERT find closed customers with `t.customer_id IS NULL`?
 3. Rewrite `WHERE rn = 1` subqueries with QUALIFY.
+
+---
+
+**Next:** [05: Streams, Tasks and Dynamic Tables](05-streams-tasks-dynamic-tables.md)

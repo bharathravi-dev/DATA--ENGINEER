@@ -70,3 +70,7 @@ Whatever the tool: **the model and metric definitions come from your layer, not 
 1. What problem do Tableau relationships and Looker's `relationship:` parameter both solve?
 2. Write a Tableau LOD for "revenue per city regardless of the cuisine filter".
 3. Why do engineering teams often prefer Looker?
+
+---
+
+**Next:** [07: Open-Source, Code-First and Platform-Native BI](07-open-source-and-platform-bi.md)

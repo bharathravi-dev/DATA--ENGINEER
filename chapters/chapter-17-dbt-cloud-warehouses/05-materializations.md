@@ -72,3 +72,7 @@ where updated_at > (select coalesce(max(updated_at), '1900-01-01') from {{ this 
 
 ## 4. Interview answer
 > "Views for staging, tables for most marts, incremental for big facts, ephemeral for small shared logic. An incremental model filters with is_incremental() on a reliable timestamp, merges on a unique key so updates apply, and uses a lookback window for late data. I full-refresh after logic changes, and I make incremental results independent of processing time: for example a point-in-time join to an SCD2 snapshot instead of the current dimension. I test that by comparing an incremental run with a full refresh."
+
+---
+
+**Next:** [06: Tests and Documentation](06-tests-docs.md)

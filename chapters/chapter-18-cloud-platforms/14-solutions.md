@@ -73,3 +73,7 @@ Starting in the past creates one run per missed window (backfill), up to `maxCon
 **21.** Example on Azure: Postgres → Debezium on AKS (or ADF incremental copy) → Event Hubs (Kafka) → Databricks Structured Streaming → ADLS Gen2 bronze/silver/gold (Delta, UC); clickstream → Event Hubs → Databricks; partner files → ADLS landing via SFTP → Auto Loader; Salesforce → ADF; dbt or Databricks SQL for marts; Power BI (Fabric Direct Lake or Databricks SQL); Databricks Workflows + ADF orchestration; UC + Purview governance; private endpoints, VNet-injected workspaces, managed identities, Key Vault; job clusters with Spot, auto-termination, lifecycle rules, budgets; geo-redundant storage + Delta deep clones to a paired region for DR. Draw it with the components above and justify each.
 
 **22.** Options: (a) share in place: Delta Sharing / Snowflake data sharing / BigQuery Omni or Analytics Hub, no copies, consumer pays compute; (b) replicate the needed datasets nightly (AzCopy from S3, Storage Transfer Service, ADF) with egress costs; (c) query federation for low volumes. Security: dedicated identities, private connectivity (VPN/Interconnect), only curated datasets, audit. Estimate egress (GB/day × price) and choose sharing for large tables. End state: consolidate on one cloud's platform, migrate pipelines, keep sharing only for partners.
+
+---
+
+**Next:** [15: Interview Questions](15-interview-questions.md)

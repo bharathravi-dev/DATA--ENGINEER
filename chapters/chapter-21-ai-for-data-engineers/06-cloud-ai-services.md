@@ -85,3 +85,7 @@ Classifying 2M support tickets is a **batch** job, not 2M synchronous calls: wri
 2. Why is classifying 2M tickets a batch job, and how do you make it idempotent?
 3. List four things you log for every model call.
 4. How do you keep model traffic off the public internet?
+
+---
+
+**Next:** [07: Using AI Assistants for SQL and PySpark](07-ai-assistants-for-sql-and-pyspark.md)

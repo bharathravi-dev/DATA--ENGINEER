@@ -32,3 +32,7 @@ A customer in India withdraws consent under the DPDP Act. FoodRun stores their d
 
 ## Exercise 10: Pick the orchestrator (lesson 05) 🟡
 Three teams: (a) a 4-person startup team writing Python services, no orchestrator yet; (b) a bank with 900 Airflow DAGs on a managed Airflow service; (c) an analytics team with 300 dbt models who want lineage, freshness checks and cheap dev environments. Recommend an orchestrator and transform tool for each, in three sentences each.
+
+---
+
+**Next:** [09: Solutions](09-solutions.md)

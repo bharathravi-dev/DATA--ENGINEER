@@ -63,3 +63,7 @@ The client libraries switch to an emulator when `PUBSUB_EMULATOR_HOST`, `BIGTABL
 1. Why use separate projects for prod and dev rather than separate datasets in one project?
 2. A user can read a dataset but gets "Access Denied: bigquery.jobs.create". What's missing?
 3. Why can't you join a table in `US` with one in `asia-south1`?
+
+---
+
+**Next:** [02: Cloud Storage: the Landing Zone](02-cloud-storage.md)

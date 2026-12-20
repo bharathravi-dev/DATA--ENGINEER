@@ -44,3 +44,7 @@ date               source       silver         gold
 | OK | Finds the bug by reading code, fixes it |
 | Strong | Clarifies, walks layers with numbers, links the change to the deploy, restates, verifies against source |
 | Senior | All of that, plus the incident note, the missing test and reconciliation, and a conversation with finance about which numbers changed |
+
+---
+
+**Next:** [14: Exercises](14-exercises.md)

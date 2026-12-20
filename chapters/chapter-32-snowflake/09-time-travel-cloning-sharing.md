@@ -40,3 +40,7 @@ Database and account replication to another region or cloud; failover groups (Bu
 1. An analyst ran `DELETE FROM core.orders` without a WHERE 2 hours ago. Recover it two ways.
 2. Why can a clone cost nothing on day 1 and a lot by day 30?
 3. How does a share differ from a nightly export to the partner's S3 bucket?
+
+---
+
+**Next:** [10: Snowpark: Python (and Java/Scala) Inside Snowflake](10-snowpark.md)

@@ -61,3 +61,7 @@ Graded by evidence. What a good answer contains:
 - **8:** the error names `s3:GetObject` and the `code/` key; it is in the Glue job run's error message and CloudWatch log `/aws-glue/jobs/error`; the fix adds the one resource back; the story ends with "and I added the IAM linter to CI".
 - **9:** the event log's `flow_progress` entry for `silver_orders` shows `dropped_records: 1` for `valid_status`.
 - **10:** a table of estimate vs actual per service, with reasons (minimum units, retries, a forgotten schedule, region price differences).
+
+---
+
+**Next:** [12: Interview Questions](12-interview-questions.md)

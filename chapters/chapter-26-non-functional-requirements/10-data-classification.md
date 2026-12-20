@@ -42,3 +42,7 @@ Once a column is classified, every control follows automatically. Lab 07 generat
 
 ## Interview angle
 "How do you control access to PII at scale?" Use a four-level classification plus a PII flag, applied as catalog tags at creation and confirmed after automated discovery. Every control derives from the tags: grants, masks, encryption, retention and sharing. Call out free text, derived joins and logs as the places PII hides.
+
+---
+
+**Next:** [11 · Cost Architecture 1: Unit Economics, Tagging, Showback and Chargeback](11-unit-economics-showback.md)

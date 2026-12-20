@@ -75,3 +75,7 @@ The story in one line: **revenue is up 16% on more orders, but AOV fell and canc
 ## 7. Put it on your resume
 - "Built a governed executive dashboard on a star schema and a YAML semantic layer: one definition per KPI, reconciled to source on every refresh, 61× faster tiles through daily rollups and caching."
 - "Automated weekly Excel/PDF reporting with email and Slack delivery gated by data-quality checks; added row-level security for city managers (deny by default)."
+
+---
+
+**Next:** [14: Exercises](14-exercises.md)

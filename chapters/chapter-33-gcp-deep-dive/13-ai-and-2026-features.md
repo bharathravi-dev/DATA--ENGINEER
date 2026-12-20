@@ -51,3 +51,7 @@ They speed up the typing, not the thinking: you still own the grain, the tests, 
 1. Why store the output of an AI classification instead of calling the function in every dashboard query?
 2. When would continuous queries replace a Dataflow job, and when not?
 3. What does an Iceberg table give you that a native BigQuery table doesn't?
+
+---
+
+**Next:** [14: Mini Project: FoodRun Order Events on GCP](14-mini-project-foodrun-on-gcp.md)

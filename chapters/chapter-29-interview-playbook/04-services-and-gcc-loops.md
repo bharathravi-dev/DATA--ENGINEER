@@ -57,3 +57,7 @@ Have answers ready for each of these, with numbers:
 1. What decides most services-firm technical rounds?
 2. Why do GCC interviews ask about PII and audit?
 3. List the seven project deep-dive questions and the numbers you'd quote.
+
+---
+
+**Next:** [05: Product-Analytics SQL (DAU, Retention, Funnels, Cohorts, A/B)](05-product-analytics-sql.md)

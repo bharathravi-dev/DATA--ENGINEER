@@ -71,3 +71,7 @@ Cost: every dashboard refresh, filter change and user re-runs the function on ev
 
 ## 12. Real run
 Expect the real model's mistakes to look different from the simulation's (fewer on sarcasm, more on genuinely ambiguous reviews). Record cost from the response `usage` fields, not from the 4-characters-per-token estimate.
+
+---
+
+**Next:** [13: Interview Questions](13-interview-questions.md)

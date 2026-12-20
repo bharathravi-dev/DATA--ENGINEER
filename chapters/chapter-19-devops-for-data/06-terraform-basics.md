@@ -144,3 +144,7 @@ $ terraform plan -lock-timeout=3s
 
 ## 6. Interview answer
 > "Terraform compares the code with its state and the real APIs and produces a plan; we review the plan in the pull request and apply that saved plan from CI. State lives in a versioned, encrypted S3 bucket bootstrapped separately, one state file per environment, with S3 native locking. Running plan right after apply must show no changes. A nightly `plan -detailed-exitcode` catches drift, and in prod humans don't have console write access. I watch plans for replacements of stateful resources, and I use moved and import blocks rather than hand-editing state."
+
+---
+
+**Next:** [07: Terraform Modules and Environments](07-terraform-modules-environments.md)

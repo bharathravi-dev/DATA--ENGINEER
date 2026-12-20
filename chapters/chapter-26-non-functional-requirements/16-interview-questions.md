@@ -44,3 +44,7 @@ Answer with numbers. Interviewers at architect level listen for units, percentil
 33. **Which unit costs?** Per pipeline run, per TB processed and stored, per query or dashboard view, and per business unit (per 1,000 orders). Rising unit cost is the signal; rising total cost may just be growth.
 34. **Spot, serverless, reserved: when?** Spot for resumable batch workers with on-demand fallback. Serverless below about 45% utilisation (spiky BI, dev). Reserved or committed for the steady 24×7 base.
 35. **How do you stop cost regressions?** Guardrails at creation (cluster policies, SCPs, warehouse quotas, required tags, auto-termination), forecast-based budget alerts, and approval for changes that raise unit cost.
+
+---
+
+**Next:** [17 · Practice Plan and Checklist](17-practice-plan-and-checklist.md)

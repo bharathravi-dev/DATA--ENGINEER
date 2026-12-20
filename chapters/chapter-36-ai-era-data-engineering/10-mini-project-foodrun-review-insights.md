@@ -113,3 +113,7 @@ def review_insights(city: str | None = None, category: str | None = None, top: i
 2. Add `ai_extract`-style fields: dish and refund amount, with field-level evaluation.
 3. Replace `MockLLM` with [real/claude_classify.py](project/real/claude_classify.py) on a 200-row sample and compare with the simulation.
 4. Add a daily label-distribution check that alerts when any category moves more than 3 standard deviations (Ch 20).
+
+---
+
+**Next:** [11: Exercises](11-exercises.md)

@@ -151,3 +151,7 @@ The AWS Databricks equivalent uses `databricks_mws_*` resources at the account l
 
 ## 6. Interview answer
 > "I write a module for each platform standard, like a lake bucket with encryption, versioning, lifecycle and a scoped role, and call it from one directory per environment with its own backend key, ideally in separate accounts. Inputs are validated, defaults are safe, and only real differences such as retention and size vary. Prod resources holding data have prevent_destroy and no force_destroy, and the pipeline role can't destroy them, because destroy is not transactional: I've seen it stop half way and leave a partial environment. Policy checks like Checkov or OPA run on the plan in CI."
+
+---
+
+**Next:** [08: Environment Strategy: dev → test → prod](08-environment-strategy.md)

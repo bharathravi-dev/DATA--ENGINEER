@@ -66,3 +66,7 @@ PyFlink runs your Python functions in a separate Python process next to the JVM 
 1. Why did the reduce emit 361 results instead of 4?
 2. What turns a FORWARD edge into a HASH edge, and why do you care?
 3. Where would you put deduplication in this pipeline?
+
+---
+
+**Next:** [03: Event Time, Watermarks and Windows](03-time-watermarks-windows.md)

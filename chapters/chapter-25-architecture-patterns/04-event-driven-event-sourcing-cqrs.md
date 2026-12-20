@@ -63,3 +63,7 @@ Lakehouse tables give you some of the benefit with less effort. Delta's transact
 
 ## Interview angle
 "Explain event sourcing and CQRS." Event sourcing: events are the source of truth and state is a fold over them. It gives audit, time travel and replay; the costs are schema evolution and snapshots. CQRS: separate write and read models, where read models are rebuildable projections and eventual consistency is the price. Then the data-engineering link: an event-sourced service hands you a perfect CDC feed.
+
+---
+
+**Next:** [05 · Warehouse vs Lakehouse; Delta vs Iceberg vs Hudi](05-warehouse-lakehouse-table-formats.md)

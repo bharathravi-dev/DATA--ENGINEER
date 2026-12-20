@@ -34,3 +34,7 @@
 1. Rewrite lab 04 in Java with a test harness, and compare throughput with the Python version.
 2. Add a rider-location stream and compute live ETAs with keyed state and a broadcast stream of traffic factors.
 3. Stream the mini project's `order_status` table into DuckDB or Trino every minute and build a small dashboard (Ch 30).
+
+---
+
+**Next chapter:** [Chapter 36: AI-Era Data Engineering](../chapter-36-ai-era-data-engineering/README.md)

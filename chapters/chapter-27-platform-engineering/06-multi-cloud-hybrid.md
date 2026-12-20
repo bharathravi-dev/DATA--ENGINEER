@@ -57,3 +57,7 @@ And staying portable usually means the lowest common denominator: you skip each 
 
 ## Interview angle
 "Should we go multi-cloud?" Ask for the reason. Residency, acquisitions and a uniquely better service are good reasons; generic lock-in fear isn't. Quantify egress and the doubled platform cost, keep compute next to data, use open formats as the exit plan.
+
+---
+
+**Next:** [07 · Migrations: Strangler Pattern, Parallel Runs and Reconciliation](07-migrations-strangler-parallel-run.md)

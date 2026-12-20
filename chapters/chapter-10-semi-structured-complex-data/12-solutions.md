@@ -92,3 +92,7 @@ m.select(F.map_filter("t", lambda k, v: k != "app_version"),
 **Lesson 08.** Exercises 9–11.
 
 **Lesson 09.** (1) Exercise 14. (2) Exercise 15. (3) `row_number()` over `partitionBy(customer).orderBy(desc(event_ts))`, keep ≤ 5, then `sort_array(collect_list(struct("event_ts", "order_id")), asc=False)`.
+
+---
+
+**Next:** [13: Interview Questions](13-interview-questions.md)

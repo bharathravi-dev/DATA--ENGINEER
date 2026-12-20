@@ -81,3 +81,7 @@ Cost note: a full-table check every run gets expensive on big tables. Check the 
 
 ## 6. Interview answer
 > "I break quality into dimensions I can measure: completeness (null rates, row counts against source control totals), validity as the measurable part of accuracy, consistency across tables, timeliness against an SLA, and uniqueness of keys. Each becomes a metric with a threshold and a severity. Row-level rules catch bad rows, reconciliation catches lost rows, and trend monitors catch things like an upstream outage that leaves a perfectly valid but half-empty file. In the FoodRun data, the volume drop passed every row check and was only caught by comparing with the same weekday."
+
+---
+
+**Next:** [02: Great Expectations](02-great-expectations.md)

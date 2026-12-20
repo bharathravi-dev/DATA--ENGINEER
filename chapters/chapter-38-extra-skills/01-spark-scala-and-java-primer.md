@@ -86,3 +86,7 @@ Performance of DataFrame code is the same in all three languages: they all compi
 - Why does `orders.filter(o => o.status == "delivered")` read more data than `orders.filter($"status" === "delivered")`?
 - What does `delivery_min: Option[Double]` tell you about the column?
 - A Scala job fails on the cluster with `NoSuchMethodError: scala.collection...`. What is your first guess?
+
+---
+
+**Next:** [02: Single-node engines: Polars, DuckDB and Arrow](02-single-node-engines-polars-duckdb-arrow.md)

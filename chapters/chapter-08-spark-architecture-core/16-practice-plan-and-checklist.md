@@ -54,3 +54,7 @@ Goal: **you can draw the architecture, read a physical plan, and predict the sta
 - [ ] You can explain the four-run table in lesson 12 without notes
 - [ ] 20 of 25 exercises done without solutions
 - [ ] 32 of 40 interview questions answered in under a minute each
+
+---
+
+**Next chapter:** [Chapter 9: Spark DataFrames & Spark SQL](../chapter-09-spark-dataframes-sql/README.md)

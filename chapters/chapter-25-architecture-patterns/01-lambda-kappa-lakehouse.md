@@ -74,3 +74,7 @@ Lab 01 appended 44 hourly micro-batches and got **44 small files**. That is fine
 
 ## Try it
 In the lab, give the speed layer the refund rule but not the QA exclusion. Predict the gap before you run it (exercise 1).
+
+---
+
+**Next:** [02 · Medallion at Company Scale](02-medallion-at-company-scale.md)

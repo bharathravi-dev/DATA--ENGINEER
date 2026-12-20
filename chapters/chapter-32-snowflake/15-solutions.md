@@ -60,3 +60,7 @@ Then fix, and add resource monitors and budgets so the next spike alerts on day 
 
 ## 11–12 (trial account)
 Restore by `CREATE TABLE ... CLONE core.orders BEFORE(STATEMENT => '<bad query id>')` then `ALTER TABLE ... SWAP WITH`, or `INSERT OVERWRITE INTO core.orders SELECT * FROM core.orders AT(OFFSET => -600)`. For 12, compare `SELECT COUNT(*), SUM(IFF(status='delivered', amount, 0)) FROM core.orders` with the local batch 2 numbers (746, 790,351.26).
+
+---
+
+**Next:** [16: Interview Questions](16-interview-questions.md)

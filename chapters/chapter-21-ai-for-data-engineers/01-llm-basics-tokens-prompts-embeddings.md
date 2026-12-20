@@ -87,3 +87,7 @@ Things to know about real embedding models:
 2. Write the cost formula for 100k RAG questions a month with 5 chunks of 150 tokens and 200-token answers.
 3. Which temperature would you use for generating SQL, and why?
 4. Why must documents and queries use the same embedding model?
+
+---
+
+**Next:** [02: RAG Architecture](02-rag-architecture.md)

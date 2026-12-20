@@ -54,3 +54,7 @@ Colder classes cost less to store, more to read (retrieval fees), and charge for
 1. Why does a rerun of lab 02 not create duplicates, and what would break that?
 2. Raw files are read daily for 7 days, then almost never. Which lifecycle rules would you set?
 3. What does `if_generation_match=0` protect you from?
+
+---
+
+**Next:** [03: BigQuery Architecture](03-bigquery-architecture.md)

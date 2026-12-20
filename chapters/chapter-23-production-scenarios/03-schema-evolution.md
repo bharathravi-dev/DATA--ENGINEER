@@ -35,3 +35,7 @@ Day 2's file adds `tip`, drops `coupon`, and renames `amount` to `total_amount`.
 1. Why is `mergeSchema` dangerous as a default setting?
 2. How would you detect a probable rename automatically?
 3. Write the policy for each kind of change in one line.
+
+---
+
+**Next:** [04: Data Arrived 2 Days Late](04-late-data.md)

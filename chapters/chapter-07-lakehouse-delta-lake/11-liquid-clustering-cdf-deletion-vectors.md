@@ -139,3 +139,7 @@ Each of these features adds a **table feature** to the log's `protocol` action (
 4. Your team partitions every table by `ingest_date` and Z-orders nightly. Write three bullet points for a proposal to move new tables to liquid clustering, and one risk.
 
 Solutions: [17-solutions.md](17-solutions.md#11-liquid-clustering-cdf-deletion-vectors).
+
+---
+
+**Next:** [12: Partitioning and the Small-File Problem ⭐ 🎓](12-partitioning-and-small-files.md)

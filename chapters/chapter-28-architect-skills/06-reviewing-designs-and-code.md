@@ -56,3 +56,7 @@ Ask for the review you want ("I need a check on the cost model, not the naming")
 
 ## Interview angle
 "How do you review a design?" Requirements first, then alternatives, NFRs, failure modes, operations, rollout. Lead with the few issues that change the design, label severity, phrase comments to teach, and automate the rest.
+
+---
+
+**Next:** [07 · Mentoring Juniors](07-mentoring-juniors.md)

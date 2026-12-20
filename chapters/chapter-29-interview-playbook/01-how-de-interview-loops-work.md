@@ -58,3 +58,7 @@ The signals are almost always the same five: **problem solving, correctness, com
 1. Name the five signals almost every round scores.
 2. What do you do in the first 3 minutes of a SQL round?
 3. Give two things that make an answer sound senior.
+
+---
+
+**Next:** [02: Levels and What Each One Is Expected to Show](02-levels-and-expectations.md)

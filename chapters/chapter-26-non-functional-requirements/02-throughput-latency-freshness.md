@@ -54,3 +54,7 @@ safety margin for late peaks                  165 s   cumulative  300 s
 
 ## Interview angle
 "Real-time dashboard": ask what freshness, at which percentile, for whom and why. Size for peak, not average. Choose partitions by consumer parallelism with headroom. Break the freshness target into a stage budget and name the stage you'd watch first.
+
+---
+
+**Next:** [03 · Data Layout That Survives 10× Growth](03-data-layout-for-10x-growth.md)

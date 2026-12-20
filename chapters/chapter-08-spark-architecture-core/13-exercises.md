@@ -43,3 +43,7 @@
 | C5 | The driver dies with OOM at the end of a job that ends in `df.toPandas()`. Give three alternatives. |
 | C6 | Your PySpark job on Databricks serverless fails at `spark.sparkContext.parallelize(...)`. Why, and how do you rewrite it? |
 | C7 | Write a 5-line explanation, for a non-technical manager, of why adding more machines didn't make a job with one huge `groupByKey` faster. |
+
+---
+
+**Next:** [14: Solutions](14-solutions.md)

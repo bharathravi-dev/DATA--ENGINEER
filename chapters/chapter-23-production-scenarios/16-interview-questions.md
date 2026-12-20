@@ -20,3 +20,7 @@ Each answer follows clarify → contain → diagnose → fix → prevent. Practi
 - "How do you know it's fixed?" (Reconciliation vs source, not "the job passed".)
 - "Who do you tell, and when?" (Consumers as soon as impact is known, again when fixed, with what changed.)
 - "Tell me about a time this happened to you." (STAR, Ch 24; use a lab as a true small-scale story if you lack a work example, and say so.)
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

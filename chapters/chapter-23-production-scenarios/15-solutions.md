@@ -61,3 +61,7 @@ Add `revenue_v2` (expand), backfill history with the new rule, reconcile v1 vs v
 
 ## 20–22
 Use lesson 13's rubric for 20; lesson 01's five steps for 21. For 22, include: alert list with thresholds, first three checks for each (run log, freshness, row counts by layer), common fixes (rerun date, restate partitions), escalation contacts and the incident note template.
+
+---
+
+**Next:** [16: Interview Questions: the 12 Scenarios as 60-Second Answers](16-interview-questions.md)

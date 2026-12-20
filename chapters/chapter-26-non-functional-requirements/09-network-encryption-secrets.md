@@ -52,3 +52,7 @@ Lesson 08 used audit logs for access reviews. For security architecture, also lo
 
 ## Interview angle
 "Secure this data platform." Cover private endpoints with no public storage, TLS enforced by policy, customer-managed keys with envelope encryption (rotation re-wraps keys, crypto-shredding for erasure), managed identities or a secret manager with no keys in code, secret scanning in CI, and centralised audit logs. Show you know that replication and backups copy plaintext unless keys are designed per subject.
+
+---
+
+**Next:** [10 · Data Classification Driving Access Rules](10-data-classification.md)

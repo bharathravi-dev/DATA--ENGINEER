@@ -67,3 +67,7 @@ The team reviews about 10 lines about **their** data. The rest is maintained onc
 
 ## Interview angle
 "How would you scale a data team from 3 to 30 engineers?" A platform team that builds golden paths (scaffold, config-driven ingestion, shared CI and infra modules, automated readiness review), measures adoption and time-to-first-product, and keeps domain teams owning their data and SQL.
+
+---
+
+**Next:** [02 · Environment Layout: dev / test / prod, Workspaces and Cloud Accounts](02-environments-workspaces-accounts.md)

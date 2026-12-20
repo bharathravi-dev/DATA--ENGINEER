@@ -71,3 +71,7 @@ You'll write DataFrame and SQL code almost all the time (Ch 9). This chapter tea
 2. Name two jobs you'd still do in pandas instead of Spark, and why.
 
 Solutions: [14-solutions.md](14-solutions.md#01-why-spark).
+
+---
+
+**Next:** [02: Spark Architecture: Driver, Executors, Cluster Manager](02-architecture-driver-executors-cluster-manager.md)

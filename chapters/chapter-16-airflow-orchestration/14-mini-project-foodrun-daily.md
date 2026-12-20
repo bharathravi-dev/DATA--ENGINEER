@@ -60,3 +60,7 @@ Reading it:
 4. Replace DuckDB with a Postgres connection (`AIRFLOW_CONN_...`) and `SQLExecuteQueryOperator`.
 5. Make `build_daily_revenue` emit asset metadata (row count) and show it in the report.
 6. Run Airflow with Postgres + CeleryExecutor via the official docker-compose and compare.
+
+---
+
+**Next:** [15: Exercises](15-exercises.md)

@@ -56,3 +56,7 @@ Microsoft's platform for building AI apps: model catalog (Azure OpenAI GPT model
 
 ## 6. Interview answer
 > "Azure workloads authenticate with managed identities: Azure rotates the credential, and RBAC data-plane roles like Storage Blob Data Contributor grant access, so code uses DefaultAzureCredential and no keys. Remaining secrets live in Key Vault with RBAC, soft delete and purge protection, referenced from ADF linked services and Databricks secret scopes. Streams land in Event Hubs, which speaks the Kafka protocol, so Kafka producers and Spark's Kafka source work unchanged."
+
+---
+
+**Next:** [09: The GCP Track: GCS, Dataproc, Composer, Cloud SQL, BigQuery, Pub/Sub, Dataflow, Vertex AI](09-gcp-track.md)

@@ -42,3 +42,7 @@ Then say the scale version: in Spark, `LAG(ts) OVER (PARTITION BY user ORDER BY 
 4. Find users active on 3 consecutive days.
 5. Flatten nested JSON into dotted column names (Ch 10).
 6. Detect gaps in a sequence of hourly partition names.
+
+---
+
+**Next:** [07: The 75–100 Problem Plan](07-practice-plan-100-problems.md)

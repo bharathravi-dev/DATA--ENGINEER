@@ -33,3 +33,7 @@
 ## E. Design
 21. Design FoodRun's data platform on your chosen cloud: sources (Postgres app DB, Kafka clickstream, partner files, Salesforce), lake, processing, warehouse, orchestration, catalog and security, networking, cost controls, DR. One page plus a diagram.
 22. FoodRun acquires a company on another cloud. Plan sharing data between them for 12 months: options, security, cost (egress), and the end state.
+
+---
+
+**Next:** [14: Solutions](14-solutions.md)

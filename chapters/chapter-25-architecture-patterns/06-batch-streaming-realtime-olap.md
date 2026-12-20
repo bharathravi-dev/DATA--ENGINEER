@@ -76,3 +76,7 @@ The FoodRun scoring (`realtime_store.yaml`) is **not robust**: Pinot 4.17 vs Cli
 
 ## Interview angle
 "Do we need streaming?" Turn "real time" into a number and a reason. Show the cost step from on-demand to 24×7. Pick the cheapest pattern that meets the number. For user-facing analytics at high QPS, name a real-time OLAP store and explain rollups and sketches. Mention Flink only when per-event latency or very large state demands it.
+
+---
+
+**Next:** [07 · Build vs Buy, Managed vs Self-hosted, Polyglot Persistence](07-build-vs-buy-polyglot-persistence.md)

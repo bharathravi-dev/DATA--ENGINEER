@@ -62,3 +62,7 @@ The point is the plumbing. Swap `MockLLM` for [real/claude_classify.py](project/
 1. Name the three AI jobs and one FoodRun example of each.
 2. Which property of LLM calls does a content-hash cache address, and which does it not?
 3. Why is "the model will tell us when it is unsure" not a quality strategy?
+
+---
+
+**Next:** [02: LLM Calls Inside Pipelines](02-llm-calls-inside-pipelines.md)

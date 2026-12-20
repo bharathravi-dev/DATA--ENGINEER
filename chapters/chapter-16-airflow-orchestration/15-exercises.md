@@ -35,3 +35,7 @@
 
 ## F. Design
 22. Design the orchestration for FoodRun: hourly order ingestion (Kafka → bronze is streaming, Ch 14), daily silver/gold Databricks jobs, dbt models in the warehouse, a daily quality check, and an executive dashboard refresh. Which DAGs, schedules, assets, sensors, alerts?
+
+---
+
+**Next:** [16: Solutions](16-solutions.md)

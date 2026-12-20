@@ -54,3 +54,7 @@ A backfill is a planned replay over a long range, such as 1 year (Ch 23 lesson 0
 
 ## Interview angle
 "Your job ran twice. What happens?" Describe idempotency through window parameters plus overwrite or MERGE. "Exactly-once into the lake?" At-least-once plus a sink keyed by batch id in the same commit. "Backfill a year?" Use independent daily partitions, separate compute, reconciliation, and no impact on today's SLO.
+
+---
+
+**Next:** [06 · Disaster Recovery: RPO and RTO](06-disaster-recovery-rpo-rto.md)

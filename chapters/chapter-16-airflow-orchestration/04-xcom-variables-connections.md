@@ -66,3 +66,7 @@ Templated fields (`bash_command`, `sql`, many operator args) are rendered just b
 
 ## 6. Interview answer
 > "XComs pass small metadata between tasks through the metadata DB: TaskFlow does it through return values. Large data goes to object storage and only the path goes through XCom. Variables hold configuration and Connections hold credentials; both should come from a secrets backend in production, and should be read inside tasks or templates, not at parse time."
+
+---
+
+**Next:** [05: Sensors and Deferrable Operators](05-sensors-deferrable.md)

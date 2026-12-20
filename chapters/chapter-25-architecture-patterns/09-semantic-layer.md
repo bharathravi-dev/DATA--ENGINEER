@@ -66,3 +66,7 @@ The semantic layer stores average order value as `sum(net) / sum(orders)`, so ev
 
 ## Interview angle
 "Two dashboards show different revenue." Explain why: different definitions in different tools. The fix: a semantic layer with one owned definition per metric name, compiled to SQL for every consumer, ratios stored as sum over sum, and tests in CI. Name one tool, but stress that ownership and governance matter more than the tool.
+
+---
+
+**Next:** [10 · Data Contracts](10-data-contracts.md)

@@ -36,3 +36,7 @@ This is step 2 of the roadmap's architect practice ladder, and the capstone of t
 ## Check yourself
 - Can you defend each number in the doc by pointing at the code or assumption behind it?
 - Which option would you choose if Finance were the only user? (Option C, warehouse only, at ~1,157 USD.) What would make you change it?
+
+---
+
+**Next:** [11 · Exercises](11-exercises.md)

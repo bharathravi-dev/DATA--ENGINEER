@@ -100,3 +100,7 @@ Git with trunk-based development and branch protection; pre-commit; CI with lint
 | `:latest` in prod? | Never; pin a tag or digest |
 | Pre-commit purpose? | Run lint/format/secret checks before each commit |
 | Azure DevOps equivalent of GitHub environment approvals? | Environments with approvals and checks |
+
+---
+
+**Next:** [13: Practice Plan and Checklist](13-practice-plan-and-checklist.md)

@@ -155,3 +155,7 @@ Hudi shines for CDC-heavy, near-real-time upsert workloads, and is common on AWS
 4. Why does Iceberg's hidden partitioning make the "forgot to filter on the partition column" mistake impossible?
 
 Solutions: [17-solutions.md](17-solutions.md#14-iceberg-hudi-choosing-a-format).
+
+---
+
+**Next:** [15: Mini Project: An Incremental FoodRun Delta Lakehouse](15-mini-project-foodrun-delta-lakehouse.md)

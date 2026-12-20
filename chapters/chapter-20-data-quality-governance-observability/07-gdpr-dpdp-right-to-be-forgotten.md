@@ -82,3 +82,7 @@ The mini project (lesson 11) runs steps 4–5 for customer 42 across silver, qua
 
 ## 8. Interview answer
 > "In a lakehouse a DELETE only removes rows from the current version; time travel and old files still hold them until VACUUM, and with deletion vectors the files aren't even rewritten until REORG PURGE. So erasure is a pipeline: discover every copy through the catalog and lineage, add the subject to a suppression list, run batched deletes or anonymising updates, purge and vacuum on a schedule that meets the deadline, crypto-shred what can't be rewritten like backups and Kafka, then verify and record evidence. We keep facts we're obliged to keep, like invoice amounts, without the personal fields."
+
+---
+
+**Next:** [08: Encryption at Rest and in Transit](08-encryption-at-rest-in-transit.md)

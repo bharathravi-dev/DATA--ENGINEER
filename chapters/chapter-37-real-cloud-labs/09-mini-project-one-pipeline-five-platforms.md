@@ -91,3 +91,7 @@ For each:
 - Add a sixth platform: Redshift Serverless (lesson 02's optional step) or a Fabric Lakehouse with a Spark notebook.
 - Add `gold.rider_on_time` (exercise 1) on every platform and get it to MATCH.
 - Run `check_sql.py`, `check_guardrails.py`, `lint_iam.py` and `tf_check.sh` in GitHub Actions on every pull request.
+
+---
+
+**Next:** [10: Exercises](10-exercises.md)

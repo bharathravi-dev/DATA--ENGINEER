@@ -78,3 +78,7 @@ db.restaurants.aggregate([
     EXPIRE top:orders:2026-03-04 172800
 (c) SET menu:{restaurant_id} '<json>' EX 600 ; GET menu:{restaurant_id} ; DEL menu:{restaurant_id} when the menu changes
 ```
+
+---
+
+**Next:** [09: Interview Questions](09-interview-questions.md)

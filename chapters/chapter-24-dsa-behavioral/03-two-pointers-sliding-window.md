@@ -46,3 +46,7 @@ for right, x in enumerate(items):
 
 ## Practice (LeetCode names)
 Two Sum II (167), 3Sum (15), Container With Most Water (11), Merge Sorted Array (88), Remove Duplicates from Sorted Array (26), Move Zeroes (283), Best Time to Buy and Sell Stock (121), Longest Substring Without Repeating Characters (3), Longest Repeating Character Replacement (424), Permutation in String (567), Minimum Window Substring (76), Sliding Window Maximum (239), Maximum Average Subarray I (643), Trapping Rain Water (42).
+
+---
+
+**Next:** [04: Sorting and Binary Search](04-sorting-binary-search.md)

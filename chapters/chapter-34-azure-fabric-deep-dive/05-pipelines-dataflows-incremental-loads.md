@@ -72,3 +72,7 @@ ADF is the PaaS ancestor of Fabric pipelines: linked services, datasets, integra
 1. Why did the watermark target end with 320 rows when the source had 318?
 2. Your stored change tracking version is older than the minimum valid version. What happened and what do you do?
 3. 400 SQL Server tables need nightly loads into OneLake. Mirroring, Copy job or a metadata-driven pipeline? Give a reason for each choice you reject.
+
+---
+
+**Next:** [06: Fabric Warehouse and T-SQL](06-fabric-warehouse-tsql.md)

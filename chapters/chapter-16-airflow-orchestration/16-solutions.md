@@ -89,3 +89,7 @@ INSERT INTO gold.daily_revenue SELECT order_date, sum(amount) FROM silver.orders
 - `quality_checks` on the marts asset: tests + row-count reconciliation vs Postgres (CDC source); retries 0; failure → PagerDuty in business hours, Slack otherwise.
 - `exec_dashboard_refresh` on `marts & quality_passed` assets.
 - All tasks idempotent by `ds`, backfills via `airflow backfill create`, Deadline Alert "marts not done by 06:00 IST", pools for the warehouse, secrets from the cloud secrets manager, DAG integrity tests in CI.
+
+---
+
+**Next:** [17: Interview Questions](17-interview-questions.md)

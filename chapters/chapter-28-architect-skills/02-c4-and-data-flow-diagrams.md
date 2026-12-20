@@ -51,3 +51,7 @@ One Mermaid detail the lab hit: labels with brackets, such as `order changes (CD
 
 ## Interview angle
 "Draw the architecture." Start with a context diagram (users and external systems), then zoom to containers with labelled arrows (data, protocol, volume). Mention C4 by name, say which level you are drawing, and keep one level per picture.
+
+---
+
+**Next:** [03 · Writing Design Docs](03-writing-design-docs.md)

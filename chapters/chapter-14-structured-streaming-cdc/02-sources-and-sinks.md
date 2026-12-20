@@ -69,3 +69,7 @@ A Delta table as a streaming source reads new commits; options `maxFilesPerTrigg
 
 ## 5. Interview answer
 > "Exactly-once needs a replayable source and an idempotent sink. Kafka can replay an offset range and Delta skips a batch it already committed, so Kafka → Delta is exactly-once. Writing back to Kafka is at-least-once, so downstream consumers dedupe on an event id."
+
+---
+
+**Next:** [03: Output Modes: Append, Update, Complete](03-output-modes.md)

@@ -132,3 +132,7 @@ AWS previewed a **DuckDB-based engine for Athena** at re:Invent 2026: billed per
 1. Change `GoldNotEmpty` to also fail when the row count is below 30 (7 days × 5 cities = 35 expected). Rebuild the ASL.
 2. Add `--conf spark.sql.sources.partitionOverwriteMode=dynamic` to the job and change it to rebuild only the last 3 order dates. What breaks if a late event arrives for day 1?
 3. Run `python tools/lint_iam.py fixtures/bad_policy.json` and rewrite each statement until it passes.
+
+---
+
+**Next:** [03: Azure: ADLS Gen2, Data Factory and a Fabric Warehouse](03-azure-adls-adf-fabric.md)

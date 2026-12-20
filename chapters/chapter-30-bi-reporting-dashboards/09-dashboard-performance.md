@@ -59,3 +59,7 @@ Your times will differ (this was 4 threads on a laptop-class machine). The ratio
 1. Why must a rollup store revenue and order counts, not AOV?
 2. What does incremental refresh need to look back for?
 3. A dashboard is slow only on Monday at 9 AM. What's likely, and what do you do?
+
+---
+
+**Next:** [10: Testing Dashboard Numbers](10-testing-dashboard-numbers.md)

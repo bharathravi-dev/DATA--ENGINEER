@@ -60,3 +60,7 @@ The ratio rule is the classic bug. FoodRun's AOV across all cities is 518.09. Th
 1. Write the eight-part definition for "cancellation rate".
 2. Why can't you average city AOVs to get the overall AOV?
 3. Which metric types can't be summed across days?
+
+---
+
+**Next:** [03: Modeling for BI: Star Schemas, Date Dimensions and Rollups](03-modeling-for-bi.md)

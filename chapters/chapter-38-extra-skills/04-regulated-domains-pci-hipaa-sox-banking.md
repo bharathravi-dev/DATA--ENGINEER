@@ -112,3 +112,7 @@ Someone who edits a past entry must rewrite every later entry, which a separate 
 - A table passes Safe Harbor. Why might it still identify someone?
 - An engineer fixes a prod bug at 2 a.m. and deploys it alone. Which SOX control is broken, and what would an emergency-change process look like?
 - A customer withdraws consent. List every place in a lakehouse where their data may still exist.
+
+---
+
+**Next:** [05: Other orchestrators and transform tools: Dagster, Prefect, Kestra, SQLMesh, dbt Fusion](05-other-orchestrators-and-transform-tools.md)

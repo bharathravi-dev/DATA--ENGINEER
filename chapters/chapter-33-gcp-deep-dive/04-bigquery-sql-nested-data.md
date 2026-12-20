@@ -90,3 +90,7 @@ DuckDB doesn't allow `LIMIT` inside `ARRAY_AGG`, so the lab does the top 3 with 
 1. Why can a CROSS JOIN UNNEST lose orders, and how do you keep them?
 2. Why must the MERGE source be deduplicated?
 3. When is a nested `ARRAY<STRUCT>` better than a separate items table, and when isn't it?
+
+---
+
+**Next:** [05: BigQuery Performance and Cost](05-bigquery-performance-and-cost.md)

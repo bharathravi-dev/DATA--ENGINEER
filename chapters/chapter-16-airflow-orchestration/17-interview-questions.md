@@ -50,3 +50,7 @@
 | Airflow 3 name for datasets | Assets |
 | CLI to test a DAG run locally | `airflow dags test <dag_id> <date>` |
 | CLI backfill (Airflow 3) | `airflow backfill create --dag-id ... --from-date ... --to-date ...` |
+
+---
+
+**Next:** [18: Practice Plan and Checklist](18-practice-plan-and-checklist.md)

@@ -46,3 +46,7 @@ RLS defined in the semantic model (DAX roles) applies to report users. With **On
 1. What is framing, and why might you turn off automatic reframing?
 2. A Direct Lake report became slow after someone added a SQL view to the model. Why?
 3. List three things in your gold tables that make Direct Lake faster.
+
+---
+
+**Next:** [09: Security and Governance in Fabric and Azure](09-security-governance-purview.md)

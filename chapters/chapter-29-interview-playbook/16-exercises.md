@@ -33,3 +33,7 @@
 ## F. Getting the job
 19. Rewrite three of your resume bullets using the formula from lesson 10. Each must have a number.
 20. Write your answers to the recruiter screen questions in lesson 10 section 4, including your expected compensation, using lesson 14. Say them out loud, timed.
+
+---
+
+**Next:** [17: Solutions](17-solutions.md)

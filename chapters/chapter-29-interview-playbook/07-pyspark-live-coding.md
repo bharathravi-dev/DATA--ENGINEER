@@ -69,3 +69,7 @@ Then delete a function's body and rewrite it from the prompt in under 10 minutes
 1. Why is `dropDuplicates` wrong for "latest record per key"?
 2. When do you need `rangeBetween` instead of `rowsBetween`?
 3. Name two ways a broadcast join can go wrong.
+
+---
+
+**Next:** [08: Take-Home Assignments](08-take-home-assignments.md)

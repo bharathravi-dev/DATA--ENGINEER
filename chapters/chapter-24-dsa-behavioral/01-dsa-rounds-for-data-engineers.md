@@ -61,3 +61,7 @@ Every solution in [project/dsa/](project/dsa/) is tested against a **brute-force
 1. Why is a dict lookup O(1) on average, and when isn't it?
 2. Which structure gives O(1) appends and pops at both ends?
 3. Recite the six-step routine.
+
+---
+
+**Next:** [02: Arrays, Strings, Hashmaps and Sets](02-arrays-strings-hashmaps.md)

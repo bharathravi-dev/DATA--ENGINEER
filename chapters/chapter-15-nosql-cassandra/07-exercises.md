@@ -29,3 +29,7 @@
 ## E. MongoDB and Redis (lesson 05)
 17. Write a MongoDB aggregation for the top 3 cuisines (tags) by number of restaurants in Pune.
 18. Design Redis keys for (a) a per-user rate limit of 100 requests/minute, (b) a live "top 10 restaurants by orders today" board, (c) caching a restaurant's menu for 10 minutes. Give commands.
+
+---
+
+**Next:** [08: Solutions](08-solutions.md)

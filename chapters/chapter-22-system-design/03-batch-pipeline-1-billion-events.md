@@ -55,3 +55,7 @@ Why a buffer (Kafka/Kinesis) even for batch? It absorbs spikes, decouples app re
 2. Explain the high-water-mark trap in a rerun.
 3. Two ways to deal with small files at 1B events/day.
 4. What do you monitor to know the 06:00 SLO is at risk at 03:00?
+
+---
+
+**Next:** [04: Design: Real-Time Clickstream Analytics](04-realtime-clickstream-analytics.md)

@@ -36,3 +36,7 @@ feature branch -> pull request (review + CI: lint, unit tests, data tests on sam
 1. Why promote one artifact rather than rebuilding per environment?
 2. Describe expand/contract for renaming a column.
 3. How do you roll back a logic change that already rewrote a table?
+
+---
+
+**Next:** [13: Mini Project: "The Dashboard Numbers Are Wrong"](13-mini-project-wrong-dashboard-numbers.md)

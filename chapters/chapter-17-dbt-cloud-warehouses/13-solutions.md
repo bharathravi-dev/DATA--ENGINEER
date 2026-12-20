@@ -165,3 +165,7 @@ Quality: dbt tests + reconciliation, source freshness, Elementary/Monte Carlo (C
 Cost: separate ELT/BI warehouses, auto-suspend 60 s, resource monitors, partition/cluster big facts, query tags
 ```
 Justify each choice: CDC for the app DB (deletes, volume), managed connectors for SaaS, slim CI for speed, and freshness first in the daily run.
+
+---
+
+**Next:** [14: Interview Questions](14-interview-questions.md)

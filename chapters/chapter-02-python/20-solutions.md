@@ -1353,3 +1353,7 @@ ValueError: cycle detected among: ['a', 'b']
 | 6 | `['A', 'B', 'b', 'c'] ['A', 'b', 'B', 'c']` | Uppercase sorts before lowercase; `key=str.lower` ignores case (and the sort is stable) |
 | 7 | `False 2 4` | Float error; `round()` uses banker's rounding (to the nearest even number) |
 | 8 | `5 0` | A generator can only be consumed once |
+
+---
+
+**Next:** [21: Python Interview Questions (with answers)](21-interview-questions.md)

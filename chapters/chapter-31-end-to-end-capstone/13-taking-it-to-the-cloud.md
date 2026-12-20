@@ -54,3 +54,7 @@ These are order-of-magnitude figures for interview discussion; price it in the p
 1. Which local component has the largest fixed monthly cost when moved to a cloud, and what would you replace it with at small scale?
 2. What permissions does the CDC database user need, and no more?
 3. Pick a cloud and describe the whole pipeline in four sentences.
+
+---
+
+**Next:** [14: Presenting the Capstone (Resume, Story, Demo)](14-presenting-the-capstone.md)

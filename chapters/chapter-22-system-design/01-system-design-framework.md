@@ -77,3 +77,7 @@ Never present one option as perfect. Name at least one alternative for each majo
 2. Recite the 8 points.
 3. Which two clarifying questions change the design the most?
 4. Phrase a trade-off for "Delta Lake vs a cloud warehouse" using the X/R/C/Y pattern.
+
+---
+
+**Next:** [02: Back-of-the-Envelope Capacity Estimation](02-capacity-estimation.md)

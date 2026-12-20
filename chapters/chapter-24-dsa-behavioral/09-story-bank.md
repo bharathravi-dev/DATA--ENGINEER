@@ -38,3 +38,7 @@ Chapters 22–23 give you concrete technical material; your job or projects give
 2. Say it out loud with a timer; record and listen once.
 3. Prepare follow-ups: "What would you do differently?", "What did your manager say?", "What was the hardest part?", "How did you measure it?"
 4. Map each likely question at your target company to a story.
+
+---
+
+**Next:** [10: "Explain Your Project End to End" (2-Minute and 10-Minute Versions)](10-explain-your-project.md)

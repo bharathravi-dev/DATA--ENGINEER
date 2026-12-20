@@ -140,3 +140,7 @@ Rule: order steps from least to most frequently changing: base image, OS package
 
 ## 8. Interview answer
 > "An image is an immutable stack of layers; a container is a running instance of it with a throwaway writable layer. For a Python job I use a multi-stage build on a slim base: build wheels in the first stage, install them into a clean runtime stage, run as a non-root user, keep secrets out of layers with BuildKit secret mounts, and order steps so dependency layers stay cached. On FoodRun that took the image from 1.6 GB running as root to under 200 MB running as uid 10001. The same image then runs in CI and every environment, with config from environment variables and data from volumes."
+
+---
+
+**Next:** [02: Docker Compose, Running a Local Stack](02-docker-compose.md)

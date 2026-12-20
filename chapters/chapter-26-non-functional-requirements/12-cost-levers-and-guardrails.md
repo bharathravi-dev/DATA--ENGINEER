@@ -73,3 +73,7 @@ Guardrails beat reminders: the cheapest cluster is one that can't be created wro
 
 ## Interview angle
 "Cut the platform's cost by 30%." First measure (lesson 11): find the top 10 cost items and the untagged ones. Then pull levers in order of safety: kill idle and orphaned resources, auto-termination, right-sizing, storage lifecycle based on access, spot for batch workers, serverless for spiky loads, commitments for the steady base. Lock the gains in with policies and forecast alerts.
+
+---
+
+**Next:** [13 · Mini Project: FoodRun NFR Scorecard](13-mini-project-foodrun-nfr-scorecard.md)

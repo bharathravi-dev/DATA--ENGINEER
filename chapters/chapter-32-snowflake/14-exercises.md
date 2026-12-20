@@ -16,3 +16,7 @@ Exercises 1–6 have code-checked answers in [project/solutions/solutions.py](pr
 | 10 | 🔴 | Your Snowflake bill doubled this month. Write the investigation plan with the exact views you'd query. | 07 |
 | 11 | 🟡 | (Trial) Run `snowflake_sql/00`–`05`. Make a bad UPDATE, then restore with time travel two different ways. | 09 |
 | 12 | 🔴 | (Trial) Build the mini project with Snowpipe → stream → task → dynamic table and match the local numbers. | 13 |
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

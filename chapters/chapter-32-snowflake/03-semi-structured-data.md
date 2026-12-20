@@ -55,3 +55,7 @@ For Parquet/Avro with known schemas, `INFER_SCHEMA` + `MATCH_BY_COLUMN_NAME` loa
 1. Why does `SELECT v:status` show `"placed"` with quotes, and why cast before joining or grouping?
 2. What does `OUTER => TRUE` change?
 3. Keep JSON in VARIANT forever, or type it? When each?
+
+---
+
+**Next:** [04: Transformations: QUALIFY, MERGE and SCD2](04-transformations-merge-qualify-scd2.md)

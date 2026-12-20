@@ -57,3 +57,7 @@ The labs give you material: lesson 03 (reruns, late data), 04 (watermarks, resta
 - Write ADRs for the three biggest decisions (Ch 25 shows the format).
 - Redo the design for 10M orders/day and a 5-second ops freshness target; note every change.
 - Do the same exercise for each of lessons 03–08 and run the reviewer on all of them.
+
+---
+
+**Next:** [10: Exercises](10-exercises.md)

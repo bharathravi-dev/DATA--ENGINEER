@@ -57,3 +57,7 @@ Fix each FAIL in the way a real team would. Change the **system** (or the eviden
 - [ ] `python mini_project.py --strict` exits 0.
 - [ ] Every change is explained in one line in `results/nfr_scorecard.md` or an ADR.
 - [ ] You can present the scorecard in 5 minutes: what passed, what failed, what each fix costs.
+
+---
+
+**Next:** [14 · Exercises](14-exercises.md)

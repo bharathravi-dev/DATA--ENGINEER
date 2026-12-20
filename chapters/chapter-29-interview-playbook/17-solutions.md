@@ -58,3 +58,7 @@ Test: `restaurant 10 on 2026-12-01 has revenue 275.00` (the updated order 1). Th
 2. **DAU up, revenue flat:** revenue = buyers × orders per buyer × AOV. More DAU but flat revenue means conversion or AOV fell, or the new DAU are low-intent (a push campaign, bots). Check new-user share, conversion by cohort and AOV.
 3. **Android checkout down after a release:** compare app versions side by side (old vs new) in the same days. If only the new version fell, it's the release: check error logs, payment-method mix and the A/B flags shipped with it. Roll back or hotfix.
 4. **CEO dashboard vs Finance differ by 3%:** this is almost always a definition difference. Compare filters (cancelled, refunded, test orders, taxes, delivery fees), time zone (IST vs UTC day), currency, and data freshness. Agree on one metric definition in the semantic layer, then reconcile both reports to it (Ch 25 lesson 09, Ch 30).
+
+---
+
+**Next:** [18: Interview Questions](18-interview-questions.md)

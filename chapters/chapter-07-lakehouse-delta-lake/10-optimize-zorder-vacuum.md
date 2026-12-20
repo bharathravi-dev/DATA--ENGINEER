@@ -128,3 +128,7 @@ With predictive optimization on, you mostly stop scheduling maintenance jobs you
 4. A colleague wants to set `VACUUM ... RETAIN 0 HOURS` nightly "to save money". Give two concrete things that could break.
 
 Solutions: [17-solutions.md](17-solutions.md#10-optimize-zorder-vacuum).
+
+---
+
+**Next:** [11: Liquid Clustering, Change Data Feed and Deletion Vectors](11-liquid-clustering-cdf-deletion-vectors.md)

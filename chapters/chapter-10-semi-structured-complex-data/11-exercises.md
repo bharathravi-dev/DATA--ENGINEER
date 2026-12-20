@@ -39,3 +39,7 @@
 - B1. Write `flatten(df, max_depth)` and a test for it.
 - B2. A sessionisation sketch: per customer, collect order timestamps sorted, then use `aggregate` to count gaps over 24 hours.
 - B3. Read the events with `primitivesAsString=True`. What changes, and when would you want this?
+
+---
+
+**Next:** [12: Solutions](12-solutions.md)

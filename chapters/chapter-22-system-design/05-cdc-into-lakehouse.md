@@ -62,3 +62,7 @@ The apply keeps the latest change per key **within the batch**, then MERGEs only
 2. Explain how a late update can resurrect a deleted row, and the fix.
 3. How do you combine an initial snapshot with the change stream without gaps or duplicates?
 4. Which production incident can a stuck replication slot cause?
+
+---
+
+**Next:** [06: Design: A Data Warehouse for an E-commerce Company](06-ecommerce-data-warehouse.md)

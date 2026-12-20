@@ -43,3 +43,7 @@
 1. What is a KPU and a CFU, and how does each bill?
 2. A team wants Flink 2.2 materialized tables on AWS. What's the problem and what are the options?
 3. Why might a Kafka bill be mostly network, and what reduces it?
+
+---
+
+**Next:** [10: Choosing a Stream Processor (and Flink for AI)](10-choosing-a-stream-processor.md)

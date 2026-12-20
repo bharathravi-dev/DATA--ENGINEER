@@ -38,3 +38,7 @@ append: REJECTED -> AnalysisException: [STREAMING_OUTPUT_MODE.UNSUPPORTED_OPERAT
 
 ## 3. Interview answer
 > "Append writes only final rows, so for an aggregation it needs a watermark to know when a window is done. Update emits changed rows and needs an upserting sink like foreachBatch with MERGE. Complete rewrites the whole result each time, fine for small aggregates."
+
+---
+
+**Next:** [04: Triggers: Default, processingTime, availableNow, once](04-triggers.md)

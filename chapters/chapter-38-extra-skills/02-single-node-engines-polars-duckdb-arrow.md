@@ -105,3 +105,7 @@ Arrow is also why Spark's `toPandas()` and pandas UDFs got fast (Chapter 11), an
 - Why is `scan_parquet(...).filter(...).collect()` faster than `read_parquet(...).filter(...)`?
 - Spark took 10 s on 1M rows and Polars took 0.2 s. Does this mean Spark is slow? What would change at 2 TB?
 - Name two ways to pass a Polars DataFrame to DuckDB without writing a file.
+
+---
+
+**Next:** [03: Choosing the engine (and when not to use Spark)](03-choosing-the-engine.md)

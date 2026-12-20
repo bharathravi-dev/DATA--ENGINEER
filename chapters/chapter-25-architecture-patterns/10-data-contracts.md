@@ -80,3 +80,7 @@ This is the same pattern as database schema migrations (Ch 19 lesson 08). It cos
 
 ## Interview angle
 "An upstream team keeps breaking your pipeline." The answer is data contracts: schema, semantics, quality rules, SLOs and an owner, versioned in Git. Enforce them twice: in the producer's CI (block breaking changes without a major version) and at pipeline ingestion (quarantine violating batches). Ship breaking changes with expand → migrate → contract, using lineage to know when the old version can go.
+
+---
+
+**Next:** [11 · Sharing Data, Reverse ETL, APIs and Feature Serving](11-sharing-reverse-etl-feature-serving.md)

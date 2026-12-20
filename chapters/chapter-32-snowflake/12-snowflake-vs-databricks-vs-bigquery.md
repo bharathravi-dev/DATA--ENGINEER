@@ -26,3 +26,7 @@
 1. Give one workload where you'd pick each of the three.
 2. How do the compute pricing units differ (credits, DBUs, slots)?
 3. What makes a multi-engine lakehouse possible in 2026?
+
+---
+
+**Next:** [13: Mini Project: FoodRun Orders on Snowflake](13-mini-project-foodrun-on-snowflake.md)

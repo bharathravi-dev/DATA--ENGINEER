@@ -188,3 +188,7 @@ A good answer for AWS (lesson 13 has the mapping for all three clouds):
 | Drop at small scale | Kafka (read CDC with Debezium Server → Kinesis, or plain incremental queries on `updated_at`), MWAA (EventBridge + Step Functions) | Both are the expensive always-on parts |
 
 The design doc should end with risks (replication slot growth if CDC stops, cost of always-on services) and what would make you change the choice (event volume, latency needs, team skills).
+
+---
+
+**Next:** [17: Interview Questions](17-interview-questions.md)

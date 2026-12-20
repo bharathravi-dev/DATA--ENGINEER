@@ -32,3 +32,7 @@
 - [ ] Slim CI with `state:modified+` and `--defer` → [09](09-dbt-databricks-snowflake-ci.md)
 - [ ] Incremental vs full-refresh equivalence test → [11](11-mini-project-foodrun-warehouse.md)
 - [ ] Warehouse cost modelling → [02](02-bigquery.md), lab 02
+
+---
+
+**Next:** [16: What's New in 2026 (Snowflake and dbt)](16-whats-new-2026.md)

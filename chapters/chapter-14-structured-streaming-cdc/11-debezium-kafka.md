@@ -62,3 +62,7 @@ every key lives in exactly one partition: True
 
 ## 5. Interview answer
 > "Debezium runs on Kafka Connect, reads the WAL or binlog through a replication slot and publishes one event per row change, keyed by primary key, with op, before, after and source metadata like the LSN. Per-key ordering is guaranteed by partitioning on the key. Deletes are followed by tombstones so compacted topics can drop them. It's at-least-once, so the consumer applies changes idempotently ordered by LSN."
+
+---
+
+**Next:** [12: Applying CDC to Delta (`MERGE`, `APPLY CHANGES` / `AUTO CDC`)](12-applying-cdc-to-delta.md)

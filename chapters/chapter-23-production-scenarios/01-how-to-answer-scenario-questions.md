@@ -56,3 +56,7 @@ Labs are numbered by scenario, so scenario 11 (deployment) has no lab here: it r
 1. Recite the five steps and give a one-line example of each for "duplicates in the target".
 2. What's the first question in the debugging method, and why?
 3. Why end every answer with prevention?
+
+---
+
+**Next:** [02: A Pipeline Failed Halfway: Rerun Without Duplicates](02-rerun-without-duplicates.md)

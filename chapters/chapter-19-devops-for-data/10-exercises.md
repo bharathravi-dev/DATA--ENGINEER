@@ -46,3 +46,7 @@
 20. Write a function `can_promote(digest, target)` that allows promotion only if the same digest passed its smoke test in the environment directly below. Test it on a small history.
 21. Plan a column rename (`amount` → `gross_amount`) in a table read by three dashboards and one ML feature job, without breaking anyone.
 22. Make it yours: do one item from the mini project's "Make it yours" list and record what stage stopped the pipeline and why.
+
+---
+
+**Next:** [11: Solutions](11-solutions.md)

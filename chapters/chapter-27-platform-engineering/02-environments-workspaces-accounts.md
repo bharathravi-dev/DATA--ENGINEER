@@ -57,3 +57,7 @@ The same build artifact moves from test to prod. Only configuration changes, and
 
 ## Interview angle
 "How do you set up environments for a data platform?" Separate accounts/workspaces/catalogs per environment, one config with per-environment overrides, CI-only deploys to prod, promotion checks, synthetic and masked data in lower environments.
+
+---
+
+**Next:** [03 · Infrastructure as Code at Scale: Modules and Policy as Code](03-iac-at-scale-policy-as-code.md)

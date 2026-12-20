@@ -134,3 +134,7 @@ For 1M reviews a month (simulated token counts, published prices, ₹85 per USD)
 1. Why did run 4 cost more than runs 1 and 2 together?
 2. What must be inside a cache key, and what goes wrong if the prompt version is missing?
 3. Your job's semaphore is 200 and half the calls return 429. What do you change?
+
+---
+
+**Next:** [03: Evaluating LLM Outputs](03-evaluating-llm-outputs.md)

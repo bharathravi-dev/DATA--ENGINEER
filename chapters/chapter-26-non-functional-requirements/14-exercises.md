@@ -31,3 +31,7 @@
 
 ## Synthesis
 20. Write the NFR section of a design doc for a new "rider earnings" dashboard (riders see today's earnings in the app). Cover scale, freshness, reliability, DR tier, classification and cost, with numbers.
+
+---
+
+**Next:** [15 · Solutions](15-solutions.md)

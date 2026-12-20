@@ -46,3 +46,7 @@
 - Use the skills at work: volunteer to write the next design doc, review the next one, and mentor one person.
 - Revisit Ch 22 (system design) and Ch 24 (behavioural) before interviews; this chapter gives you the stories.
 - Keep the habit: one design doc per quarter, one review per month, one write-up of something you learned per month.
+
+---
+
+**Next chapter:** [Chapter 29: Interview Playbook (Product Analytics SQL, Loops, Take-Homes, Offers)](../chapter-29-interview-playbook/README.md)

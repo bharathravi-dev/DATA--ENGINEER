@@ -71,3 +71,7 @@ Things that only exist in Fabric (capacities, workspaces, Direct Lake, deploymen
 1. Someone is *Owner* on the storage account but gets 403 reading a blob. Why?
 2. What is a CU, and what happens when a capacity is overloaded for an hour?
 3. Why can Spark, the warehouse and Power BI all read the same table in Fabric without copies?
+
+---
+
+**Next:** [02: ADLS Gen2 and OneLake Storage](02-adls-onelake-storage.md)

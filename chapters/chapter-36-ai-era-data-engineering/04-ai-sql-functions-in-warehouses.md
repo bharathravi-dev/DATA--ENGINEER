@@ -81,3 +81,7 @@ Many teams use both: AI functions for exploration and small jobs, a governed pip
 1. Query B made 3,633 calls for 2,000 rows. Rewrite it so it makes at most 2,000.
 2. Why is an AI function inside a view a cost bug?
 3. Name the Snowflake and BigQuery equivalents of Databricks `ai_classify`.
+
+---
+
+**Next:** [05: Text-to-SQL and Semantic Layers](05-text-to-sql-and-semantic-layers.md)

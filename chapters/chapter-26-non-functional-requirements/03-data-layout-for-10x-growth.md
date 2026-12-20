@@ -49,3 +49,7 @@ Clustering scales with data volume without creating more directories, which is w
 
 ## Interview angle
 "How would you partition this table?" First compute the partition size at today's and 10× volume. Partition coarsely, cluster for the real filter columns, and explain row-group skipping with min/max statistics. Name the anti-pattern: high-cardinality partitions and the small-file problem.
+
+---
+
+**Next:** [04 · SLA vs SLO vs SLI, and Error Budgets](04-sla-slo-sli-error-budgets.md)

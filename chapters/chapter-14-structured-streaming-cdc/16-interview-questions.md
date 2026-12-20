@@ -48,3 +48,7 @@
 | CDF column names? | `_change_type`, `_commit_version`, `_commit_timestamp` |
 | Debezium op for snapshot rows? | `r` |
 | Postgres setting for logical decoding? | `wal_level=logical` (+ replication slot) |
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

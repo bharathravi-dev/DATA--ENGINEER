@@ -51,3 +51,7 @@ Traps: minimum storage durations (early deletion fees), retrieval fees, per-obje
 
 ## 5. Interview answer
 > "I attack compute first: job clusters with Spot workers and an on-demand driver, right-sizing from Spark metrics, autoscaling and auto-termination, serverless for spiky work, and commitments only for the steady baseline. For storage, lifecycle tiers for raw data, compaction before tiering, and cleanup of temp data and old versions. For network, same-region compute and gateway endpoints instead of NAT. And FinOps basics: tags, budgets, anomaly alerts and a monthly per-team review."
+
+---
+
+**Next:** [12: Mini Project: FoodRun Landing-to-Curated on AWS, with an Azure Copy](12-mini-project-foodrun-landing.md)

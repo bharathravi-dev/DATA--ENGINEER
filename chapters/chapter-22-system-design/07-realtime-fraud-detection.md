@@ -53,3 +53,7 @@ The key idea: **the stream job computes features ahead of time** and the online 
 2. Where does the 100 ms budget actually go?
 3. Why is the label pipeline hard, and what join does training need?
 4. How do you roll out a new rule safely?
+
+---
+
+**Next:** [08: Design: Migrating from On-Prem Hadoop to the Cloud](08-hadoop-to-cloud-migration.md)

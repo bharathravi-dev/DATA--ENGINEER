@@ -122,3 +122,7 @@ Cache when a DataFrame is **reused** and **expensive** to compute (e.g. a cleane
 4. Explain to a friend why `df = spark.read.parquet("s3://huge")` returns instantly.
 
 Solutions: [14-solutions.md](14-solutions.md#04-lazy-evaluation-and-the-dag).
+
+---
+
+**Next:** [05: Jobs, Stages, Tasks, and Narrow vs Wide Transformations](05-jobs-stages-tasks-narrow-vs-wide.md)

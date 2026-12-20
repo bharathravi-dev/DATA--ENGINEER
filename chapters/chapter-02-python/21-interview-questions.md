@@ -216,3 +216,7 @@ Read the source rows in batches, call the embedding model per batch (with retrie
 12. Two-sum / anagram check / palindrome / balanced brackets (classic DSA warm-ups)
 
 (Most of these are solved in [20-solutions.md](20-solutions.md).)
+
+---
+
+**Next:** [22: 5-Week Practice Plan & Completion Checklist](22-practice-plan-and-checklist.md)

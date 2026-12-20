@@ -73,3 +73,7 @@ build_gold >> check >> [excel, pdf] >> send
 1. Why give finance formulas instead of values?
 2. What stops the Monday email from going out with wrong numbers?
 3. The Airflow task retried and the CEO got the email twice. What was missing?
+
+---
+
+**Next:** [12: Security, RLS, Governance and Embedded Analytics](12-security-rls-governance-embedded.md)

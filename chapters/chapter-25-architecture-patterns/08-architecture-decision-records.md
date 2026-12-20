@@ -77,3 +77,7 @@ The score is input to the ADR, not the decision itself. The ADR's "because" sent
 
 ## Interview angle
 "How do you document architecture decisions?" Describe ADRs: context, options, decision, consequences (including negatives and a review trigger). They are immutable and superseded rather than edited, live in Git and are reviewed in pull requests. Mention weighted scoring with a robustness check, and give one example where a close score sent you to measure something instead of guessing.
+
+---
+
+**Next:** [09 · Semantic Layer / Metrics Layer](09-semantic-layer.md)

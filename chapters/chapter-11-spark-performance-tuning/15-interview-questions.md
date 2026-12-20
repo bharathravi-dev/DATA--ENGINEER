@@ -52,3 +52,7 @@
 - *Write produces 10,000 files of 1 MB* → `repartition` by output partition columns before `partitionBy`, or compaction.
 - *Driver OOM with no collect* → large broadcast or `toPandas()`; check SQL tab for BroadcastExchange size.
 - *Same job slower after upgrading* → compare plans (`explain("formatted")`) before and after; check AQE/ANSI defaults.
+
+---
+
+**Next:** [16: Practice Plan and Checklist](16-practice-plan-and-checklist.md)

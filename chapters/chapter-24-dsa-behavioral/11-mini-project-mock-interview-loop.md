@@ -36,3 +36,7 @@ Your friend asks four questions from lesson 14, plus "explain your project" (2-m
 - Score yourself honestly; pick the two lowest areas and practise only those for a week.
 - Redo the loop every two weeks with new problems and different questions.
 - Keep the recordings; listening to your first and fifth attempt is motivating.
+
+---
+
+**Next:** [12: Exercises](12-exercises.md)

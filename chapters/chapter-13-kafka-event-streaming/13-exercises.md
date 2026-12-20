@@ -35,3 +35,7 @@
 ## F. Mini project (lesson 12)
 21. 🟡 Do "make it yours" #1: switch to Kafka-committed offsets and create a crash window between the DB commit and the Kafka commit. Report what the `seq` check catches.
 22. 🔴 Add per-partition lag monitoring to `run_demo` and print it every 2 seconds.
+
+---
+
+**Next:** [14: Solutions](14-solutions.md)

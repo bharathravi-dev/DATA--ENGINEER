@@ -31,3 +31,7 @@
 ## Cost and capstone (lessons 09–10)
 19. ✅ At 10M orders/day, apply a 30% reserved-capacity discount to stream compute and Kafka. What are the new monthly cost and cost per 1,000 orders?
 20. Write a one-page critique of a real reference architecture from a cloud architecture centre using the lab 08 rubric.
+
+---
+
+**Next:** [12 · Solutions](12-solutions.md)

@@ -1591,3 +1591,7 @@ Source: [../chapter-38-extra-skills/10-interview-questions.md](../chapter-38-ext
 32. 🟡 What goes wrong with legacy CSV files?
 33. 🔴 Design a production SFTP intake.
 34. 🟡 How would you ingest from SAP and Salesforce?
+
+---
+
+**Next:** [13: Revision Plans: 30, 14 and 7 Days](13-revision-plans.md)

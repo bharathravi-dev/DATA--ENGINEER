@@ -112,3 +112,7 @@ Expectation results go to the pipeline's event log, which you can query for pass
 
 ## 7. Interview answer
 > "Every rule gets an action: warn keeps the row and counts it, drop sends it to a quarantine table with all its failure reasons, fail stops the batch. Quarantine has the raw row, reasons, batch id and timestamps, an owner and an alert on its rate. Before publishing I add a circuit breaker on the quarantine rate so a bad day doesn't reach dashboards. After an upstream fix I reprocess through the same rules and merge by key, or reload the partition from bronze. In dbt that's tests with severities and store_failures; in Databricks it's expect, expect_or_drop and expect_or_fail."
+
+---
+
+**Next:** [05: Data Catalogs and Lineage](05-catalogs-and-lineage.md)

@@ -116,3 +116,7 @@ The first run of this checker found one problem: a Snowflake comment that mentio
 1. Write down, for each platform, the date your free offer ends.
 2. Sign up for Databricks Free Edition and Google Cloud only (the two that do not run out quickly).
 3. Run `check_guardrails.py`, then delete the `budget.tf` file in a copy of the project and run it again. What does it report?
+
+---
+
+**Next:** [02: AWS: S3, Glue, Athena and Step Functions](02-aws-s3-glue-athena-step-functions.md)

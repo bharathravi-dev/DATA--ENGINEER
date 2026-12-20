@@ -36,3 +36,7 @@
 1. How do you tell a driver OOM from an executor OOM?
 2. Why does `collect_list` on a skewed key fail even with plenty of total cluster memory?
 3. What's `memoryOverhead` for?
+
+---
+
+**Next:** [08: Duplicate Records in the Target Table](08-duplicates-in-target.md)

@@ -51,3 +51,7 @@ Freshness checks on the output tables (Ch 20) complement this: they catch late d
 
 ## 5. Interview answer
 > "I give tasks retries with exponential backoff and an execution timeout for transient failures, but no retries on data quality gates. Final failures trigger callbacks or notifiers to Slack or PagerDuty with the run link and owner. SLAs were removed in Airflow 3; Deadline Alerts replace them, and table freshness checks catch late data end to end."
+
+---
+
+**Next:** [09: Backfills and Idempotent Tasks](09-backfills-idempotency.md)

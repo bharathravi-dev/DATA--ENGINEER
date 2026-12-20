@@ -51,3 +51,7 @@ Quick rule: key lookups at huge scale → Bigtable; relational + global + strong
 1. Why does a timestamp-first row key create a hotspot, and how do you fix it?
 2. Design a Bigtable key for "all orders of a restaurant in the last hour".
 3. When would you choose Spanner over AlloyDB?
+
+---
+
+**Next:** [13: BigQuery ML, Gemini and Newer GCP Data Features (2025–2026)](13-ai-and-2026-features.md)

@@ -57,3 +57,7 @@
 1. Why does a consumer have to be idempotent even with exactly-once delivery turned on?
 2. What did ordering cost in step 3, and when would you use one ordering key per order?
 3. A bug corrupted yesterday's processed data. How do you reprocess with Pub/Sub?
+
+---
+
+**Next:** [08: Dataflow and Apache Beam](08-dataflow-and-apache-beam.md)

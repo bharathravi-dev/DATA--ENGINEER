@@ -58,3 +58,7 @@ service principal misuse: human 'ravi' used ml_training_sp on day 60
 
 ## Interview angle
 "How would you design access control for the lakehouse?" SSO and groups for people, one managed identity per workload, roles by job function, and access derived from classification and purpose using column masks and row filters. Audit logs reviewed for unused grants and anomalies, plus just-in-time elevation for production.
+
+---
+
+**Next:** [09 · Network, Encryption and Secrets](09-network-encryption-secrets.md)

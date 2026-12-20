@@ -74,3 +74,7 @@ So big migrations use offline appliances (AWS Snowball, Azure Data Box, Google T
 2. How many 256 MB files does 40 GB/day of Parquet make, and why does it matter?
 3. Why plan Kafka partitions for future growth rather than today's throughput?
 4. How long does 500 TB take over a 10 Gbps link at 70% utilisation?
+
+---
+
+**Next:** [03: Design: A Batch Pipeline for 1 Billion Events per Day](03-batch-pipeline-1-billion-events.md)

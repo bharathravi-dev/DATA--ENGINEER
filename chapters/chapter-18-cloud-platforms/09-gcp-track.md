@@ -64,3 +64,7 @@ Looker / Looker Studio on BigQuery;  Vertex AI for ML and LLM enrichment
 
 ## 5. Interview answer
 > "On GCP the lake is GCS, Spark runs on Dataproc or Dataproc Serverless, Airflow on Composer, and BigQuery is the serverless warehouse. Streaming is Pub/Sub plus Dataflow, Google's Beam runner with event-time windows and watermarks, or a BigQuery subscription for simple loads. Workloads use service accounts with Workload Identity instead of keys, and VPC Service Controls protect against exfiltration."
+
+---
+
+**Next:** [10: Cloud Concepts Common to All: Networking, IAM, Least Privilege](10-networking-and-security-common.md)

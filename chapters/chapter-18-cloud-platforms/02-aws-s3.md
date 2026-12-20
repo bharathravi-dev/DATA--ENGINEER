@@ -63,3 +63,7 @@ Lab 11 shows the effect: 200 TB of raw files from USD 4,600 to about USD 560 a m
 
 ## 5. Interview answer
 > "S3 is a key-value object store with strong consistency, so I design keys: raw data partitioned by ingest date, curated Parquet or Delta partitioned by the columns queries filter on, files of a few hundred MB, never millions of tiny objects. Lifecycle rules move raw data to IA, Glacier and Deep Archive and expire temp data. Every lake bucket blocks public access, encrypts with KMS, denies non-TLS, has versioning with noncurrent-version expiry, and is accessed through IAM roles."
+
+---
+
+**Next:** [03: AWS IAM and EC2 Basics](03-aws-iam-ec2.md)

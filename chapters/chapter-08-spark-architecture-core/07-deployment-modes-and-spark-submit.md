@@ -124,3 +124,7 @@ It's the open-source version of Databricks autoscaling. Good for jobs with uneve
 4. Your job needs `requests` and your own `foodrun_utils` package on the executors. Give two ways to ship them.
 
 Solutions: [14-solutions.md](14-solutions.md#07-deployment-modes-and-spark-submit).
+
+---
+
+**Next:** [08: RDDs, Partitions and Lineage](08-rdds-and-partitions.md)

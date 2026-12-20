@@ -80,3 +80,7 @@ Build the model as described in `bi_tools/powerbi/README.md`, set the same slice
 2. What does `CALCULATE` do to the filter context?
 3. Why does incremental refresh need query folding?
 4. How do you make a report refresh only after the pipeline has finished?
+
+---
+
+**Next:** [06: Tableau and Looker for Data Engineers](06-tableau-and-looker.md)

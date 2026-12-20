@@ -60,3 +60,7 @@ Without the checkpoint, the query falls back to `startingOffsets=earliest` and r
 
 ## 5. Interview answer
 > "Before a batch runs, Spark writes its offset range to the checkpoint; after the sink write it writes a commit. On restart an uncommitted batch is replayed with the same offsets, and the Delta sink skips it if it was already written. In foreachBatch I get the same with txnAppId/txnVersion or a MERGE. The checkpoint must survive deploys and never be shared between queries."
+
+---
+
+**Next:** [06: Watermarking and Late Data](06-watermarks-late-data.md)

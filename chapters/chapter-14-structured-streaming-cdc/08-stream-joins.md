@@ -45,3 +45,7 @@ run 2 (later events move the watermark to 12:30, the minimum of both streams):
 
 ## 3. Interview answer
 > "Stream-static joins are stateless: each batch looks up the current dimension, but old results aren't updated if the dimension changes. Stream-stream joins buffer both sides in state; I add watermarks on both and a time-range condition so Spark can expire state, and outer-join NULL rows only appear after the watermark passes."
+
+---
+
+**Next:** [09: `foreachBatch`: MERGE a Stream into Delta](09-foreachbatch-merge.md)

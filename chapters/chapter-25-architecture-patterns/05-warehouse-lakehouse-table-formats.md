@@ -65,3 +65,7 @@ Change the context and the answer changes. With "the main engine is Trino and Sn
 
 ## Interview angle
 "Delta or Iceberg?" Don't pick a winner in general. Name the deciding factors: the main engine, how many engines must read, which catalog, and the team. Say the data files are Parquet in both, so the difference is the metadata and catalog layer. Mention interop (UniForm, XTable) as a hedge, and give the concrete lock-in you still accept.
+
+---
+
+**Next:** [06 · Batch vs Streaming, and Real-time Analytics Stores](06-batch-streaming-realtime-olap.md)

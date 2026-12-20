@@ -80,3 +80,7 @@ When something breaks: acknowledge, communicate (status note to consumers: "reve
 
 ## 7. Interview answer
 > "I separate pipeline health from data health and monitor both. Jobs write structured JSON logs with run id, partition and version, never PII; each run writes a row with counts and timings to a run table; and key metrics like last-success timestamps, rows rejected and duration go to the metrics system. Alerts are on user-facing symptoms such as stale or failed-quality tables, routed by severity so only SLO-threatening problems page, deduplicated using lineage, and each has an owner and a runbook. We review noisy alerts regularly so pages stay meaningful."
+
+---
+
+**Next:** [10: Freshness, Volume Anomalies, SLAs and SLOs for Data](10-freshness-volume-anomalies-slas-slos.md)

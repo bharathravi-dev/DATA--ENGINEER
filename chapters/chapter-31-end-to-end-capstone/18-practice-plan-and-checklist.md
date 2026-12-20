@@ -29,3 +29,7 @@
 - [ ] I ran all three failure drills and can explain the output
 - [ ] I wrote down how I'd run it on one cloud, with a rough cost
 - [ ] My README, resume bullets and 2-minute story are ready
+
+---
+
+**Next chapter:** [Chapter 32: Snowflake for Data Engineers](../chapter-32-snowflake/README.md)

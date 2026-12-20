@@ -60,3 +60,7 @@ Read the [good example](project/docs/finance_revenue_design.md) end to end. Noti
 
 ## Interview angle
 "How do you document architecture decisions?" A design doc with context, goals and non-goals, numeric requirements, at least two options compared on the same criteria, a decision with reasons, cost, risks with mitigations and a phased rollout. Decisions are kept as ADRs.
+
+---
+
+**Next:** [04 · Explaining Trade-offs to Non-technical People](04-explaining-tradeoffs-to-non-technical-people.md)

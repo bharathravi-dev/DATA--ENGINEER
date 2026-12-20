@@ -78,3 +78,7 @@ If those can't be met, keep payouts on-demand. The savings are small compared wi
 - **Reliability:** SLO 99.5% of minutes fresh; burn-rate alerts. The DR tier is tier 1, because it is money: replication with RPO 15 minutes. Today's earnings can also be rebuilt from Kafka.
 - **Classification:** earnings are confidential and linked to a rider ID. Riders see only their own data (row filter by identity). Analysts see aggregates.
 - **Cost:** a target cost per 1,000 rider-app reads, tracked on the FinOps dashboard, with a budget alert.
+
+---
+
+**Next:** [16 · Interview Questions: Non-functional Requirements](16-interview-questions.md)

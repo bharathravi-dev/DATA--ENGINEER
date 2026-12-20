@@ -21,3 +21,7 @@ Work on the gold model (`python gold/build_gold.py` first). Exercises 1–9 have
 13. Your dashboard and finance's report differ by 0.4%. List four likely causes.
 14. A dashboard has 34 visuals and takes 40 s. What do you do first?
 15. Name two ways RLS can silently show *all* rows.
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

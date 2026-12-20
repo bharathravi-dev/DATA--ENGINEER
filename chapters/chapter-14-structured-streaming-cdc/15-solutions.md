@@ -85,3 +85,7 @@ Without the time condition Spark can't know when an order can no longer match, s
 - Spark job: `processingTime="1 minute"` (meets < 5 min), `maxOffsetsPerTrigger` cap. foreachBatch: parse, drop tombstones, latest change per key by LSN, then **two** MERGEs: SCD1 `orders_current` (as lesson 12), and SCD2 `orders_history` (close current version, insert new version with valid_from = commit ts).
 - Delta layout: liquid clustering on `order_id` (MERGE locality), optionally by order date; auto-compaction for small files; CDF on for downstream.
 - Ops: monitor replication slot lag, Kafka lag, batch duration vs trigger, MERGE time; reconcile counts against the source daily.
+
+---
+
+**Next:** [16: Interview Questions](16-interview-questions.md)

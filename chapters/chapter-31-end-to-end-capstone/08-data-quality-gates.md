@@ -60,3 +60,7 @@ That's exercise 3.
 1. Why must reconciliation query Postgres rather than silver?
 2. Why is the volume check a warning?
 3. In write-audit-publish, what does "publish" do and why must it be atomic?
+
+---
+
+**Next:** [09: Orchestration with Airflow](09-orchestration-airflow.md)

@@ -84,3 +84,7 @@ For summaries or answers you can't compare exactly, a second model scores output
 1. Why can a prompt change raise overall accuracy and still be a bad change?
 2. The TF-IDF baseline scored 1.000. Why would you not conclude "we don't need an LLM" from this lab alone?
 3. How do you pick a confidence threshold, and what do you check first?
+
+---
+
+**Next:** [04: AI Functions in Warehouse SQL](04-ai-sql-functions-in-warehouses.md)

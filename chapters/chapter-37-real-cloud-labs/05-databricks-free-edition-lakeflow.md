@@ -119,3 +119,7 @@ If `CREATE CATALOG` is not allowed in your workspace, use the `workspace` catalo
 1. Add `gold_rider_on_time` (share of deliveries under 45 minutes per rider) to the pipeline. Check it against exercise 1's reference first.
 2. Change `positive_amount` to `ON VIOLATION FAIL UPDATE`, upload a file with a negative amount, run, and read the error in the event log.
 3. Add a `prod` target with `mode: production` and a different schema. What changes in names and schedules?
+
+---
+
+**Next:** [06: Snowflake Trial: Resource Monitors, COPY INTO and Dynamic Tables](06-snowflake-trial-dynamic-tables.md)

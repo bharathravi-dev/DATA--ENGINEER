@@ -70,3 +70,7 @@ Common Azure setup: ADF copies sources into ADLS bronze, then triggers a Databri
 
 ## 7. Interview answer
 > "ADF pipelines use linked services for connections, parameterized datasets for data locations, and activities like Copy, Lookup, ForEach and Databricks job. I build metadata-driven pipelines: a Lookup on a control table and a parallel ForEach of parameterized Copies, with watermarks for incremental loads. Self-hosted integration runtimes reach on-prem sources; tumbling window triggers give backfillable windows; deployment goes through Git and ARM templates per environment; secrets come from Key Vault via managed identity."
+
+---
+
+**Next:** [08: Azure Key Vault, Managed Identities, Event Hubs, Synapse/Fabric, AI Foundry](08-azure-security-streaming-fabric-ai.md)

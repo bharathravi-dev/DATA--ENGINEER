@@ -93,3 +93,7 @@
 - STAR: Situation (1–2 lines) → Task → **Action (most of the time, "I")** → Result (numbers) → what you learned.
 - Have 8 stories: challenge, failure, conflict, ownership, deadline, influence, mentoring, a mistake you fixed.
 - End with questions about the team, how success is measured, and on-call.
+
+---
+
+**Next:** [12: Master Question Index](12-master-question-index.md)

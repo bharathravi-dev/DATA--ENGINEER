@@ -112,3 +112,7 @@ Rule of thumb for a data engineer: **accept whatever row format sources send int
 4. Open the CSV in `project/work/lab01/` with `head -3`, then try `head -c 300` on the Parquet file. What do you see, and why can't you `grep` a Parquet file?
 
 Solutions: [17-solutions.md](17-solutions.md#01-row-vs-columnar-storage).
+
+---
+
+**Next:** [02: CSV, JSON, Avro, ORC, Parquet: When to Use Each](02-csv-json-avro-orc-parquet.md)

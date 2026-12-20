@@ -48,3 +48,7 @@ resp = br.converse(modelId="<model-id>", messages=[{"role": "user", "content": [
 
 ## 4. Interview answer
 > "Kinesis shards are hash ranges; the partition key chooses the shard and order holds per shard, like Kafka partitions. I pick MSK for the Kafka ecosystem and CDC, Kinesis for AWS-native consumers, Firehose to land streams into S3 as Parquet. Lambda consumers use partial batch failure responses, bisecting, retries and an on-failure destination, and write idempotently because delivery is at least once."
+
+---
+
+**Next:** [06: Azure Storage (ADLS Gen2) and Azure Databricks](06-azure-storage-databricks.md)

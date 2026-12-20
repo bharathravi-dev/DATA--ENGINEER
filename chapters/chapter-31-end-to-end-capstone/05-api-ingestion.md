@@ -53,3 +53,7 @@ With the API stopped, `bronze_api` fails 3 times, alerts, and leaves the waterma
 1. Why retry 429 but not 401?
 2. What goes wrong if the watermark is saved before the write?
 3. Why bound the request with `until`?
+
+---
+
+**Next:** [06: Silver: CDC to Current State, SCD2, Dedupe and Quarantine](06-silver-cdc-merge-scd2.md)

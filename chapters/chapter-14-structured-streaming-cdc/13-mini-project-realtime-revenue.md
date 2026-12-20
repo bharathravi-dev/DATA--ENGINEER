@@ -69,3 +69,7 @@ Reading it:
 4. Add a quarantine table for unparseable bronze rows (send a bad message and check it lands there).
 5. Make `dim_restaurants` SCD type 2 and join orders to the version valid at `event_time` (batch join in gold).
 6. Replace the stream-static join with a stream-stream join on the CDC stream: what changes for late-arriving restaurants?
+
+---
+
+**Next:** [14: Exercises](14-exercises.md)

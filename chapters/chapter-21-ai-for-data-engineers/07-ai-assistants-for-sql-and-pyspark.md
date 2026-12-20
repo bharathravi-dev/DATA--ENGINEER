@@ -72,3 +72,7 @@ Treat it exactly like Ch 9 lesson on testing: small input DataFrames, `assertDat
 2. Write three rules you'd add to the prompt for FoodRun's warehouse.
 3. Why run generated SQL under a read-only role even with a read-only parser check?
 4. What's the PySpark equivalent of the "test against trusted numbers" step?
+
+---
+
+**Next:** [08: Feature Stores and MLOps Awareness (MLflow) ➕](08-feature-stores-and-mlops.md)

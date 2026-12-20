@@ -91,3 +91,7 @@ A bad week: both SLOs are missed, which is the honest summary to give consumers 
 
 ## 7. How to talk about it
 > "I built a daily pipeline with reliability built in: freshness and same-weekday volume checks, warn/drop/fail rules with a quarantine table, and a circuit breaker that holds a day from gold when more than 5% of rows are rejected. In the test week it held two bad days, published an upstream-short day with a suspect flag, and paged only for the late file. After the upstream fix I backfilled through the same rules. Gold matched an independent recomputation cell for cell, reruns were byte-identical, gold had no raw PII, and an erasure request was verified across silver, quarantine and gold, with OpenLineage events and metrics for every run."
+
+---
+
+**Next:** [12: Exercises](12-exercises.md)

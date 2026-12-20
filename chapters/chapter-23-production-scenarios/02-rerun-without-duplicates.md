@@ -39,3 +39,7 @@ Also: design jobs so a retry of the **whole job** is safe, because that's what s
 1. Why is each Delta write safe but the job not?
 2. Name four ways to make a write idempotent.
 3. How do you clean up after a non-idempotent append already ran twice?
+
+---
+
+**Next:** [03: The Source Added, Removed or Renamed a Column](03-schema-evolution.md)

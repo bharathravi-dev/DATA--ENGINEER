@@ -45,3 +45,7 @@
 | MongoDB CDC feature | Change streams (oplog) |
 | Cassandra 5.0 index type | SAI (storage-attached index) |
 | Production replication strategy | NetworkTopologyStrategy |
+
+---
+
+**Next:** [10: Practice Plan and Checklist](10-practice-plan-and-checklist.md)

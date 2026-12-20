@@ -36,3 +36,7 @@ For example AWS Certified Solutions Architect (Associate, then Professional), Mi
 - One architecture review per month, of someone else's design.
 - Read postmortems (many companies publish them) and ask: which NFR or decision failed?
 - Teach: write up one lesson learned per month. Explaining exposes gaps.
+
+---
+
+**Next:** [10 · Mini Project: FoodRun's Data Platform Design Doc, 1,000 to 10 Million Orders a Day](10-mini-project-foodrun-design-doc.md)

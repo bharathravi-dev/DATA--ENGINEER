@@ -125,4 +125,4 @@ Tick an item only when you can do it **without looking at the notes**.
 ---
 
 **Previous chapter:** [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md)
-**Next chapter:** [Chapter 7: Lakehouse, Delta Lake & File Formats](../../DATA_ENGINEERING_ROADMAP.md#chapter-7-lakehouse-delta-lake--file-formats-) (detailed notes coming before the matching course class)
+**Next:** [22: What's New in 2026](22-whats-new-2026.md), then [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md)

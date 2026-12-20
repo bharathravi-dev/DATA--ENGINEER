@@ -32,3 +32,7 @@ repartition(4) before write            4 files,     avg 6.0 MB    (the fix at th
 1. Name three writers that create small files.
 2. Why do files remain on disk after `OPTIMIZE`?
 3. How do you choose the repartition count for a write?
+
+---
+
+**Next:** [10: Reducing Cloud Cost by 30%](10-reduce-cloud-cost.md)

@@ -38,3 +38,7 @@
 1. Add Cosmos DB (emulator) as a second source with its change feed into bronze.
 2. Rewrite the mini project's silver and gold with PySpark (lab 04 style) so it runs unchanged in a Fabric notebook.
 3. Add a KQL Real-Time Dashboard definition for lab 07's funnel and run it on a Fabric trial.
+
+---
+
+**Next chapter:** [Chapter 35: Apache Flink & Managed Streaming](../chapter-35-flink-managed-streaming/README.md)

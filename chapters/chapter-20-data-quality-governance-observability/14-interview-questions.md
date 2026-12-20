@@ -97,3 +97,7 @@ Contracts and schema checks at ingestion; warn/drop/fail rules with quarantine i
 | High-cardinality label to avoid? | user/order ids |
 | Budget for a 95% SLO over 30 days? | 1.5 bad days |
 | Freshness measured how? | Commit/landing time or max event time vs now |
+
+---
+
+**Next:** [15: Practice Plan and Checklist](15-practice-plan-and-checklist.md)

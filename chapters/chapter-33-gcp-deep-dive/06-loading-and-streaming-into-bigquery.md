@@ -45,3 +45,7 @@ The mini project builds the Pub/Sub → GCS → load → MERGE path on emulators
 1. How do you make a daily reload of one day's data idempotent with a load job?
 2. What makes the Storage Write API exactly-once, and when is the default stream enough?
 3. Why might you query files in place instead of loading them?
+
+---
+
+**Next:** [07: Pub/Sub](07-pubsub.md)

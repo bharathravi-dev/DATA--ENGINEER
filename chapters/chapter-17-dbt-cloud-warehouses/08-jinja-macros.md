@@ -102,3 +102,7 @@ In a team, keep the default behaviour in dev (each developer gets `dbt_alice_mar
 
 ## 7. Interview answer
 > "Jinja makes dbt models templates: ref and source for dependencies, var and env_var for configuration, target for environment-specific logic, loops to generate repetitive SQL. Macros are reusable functions, either returning SQL snippets or running SQL via run_query and run-operation for operational tasks like grants. I use packages like dbt_utils instead of reinventing, override generate_schema_name for environment-specific schemas, and keep Jinja light so models stay reviewable."
+
+---
+
+**Next:** [09: dbt with Databricks and Snowflake, Environments and Slim CI](09-dbt-databricks-snowflake-ci.md)

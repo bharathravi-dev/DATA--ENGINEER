@@ -89,3 +89,7 @@ Text-to-SQL assistants (Genie, Cortex Analyst, Copilot) are much more accurate o
 1. What is fan-out and how does the layer avoid it?
 2. Why is `aov` declared as a ratio of two metrics, not as `AVG(amount)`?
 3. Name three products that implement a semantic layer.
+
+---
+
+**Next:** [05: Power BI for Data Engineers](05-power-bi-for-data-engineers.md)

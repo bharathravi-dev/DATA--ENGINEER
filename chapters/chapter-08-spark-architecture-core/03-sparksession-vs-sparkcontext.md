@@ -64,3 +64,7 @@ sc = spark.sparkContext                          # the context inside it
 3. Give one real situation where `newSession()` is useful.
 
 Solutions: [14-solutions.md](14-solutions.md#03-sparksession-vs-sparkcontext).
+
+---
+
+**Next:** [04: Lazy Evaluation, Transformations, Actions and the DAG](04-lazy-evaluation-and-the-dag.md)

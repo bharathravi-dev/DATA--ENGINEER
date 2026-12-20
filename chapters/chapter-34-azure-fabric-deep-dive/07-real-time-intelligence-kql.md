@@ -85,3 +85,7 @@ KQL: high-volume append-only events, seconds of latency, time series, log search
 1. Why did 2 records stay only in `RawEvents`, and how would you alert on that?
 2. Which KQL operator replaces `ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY ts DESC) = 1`?
 3. The finance team wants exact unique users per day. Which function, and why not `dcount`?
+
+---
+
+**Next:** [08: Power BI, Direct Lake and Semantic Models](08-power-bi-direct-lake-semantic-models.md)

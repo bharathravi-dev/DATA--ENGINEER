@@ -72,3 +72,7 @@ run: failed                                   <- a DAG run fails if any leaf tas
 
 ## 5. Interview answer
 > "A DAG declares tasks and dependencies; each run creates task instances with states. By default a task runs when all upstream tasks succeeded; trigger rules change that, e.g. one_failed for alerting, all_done for cleanup, none_failed_min_one_success after a branch because skipped branches would otherwise skip the join."
+
+---
+
+**Next:** [03: Scheduling, `start_date`, `catchup`, Cron and Timetables](03-scheduling-catchup.md)

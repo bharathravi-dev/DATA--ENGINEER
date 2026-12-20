@@ -56,3 +56,7 @@ Each run builds a separate DuckDB under `work/test/`:
 
 ## 6. Interview story
 > "I built FoodRun's dbt warehouse: staging views, an SCD2 snapshot for restaurants, an incremental merge fact table and a revenue mart, with generic, custom, singular and unit tests. I verified the mart cell by cell against an independent Python calculation, which caught a real bug: the incremental fact table kept old restaurant cities after a restaurant moved, while a full refresh used the new city. I fixed it with a point-in-time join to the snapshot and added a test that incremental equals full refresh. Bad data stops the build with failing rows stored for triage, and reruns are idempotent."
+
+---
+
+**Next:** [12: Exercises](12-exercises.md)

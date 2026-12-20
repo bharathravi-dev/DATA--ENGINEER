@@ -39,3 +39,7 @@
 24. 🟡 In the mini project, why does the orders watermark use `updated_at` instead of `created_at` or `order_id`?
 25. 🔴 Implement "make it yours" #3: rebuild gold only for the dates touched by the current run, using `replaceWhere`.
 26. 🔴 Write the README results section for your Project 2 using the mini project's numbers as a template.
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

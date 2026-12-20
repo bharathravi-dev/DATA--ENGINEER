@@ -35,3 +35,7 @@ Deploy the bundle, then upload one extra JSON file containing an event with `sta
 
 **Exercise 10: the bill** *(lesson 07)*
 After any real run, find the line items for it the next day (service → usage type/SKU → resource) and compare them with `tools/cost_estimator.py`. Explain any difference of more than 2x.
+
+---
+
+**Next:** [11: Solutions](11-solutions.md)

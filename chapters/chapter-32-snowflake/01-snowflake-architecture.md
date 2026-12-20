@@ -58,3 +58,7 @@ No Snowflake account is needed for this chapter's labs: they use **fakesnow**, w
 1. Two teams complain that each other's queries slow them down. What's the Snowflake fix?
 2. Why does an `UPDATE` of one row create storage that time travel keeps?
 3. Which edition do you need for masking policies?
+
+---
+
+**Next:** [02: Loading Data: Stages, COPY INTO, Snowpipe, Streaming](02-loading-data.md)

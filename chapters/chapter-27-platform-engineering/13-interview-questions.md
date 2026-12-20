@@ -49,3 +49,7 @@ At this level interviewers want to hear how you make many teams fast **and** saf
 34. **How do you stop RAG quality regressing?** A golden question set per use case; retrieval metrics (recall@k) and graded answers as a CI gate for any change to chunking, embedder or prompts.
 35. **What guardrails does a shared AI platform provide?** PII redaction before external calls, permission-aware retrieval, screening retrieved text for injected instructions, output checks, limits on what tools the model may call, logging.
 36. **How do you control LLM costs?** Route easy tasks to small models, cache, trim context, batch offline work, meter and cap per-team budgets through a gateway.
+
+---
+
+**Next:** [14 · Practice Plan and Checklist](14-practice-plan-and-checklist.md)

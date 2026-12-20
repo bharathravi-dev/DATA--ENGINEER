@@ -110,3 +110,7 @@ Alternatives: a catalog per domain (`orders`, `riders`, `payments`) with layer s
 4. Write three "guarantee" sentences for `gold.daily_city_revenue`.
 
 Solutions: [17-solutions.md](17-solutions.md#13-medallion-architecture).
+
+---
+
+**Next:** [14: Apache Iceberg, Apache Hudi, and Choosing a Table Format](14-iceberg-hudi-and-choosing-a-format.md)

@@ -131,3 +131,7 @@ Add `input("Press Enter to finish")` just before `spark.stop()` in the app, run 
 
 ## What to put in your portfolio
 The four-run table above with your own numbers, the `spark-submit` command, and two sentences each on why runs 2 and 3 were slower and how AQE fixed run 3.
+
+---
+
+**Next:** [13: Practice Exercises](13-exercises.md)

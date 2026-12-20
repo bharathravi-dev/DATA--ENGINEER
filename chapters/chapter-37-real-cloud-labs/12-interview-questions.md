@@ -130,3 +130,7 @@ Evidence (run history, matching results, the bill, the teardown), measured numbe
 | Only budget that stops compute | Snowflake resource monitor |
 | Glue 5.1 Spark version | 3.5.6 |
 | Databricks bundles' new name | Declarative Automation Bundles |
+
+---
+
+**Next:** [13: Practice Plan and Checklist](13-practice-plan-and-checklist.md)

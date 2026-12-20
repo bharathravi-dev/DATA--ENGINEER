@@ -49,3 +49,7 @@ The late file refunded 6 delivered orders, added 20 new ones and repeated 5 old 
 
 ## 5. Resume bullet
 "Built an incremental Snowflake pipeline (stages, COPY INTO, VARIANT/FLATTEN, QUALIFY + MERGE, streams and tasks, dynamic tables) that handles late and duplicate events idempotently, verified against an independent Python reconciliation."
+
+---
+
+**Next:** [14: Exercises](14-exercises.md)

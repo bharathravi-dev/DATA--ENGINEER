@@ -22,3 +22,7 @@ Then switch to the 30/14/7-day plan in lesson 13 when a date is fixed.
 - [ ] My resume, LinkedIn and recruiter-screen answers are ready
 - [ ] I have a researched pay range (walk-away, target, stretch)
 - [ ] I ran at least two full mock loops with a debrief
+
+---
+
+**Next chapter:** [Chapter 30: BI, Reporting & Dashboards](../chapter-30-bi-reporting-dashboards/README.md)

@@ -35,3 +35,7 @@
 
 ## Practice (LeetCode names)
 Valid Parentheses (20), Min Stack (155), Evaluate Reverse Polish Notation (150), Daily Temperatures (739), Next Greater Element I (496), Implement Queue using Stacks (232), Simplify Path (71), Car Fleet (853), Largest Rectangle in Histogram (84, stretch), Merge k Sorted Lists (23), Course Schedule (207), Course Schedule II (210), Task Scheduler (621), Find Median from Data Stream (295), Last Stone Weight (1046).
+
+---
+
+**Next:** [06: Data Engineering Coding Problems](06-data-engineering-coding-problems.md)

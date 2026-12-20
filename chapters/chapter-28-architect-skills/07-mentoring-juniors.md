@@ -46,3 +46,7 @@ The rules behind it:
 
 ## Interview angle
 "How do you develop junior engineers?" A skills matrix agreed with them, two focus areas at a time tied to real work, reviews written to teach, stretch tasks with a safety net, and regular check-ins. Show one example of someone you helped grow.
+
+---
+
+**Next:** [08 · Working with Stakeholders, Including Saying "No" with Reasons](08-stakeholders-and-saying-no.md)

@@ -14,3 +14,7 @@ Run `./infra/up.sh` and `./run_demo.sh 7` first. Exercises 1, 2, 4, 5 and 9 have
 | 8 | 🔴 | Make bronze and silver run **continuously** with 1-minute freshness. What changes in code, orchestration, cost and the quality gate? | 04, 09 |
 | 9 | 🟡 | Compute **Kafka consumer lag** for the bronze stream from its checkpoint and the topic end offsets. After a run, lag should be 0. | 12 |
 | 10 | 🔴 | Write a one-page design for running this on one cloud of your choice: services, network and security, IaC, cost estimate, and what you'd drop at small scale. | 13 |
+
+---
+
+**Next:** [16: Solutions](16-solutions.md)

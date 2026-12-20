@@ -39,3 +39,7 @@ module.riders_shifts         PASS
 ## Check yourself
 - Why does `riders.shifts` use `shift_id` as the key and not `rider_id`? (Try `rider_id`: the Silver dedupe silently keeps one shift per rider. That is why the key is declared in the descriptor and checked.)
 - Which failures in the report could a machine fix, and which need a person?
+
+---
+
+**Next:** [11 · Exercises](11-exercises.md)

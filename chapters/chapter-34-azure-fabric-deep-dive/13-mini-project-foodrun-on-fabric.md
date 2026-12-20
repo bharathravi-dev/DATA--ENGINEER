@@ -66,3 +66,7 @@ Read it like an on-call engineer:
 
 ## 5. Interview story
 "I built an incremental lakehouse on Fabric patterns: change tracking from SQL Server into bronze, MERGE into silver including hard deletes, gold aggregates loaded into a warehouse with row-level security, plus an Event Hubs → KQL path for real-time funnels. I proved rerun-safety and reconciliation automatically: source, gold and warehouse matched to the rupee after two days of refunds and deletes, and a checkpoint bug that replayed events was caught by the distinct-count check."
+
+---
+
+**Next:** [14: Exercises](14-exercises.md)

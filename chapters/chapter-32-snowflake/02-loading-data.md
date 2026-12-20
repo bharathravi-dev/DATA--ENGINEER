@@ -56,3 +56,7 @@ Check what happened with `COPY_HISTORY` / `LOAD_HISTORY`.
 1. A COPY job retried after a timeout. Will it double-load? Why?
 2. 2 million 10 KB files land every day. What's wrong and how do you fix it?
 3. When would you pick Snowpipe Streaming over Snowpipe?
+
+---
+
+**Next:** [03: Semi-Structured Data: VARIANT and FLATTEN](03-semi-structured-data.md)

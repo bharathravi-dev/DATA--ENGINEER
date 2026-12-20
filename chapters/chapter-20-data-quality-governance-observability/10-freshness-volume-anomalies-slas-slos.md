@@ -84,3 +84,7 @@ alerts (lesson 09)          -> routed by severity, deduplicated, with runbooks
 
 ## 6. Interview answer
 > "For each important table I monitor freshness from commit or landing time, volume against a same-weekday median so weekly seasonality doesn't cause noise, and a few distribution statistics per key column. In my FoodRun lab an upstream outage produced a valid but 60%-short file that passed every row rule and was caught only by the volume monitor. Then I agree SLOs with consumers, for example 95% of days fresh by 06:00, compute the SLI from the run table, and use the error budget: when it's spent, reliability work comes before features, and we alert on burn rate instead of on every blip."
+
+---
+
+**Next:** [11: Mini Project: FoodRun Data Reliability](11-mini-project-foodrun-data-reliability.md)

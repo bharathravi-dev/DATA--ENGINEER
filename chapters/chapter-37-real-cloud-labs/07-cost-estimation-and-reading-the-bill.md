@@ -102,3 +102,7 @@ That is Chapter 26's FinOps lesson made concrete.
 1. Change `composer3_small_idle_dcu` in `prices.yaml` after checking the Composer pricing page for the real size of a small environment. Re-run. How far off was the assumption?
 2. Add Glue job minutes as a function of data size to `aws_run` (say 1 minute per 5 GB, minimum 1). Re-run at 50 GB.
 3. Find one line item on a real bill (any account you have) and trace it to the resource that caused it.
+
+---
+
+**Next:** [08: Proving It: Portfolio Evidence and Interview Stories](08-proving-it-portfolio-and-interview-stories.md)

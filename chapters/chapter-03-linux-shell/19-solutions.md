@@ -614,3 +614,7 @@ $ cd ../..
 ```console
 $ rm -rf sol
 ```
+
+---
+
+**Next:** [20: Linux, Shell & Git Interview Questions (with answers)](20-interview-questions.md)

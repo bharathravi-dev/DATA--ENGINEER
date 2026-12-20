@@ -129,3 +129,7 @@ Production pattern: `dbt source freshness` → `dbt build` (fail = stop and aler
 
 ## 7. Interview answer
 > "The project is warehouse-agnostic; profiles.yml targets point to Snowflake, Databricks or BigQuery, and adapter configs set things like clustering or Delta options. I separate dev, CI and prod by database and schema, with service credentials from a secret store. CI is slim: compare against prod's manifest, build state:modified+ with --defer into a zero-copy clone, run tests and linting. Production runs freshness checks, then dbt build from an orchestrator, and stores the artifacts for the next CI run and for observability."
+
+---
+
+**Next:** [10: Ingestion Tools: Fivetran, Airbyte, AWS Glue, Azure Data Factory](10-ingestion-tools.md)

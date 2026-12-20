@@ -55,3 +55,7 @@ Keep environment differences (lakehouse IDs, connection strings) in **parameter 
 1. What does a deployment rule do, and what would break without it?
 2. Where do you look first when a notebook run says "session failed to start"?
 3. How do you version a Warehouse schema?
+
+---
+
+**Next:** [11: Azure Databricks, Synapse and ADF in the Fabric Era](11-azure-databricks-synapse-adf.md)

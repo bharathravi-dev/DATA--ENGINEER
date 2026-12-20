@@ -208,3 +208,7 @@ Lesson: filter on raw columns (`status = 'DELIVERED'`), normalise data on write,
 **Lesson 13.** (2) Exercise 23. (3) Once per task (per partition): 4 sleeps with 4 partitions, not one per batch.
 
 **Lesson 14.** (3) `test_latest_per_order_keeps_newest_update` fails with a `[DIFFERENT_ROWS]` diff showing `DELIVERED` instead of `CANCELLED` for order 1.
+
+---
+
+**Next:** [18: Interview Questions](18-interview-questions.md)

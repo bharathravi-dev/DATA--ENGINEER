@@ -37,3 +37,7 @@ Arrays, two pointers, windows, stacks, binary search, sorting, heaps and DE-styl
 
 ## 4. When you're stuck on a pattern
 Re-read the lesson, re-solve the ✓ problems from this chapter without looking, then do three new ones of that pattern in a row.
+
+---
+
+**Next:** [08: Behavioral Rounds and the STAR Format](08-behavioral-star.md)

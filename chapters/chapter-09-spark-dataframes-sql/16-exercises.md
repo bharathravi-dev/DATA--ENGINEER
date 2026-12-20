@@ -51,3 +51,7 @@ Difficulty: 🟢 warm-up · 🟡 needs thought · 🔴 interview-level
 - B1. Extend the mini project with a `suspicious items` rule (items > 20) and a test.
 - B2. Rewrite `city_daily` in Spark SQL and add a test that both versions return the same rows (`assertDataFrameEqual`).
 - B3. Write a pandas UDF (`Iterator[pd.Series]`) that loads a fake model once per task and scores each order.
+
+---
+
+**Next:** [17: Solutions](17-solutions.md)

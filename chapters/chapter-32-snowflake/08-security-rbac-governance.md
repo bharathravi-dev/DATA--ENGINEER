@@ -56,3 +56,7 @@ Network policies (IP allow lists), private connectivity (PrivateLink), SSO (SAML
 1. Why does a Snowflake error say "does not exist or not authorized" instead of "access denied"?
 2. Where should the list of cities each manager can see live?
 3. What's the risk of a policy using `CURRENT_ROLE()` versus `IS_ROLE_IN_SESSION()`?
+
+---
+
+**Next:** [09: Time Travel, Cloning and Data Sharing](09-time-travel-cloning-sharing.md)

@@ -126,3 +126,7 @@ Interview line: **"A single large gzipped CSV kills parallelism; ask the source 
 4. Your team runs Trino on top of Hive tables stored as ORC. A new team joins with Spark and Delta. Which format would you standardise on for new tables, and what would you do with the old ones?
 
 Solutions: [17-solutions.md](17-solutions.md#02-csv-json-avro-orc-parquet).
+
+---
+
+**Next:** [03: Inside a Parquet File](03-parquet-internals.md)

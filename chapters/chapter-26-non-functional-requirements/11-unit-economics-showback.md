@@ -61,3 +61,7 @@ Alert on the **forecast**, not on actual spend. A forecast alert on day 14 leave
 
 ## Interview angle
 "How do you control data platform cost?" Tags enforced at creation, showback per team with written allocation rules (chargeback later), unit economics tracked over time (cost per 1,000 orders, per TB, per query), and forecast-based budget alerts. Give an example where a unit cost rose and what caused it.
+
+---
+
+**Next:** [12 · Cost Architecture 2: The Levers and the Guardrails](12-cost-levers-and-guardrails.md)

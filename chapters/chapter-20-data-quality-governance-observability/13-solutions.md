@@ -154,3 +154,7 @@ A 99% monthly target allows 0.3 bad days, so a single late day blows the budget 
 | Completeness: 98% of days within ±15% of the same-weekday baseline, or explained | days not flagged (or flagged and annotated) / days | volume monitor results |
 
 **22.** Personal. Postmortem template: what happened (impact on whom, for how long), timeline, root cause, what detected it (and how it could have been detected earlier), action items with owners.
+
+---
+
+**Next:** [14: Interview Questions](14-interview-questions.md)

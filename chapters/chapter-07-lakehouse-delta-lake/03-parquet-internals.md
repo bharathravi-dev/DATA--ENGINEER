@@ -156,3 +156,7 @@ That's the whole idea behind Delta's `ZORDER` and liquid clustering (lessons 10�
 4. Explain to a non-technical friend why a 47× smaller `city` column doesn't make the whole file 47× smaller.
 
 Solutions: [17-solutions.md](17-solutions.md#03-parquet-internals).
+
+---
+
+**Next:** [04: Compression: Snappy, LZ4, GZIP, ZSTD](04-compression.md)

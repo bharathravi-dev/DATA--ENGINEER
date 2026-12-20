@@ -56,3 +56,7 @@ About a minute, no Docker needed. The Airflow check uses Airflow's own venv (`AI
 1. Which layer would catch a MERGE that ignores the LSN guard? Which would catch a join that duplicates orders?
 2. Why isn't the e2e job run on every PR?
 3. What is "slim CI" in dbt and why does it matter at 500 models?
+
+---
+
+**Next:** [12: Observability and Failure Drills](12-observability-and-failure-drills.md)

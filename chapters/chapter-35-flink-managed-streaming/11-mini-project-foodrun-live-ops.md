@@ -56,3 +56,7 @@ The first version computed alerts with a Python `KeyedProcessFunction` inside th
 
 ## 6. Interview story
 "I built a live-operations pipeline in Flink SQL: Kafka order events with duplicates, out-of-order and late data; deduplication by event id; event-time windows with exactly-once Kafka output; a Paimon primary-key table that resolves out-of-order updates by event time; and SLA alerts via an interval left join. Every output was reconciled against an independent Python computation. I also proved recovery on a real cluster: killing a TaskManager mid-transaction left read-committed consumers with each event exactly once."
+
+---
+
+**Next:** [12: Exercises](12-exercises.md)

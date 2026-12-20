@@ -68,3 +68,7 @@ Stages map to SQL: `$match` = WHERE, `$group` = GROUP BY, `$project` = SELECT, `
 
 ## 7. Interview answer
 > "MongoDB stores flexible JSON documents: I embed bounded data that's read together, reference unbounded data, and use aggregation pipelines for analytics-style queries; change streams or Debezium get it into the lake. Redis is an in-memory key-value store with data structures: caching with TTLs, counters, leaderboards with sorted sets, rate limiting; it's fast but RAM-bound and not a system of record by default."
+
+---
+
+**Next:** [06: Mini Project: FoodRun Order Tracking on Cassandra](06-mini-project-order-tracking.md)

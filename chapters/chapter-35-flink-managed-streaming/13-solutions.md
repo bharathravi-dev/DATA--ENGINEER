@@ -83,3 +83,7 @@ State keyed by `city` can't be reused for `city, zone`. Run the new job **in par
 
 ## 12. Real cloud
 Not run here. Expect the same window counts as lab 03 for the same watermark, since the data is seeded; differences point at watermark settings or time zones. Cost example: a 2-KPU MSF application ≈ 3 KPU × 730 h a month at the regional KPU price; compare with Confluent Flink CFU-minutes actually used. Delete the application or compute pool afterwards.
+
+---
+
+**Next:** [14: Interview Questions](14-interview-questions.md)

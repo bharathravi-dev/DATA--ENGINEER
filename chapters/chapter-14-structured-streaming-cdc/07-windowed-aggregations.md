@@ -35,3 +35,7 @@ Sessions merge when a new event falls within the gap of an existing one, so a se
 
 ## 4. Interview answer
 > "Tumbling windows are fixed buckets, sliding windows overlap so one event counts in several, and session windows close after a gap of inactivity. All are stateful, so I add a watermark so finished windows are emitted in append mode and their state is cleaned up."
+
+---
+
+**Next:** [08: Stream-static and Stream-stream Joins](08-stream-joins.md)

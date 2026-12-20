@@ -64,3 +64,7 @@ Rules of thumb: partitions under ~100 MB and ~100k rows; avoid hot partitions (o
 
 ## 6. Interview answer
 > "I list the queries first and design one table per query, choosing the partition key from the equality filter and clustering columns from the sort and range. Data is duplicated across tables and written together with a logged batch. I check partition size and add a time bucket for unbounded keys. I avoid ALLOW FILTERING and secondary indexes on the hot path."
+
+---
+
+**Next:** [04: Consistency Levels](04-consistency-levels.md)

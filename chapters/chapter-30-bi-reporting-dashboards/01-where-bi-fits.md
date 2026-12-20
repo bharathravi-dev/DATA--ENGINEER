@@ -59,3 +59,7 @@ The FoodRun app data from Ch 29, modeled into a **star schema** (lesson 03), a *
 1. Name the layers between Gold tables and a dashboard user.
 2. Import vs DirectQuery: which is fresher, and which is usually faster?
 3. Why does the BI tool matter less than the model and metric definitions?
+
+---
+
+**Next:** [02: KPI and Metric Design](02-kpi-and-metric-design.md)

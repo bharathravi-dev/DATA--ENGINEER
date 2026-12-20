@@ -68,3 +68,7 @@ Data fabric is a **technology-led** idea, promoted mostly by analysts and vendor
 
 ## Interview angle
 "Would you implement data mesh here?" Start with the bottleneck, not the buzzword. Ask how many domains there are, whether they have data skills, whether a platform exists, and how long the queue is. If mesh fits, name the four principles and show what "federated governance" means in practice: policies as code that block publishing (lab 03). If it doesn't fit, say hub-and-spoke and explain why.
+
+---
+
+**Next:** [04 · Event-Driven Architecture, Event Sourcing and CQRS](04-event-driven-event-sourcing-cqrs.md)

@@ -64,3 +64,7 @@ Region failover restarts only the tasks connected to the failed one (pipelined r
 1. Why did a read_uncommitted consumer see 140 extra rows?
 2. You change a job's parallelism from 4 to 8. Checkpoint or savepoint, and what limits how far you can scale?
 3. Your Flink job writes to Postgres with plain INSERTs. Is it exactly-once? How would you fix it?
+
+---
+
+**Next:** [06: Flink SQL: Changelogs, Deduplication and Streaming Joins](06-flink-sql-changelogs-joins.md)

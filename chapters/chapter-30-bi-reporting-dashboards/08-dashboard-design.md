@@ -62,3 +62,7 @@ Write the 3–5 questions at the top of your design doc. If a chart doesn't answ
 1. Where does the eye go first, and what belongs there?
 2. Why is a dual-axis chart misleading? What do you do instead?
 3. Why is the cancellation-rate tile red when it goes up?
+
+---
+
+**Next:** [09: Dashboard Performance](09-dashboard-performance.md)

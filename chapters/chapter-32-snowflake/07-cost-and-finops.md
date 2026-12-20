@@ -52,3 +52,7 @@ And one nightly job that takes 2 hours on XS:
 1. Why is an XL warehouse about as cheap as an XS for a 2-hour scan, but 11× more for the dashboards?
 2. What's the minimum charge for a 5-second query on a suspended warehouse?
 3. Name three places storage cost hides.
+
+---
+
+**Next:** [08: Security, RBAC and Governance](08-security-rbac-governance.md)

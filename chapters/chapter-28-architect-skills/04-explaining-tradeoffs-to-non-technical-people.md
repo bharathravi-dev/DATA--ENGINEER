@@ -50,3 +50,7 @@ The lab computes Flesch reading ease: 60 or more is plain English; below 30 read
 
 ## Interview angle
 "How would you explain this design to a non-technical executive?" Lead with their goal, give two or three options with money, time and risk, recommend one with the main reason, say what would change your mind, and avoid jargon. Then show the one-line version.
+
+---
+
+**Next:** [05 · Estimating Effort and Planning a Phased Delivery Roadmap](05-estimation-and-phased-roadmaps.md)

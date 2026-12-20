@@ -77,3 +77,7 @@ An **agent** is an LLM in a loop that can call tools (search, run SQL, call an A
 2. Retrieval recall is 0.95 but only 70% of answers are correct. Where do you look?
 3. Why is "filter in the prompt" not access control?
 4. Give two reasons to prefer RAG over fine-tuning for a policy assistant.
+
+---
+
+**Next:** [03: Data Engineering for AI: Preparing Unstructured Data](03-unstructured-data-prep.md)

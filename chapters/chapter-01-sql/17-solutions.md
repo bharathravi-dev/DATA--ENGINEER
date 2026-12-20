@@ -860,3 +860,7 @@ LIMIT 3;
 -- Ghee Roast Dosa scores highest of all (0.880) but costs ₹120, so the filter drops it.
 ```
 The plain-SQL version reads every row. Qdrant and pgvector (with an HNSW index) jump to the nearest neighbours instead, which is what makes search over millions of vectors fast. The `price <= 100` part is a *payload filter* in Qdrant and an ordinary `WHERE` in pgvector. The same three dishes come back from Qdrant and pgvector, but in a different order: cosine ignores a vector's length, so Pongal (0.997) edges past Idli Vada (0.993). A dot product rewards longer vectors too. Pick the measure your embedding model was trained for (most text models: cosine).
+
+---
+
+**Next:** [18: SQL & Database Interview Questions (with answers)](18-interview-questions.md)

@@ -132,3 +132,7 @@ When minutes of latency are fine (scheduled batch or micro-batch is cheaper and 
 | AWS MSF unit? | KPU (1 vCPU, 4 GB) |
 | Confluent Flink unit? | CFU, billed per minute |
 | Spark version with real-time mode? | 4.1 |
+
+---
+
+**Next:** [15: Practice Plan and Checklist](15-practice-plan-and-checklist.md)

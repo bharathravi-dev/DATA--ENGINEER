@@ -32,3 +32,7 @@ Interview angle: Iceberg v3 is the big one. Be able to explain why open table fo
 - [Snowflake Summit 2026 announcements (Atlan summary)](https://atlan.com/know/snowflake/summit-2026-announcements/)
 - [One year of Fusion (dbt Labs)](https://www.getdbt.com/fusion-in-bloom) · [Fusion releases](https://docs.getdbt.com/docs/fusion/fusion-releases)
 - [Fivetran acquires Tobiko Data](https://www.fivetran.com/blog/fivetran-acquires-tobiko-data-to-power-enterprise-grade-transformations) · [Fivetran and dbt Labs merge (TechTarget)](https://www.techtarget.com/searchdatamanagement/news/366632699/Fivetran-DBT-Labs-merge-to-add-complementary-capabilities)
+
+---
+
+**Next chapter:** [Chapter 18: Cloud Platform, Pick ONE and Go Deep 🎓](../chapter-18-cloud-platforms/README.md)

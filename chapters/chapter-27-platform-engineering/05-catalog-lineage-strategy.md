@@ -47,3 +47,7 @@ Lineage is 100% because machines produce it. The rest depends on people, so make
 
 ## Interview angle
 "How would you roll out a data catalog?" Choose a catalog that enforces access where the data lives, collect lineage automatically from jobs, make metadata mandatory in the publishing path, certify Gold, and measure coverage. Use lineage for impact analysis and safe deprecation.
+
+---
+
+**Next:** [06 · Multi-cloud and Hybrid: When It's Worth It](06-multi-cloud-hybrid.md)

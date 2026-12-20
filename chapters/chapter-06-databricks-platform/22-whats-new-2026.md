@@ -36,3 +36,7 @@
 - [Databricks Data + AI Summit 2026 announcements (Atlan summary)](https://atlan.com/know/ai-agent/databricks/databricks-data-ai-summit-2026-announcements/)
 - [Lakeflow Spark Declarative Pipelines release notes 2026](https://docs.databricks.com/gcp/pt/release-notes/dlt/2026)
 - [Databricks product release notes, May 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/may.md)
+
+---
+
+**Next chapter:** [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md)

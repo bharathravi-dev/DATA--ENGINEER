@@ -55,3 +55,7 @@ Phases make value arrive early, let you learn and re-plan, and give stakeholders
 
 ## Interview angle
 "How long will the migration take?" Break it down, give three-point estimates, find the critical path, give a range (P50 and P85) for a stated team size, and deliver in phases that each give a user something. Explain why more people don't shorten the critical path.
+
+---
+
+**Next:** [06 · Reviewing Other Engineers' Designs and Code](06-reviewing-designs-and-code.md)

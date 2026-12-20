@@ -139,3 +139,7 @@ Ingest to bronze; redact PII; incremental selection of unlabelled tickets; dedup
 | Gateway status when budget is exhausted (lab 07)? | 402 |
 | Safer alternative to `NOT IN (subquery)`? | `NOT EXISTS` |
 | Overwrite only touched partitions in Spark? | `spark.sql.sources.partitionOverwriteMode=dynamic` |
+
+---
+
+**Next:** [14: Practice Plan and Checklist](14-practice-plan-and-checklist.md)

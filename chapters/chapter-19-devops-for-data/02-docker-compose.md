@@ -112,3 +112,7 @@ Compose runs containers on **one machine**. It has no self-healing across nodes,
 
 ## 6. Interview answer
 > "I use Compose for local development and integration tests. Each dependency is a service with a healthcheck, the app waits with `condition: service_healthy`, services find each other by name on the compose network, data lives in named volumes and secrets come from files that aren't committed. For FoodRun the ETL image ran against Postgres twice with the same result because the load is an upsert, and the integration tests ran inside the same network. Compose is single-host, so production runs on Kubernetes or a managed service."
+
+---
+
+**Next:** [03: Kubernetes for Data Engineers (Awareness Level)](03-kubernetes-awareness.md)

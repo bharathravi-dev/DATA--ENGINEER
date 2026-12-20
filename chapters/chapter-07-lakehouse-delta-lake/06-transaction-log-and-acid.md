@@ -179,3 +179,7 @@ Delta transactions are **per table**. Updating two tables "together" is two sepa
 4. Why does Delta not need a database server to coordinate writers, while Hive ACID (Ch 5) needed the metastore's lock manager?
 
 Solutions: [17-solutions.md](17-solutions.md#06-the-transaction-log).
+
+---
+
+**Next:** [07: Time Travel and RESTORE](07-time-travel-and-restore.md)

@@ -91,3 +91,7 @@ Parse once into typed columns or VARIANT in silver; promote hot fields; avoid re
 
 **30. When would you keep nested data instead of flattening?**
 When consumers want documents (APIs, NoSQL), when arrays are naturally part of the row (addons on a line), when the schema varies (VARIANT/map), or to avoid exploding huge arrays. Parquet/Delta handle nested types efficiently.
+
+---
+
+**Next:** [14: Practice Plan and Checklist](14-practice-plan-and-checklist.md)

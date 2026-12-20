@@ -198,3 +198,7 @@ On Databricks, Lakeflow's `AUTO CDC ... STORED AS SCD TYPE 2` (Ch 6 lesson 15) a
 5. Explain, in two sentences, why the SCD2 `MERGE` needs the `UNION ALL` with a `NULL` key.
 
 Solutions: [17-solutions.md](17-solutions.md#08-update-delete-merge).
+
+---
+
+**Next:** [09: Schema Enforcement and Schema Evolution](09-schema-enforcement-and-evolution.md)

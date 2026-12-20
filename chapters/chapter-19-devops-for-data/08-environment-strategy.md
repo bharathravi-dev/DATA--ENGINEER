@@ -77,3 +77,7 @@ Solutions exercise 20 checks a simple version of the rule "promote a digest only
 
 ## 8. Interview answer
 > "We have dev, test and prod in separate accounts. Everything goes through trunk-based development: PRs with required checks, merge to main, build the artifact once with an immutable tag, deploy it automatically to dev and test, and promote the same digest to prod after a smoke test, data tests and a human approval on the plan. Environments differ only in configuration from variables and targets, secrets come from each environment's secret manager through workload identities, and prod is read-only for humans. Rollback means redeploying the previous artifact, and for data we rely on idempotent loads, time travel and expand-migrate-contract schema changes."
+
+---
+
+**Next:** [09: Mini Project: FoodRun Release Pipeline](09-mini-project-release-pipeline.md)

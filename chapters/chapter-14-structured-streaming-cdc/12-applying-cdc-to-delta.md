@@ -93,3 +93,7 @@ It handles out-of-order events, multiple changes per key and deletes for you.
 
 ## 6. Interview answer
 > "I stream the Debezium topic with foreachBatch. Each batch: drop tombstones, keep the latest change per key by LSN, then MERGE: delete when op is d, update only if the LSN is newer than the stored one, insert otherwise. That handles re-delivery and out-of-order events. I enable change data feed on the table so downstream jobs process only changes. On Databricks, APPLY CHANGES or AUTO CDC does the same declaratively, including SCD type 2."
+
+---
+
+**Next:** [13: Mini Project: FoodRun Real-time Revenue with CDC](13-mini-project-realtime-revenue.md)

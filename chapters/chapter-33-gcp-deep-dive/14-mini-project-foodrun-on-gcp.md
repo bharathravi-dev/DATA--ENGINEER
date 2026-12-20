@@ -70,3 +70,7 @@ See [gcp_real/pubsub_to_bigquery.sh](project/gcp_real/pubsub_to_bigquery.sh) and
 
 ## 6. Resume bullet
 "Built an event pipeline on GCP patterns (Pub/Sub → Cloud Storage → BigQuery) with dead-letter handling, event-id deduplication and MERGE-based late-change handling; verified exactly-once results under duplicate publishes and consumer crashes with automated reconciliation."
+
+---
+
+**Next:** [15: Exercises](15-exercises.md)

@@ -55,3 +55,7 @@ Neither is wrong; they answer different questions. Keep SCD2 with a current flag
 2. Why does the SCD2 join need non-overlapping, gap-free ranges?
 3. Give two definitions of revenue and say where you'd define them once.
 4. What two reconciliations would you run every load?
+
+---
+
+**Next:** [07: Design: A Real-Time Fraud Detection Pipeline](07-realtime-fraud-detection.md)

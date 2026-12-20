@@ -59,3 +59,7 @@ Ch 21 lesson 07 covers AI assistants for SQL and PySpark in depth, and Ch 36 (wh
 1. What five steps make up the verify loop?
 2. Why does A4 pass on the full data but fail for one restaurant?
 3. What do you ask at the start of a round about AI use?
+
+---
+
+**Next:** [10: Resume, LinkedIn and the Recruiter Screen](10-resume-linkedin-recruiter-screen.md)

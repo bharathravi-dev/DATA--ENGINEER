@@ -44,3 +44,7 @@ Ten DAGs × 20 poke sensors waiting 3 hours = 200 worker slots blocked: the clas
 
 ## 5. Interview answer
 > "Poke sensors hold a worker slot while they sleep, reschedule mode frees it between checks, and deferrable operators hand the wait to the triggerer, which runs thousands of async waits in one process. For long waits I use deferrable operators with a timeout, or replace the sensor with asset-based scheduling or an API trigger from the upstream system."
+
+---
+
+**Next:** [06: The TaskFlow API (`@dag`, `@task`)](06-taskflow-api.md)

@@ -64,3 +64,7 @@ The mini project (lesson 13) checks these automatically from `nfr_spec.yaml`.
 
 ## Interview angle
 "Size this pipeline." List the streams, measure or state bytes per event, show the chain with units, and include replicas, retention and layer copies. Then say which stream dominates and what you'd measure first in production to correct the estimate.
+
+---
+
+**Next:** [02 · Throughput, Latency and Freshness Targets](02-throughput-latency-freshness.md)

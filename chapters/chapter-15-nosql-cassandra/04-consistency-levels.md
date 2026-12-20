@@ -64,3 +64,7 @@ latency: plain write 6.3 ms vs LWT 24.5 ms (Paxos needs ~4 round trips)
 
 ## 6. Interview answer
 > "Consistency is per request. With RF 3, LOCAL_QUORUM writes and reads give strong consistency because R plus W is greater than RF and they always overlap, while tolerating one replica down. ONE is faster but can return stale data. Hinted handoff and read repair fix replicas during normal operation, and regular nodetool repair within gc_grace_seconds is required. For compare-and-set I use lightweight transactions, which are about four times slower."
+
+---
+
+**Next:** [05: MongoDB and Redis Basics](05-mongodb-redis-basics.md)

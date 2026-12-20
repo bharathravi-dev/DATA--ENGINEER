@@ -64,3 +64,7 @@ Real output (also in [results/intake_report.md](project/results/intake_report.md
 
 ## What to say in an interview
 "I built an intake pipeline for partner files: Excel reports with merged headers and subtotals, a cp1252 CSV and a fixed-width settlement file over SFTP. Every file is reconciled against its own control totals, card numbers in free text are masked with a Luhn scan before storage, and nothing is published unless all checks pass. Loads carry a load id and go into a hash-chained log, so audit can see who loaded what and which checks passed."
+
+---
+
+**Next:** [08: Exercises](08-exercises.md)

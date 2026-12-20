@@ -65,3 +65,7 @@ resource "aws_vpc_endpoint" "s3" {
 
 ## 5. Interview answer
 > "I keep compute in private subnets without public IPs and reach storage and databases over private endpoints with private DNS, then disable public network access on those services. Identity is per-workload roles or managed identities with least privilege, catalog-level grants for people, separate accounts or subscriptions per environment, and no long-lived keys. Encryption at rest with customer-managed keys where required, TLS enforced, and audit logs centralized with alerts."
+
+---
+
+**Next:** [11: Cost Optimization](11-cost-optimization.md)

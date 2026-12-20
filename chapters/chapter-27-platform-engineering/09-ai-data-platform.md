@@ -63,3 +63,7 @@ The levers, in order of usual impact: **route** easy tasks to a small model, **c
 
 ## Interview angle
 "How would you build a platform for RAG applications across the company?" Shared ingestion and embedding pipelines with hash-based incremental refresh, a vector store with permission-aware retrieval, an evaluation harness that gates changes, guardrails as a service, and an LLM gateway with routing, caching, logging and per-team budgets.
+
+---
+
+**Next:** [10 · Mini Project: The FoodRun Data Platform Blueprint](10-mini-project-foodrun-platform-blueprint.md)

@@ -71,3 +71,7 @@ Paimon details used in this chapter:
 1. Why did the job fail on the first UPDATE, and what are the two fixes?
 2. How does Paimon decide which row wins when two updates for an order arrive out of order?
 3. FoodRun wants Postgres orders in the lake within 2 minutes *and* in Elasticsearch and Redis. Direct Flink CDC or Kafka in the middle?
+
+---
+
+**Next:** [08: Running Flink in Production](08-operations-and-tuning.md)

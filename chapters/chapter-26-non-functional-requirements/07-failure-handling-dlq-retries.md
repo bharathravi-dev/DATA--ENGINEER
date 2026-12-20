@@ -58,3 +58,7 @@ Where this lives in tools:
 
 ## Interview angle
 "A malformed message keeps crashing your stream." Classify errors as transient or poison. Retry transient ones with exponential backoff, jitter and a cap. Dead-letter poison and exhausted messages with context, alert on DLQ growth, and replay after the fix into an idempotent sink. Mention that infinite retries silently block a partition.
+
+---
+
+**Next:** [08 · Identity, Least Privilege and Audit](08-identity-and-least-privilege.md)

@@ -24,3 +24,7 @@
 ## Sources
 - [FabCon and SQLCon 2026 (Microsoft Azure blog)](https://azure.microsoft.com/blog/fabcon-and-sqlcon-2026-unifying-databases-and-fabric-on-a-single-data-platform/)
 - [Fabric Runtime 2.0 (Microsoft Learn)](https://learn.microsoft.com/en-us/fabric/data-engineering/runtime-2-0)
+
+---
+
+**Next chapter:** [Chapter 19: DevOps for Data (CI/CD, Docker, Terraform) ➕](../chapter-19-devops-for-data/README.md)

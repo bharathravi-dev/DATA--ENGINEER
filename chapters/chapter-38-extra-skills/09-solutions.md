@@ -78,3 +78,7 @@ A good runbook:
 
 ## Exercise 10
 (a) Startup: **Prefect** (or Dagster) with **dbt Core** or plain SQL; lightest to start, Python-native, managed cloud option, no platform team needed. (b) Bank: **stay on Airflow 3** on the managed service; migration risk and retraining cost outweigh gains; adopt Airflow assets and better testing gradually. (c) Analytics team: **Dagster with dbt** (assets, lineage, freshness, checks out of the box), or evaluate **SQLMesh** if incremental correctness and virtual dev environments are the main pain.
+
+---
+
+**Next:** [10: Interview Questions](10-interview-questions.md)

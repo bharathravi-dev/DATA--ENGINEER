@@ -43,3 +43,7 @@ After this chapter: get a free-tier/trial account on your chosen cloud and repea
 - [ ] Networking basics: VPC / VNet, private endpoints → [10](10-networking-and-security-common.md)
 - [ ] IAM / RBAC, principle of least privilege → [10](10-networking-and-security-common.md)
 - [ ] Cost optimization: spot instances, autoscaling, storage tiers, auto-termination → [11](11-cost-optimization.md)
+
+---
+
+**Next:** [17: What's New in 2026 (Microsoft Fabric)](17-whats-new-2026.md)

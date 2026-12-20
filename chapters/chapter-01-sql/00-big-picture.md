@@ -248,3 +248,7 @@ In one sentence each:
 **Next:**
 - Set up your laptop with the [Chapter 0 software checklist](../../DATA_ENGINEERING_ROADMAP.md#02-software-overview-install-and-test-each). The setup lessons are [Ch 3 lesson 1](../chapter-03-linux-shell/01-why-linux-and-setup.md) (terminal), [Ch 2 lesson 1](../chapter-02-python/01-why-python-and-setup.md) (Python) and [Ch 1 lesson 2](02-setup-and-sample-data.md) (a database).
 - Then start SQL with [01-introduction-to-databases.md](01-introduction-to-databases.md).
+
+---
+
+**Next:** [01: Introduction to Databases](01-introduction-to-databases.md)

@@ -61,3 +61,7 @@ A longer watermark means more complete results, later, with more state in memory
 2. What does a longer watermark cost?
 3. How do you make the daily numbers exact if the stream drops late events?
 4. Pick a serving store for 50 users slicing by city with sub-second response, and justify it.
+
+---
+
+**Next:** [05: Design: CDC from an OLTP Database into a Lakehouse](05-cdc-into-lakehouse.md)

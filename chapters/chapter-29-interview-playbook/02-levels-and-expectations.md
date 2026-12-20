@@ -55,3 +55,7 @@ Fill this table before your loop; [project/mock/mock_loop.py](project/mock/mock_
 1. What extra does a senior design answer contain compared with an L2 answer?
 2. Name one reason candidates get down-levelled and its fix.
 3. What should you ask a recruiter about levels?
+
+---
+
+**Next:** [03: Product and Big-Tech Company Loops](03-product-company-loops.md)

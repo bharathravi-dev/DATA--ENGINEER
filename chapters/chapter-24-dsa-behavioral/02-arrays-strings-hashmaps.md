@@ -44,3 +44,7 @@ The `{0: 1}` handles subarrays that start at index 0. This prefix-sum + hashmap 
 
 ## Practice (LeetCode names)
 Two Sum (1), Contains Duplicate (217), Valid Anagram (242), Group Anagrams (49), Top K Frequent Elements (347), Product of Array Except Self (238), Longest Consecutive Sequence (128), First Unique Character (387), Valid Palindrome (125), Subarray Sum Equals K (560), Ransom Note (383), Isomorphic Strings (205), Majority Element (169), Valid Sudoku (36), Encode and Decode Strings (271).
+
+---
+
+**Next:** [03: Two Pointers and Sliding Window](03-two-pointers-sliding-window.md)

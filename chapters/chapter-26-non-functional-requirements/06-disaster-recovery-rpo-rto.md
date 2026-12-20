@@ -64,3 +64,7 @@ secondary serves 23,766 rows (v7) after 8 ms; lost: the last commit (500 rows)
 
 ## Interview angle
 "Design DR for the lakehouse." Define RPO and RTO per tier, choose backup vs replication per tier with cost, explain that replication doesn't protect against bad writes (time travel and backups do), and note that source retention covers the replication gap. Say you'd rehearse failover and measure the real RTO.
+
+---
+
+**Next:** [07 · Failure Handling: Retries, Poison Messages and Dead-Letter Queues](07-failure-handling-dlq-retries.md)

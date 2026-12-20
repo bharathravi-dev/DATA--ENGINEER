@@ -39,3 +39,7 @@ Keep the rule from Ch 30: the dashboard reads marts and metric definitions; it n
 1. Why put data-check results on a business dashboard?
 2. Which panel would show a broken app release first?
 3. What changes if the dashboard must refresh every 5 minutes?
+
+---
+
+**Next:** [11: Testing and CI/CD](11-testing-and-ci-cd.md)

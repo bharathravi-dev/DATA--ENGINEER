@@ -37,3 +37,7 @@
 - k smallest of a stream? *Max-heap of size k (negate values with heapq).*
 - STAR's longest part? *Action.*
 - First line of a failure story? *Own the mistake.*
+
+---
+
+**Next:** [15: Practice Plan and Checklist](15-practice-plan-and-checklist.md)

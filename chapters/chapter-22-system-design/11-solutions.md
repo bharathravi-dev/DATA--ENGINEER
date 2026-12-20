@@ -55,3 +55,7 @@ Preconditions: reconciliation green 10 days; owner sign-off; rollback tested. St
 
 ## 18–22
 Use [09-mini-project-foodrun-platform-design.md](09-mini-project-foodrun-platform-design.md)'s rubric. For 20: Kafka partitions and stream cluster ×10, ops path moves to a real-time OLAP store or Flink for 5 s freshness, more aggressive compaction/clustering, and a cost line per order to watch. For 21: surge needs per-area supply/demand every 30 s: geohash keys, sliding windows in a stream processor, an online store read by the pricing service, and an offline replay to evaluate pricing changes.
+
+---
+
+**Next:** [12: Interview Questions](12-interview-questions.md)

@@ -121,3 +121,7 @@ Rule of thumb: **number of stages ≈ number of `Exchange` operators + 1** for a
 4. Why did query 2 shuffle only 16 records while query 3 shuffled 400,000?
 
 Solutions: [14-solutions.md](14-solutions.md#05-jobs-stages-tasks).
+
+---
+
+**Next:** [06: The Catalyst Optimizer and the Tungsten Engine](06-catalyst-and-tungsten.md)

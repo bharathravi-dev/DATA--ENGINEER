@@ -36,3 +36,7 @@ Cleanup keeps one row per `order_id` deterministically (`row_number()` ordered b
 1. How do the three causes look different in the data?
 2. Why must dedup be deterministic?
 3. Which test would have caught the join fan-out before it reached silver?
+
+---
+
+**Next:** [09: Handling the Small-File Problem](09-small-files.md)

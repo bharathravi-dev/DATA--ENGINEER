@@ -102,3 +102,7 @@ Narrow vs wide (lesson 05) is literally property 3: a narrow dependency maps one
 4. What would `rdd.getNumPartitions()` be for `spark.read.parquet(path).rdd` on the mini project's 8-file Parquet folder? Check it.
 
 Solutions: [14-solutions.md](14-solutions.md#08-rdds-and-partitions).
+
+---
+
+**Next:** [09: RDD Transformations, and reduceByKey vs groupByKey](09-rdd-transformations-reducebykey-vs-groupbykey.md)

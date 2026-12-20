@@ -60,3 +60,7 @@ One or two rounds of negotiation are normal. Stay friendly. The recruiter is you
 1. Why compare offers on fixed pay rather than CTC?
 2. What do you say if asked for an expected number before the level is clear?
 3. Name three things to ask for if base pay can't move.
+
+---
+
+**Next:** [15: Mini Project: A Full Mock Loop](15-mini-project-full-mock-loop.md)

@@ -64,3 +64,7 @@ new.joiner         → nothing (deny by default)
 1. Superset or Metabase for a team of business users with no SQL?
 2. What does `@st.cache_data(ttl=600)` buy you, and what's the risk?
 3. Give one reason to choose Databricks AI/BI over Power BI, and one against.
+
+---
+
+**Next:** [08: Dashboard Design That People Can Read](08-dashboard-design.md)

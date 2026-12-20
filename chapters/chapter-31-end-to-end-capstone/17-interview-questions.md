@@ -114,3 +114,7 @@ Continuous triggers, streaming aggregates for the real-time tiles, a faster qual
 
 **Q35 🔴 What's the weakest part of your design?** *(14)*
 Honest answer, e.g. marts are rebuilt before the gate (no WAP yet), multi-change batches collapse SCD2 versions, and there's no schema registry, so a breaking source change would be caught late. Then say how you'd fix each.
+
+---
+
+**Next:** [18: Practice Plan and Checklist](18-practice-plan-and-checklist.md)

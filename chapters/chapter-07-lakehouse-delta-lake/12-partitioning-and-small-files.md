@@ -131,3 +131,7 @@ Healthy file sizes for analytics tables: roughly **128 MB to 1 GB**. Check yours
 4. A job overwrites the whole of `gold.daily_city_revenue` every hour, although only today's rows change. Rewrite it to replace just today.
 
 Solutions: [17-solutions.md](17-solutions.md#12-partitioning).
+
+---
+
+**Next:** [13: Medallion Architecture: Bronze → Silver → Gold](13-medallion-architecture.md)

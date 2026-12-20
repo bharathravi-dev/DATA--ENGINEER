@@ -41,3 +41,7 @@
 **19. ✅** Stream compute 2,304 and Kafka 907 USD → 30% off both saves about 963. That's 5,977 → 5,013 USD/month, and 0.0199 → 0.0167 USD per 1,000 orders. Reserved capacity only makes sense for the 24×7 parts. The warehouse auto-stops, so reserving it would waste money.
 
 **20.** No fixed answer. A strong critique says what the reference is good for, lists what it leaves open (requirements, cost, failure, ownership, exit), and proposes concrete changes for FoodRun.
+
+---
+
+**Next:** [13 · Interview Questions: Architect Skills Beyond Technology](13-interview-questions.md)

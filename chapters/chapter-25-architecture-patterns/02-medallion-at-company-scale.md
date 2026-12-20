@@ -68,3 +68,7 @@ Ch 26 lesson 02 turns these promises into SLOs with error budgets.
 
 ## Interview angle
 "How do you run medallion across many teams?" Give each layer a promise, an owner and an SLA. Reconcile each layer against the one below it. Keep a lineage-aware registry so a breach pages the right owner and shows the downstream impact. Work SLAs backwards from the consumer's deadline.
+
+---
+
+**Next:** [03 · Data Mesh, Data Fabric and Team Models](03-data-mesh-fabric-team-models.md)

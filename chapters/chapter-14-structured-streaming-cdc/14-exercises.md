@@ -33,3 +33,7 @@
 20. Given these Debezium events for one key in one batch: `c lsn 10`, `u lsn 12`, `u lsn 11` (arrived late), `d lsn 14`, `c lsn 15`: what's the final state? What if the target already has LSN 16?
 21. Why does Debezium send a tombstone after a delete, and what must your Spark code do with it?
 22. Design: Postgres `orders` table (50M rows, 2,000 changes/s) must be in Delta with < 5 min latency, plus an SCD2 history. Sketch components, keys, partitioning and the MERGE.
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

@@ -62,3 +62,7 @@ python mini_project.py
 - Add an answer-level eval (correct fact + groundedness) to the gate, not just retrieval recall.
 - Trigger ingestion from S3 events / Auto Loader instead of a full scan; write the run log to a Delta table and alert on "not published" (Ch 20 monitors).
 - Handle erasure: a deleted source document removes its chunks in the next run (it already does, through the hash diff); prove it with a test.
+
+---
+
+**Next:** [10: Exercises](10-exercises.md)

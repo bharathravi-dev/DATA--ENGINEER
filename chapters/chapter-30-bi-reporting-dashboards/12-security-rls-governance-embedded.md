@@ -70,3 +70,7 @@ The rules don't change: the **backend** decides identity and filters, never the 
 1. Why does `apply_rls` return `__no_access__` instead of an empty list?
 2. When is warehouse-level RLS not enough for Power BI?
 3. In embedded analytics, why can't the browser send the tenant id?
+
+---
+
+**Next:** [13: Mini Project: FoodRun Executive Dashboard](13-mini-project-foodrun-exec-dashboard.md)

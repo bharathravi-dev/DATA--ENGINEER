@@ -70,3 +70,7 @@ Processing-time windows (`PROCTIME()`) use the machine clock: lowest latency, bu
 1. Why did e000000, which happened at 13:30:20, get dropped with a 5-second watermark?
 2. One Kafka partition stops receiving data. What happens to every window, and how do you fix it?
 3. Finance needs exact hourly revenue; ops needs a dashboard within 10 seconds. Design the watermark and late-data handling for both.
+
+---
+
+**Next:** [04: Keyed State and Timers](04-state-and-timers.md)

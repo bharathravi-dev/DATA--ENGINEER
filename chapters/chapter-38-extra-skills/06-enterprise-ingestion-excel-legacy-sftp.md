@@ -94,3 +94,7 @@ In the cloud you often do not run SFTP servers yourself: AWS Transfer Family, Az
 - Why find the Excel header row by its words instead of its row number?
 - The fixed-width trailer says 120 records and you parsed 119. What do you do with the 119?
 - Name three things a production SFTP pull does that `sftp get *` does not.
+
+---
+
+**Next:** [07: Mini project: FoodRun partner intake](07-mini-project-partner-intake.md)

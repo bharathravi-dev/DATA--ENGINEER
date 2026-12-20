@@ -63,3 +63,7 @@ Fixes: log-based CDC (sees deletes and every change), soft deletes in the app, a
 
 ## 5. Interview answer
 > "Ingestion tools discover the source schema, sync incrementally with a saved cursor or log position, and handle schema drift, landing raw tables that dbt then transforms. Cursor-based syncs miss hard deletes, updates that don't touch updated_at, and late commits, so for important databases I prefer log-based CDC plus periodic re-syncs. I buy connectors for standard SaaS sources (Fivetran, Airbyte, ADF) and build only when there's no connector, the per-row price is too high, or latency must be seconds. Either way I monitor freshness."
+
+---
+
+**Next:** [11: Mini Project: FoodRun's dbt Warehouse, Verified](11-mini-project-foodrun-warehouse.md)

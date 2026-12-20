@@ -60,3 +60,7 @@ The golden path generates this workflow ([cli.py](project/platform_kit/cli.py) w
 
 ## Interview angle
 "How do you test data pipelines?" Unit tests for transformation logic, integration tests on fixtures for wiring, data tests on real outputs for the changing world, all as CI stages that fail fast, with data tests also running in prod.
+
+---
+
+**Next:** [05 · Metadata, Catalog and Lineage Strategy](05-catalog-lineage-strategy.md)

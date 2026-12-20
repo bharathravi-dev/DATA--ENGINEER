@@ -51,3 +51,7 @@ log-based (after LSN 3):
 
 ## 4. Interview answer
 > "Query-based CDC polls for rows with a newer updated_at: simple, but it misses deletes and intermediate changes and loads the source. Log-based CDC reads the database's transaction log, so it captures every insert, update and delete in commit order with before and after images, at low latency and almost no source load. Debezium is the usual tool."
+
+---
+
+**Next:** [11: Debezium + Kafka](11-debezium-kafka.md)

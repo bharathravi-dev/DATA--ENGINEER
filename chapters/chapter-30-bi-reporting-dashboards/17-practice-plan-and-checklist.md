@@ -26,3 +26,7 @@
 - [ ] I can implement deny-by-default RLS in a BI tool and in the warehouse
 - [ ] I can design embedded analytics for many tenants
 - [ ] I finished the mini project and can describe it as a resume bullet
+
+---
+
+**Next chapter:** [Chapter 31: End-to-end Capstone: the FoodRun Orders Platform](../chapter-31-end-to-end-capstone/README.md)

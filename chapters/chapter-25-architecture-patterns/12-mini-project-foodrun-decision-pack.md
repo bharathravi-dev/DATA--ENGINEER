@@ -61,3 +61,7 @@ The full pack, with score tables, lint output and governance findings, is writte
 - [ ] `python mini_project.py` exits 0 after tasks 2–4.
 - [ ] `python adr.py lint` passes and `adrs/README.md` is regenerated with `python adr.py index`.
 - [ ] You can explain each ADR's "Negative" section without reading it.
+
+---
+
+**Next:** [13 · Exercises](13-exercises.md)

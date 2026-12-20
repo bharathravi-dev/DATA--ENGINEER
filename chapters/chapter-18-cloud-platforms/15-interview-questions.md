@@ -48,3 +48,7 @@
 - Event key in an S3 notification with a space? *URL-encoded (`+`); decode with `unquote_plus`.*
 - Free private path from a VPC to S3? *Gateway endpoint.*
 - Unity Catalog object pointing at a storage path? *External location (with a storage credential).*
+
+---
+
+**Next:** [16: Practice Plan and Checklist](16-practice-plan-and-checklist.md)

@@ -36,3 +36,7 @@ A plan ordered by lowest risk first (idle clusters, unused jobs, storage, then s
 1. What's step zero before any saving?
 2. List three low-risk and three medium-risk savings.
 3. How do you stop costs creeping back?
+
+---
+
+**Next:** [11: Full Load vs Incremental Load: When to Use Each](11-full-vs-incremental.md)

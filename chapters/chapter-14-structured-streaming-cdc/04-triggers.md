@@ -45,3 +45,7 @@ Small triggers make **small files** in Delta: plan `OPTIMIZE` / auto-compaction 
 
 ## 4. Interview answer
 > "Triggers trade latency for cost. For a seconds-level SLA I run continuously with a processingTime trigger; for anything hourly I use availableNow on a schedule, so I only pay while it runs and still get checkpointed exactly-once processing. once is deprecated because it ignores rate limits."
+
+---
+
+**Next:** [05: Checkpointing and Fault Tolerance](05-checkpointing-fault-tolerance.md)

@@ -49,3 +49,7 @@ IAM evaluation cases (including case-insensitive actions), ADF expression evalua
 
 ## 6. Interview story
 > "I built FoodRun's event-driven landing pipeline: S3 events trigger a Lambda that validates partner CSVs, writes partitioned Parquet, registers Glue partitions and quarantines bad rows with their errors. Because S3 delivers events at least once, outputs use deterministic keys and partition registration is idempotent; I proved that by replaying every event. Revenue per partition matched an independent calculation, the role has only the five actions it needs, and curated data is copied to Azure with checksum verification for DR."
+
+---
+
+**Next:** [13: Exercises](13-exercises.md)

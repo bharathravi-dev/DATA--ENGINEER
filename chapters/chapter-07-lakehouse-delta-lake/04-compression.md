@@ -92,3 +92,7 @@ For CSV and JSON, the codec wraps the **whole file**, and that matters for Spark
 4. Your team asks for "maximum compression" on the gold tables that dashboards hit every minute. What do you answer?
 
 Solutions: [17-solutions.md](17-solutions.md#04-compression).
+
+---
+
+**Next:** [05: Why Table Formats Exist](05-why-table-formats.md)

@@ -33,3 +33,7 @@ Work in [project/](project/). ⭐ = core, ⭐⭐ = stretch. ✅ = checked soluti
 20. ⭐ Hide a new bug in lab 12 and have someone else find it with the method.
 21. ⭐ Answer each of the 12 scenarios out loud in 90 seconds using the five steps. Record one and review it.
 22. ⭐⭐ Write a one-page on-call runbook for FoodRun's daily revenue pipeline: alerts, first checks, common fixes, who to tell.
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

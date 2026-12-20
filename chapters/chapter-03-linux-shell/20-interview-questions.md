@@ -211,3 +211,7 @@ Short-lived feature branches from main → small commits → push → PR with CI
 | Show the commit history graph | `git log --oneline --graph --all` |
 | Discard local changes to one file | `git restore file` |
 | Which commit introduced a line? | `git blame -L n,n file` (or `git log -S 'text'`) |
+
+---
+
+**Next:** [21: 3-Week Practice Plan & Completion Checklist](21-practice-plan-and-checklist.md)

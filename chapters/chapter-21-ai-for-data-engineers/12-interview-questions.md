@@ -44,3 +44,7 @@
 - PSI 0.3? *Investigate / retrain.*
 - Bedrock's API for chat across models? *Converse.*
 - Databricks Vector Search syncs from? *A Delta table with Change Data Feed.*
+
+---
+
+**Next:** [13: Practice Plan and Checklist](13-practice-plan-and-checklist.md)

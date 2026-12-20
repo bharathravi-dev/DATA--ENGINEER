@@ -16,3 +16,7 @@ Start the emulators (`./emulators.sh up`) and run `python common.py` first. Exer
 | 10 | 🔴 | Give three ways to get exactly-once *results* from Pub/Sub into BigQuery, with trade-offs. | 06, 07 |
 | 11 | 🔴 | Design projects, datasets, IAM, row/column security and perimeters for FoodRun with analysts, finance, support and data engineers. | 11 |
 | 12 | 🔴 | (Account) Run `gcp_real/00_setup.sh`, `bigquery.sql` and `pubsub_to_bigquery.sh`; compare bytes billed with lab 04's predictions; then `99_cleanup.sh`. | all |
+
+---
+
+**Next:** [16: Solutions](16-solutions.md)

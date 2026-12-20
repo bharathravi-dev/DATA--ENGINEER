@@ -68,3 +68,7 @@ rm -rf lake warehouse/exports warehouse/foodrun.duckdb   # wipe the lakehouse to
 1. Why does Kafka need two listeners here?
 2. What does `REPLICA IDENTITY FULL` add to update and delete events?
 3. Which file would you change to capture a new table?
+
+---
+
+**Next:** [03: Sources and Change Data Capture](03-sources-and-cdc.md)

@@ -78,3 +78,7 @@ Real platforms need exceptions (a public bucket for a static website). Put them 
 
 ## Interview angle
 "How do you enforce security standards across 30 teams' infrastructure?" Golden-path modules with safe defaults, plans exported as JSON and checked by policy as code (OPA) in CI before apply, policy unit tests, control-plane guardrails as a second layer, and an exception register with owners and expiry dates.
+
+---
+
+**Next:** [04 · The Testing Pyramid for Pipelines, in CI/CD](04-testing-pyramid-for-pipelines.md)

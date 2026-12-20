@@ -134,3 +134,7 @@ Inventory → land data in OneLake (shortcuts) → recreate warehouse objects (m
 | DP-700 passing score? | 700 |
 | Certification DP-700 replaced? | DP-203 (retired 2025) |
 | `USER_NAME()` in Fabric returns? | The Entra UPN |
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

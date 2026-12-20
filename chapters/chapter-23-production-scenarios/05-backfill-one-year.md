@@ -33,3 +33,7 @@
 1. Why chunk by partition, and what makes each chunk safe to retry?
 2. When would you go oldest-first?
 3. How do you keep the backfill from breaking the daily SLA?
+
+---
+
+**Next:** [06: A 20-Minute Job Now Takes 2 Hours](06-slow-job.md)

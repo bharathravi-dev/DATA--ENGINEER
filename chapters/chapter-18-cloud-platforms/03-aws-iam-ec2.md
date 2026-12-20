@@ -75,3 +75,7 @@ Lab: the role `foodrun-ingest-job` is assumable only by `glue.amazonaws.com`; `s
 
 ## 6. Interview answer
 > "IAM evaluation is explicit deny first, then any allow, else implicit deny. Workloads use roles with temporary credentials (instance profiles, execution roles, IRSA, OIDC for CI), never access keys. I scope policies by action and resource, remember ListBucket is on the bucket ARN and Get/Put on object ARNs, add KMS permissions for encrypted buckets, and use explicit denies and SCPs as guardrails, like denying non-TLS access in the bucket policy."
+
+---
+
+**Next:** [04: AWS Processing: Glue, EMR, Athena, Redshift](04-aws-emr-glue-athena-redshift.md)

@@ -69,3 +69,7 @@ Pune orders before 14:00 UTC got 18%, after it 22%: 31 and 26 orders. A regular 
 1. Why can't you write `SELECT city, COUNT(*) ... GROUP BY city` into a plain Kafka topic sink?
 2. Which join for: (a) attach the restaurant's name from Postgres, (b) price each order at the FX rate valid then, (c) match ad clicks to impressions within 30 minutes?
 3. A regular join between orders and payments ran for a month and the job now needs 400 GB of state. Fix it.
+
+---
+
+**Next:** [07: CDC and the Streaming Lakehouse](07-cdc-and-streaming-lakehouse.md)

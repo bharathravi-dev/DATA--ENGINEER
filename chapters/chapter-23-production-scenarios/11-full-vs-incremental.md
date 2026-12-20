@@ -38,3 +38,7 @@ Implementation details that matter in interviews:
 1. What two kinds of change does an `updated_at` watermark miss?
 2. Why add an overlap to the watermark?
 3. When is a full load the right answer even for a big team?
+
+---
+
+**Next:** [12: The Dev → Prod Deployment Process](12-dev-to-prod-deployment.md)

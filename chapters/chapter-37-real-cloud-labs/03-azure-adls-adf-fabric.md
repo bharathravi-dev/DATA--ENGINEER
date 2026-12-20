@@ -106,3 +106,7 @@ The gap report lists Azure Databricks. It is not in this lab on purpose: an Azur
 1. Add a `Lookup` activity before the ForEach that lists the `dt=` folders itself (Get Metadata activity), so the run needs no `dt_list` parameter.
 2. Make the Copy activity skip incompatible rows and log them to `bronze/_errors/` (`enableSkipIncompatibleRow`, `logSettings`).
 3. Write the `gold.daily_city` query for a Fabric Lakehouse SQL endpoint instead (read-only T-SQL over Delta tables). What can you not do there?
+
+---
+
+**Next:** [04: Google Cloud: GCS, BigQuery and Workflows](04-gcp-gcs-bigquery-workflows.md)

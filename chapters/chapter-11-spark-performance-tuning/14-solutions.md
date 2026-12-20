@@ -79,3 +79,7 @@ All need `spark.sql.adaptive.enabled=true` (default since 3.2).
 **21.** ⚠️ NOT RUN step by step. Expected: the broadcast (B1) gives most of the gain because it removes the skewed sort-merge join (shuffle 47 MB, spill, the 5.6 s task); removing the recomputation (B5) is second. With `skew=False` the baseline should be much faster and the gap smaller, which shows how much of the gain was skew-specific. Record your numbers in a table.
 
 **22.** Template: "A [daily/hourly] job on [size] took [time] and was missing its SLA. In the Spark UI, [stage] had one task running [N×] the median and spilling [X GB]; key counts showed [hot key]. The plan showed [SMJ / Python UDF / recompute]. I [broadcast / salted / enabled AQE skew join / removed coalesce(1)]. Runtime went from [A] to [B] and cost from [C] to [D]. I verified outputs matched with `exceptAll` on a full day before switching." Lesson 12 has a filled-in version using the measured 15.84 s → 3.37 s.
+
+---
+
+**Next:** [15: Interview Questions](15-interview-questions.md)

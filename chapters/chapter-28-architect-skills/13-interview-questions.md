@@ -47,3 +47,7 @@ Architect interviews test judgement and communication as much as technology. Man
 30. **Walk me through a design you're proud of.** Use the design doc structure: problem with numbers, options, decision and why, what happened, what you'd change. Have one ready: the FoodRun design doc from the mini project is a good rehearsal.
 31. **What's a decision you got wrong?** (Behavioural.) A real one, what signal you missed, how you found out, what you changed in your process.
 32. **How do you critique a vendor's reference architecture?** Requirements, scale, cost, failure modes, classification, ownership, alternatives, exit plan: usually missing, and that's where the work is.
+
+---
+
+**Next:** [14 · Practice Plan, Checklist and What Comes Next](14-practice-plan-and-checklist.md)

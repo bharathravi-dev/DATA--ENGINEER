@@ -69,3 +69,7 @@ The same query run three times only processed new files, because the **checkpoin
 
 ## 5. Interview answer
 > "Structured Streaming treats a stream as an unbounded table and runs the same DataFrame query incrementally as micro-batches. Each batch's offsets are logged to the checkpoint before it runs and committed after the sink write, so a restart resumes exactly where it stopped. Stateful operators keep their state in a state store that's also checkpointed."
+
+---
+
+**Next:** [02: Sources (Kafka, Files, Auto Loader) and Sinks (Delta, Kafka)](02-sources-and-sinks.md)

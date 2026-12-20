@@ -128,3 +128,7 @@ GCP: BigQuery's serverless warehouse and Pub/Sub/Dataflow are its strengths; sim
 | Pub/Sub max ack deadline? | 600 seconds |
 | DLQ delivery attempts range? | 5–100 |
 | Batch load cost? | Free (shared slots) |
+
+---
+
+**Next:** [18: Practice Plan and Checklist](18-practice-plan-and-checklist.md)

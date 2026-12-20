@@ -80,3 +80,7 @@ In Scala and Java there's a third API, `Dataset[T]`: typed objects with compile-
 3. Give one task where you'd still use `foreachPartition` or `mapInPandas`, and why.
 
 Solutions: [14-solutions.md](14-solutions.md#11-why-dataframes).
+
+---
+
+**Next:** [12: Mini Project: The FoodRun Daily Report, Launched with spark-submit](12-mini-project-foodrun-spark-submit.md)

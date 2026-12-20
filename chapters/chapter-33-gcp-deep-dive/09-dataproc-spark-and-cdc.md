@@ -48,3 +48,7 @@ Same failure as the Ch 31 drill: if the stream stops, the source's replication s
 1. Why prefer an ephemeral cluster or a serverless batch over a long-running Dataproc cluster for a nightly job?
 2. What does Datastream need on a Postgres source, and what happens to the source if the stream stops?
 3. When would you choose Managed Kafka over Pub/Sub?
+
+---
+
+**Next:** [10: Orchestration and Transformations: Composer, Workflows, Dataform](10-orchestration-composer-workflows-dataform.md)

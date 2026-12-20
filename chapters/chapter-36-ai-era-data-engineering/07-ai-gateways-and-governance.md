@@ -86,3 +86,7 @@ Text you feed a model can contain instructions. Defences, none complete on its o
 1. Why log a hash of the prompt instead of the prompt?
 2. Order these checks and justify: budget, redaction, cache, rate limit.
 3. Your provider has a regional outage. What does the gateway need so callers don't notice?
+
+---
+
+**Next:** [08: Using AI Coding Assistants Safely](08-ai-coding-assistants-safely.md)

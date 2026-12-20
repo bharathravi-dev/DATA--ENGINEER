@@ -31,3 +31,7 @@
 ## Writing
 19. Write a one-page charter for FoodRun's platform team: mission, users, what's in and out of scope, three OKRs with numbers.
 20. Stretch: add a `deprecate` command to `platform_kit/cli.py` that marks a product deprecated in `product.yaml`, lists downstream tables from a lineage file, and refuses if any critical table still reads it.
+
+---
+
+**Next:** [12 · Solutions](12-solutions.md)

@@ -30,3 +30,7 @@ Partition pruning, Parquet min/max statistics, and Delta's data skipping are bin
 
 ## Practice (LeetCode names)
 Binary Search (704), Search Insert Position (35), First Bad Version (278), Find Minimum in Rotated Sorted Array (153), Search in Rotated Sorted Array (33), Koko Eating Bananas (875), Capacity To Ship Packages (1011), Time Based Key-Value Store (981), Merge Intervals (56), Insert Interval (57), Meeting Rooms II (253), Kth Largest Element in an Array (215), Sort Colors (75), Median of Two Sorted Arrays (4, stretch).
+
+---
+
+**Next:** [05: Stacks, Queues and Heaps](05-stacks-queues-heaps.md)

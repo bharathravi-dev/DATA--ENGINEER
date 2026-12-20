@@ -59,3 +59,7 @@ Most teams start on-demand. Move a workload to editions when its scanned TiB get
 1. Why doesn't `LIMIT 10` make `SELECT *` cheaper?
 2. Your dry run says 2 TB but the bill says 400 GB. Why can that happen?
 3. At what point would you move a team from on-demand to an editions reservation?
+
+---
+
+**Next:** [06: Getting Data into BigQuery](06-loading-and-streaming-into-bigquery.md)

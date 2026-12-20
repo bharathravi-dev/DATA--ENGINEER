@@ -242,3 +242,7 @@ What to learn from it:
 - The table of planted problems and how each layer handles them
 - The before/after numbers for the late events (874 → 894) and the incident drill (39,715,900 → 397,159)
 - One paragraph on why gold recomputes changed dates from current silver instead of applying deltas
+
+---
+
+**Next:** [16: Practice Exercises](16-exercises.md)

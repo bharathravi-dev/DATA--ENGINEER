@@ -76,3 +76,7 @@ Use Auto Loader for new files, a Delta table with Change Data Feed as the source
 2. How would you detect that a parser change broke heading detection before it reaches production?
 3. Why does every chunk need an `audience` (or ACL) field?
 4. What does the content hash buy you?
+
+---
+
+**Next:** [04: Chunking and Retrieval Evaluation](04-chunking-and-retrieval-evaluation.md)

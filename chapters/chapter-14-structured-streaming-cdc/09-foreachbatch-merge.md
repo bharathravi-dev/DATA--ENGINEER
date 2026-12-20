@@ -48,3 +48,7 @@ Batch 1 contained a replayed old `ACCEPTED` event for order 1; the `s.seq > t.se
 
 ## 4. Interview answer
 > "For upserts I use foreachBatch: dedupe each micro-batch to the latest row per key, then MERGE into Delta with a condition that only applies newer versions. That makes replays harmless, and the checkpoint guarantees each batch is applied at least once, so the result is exactly-once."
+
+---
+
+**Next:** [10: What CDC Is: Query-based vs Log-based](10-what-is-cdc.md)

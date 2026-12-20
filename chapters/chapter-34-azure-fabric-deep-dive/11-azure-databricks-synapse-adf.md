@@ -46,3 +46,7 @@ Linked services (connections), datasets, pipelines and activities, integration r
 1. A Synapse dedicated pool table is HASH-distributed on `city` with 4 cities. What goes wrong, and does it exist in Fabric Warehouse?
 2. Make the case for Databricks + Power BI over all-in Fabric for a company with a 20-person ML team.
 3. What replaces ADF mapping data flows in Fabric?
+
+---
+
+**Next:** [12: DP-700 Exam Map](12-dp-700-exam-map.md)

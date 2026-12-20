@@ -124,3 +124,7 @@ Too many low-value tests slow builds and get ignored; failing tests nobody owns 
 
 ## 6. Interview answer
 > "dbt tests are queries returning failing rows: generic tests like unique, not_null, accepted_values and relationships, custom generic tests, and singular tests for reconciliations. dbt build runs them right after each model and skips downstream models on failure; store_failures keeps the bad rows for triage, and severity: warn handles known noise. Unit tests check logic on fixed inputs in CI, and source freshness stops a run when ingestion is stale. Descriptions, docs blocks and exposures give a docs site with lineage from the same YAML."
+
+---
+
+**Next:** [07: Snapshots (SCD Type 2)](07-snapshots.md)

@@ -91,3 +91,7 @@ Pick one primary tool per layer and don't triple-check the same rule. A common s
 
 ## 6. Interview answer
 > "Soda lets me write checks as YAML that compile to SQL in the warehouse: row counts, schema rules including forbidden PII columns, missing and duplicate counts, valid values, failed-rows conditions with samples, referential and freshness checks. Each has warn and fail levels, and the scan's exit code decides whether the pipeline stops. I tune severities so a failing check always means action; a check that fails every day either points at a real upstream fix or gets downgraded until it's fixed."
+
+---
+
+**Next:** [04: dbt Tests, DLT Expectations and the Quarantine Pattern](04-dbt-tests-dlt-expectations-quarantine.md)

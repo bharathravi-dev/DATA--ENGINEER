@@ -121,3 +121,7 @@ Alert when the condition holds for 2 consecutive minutes (avoid flapping), send 
 
 ## 12. Real trial
 Not run here. Expect the same row counts and totals as the local labs, since the generator is seeded; differences point at time zones, file layout or permissions. Note CU used per step in the Capacity Metrics app, and delete the resource group and trial items afterwards.
+
+---
+
+**Next:** [16: Interview Questions](16-interview-questions.md)

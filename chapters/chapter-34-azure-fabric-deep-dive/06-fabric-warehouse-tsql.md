@@ -82,3 +82,7 @@ The lab uses `CREATE USER ... WITHOUT LOGIN` only because SQL Server needs local
 1. Why is a PRIMARY KEY in Fabric Warehouse not a guarantee, and what does your pipeline do about it?
 2. Meera can't see Pune rows but sees masked phones. Can she still learn a customer's phone number?
 3. When would you read a lakehouse table through a cross-database query instead of copying it into the warehouse?
+
+---
+
+**Next:** [07: Real-Time Intelligence with KQL](07-real-time-intelligence-kql.md)

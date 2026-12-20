@@ -55,3 +55,7 @@ Most "wrong dashboard" incidents are one of these seven. Ch 23's mini project br
 1. What is always step 1, and why?
 2. Decompose orders into three factors.
 3. Explain mix shift with a two-segment example.
+
+---
+
+**Next:** [07: PySpark Live Coding](07-pyspark-live-coding.md)

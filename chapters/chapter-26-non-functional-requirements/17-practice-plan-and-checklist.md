@@ -54,3 +54,7 @@
 - [ ] You can explain an error budget and a burn-rate alert to a non-engineer.
 - [ ] You know why replication isn't a backup, and why crypto-shredding needs per-subject keys.
 - [ ] `./run_local.sh` passes on your machine.
+
+---
+
+**Next chapter:** [Chapter 27: Platform Engineering & Operating Model](../chapter-27-platform-engineering/README.md)

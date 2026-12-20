@@ -136,3 +136,7 @@ Write transforms as DataFrame → DataFrame functions, a session-scoped local Sp
 - "A daily job that joins 500 GB of orders to a 50 MB product table takes 2 hours. What do you check first?" (Plan: is it SMJ? broadcast the product table; check skew and file counts.)
 - "After a re-run, yesterday's numbers doubled." (Append mode; use MERGE or dynamic overwrite; dedup rule.)
 - "Finance and the app show different daily totals." (UTC vs local date; late updates; dedup rule; NULL handling.)
+
+---
+
+**Next:** [19: Practice Plan and Checklist](19-practice-plan-and-checklist.md)

@@ -32,3 +32,7 @@
 - [ ] I can describe BigQuery ML, AI functions and the 2026 features with their costs
 - [ ] I finished the mini project and can describe it as a resume bullet
 - [ ] (Optional) I ran the real-account scripts and cleaned up
+
+---
+
+**Next chapter:** [Chapter 34: Azure & Microsoft Fabric Deep Dive](../chapter-34-azure-fabric-deep-dive/README.md)

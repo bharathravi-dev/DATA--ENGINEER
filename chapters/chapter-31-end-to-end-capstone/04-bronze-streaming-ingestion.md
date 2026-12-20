@@ -52,3 +52,7 @@ bronze_kafka ok  new_rows=0         ← run again: nothing new, nothing duplicat
 1. Why not parse JSON in bronze?
 2. What happens if you delete the bronze checkpoint and rerun?
 3. Kafka retention is 7 days and the job was down for 9. What does `failOnDataLoss` do, and how do you recover?
+
+---
+
+**Next:** [05: Ingesting a REST API](05-api-ingestion.md)

@@ -232,3 +232,7 @@ WHEN NOT MATCHED THEN INSERT *
 **D6.** **UniForm:** one Delta table, Databricks writes natively, Snowflake reads the Iceberg metadata; simple if Databricks is the only writer; some Delta features must be off and metadata generation is async (⚠️ VERIFY current limits). **Iceberg + REST catalog:** truly engine-neutral, any engine can write; needs a catalog all engines trust (Unity Catalog's Iceberg REST endpoint, Polaris), and you may lose some Databricks-only Delta optimisations. Choose UniForm when Databricks owns writes; Iceberg when several engines write.
 
 **D7.** *Context:* FoodRun's tables are in a mix of Parquet folders and Delta tables, some partitioned by high-cardinality columns, with nightly Z-order jobs. *Decision:* all new tables are Unity Catalog managed Delta tables with liquid clustering (`CLUSTER BY` up to 4 query columns, or `AUTO`), no partitioning unless a table exceeds ~1 TB and needs folder-level deletes. Deletion vectors on; predictive optimization runs maintenance. *Consequences:* fewer small files and no Z-order jobs; engines that don't support these table features (some old Spark/Trino versions) can't read new tables, so external consumers use UniForm or Delta Sharing; existing tables migrate opportunistically.
+
+---
+
+**Next:** [18: Interview Questions: Lakehouse, Delta Lake & File Formats](18-interview-questions.md)

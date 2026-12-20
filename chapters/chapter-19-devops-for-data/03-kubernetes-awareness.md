@@ -115,3 +115,7 @@ Common pod states: `Pending` (no node has enough resources, or a PVC isn't bound
 
 ## 7. Interview answer
 > "Kubernetes runs containers declaratively: you describe Deployments for long-running services and Jobs or CronJobs for batch work, and controllers keep the cluster in that state. For a batch data job I'd use a CronJob with concurrencyPolicy Forbid, bounded retries and a deadline, a pinned image, memory requests and limits sized from real runs, a non-root security context, config from a ConfigMap, secrets synced from a secret manager, and a service account bound to a cloud role instead of keys. Policy-as-code in CI rejects manifests that break those rules. Spark and Airflow both have native Kubernetes modes, but for a small team a managed service is often simpler."
+
+---
+
+**Next:** [04: CI/CD with GitHub Actions and Azure DevOps](04-ci-cd-github-actions-azure-devops.md)

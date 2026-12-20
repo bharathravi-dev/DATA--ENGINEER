@@ -16,3 +16,7 @@ Start the stack (`cd project && infra/up.sh`) first. Exercises 1–6 have code-c
 | 10 | 🔴 | Design FoodRun's real-time "payment outage" alert: from app events to a Teams message within 2 minutes, with the KQL and the components. | 03, 07 |
 | 11 | 🔴 | FoodRun is moving from Synapse dedicated pools + ADF to Fabric. Write a migration plan: inventory, order of moves, what needs rewriting, how you prove numbers match, and how you cut over. | 05, 06, 11 |
 | 12 | 🔴 | (Trial) Run `azure_real/00_setup.sh`, then in a Fabric trial create a lakehouse, run `fabric_notebook.py`, create a warehouse and run `warehouse.sql`, and an Eventhouse with `eventhouse.kql`. Compare the numbers with the local labs. Clean up with `99_cleanup.sh`. | all |
+
+---
+
+**Next:** [15: Solutions](15-solutions.md)

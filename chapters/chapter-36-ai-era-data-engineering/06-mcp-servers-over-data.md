@@ -105,3 +105,7 @@ Claude Desktop: [real/mcp_config.json](project/real/mcp_config.json).
 1. What is the difference between a tool and a resource?
 2. Why does `query_metrics` return the SQL it ran?
 3. An agent can read reviews and also call a `refund_order` tool. What is the risk, and how do you design around it?
+
+---
+
+**Next:** [07: AI Gateways and Governance](07-ai-gateways-and-governance.md)

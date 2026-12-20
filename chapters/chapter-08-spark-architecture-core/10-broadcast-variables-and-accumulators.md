@@ -94,3 +94,7 @@ In DataFrame code, prefer explicit counts or `df.observe(...)` (Spark 3.3+: name
 3. Rewrite lab 10's section 1 with DataFrames and `F.broadcast`. Check the plan for `BroadcastHashJoin`.
 
 Solutions: [14-solutions.md](14-solutions.md#10-broadcast-and-accumulators).
+
+---
+
+**Next:** [11: Why DataFrames Are Preferred Over RDDs](11-why-dataframes-over-rdds.md)

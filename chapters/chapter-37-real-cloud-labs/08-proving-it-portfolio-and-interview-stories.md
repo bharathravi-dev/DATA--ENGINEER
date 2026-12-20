@@ -78,3 +78,7 @@ The checker and the reference answer in this project are themselves a good story
 1. Write your portfolio README now, with placeholders, before you run anything. Fill it in as you go.
 2. Write one STAR story from a failure you have already had in this course (any chapter).
 3. Practise the two-minute project answer out loud and record it.
+
+---
+
+**Next:** [09: Mini Project: One Pipeline, Five Platforms](09-mini-project-one-pipeline-five-platforms.md)

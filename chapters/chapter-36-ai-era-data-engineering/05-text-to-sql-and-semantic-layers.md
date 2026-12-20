@@ -98,3 +98,7 @@ Exploration by an analyst who reads the SQL before trusting the number. Show the
 1. Why is execution accuracy a better metric than "the SQL ran"?
 2. Which of the 7 guard checks stops q08, and what else should stop it outside the code?
 3. The layer refused q11. Write the dimension you would add.
+
+---
+
+**Next:** [06: MCP Servers Over Your Data](06-mcp-servers-over-data.md)

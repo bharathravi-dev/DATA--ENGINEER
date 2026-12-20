@@ -58,3 +58,7 @@ Give `start_date` a timezone (`pendulum.datetime(2026, 3, 1, tz="Asia/Kolkata")`
 
 ## 5. Interview answer
 > "The logical date identifies which data a run is for; in Airflow 2 a daily run for Monday starts after Monday ends, with a data interval of that day. Airflow 3's default cron timetable sets the logical date to the run time instead, so I pick the timetable deliberately and derive the partition from the logical date, never from now(). start_date is static, catchup decides whether missed intervals are created on unpause, and I use explicit backfills for history."
+
+---
+
+**Next:** [04: XComs, Variables and Connections](04-xcom-variables-connections.md)

@@ -90,3 +90,7 @@ Every rule from the brief has evidence: checks passed before deploy (1), one con
 
 ## 7. How to talk about it
 > "I built a release pipeline for an ETL job: lint and unit tests, an image tagged by content hash, integration tests with Postgres in Compose, security gates for root users, secrets and Kubernetes policy, Terraform deploys to dev with a smoke test, and an approval gate before prod. A second run produced the same tag and Terraform plans with no changes, which proved the build is reproducible and the infrastructure converges. Locally the cloud is an emulator and the approval is a flag; in CI they become a real account with OIDC and an environment protection rule."
+
+---
+
+**Next:** [10: Exercises](10-exercises.md)

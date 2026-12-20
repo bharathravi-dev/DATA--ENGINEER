@@ -128,3 +128,7 @@ Start from the workload and team, not the brand. SQL-heavy analytics and BI with
 | Consumes a stream? | DML that reads it and commits |
 | Table type with no fail-safe? | Transient and temporary |
 | Credits per hour for M? | 4 |
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

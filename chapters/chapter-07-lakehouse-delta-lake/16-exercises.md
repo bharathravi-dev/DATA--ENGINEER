@@ -60,3 +60,7 @@
 | D5 | Legal asks you to delete all data for customer 4321 within 30 days, from bronze, silver and gold, including old versions. Silver has deletion vectors and CDF on. Write the plan (commands and settings). |
 | D6 | Your company runs Databricks for engineering and Snowflake for analytics, and wants one copy of gold. Compare two options: Delta with UniForm, and Iceberg tables managed by an Iceberg REST catalog. |
 | D7 | Write a one-paragraph ADR (context, decision, consequences) for "FoodRun standardises on Delta Lake with liquid clustering for all new tables". |
+
+---
+
+**Next:** [17: Solutions](17-solutions.md)

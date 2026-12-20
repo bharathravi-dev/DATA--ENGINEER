@@ -91,3 +91,7 @@ Interview answer in one line: *"Start with what's already in the stack (pgvector
 2. What happens to a pgvector ANN query with a very selective `WHERE` clause?
 3. Your chunks live in Delta tables in Unity Catalog. Which vector search do you start with, and why?
 4. Estimate memory for 5M chunks with 768-dim float32 embeddings and an HNSW index.
+
+---
+
+**Next:** [06: Cloud AI Services: Bedrock, Azure AI Foundry, Vertex AI](06-cloud-ai-services.md)

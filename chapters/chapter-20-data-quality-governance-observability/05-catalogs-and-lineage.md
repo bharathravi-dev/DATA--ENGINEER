@@ -94,3 +94,7 @@ Tools don't make governance; owners and rules do:
 
 ## 8. Interview answer
 > "The catalog is where technical metadata, owners, descriptions, classifications and lineage come together, and on platforms like Unity Catalog, Lake Formation or Purview it also enforces access. I classify on ingest, propagate tags along column-level lineage so PII in a downstream mart is found automatically, and use lineage both ways: downstream for impact analysis before a change, upstream for root cause when a number is wrong. Jobs emit OpenLineage events, so lineage covers Airflow, Spark and dbt in one graph."
+
+---
+
+**Next:** [06: PII Handling: Masking, Hashing, Tokenisation, Encryption](06-pii-handling.md)

@@ -66,3 +66,7 @@ Sessions follow `app_open → view_menu → add_to_cart → checkout → order_p
 1. Why is `lsn` a better ordering key than `ts_ms` or the Kafka offset?
 2. Why do deletes need the `before` image?
 3. What would a nightly `SELECT * WHERE updated_at > yesterday` miss?
+
+---
+
+**Next:** [04: Bronze: Streaming Kafka into Delta](04-bronze-streaming-ingestion.md)

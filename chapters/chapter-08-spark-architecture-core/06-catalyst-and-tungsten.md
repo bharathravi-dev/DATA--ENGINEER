@@ -151,3 +151,7 @@ Block 1 = read, convert, partial aggregate, all in one generated loop. Block 2 =
 4. A colleague wraps every transformation in Python UDFs "for readability". Give two concrete costs, using this lesson's output.
 
 Solutions: [14-solutions.md](14-solutions.md#06-catalyst-and-tungsten).
+
+---
+
+**Next:** [07: Deployment Modes and spark-submit](07-deployment-modes-and-spark-submit.md)

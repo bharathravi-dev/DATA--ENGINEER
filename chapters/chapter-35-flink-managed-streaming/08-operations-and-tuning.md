@@ -67,3 +67,7 @@ Kafka with TLS/SASL (or IAM on MSK), secrets from a vault or Kubernetes secrets 
 1. Lag is growing and checkpoints time out. Walk through your diagnosis.
 2. Why must you choose max parallelism carefully at the start?
 3. List the steps to upgrade a stateful DataStream job to a new version with a changed operator.
+
+---
+
+**Next:** [09: Managed Streaming Services](09-managed-streaming-services.md)

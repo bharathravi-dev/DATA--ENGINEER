@@ -61,3 +61,7 @@ Eventstream is a canvas: **sources** (Event Hubs, IoT Hub, Kafka, CDC from Azure
 1. Why did two partitions stay empty, and what key would you pick for a fraud model that needs per-customer order?
 2. Consumer A checkpoints every 100 events and crashes after 160. What does consumer B see?
 3. What changes in a Kafka producer's config to point it at Event Hubs?
+
+---
+
+**Next:** [04: Fabric Lakehouse with Spark and Delta](04-fabric-lakehouse-spark-delta.md)

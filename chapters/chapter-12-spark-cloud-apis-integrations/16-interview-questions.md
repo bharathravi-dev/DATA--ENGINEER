@@ -48,3 +48,7 @@
 - *Yesterday's refunds aren't in the lake* → watermark on `created_at`/id instead of `updated_at`.
 - *Re-run after failure doubled revenue* → append instead of MERGE/partition overwrite; make the write idempotent.
 - *Cluster cost doubled with no new data* → all-purpose cluster without auto-termination, autoscaling max raised, or a job that got slower (check the Spark UI history).
+
+---
+
+**Next:** [17: Practice Plan and Checklist](17-practice-plan-and-checklist.md)

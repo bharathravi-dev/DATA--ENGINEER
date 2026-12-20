@@ -74,3 +74,7 @@ In smaller teams one person does all three. In interviews, show you know the han
 2. Why does a feature store need both an offline and an online store?
 3. What does an MLflow alias give you that a version number doesn't?
 4. A PSI of 0.3 on `distance_km`: what do you do?
+
+---
+
+**Next:** [09: Mini Project: FoodRun Support Assistant Knowledge Pipeline](09-mini-project-support-assistant-pipeline.md)

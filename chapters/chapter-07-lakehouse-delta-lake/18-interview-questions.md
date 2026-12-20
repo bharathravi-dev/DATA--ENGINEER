@@ -181,3 +181,7 @@ List the engines that must read and write, choose the catalog that will be the s
 | Iceberg's VACUUM equivalent? | Expire snapshots + remove orphan files |
 | Target file size for analytics? | ~128 MB to 1 GB |
 | What does `dataChange=false` on OPTIMIZE mean? | Streaming readers ignore the commit; the data didn't change |
+
+---
+
+**Next:** [19: 2-Week Practice Plan & Completion Checklist](19-practice-plan-and-checklist.md)

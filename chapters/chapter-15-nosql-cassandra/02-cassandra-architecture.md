@@ -69,3 +69,7 @@ rows in partition 2: 4 (still 4)
 
 ## 6. Interview answer
 > "Cassandra is a masterless ring. The partition key is hashed to a token that decides which nodes hold the partition, and it's replicated to RF nodes. Clustering columns sort rows inside the partition. Writes go to a commit log and memtable and are flushed to immutable SSTables merged by compaction, so writes are cheap; conflicts resolve by timestamp. Queries must name the partition key, which is why you model tables per query."
+
+---
+
+**Next:** [03: Query-first Data Modeling](03-query-first-data-modeling.md)

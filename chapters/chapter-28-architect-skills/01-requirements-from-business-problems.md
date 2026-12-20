@@ -54,3 +54,7 @@ freshness budget for p95 < 2 minutes: ingest 15 + trigger 30 + processing 20 + c
 
 ## Interview angle
 "The business wants a real-time dashboard. What do you do?" Ask who uses it and for which decision, how fresh (with a percentile), how correct, how big, and what budget, with numbers. Offer options with prices. Write it back, then size it.
+
+---
+
+**Next:** [02 · Clear Diagrams: the C4 Model and Data-flow Diagrams](02-c4-and-data-flow-diagrams.md)

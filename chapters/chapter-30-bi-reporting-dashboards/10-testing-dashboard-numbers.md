@@ -68,3 +68,7 @@ The tests in [project/tests/test_dashboard_and_reports.py](project/tests/test_da
 1. Why didn't the sanity check fail when revenue was inflated by 3%?
 2. Why must reconciliation use a different code path?
 3. Checks fail at 6 AM. What does the CEO see at 9 AM?
+
+---
+
+**Next:** [11: Scheduled Reports and Delivery](11-scheduled-reports-and-delivery.md)

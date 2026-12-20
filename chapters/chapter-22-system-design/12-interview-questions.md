@@ -38,3 +38,7 @@
 - Three reconciliation levels? *Counts, sums/nulls, row hashes.*
 - Delete in CDC without tombstone risk? *A late older update resurrects the row.*
 - First question in any design? *Who uses it, and how fresh must it be?*
+
+---
+
+**Next:** [13: Practice Plan and Checklist](13-practice-plan-and-checklist.md)

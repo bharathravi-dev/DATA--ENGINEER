@@ -47,3 +47,7 @@
 4. Read the exam's case studies carefully: most wrong answers are "valid tool, wrong fit" (e.g. Dataflow Gen2 for 2 TB/day).
 
 Related: **DP-600** (Fabric Analytics Engineer) leans to semantic models and DAX; **DP-203** (Azure Data Engineer) was retired in 2025, so DP-700 is the Azure data engineering certification now.
+
+---
+
+**Next:** [13: Mini Project: FoodRun on Fabric](13-mini-project-foodrun-on-fabric.md)
