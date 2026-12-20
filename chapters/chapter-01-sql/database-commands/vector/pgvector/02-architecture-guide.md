@@ -62,9 +62,9 @@ The question this guide answers: *how do I serve vector search from PostgreSQL w
 - [J. Monitoring & Observability](#j-monitoring--observability)
 - [K. Maintenance & Administration](#k-maintenance--administration)
 - [L. Extensions, Plugins & Ecosystem](#l-extensions-plugins--ecosystem)
-- [M. Workload Profiles (Production-Ready Configurations)](#m-workload-profiles-production-ready-configurations)
-- [N. Troubleshooting & Anti-Patterns](#n-troubleshooting--anti-patterns)
-- [O. Quick Reference & Checklists](#o-quick-reference--checklists)
+- [M. Production Configuration Profiles](#m-production-configuration-profiles)
+- [N. Troubleshooting & Common Issues](#n-troubleshooting--common-issues)
+- [O. Quick Reference](#o-quick-reference)
 - [Sources](#sources)
 
 ---
