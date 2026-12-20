@@ -261,6 +261,7 @@ The newest day is at the top. `tools/progress.py --log` fills this in for you.
 | 34.15 | [Solutions](chapters/chapter-34-azure-fabric-deep-dive/15-solutions.md) | ⬜ todo |  |  |
 | 34.16 | [Interview Questions](chapters/chapter-34-azure-fabric-deep-dive/16-interview-questions.md) | ⬜ todo |  |  |
 | 34.17 | [Practice Plan and Checklist](chapters/chapter-34-azure-fabric-deep-dive/17-practice-plan-and-checklist.md) | ⬜ todo |  |  |
+| 34.18 | [Fabric Runtime 2.0 and Materialized Lake Views](chapters/chapter-34-azure-fabric-deep-dive/18-fabric-runtime-2-and-materialized-lake-views.md) | ⬜ todo |  |  |
 | 34.RUN | Run the labs, mini project and tests: [project/run_local.sh](chapters/chapter-34-azure-fabric-deep-dive/project/run_local.sh) · tests in [project/tests/](chapters/chapter-34-azure-fabric-deep-dive/project/tests/) | ⬜ todo |  |  |
 
 ## Ch 35: Apache Flink & Managed Streaming

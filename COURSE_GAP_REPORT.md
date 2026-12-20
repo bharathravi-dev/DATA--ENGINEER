@@ -21,6 +21,7 @@
 > | 12 System design breadth | [Ch 22 more-designs](chapters/chapter-22-system-design/more-designs/) (8 more) |
 > | 13 Ch 1 database handbook | **Yes (2026-12-19).** All 25 guides are drafted in [PROGRESS.md](chapters/chapter-01-sql/database-commands/_maintainer/PROGRESS.md), `validate.sh` passes, and there are 0 broken links. Items marked `⚠️ VERIFY` still need checking against official docs. |
 > | 14–18 Nice to have | [Ch 38](chapters/chapter-38-extra-skills/) |
+| §4 2026 updates | **Yes (2026-12-20).** [Ch 6 lesson 23: Lakebase](chapters/chapter-06-databricks-platform/23-lakebase-serverless-postgres.md), [Ch 7 lesson 21: Iceberg v3](chapters/chapter-07-lakehouse-delta-lake/21-iceberg-v3-deep-dive.md), [Ch 34 lesson 18: Fabric Runtime 2.0 and materialized lake views](chapters/chapter-34-azure-fabric-deep-dive/18-fabric-runtime-2-and-materialized-lake-views.md). Each has a runnable lab. |
 
 ---
 

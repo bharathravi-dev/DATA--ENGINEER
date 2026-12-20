@@ -82,7 +82,7 @@
 | 3 Linux, Shell & Git 📝 | 21 lessons (Git in lesson 16), mini project | Now |
 | 4 Data Modeling 📝 | 20 lessons, case studies, exercises, solutions | Now |
 | 5 Hadoop & Hive 📝 | 13 lessons, MapReduce + Hive mini project, exercises, solutions, 50 interview questions | After Ch 4, before course Phase 1 |
-| 6 Databricks 📝 | 16 lessons, FoodRun lakehouse mini project, exercises, solutions, 50 interview questions | Course Phase 1 |
+| 6 Databricks 📝 | 23 lessons, FoodRun lakehouse mini project, exercises, solutions, 50 interview questions | Course Phase 1 |
 | 7–12 Delta, Spark, cloud 📝 | Lessons, labs (local PySpark + Delta), mini projects, Project 1 guide (Ch 7), Project 2 guide and resume (Ch 12) | Course Phase 1–2 |
 | 13–21 Streaming, orchestration, cloud, DevOps, quality, AI 📝 | Lessons and labs on real local Kafka, Cassandra, Airflow, dbt, cloud emulators, Docker, Terraform, pgvector | Course Phase 3 |
 | 22–24 Interviews 📝 | System design mock with a checker, 12 production scenarios, 43 DSA problems, behavioral stories | Before interviews |

@@ -116,4 +116,4 @@ Streaming, CI/CD, data quality framework
 
 ---
 
-**Next chapter:** [Chapter 8: Spark Architecture & Core](../chapter-08-spark-architecture-core/README.md)
+**Next:** [21: Iceberg v3 Deep Dive](21-iceberg-v3-deep-dive.md)

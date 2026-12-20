@@ -3,7 +3,7 @@
 > ⚠️ Try first, then compare. Design questions have several good answers. What matters is that your numbers add up and you can explain the trade-off.
 > Numbers come from the lab outputs in [project/results/labs/](project/results/labs/) and the mini project in [project/results/run_output.txt](project/results/run_output.txt) (open-source Spark 4.0, Delta 4.0, pyarrow 21, PyIceberg). Anything that differs on Databricks or wasn't confirmed in the docs is marked ⚠️ VERIFY.
 
-**Contents:** [Try-it solutions (lessons 01–14)](#try-it-solutions) · [Exercise solutions](#exercise-solutions)
+**Contents:** [Try-it solutions (lessons 01–14, 21)](#try-it-solutions) · [Exercise solutions](#exercise-solutions)
 
 ---
 
@@ -138,6 +138,12 @@
 2. In Delta, the table folder contains everything (the log) and a commit is "create the next log file". In Iceberg, the folder can contain many `metadata.json` files and only the catalog knows which is current; committing means atomically swapping the catalog's pointer.
 3. Example: "Store gold as Iceberg-readable. Option 1: keep Delta on Databricks with UniForm so Snowflake and Trino read the Iceberg metadata. Option 2: Iceberg tables in a shared REST catalog (Unity Catalog or Polaris) that all three engines use. Pick by who writes: if only Databricks writes, UniForm is simplest."
 4. The partition value is derived from `order_ts` by the table itself; users filter on `order_ts` as they naturally would, and Iceberg maps that filter onto partitions. There's no separate column to forget.
+
+## 21 Iceberg v3
+1. The `.puffin` file sits under `foodrun/orders_v3/data/` and the `-deletes.parquet` file under `foodrun/orders_v2/data/`. Same DELETE, different note: v3 writes a deletion vector into a Puffin file, v2 writes a Parquet file of `(file_path, position)` rows.
+2. Order 3 keeps `_row_id=2` (IDs never change on update). Its `_last_updated_sequence_number` becomes 4, the next commit's sequence number. After running, "rows changed after sequence 1" returns `[2, 3]`.
+3. "Not yet for `orders`. Once the table is v3 (and especially once a deletion vector or VARIANT column is written), Trino can't read it and we can't downgrade. First check: which Trino version we run and whether an upgrade gives v3 reads; then list every other reader and writer. Meanwhile, try v3 on a copy, or on a table only Spark uses." ⚠️ VERIFY your Trino version's v3 support.
+4. One deletion vector per data file means a reader opens exactly one small bitmap to know which rows of that file are gone. Without the rule (v2), a reader may have to find and merge many delete files written by many commits, which gets slower with every DELETE until someone compacts.
 
 ---
 

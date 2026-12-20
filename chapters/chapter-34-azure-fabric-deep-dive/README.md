@@ -11,7 +11,7 @@
 - Architects get asked "Fabric or Databricks?", "how do we stop one team throttling the capacity?", "Mirroring or pipelines?" and "how do we migrate off Synapse?".
 
 ## How this chapter is organised
-Lessons 01–03 cover the platform, storage and Event Hubs. 04–07 are the four engines: lakehouse Spark, pipelines and incremental loads, the T-SQL warehouse, and KQL real-time analytics. 08–11 cover Power BI Direct Lake, security and governance, CI/CD and monitoring, and the wider Azure estate (Databricks, Synapse, ADF). 12 is the DP-700 map. The mini project builds FoodRun's Fabric-style platform end to end.
+Lessons 01–03 cover the platform, storage and Event Hubs. 04–07 are the four engines: lakehouse Spark, pipelines and incremental loads, the T-SQL warehouse, and KQL real-time analytics. 08–11 cover Power BI Direct Lake, security and governance, CI/CD and monitoring, and the wider Azure estate (Databricks, Synapse, ADF). 12 is the DP-700 map. The mini project builds FoodRun's Fabric-style platform end to end. 18 covers the 2026 move to Runtime 2.0 and materialized lake views.
 
 | File | What you'll learn | Time |
 |---|---|---|
@@ -33,9 +33,15 @@ Lessons 01–03 cover the platform, storage and Event Hubs. 04–07 are the four
 | [16-interview-questions.md](16-interview-questions.md) | 35 questions + rapid fire | |
 | [17-practice-plan-and-checklist.md](17-practice-plan-and-checklist.md) | 2-week plan and checklist | |
 
+**2026 updates**
+
+| File | What you'll learn | Time |
+|---|---|---|
+| [18-fabric-runtime-2-and-materialized-lake-views.md](18-fabric-runtime-2-and-materialized-lake-views.md) ⭐⭐ | Runtime 2.0 (Spark 4.1, Delta 4.2): ANSI mode errors and fixes, a pre-upgrade scan, VARIANT, materialized lake views, upgrade checklist | 1 hr |
+
 ## How to use this chapter
 1. `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (Azure SDKs, Kusto SDK, pymssql, PySpark 4 + Delta, delta-rs, DuckDB, pytest). Docker and Java 17+ are needed.
-2. `./run_local.sh` starts the stack (Azurite, Event Hubs emulator, Kusto emulator, SQL Server 2022: all official Microsoft images), runs 6 labs, the mini project, the solutions and 7 tests in about 4–5 minutes. Outputs go to `results/`. Stop with `infra/down.sh`.
+2. `./run_local.sh` starts the stack (Azurite, Event Hubs emulator, Kusto emulator, SQL Server 2022: all official Microsoft images), runs 7 labs, the mini project, the solutions and 7 tests in about 4–5 minutes. Outputs go to `results/`. Stop with `infra/down.sh`.
 3. Optional: with an Azure account and a Fabric trial, follow `project/azure_real/README.md`, then clean up.
 
 **What runs locally and what doesn't:** storage, Event Hubs, KQL and T-SQL run on Microsoft's own emulators and images with the real SDKs. Lakehouse code runs on local Spark 4 + Delta 4 (the same PySpark you'd run in a Fabric notebook). There is no Fabric emulator: capacities, workspaces, Direct Lake, OneLake security and deployment pipelines are explained in lessons, and real-cloud scripts are in `azure_real/`, marked **not run here**.
@@ -58,4 +64,5 @@ Lessons 01–03 cover the platform, storage and Event Hubs. 04–07 are the four
 | [Fabric Warehouse T-SQL surface area](https://learn.microsoft.com/en-us/fabric/data-warehouse/tsql-surface-area) | Lesson 06 |
 | [KQL overview](https://learn.microsoft.com/en-us/kusto/query/) | Lesson 07 |
 | [Event Hubs documentation](https://learn.microsoft.com/en-us/azure/event-hubs/) | Lesson 03 |
+| [Fabric Runtime 2.0](https://learn.microsoft.com/en-us/fabric/data-engineering/runtime-2-0) | Lesson 18 |
 | [FabCon and SQLCon 2026 announcements](https://azure.microsoft.com/en-us/blog/fabcon-and-sqlcon-2026-unifying-databases-and-fabric-on-a-single-data-platform/) | What changed in 2026 |

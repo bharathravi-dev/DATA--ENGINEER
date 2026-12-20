@@ -36,6 +36,8 @@ project/
 │   └── 03_gold_aggregates.py     # delivered orders → 3 business tables
 ├── lake/                         # (generated, git-ignored) bronze/, silver/, gold/, _checkpoints/
 ├── results/run_output.txt        # the real output of ./run_local.sh
+├── labs/lab_23_lakebase_local.py # lesson 23: Lakebase ideas on a local Postgres (needs psql, no Spark)
+├── results/labs/                 # the real output of each lab
 └── databricks/                   # ⚠️ not run yet
     ├── 00_unity_catalog_setup.sql   # catalog, schemas, volumes, grants      (lessons 10–12)
     ├── 01_autoloader_bronze.py      # Auto Loader → bronze Delta table        (lesson 08)

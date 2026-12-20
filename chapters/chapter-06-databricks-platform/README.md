@@ -52,14 +52,19 @@
 | [17-mini-project-foodrun-lakehouse.md](17-mini-project-foodrun-lakehouse.md) ⭐⭐ | **Mini project:** three days of messy FoodRun order files → bronze → silver (with a quarantine table) → three gold tables. Built once locally with PySpark (real run, real numbers) and once as Databricks code: Unity Catalog setup, Auto Loader, COPY INTO, a Lakeflow pipeline, a job and a bundle ([project/README.md](project/README.md)) |
 | [18-exercises.md](18-exercises.md) | 32 exercises: concepts, compute and ingestion, governance and orchestration, design and troubleshooting |
 | [19-solutions.md](19-solutions.md) | Solutions to every exercise and "Try it" question |
-| [22-whats-new-2026.md](22-whats-new-2026.md) | 2026 updates: Lakeflow Spark Declarative Pipelines rename, Lakebase, Lakehouse RT, Unity Catalog Metrics, Genie Code, AI Gateway, Catalog Federation |
 | [20-interview-questions.md](20-interview-questions.md) | 50 interview questions on the Databricks platform, with answers and a rapid-fire round |
 | [21-practice-plan-and-checklist.md](21-practice-plan-and-checklist.md) | 2-week plan and the roadmap checklist |
+
+### Part 6: 2026 updates
+| File | What you'll learn | Time |
+|---|---|---|
+| [22-whats-new-2026.md](22-whats-new-2026.md) | 2026 updates: Lakeflow Spark Declarative Pipelines rename, Lakebase, Lakehouse RT, Unity Catalog Metrics, Genie Code, AI Gateway, Catalog Federation | 45 min |
+| [23-lakebase-serverless-postgres.md](23-lakebase-serverless-postgres.md) | **Lakebase**, Databricks' managed Postgres: synced tables and their 3 modes, point lookups, the app's own writes, copy-on-write branches. Lab runs on a local Postgres ([lab](project/labs/lab_23_lakebase_local.py)) | 1.5 hrs |
 
 ## How to use this chapter
 1. **Make a Free Edition account first** (lesson 01). It's free, serverless only, and supports Python and SQL. Community Edition was retired on 1 January 2026, so older tutorials that mention it are out of date.
 2. **Type the code into a notebook.** Most lessons end with a "Try it" section built for Free Edition.
-3. **Run the mini project locally even without Databricks.** [project/run_local.sh](project/run_local.sh) runs the whole bronze → silver → gold pipeline with PySpark on your laptop (Python 3.9+, PySpark 4 and Java 17 or 21). The local numbers in lesson 17 are real output. The Databricks files in [project/databricks/](project/databricks/) were written from the official docs but **not yet run on a workspace** (⚠️). Running them and checking the numbers match is part of the project.
+3. **Run the mini project locally even without Databricks.** [project/run_local.sh](project/run_local.sh) runs the whole bronze → silver → gold pipeline with PySpark on your laptop (Python 3.9+, PySpark 4 and Java 17 or 21). The local numbers in lesson 17 are real output. The Databricks files in [project/databricks/](project/databricks/) were written from the official docs but **not yet run on a workspace** (⚠️). Running them and checking the numbers match is part of the project. Lesson 23's lab, [project/labs/lab_23_lakebase_local.py](project/labs/lab_23_lakebase_local.py), needs only a local Postgres and `psql`.
 4. **Expect product names to change.** Databricks renames things often: DLT is now Lakeflow Declarative Pipelines, Repos are now Git folders, and Databricks Asset Bundles are now Declarative Automation Bundles. The lessons use the names on docs.databricks.com as of 2026-12-13 and mention the old names too, because you'll still see them at work.
 5. Anything not yet checked against the official docs, or that may differ on Free Edition, is marked **⚠️ VERIFY**.
 
@@ -81,7 +86,7 @@
                                                             │
       ┌─────────────────────────────────────────────────────┘
       ▼
-17 MINI PROJECT ⭐⭐ ─► 18–21 Practice & interview
+17 MINI PROJECT ⭐⭐ ─► 18–21 Practice & interview ─► 22 What's new 2026 ─► 23 Lakebase
 ```
 
 ## Where this connects

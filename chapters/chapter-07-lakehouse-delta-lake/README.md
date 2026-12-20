@@ -3,7 +3,7 @@
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-7-lakehouse-delta-lake--file-formats-) (Phase 1, Delta and partitions covered in the course 🎓, file formats and Iceberg added ➕).
 > Previous: [Chapter 6: Databricks Platform](../chapter-06-databricks-platform/README.md) · Next: [Chapter 8: Spark Architecture & Core](../chapter-08-spark-architecture-core/README.md)
 >
-> **Before you start:** Finish Ch 6 (and Ch 4 for modeling). Needs Python, PySpark + Delta and Java 17 or 21; labs 01, 03, 04 and 14 need only Python.
+> **Before you start:** Finish Ch 6 (and Ch 4 for modeling). Needs Python, PySpark + Delta and Java 17 or 21; labs 01, 03, 04 and 14 need only Python; lab 21 adds the Iceberg runtime jar (downloaded on first run).
 
 ## Why this chapter matters
 
@@ -52,8 +52,13 @@ Every lesson has a lab in [project/labs/](project/labs/) that you can run on you
 | [19-practice-plan-and-checklist.md](19-practice-plan-and-checklist.md) | 2-week plan and the roadmap checklist |
 | [20-project-1-guide.md](20-project-1-guide.md) ⭐ | How to turn the course's **Project 1** into a portfolio piece (medallion, SCD2, Unity Catalog, workflow, README) |
 
+### Part 5: 2026 updates
+| File | What you'll learn | Lab | Time |
+|---|---|---|---|
+| [21-iceberg-v3-deep-dive.md](21-iceberg-v3-deep-dive.md) | Iceberg format v3: deletion vectors in Puffin files, row lineage (`_row_id`), VARIANT, default values, in-place upgrade from v2 | lab 21 | 1.5 hrs |
+
 ## How to use this chapter
-1. **Set up once:** `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`. Labs 01, 03, 04 and 14 need only Python. The rest start Spark with Delta Lake, so they need **Java 17 or 21** (`brew install openjdk@17` on a Mac).
+1. **Set up once:** `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`. Labs 01, 03, 04 and 14 need only Python. Lab 21 starts Spark with Iceberg instead. The rest start Spark with Delta Lake, so they need **Java 17 or 21** (`brew install openjdk@17` on a Mac).
 2. **Read a lesson, then run its lab:** `./run_labs.sh 06` runs lab 06 and saves its output. Compare with [results/labs/](project/results/labs/). Sizes can differ by a few bytes between library versions; row counts should match exactly.
 3. **Then run the mini project:** `./run_local.sh`. It takes about two minutes.
 4. **Databricks Free Edition works too.** Every SQL statement in Part 2 runs in a Free Edition notebook on a Unity Catalog table. Swap `delta.\`/path\`` for a table name like `workspace.default.orders`.
@@ -73,7 +78,7 @@ Every lesson has a lab in [project/labs/](project/labs/) that you can run on you
                                                                                      │
       ┌──────────────────────────────────────────────────────────────────────────────┘
       ▼
-15 MINI PROJECT ⭐⭐ ─► 16–19 Practice & interview ─► 20 Project 1
+15 MINI PROJECT ⭐⭐ ─► 16–19 Practice & interview ─► 20 Project 1 ─► 21 Iceberg v3 (2026)
 ```
 
 ## Where this connects
@@ -91,6 +96,7 @@ Every lesson has a lab in [project/labs/](project/labs/) that you can run on you
 | [Delta transaction log protocol](https://github.com/delta-io/delta/blob/master/PROTOCOL.md) | The exact rules for `_delta_log`. Read the "Actions" section after lesson 06 |
 | [Databricks Delta docs](https://docs.databricks.com/aws/en/delta/) | Databricks-only features: predictive optimization, automatic liquid clustering |
 | [Apache Parquet docs](https://parquet.apache.org/docs/) | The file format spec |
-| [Apache Iceberg docs](https://iceberg.apache.org/docs/latest/) and [PyIceberg](https://py.iceberg.apache.org/) | Lesson 14 and its lab |
+| [Apache Iceberg docs](https://iceberg.apache.org/docs/latest/) and [PyIceberg](https://py.iceberg.apache.org/) | Lessons 14 and 21 and their labs |
+| [Iceberg table spec](https://iceberg.apache.org/spec/) | The v3 rules in lesson 21: deletion vectors, row lineage, VARIANT, defaults |
 | [Apache Hudi docs](https://hudi.apache.org/docs/overview) | Lesson 14 |
 | *Delta Lake: The Definitive Guide* (O'Reilly, 2024) | The book version of Part 2 |

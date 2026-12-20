@@ -41,4 +41,4 @@
 
 ---
 
-**Next chapter:** [Chapter 35: Apache Flink & Managed Streaming](../chapter-35-flink-managed-streaming/README.md)
+**Next:** [18: Fabric Runtime 2.0 and Materialized Lake Views](18-fabric-runtime-2-and-materialized-lake-views.md)

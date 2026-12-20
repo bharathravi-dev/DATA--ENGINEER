@@ -1,6 +1,6 @@
 # 14: Exercises
 
-Start the stack (`cd project && infra/up.sh`) first. Exercises 1–6 have code-checked answers in [project/solutions/solutions.py](project/solutions/solutions.py) (output in [results/solutions_output.txt](project/results/solutions_output.txt)); 7–11 are written answers in [15-solutions.md](15-solutions.md); 12 needs an Azure or Fabric trial.
+Start the stack (`cd project && infra/up.sh`) first. Exercises 1–6 have code-checked answers in [project/solutions/solutions.py](project/solutions/solutions.py) (output in [results/solutions_output.txt](project/results/solutions_output.txt)); 7–11 are written answers in [15-solutions.md](15-solutions.md); 12 needs an Azure or Fabric trial. Lesson 18 has three more short exercises (Try it); their answers are in [15-solutions.md](15-solutions.md#18-runtime-20-and-lake-views).
 
 | # | Level | Exercise | Lesson |
 |---|---|---|---|

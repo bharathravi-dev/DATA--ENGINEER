@@ -34,7 +34,7 @@ echo "section problems: $bad"
 
 echo
 echo "== 3. No loose files in the category folders (each database lives in its own folder) =="
-loose=$(find sql nosql warehouses vector -maxdepth 1 -type f 2>/dev/null)
+loose=$(find sql nosql warehouses vector -maxdepth 1 -type f ! -name .DS_Store 2>/dev/null)
 if [ -n "$loose" ]; then echo "$loose"; fail=1; else echo "No loose files"; fi
 
 echo

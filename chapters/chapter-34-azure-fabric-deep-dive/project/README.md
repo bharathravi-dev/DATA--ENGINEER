@@ -14,7 +14,7 @@ Spark labs run on local PySpark 4.0.1 + Delta 4.0.1 (Java 17+).
 ## Run
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-./run_local.sh            # stack up, data, 6 labs, mini project, solutions, tests: about 4-5 minutes
+./run_local.sh            # stack up, data, 7 labs, mini project, solutions, tests: about 4-5 minutes
 infra/down.sh             # stop and remove the containers
 ```
 If your user can't run Docker directly: `DOCKER_COMPOSE="sudo docker compose" ./run_local.sh`.
@@ -29,6 +29,7 @@ If your user can't run Docker directly: `DOCKER_COMPOSE="sudo docker compose" ./
 | labs/lab_05_incremental_copy.py | Watermark vs SQL Server change tracking into Delta | [results/lab_05_incremental_copy.txt](results/lab_05_incremental_copy.txt) |
 | labs/lab_06_tsql_warehouse.py | Star schema, window functions, MERGE, RLS, dynamic data masking | [results/lab_06_tsql_warehouse.txt](results/lab_06_tsql_warehouse.txt) |
 | labs/lab_07_kql_eventhouse.py | Update policy, KQL funnel, dcount vs count_distinct, materialized view, anomalies | [results/lab_07_kql_eventhouse.txt](results/lab_07_kql_eventhouse.txt) |
+| labs/lab_18_runtime2_ansi_mlv.py | Runtime 2.0: ANSI errors and try_ fixes, pre-upgrade scan, VARIANT, lake views emulated with Delta (Spark only, no Docker) | [results/lab_18_runtime2_ansi_mlv.txt](results/lab_18_runtime2_ansi_mlv.txt) |
 | mini_project/foodrun_on_fabric.py | CT → bronze/silver/gold → warehouse with RLS; Event Hubs → KQL | [results/mini_project.txt](results/mini_project.txt) |
 | solutions/solutions.py | Exercises 1–6, checked against Python | [results/solutions_output.txt](results/solutions_output.txt) |
 | tests/ | 7 pytest tests (`pytest -q tests`, needs the stack) | [results/tests.txt](results/tests.txt) |

@@ -1,0 +1,57 @@
+1. ANSI mode
+   spark.sql.ansi.enabled = true   (Spark 4.0.5)
+   expression            ANSI on (Runtime 2.0)           safe version              result
+   CAST('₹250' AS INT)   ERROR CAST_INVALID_INPUT        try_cast('₹250' AS INT)   None
+   120 / 0               ERROR DIVIDE_BY_ZERO            try_divide(120, 0)        None
+   2147483647 + 1        ERROR ARITHMETIC_OVERFLOW       try_add(2147483647, 1)    None
+   with spark.sql.ansi.enabled = false (how Runtime 1.3 behaved):
+   CAST('₹250' AS INT)   None
+   120 / 0               None
+   2147483647 + 1        -2147483648
+   ANSI back on. Turning it off hides bad data instead of fixing it.
+
+2. Pre-upgrade scan of an old restaurant payout feed
+   old notebook query: SELECT restaurant_id, CAST(payout AS DECIMAL(12,2)) / CAST(orders AS INT) AS per_order FROM payout_feed
+   on Runtime 2.0 it stops with: CAST_INVALID_INPUT
+   scan: 2 bad amounts, 1 empty, 2 with 0 orders, out of 6 rows
+   fixed query (strip ₹ and commas, try_cast, try_divide):
+   R101  Udupi Upahar    payout  18450.00  per_order  150.00
+   R102  Punjab Dhaba    payout   9800.00  per_order  160.66
+   R103  Chettinad Mess  payout      NULL  per_order    NULL
+   R104  Biryani House   payout      NULL  per_order    NULL
+   R105  Dosa Corner     payout   7310.50  per_order    NULL
+   R106  Pizza Point     payout  12999.99  per_order  147.73
+   quarantine for a human to check: R103, R104
+
+3. VARIANT for semi-structured order JSON
+   column type: variant
+   5001  Hyderabad  first item veg biryani       coupon None
+   5002  Hyderabad  first item margherita pizza  coupon None
+   5003  Bengaluru  first item masala dosa       coupon FIRST50
+   5004  Chennai    first item paneer tikka      coupon None
+   5005  Hyderabad  first item filter coffee     coupon None
+   the new 'coupon' field needed no schema change; orders without it return NULL
+
+4. Materialized lake views
+   -- Fabric Spark SQL (NOT RUN: needs a Fabric lakehouse) ⚠️ VERIFY the exact syntax in the docs
+   CREATE MATERIALIZED LAKE VIEW IF NOT EXISTS silver.orders_clean
+   (CONSTRAINT amount_positive CHECK (amount > 0) ON MISMATCH DROP)
+   AS SELECT order_id, city, status, CAST(amount AS DECIMAL(12,2)) AS amount
+      FROM bronze.orders;
+   CREATE MATERIALIZED LAKE VIEW IF NOT EXISTS gold.daily_city_sales
+   AS SELECT city, COUNT(*) AS orders, SUM(amount) AS revenue
+      FROM silver.orders_clean WHERE status = 'delivered' GROUP BY city;
+   local emulation: CTAS for each view, run in dependency order, constraints checked by Delta
+   bronze_orders: 165 rows (2 with amount <= 0)
+   refresh orders_clean: 163 rows, 2 dropped by amount_positive
+   refresh daily_city_sales:
+     Bengaluru    36 orders  ₹ 34,764.00
+     Chennai      42 orders  ₹ 31,207.00
+     Hyderabad    46 orders  ₹ 33,033.00
+     Pune         29 orders  ₹ 27,395.00
+   ON MISMATCH FAIL instead: a Delta CHECK constraint rejects the whole write
+   insert of amount -10.00 stopped with: DELTA_VIOLATE_CONSTRAINT_WITH_VALUES
+   orders_clean still has 163 rows
+
+
+Done: ANSI errors caught and fixed, VARIANT read, two lake views refreshed in order.

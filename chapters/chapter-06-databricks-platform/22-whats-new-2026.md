@@ -39,4 +39,4 @@
 
 ---
 
-**Next chapter:** [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md)
+**Next:** [23: Lakebase: Serverless Postgres Next to the Lakehouse](23-lakebase-serverless-postgres.md)

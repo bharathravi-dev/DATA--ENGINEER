@@ -122,6 +122,13 @@ Alert when the condition holds for 2 consecutive minutes (avoid flapping), send 
 ## 12. Real trial
 Not run here. Expect the same row counts and totals as the local labs, since the generator is seeded; differences point at time zones, file layout or permissions. Note CU used per step in the Capacity Metrics app, and delete the resource group and trial items afterwards.
 
+## 18. Runtime 2.0 and lake views
+Answers to the *Try it* exercises in [lesson 18](18-fabric-runtime-2-and-materialized-lake-views.md). Answers 1 and 2 were checked on local Spark 4.0.
+
+1. **R107 `₹1,20,000`, 500 orders.** `regexp_replace` strips the `₹` and both commas (Indian digit grouping doesn't matter, because every comma is removed), leaving `120000`. The fixed query shows payout `120000.00` and per_order `240.00`. The scan counts it as a bad amount, because a plain `try_cast` of `₹1,20,000` is NULL, so after this change the scan says 3 bad amounts out of 7 rows. That is the point of scanning first: it finds rows the fix can recover as well as rows it can't.
+2. **`variant_get(payload, '$.city', 'int')`** stops the query with `INVALID_VARIANT_CAST: The variant value "Pune" cannot be cast into "INT"`. The path exists, but the value isn't a number. **`try_variant_get`** returns NULL for every row instead. A path that doesn't exist (for example `'$.items[1].sku'` on a one-item order) gives NULL from both functions.
+3. **Refresh order:** `silver.orders_clean` first. Then `gold.daily_city_sales` and `gold.city_status_counts`, which both read only silver, so they can run at the same time. `gold.city_dashboard` runs last, because it reads both gold views. Fabric works this order out from the view definitions, so you don't schedule it by hand. If `orders_clean` fails (for example with `ON MISMATCH FAIL`), the three views below it are not refreshed and keep their last good data.
+
 ---
 
 **Next:** [16: Interview Questions](16-interview-questions.md)

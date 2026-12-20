@@ -1,0 +1,47 @@
+== 1. The same DELETE on a v2 table and a v3 table ==
+  format v2:
+    delete file: position deletes format=PARQUET  rows marked deleted=1
+    on disk: ...-deletes.parquet
+    rows left: 3
+  format v3:
+    delete file: position deletes format=PUFFIN   rows marked deleted=1
+    on disk: ...-deletes.puffin
+    rows left: 3
+  after a 2nd delete on the same data file:
+    v2: delete files in the current snapshot=1 (marking 2 rows) | written in total=2
+    v3: delete files in the current snapshot=1 (marking 2 rows) | written in total=2
+  Both keep ONE delete file per data file: the 2nd delete wrote a new file holding both rows
+  and replaced the old one. For v3 that is the RULE (at most one deletion vector per data file).
+  For v2 it is only this writer being careful (Spark + Iceberg 1.7+); older or other v2 writers
+  leave one more delete file per DELETE, and readers must merge them all.
+
+== 2. Row lineage: _row_id and _last_updated_sequence_number (v3 only) ==
+    order 1 Bengaluru  amount= 250.0  _row_id=0  last_updated_seq=1
+    order 2 Chennai    amount= 200.0  _row_id=1  last_updated_seq=3
+    order 3 Pune       amount= 320.0  _row_id=2  last_updated_seq=1
+  order 2 was UPDATEd: its _row_id stayed 1, its sequence number moved to 3.
+  Incremental read: 'rows changed after sequence 1' -> [2]
+  the same column on the v2 table: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `_row_id` cannot be resolved. Did you mean one of the followin ...
+
+== 3. VARIANT: semi-structured data in one column (v3 only) ==
+    order 5  coupon=FIRST50  device=ios      first_dish=dosa
+    order 6  coupon=None     device=android  first_dish=None
+  rows 1-3 have payload NULL: adding the column did not rewrite old files.
+  VARIANT on the v2 table: Invalid schema for v2: Invalid type for payload: variant is not supported until v3
+
+== 4. Default values (in the v3 spec) ==
+    Spark + Iceberg 1.10: Cannot add column tip since setting default values in Spark is currently unsupported
+  The spec supports them; engines are still catching up. Check YOUR engine before you rely on it.
+
+== 5. Upgrade v2 -> v3 in place ==
+    format-version now: 3 | data files before/after the upgrade: 4/4 (nothing rewritten, metadata only)
+    old rows after the upgrade -> [(101, None), (102, None)] (rider_id, _row_id)
+    (rows written before the upgrade have no lineage yet: _row_id is NULL until they are rewritten)
+    downgrade to v2: Unsupported table change: Cannot downgrade v3 table to v2
+
+== 6. What metadata.json says ==
+    format-version: 3
+    next-row-id:    7 (the next new row gets this _row_id)
+    last-sequence-number: 4
+    schema columns: [('order_id', 'long'), ('city', 'string'), ('amount', 'double'), ('payload', 'variant')]
+    files in data/: *-deletes.puffin, *.parquet

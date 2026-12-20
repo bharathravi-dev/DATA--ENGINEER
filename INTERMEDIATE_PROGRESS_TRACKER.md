@@ -115,6 +115,7 @@ The newest day is at the top. `tools/progress.py --log` fills this in for you.
 | 6.20 | [Interview Questions: Databricks Platform](chapters/chapter-06-databricks-platform/20-interview-questions.md) | ⬜ todo |  |  |
 | 6.21 | [2-Week Practice Plan & Completion Checklist](chapters/chapter-06-databricks-platform/21-practice-plan-and-checklist.md) | ⬜ todo |  |  |
 | 6.22 | [What's New in 2026 (Databricks)](chapters/chapter-06-databricks-platform/22-whats-new-2026.md) | ⬜ todo |  |  |
+| 6.23 | [Lakebase: Serverless Postgres Next to the Lakehouse](chapters/chapter-06-databricks-platform/23-lakebase-serverless-postgres.md) | ⬜ todo |  |  |
 | 6.RUN | Run the local version: [project/run_local.sh](chapters/chapter-06-databricks-platform/project/run_local.sh) | ⬜ todo |  |  |
 | 6.DBX | Optional, needs Databricks Free Edition (not tested by the course yet): deploy the bundle in [project/databricks/](chapters/chapter-06-databricks-platform/project/databricks/databricks.yml) | ⬜ todo |  |  |
 
@@ -144,6 +145,7 @@ The newest day is at the top. `tools/progress.py --log` fills this in for you.
 | 7.18 | [Interview Questions: Lakehouse, Delta Lake & File Formats](chapters/chapter-07-lakehouse-delta-lake/18-interview-questions.md) | ⬜ todo |  |  |
 | 7.19 | [2-Week Practice Plan & Completion Checklist](chapters/chapter-07-lakehouse-delta-lake/19-practice-plan-and-checklist.md) | ⬜ todo |  |  |
 | 7.20 | [Project 1 Guide: From Course Project to Portfolio Piece ⭐](chapters/chapter-07-lakehouse-delta-lake/20-project-1-guide.md) | ⬜ todo |  |  |
+| 7.21 | [Iceberg v3 Deep Dive: Deletion Vectors, Row Lineage, VARIANT](chapters/chapter-07-lakehouse-delta-lake/21-iceberg-v3-deep-dive.md) | ⬜ todo |  |  |
 | 7.LAB | Run the labs: [project/run_labs.sh](chapters/chapter-07-lakehouse-delta-lake/project/run_labs.sh) | ⬜ todo |  |  |
 | 7.RUN | Run the mini-project: [project/run_local.sh](chapters/chapter-07-lakehouse-delta-lake/project/run_local.sh) | ⬜ todo |  |  |
 | 7.PJ1 | Project 1 ([guide](chapters/chapter-07-lakehouse-delta-lake/20-project-1-guide.md)): Medallion architecture with Auto Loader ingestion | ⬜ todo |  |  |

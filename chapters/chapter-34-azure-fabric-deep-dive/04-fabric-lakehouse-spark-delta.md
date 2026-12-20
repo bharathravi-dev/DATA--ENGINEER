@@ -55,7 +55,7 @@ The endpoint syncs table metadata in the background; a brand-new table can take 
 | Table maintenance (lakehouse UI or API) | Runs OPTIMIZE + V-Order + VACUUM | Scheduled per table |
 
 ## 5. Fabric Spark specifics
-- **Runtimes:** Runtime 1.3 (Spark 3.5, Delta 3.2) is the current GA default; **Runtime 2.0** (Spark 4.x, Delta 4.x, Scala 2.13) was in preview in 2026. The lab uses Spark 4 to match where Fabric is heading.
+- **Runtimes:** **Runtime 2.0** (Spark 4.1, Delta 4.2, Java 21, Python 3.13, Scala 2.13) is GA and the default for new workspaces (October 2026); Runtime 1.3 (Spark 3.5, Delta 3.2) is still available. The lab uses Spark 4 to match. What changes when you upgrade (ANSI mode, VARIANT, materialized lake views) is in [lesson 18](18-fabric-runtime-2-and-materialized-lake-views.md).
 - **Starter pools** start in seconds because Fabric keeps warm clusters; custom pools take minutes but let you size nodes. **High-concurrency mode** shares one Spark session across notebooks.
 - **Native Execution Engine** (Velox/Gluten) runs Spark SQL in C++ on supported operators; turn it on in the environment for big speedups on scans and aggregations.
 - **Environments** hold libraries and Spark settings; attach one to notebooks and job definitions so prod doesn't depend on `%pip install` in a cell.

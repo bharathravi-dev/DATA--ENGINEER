@@ -5,7 +5,7 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 ## Start here
 
 1. **Read the plan:** [DATA_ENGINEERING_ROADMAP.md](DATA_ENGINEERING_ROADMAP.md). Read its *Start Here*, *Level Ladder* and *Course Syllabus Coverage Map* sections first.
-2. **Track your progress:** download [Data Engineering Notes - Progress Tracker.xlsx](Data%20Engineering%20Notes%20-%20Progress%20Tracker.xlsx) and keep it open as you study. It lists every lesson, exercise, project and handbook guide from Ch 0–38, with time estimates. Each row links to its page on GitHub. Set a row's Completion Status in the Lessons tab and the Dashboard tab updates itself.
+2. **Track your progress:** download [Data Engineering Notes - Progress Tracker.xlsx](Data%20Engineering%20Notes%20-%20Progress%20Tracker.xlsx) and keep it open as you study. It lists every lesson, exercise, project and handbook guide from Ch 0–38, with time estimates. Each row links to its page on GitHub. Set a row's Completion Status in the Lessons tab and the Progress Summary tab updates itself.
 3. **Set up your laptop:** [Chapter 0 checklist](DATA_ENGINEERING_ROADMAP.md#chapter-0-prerequisites--software-setup-), in week 1.
 4. **Study the foundations** alongside course Phase 1:
 
@@ -16,7 +16,7 @@ My study notes for becoming a data engineer, and later a **data engineering arch
 | 3 | Linux, Shell & Git | [chapters/chapter-03-linux-shell/](chapters/chapter-03-linux-shell/README.md) | 21 lessons, shell pipeline project |
 | 4 | Data Modeling | [chapters/chapter-04-data-modeling/](chapters/chapter-04-data-modeling/README.md) | 20 lessons, case studies |
 | 5 | Big Data, Hadoop & Hive | [chapters/chapter-05-big-data-hadoop-hive/](chapters/chapter-05-big-data-hadoop-hive/README.md) | 18 lessons, MapReduce + Hive mini project, 50 interview questions |
-| 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 22 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
+| 6 | Databricks Platform | [chapters/chapter-06-databricks-platform/](chapters/chapter-06-databricks-platform/README.md) | 23 lessons, FoodRun lakehouse mini project (local PySpark + Databricks files), 32 exercises, 50 interview questions |
 
 5. **Then follow the course** with the matching chapter. Every chapter from 7 on has the same shape: a README with a lesson table, numbered lessons, a mini project, exercises, solutions (some checked by code), interview questions and a practice plan with the roadmap checklist. The `project/` folder has runnable labs, and `./run_local.sh` runs its tests. Real outputs from a test run are in `project/results/`, so you can compare.
 

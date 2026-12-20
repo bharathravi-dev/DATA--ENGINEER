@@ -7,6 +7,7 @@
 #
 # Labs 01, 03, 04 and 14 need only pyarrow / fastavro / pyiceberg.
 # The others start Spark with Delta Lake, so they need Java 17.
+# Lab 21 starts Spark with the Iceberg runtime jar instead (downloaded on first run).
 # Lab 12 writes ~10,000 tiny files on purpose; it takes a minute or two.
 set -uo pipefail
 cd "$(dirname "$0")"

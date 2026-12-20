@@ -3,7 +3,7 @@
 > ⚠️ Try first, then compare. Design questions have several good answers. What matters is that your numbers add up and you can explain your choice.
 > The numbers here were computed with local PySpark 4.0.5 on the FoodRun project files and checked again with plain Python (2026-12-13). Answers that need a real workspace (grants, jobs, pipelines, warehouses, Genie) were worked out on paper from the docs. Anything the docs did not confirm is marked ⚠️ VERIFY: check it on your own workspace.
 
-**Contents:** [Setup](#setup) · [Try-it-yourself solutions (files 01–17)](#try-it-yourself-solutions) · [Exercise solutions](#exercise-solutions)
+**Contents:** [Setup](#setup) · [Try-it-yourself solutions (files 01–17, 23)](#try-it-yourself-solutions) · [Exercise solutions](#exercise-solutions)
 
 ---
 
@@ -375,6 +375,35 @@ ORDER BY revenue_rank;
 Result: Biryani Junction (328,361), Slice Street (323,968), Punjab Dhaba (195,488), Udupi Upahar (159,056), Green Bowl (94,282), Chennai Tiffins (74,571). If two restaurants tied for first, `RANK()` gives **1, 1, 3** (it skips 2) and `DENSE_RANK()` gives **1, 1, 2** (no gap).
 
 **5.** In the pipeline, `silver_orders` runs `dropDuplicatesWithinWatermark(["order_id"])` **inside** the function, and the expectations check the rows the function *returns*. Dedup treats all `NULL` order_ids as the same key, so the 6 null-id rows probably collapse to **1** before `valid_order_id` sees them ⚠️ VERIFY. This is common mistake 8: expectation counts aren't row counts. To see all 6, put the expectation on an earlier dataset, or quarantine before dedup.
+
+---
+
+## 23 Lakebase
+
+**1.** With no primary key there is no index, so `EXPLAIN` shows a **Seq Scan on customer_features** with `Filter: (customer_id = 123456)`. Postgres reads all 200,000 rows to return one, and the 1,000 lookups get many times slower. (Postgres may pick a **parallel** Seq Scan. It's still a full read.) A synced table needs a primary key for two reasons: the triggered and continuous modes use it to find the row to update (the `ON CONFLICT (restaurant_id)` in step 3), and the app needs it to look rows up quickly.
+
+```
+Seq Scan on customer_features  (cost=0.00..4051.00 rows=1 width=29)
+  Filter: (customer_id = 123456)
+```
+Without `CASCADE`, Postgres refuses: `constraint app_orders_customer_id_fkey on table app_orders depends on index customer_features_pkey`. A foreign key needs a unique index on the column it points at. When you're done: `dropdb foodrun_app_lab23_pr42 && dropdb foodrun_app_lab23`.
+
+**2.** Without the `WHERE ... IS DISTINCT FROM`, every conflicting row is updated, so `RETURNING` lists **all 6** restaurants, even the 4 whose numbers didn't change. Each update writes a new row version in Postgres, which then has to be cleaned up by `VACUUM`. On 50 million rows where 1% changed, that's 50 million writes instead of 500,000. Triggered and continuous modes avoid this by reading only changed rows from the Change Data Feed.
+
+**3.**
+- (a) Opening hours: **Triggered**, run after the job that updates them (or hourly). Few rows change, and a few minutes' delay is fine.
+- (b) Rider ETAs: **Continuous**. The app needs them seconds old, and they change all the time. (Many teams would write ETAs straight into Postgres from the service that computes them, and skip the lakehouse round trip.)
+- (c) The city list: **Snapshot**. It's small and rebuilt in full anyway, so there's no Change Data Feed to read, and replacing 10,000 rows takes moments.
+
+**4.** One possible CI job:
+1. PR opened → CI creates branch `pr-<number>` from main (seconds, copy-on-write).
+2. Mask or drop sensitive columns on the branch (phone numbers, addresses).
+3. Run the PR's migration (for example `ALTER TABLE restaurant_features ADD COLUMN is_featured boolean`). A migration that fails here never reaches production.
+4. Run the app's tests against the branch, using its connection string.
+5. Check the migration can be undone (run the down-migration, then the up-migration again).
+6. Post the results on the PR. Each new push repeats steps 3–5, on a fresh branch if the last run left a mess.
+7. PR merged → run the same migration on main, in the deploy pipeline. Delete the branch.
+8. PR closed without merging → delete the branch.
 
 ---
 

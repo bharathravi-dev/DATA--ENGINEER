@@ -1,0 +1,88 @@
+Connected to Postgres 18.6 (host: local socket)
+
+======================================================================
+1. Make the app database
+======================================================================
+Created database foodrun_app_lab23 with an empty table restaurant_features.
+In Lakebase: create a database instance, then a synced table that
+targets it. Nobody writes CREATE TABLE by hand for a synced table.
+
+======================================================================
+2. Synced table, SNAPSHOT mode: replace everything
+======================================================================
+Loaded 6 rows from gold.restaurant_leaderboard in ONE transaction (TRUNCATE + INSERT).
+An app reading during the load sees the old rows or the new rows, never half.
+
+  id  name              city       orders  revenue  rank
+  --  ----------------  ---------  ------  -------  ----
+  1   Biryani Junction  Hyderabad  566     328361   1
+  4   Slice Street      Mumbai     448     323968   2
+  3   Punjab Dhaba      Bangalore  390     195488   3
+  2   Udupi Upahar      Bangalore  652     159056   4
+  6   Green Bowl        Mumbai     226     94282    5
+  5   Chennai Tiffins   Chennai    351     74571    6
+
+======================================================================
+3. Synced table, TRIGGERED mode: upsert only what changed
+======================================================================
+Sent 6 rows; Postgres changed 2: Udupi Upahar, Punjab Dhaba
+The WHERE ... IS DISTINCT FROM skips rows that did not change,
+so unchanged rows are not rewritten.
+
+  name              orders  revenue  rank
+  ----------------  ------  -------  ----
+  Biryani Junction  566     328361   1
+  Slice Street      448     323968   2
+  Udupi Upahar      731     201500   3
+  Punjab Dhaba      402     199950   4
+  Green Bowl        226     94282    5
+  Chennai Tiffins   351     74571    6
+
+======================================================================
+4. Point lookups: the reason an app wants Postgres
+======================================================================
+Loaded 200,000 customers into customer_features (made-up, deterministic).
+
+EXPLAIN for one customer (what the app asks on every screen load):
+  Index Scan using customer_features_pkey on customer_features  (cost=0.42..8.44 rows=1 width=29)
+    Index Cond: (customer_id = 123456)
+
+1,000 lookups in one session: 1000 rows back in 37 ms (includes starting psql once). Your number will differ.
+A lake table answers the same question by opening Parquet files:
+fine for a dashboard, too slow and too costly for every app request.
+
+======================================================================
+5. OLTP writes: all or nothing
+======================================================================
+Transaction A: 2 good orders -> committed.
+Transaction B: 1 good order + 1 for restaurant 99 (does not exist) ->
+   ERROR:  insert or update on table "app_orders" violates foreign key constraint "app_orders_restaurant_id_fkey"
+Rows in app_orders now: 2. The good order in B was rolled back too.
+These rows are the app's own data. In Lakebase you would also copy them
+into the lakehouse (Delta tables) so analysts can query them.
+
+======================================================================
+6. A branch for pull request #42
+======================================================================
+CREATE DATABASE foodrun_app_lab23_pr42 TEMPLATE foodrun_app_lab23: 203 ms
+  main size: 24 MB, branch size: 24 MB  <- a full copy of every file
+
+On the branch, PR #42's migration adds is_featured and marks the top 2:
+  name              rank  is_featured
+  ----------------  ----  -----------
+  Biryani Junction  1     t
+  Slice Street      2     t
+  Udupi Upahar      3     f
+
+Main still has the old columns: restaurant_id, restaurant_name, cuisine, city, orders, revenue, rank, synced_at
+
+Lakebase branches are copy-on-write: the branch shares main's pages
+until it changes them, so even a large database branches in seconds.
+A local TEMPLATE copy shows the idea, but it copies everything.
+
+======================================================================
+7. Clean up
+======================================================================
+Dropped foodrun_app_lab23_pr42 (the PR was merged) and foodrun_app_lab23.
+
+Done.
