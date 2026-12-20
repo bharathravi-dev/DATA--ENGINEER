@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-16-orchestration-with-airflow-) (Phase 3, covered in the course 🎓 plus deep-dive topics ➕).
 > Previous: [Chapter 15: NoSQL](../chapter-15-nosql-cassandra/README.md) · Next: [Chapter 17: Modern Data Stack, dbt & Cloud Warehouses](../chapter-17-dbt-cloud-warehouses/README.md)
+>
+> **Before you start:** Finish Ch 14 and Ch 7 (and Ch 3 for shell and cron). Needs Airflow in its own venv on Python 3.11 or newer.
 
 ## Why this chapter matters
 - **Airflow is the most requested orchestrator in data engineering jobs.** It runs the schedules, dependencies, retries and backfills of most batch platforms.

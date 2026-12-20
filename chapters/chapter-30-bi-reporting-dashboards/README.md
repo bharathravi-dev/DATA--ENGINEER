@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (serving layer). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 29: Interview Playbook](../chapter-29-interview-playbook/README.md) · Next: [Chapter 31: End-to-end Capstone](../chapter-31-end-to-end-capstone/README.md)
+>
+> **Before you start:** Start after Ch 17 (and Ch 4 for star schemas). Runs locally on DuckDB with pandas, PyYAML, openpyxl, matplotlib and Streamlit; no cloud or BI licence.
 
 ## Why this chapter matters
 - Every pipeline in this course ends at a person reading a number. If the number is slow, stale, wrong or visible to the wrong person, the pipeline failed, however good the Spark code was.

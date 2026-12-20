@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (cloud warehouses). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 31: End-to-end Capstone](../chapter-31-end-to-end-capstone/README.md) · Next: [Chapter 33: GCP Deep Dive](../chapter-33-gcp-deep-dive/README.md)
+>
+> **Before you start:** Do this alongside Ch 17. Needs Python; fakesnow and Snowpark local testing stand in for Snowflake, so no account is needed.
 
 ## Why this chapter matters
 - Snowflake is one of the three platforms most data engineering job posts name (with Databricks and BigQuery). Ch 17 used it only as a dbt target; this chapter is the platform itself.

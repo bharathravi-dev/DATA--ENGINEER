@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-13-kafka--event-streaming) (Phase 3, covered in the course 🎓 plus deep-dive topics ➕).
 > Previous: [Chapter 12: Spark on Cloud, APIs & Integrations](../chapter-12-spark-cloud-apis-integrations/README.md) · Next: [Chapter 14: Spark Structured Streaming & CDC](../chapter-14-structured-streaming-cdc/README.md)
+>
+> **Before you start:** Finish Ch 12. Needs Python and Java 17+; the script downloads a real 3-node Kafka cluster (about 130 MB, uses about 1.5 GB RAM).
 
 ## Why this chapter matters
 - **Kafka is the backbone of event-driven companies.** Orders, payments, clicks and database changes flow through it into services and the lake.

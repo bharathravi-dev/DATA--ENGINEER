@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-9-spark-dataframes--spark-sql) (Phase 2, covered in the course 🎓).
 > Previous: [Chapter 8: Spark Architecture & Core](../chapter-08-spark-architecture-core/README.md) · Next: [Chapter 10: Semi-Structured & Complex Data](../chapter-10-semi-structured-complex-data/README.md)
+>
+> **Before you start:** Finish Ch 8. Needs Python, PySpark and Java 17 or 21.
 
 ## Why this chapter matters
 

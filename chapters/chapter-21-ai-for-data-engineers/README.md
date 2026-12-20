@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-21-ai-for-data-engineers-llm-rag) (Phase 3, covered in the course; feature stores and MLOps are ➕ extra).
 > Previous: [Chapter 20: Data Quality, Governance & Observability](../chapter-20-data-quality-governance-observability/README.md) · Next: [Chapter 22: Data Engineering System Design](../chapter-22-system-design/README.md)
+>
+> **Before you start:** Finish Ch 20 (and Ch 1 and Ch 9 for SQL and DataFrames). Needs Python and runs offline with no API key; Docker is used for the pgvector part.
 
 ## Why this chapter matters
 - **RAG is a data pipeline.** Parsing, cleaning, PII, versions, access control, incremental loads, quality gates: the hard parts of "chat with our documents" are data engineering, and teams are hiring for them.

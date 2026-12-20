@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-7-lakehouse-delta-lake--file-formats-) (Phase 1, Delta and partitions covered in the course 🎓, file formats and Iceberg added ➕).
 > Previous: [Chapter 6: Databricks Platform](../chapter-06-databricks-platform/README.md) · Next: [Chapter 8: Spark Architecture & Core](../chapter-08-spark-architecture-core/README.md)
+>
+> **Before you start:** Finish Ch 6 (and Ch 4 for modeling). Needs Python, PySpark + Delta and Java 17 or 21; labs 01, 03, 04 and 14 need only Python.
 
 ## Why this chapter matters
 

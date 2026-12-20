@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-5-big-data-evolution-hadoop--hive) (Phase 1, covered in the course 🎓).
 > Previous: [Chapter 4: Data Modeling & Warehousing](../chapter-04-data-modeling/README.md) · Next: [Chapter 6: Databricks Platform](../chapter-06-databricks-platform/README.md)
+>
+> **Before you start:** Finish Ch 1 and Ch 4. The MapReduce code needs only Python 3, no Hadoop; the HiveQL part needs Docker.
 
 ## Why this chapter matters
 

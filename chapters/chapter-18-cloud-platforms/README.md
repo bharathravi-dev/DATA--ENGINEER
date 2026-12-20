@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-18-cloud-platform-pick-one-and-go-deep) (Phase 3, covered in the course 🎓).
 > Previous: [Chapter 17: Modern Data Stack, dbt & Cloud Warehouses](../chapter-17-dbt-cloud-warehouses/README.md) · Next: [Chapter 19: DevOps for Data](../chapter-19-devops-for-data/README.md)
+>
+> **Before you start:** Finish Ch 17 (and Ch 13 for streaming). Needs Python and Node.js for the local AWS (moto) and Azure (Azurite) emulators; no cloud account.
 
 ## Why this chapter matters
 - **Every data engineering job is on a cloud.** Interviews expect you to know one cloud deeply and map the others.

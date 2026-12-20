@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-25-architecture-patterns--trade-offs) (Part G: Architect).
 > Previous: [Chapter 24: DSA Basics & Behavioral Rounds](../chapter-24-dsa-behavioral/README.md) · Next: [Chapter 26: Non-functional Requirements](../chapter-26-non-functional-requirements/README.md)
+>
+> **Before you start:** Finish Ch 7, 13, 14, 17, 20 and 21. Needs Python, DuckDB, delta-rs and Iceberg.
 
 ## Why this chapter matters
 - **Architects are paid for trade-offs, not for knowing tools.** "It depends" is only the start of an answer. The rest is what it depends on, and which way FoodRun falls.

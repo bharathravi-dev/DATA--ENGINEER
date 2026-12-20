@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-8-spark-architecture--core) (Phase 2, covered in the course 🎓).
 > Previous: [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md) · Next: [Chapter 9: Spark DataFrames & Spark SQL](../chapter-09-spark-dataframes-sql/README.md)
+>
+> **Before you start:** Finish Ch 7 (and Ch 5 for why Spark replaced MapReduce). Needs Python, PySpark and Java 17 or 21.
 
 ## Why this chapter matters
 

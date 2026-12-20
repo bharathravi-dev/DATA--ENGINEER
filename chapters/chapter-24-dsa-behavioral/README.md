@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-24-dsa-basics--behavioral-rounds) (Part F: Interview Preparation).
 > Previous: [Chapter 23: Production Scenario Questions](../chapter-23-production-scenarios/README.md) · Next: [Chapter 25: Architecture Patterns & Trade-offs](../chapter-25-architecture-patterns/README.md)
+>
+> **Before you start:** Finish Ch 23 (and Ch 1 for the SQL problems). Needs Python only.
 
 ## Why this chapter matters
 - **Product companies run a coding round** even for data engineers. It's easy-to-medium, pattern-based, and very learnable.

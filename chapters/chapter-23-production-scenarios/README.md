@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-23-production-scenario-questions-) (Part F: Interview Preparation).
 > Previous: [Chapter 22: Data Engineering System Design](../chapter-22-system-design/README.md) · Next: [Chapter 24: DSA Basics & Behavioral Rounds](../chapter-24-dsa-behavioral/README.md)
+>
+> **Before you start:** Finish Ch 22; the scenarios draw on Ch 7, 11, 14, 16, 19 and 20. Needs Python, PySpark + Delta and Java 17 or 21.
 
 ## Why this chapter matters
 - **"What would you do if...?" questions separate people who have run pipelines from people who have read about them.** Every scenario here happens in real jobs, usually at 3 a.m.

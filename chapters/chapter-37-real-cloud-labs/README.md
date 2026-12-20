@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (cloud). Added after the [course gap report](../../COURSE_GAP_REPORT.md) (gap #5: real-cloud lab track).
 > Previous: [Chapter 36: AI-Era Data Engineering](../chapter-36-ai-era-data-engineering/README.md) · Next: [Chapter 38: Extra Skills](../chapter-38-extra-skills/README.md)
+>
+> **Before you start:** Start after Ch 18, with a budget alert set, and do lesson 01 first. `run_local.sh` needs no cloud; the real-cloud steps need your own accounts.
 
 ## Why this chapter matters
 - Chapters 18 and 31–35 used emulators (moto, Azurite, Pub/Sub and Bigtable emulators, fakesnow, Docker). Emulators teach the APIs. They do not teach IAM errors, quotas, region choices, real bills or what a console looks like at 2 a.m.

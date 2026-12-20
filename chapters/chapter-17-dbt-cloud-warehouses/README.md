@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-17-modern-data-stack-dbt--cloud-warehouses) (Phase 3, not in the course but very common in job descriptions ➕).
 > Previous: [Chapter 16: Orchestration with Airflow](../chapter-16-airflow-orchestration/README.md) · Next: [Chapter 18: Cloud Platform](../chapter-18-cloud-platforms/README.md)
+>
+> **Before you start:** Finish Ch 16 and Ch 4 (star schemas and SCDs). Needs Python, dbt and DuckDB; no cloud account.
 
 ## Why this chapter matters
 - **"dbt + Snowflake/BigQuery" appears in a large share of data engineering job posts.** Many teams do most transformation as SQL in the warehouse.

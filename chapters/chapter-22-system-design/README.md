@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-22-data-engineering-system-design-) (Part F: Interview Preparation).
 > Previous: [Chapter 21: AI for Data Engineers](../chapter-21-ai-for-data-engineers/README.md) · Next: [Chapter 23: Production Scenario Questions](../chapter-23-production-scenarios/README.md)
+>
+> **Before you start:** Finish Ch 20 and Ch 21 (and Ch 4 for modeling). Needs Python and DuckDB; no Docker, cloud account or cluster.
 
 ## Why this chapter matters
 - **Every mid-level and senior data engineering loop has a design round.** It's where you show you can put Ch 1–21 together.

@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-15-nosql-cassandra-optional) (Phase 3, optional in the course 🎓, MongoDB/Redis added ➕).
 > Previous: [Chapter 14: Spark Structured Streaming & CDC](../chapter-14-structured-streaming-cdc/README.md) · Next: [Chapter 16: Orchestration with Airflow](../chapter-16-airflow-orchestration/README.md)
+>
+> **Before you start:** Finish Ch 14 (and Ch 10 for nested data). Needs Python and Java 11 or 17 for the 3-node Cassandra cluster (script included).
 
 ## Why this chapter matters
 - **Data engineers move data in and out of operational stores.** You'll extract from MongoDB, feed Redis caches and serve data from Cassandra.

@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (streaming). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 34: Azure & Fabric Deep Dive](../chapter-34-azure-fabric-deep-dive/README.md) · Next: [Chapter 36: AI-Era Data Engineering](../chapter-36-ai-era-data-engineering/README.md)
+>
+> **Before you start:** Start after Ch 14 (and Ch 13 for Kafka). Needs Python 3.9 to 3.12 (PyFlink does not support 3.13), Docker and Java 17 or 21.
 
 ## Why this chapter matters
 - Ch 13–14 covered Kafka and Spark Structured Streaming. Real-time platforms at product companies, delivery apps, fintechs and banks increasingly standardise on **Apache Flink** for stateful, event-time stream processing, and senior interviews go deep on watermarks, state, checkpoints and exactly-once.

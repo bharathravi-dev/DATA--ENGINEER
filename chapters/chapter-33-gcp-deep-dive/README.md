@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (cloud platforms). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 32: Snowflake](../chapter-32-snowflake/README.md) · Next: [Chapter 34: Azure & Fabric Deep Dive](../chapter-34-azure-fabric-deep-dive/README.md)
+>
+> **Before you start:** Do this if you pick GCP in Ch 18 (Ch 25 and 31 help). Needs Python 3.11 to 3.13 and Docker (Pub/Sub and Bigtable emulators); no GCP account.
 
 ## Why this chapter matters
 - Ch 18 compared the three clouds. Many product companies and analytics-heavy teams in India run on GCP, and their interviews go deep on **BigQuery** (nested data, partitioning, cost), **Pub/Sub** and **Dataflow/Beam** (windows, late data).

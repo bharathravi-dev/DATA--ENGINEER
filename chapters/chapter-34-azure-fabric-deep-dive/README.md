@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (cloud platforms). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 33: GCP Deep Dive](../chapter-33-gcp-deep-dive/README.md) · Next: [Chapter 35: Flink & Managed Streaming](../chapter-35-flink-managed-streaming/README.md)
+>
+> **Before you start:** Do this if you pick Azure in Ch 18 (Ch 14 and 30 help). Needs Python 3.11 to 3.13, Docker (Azurite, Event Hubs, Kusto, SQL Server) and Java 17+.
 
 ## Why this chapter matters
 - Large Indian enterprises, banks and global capability centres run heavily on Microsoft: ADLS, Data Factory, Databricks, Synapse, Power BI, and since 2024 **Microsoft Fabric**. Ch 18 compared clouds; this chapter goes deep.

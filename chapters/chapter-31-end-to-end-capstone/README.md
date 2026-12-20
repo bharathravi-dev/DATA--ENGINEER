@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (capstone). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 30: BI, Reporting & Dashboards](../chapter-30-bi-reporting-dashboards/README.md) · Next: [Chapter 32: Snowflake](../chapter-32-snowflake/README.md)
+>
+> **Before you start:** Start after Ch 20; the capstone joins up Ch 13, 19, 26 and 28. Needs Python, Java 17+ and Docker (Postgres, Kafka, Kafka Connect with Debezium); the 7-day demo takes about 10 minutes.
 
 ## Why this chapter matters
 - Every earlier chapter taught one piece. Jobs, and interviews, want to know you can **connect them**: get data out of a live database without losing changes, land it safely, model it, check it, schedule it, show it, and recover when something breaks.

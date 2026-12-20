@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-20-data-quality-governance--observability) (Phase 3, not in the course ➕; it comes up in senior-level conversations).
 > Previous: [Chapter 19: DevOps for Data](../chapter-19-devops-for-data/README.md) · Next: [Chapter 21: AI for Data Engineers](../chapter-21-ai-for-data-engineers/README.md)
+>
+> **Before you start:** Finish Ch 19 and Ch 17 (dbt tests). Needs Python (Great Expectations, Soda, delta-rs).
 
 ## Why this chapter matters
 - **Wrong data is worse than late data.** A dashboard that's quietly 10% off does more damage than one that says "delayed". Senior engineers are judged on how rarely that happens.

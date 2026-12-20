@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (AI and data). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 35: Apache Flink & Managed Streaming](../chapter-35-flink-managed-streaming/README.md) · Next: [Chapter 37: Real-Cloud Labs](../chapter-37-real-cloud-labs/README.md)
+>
+> **Before you start:** Start after Ch 21 (and Ch 20 for quality checks). Needs Python 3.10 or newer; no API key.
 
 ## Why this chapter matters
 - Ch 21 taught RAG, embeddings and vector stores. Since then the job changed again: data engineers now **run LLM calls inside pipelines** (classify, extract, summarise millions of rows), **expose data to AI agents** (MCP servers, semantic layers, text-to-SQL) and **govern model traffic** (gateways, budgets, PII, audit).

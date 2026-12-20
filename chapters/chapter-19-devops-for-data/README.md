@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-19-devops-for-data-cicd-docker-terraform) (Phase 3, not in the course ➕).
 > Previous: [Chapter 18: Cloud Platform](../chapter-18-cloud-platforms/README.md) · Next: [Chapter 20: Data Quality, Governance & Observability](../chapter-20-data-quality-governance-observability/README.md)
+>
+> **Before you start:** Finish Ch 18 and Ch 16. Needs Docker and Terraform.
 
 ## Why this chapter matters
 - **Senior data engineers ship, not just write code.** Interviews ask how your pipeline gets from a pull request to production, and how you'd keep prod safe.

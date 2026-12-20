@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md) (Part F: Interview Preparation). Added after the [course gap report](../../COURSE_GAP_REPORT.md).
 > Previous: [Chapter 28: Architect Skills](../chapter-28-architect-skills/README.md) · Next: [Chapter 30: BI, Reporting & Dashboards](../chapter-30-bi-reporting-dashboards/README.md)
+>
+> **Before you start:** Start this before your interviews, after the chapters you plan to talk about (Ch 1, 17, 18, 22 and 24 come up most). Needs Python, DuckDB, pandas, PySpark and pytest; PySpark needs Java 17 or 21. No Docker or cloud.
 
 ## Why this chapter matters
 - Chapters 1–28 teach the skills. This chapter teaches **how they're tested**: the rounds, how each is scored, and what each kind of company emphasises.

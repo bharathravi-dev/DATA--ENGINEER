@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-27-platform-engineering--operating-model) (Part G: Architect).
 > Previous: [Chapter 26: Non-functional Requirements](../chapter-26-non-functional-requirements/README.md) · Next: [Chapter 28: Architect Skills Beyond Technology](../chapter-28-architect-skills/README.md)
+>
+> **Before you start:** Finish Ch 26 and Ch 25 (and Ch 19 for Terraform). Needs Python and delta-rs; Terraform and OPA are optional.
 
 ## Why this chapter matters
 - **One team can hand-build pipelines; twenty can't.** At company scale the architect's job shifts from building pipelines to building the platform that lets every team build them quickly and safely.

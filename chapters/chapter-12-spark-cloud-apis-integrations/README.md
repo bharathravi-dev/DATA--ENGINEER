@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-12-spark-on-cloud-apis--integrations) (Phase 2, covered in the course 🎓). Also covers **Project 2** and the **Part D resume checkpoint**.
 > Previous: [Chapter 11: Spark Performance Tuning](../chapter-11-spark-performance-tuning/README.md) · Next: [Chapter 13: Kafka & Event Streaming](../chapter-13-kafka-event-streaming/README.md)
+>
+> **Before you start:** Finish Ch 11 (and Ch 7 for Delta). Needs Python, PySpark and Java 17 or 21; the mock API and SQLite come with the project.
 
 ## Why this chapter matters
 - **Real pipelines start at someone else's system.** Partner APIs, operational databases, warehouses and message queues: getting data out of them reliably is most of a data engineer's week.

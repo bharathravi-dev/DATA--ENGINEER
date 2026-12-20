@@ -2,6 +2,8 @@
 
 > Part of the [Additional Syllabus](../../ADDITIONAL_SYLLABUS.md) (topics not covered in the course).
 > Next: [Chapter 2: Python for Data Engineering](../chapter-02-python/README.md)
+>
+> **Before you start:** No earlier chapter needed. Set up your laptop with [Chapter 0](../../DATA_ENGINEERING_ROADMAP.md#chapter-0-prerequisites--software-setup-) first. The lessons run in the in-browser SQL playground; SQLite, DuckDB or PostgreSQL on your laptop is optional.
 
 ## Why this chapter is the most important one
 

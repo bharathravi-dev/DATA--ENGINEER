@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md). Added after the [course gap report](../../COURSE_GAP_REPORT.md) (the P1/P2 gaps: Scala, single-node engines, regulated domains, other orchestrators, enterprise file ingestion).
 > Previous: [Chapter 37: Real-Cloud Labs](../chapter-37-real-cloud-labs/README.md) · Next: none, this is the last chapter. Back to the [roadmap](../../DATA_ENGINEERING_ROADMAP.md).
+>
+> **Before you start:** Any time after Ch 12. Needs Python 3.13 and Java for PySpark; the Scala step needs JDK 17 or 21 and coursier, and `BIG=1` needs about 8 GB RAM.
 
 ## Why this chapter matters
 - Job descriptions at banks, payment companies, insurers and large enterprises ask for things the core course touched lightly: reading Scala Spark, knowing when Spark is overkill, handling card and health data, working with orchestrators other than Airflow, and loading the Excel and mainframe files that real partners send.

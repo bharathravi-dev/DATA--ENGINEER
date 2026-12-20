@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-11-spark-performance-tuning-) (Phase 2; mostly **not** in the course, so this chapter is self-study).
 > Previous: [Chapter 10: Semi-Structured & Complex Data](../chapter-10-semi-structured-complex-data/README.md) · Next: [Chapter 12: Spark on Cloud, APIs & Integrations](../chapter-12-spark-cloud-apis-integrations/README.md)
+>
+> **Before you start:** Finish Ch 8 to Ch 10 (Ch 7 helps for file layout). Needs Python, PySpark and Java 17 or 21.
 
 ## Why this chapter matters
 - **It's where experienced candidates win.** "How would you speed up this job?" and "tell me about a slow job you fixed" are asked in nearly every senior data engineering interview.

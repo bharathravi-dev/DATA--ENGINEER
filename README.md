@@ -64,6 +64,8 @@ Each chapter's `project/README.md` lists exactly what to install. Anything that 
 
 All practice data uses **FoodRun**, a made-up food-delivery app.
 
+**Stuck on a word?** The [Glossary](GLOSSARY.md) explains 129 terms in plain English, from ACID to XCom, and links each one to the lesson that teaches it.
+
 ## The whole path
 
 | Level | Roadmap chapters | Matches the course |

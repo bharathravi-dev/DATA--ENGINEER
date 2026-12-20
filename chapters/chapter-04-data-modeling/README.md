@@ -2,6 +2,8 @@
 
 > Part of the [Additional Syllabus](../../ADDITIONAL_SYLLABUS.md) (topics not covered in the course).
 > Previous: [Chapter 3: Linux & Shell Scripting](../chapter-03-linux-shell/README.md) · Next: [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md)
+>
+> **Before you start:** Finish Ch 1 (joins, GROUP BY and MERGE are used everywhere here). The project needs PostgreSQL (`createdb`, `psql`).
 
 ## Why this chapter matters
 

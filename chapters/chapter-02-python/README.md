@@ -2,6 +2,8 @@
 
 > Part of the [Additional Syllabus](../../ADDITIONAL_SYLLABUS.md) (topics not covered in the course).
 > Previous: [Chapter 1: SQL & Databases](../chapter-01-sql/README.md) · Next: [Chapter 3: Linux & Shell Scripting (+ Advanced Git)](../chapter-03-linux-shell/README.md)
+>
+> **Before you start:** Finish Ch 1 (the project loads data into SQLite with SQL). Needs Python 3.11 or newer.
 
 ## Why this chapter matters
 

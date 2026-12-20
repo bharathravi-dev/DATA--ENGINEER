@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-26-non-functional-requirements) (Part G: Architect).
 > Previous: [Chapter 25: Architecture Patterns & Trade-offs](../chapter-25-architecture-patterns/README.md) · Next: [Chapter 27: Platform Engineering & Operating Model](../chapter-27-platform-engineering/README.md)
+>
+> **Before you start:** Finish Ch 25 (and Ch 13, 18 and 20). Needs Python, DuckDB and delta-rs.
 
 ## Why this chapter matters
 - **Functional requirements say what the platform does. Non-functional requirements (NFRs) say how well:** how big, how fresh, how reliable, how secure, how expensive. Most platform failures are NFR failures: the job works but finishes at 09:30, costs 3× the budget, or exposes a public bucket.

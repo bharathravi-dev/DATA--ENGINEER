@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-10-semi-structured--complex-data) (Phase 2, covered in the course 🎓).
 > Previous: [Chapter 9: Spark DataFrames & Spark SQL](../chapter-09-spark-dataframes-sql/README.md) · Next: [Chapter 11: Spark Performance Tuning](../chapter-11-spark-performance-tuning/README.md)
+>
+> **Before you start:** Finish Ch 9. Needs Python, PySpark and Java 17 or 21.
 
 ## Why this chapter matters
 - **Most new data is nested.** App events, APIs, Kafka messages, NoSQL exports and SaaS webhooks arrive as JSON (and enterprise feeds as XML). Bronze-to-silver work is largely turning nested data into tables.

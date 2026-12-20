@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-6-databricks-platform) (Phase 1, covered in the course 🎓).
 > Previous: [Chapter 5: Big Data Evolution, Hadoop & Hive](../chapter-05-big-data-hadoop-hive/README.md) · Next: [Chapter 7: Lakehouse, Delta Lake & File Formats](../chapter-07-lakehouse-delta-lake/README.md)
+>
+> **Before you start:** Finish Ch 5 (Hive tables and partitions). The local run needs Python 3.9+, PySpark 4 and Java 17; a Databricks Free Edition account is optional.
 
 ## Why this chapter matters
 

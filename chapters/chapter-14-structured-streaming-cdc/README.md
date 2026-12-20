@@ -2,6 +2,8 @@
 
 > Part of the [Data Engineering Roadmap](../../DATA_ENGINEERING_ROADMAP.md#chapter-14-spark-structured-streaming--cdc) (Phase 3, covered in the course 🎓 plus deep-dive topics ➕).
 > Previous: [Chapter 13: Kafka & Event Streaming](../chapter-13-kafka-event-streaming/README.md) · Next: [Chapter 15: NoSQL (Cassandra)](../chapter-15-nosql-cassandra/README.md)
+>
+> **Before you start:** Finish Ch 13 (the labs use its Kafka cluster) and Ch 7 (Delta MERGE). Needs Python, PySpark and Java 17+.
 
 ## Why this chapter matters
 - **Real-time is now a default requirement.** Live order dashboards, fraud checks and fresh lakehouse tables all run on streaming.
