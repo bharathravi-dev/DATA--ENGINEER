@@ -25,6 +25,8 @@ Lessons 01–03 are about engines: Scala/Java Spark, then Polars/DuckDB/Arrow wi
 | [11-practice-plan-and-checklist.md](11-practice-plan-and-checklist.md) | 2-week plan and checklist | |
 
 ## How to use this chapter
+All the code for this chapter is in [project/](project/); its [README](project/README.md) explains each folder.
+
 1. `cd project && ./run_local.sh` creates a virtualenv, generates data, runs the engine benchmark (1M and 5M rows; `BIG=1` adds 20M), the Arrow lab, the Scala and Java jobs if a JDK and coursier are installed, the compliance lab, Dagster, Prefect and SQLMesh, the messy-file and SFTP labs, the mini project, the solutions and 17 tests. About 2–3 minutes after the first install.
 2. Read the lessons in order; each one quotes the real output of its lab.
 3. Do the mini project's "break it on purpose" steps. They teach more than the happy path.

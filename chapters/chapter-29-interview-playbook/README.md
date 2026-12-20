@@ -34,6 +34,8 @@ Lessons 01–04 explain loops by company type and level. 05–09 are hands-on: 2
 | [19-practice-plan-and-checklist.md](19-practice-plan-and-checklist.md) | 3-week plan and checklist | |
 
 ## How to use this chapter
+All the code for this chapter is in [project/](project/); its [README](project/README.md) explains each folder.
+
 1. `cd project && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (DuckDB, pandas, PySpark, pytest; PySpark needs Java 17+).
 2. `./run_local.sh` makes the data, runs all 40 tests (21 SQL problems checked against pandas plus a z-test check, 12 PySpark prompts, 6 for the grader, mock loop, AI review and question index), the solutions, and regenerates the question index (about 1 minute).
 3. Practise: `python analytics/practice.py prompt P05`, write your SQL, then `python analytics/practice.py check P05 my.sql`.
