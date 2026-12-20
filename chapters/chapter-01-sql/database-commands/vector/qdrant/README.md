@@ -92,7 +92,7 @@ Qdrant runs as one process per node. Inside it, work is split across separate th
 | Pool / runtime | What runs on it | Controlled by | Default |
 |---|---|---|---|
 | HTTP (actix) workers | REST request handling | `service.max_workers` | `0` = available cores minus one, minimum 1 |
-| gRPC (tonic / tokio) runtime | gRPC request handling | Shares the async runtime ⚠️ VERIFY exact sizing knob | Number of cores |
+| gRPC (tonic / tokio) runtime | gRPC request handling | `service.max_workers`; `0` = cores minus one (at least 1); if unset, same as `storage.max_search_threads` | Number of cores |
 | Search runtime | Executing searches across segments | `storage.performance.max_search_threads` | `0` = auto selection |
 | Optimizer threads | Merging, vacuuming and indexing segments | `storage.performance.optimizer_cpu_budget`, `storage.optimizers.max_optimization_threads` | budget `0` = auto (keeps 1+ CPUs unallocated; negative = subtract that many CPUs); threads `null` = no limit per shard, `0` = optimizations disabled |
 | HNSW build threads | Building one HNSW graph in parallel | `storage.hnsw_index.max_indexing_threads` | `0` = auto (the config file recommends 8–16 max) |
@@ -108,8 +108,8 @@ Each shard is a directory under `storage/collections/<collection>/<shard_id>/` h
 | Component | On-disk structure | Default memory tier (1.19+) | Notes |
 |---|---|---|---|
 | Write-ahead log (WAL) | Append-only segments of `wal_capacity_mb` (32 MB) | n/a (disk) | Every update is written here first; replayed after a crash |
-| Dense vectors (original) | Memory-mapped files (mmap) per segment | `cached` (page cache, preloaded) ⚠️ VERIFY: the server default is `memory: null`, meaning "decided by Qdrant" | Vector storage accepts `cold` (mmap, not preloaded) or `cached` |
-| Quantized vectors | Separate mmap file | follows the vector config; set `pinned` for speed ⚠️ VERIFY default tier | Used for the first pass of search, then rescored |
+| Dense vectors (original) | Memory-mapped files (mmap) per segment | `cached` (page cache, preloaded) by default; the old `on_disk` flags are deprecated | Vector storage accepts `cold` (mmap, not preloaded) or `cached` |
+| Quantized vectors | Separate mmap file | `pinned` if the originals are `cached`, `cold` if the originals are `cold` | Used for the first pass of search, then rescored |
 | HNSW graph | Graph links file | `cached` | `inline_storage` (1.20) stores quantized vectors inside the graph for fewer random reads on disk |
 | Payload | Gridstore (Qdrant's own key-value store) | `cold` (accepts `cold` or `cached`) | Read only for filters without an index and for results |
 | Payload indexes | Per-field index files (keyword, integer, float, bool, geo, datetime, uuid, text) | `pinned` | Roughly 2× the field data size in RAM |
@@ -155,7 +155,7 @@ Because so much lives in the page cache, the `memory_resident_bytes` metric unde
 | ACORN | Search algorithm for strict filters that explores neighbours-of-neighbours | Off; per query `params.acorn` | 1.16 |
 | Sparse inverted index | Exact search on sparse vectors (dot product) | `pinned` tier; optional `modifier: idf` | 1.7 (IDF 1.10) |
 | Payload indexes | keyword, integer, float, bool, geo, datetime (1.8), uuid (1.11), full-text (BM25 scoring 1.20) | None until you create them | various |
-| Multivector (late interaction, e.g. ColBERT) | MaxSim over many vectors per point | Off; `multivector_config` | 1.10 ⚠️ VERIFY |
+| Multivector (late interaction, e.g. ColBERT) | MaxSim over many vectors per point | Off; `multivector_config` | 1.10 |
 
 ### A.8 Replication and sharding
 
@@ -171,7 +171,7 @@ Because so much lives in the page cache, the `memory_resident_bytes` metric unde
 | `write_consistency_factor` | Collection | integer ≤ RF | 1 | Replicas that must confirm a write |
 | `ordering` | Per write request | `weak`, `medium`, `strong` | `weak` | `strong` routes through a leader for total order per point |
 | `consistency` | Per read request | integer, `majority`, `quorum`, `all` | `1` | Replicas that must answer a read; differences are resolved by taking the newest |
-| `wait` | Per write request | `true` / `false` | `false` in REST ⚠️ VERIFY per client | Whether the call waits until the update is applied |
+| `wait` | Per write request | `true` / `false` | Server: not waiting unless `?wait=true` (⚠️ VERIFY your client's default) | Whether the call waits until the update is applied |
 
 Qdrant is not transactional. There are no multi-point transactions, no locks visible to clients and no read-your-writes guarantee across replicas unless you use `wait=true` plus a stronger read `consistency`.
 
@@ -184,7 +184,7 @@ Qdrant is not transactional. There are no multi-point transactions, no locks vis
 | Qdrant Kubernetes Operator in your cluster, managed from Qdrant Cloud (Hybrid Cloud) | Shared | Native (paid edition / license) |
 | Qdrant Private Cloud (Operator, fully disconnected) | You, with a commercial licence | Native (paid edition / license) |
 | Qdrant Cloud managed cluster (AWS / GCP / Azure) | Qdrant | Managed-service only |
-| Qdrant Edge (embedded in an app or device) | You | ⚠️ VERIFY licence and GA status |
+| Qdrant Edge (embedded in an app or device) | You | Beta (API may change); ⚠️ VERIFY licence before shipping it |
 | In-memory / local mode in the Python client (`:memory:` or a path) | You, for tests | Native (client feature, no server) |
 
 ### A.11 Architecture diagram
@@ -227,7 +227,7 @@ flowchart LR
 | Method | Use it for | Label | Notes |
 |---|---|---|---|
 | Docker image `qdrant/qdrant:<version>` | Local dev, single-node prod, Compose | Native | Pin a version tag; never `latest` in prod. The `-unprivileged` image variant runs as a non-root user |
-| Pre-built binary (GitHub releases) | VMs, bare metal | Native | Linux x86_64 / aarch64, macOS, Windows ⚠️ VERIFY current target list |
+| Pre-built binary (GitHub releases) | VMs, bare metal | Native | Linux x86_64 (gnu, musl, AppImage, .deb) and aarch64 (musl); macOS x86_64 and Apple Silicon; Windows x86_64 (as of 1.20.4) |
 | Build from source (`cargo build --release`) | Custom CPU flags, debugging | Native | Needs Rust toolchain, protobuf compiler |
 | Helm chart `qdrant/qdrant` (repo `https://qdrant.github.io/qdrant-helm`) | Self-hosted Kubernetes | External tool (OSS) | StatefulSet + headless service; one pod per node |
 | Qdrant Kubernetes Operator | Hybrid Cloud / Private Cloud | Native (paid edition / license) | Handles rolling restarts, scaling, backups |
@@ -236,7 +236,7 @@ flowchart LR
 
 ### B.2 Supported versions and upgrade path
 
-- Qdrant ships a minor release roughly every 1–3 months and patch releases in between. Only the latest minor gets regular fixes ⚠️ VERIFY official support window (there is no published LTS policy for the open-source server).
+- Qdrant ships a minor release roughly every 1–3 months and patch releases in between. In practice, fixes land on the latest minor. ⚠️ VERIFY: we found no published support window or LTS policy for the open-source server.
 - **Upgrade one minor version at a time** (1.18 → 1.19 → 1.20). Storage is migrated on startup and snapshots restore only on the same or the next minor version.
 - 1.20.2 added support for downgrading from 1.21; in general, downgrades are not supported unless the release notes say so.
 - Qdrant Cloud upgrades clusters for you (rolling, no downtime when RF ≥ 2). Managed-service only.
@@ -341,7 +341,7 @@ Kubernetes rules that matter for Qdrant:
 - Use a **StatefulSet** with one PersistentVolume per pod. Shards are bound to peers; a pod that comes back with an empty disk is a new peer.
 - Prefer local NVMe or a high-IOPS storage class. A network disk with a few thousand IOPS makes `cold` / on-disk storage very slow (see H.8).
 - Spread pods across zones with anti-affinity; with RF 2 a whole-zone failure then leaves one copy of every shard.
-- Set `vm.max_map_count` high enough on nodes (Qdrant maps many files) ⚠️ VERIFY Qdrant's recommended value; watch `process_open_mmaps` vs `system_max_mmaps` (J.2).
+- Set `vm.max_map_count` high enough on nodes (Qdrant maps many files) ⚠️ VERIFY: the docs give no recommended value, so size it from your segment count; watch `process_open_mmaps` vs `system_max_mmaps` (J.2).
 
 ### B.7 Dev, staging and prod differences
 
@@ -404,13 +404,13 @@ All values below come from `config/config.yaml` at tag v1.20.4 unless marked oth
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
 | Collection `vectors.<name>.memory` | Memory tier of original dense vectors | `cold` / `cached` | `null` = Qdrant decides (1.19+); deprecated `on_disk` maps to it | `cold` when quantization is pinned; `cached` without quantization | dynamic | RAM vs latency of rescoring | Vectors don't fit in RAM | `cold` makes rescoring read from disk |
-| `quantization_config.<type>.memory` (formerly `always_ram`) | Tier of quantized vectors | `cold` / `cached` / `pinned` | ⚠️ VERIFY default tier | `pinned` | dynamic | First-pass search speed | Always set explicitly | Pinned RAM ∝ points × compressed size |
+| `quantization_config.<type>.memory` (formerly `always_ram`) | Tier of quantized vectors | `cold` / `cached` / `pinned` | `pinned` if originals are `cached`; `cold` if originals are `cold` | `pinned` | dynamic | First-pass search speed | Always set explicitly | Pinned RAM ∝ points × compressed size |
 | `hnsw_config.memory` | Tier of HNSW graph | `cold` / `cached` / `pinned` | `cached` (1.19+); deprecated `on_disk: false` | `cached` | dynamic | Graph traversal speed | Graph bigger than spare RAM → `cold` | `cold` = many random reads per query |
 | `storage.payload.memory` / collection payload `memory` | Tier of payload storage | `cold` / `cached` | `cold` (1.19+); deprecated `on_disk_payload: true` | `cold` | restart (node default) / dynamic (collection) | Payload fetch for results, unindexed filters | Big result sets with full payload | `cached` ≈ 3× the payload size in RAM |
 | Payload index `on_disk` / memory tier | Payload index tier | bool / tier | in RAM (`pinned`) | in RAM for filter fields | dynamic (recreate index) | Filter speed | Very large keyword/text indexes | On-disk index slows filters |
 | Sparse index `memory` | Sparse inverted index tier | `cold` / `cached` / `pinned` | `pinned` | `pinned` until it is big | dynamic | BM25 / SPLADE speed | Large text corpora | `cold` adds disk reads |
 | `storage.low_memory_mode` | Load-time recovery from OOM crash loops | `disabled` / `no_resident` / `no_populate` | `disabled` (1.20) | `disabled` | restart | Startup memory | Node crash-loops on OOM | Slower until you fix sizing and turn it off |
-| `storage.quotas.max_resident_memory_percent` | Reject writes when RSS is above % of RAM / cgroup limit | % | `null` (quotas off) (1.19+) | 80–85 ⚠️ VERIFY guidance | restart to seed, then `PUT /quotas` (dynamic) | Prevents OOM from ingest | Any node near its memory limit | Writes fail with quota errors |
+| `storage.quotas.max_resident_memory_percent` | Reject writes when RSS is above % of RAM / cgroup limit | % | `null` (quotas off) (1.19+) | 80–85 (our guidance, not a Qdrant default) | restart to seed, then `PUT /quotas` (dynamic) | Prevents OOM from ingest | Any node near its memory limit | Writes fail with quota errors |
 | Strict mode `max_resident_memory_percent` | Old per-collection memory cap | % | — | Don't use | dynamic | — | — | Deprecated in 1.19; use quotas |
 
 ```yaml
@@ -419,7 +419,7 @@ All values below come from `config/config.yaml` at tag v1.20.4 unless marked oth
 vectors:
   dish: { size: 768, distance: Cosine, memory: cold }
 quantization_config:
-  turbo: { bits: bits4, memory: pinned }     # ⚠️ VERIFY exact field names for turbo in your client version
+  turbo: { bits: bits4, memory: pinned }     # bits: bits8 / bits4 (default) / bits2 / bits1_5 / bits1 (1.18+)
 hnsw_config: { m: 16, memory: cached }
 sparse_vectors:
   bm25: { modifier: idf, index: { memory: pinned } }
@@ -434,7 +434,7 @@ sparse_vectors:
 | `storage.optimizers.max_optimization_threads` | Concurrent optimization jobs per shard | jobs | `null` = no limit (`0` disables optimizations) | `null`; `1` on small nodes | restart (node) / dynamic (collection) | CPU, disk I/O | Small nodes overloaded by merges | `0` leaves segments un-indexed |
 | `storage.hnsw_index.max_indexing_threads` | Threads building one HNSW graph | threads | `0` = auto | 8–16 (config advice) | restart / dynamic per collection | Build speed and graph quality | Large machines (>16 cores) | Too many threads can build worse graphs |
 | `storage.performance.async_scorer` | io_uring-based rescoring (Linux) | bool | `false` | `false`; test `true` with `cold` vectors on NVMe | restart | Rescoring latency from disk | Vectors on disk | Kernel support needed |
-| `storage.performance.io_uring` | Use io_uring for components read from disk | unset / `disabled` / `auto` | unset (immutable vector storages follow `async_scorer`) (1.19+) | `auto` with cold components on NVMe ⚠️ VERIFY | restart | Disk read latency | Cold payload / vectors | Linux only |
+| `storage.performance.io_uring` | Use io_uring for components read from disk | unset / `disabled` / `auto` | unset (immutable vector storages follow `async_scorer`) (1.19+) | `auto` with cold components on NVMe (our guidance) | restart | Disk read latency | Cold payload / vectors | Linux only |
 
 ```yaml
 # production.yaml — search-heavy FoodRun node (16 vCPU)
@@ -494,7 +494,7 @@ storage:
 | `storage.storage_path` | Data directory | path | `./storage` | Dedicated SSD volume | restart | Everything | Always set in prod | — |
 | `storage.snapshots_path` | Local snapshot directory | path | `./snapshots` | Separate volume | restart | Disk usage | Snapshots fill data disk | — |
 | `storage.temp_path` | Temp files (e.g. snapshot creation) | path | `null` = inside storage (1.3+) | Fast local scratch | restart | Disk usage | Data disk nearly full | — |
-| `storage.wal.wal_capacity_mb` | Size of one WAL segment | MB | `32` | `32`; up to `128` for heavy ingest ⚠️ VERIFY | restart (node) / dynamic (collection `wal_config`) | Disk, recovery time | Very heavy writes | Bigger = more disk, longer replay |
+| `storage.wal.wal_capacity_mb` | Size of one WAL segment | MB | `32` | `32`; up to `128` for heavy ingest (our guidance) | restart (node) / dynamic (collection `wal_config`) | Disk, recovery time | Very heavy writes | Bigger = more disk, longer replay |
 | `storage.wal.wal_segments_ahead` | Pre-allocated WAL segments | count | `0` | `0` | restart | Write latency spikes | Rarely | Disk |
 | `storage.wal.wal_retain_closed` | Closed WAL segments kept | count | `1` | `1`; more helps `wal_delta` transfers | restart | Disk; replica recovery | Frequent short node outages | More disk |
 | `storage.quotas.max_disk_usage_percent` | Reject writes above this disk fill % | % | `null` | `85` | restart to seed / `PUT /quotas` | Prevents disk-full corruption | Always in prod | Writes rejected near the limit |
@@ -521,7 +521,7 @@ Qdrant has no query-result cache and no buffer-pool size setting. "Cache" means 
 |---|---|---|---|---|---|---|---|---|
 | Memory tier `cached` on any component | Preload into page cache on load | tier | per component (C.1) | `cached` for hot data | dynamic | Warm-up time, RAM | Hot data | Competes for page cache |
 | Container / VM memory headroom | Space for the page cache | GB | n/a | pinned size + hot working set + 20% | infra | Latency | Major page faults rising | Cost |
-| On-disk vector prefetch (1.20) | Prefetch vectors read from disk during search | — | ⚠️ VERIFY whether configurable | — | — | Cold-read latency | — | — |
+| On-disk vector prefetch (1.20) | Prefetch vectors read from disk during search | — | ⚠️ VERIFY: no setting for it found in the docs or config | — | — | Cold-read latency | — | — |
 
 ```yaml
 # Nothing to set in config.yaml; tiers live in the collection config:
@@ -537,11 +537,11 @@ vectors: { dish: { size: 768, distance: Cosine, memory: cached } }
 | `hnsw_config.ef_construct` | Build-time candidate list | count | derived from `indexing_effort`: low 64 / **medium 100** / high 200 / xhigh 400 (1.20); classic build is default again from 1.20.2 | `100`; `200` for quality | dynamic (rebuild) | Recall, build time | Recall plateau | Slower indexing |
 | `hnsw_config.full_scan_threshold_kb` | Below this estimated filtered size, use exact scan instead of graph | KB | `10000` | `10000` | dynamic | Filtered query plan | Strict filters slow | Higher = more brute force |
 | `hnsw_config.payload_m` | Payload-aware links per node | edges | `null` = same as `m` | `16` with `m: 0` for tenant-only search | dynamic (rebuild) | Filtered recall, RAM | Multitenancy, heavy filters | RAM |
-| Search `params.hnsw_ef` | Query-time candidate list | count | = `ef_construct` ⚠️ VERIFY exact default | 64–256 | session-level | Recall vs latency | Tune per endpoint | Higher = slower |
+| Search `params.hnsw_ef` | Query-time candidate list | count | = `ef_construct` | 64–256 | session-level | Recall vs latency | Tune per endpoint | Higher = slower |
 | Search `params.exact` | Brute force | bool | `false` | `false`; `true` only for recall tests | session-level | CPU | Measuring recall | Very slow at scale |
-| Search `params.quantization.rescore` / `oversampling` / `ignore` | Re-rank with originals | bool / factor | rescore on (default for binary and low-bit turbo); oversampling 1.0 ⚠️ VERIFY | `rescore: true`, `oversampling: 2.0`–`3.0` | session-level | Recall, disk reads | Recall drop after quantizing | More oversampling = more reads |
+| Search `params.quantization.rescore` / `oversampling` / `ignore` | Re-rank with originals | bool / factor | `rescore` on by default only for binary and TurboQuant 1 / 1.5 / 2-bit (off for scalar, bits4, bits8); `ignore: false`; oversampling: no documented default (⚠️ VERIFY) | `rescore: true`, `oversampling: 2.0`–`3.0` | session-level | Recall, disk reads | Recall drop after quantizing | More oversampling = more reads |
 | Search `params.acorn` | ACORN for strict filters | object | off (1.16+) | Enable only on endpoints with very selective filters | session-level | Filtered recall | Recall drops with filters | Slower queries |
-| `timeout` (query parameter) | Server-side query timeout | s | none ⚠️ VERIFY | `2`–`10` for user-facing search | session-level | Runaway queries | Always for public endpoints | Partial failures |
+| `timeout` (query parameter) | Server-side query timeout | s | none per request; the server's global timeout applies (⚠️ VERIFY its value) | `2`–`10` for user-facing search | session-level | Runaway queries | Always for public endpoints | Partial failures |
 
 ```yaml
 # Collection: menu_items (PATCH /collections/menu_items)
@@ -556,9 +556,9 @@ Qdrant has **no transactions**. Each point update is atomic; a batch is not. The
 
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
-| `wait` (write parameter) | Return only after update is applied | bool | `false` (REST) ⚠️ VERIFY client defaults | `true` for single-user writes; `false` for bulk loads | session-level | Read-after-write visibility | Tests, user-facing edits | Slower writes |
+| `wait` (write parameter) | Return only after update is applied | bool | Server: not waiting unless `wait=true` (⚠️ VERIFY your client's default) | `true` for single-user writes; `false` for bulk loads | session-level | Read-after-write visibility | Tests, user-facing edits | Slower writes |
 | `ordering` (write parameter) | Ordering guarantee across replicas | `weak` / `medium` / `strong` | `weak` | `weak`; `strong` when concurrent writers update the same point | session-level | Correctness of concurrent updates | Several writers per point | Leader round trip |
-| Update by version / conditional update | Optimistic concurrency | — | ⚠️ VERIFY whether a conditional upsert exists in 1.20 | Use deterministic ids and idempotent upserts instead | — | — | — | — |
+| Conditional update (`update_filter`, 1.16+) with `update_mode` (1.17+) | Optimistic concurrency | filter / `upsert` · `insert_only` · `update_only` | No condition; `update_mode: upsert` | Keep a `version` field in the payload; write with `update_filter` on the old version and `update_mode: update_only` | session-level | Lost updates | Several writers on one point | A failed condition means nothing is written |
 
 ```python
 # Idempotent upsert: the same dish always gets the same id, so retries are safe
@@ -608,10 +608,10 @@ cluster:
 |---|---|---|---|---|---|---|---|---|
 | `service.http_client_request_timeout_sec` | Time to read a request body | s | `5` | `5`; raise for huge uploads on slow links | restart | Slow uploads | Big snapshot uploads fail | Slowloris exposure |
 | `service.http_client_disconnect_timeout_sec` | Disconnect handling | s | `5` | `5` | restart | — | — | — |
-| Request `timeout` | Max time for a search / update | s | ⚠️ VERIFY default | 2–10 (search), 60+ (bulk) | session-level | Runaway work | Always | — |
+| Request `timeout` | Max time for a search / update | s | Global server timeout (⚠️ VERIFY its value); strict mode `max_timeout` caps it (default `null`) | 2–10 (search), 60+ (bulk) | session-level | Runaway work | Always | — |
 | Strict mode `max_timeout` | Upper bound on client `timeout` | s | `null` | `30` | dynamic | Abuse | Shared clusters | — |
 | `s3_config.timeout_sec` / `connect_timeout_sec` / `max_retries` / `retry_timeout_sec` | Snapshot uploads to S3 | s / count | `30` / `5` / `10` / `180` (1.20) | defaults | restart | Snapshot reliability | Flaky object storage | — |
-| Client timeout (Python `timeout=`) | Client-side deadline | s | ⚠️ VERIFY per client | 10 | client | — | Always set explicitly | — |
+| Client timeout (Python `timeout=`) | Client-side deadline | s | ⚠️ VERIFY: differs per client library and version | 10 | client | — | Always set explicitly | — |
 
 ```yaml
 service:
@@ -643,7 +643,7 @@ optimizers_config:
 
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
-| `log_level` | Log verbosity (also per module, e.g. `INFO,qdrant::collection=DEBUG`) ⚠️ VERIFY module syntax | level | `INFO` | `INFO` | restart | Log volume | Debugging | `DEBUG`/`TRACE` is very noisy |
+| `log_level` | Log verbosity (per-module form such as `INFO,qdrant::collection=DEBUG` ⚠️ VERIFY: not in the docs; the `logger` block also sets format and a log file) | level | `INFO` | `INFO` | restart | Log volume | Debugging | `DEBUG`/`TRACE` is very noisy |
 | `logger.format` | `text` or `json` | enum | `text` | `json` in prod | restart | Parseability | Shipping logs to a pipeline | — |
 | `logger.on_disk.*` | Also write logs to a file (`enabled`, `log_file`, `log_level`, `format`, `buffer_size_bytes` 1024) | — | disabled | disabled in containers | restart | Disk | VMs without a log agent | Disk usage |
 | `telemetry_disabled` | Anonymous usage stats to Qdrant | bool | `false` | `true` if policy requires | restart | Privacy | Regulated environments | — |
@@ -725,7 +725,7 @@ Qdrant has no SQL session and nothing like PgBouncer. A client talks plain HTTP/
 | 5 | Idle / timeouts | Yes | Per-request timeout from the client. A server-side query cap comes from strict mode `max_timeout` (C.15) | `timeout=` in client; `service.max_request_size_mb` | — |
 | 6 | Driver reuse | Yes: **create one client per process and share it**. Every official client is thread-safe and pools connections internally | See D.2 | — | — |
 | 7 | Limits | Request size `service.max_request_size_mb` (default 32). Rate limit on updates: `update_rate_limit`. Collection count: `max_collections`. `Native` | See C.10, C.15 | — | 413 / 429 responses in logs |
-| 8 | Monitoring | REST and gRPC response counts and latency per endpoint in `/metrics` | Prometheus scrape | `service.enable_metrics` ⚠️ VERIFY key name; `/metrics` is on by default | `curl -s localhost:6333/metrics \| grep -E 'rest_responses\|grpc_responses'` |
+| 8 | Monitoring | REST and gRPC response counts and latency per endpoint in `/metrics` | Prometheus scrape | `/metrics` is on by default; `service.metrics_prefix` (default `qdrant_`) renames the metrics | `curl -s localhost:6333/metrics \| grep -E 'rest_responses\|grpc_responses'` |
 
 ### D.2 Client reuse in each language
 
@@ -796,7 +796,7 @@ Qdrant has **no query-result cache**. Speed comes from keeping vectors, HNSW gra
 | In-RAM vectors | Vectors live in process memory | `Native` | `on_disk: false` per vector | Per collection / vector name | On update | None | `points × dims × 4 B` (float32) | `memory_*` metrics in `/metrics` | Small collections, lowest latency |
 | Memmap vectors + page cache | Vectors on disk; the OS caches hot pages | `Native` | `on_disk: true` | Per vector | OS evicts by LRU | None | Only what is hot | `node_exporter` page-cache / major faults | Collections bigger than RAM |
 | Quantized vectors in RAM | Compressed copy (int8 / binary / TurboQuant) stays in RAM; originals on disk for rescoring | `Native` | `quantization_config.*.always_ram: true` | Per collection | Rebuilt by optimizer | None | int8 = ¼, binary = 1/32 of float32 | Compare p95 latency with `rescore` on/off | Default for prod above a few million points |
-| HNSW graph in RAM | Graph links for search | `Native` | `hnsw_config.on_disk: false` | Per collection | Rebuilt on optimize | None | ≈ `points × m × 2 × 4 B` ⚠️ VERIFY formula | `/metrics` RSS | Keep in RAM unless very memory-tight |
+| HNSW graph in RAM | Graph links for search | `Native` | `hnsw_config.on_disk: false` | Per collection | Rebuilt on optimize | None | ≈ `points × replicas × m × 2 × 4 B × 1.2` (capacity-planning docs) | `/metrics` RSS | Keep in RAM unless very memory-tight |
 | Payload index in RAM / on disk | Filter lookups | `Native` | `on_disk: true` in index params (1.11+) | Per field | On update | None | Depends on cardinality | — | Large keyword indexes |
 | Memory tiers (1.19+) | `pinned` / `cached` / `cold` | `Native` | See A / C | Per collection | — | — | — | — | Mixed hot/cold tenants |
 | App-side cache | Cache final results (e.g. Redis) keyed by query + filter | `External tool (OSS)` | Your app | Your app | On menu update | Your choice (e.g. 300 s) | Small | App metrics | Repeated identical queries ("veg pizza Bangalore") |
@@ -869,7 +869,7 @@ recall = len({p.id for p in ann} & {p.id for p in exact}) / 10   # aim ≥ 0.95
 ### F.4 Slow queries
 
 - Set `log_level: INFO`. Slow REST requests appear with their duration in the actix access log.
-- Use `/metrics` histograms `rest_responses_duration_seconds` ⚠️ VERIFY metric name per version.
+- Use `/metrics` histograms `rest_responses_duration_seconds` and `grpc_responses_duration_seconds` (1.8+).
 - Common causes: unindexed filter, `hnsw_ef` too high, `with_vectors: true`, huge `limit` / `offset` (use `scroll` with `offset` id instead).
 
 ### F.5 Partitioning and sharding
@@ -964,14 +964,14 @@ curl -X PUT "localhost:6333/collections/menu_items/snapshots/upload?priority=sna
 ### H.2 Right-sizing procedure
 
 1. Measure points, dims and datatype per collection (`GET /collections/<c>` → `points_count`, `config`).
-2. Estimate memory: `points × dims × bytes × 1.5` for float32 in RAM (×1.5 covers graph and overhead). ⚠️ VERIFY overhead factor on your data.
+2. Estimate memory part by part, as the Qdrant capacity-planning docs do: vectors `points × replicas × dims × bytes`, HNSW `points × replicas × m × 2 × 4 B × 1.2`, plus payload and indexes. Then add about 20 % headroom to RAM and disk.
 3. Decide which parts stay in RAM (quantized vectors, HNSW) and which go to disk (originals, payload).
 4. Load-test with real FoodRun queries at 2× peak QPS.
 5. Shrink until p95 is near SLO, then add 30 % headroom.
 
 ### H.3 Idle detection and auto-suspend
 
-- Self-hosted: no auto-suspend. Find idle collections from `/metrics` request counts per collection (⚠️ VERIFY per-collection labels) or from app logs, then snapshot and delete them.
+- Self-hosted: no auto-suspend. Find idle collections from `/metrics?per_collection=true` request counts (adds a `collection` label) or from app logs, then snapshot and delete them.
 - Qdrant Cloud: **free clusters are suspended when idle** and later deleted if not resumed. `Managed-service only`. Paid clusters keep running.
 
 ### H.4 Autoscaling
@@ -1029,7 +1029,7 @@ Strict mode (C.15): `max_query_limit`, `max_timeout`, `search_max_hnsw_ef`, `sea
 | Static API key (`service.api_key`) | 1.2 | `Native` | Full access. Sent as `api-key` header or `Authorization: Bearer` |
 | Read-only key (`read_only_api_key`) | 1.7 | `Native` | Search and read only |
 | Alternate key (`alt_api_key`) | 1.17 | `Native` | Lets you rotate keys without downtime |
-| JWT RBAC (`jwt_rbac: true`) | 1.9 | `Native` | Tokens signed with the API key; per-collection access and payload filters |
+| JWT RBAC (`jwt_rbac: true`) | 1.9 | `Native` | Tokens signed with the API key; global or per-collection access, expiry, revocation via `value_exists` |
 | Internal auth (`enforce_internal_auth`) | 1.18 opt-in, default on in 1.20 | `Native` | Peers must present the API key on port 6335 |
 | Cloud IAM / SSO | — | `Managed-service only` | Console users, roles, database API keys per cluster |
 
@@ -1037,19 +1037,23 @@ Strict mode (C.15): `max_query_limit`, `max_timeout`, `search_max_hnsw_ef`, `sea
 
 ### I.2 RBAC with JWT — least-privilege example
 
-FoodRun's search service may read only `menu_items`, and only for its city.
+FoodRun's search service may only read `menu_items`, and we want to be able to switch its token off.
 
 ```python
 import jwt, time
 token = jwt.encode({
-    "exp": int(time.time()) + 3600,
-    "access": [{"collection": "menu_items", "access": "r",
-                "payload": {"city": "Bangalore"}}]   # forced filter
+    "exp": int(time.time()) + 3600,                        # 30 s leeway for clock skew
+    "access": [{"collection": "menu_items", "access": "r"}],  # r = read-only, rw = read-write
+    "value_exists": {                                      # token works only while this point exists
+        "collection": "service_tokens",
+        "matches": [{"key": "service", "value": "search"},
+                    {"key": "status", "value": "active"}]
+    }
 }, "<api_key>", algorithm="HS256")
 client = QdrantClient(url="https://<host>:6333", api_key=token)
 ```
 
-⚠️ VERIFY: the `payload` claim restricts reads to matching points; check behaviour on your version.
+The documented claims are `exp`, `access` and `value_exists`. A token cannot force a payload filter, such as one city only. Do that in the app, or keep each city in its own collection. Without an `access` claim, the token gets **manage** access, so always set it. To revoke the token, change `status` in `service_tokens`.
 
 ### I.3 Encryption
 
@@ -1086,12 +1090,15 @@ Audit log (1.17+): records authenticated API calls with the caller and the colle
 
 ```yaml
 audit:
-  enabled: true
-  dir: ./audit
+  enabled: true                    # default false
+  dir: ./storage/audit             # default
+  rotation: daily                  # default
+  max_log_files: 7                 # default
+  output: file                     # file / stdout / stderr / file_and_stdout / file_and_stderr
   trust_forwarded_headers: false   # true only behind a trusted proxy
 ```
 
-⚠️ VERIFY exact audit keys for your version against the config reference.
+Each entry is one JSON line with `"kind": "audit"`.
 
 ### I.7 Masking, RLS, CLS, backup encryption
 
@@ -1113,7 +1120,7 @@ audit:
 | `GET /telemetry?details_level=2` | JSON: per-collection, optimizer, request stats |
 | `GET /healthz`, `/livez`, `/readyz` | Kubernetes probes (`readyz` waits for shards to load) |
 | `GET /cluster`, `GET /collections/<c>/cluster` | Raft state, peers, shard states |
-| `GET /issues` | Detected problems, e.g. unindexed filter fields (1.11+) ⚠️ VERIFY |
+| `GET /issues` | Report of performance issues and configuration suggestions, e.g. filtering on a field with no payload index; `DELETE /issues` clears it |
 | Web UI `/dashboard` | Browse points, run queries |
 
 ### J.2 Metrics and what bad looks like
@@ -1131,7 +1138,7 @@ audit:
 
 ### J.3 Tools
 
-- **Prometheus + Grafana:** Qdrant publishes a Grafana dashboard in the docs / GitHub. ⚠️ VERIFY the grafana.com dashboard ID before importing.
+- **Prometheus + Grafana:** Qdrant publishes a Grafana dashboard in the docs / GitHub. ⚠️ VERIFY: we did not check the grafana.com dashboard ID, so confirm it before importing.
 - **Datadog:** official Qdrant integration (OpenMetrics-based). `External tool (commercial)`.
 - **OpenTelemetry:** scrape `/metrics` with the OTel Collector `prometheus` receiver.
 - **Qdrant Cloud:** built-in metrics tab and a Prometheus-compatible endpoint. `Managed-service only`.
@@ -1183,7 +1190,7 @@ storage:
 
 ### K.2 Migration
 
-- **Qdrant Migration tool** (`qdrant/migration`, Docker image): copies from Pinecone, Weaviate, Milvus, Chroma, pgvector, Elasticsearch, or another Qdrant. `External tool (OSS)` ⚠️ VERIFY the source list for your version.
+- **Qdrant Migration tool** (`qdrant/migration`; Docker image, Homebrew `qdrant/tap/qdrant-migration`, or a binary from GitHub Releases): copies from Pinecone, Weaviate, Milvus, Elasticsearch, OpenSearch, Azure AI Search, pgvector, S3 Vectors, DynamoDB, Turbopuffer, Chroma, Redis, MongoDB, FAISS, Apache Solr, or another Qdrant. For Weaviate, Redis, MongoDB and Solr, create the target collection first. `External tool (OSS)`
 - Re-embedding is often simpler: stream rows from Postgres → embed → upsert.
 
 ### K.3 Schema changes (blue/green with aliases)
@@ -1256,12 +1263,12 @@ Qdrant has no plugin system. The ecosystem is clients and integrations.
 | FastEmbed | Embeddings | Local ONNX embeddings, BM25 / SPLADE sparse | `pip install fastembed` | Apache-2.0 | Any | Qdrant |
 | Qdrant Web UI | UI | Browse and query (`/dashboard`) | Bundled | Apache-2.0 | Bundled | Qdrant |
 | Helm chart | Deploy | Kubernetes install | `helm repo add qdrant https://qdrant.github.io/qdrant-helm` | Apache-2.0 | K8s 1.2x | Qdrant |
-| Qdrant Migration | Tooling | Copy data between vector DBs | Docker `registry.cloud.qdrant.io/library/qdrant-migration` ⚠️ VERIFY | Apache-2.0 | — | Qdrant |
+| Qdrant Migration | Tooling | Copy data between vector DBs | Docker `registry.cloud.qdrant.io/library/qdrant-migration`, Homebrew, GitHub Releases | Apache-2.0 | — | Qdrant |
 | LangChain `langchain-qdrant` | Framework | Vector store for RAG | `pip install langchain-qdrant` | MIT | — | LangChain + Qdrant |
 | LlamaIndex Qdrant | Framework | Vector store | `pip install llama-index-vector-stores-qdrant` | MIT | — | LlamaIndex |
 | Haystack `qdrant-haystack` | Framework | Document store | `pip install qdrant-haystack` | Apache-2.0 | — | deepset / community |
 | Spark connector | ETL | Write DataFrames to Qdrant | Maven `io.qdrant:spark` | Apache-2.0 | Spark 3.x | Qdrant |
-| Kafka sink | Streaming | Kafka Connect sink | Confluent Hub ⚠️ VERIFY | Apache-2.0 | — | Qdrant |
+| Kafka sink | Streaming | Kafka Connect sink (`qdrant/qdrant-kafka`) | Confluent Hub | Apache-2.0 | — | Qdrant |
 | Airflow provider | Orchestration | `QdrantIngestOperator` | `pip install apache-airflow-providers-qdrant` | Apache-2.0 | Airflow 2.x | Apache Airflow |
 
 **Official docs:** https://qdrant.tech/documentation/interfaces/ · https://qdrant.tech/documentation/frameworks/ · https://qdrant.github.io/fastembed/
@@ -1419,7 +1426,7 @@ Each issue: **Symptom → Diagnose → Root causes → Fix → Prevent.**
 ### N.13 Collection status yellow / grey for long (Qdrant-specific)
 - **Symptom:** status stays `yellow` or `grey`.
 - **Diagnose:** `GET /collections/<c>` → `optimizer_status`; `/issues`.
-- **Root causes:** optimizer still running (yellow); optimizations paused after restart until next update (grey, 1.13+ ⚠️ VERIFY).
+- **Root causes:** optimizer still running (yellow); optimizations paused after a restart until the next update (grey, 1.9+). Any update operation restarts them.
 - **Fix:** wait; for grey, trigger with an empty `PATCH /collections/<c>` `{"optimizers_config": {}}`.
 - **Prevent:** alert if yellow > 1 h.
 
@@ -1435,7 +1442,7 @@ Each issue: **Symptom → Diagnose → Root causes → Fix → Prevent.**
 - **Diagnose:** compare model output size with `GET /collections/<c>` config.
 - **Root causes:** model changed (768 → 1024) without new collection; dot product used on non-normalized vectors.
 - **Fix:** new collection + alias switch (K.3).
-- **Prevent:** store model name and version in collection metadata (1.17+ ⚠️ VERIFY) or in a config file.
+- **Prevent:** store model name and version in collection metadata (1.16+) or in a config file.
 
 ### Anti-patterns
 

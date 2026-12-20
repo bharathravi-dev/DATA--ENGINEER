@@ -1,9 +1,9 @@
 # Teradata — Architecture, Configuration & Efficiency Guide
 
 > Commands reference: [../teradata.md](../teradata.md)
-> Versions covered: **Teradata Database Engine 20 (20.00)**, the current release line on VantageCloud Enterprise, VantageCloud Lake and VantageCore (released mid-2025; the exact latest maintenance build is ⚠️ VERIFY), with notes for sites still on **17.20** (where older docs call the engine "Advanced SQL Engine"). Tools: **Teradata Tools and Utilities (TTU) 20.00** (BTEQ, TPT, ODBC, Studio). Behaviour that changed between versions is called out inline.
+> Versions covered: **Teradata Database Engine 20 (20.00)**, the current release line on VantageCloud Enterprise, VantageCloud Lake and VantageCore (released mid-2025; ⚠️ VERIFY the latest maintenance build in the Database Engine 20 release notes on docs.teradata.com), with notes for sites still on **17.20** (where older docs call the engine "Advanced SQL Engine"). Tools: **Teradata Tools and Utilities (TTU) 20.00** (BTEQ, TPT, ODBC, Studio). Behaviour that changed between versions is called out inline.
 > Editions / services: **VantageCloud Enterprise** (Teradata-managed, on AWS, Azure or Google Cloud) · **VantageCloud Lake** (cloud-native: primary cluster + elastic **compute groups**, Block File System + **Object File System** on object storage; sold as Standard, Lake and Lake+ packages) · **VantageCore** (self-managed: **IntelliFlex** appliance and **VMware** virtual edition) · **ClearScape Analytics Experience** (free hosted sandbox for learning). Licensing and price lists are links only: see [teradata.com/cloud/pricing](https://www.teradata.com/cloud/pricing).
-> Last verified: 2026-12-17 (checked against docs.teradata.com on this date: Database Engine 20 release pages, DBS Control field pages (MaxLoadTasks, MaxParseTreeSegs, DeadLockTimeout, EnableTempBLC and the TempBLC* fields), Teradata System Limits (session limits), gtwcontrol, the Workload Management User Guide 20.00 (TASM vs TIWM comparison), DBQL limit options and recommended scenarios, the DSA User Guide, TPT 20.00 sessions and instances, the BTEQ 20.00 changes page, VantageCloud Lake compute profiles, OFS overview and consumption estimates, the Open Table Format guide, plus the dbt-teradata, Airflow provider and Datadog integration pages. Many Teradata pages sit behind a login or are version-specific; values we could not re-confirm against a primary page are marked ⚠️ VERIFY.)
+> Last verified: 2026-12-19 (checked against docs.teradata.com: Database Engine 20 release pages, DBS Control field pages (MaxLoadTasks, MaxLoadAWT, DeadLockTimeOut, DBQLFlushRate, PermDBAllocUnit, DateForm, DisableSyncScan, PPICacheThrP, MiniCylPackLowCylProd, MaxParseTreeSegs, EnableTempBLC and the TempBLC* fields), Teradata System Limits (session limits), gtwcontrol, the Workload Management User Guide 20.00 (TASM vs TIWM comparison), DBQL limit options and recommended scenarios, the DSA User Guide, TPT 20.00 sessions and instances, the BTEQ 20.00 changes page, VantageCloud Lake compute profiles, OFS overview and consumption estimates, the Open Table Format guide, plus the dbt-teradata, Airflow provider and Datadog integration pages; PyPI pages for teradatasql, teradataml, teradatasqlalchemy and dbt-teradata; the Teradata/python-driver README on GitHub; Maven Central `com.teradata.jdbc:terajdbc`; the Teradata SQL extension page on the VS Code Marketplace. Many Teradata pages sit behind a login or are version-specific; values we could not re-confirm against a primary page are marked ⚠️ VERIFY.)
 
 **How to read this guide.** The command file ([../teradata.md](../teradata.md)) shows *how to type things*: connecting with BTEQ, Studio, `teradatasql` and JDBC; `HELP` / `SHOW`; the `DBC` views; the Primary Index types; `SET` vs `MULTISET`; volatile and global temporary tables; `QUALIFY`, `SAMPLE`, `MERGE`; `COLLECT STATISTICS`; the EXPLAIN phrase table; and the load utilities (FastLoad, MultiLoad, TPump, FastExport, TPT). This guide explains *how Teradata works underneath and how to run it fast, stable and cheap*. It links back to the command file instead of repeating its syntax. Every feature carries one label:
 `Native` (in the Teradata engine on every edition) · `Native (paid edition / license)` (needs a specific license, package or add-on, for example TASM in the Enterprise workload-management tier, Teradata Intelligent Memory, or the Lake+ package) · `Managed-service only` (exists only in VantageCloud, for example Lake compute groups, OFS, the Vantage Console consumption pages) · `External tool (OSS)` · `External tool (commercial)`.
@@ -130,7 +130,7 @@ In FoodRun terms: the operational app (PostgreSQL, say) holds the current state 
 ### A.2 Process and thread model
 
 - The engine runs on Linux (SUSE-based on appliances and cloud) as the **PDE** (Parallel Database Extensions) layer plus the database software. PDE starts and supervises the vprocs.
-- Each **AMP** has a fixed pool of **AMP Worker Tasks (AWTs)**, the threads that do the work for query steps. The default pool per AMP is commonly **80** (some sites raise it) ⚠️ VERIFY for your system. Each concurrently running step on an AMP holds at least one AWT; load utilities hold several.
+- Each **AMP** has a fixed pool of **AMP Worker Tasks (AWTs)**, the threads that do the work for query steps. The default pool per AMP is **80** (some sites raise it). Each concurrently running step on an AMP holds at least one AWT; load utilities hold several.
 - When an AMP has no free AWT for a new message type, it enters **flow control**: the AMP refuses new work messages and the sender retries. Users see this as queries that hang at "dispatching". This is the most common cause of "the whole system is slow but CPU is not 100 %".
 - A **PE** runs the session, parser, optimizer, dispatcher and the gateway connection for its sessions. Parsing is CPU work on the PE's node; the data work happens on the AMPs.
 - The **gateway** (one per node) owns TCP connections from clients (default port **1025**) and passes them to a PE.
@@ -193,7 +193,7 @@ A request that names a single PI value (`WHERE order_id = 123`) touches **one AM
 ### A.7 I/O model
 
 - Reads and writes go through the AMP file system and the FSG cache. Full-table scans read large blocks sequentially; single-AMP PI access reads one or a few blocks.
-- **Synchronized scan** lets several queries scanning the same large table share one pass over the blocks (DBS Control `DisableSyncScan`; default enabled ⚠️ VERIFY).
+- **Synchronized scan** lets several queries scanning the same large table share one pass over the blocks (DBS Control `DisableSyncScan`; default `FALSE`, so it is on; a change takes effect after the next restart).
 - **Block-level compression (BLC)** trades CPU for fewer bytes read and written (E.6).
 - **TVS** places hot cylinders on the fastest storage and can migrate them as temperature changes.
 - Cloud editions use cloud block storage (for example EBS-class volumes) under the AMPs; VantageCloud Lake also has the **Object File System (OFS)** that stores tables directly in object storage with a local cache.
@@ -319,7 +319,7 @@ For this course, start with **ClearScape Analytics Experience**. Move to **Vanta
 | Teradata Database engine (Vantage) | 20.00 | 17.20 is still common on older systems; most SQL in this guide also works there ⚠️ VERIFY per feature |
 | Teradata Tools and Utilities (TTU) | 20.00 | BTEQ, TPT, FastLoad, MultiLoad, FastExport, TPump, ODBC, CLIv2 |
 | `teradatasql` (Python driver) | Current PyPI release | Pure driver, no TTU needed |
-| Teradata JDBC driver | 20.00.x | `terajdbc.jar` (older releases: `terajdbc4.jar`) ⚠️ VERIFY file name |
+| Teradata JDBC driver | 20.00.x | `terajdbc.jar` (17.20 and older: `terajdbc4.jar`) |
 | `teradataml` | Current PyPI release | DataFrame API that pushes work into Vantage |
 | Viewpoint | Matching the engine release | Web console for monitoring, TASM, stats |
 
@@ -328,7 +328,7 @@ For this course, start with **ClearScape Analytics Experience**. Move to **Vanta
 | Port | Used by | Notes |
 |---|---|---|
 | 1025 | Database gateway (all drivers, BTEQ, TPT) | The classic Teradata port |
-| 443 | TLS connections to the gateway on newer releases and on VantageCloud | Driver setting `sslmode` / `encryptdata` decides the protocol ⚠️ VERIFY which port your site uses |
+| 443 | TLS connections to the gateway on newer releases and on VantageCloud | Driver setting `sslmode` / `encryptdata` decides the protocol. teradatasql defaults: `dbs_port` 1025, `https_port` 443; ask your DBA which one your site opens |
 | 443 | Viewpoint, ClearScape notebooks, Lake console | HTTPS |
 
 Open only these from the networks that need them. On VantageCloud use private links (AWS PrivateLink, Azure Private Link, Google Private Service Connect) instead of public IPs where possible.
@@ -474,7 +474,7 @@ write                    -- save the change
 quit
 ```
 
-- Some fields apply at once. Others need a database restart. The `display` output and the DBS Control reference say which ⚠️ VERIFY per field.
+- Some fields apply at once. Others need a database restart. Each field's page in the DBS Control reference says when a change takes effect.
 - On **VantageCloud** you normally cannot run `dbscontrol`. Ask Teradata support, or use the console settings they expose.
 - Before changing anything, save the output: `dbscontrol` → `display` and copy the result into your change ticket.
 
@@ -486,7 +486,7 @@ Other node utilities you will see in admin docs: `ctl` (Control GDO), `gtwcontro
 
 ## C. Configuration Reference
 
-Teradata has far fewer "knobs in a file" than PostgreSQL or MySQL. Most tuning comes from **table design, statistics and workload rules**, not from system parameters. The parameters below are the ones a data engineer is most likely to meet. Defaults change between releases and platforms. Read your system's real value first (B.9, or the DBC views in J) and treat every default below as ⚠️ VERIFY unless your own system shows it.
+Teradata has far fewer "knobs in a file" than PostgreSQL or MySQL. Most tuning comes from **table design, statistics and workload rules**, not from system parameters. The parameters below are the ones a data engineer is most likely to meet. Defaults change between releases and platforms. Read your system's real value first (B.9, or the DBC views in J) Defaults without a mark were checked against the 20.00 DBS Control field pages. Those pages give defaults for the Active EDW platform, and other platforms may differ, so trust your own system's value over this table.
 
 How to read the "Change scope" column:
 
@@ -499,30 +499,30 @@ How to read the "Change scope" column:
 
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
-| `DeadLockTimeOut` | How often global deadlock detection runs | seconds | 240 (17.x / 20.00 ⚠️ VERIFY) | Keep default; 30–60 for tactical-heavy systems | Online ⚠️ VERIFY | How long a deadlocked request waits before one victim is aborted | Many short ETL transactions that deadlock (N.16) | Lower values cost a little CPU for more frequent checks |
+| `DeadLockTimeOut` | How often global deadlock detection runs | seconds | 240 (range 10–3600) | Keep default; 30–45 if dictionary deadlocks occur, as low as 10 for tactical workloads | Restart (takes effect after the next restart) | How long a deadlocked request waits before one victim is aborted | Many short ETL transactions that deadlock (N.16) | Lower values cost a little CPU for more frequent checks |
 | `SessionMode` | System default transaction mode for new sessions | TERA / ANSI | TERA | TERA unless your tools expect ANSI | Logon | Commit behaviour, case sensitivity of comparisons, error on truncation | Standardising on ANSI SQL across tools | Mixing modes across apps causes subtle bugs (D.5) |
-| `DateForm` | Default date format (`IntegerDate` or `ANSIDate`) | enum | IntegerDate ⚠️ VERIFY | ANSIDate | Logon | How dates print and parse in BTEQ and drivers | New systems, to avoid `YY/MM/DD` surprises | Old scripts that rely on integer dates can break |
+| `DateForm` | Default date format (`IntegerDate` or `ANSIDate`) | enum | IntegerDate | ANSIDate | Logon | How dates print and parse in BTEQ and drivers | New systems, to avoid `YY/MM/DD` surprises | Old scripts that rely on integer dates can break |
 | `MaxParseTreeSegs` | Memory the parser may use to build a plan | segments | Release-specific ⚠️ VERIFY | Default | Online ⚠️ VERIFY | Very large SQL (generated BI queries, long `IN` lists) | Error 3710 / 3711 "insufficient memory to parse" ⚠️ VERIFY codes | Higher values let one request use more PE memory |
-| `RollbackPriority` | Whether rollbacks run at the priority of the aborted request | TRUE / FALSE | FALSE ⚠️ VERIFY | Default | Online ⚠️ VERIFY | Speed of rollbacks after an aborted big `UPDATE` / `DELETE` | Long rollbacks blocking the system | TRUE makes rollbacks slower but less disruptive |
+| `RollbackPriority` | Whether rollbacks run at the priority of the aborted request | TRUE / FALSE | FALSE (FALSE = rollbacks run at system priority; TRUE = in the aborted request's workload). ⚠️ VERIFY the default on the DBS Control RollbackPriority page | Default | Online ⚠️ VERIFY | Speed of rollbacks after an aborted big `UPDATE` / `DELETE` | Long rollbacks blocking the system | TRUE makes rollbacks slower but less disruptive |
 | `ExternalAuthentication` | Allow LDAP / Kerberos / SSO logons | ON / OFF / ONLY | ON ⚠️ VERIFY | ON (or ONLY when every user is directory-managed) | Restart ⚠️ VERIFY | Who can log on and how | Moving to directory accounts | ONLY blocks local `TD2` users, including break-glass accounts |
 
 ### C.2 DBS Control: Performance group
 
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
-| `MaxLoadTasks` | Maximum concurrent FastLoad, MultiLoad and FastExport jobs | jobs | 5 (older releases) ⚠️ VERIFY | Use TASM utility throttles instead where available | Online | Load concurrency | Loads queue in the "Delay" state | Too many load jobs exhaust AWTs (N.15) |
-| `MaxLoadAWT` | AWTs per AMP that load utilities may use together | AWTs | 0 (meaning "use MaxLoadTasks") ⚠️ VERIFY | 50 % or less of AWTs per AMP | Online | Load concurrency vs query work | Many small TPT jobs | Too high starves queries of AWTs |
-| `DisableSyncScan` | Turn off synchronised full-table scans | TRUE / FALSE | FALSE | FALSE | Online ⚠️ VERIFY | Several queries scanning the same table share reads | Almost never | TRUE makes concurrent scans read the same blocks separately |
-| `DBQLFlushRate` | How often DBQL caches are written to DBQL tables | seconds | 600 ⚠️ VERIFY | 600 (lower to 300 if dashboards need fresher DBQL) | Online | Freshness of `DBC.QryLogV` vs write overhead | Near real-time query dashboards | Lower values mean more small writes to DBC |
-| `PPICacheThrP` | Memory used to process many partitions at once | tenths of a percent of FSG cache ⚠️ VERIFY | 10 ⚠️ VERIFY | Default | Online ⚠️ VERIFY | Joins and scans over row-partitioned tables | Very many partitions per query | More memory per query, less cache for others |
+| `MaxLoadTasks` | Maximum concurrent FastLoad, MultiLoad and FastExport jobs | jobs | 5 (range 0–15, or 0–30 when `MaxLoadAWT` > 0; ignored when TASM utility throttles are on) | Use TASM utility throttles instead where available | Online | Load concurrency | Loads queue in the "Delay" state | Too many load jobs exhaust AWTs (N.15) |
+| `MaxLoadAWT` | AWTs per AMP that load utilities may use together | AWTs | 0 (meaning "use MaxLoadTasks"); maximum is 60 % of AWTs per AMP (48 of 80) | 50 % or less of AWTs per AMP | Online | Load concurrency vs query work | Many small TPT jobs | Too high starves queries of AWTs |
+| `DisableSyncScan` | Turn off synchronised full-table scans | TRUE / FALSE | FALSE | FALSE | Restart (takes effect after the next restart) | Several queries scanning the same table share reads | Almost never | TRUE makes concurrent scans read the same blocks separately |
+| `DBQLFlushRate` | How often DBQL caches are written to DBQL tables | seconds | 600 (range 1–3600; `dbscontrol` warns below 600) | 600 (lower to 300 if dashboards need fresher DBQL, or run `FLUSH QUERY LOGGING` when needed) | Online | Freshness of `DBC.QryLogV` vs write overhead | Near real-time query dashboards | Lower values mean more small writes to DBC |
+| `PPICacheThrP` | Memory used to process many partitions at once | tenths of a percent (range 0–500, so 0–50 %) | 10 (= 1.0 %; Teradata says the default is enough for most sites) | Default | Online | Joins and scans over row-partitioned tables | Very many partitions per query | More memory per query, less cache for others |
 
 ### C.3 DBS Control: File System group
 
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
 | `FreeSpacePercent` | Space left empty in each cylinder at load time | percent | 0 ⚠️ VERIFY | 0 for append-only tables; 5–15 for tables with many updates and inserts in the middle | Online (new loads) | Cylinder splits and migrations during later inserts | Heavy `UPDATE` / random `INSERT` workloads | More perm space used up front |
-| `MiniCylPackLowCylProd` | Free cylinders per AMP below which a mini cylinder pack starts | cylinders | 10 ⚠️ VERIFY | Default | Online | Background packing work | Frequent mini-cylpacks in the event log | Higher values pack earlier and use more background I/O |
-| `PermDBAllocUnit` | Allocation unit for permanent data blocks | sectors | Release-specific ⚠️ VERIFY | Default | Online (new blocks) | Block growth | Rarely | Bigger units can waste space on small tables |
+| `MiniCylPackLowCylProd` | Free cylinders per AMP below which a mini cylinder pack starts | cylinders | 10 (per the 17.x field page) | Default | Online | Background packing work | Frequent mini-cylpacks in the event log | Higher values pack earlier and use more background I/O |
+| `PermDBAllocUnit` | Allocation unit for permanent data blocks | sectors | 1 (Teradata recommends leaving the default) | Default | Online (new blocks) | Block growth | Rarely | Bigger units can waste space on small tables |
 | `PermDBSize` | Maximum size of a permanent data block | sectors | 254 (127 KB) on older releases; larger (up to 1 MB) on newer ⚠️ VERIFY | Default (larger blocks suit scans) | Online (new blocks) | Rows per I/O | Mostly scan workloads vs mostly single-row lookups | Large blocks make single-row access read more |
 
 ### C.4 DBS Control: Compression group
@@ -671,10 +671,10 @@ These live in the connection string. Section D covers pooling.
 |---|---|---|---|
 | `logmech` | Logon mechanism (`TD2`, `LDAP`, `KRB5`, `JWT`, `BROWSER`, ...) | `TD2` | `LDAP` or `BROWSER` for people, `TD2`/`JWT` for services |
 | `encryptdata` | Encrypt data on the wire (legacy encryption) | `false` | `true` if you cannot use TLS |
-| `sslmode` | TLS mode (`DISABLE`, `ALLOW`, `PREFER`, `REQUIRE`, `VERIFY-CA`, `VERIFY-FULL`) | `PREFER` ⚠️ VERIFY | `VERIFY-FULL` in production |
+| `sslmode` | TLS mode (`DISABLE`, `ALLOW`, `PREFER`, `REQUIRE`, `VERIFY-CA`, `VERIFY-FULL`) | `PREFER` | `VERIFY-FULL` in production |
 | `tmode` | Transaction mode for this connection (`DEFAULT`, `ANSI`, `TERA`) | `DEFAULT` | Set explicitly; do not rely on the system default |
 | `dbs_port` | Gateway port | `1025` | Default unless your site differs |
-| `connect_timeout` / `request_timeout` | Seconds before giving up | none ⚠️ VERIFY | 30 / per workload |
+| `connect_timeout` / `request_timeout` | Time before giving up: `connect_timeout` in **milliseconds**, `request_timeout` in seconds | `10000` (10 s) / `0` (no limit) | `30000` / per workload |
 
 ### C.14 Where *not* to tune
 
@@ -1113,7 +1113,7 @@ Columnar suits wide, append-only tables queried for a few columns. It needs NoPI
 | TPT **Update** (MultiLoad protocol) | Big inserts/updates/deletes into populated tables | Limited secondary index support ⚠️ VERIFY |
 | TPT **Stream** (TPump protocol) | Continuous trickle loads | Row-level locks, can run alongside queries |
 | TPT **Export** (FastExport protocol) | Big extracts | Use instead of `SELECT` from a driver for millions of rows |
-| `teradatasql` with `{fn teradata_try_fastload}` ⚠️ VERIFY escape name | Python loads of 100k+ rows | Uses FastLoad from the driver |
+| `teradatasql` with `{fn teradata_try_fastload}` | Python loads of 100k+ rows | Uses FastLoad from the driver |
 | NOS `READ_NOS` / `WRITE_NOS` | Parquet/CSV in object storage | No load step at all (H.4) |
 
 FoodRun pattern: TPT Load into empty `foodrun_stage.orders_stg` (NoPI) → `INSERT ... SELECT` / `MERGE` into `foodrun.orders` in one transaction → `COLLECT SUMMARY STATISTICS`.
@@ -1478,9 +1478,9 @@ The client picks a mechanism with `logmech` (C.13). The server must allow it (se
 | Teradata 2 | `TD2` | `Native` | Local dev, service accounts with vault-managed passwords | Password stored in Teradata; default mechanism |
 | LDAP | `LDAP` | `Native` | Company users from Active Directory / OpenLDAP | Teradata checks the password against the directory; user can be mapped to a Teradata user or be a "directory user" |
 | Kerberos | `KRB5` | `Native` | Windows / Linux single sign-on inside a company network | No password in connection strings |
-| JSON Web Token | `JWT` | `Native` ⚠️ VERIFY release | Apps that already have an OAuth / OIDC token | Token passed as `logdata` |
-| Browser (OIDC) | `BROWSER` | `Native` on VantageCloud ⚠️ VERIFY | Humans using Studio, Python, DBeaver with company SSO | Opens a browser for the identity provider |
-| TDNEGO | `TDNEGO` | `Native` | Let client and server agree | Picks Kerberos or another mechanism automatically ⚠️ VERIFY order |
+| JSON Web Token | `JWT` | `Native` (the database user must allow logon with a null password) | Apps that already have an OAuth / OIDC token | Token passed as `logdata` |
+| Browser (OIDC) | `BROWSER` | `Native` on VantageCloud (OIDC Authorization Code Flow with PKCE) | Humans using Studio, Python, DBeaver with company SSO | Opens a browser for the identity provider |
+| TDNEGO | `TDNEGO` | `Native` | Let client and server agree | Automatically picks a suitable GSS-API method (such as Kerberos); never picks the OIDC methods |
 
 Examples:
 
@@ -1599,7 +1599,7 @@ System-wide password defaults live in `DBC.SysSecDefaults` and are changed by th
 |---|---|---|
 | `sslmode` | Driver (teradatasql, JDBC) | `VERIFY-FULL` (checks the certificate and host name) |
 | `encryptdata` | Driver | `true` (Teradata's own encryption; needed for older gateways) |
-| HTTPS port | Server | 443 for TLS connections on VantageCloud; 1025 is the classic port ⚠️ VERIFY your platform |
+| HTTPS port | Server | teradatasql defaults: `https_port` 443 (TLS, common on VantageCloud) and `dbs_port` 1025 (classic); ask your DBA which one your site opens |
 | Certificates | Client trust store | Install the CA that signed the server certificate |
 
 ```python
@@ -2113,15 +2113,15 @@ Teradata has no "extension" system like PostgreSQL. Its ecosystem is a set of **
 | **BTEQ** | Client utility | Run SQL scripts and reports from the shell | Teradata Tools and Utilities (TTU) package | `Native` (free download with TTU) | All supported releases | Teradata |
 | **TPT (Teradata Parallel Transporter)** | Load / unload | Fast parallel load (Load, Update, Stream, Export operators) | TTU package | `Native` (free download with TTU) ⚠️ VERIFY | All supported releases | Teradata |
 | **FastLoad / MultiLoad / FastExport / TPump** | Legacy load utilities | Older stand-alone load tools; TPT replaces them | TTU package | `Native` | Still shipped ⚠️ VERIFY deprecation status | Teradata |
-| **teradatasql** | Python driver | DB-API 2.0 driver, pure Python wheel, no ODBC needed | `pip install teradatasql` | `External tool (OSS)` — free; ⚠️ VERIFY exact license text | Python 3.x, Vantage 16.20+ ⚠️ VERIFY | Teradata |
-| **teradataml** | Python analytics | Pandas-like DataFrames that push work into Vantage, plus ClearScape functions | `pip install teradataml` | Free to use ⚠️ VERIFY license | Vantage 17.10+ ⚠️ VERIFY | Teradata |
-| **teradatasqlalchemy** | Python ORM dialect | SQLAlchemy dialect on top of teradatasql | `pip install teradatasqlalchemy` | Free ⚠️ VERIFY license | SQLAlchemy 1.4/2.x ⚠️ VERIFY | Teradata |
-| **Teradata JDBC Driver** | Java driver | JDBC Type 4 driver (`terajdbc4.jar` / Maven) | Maven Central `com.teradata.jdbc:terajdbc` | Free download | Java 8+ ⚠️ VERIFY | Teradata |
+| **teradatasql** | Python driver | DB-API 2.0 driver; wheel with a bundled native (Go) library, no ODBC needed | `pip install teradatasql` | `External tool (commercial)` — free download, proprietary Teradata License Agreement | Python 3.7+ (64-bit), database 16.20+ | Teradata |
+| **teradataml** | Python analytics | Pandas-like DataFrames that push work into Vantage, plus ClearScape functions | `pip install teradataml` | `External tool (commercial)` — free, proprietary Teradata licence | Python 3.8+, SQLAlchemy 2.0+, teradatasql 20.0.0.26+; database 17.10+ ⚠️ VERIFY in the teradataml release notes on PyPI | Teradata |
+| **teradatasqlalchemy** | Python ORM dialect | SQLAlchemy dialect on top of teradatasql | `pip install teradatasqlalchemy` | `External tool (commercial)` — free, proprietary Teradata licence | SQLAlchemy 1.4 / 2.x | Teradata |
+| **Teradata JDBC Driver** | Java driver | JDBC Type 4 driver (`terajdbc.jar`; 17.20 and older: `terajdbc4.jar`) | Maven Central `com.teradata.jdbc:terajdbc` | Free download (Teradata Generic Download License) | Java 8+ ⚠️ VERIFY in the release notes at github.com/Teradata/jdbc-driver | Teradata |
 | **Teradata ODBC Driver** | ODBC driver | For BI tools, Excel, Power BI | TTU package or standalone download | Free download | Windows, Linux, macOS | Teradata |
-| **dbt-teradata** | Transformation | dbt adapter for building models in Vantage | `pip install dbt-teradata` | `External tool (OSS)` — Apache 2.0 ⚠️ VERIFY | dbt-core 1.x | Teradata (community-supported) |
+| **dbt-teradata** | Transformation | dbt adapter for building models in Vantage | `pip install dbt-teradata` | `External tool (OSS)` — Apache 2.0 | dbt-core 1.12+ (installed separately since 1.8); Python 3.10–3.14 | Teradata |
 | **apache-airflow-providers-teradata** | Orchestration | Airflow hooks and operators (`TeradataOperator`, S3/Azure transfer) | `pip install apache-airflow-providers-teradata` | `External tool (OSS)` — Apache 2.0 | Airflow 2.x | Apache Airflow community |
 | **Teradata Studio / Studio Express** | IDE | SQL editor, object browser, data transfer | Download from Teradata Downloads | Free | Windows, macOS, Linux | Teradata |
-| **Teradata VS Code extension** | IDE | Connect and run SQL from VS Code ⚠️ VERIFY current name | VS Code Marketplace | Free | VS Code | Teradata |
+| **Teradata VS Code extension** | IDE | "Teradata SQL" extension: connect and run SQL from VS Code | VS Code Marketplace | Free | VS Code | Teradata |
 | **Viewpoint** | Monitoring / admin UI | Query monitor, workload management, alerts (J.5) | Appliance / VM from Teradata | `Native (paid edition / license)` | On-premises; cloud uses console | Teradata |
 | **DSA** | Backup / restore | Backup to NetBackup, disk, S3, Azure, GCS (K.2) | Teradata-installed | `Native (paid edition / license)` | 16.x+ | Teradata |
 | **Data Mover** | Data copy | Copy tables between Teradata systems (prod → DR, prod → test) | Teradata-installed | `Native (paid edition / license)` | Same or newer target release | Teradata |
@@ -2144,8 +2144,8 @@ Teradata has no "extension" system like PostgreSQL. Its ecosystem is a set of **
 import teradatasql
 
 with teradatasql.connect(host="<host>", user="foodrun_etl", password="<password>") as con:
+    con.autocommit = False  # FastLoad needs auto-commit off
     with con.cursor() as cur:
-        cur.execute("{fn teradata_nativesql}{fn teradata_autocommit_off}")
         cur.executemany(
             "{fn teradata_require_fastload}INSERT INTO foodrun_stage.orders_load VALUES (?, ?, ?, ?, ?)",
             rows,  # list of tuples
@@ -2153,7 +2153,7 @@ with teradatasql.connect(host="<host>", user="foodrun_etl", password="<password>
         con.commit()
 ```
 
-> ⚠️ VERIFY — FastLoad through teradatasql needs an empty target table with no secondary indexes, and the escape names (`teradata_require_fastload`, `teradata_autocommit_off`) from the driver README.
+> **FastLoad through teradatasql** (from the driver README): it loads only into an empty permanent table, so load a staging table first. Turn auto-commit off before the load (`con.autocommit = False`). Use `{fn teradata_try_fastload}` (falls back to normal inserts when FastLoad can't be used) or `{fn teradata_require_fastload}` (fails instead). After the load, read problems with `{fn teradata_nativesql}{fn teradata_get_errors}` and `{fn teradata_nativesql}{fn teradata_get_warnings}`. It pays off from roughly 100,000 rows. It cannot load duplicate rows into a MULTISET table that has a primary index. The classic FastLoad rule (no secondary indexes on the target) is from the FastLoad utility reference, ⚠️ VERIFY it there for your release.
 
 ```yaml
 # dbt profiles.yml for FoodRun
@@ -2516,18 +2516,18 @@ Teradata has few "postgresql.conf"-style knobs. Most tuning is done with **DBS C
 | `FALLBACK` (table / DB) | Second copy of each row on another AMP | on/off | Depends on DB default ⚠️ VERIFY | ON for prod facts | Table | Availability, 2× space | Prod tables | Doubles perm space and write cost |
 | `MaxLogonAttempts` (security defaults) | Lock user after N bad logons | count | 0 = no lock ⚠️ VERIFY | 5 | System / profile | Brute-force risk | Always set in prod | Too low = support tickets |
 | `PasswordExpire` (profile) | Days before password must change | days | 0 = never ⚠️ VERIFY | 90 (humans), 0 for service users with vaults | Profile | Compliance | Policy requires | Service-account outages if forgotten |
-| `DBQLFlushRate` (DBS Control) | How often DBQL cache goes to disk | seconds | 600 ⚠️ VERIFY | 600 | System, next flush | DBQL freshness vs. I/O | Need near-real-time DBQL | Lower = more I/O |
+| `DBQLFlushRate` (DBS Control) | How often DBQL cache goes to disk | seconds | 600 | 600 | System, next flush | DBQL freshness vs. I/O | Need near-real-time DBQL | Lower = more I/O |
 | `FreeSpacePercent` (DBS Control / table) | Space left free in cylinders on load | % | 0 ⚠️ VERIFY | 0 for append-only, 10–20 for updated tables | System / table | Update speed, space | Heavy UPDATE tables | Wastes space on static tables |
-| `MaxLoadTasks` / `MaxLoadAWT` (DBS Control) | Concurrent FastLoad/MultiLoad jobs and AWTs they may use | count | ⚠️ VERIFY | Leave default; use TASM utility throttles | System | Load concurrency vs. query AWTs | Many parallel loads queue | Too high starves queries of AWTs |
+| `MaxLoadTasks` / `MaxLoadAWT` (DBS Control) | Concurrent FastLoad/MultiLoad jobs and AWTs they may use | count | 5 / 0 | Leave default; use TASM utility throttles | System | Load concurrency vs. query AWTs | Many parallel loads queue | Too high starves queries of AWTs |
 | `DisableAutoStats` / AutoStats settings | Automatic stats collection | flag | ⚠️ VERIFY | Use Viewpoint Stats Manager | System | Plan quality | Stats often stale | Collection jobs use CPU |
-| `PermDBAllocUnit` (DBS Control) | Unit for perm space allocation per AMP | bytes | ⚠️ VERIFY | Leave default | System | Space rounding | Many tiny databases | Rarely worth changing |
+| `PermDBAllocUnit` (DBS Control) | Unit for perm space allocation per AMP | sectors | 1 | Leave default | System | Space rounding | Many tiny databases | Rarely worth changing |
 | TASM throttle (per workload) | Max concurrent queries in a workload | queries | None | WD-Adhoc: 5, WD-BI: 20 | Ruleset, on activate | Queue time, fairness | Ad-hoc floods | Queries wait instead of running |
 | TASM exception (CPU / skew) | Act on runaway queries | CPU s / % | None | Abort ad-hoc > 10 000 CPU s | Ruleset | Protects SLAs | Repeat offenders | False aborts on real big jobs |
 | Workload priority / tier | Share of CPU / I/O | tier / % | ⚠️ VERIFY | Tactical tier for API | Ruleset | Latency of tactical work | API SLAs missed | Lower tiers slow down |
 | Multi-Value Compression (MVC) | Store frequent values once | per column | Off | Top 255 values of low-card columns ⚠️ VERIFY | Column DDL | Space, I/O | Big fact tables | DDL change, needs analysis |
 | Block-Level Compression (BLC) | Compress data blocks | flag / level | Depends on platform ⚠️ VERIFY | On for cold data | System / table | Space vs. CPU | Space pressure | CPU to compress/decompress |
 | `QUERY_BAND` (session / txn) | Tag queries with app / job | key=value | None | `'app=foodrun_etl;job=<job>;'` | Session | Workload routing, DBQL reporting | Always | None worth noting |
-| TLS / `sslmode` (driver) | Encrypt client traffic | mode | Driver-specific ⚠️ VERIFY | `VERIFY-FULL` (teradatasql) | Client connection | Security | Always in prod | Needs cert setup |
+| TLS / `sslmode` (driver) | Encrypt client traffic | mode | `PREFER` (teradatasql) | `VERIFY-FULL` (teradatasql) | Client connection | Security | Always in prod | Needs cert setup |
 
 > ⚠️ Danger: DBS Control changes are system-wide. A wrong value can slow or stop the whole system. Record the old value, change one field at a time, and test in non-prod first.
 

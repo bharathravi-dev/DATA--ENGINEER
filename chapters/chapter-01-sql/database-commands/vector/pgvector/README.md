@@ -3,7 +3,7 @@
 > Commands reference: [../pgvector.md](../pgvector.md)
 > Versions covered: pgvector 1.0.0 (released 2026-12-08) and the 0.8.x line (0.8.4 or later recommended; 0.8.7 is the last 0.8 release as of this date), on PostgreSQL 15–19. pgvector 1.0 needs PostgreSQL 15 or later; 0.8.x also ran on 13–14, which are end-of-life. Older lines (0.5–0.7) appear only to explain when a feature arrived.
 > Editions / services: the open-source extension (PostgreSQL License) on self-managed PostgreSQL, plus the managed services that ship it: Amazon RDS for PostgreSQL and Aurora PostgreSQL, Azure Database for PostgreSQL Flexible Server, Google Cloud SQL for PostgreSQL, AlloyDB for PostgreSQL, Supabase, Neon and others (list: [pgvector issue #54](https://github.com/pgvector/pgvector/issues/54)).
-> Last verified: 2026-12-17 (pgvector README and CHANGELOG at v1.0.0; provider versions only where marked — everything else carries `⚠️ VERIFY`)
+> Last verified: 2026-12-19 (pgvector README, CHANGELOG and source GUC defaults at v1.0.0; client-library package files; GitHub licence data. Provider versions only where marked. Anything not confirmed by those sources carries `⚠️ VERIFY`.)
 
 **How to read this guide.** Every feature carries one label:
 `Native` (in pgvector or core PostgreSQL) · `Native (paid edition / license)` · `Managed-service only` (exists only in a cloud service, e.g. AlloyDB ScaNN) · `External tool (OSS)` · `External tool (commercial)`.
@@ -123,7 +123,7 @@ Why it matters: the PostgreSQL planner does **not** count TOAST size when it cos
 ### A.4 Write path
 
 1. `INSERT`/`COPY` writes the heap row (and its TOAST chunks) and WAL-logs it.
-2. Every index on the table gets an entry. For **HNSW** this means a graph insert: find the neighbours of the new vector (a search with `ef_construction` candidates), link it in, and update the neighbours' lists. That is far more work than a B-tree insert. Expect inserts into a table with an HNSW index to be several times slower than without one. ⚠️ VERIFY the exact ratio on your hardware.
+2. Every index on the table gets an entry. For **HNSW** this means a graph insert: find the neighbours of the new vector (a search with `ef_construction` candidates), link it in, and update the neighbours' lists. That is far more work than a B-tree insert. Expect inserts into a table with an HNSW index to be several times slower than without one. ⚠️ VERIFY: the official docs give no ratio, so measure it on your own hardware and data.
 3. For **IVFFlat**, the new vector is appended to the list whose centroid is nearest. Centroids are **never** updated after the build, so heavy data drift slowly hurts recall until you `REINDEX`.
 4. An `UPDATE` of any column creates a new row version. If the vector column did not change and no indexed column changed, PostgreSQL can do a HOT update with no new index entries. But if `embedding` itself is updated, a new HNSW element is inserted and the old one becomes dead and waits for vacuum.
 
@@ -171,7 +171,7 @@ How IVFFlat answers it:
 
 - HNSW scans are random-read heavy: each hop can land on a different page. On network storage (EBS, Persistent Disk, Azure managed disks) uncached HNSW search is latency-bound.
 - IVFFlat scans read whole lists, which is more sequential but reads more data per query.
-- pgvector 1.0.0 added asynchronous I/O for index scans, using PostgreSQL 18's AIO subsystem (`io_method`). ⚠️ VERIFY which scan types benefit and whether it needs PG18+.
+- pgvector 1.0.0: "Indexes now support asynchronous I/O". The upgrade notes say to make sure `effective_io_concurrency` is set correctly. ⚠️ VERIFY: the release notes don't say which PostgreSQL versions or scan types benefit (PostgreSQL's AIO subsystem arrived in PG18).
 - Exact (no index) search is a sequential scan of heap and TOAST; it parallelises well.
 
 ### A.8 Index structures
@@ -181,8 +181,8 @@ How IVFFlat answers it:
 | HNSW | Native (0.5.0+) | Multi-layer proximity graph; every element stores a copy of the vector plus neighbour lists (`m` per layer, `2*m` on layer 0) | No — can be created on an empty table | `vector`, `halfvec`, `bit`, `sparsevec` | vector 2,000 · halfvec 4,000 · bit 64,000 · sparsevec 1,000 non-zero |
 | IVFFlat | Native | k-means centroids + one inverted list per centroid holding full vectors | **Yes** — centroids are trained on existing rows | `vector`, `halfvec`, `bit` (Hamming) | vector 2,000 · halfvec 4,000 · bit 64,000 |
 | B-tree / GIN / BRIN | Native (core) | For filter columns (`restaurant_id`, `city`, `created_at`) and full-text (`tsvector`) | — | — | — |
-| ScaNN (`alloydb_scann`) | Managed-service only (AlloyDB, AlloyDB Omni) | Tree + quantization | Yes | `vector` | ⚠️ VERIFY |
-| StreamingDiskANN (`pgvectorscale`) | External tool (OSS) | Disk-resident Vamana graph + statistical binary quantization | No | `vector` | ⚠️ VERIFY |
+| ScaNN (`alloydb_scann`) | Managed-service only (AlloyDB, AlloyDB Omni) | Tree + quantization | Yes | `vector` | ⚠️ VERIFY in Google's AlloyDB docs (not a pgvector feature) |
+| StreamingDiskANN (`pgvectorscale`) | External tool (OSS) | Disk-resident Vamana graph + statistical binary quantization | No | `vector` | PostgreSQL License, actively maintained; ⚠️ VERIFY supported PG versions in its README |
 
 The dimension limits come from the 8 KB page: an index tuple (vector copy plus links) must fit on one page.
 
@@ -207,17 +207,17 @@ Postgres-wide vacuum, freezing and wraparound: [PostgreSQL guide F.10](../../sql
 | pgvector | Released | Highlights | PostgreSQL |
 |---|---|---|---|
 | 1.0.0 | 2026-12-08 | HNSW iterative scans **on by default**; IVFFlat default probes becomes `sqrt(lists)`; asynchronous I/O for indexes; vacuum progress for indexes; `vector_dims` for `sparsevec`; pgvector GUCs shown in `EXPLAIN (SETTINGS)` | 15+ (dropped 13 and 14) |
-| 0.8.7 | 2026-10-01 | Fixed an IVFFlat build buffer overflow and an `avg` issue | ⚠️ VERIFY (13–18 at least) |
-| 0.8.5–0.8.6 | 2026-07 | Lower IVFFlat build memory for small tables; fixes | ⚠️ VERIFY |
-| 0.8.4 | 2026-06-30 | HNSW vacuum/insert fixes; IVFFlat build could exceed `maintenance_work_mem` | ⚠️ VERIFY |
-| 0.8.3 | 2026-06-17 | Fixed possible **HNSW index corruption during vacuum**; fixed a PG18 performance regression | ⚠️ VERIFY |
+| 0.8.7 | 2026-10-01 | Fixed an IVFFlat build buffer overflow and `avg` with no matching rows | 13–18 |
+| 0.8.5–0.8.6 | 2026-07-08 / 2026-07-29 | 0.8.5: lower IVFFlat build memory for small tables. 0.8.6: fixed a 32-bit overflow, a `sparsevec` cast and IVFFlat scan memory with nested loops | 13–18 |
+| 0.8.4 | 2026-06-30 | Fixed the HNSW vacuum "graph not repaired" error and inserts during vacuum; fixed IVFFlat builds exceeding `maintenance_work_mem` | 13–18 |
+| 0.8.3 | 2026-06-17 | Fixed possible **HNSW index corruption with vacuuming**; fixed a PG18 performance regression for Hamming and Jaccard distance | 13–18 |
 | 0.8.1 | 2025-09-04 | PostgreSQL 18 support; faster `binary_quantize` | 13–18 |
 | 0.8.0 | 2024-10-30 | Iterative index scans; better cost estimates for filtered queries | 13–17 (dropped 12) |
 | 0.7.0 | 2024-04-29 | `halfvec`, `sparsevec`, `bit` indexing, `binary_quantize`, Hamming/Jaccard, `l2_normalize`, `subvector`, HNSW L1 | 12–16 |
 | 0.6.0 | 2024-01-29 | Parallel HNSW builds; `vector` storage changed to `EXTERNAL` | 12–16 (dropped 11) |
-| 0.5.0 | 2023-08 | HNSW index | ⚠️ VERIFY |
+| 0.5.0 | 2023-08-28 | HNSW index; parallel IVFFlat builds | 11+ (historical) |
 
-> ⚠️ Danger: if you are on 0.8.0–0.8.2 and run HNSW indexes with deletes, upgrade to 0.8.4 or later (or 1.0.0) before your next big vacuum. Run `ALTER EXTENSION vector UPDATE;` after installing the new binaries, then consider `REINDEX INDEX CONCURRENTLY` on HNSW indexes that were vacuumed under the old version. ⚠️ VERIFY whether the release notes require a reindex for your case.
+> ⚠️ Danger: if you are on 0.8.0–0.8.2 and run HNSW indexes with deletes, upgrade to 0.8.4 or later (or 1.0.0) before your next big vacuum. Run `ALTER EXTENSION vector UPDATE;` after installing the new binaries, then consider `REINDEX INDEX CONCURRENTLY` on HNSW indexes that were vacuumed under the old version. ⚠️ VERIFY: the changelog says nothing about a reindex. The reindex is a cautious extra step, not an official requirement.
 
 ### A.12 Deployment models
 
@@ -225,9 +225,9 @@ Postgres-wide vacuum, freezing and wraparound: [PostgreSQL guide F.10](../../sql
 |---|---|---|---|
 | Self-managed VM / bare metal | Native | You choose (packages or source) | Full control of `maintenance_work_mem`, `shared_buffers`, parallel workers |
 | Kubernetes (CloudNativePG, other operators) | External tool (OSS) | Image you build or pick | See B.6 |
-| Amazon RDS / Aurora PostgreSQL | Managed-service only | Provider picks per minor engine version | 0.8.0 available since Nov 2024 (RDS) / Apr 2025 (Aurora); newer ⚠️ VERIFY |
+| Amazon RDS / Aurora PostgreSQL | Managed-service only | Provider picks per minor engine version | 0.8.0 available since Nov 2024 (RDS) / Apr 2025 (Aurora); ⚠️ VERIFY newer versions in the AWS release notes or [issue #54](https://github.com/pgvector/pgvector/issues/54) |
 | Azure Database for PostgreSQL Flexible Server | Managed-service only | Provider | Must allow-list `vector` in `azure.extensions` |
-| Google Cloud SQL | Managed-service only | Provider | ⚠️ VERIFY current version |
+| Google Cloud SQL | Managed-service only | Provider | ⚠️ VERIFY the current version in Google's extension list or [issue #54](https://github.com/pgvector/pgvector/issues/54) |
 | AlloyDB / AlloyDB Omni | Managed-service only / downloadable | Provider | Adds ScaNN index (`alloydb_scann`) |
 | Supabase, Neon, other Postgres platforms | Managed-service only | Provider | Neon adds scale-to-zero; check build memory limits |
 
@@ -261,7 +261,7 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 Build notes:
 
 - `make` uses `pg_config` from your `PATH`. With several PostgreSQL versions installed, set it explicitly: `make PG_CONFIG=/usr/lib/postgresql/<major>/bin/pg_config`.
-- The build uses `-march=native` by default for speed. For portable binaries (an image built on one CPU and run on another), build with `make OPTFLAGS=""`. ⚠️ VERIFY the exact flag name in the current README "Installation notes".
+- Since 1.0.0 the build compiles for portability by default (the Makefile's `OPTFLAGS` is empty), so a binary built on one CPU runs on another. Older versions used `-march=native` and needed `make OPTFLAGS=""` for portable builds. To tune for the build machine's CPU on 1.0, you can pass your own flags, for example `make OPTFLAGS="-march=native"`. Only do that if the binary will run on the same kind of CPU.
 - Install the matching PostgreSQL server dev package (`postgresql-server-dev-<major>`) first.
 
 ### B.2 Version management
@@ -282,7 +282,7 @@ pgvector has no config file of its own. Its settings (`hnsw.*`, `ivfflat.*`) are
 | Role | `ALTER ROLE ... SET ...` | `ALTER ROLE search_api SET hnsw.ef_search = 80;` |
 | Session | `SET ...` | `SET hnsw.ef_search = 100;` |
 | Transaction | `SET LOCAL ...` (pooler-safe) | `SET LOCAL ivfflat.probes = 10;` |
-| Managed service | Parameter group / server parameters | Not every provider exposes `hnsw.*` as a server parameter; use database/role/session scope instead. ⚠️ VERIFY per provider |
+| Managed service | Parameter group / server parameters | Not every provider exposes `hnsw.*` as a server parameter; use database/role/session scope instead. ⚠️ VERIFY in your provider's parameter list |
 
 Server files: `SHOW config_file;` and `SHOW hba_file;`. Full list of locations: [PostgreSQL guide B.3](../../sql/postgresql/README.md#b3-config-file-locations).
 
@@ -338,12 +338,12 @@ volumes:
 
 > ⚠️ Danger: Docker's default `/dev/shm` is 64 MB. A parallel HNSW build with a larger `maintenance_work_mem` can fail with "could not resize shared memory segment" unless you raise `shm_size`.
 
-Note: the PostgreSQL 18+ official images changed the default data directory layout (`/var/lib/postgresql/<major>/docker`). ⚠️ VERIFY the volume path for the tag you use.
+Note: the PostgreSQL 18+ official images changed the default data directory layout (`/var/lib/postgresql/<major>/docker`). ⚠️ VERIFY the volume path in the `postgres` image docs for your tag (the pgvector README doesn't cover it). pgvector image tags: `pg15`–`pg19`, Debian trixie by default with `-bookworm` variants (e.g. `pgvector/pgvector:pg19-trixie`), and version-pinned tags such as `1.0.0-pg18`.
 
 ### B.6 Kubernetes notes
 
-- **CloudNativePG** (External tool (OSS), Apache 2.0) runs PostgreSQL clusters; pgvector must be in the image. Options: build an image `FROM ghcr.io/cloudnative-pg/postgresql:<major>` and `apt install postgresql-<major>-pgvector`, or, on PostgreSQL 18+, mount the extension as an image volume using `extension_control_path` (CloudNativePG "extensions" support). ⚠️ VERIFY which CloudNativePG images already bundle pgvector.
-- Declare the extension in the operator's `Database` resource (`spec.extensions`) or in a post-init SQL file. ⚠️ VERIFY field names for your operator version.
+- **CloudNativePG** (External tool (OSS), Apache 2.0) runs PostgreSQL clusters; pgvector must be in the image. Options: build an image `FROM ghcr.io/cloudnative-pg/postgresql:<major>` and `apt install postgresql-<major>-pgvector`, or, on PostgreSQL 18+, mount the extension as an image volume using `extension_control_path` (CloudNativePG "extensions" support). ⚠️ VERIFY in the CloudNativePG docs which of its images already bundle pgvector.
+- Declare the extension in the operator's `Database` resource (`spec.extensions`) or in a post-init SQL file. ⚠️ VERIFY the field names in the CloudNativePG API reference for your operator version.
 - Set `resources.limits.memory` with room for `shared_buffers` + `maintenance_work_mem` × concurrent builds + `work_mem` × active queries.
 - Mount a memory-backed `emptyDir` on `/dev/shm` with a `sizeLimit` ≥ `maintenance_work_mem` for parallel builds.
 - Use a fast storage class (SSD, provisioned IOPS). HNSW cache misses are random reads.
@@ -413,12 +413,12 @@ pgvector settings come in two kinds: **index build options** (`WITH (...)` on `C
 | Parameter | Purpose | Unit | Default (version) | Starting point | Change scope | Impacts | When to change | Trade-offs |
 |---|---|---|---|---|---|---|---|---|
 | `hnsw.ef_search` | Candidate list size during HNSW search | count (1–1000) | 40 (0.5.0+) | 40–100; must be ≥ `LIMIT` | session | Recall, latency | Recall below target | Higher = slower |
-| `hnsw.iterative_scan` | Keep scanning when filters remove rows | enum `off` / `relaxed_order` / `strict_order` | `off` (0.8.x); 1.0 changes this per the Glance table ⚠️ VERIFY exact 1.0 default | `relaxed_order` for filtered search | session | Filtered result completeness | Filtered queries return < `LIMIT` rows | `relaxed_order` may return slightly out-of-order rows (re-sort in SQL) |
+| `hnsw.iterative_scan` | Keep scanning when filters remove rows | enum `off` / `relaxed_order` / `strict_order` | `strict_order` (1.0.0); `off` (0.8.x). To keep the old behaviour after upgrading: `ALTER DATABASE dbname SET hnsw.iterative_scan = off;` | `relaxed_order` for filtered search | session | Filtered result completeness | Filtered queries return < `LIMIT` rows | `relaxed_order` may return slightly out-of-order rows (re-sort in SQL) |
 | `hnsw.max_scan_tuples` | Stop iterative scan after this many tuples | tuples | 20000 (0.8.0+) | 20000 | session | Worst-case latency | Very selective filters still return too few rows | Higher = slower worst case |
 | `hnsw.scan_mem_multiplier` | Memory for iterative scan as multiple of `work_mem` | multiplier | 1 (0.8.0+) | 1–2 | session | Memory per query | Iterative scan hits memory cap | More RAM per backend |
 | `ivfflat.probes` | Lists searched per query | count | 1 (0.4.0+) | `sqrt(lists)` | session | Recall, latency | Recall too low | More probes = slower; `probes = lists` = exact |
 | `ivfflat.iterative_scan` | Iterative scan for IVFFlat | enum `off` / `relaxed_order` | `off` (0.8.0+) | `relaxed_order` with filters | session | Filtered completeness | Same as HNSW | Same |
-| `ivfflat.max_probes` | Cap for iterative probes | count | all lists (0.8.0+) ⚠️ VERIFY | 4×`probes` | session | Worst-case latency | Iterative scans too slow | Lower = fewer results with strict filters |
+| `ivfflat.max_probes` | Cap for iterative probes | count | all lists (0.8.0+) | 4×`probes` | session | Worst-case latency | Iterative scans too slow | Lower = fewer results with strict filters |
 
 ### C.3 Core PostgreSQL settings that matter for vectors
 
@@ -457,7 +457,7 @@ pgvector does not change PostgreSQL's connection model: one backend process per 
 |---|---|---|
 | 1 | Native pooling? | No. PostgreSQL has none built in. |
 | 2 | External poolers? | PgBouncer, Pgpool-II, PgCat, Supavisor (Supabase), Odyssey. `External tool (OSS)` |
-| 3 | Proxies? | RDS Proxy, Azure built-in PgBouncer, Cloud SQL Managed Connection Pooling ⚠️ VERIFY GA status. `Managed-service only` |
+| 3 | Proxies? | RDS Proxy, Azure built-in PgBouncer, Cloud SQL Managed Connection Pooling ⚠️ VERIFY in each provider's docs whether it is generally available in your region. `Managed-service only` |
 | 4 | Multiplexing? | PgBouncer transaction mode multiplexes many clients onto few backends. |
 | 5 | Idle / timeouts? | `idle_in_transaction_session_timeout`, `idle_session_timeout` (PG 14+), `statement_timeout`; PgBouncer `server_idle_timeout`. |
 | 6 | Driver reuse? | Use the driver's pool and register the vector type once per connection (snippets below). |
@@ -565,7 +565,7 @@ auth_file = /etc/pgbouncer/userlist.txt
 
 ### E.1 Sizing note: will the index fit?
 
-HNSW index size ≈ `rows × (4 × dims + 8 + m × 2 × 8 × ~1.1)` bytes ⚠️ VERIFY — easier: build on a sample and scale.
+HNSW index size ≈ `rows × (4 × dims + 8 + m × 2 × 8 × ~1.1)` bytes. ⚠️ VERIFY: this is a rough rule of thumb, not an official formula, so build on a sample and scale it up. Official per-row column storage: `vector` 4 × dims + 8 bytes, `halfvec` 2 × dims + 8, `bit` dims / 8 + 8, `sparsevec` 8 × non-zero elements + 16.
 
 FoodRun `menu_items`, 2 M rows × 1,536 dims:
 - `vector` HNSW ≈ 2 M × (6,152 + ~280) ≈ **~12–13 GB**.
@@ -757,7 +757,7 @@ SET max_parallel_maintenance_workers = 7;    -- plus leader
 CREATE INDEX CONCURRENTLY ... USING hnsw ...;
 ```
 
-- Parallel HNSW builds since 0.6.0; parallel IVFFlat builds since 0.5.0 ⚠️ VERIFY.
+- Parallel HNSW builds since 0.6.0; parallel IVFFlat builds since 0.5.0.
 - Build progress: `SELECT phase, round(100.0 * blocks_done / nullif(blocks_total, 0), 1) AS pct FROM pg_stat_progress_create_index;`
 - If the graph exceeds `maintenance_work_mem`, the build continues but much slower (NOTICE in logs).
 
@@ -768,7 +768,7 @@ CREATE INDEX CONCURRENTLY ... USING hnsw ...;
 3. `ANALYZE` the table.
 4. Build the index with high `maintenance_work_mem` and parallel workers.
 
-Loading rows into an existing HNSW index is 5–20× slower than building after ⚠️ VERIFY ratio for your data.
+Loading rows into an existing HNSW index is much slower than building the index after the load; the pgvector README recommends loading first. ⚠️ VERIFY: the often-quoted 5–20× is not an official figure, so time it on your own data.
 
 ### F.11 Vacuum, statistics, locking, storage
 
@@ -777,7 +777,7 @@ Loading rows into an existing HNSW index is 5–20× slower than building after 
 | Vacuum | Vacuuming tables with HNSW indexes is slow because dead tuples are removed from the graph | Run `REINDEX INDEX CONCURRENTLY` first if many rows changed, then `VACUUM` |
 | Statistics | `ANALYZE` does not model vector distances; planner estimates ANN rows from `LIMIT` | Keep stats fresh on filter columns |
 | Locking | `CREATE INDEX` blocks writes; `CONCURRENTLY` does not but takes ~2× longer | Always `CONCURRENTLY` in production |
-| Storage | 1,536-d `vector` = 6 KB, stored inline or TOASTed (no compression: floats compress poorly) | `ALTER TABLE ... ALTER COLUMN embedding SET STORAGE PLAIN` to avoid TOAST lookups when rows fit ⚠️ VERIFY benefit on your version |
+| Storage | 1,536-d `vector` = 6 KB, stored inline or TOASTed (no compression: floats compress poorly) | `ALTER TABLE ... ALTER COLUMN embedding SET STORAGE PLAIN`: the README suggests this when the planner skips the index, because it doesn't count out-of-line storage in its cost estimates. Since 0.6.0 the default storage is `external` |
 
 **Official docs:** [pgvector: Querying](https://github.com/pgvector/pgvector#querying) · [Indexing](https://github.com/pgvector/pgvector#indexing) · [Filtering](https://github.com/pgvector/pgvector#filtering) · [Performance](https://github.com/pgvector/pgvector#performance) · [PostgreSQL: EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
 
@@ -791,7 +791,7 @@ pgvector inherits PostgreSQL's HA and scale-out options. Vector indexes are ordi
 |---|---|---|---|
 | Read scale | Streaming replicas | Native | HNSW indexes replicate; route search traffic to replicas |
 | Read scale (managed) | Aurora replicas, Cloud SQL read replicas, Azure read replicas, AlloyDB read pools | Managed-service only | Same |
-| Write / size scale | Citus (distributed tables) | External tool (OSS) / Native (paid edition) on Azure Cosmos DB for PostgreSQL | ANN runs per shard then merges ⚠️ VERIFY pgvector support matrix |
+| Write / size scale | Citus (distributed tables) | External tool (OSS) / Native (paid edition) on Azure Cosmos DB for PostgreSQL | ANN runs per shard then merges. The pgvector README suggests Citus or PgDog for sharding. ⚠️ VERIFY which Citus versions support your PG major |
 | Sharding by tenant | App-level: one DB/schema per tenant group | — | Small per-tenant indexes |
 | Failover | Patroni, pg_auto_failover, repmgr | External tool (OSS) | Standby must have pgvector installed, same version |
 | Failover (managed) | Multi-AZ RDS/Aurora, Azure zone-redundant HA, Cloud SQL HA | Managed-service only | — |
@@ -821,7 +821,7 @@ reader = ConnectionPool("postgresql://search_api@replica:5432/foodrun", configur
 
 Replica settings that matter: `hot_standby_feedback = on` (avoid query cancels during long re-rank queries), `max_standby_streaming_delay = 30s`.
 
-**Official docs:** [PostgreSQL: High availability](https://www.postgresql.org/docs/current/high-availability.html) · [Citus: pgvector](https://docs.citusdata.com/) ⚠️ VERIFY page path · [pgBackRest](https://pgbackrest.org/user-guide.html)
+**Official docs:** [PostgreSQL: High availability](https://www.postgresql.org/docs/current/high-availability.html) · [pgvector + Citus example](https://github.com/pgvector/pgvector-python/blob/master/examples/citus/example.py) · [pgBackRest](https://pgbackrest.org/user-guide.html)
 
 ---
 
@@ -841,7 +841,7 @@ Replica settings that matter: `hot_standby_feedback = on` (avoid query cancels d
 1. Measure index size (E.1) and hot heap size.
 2. Choose RAM ≥ 1.3 × (vector indexes + hot table pages).
 3. If that is too costly: move to `halfvec` (½) or binary quantization + re-rank (~1/30 index).
-4. Reduce dimensions: many embedding models (e.g. OpenAI `text-embedding-3-*`) accept a `dimensions` parameter; 1,536 → 512 cuts size 3× ⚠️ VERIFY recall on your data.
+4. Reduce dimensions: many embedding models (e.g. OpenAI `text-embedding-3-*`) accept a `dimensions` parameter; 1,536 → 512 cuts size 3×. The pgvector FAQ also suggests dimensionality reduction or indexing subvectors. ⚠️ VERIFY: recall loss depends on the model, so measure it on your data.
 5. vCPU ≈ peak QPS × mean query ms / 1000 × 1.5 headroom.
 
 ### H.3 Idle, auto-suspend, autoscaling
@@ -849,7 +849,7 @@ Replica settings that matter: `hot_standby_feedback = on` (avoid query cancels d
 | Option | Label | Notes |
 |---|---|---|
 | Neon scale-to-zero | Managed-service only | Cold start drops cache; first queries read index from storage |
-| Aurora Serverless v2 (min 0 ACU) | Managed-service only | Scale-to-zero supported ⚠️ VERIFY regions/versions |
+| Aurora Serverless v2 (min 0 ACU) | Managed-service only | Scale-to-zero supported ⚠️ VERIFY in the AWS docs which regions and engine versions support it |
 | Azure Flexible Server stop/start | Managed-service only | Manual; up to 7 days stopped |
 | Cloud SQL stop | Managed-service only | Storage still billed |
 
@@ -897,7 +897,7 @@ pgvector adds no authentication or encryption of its own. Everything comes from 
 | Area | How for pgvector | Label |
 |---|---|---|
 | Authn | `scram-sha-256` in `pg_hba.conf`; IAM auth on RDS/Aurora/Cloud SQL/AlloyDB; Entra ID on Azure | Native / Managed-service only |
-| Who can install | `CREATE EXTENSION vector` needs `CREATE` on the database; vector is a trusted extension since 0.5.0 ⚠️ VERIFY, so DB owners can install it | Native |
+| Who can install | `vector` is **not** a trusted extension (its control file has no `trusted = true`), so on self-managed PostgreSQL a superuser must run `CREATE EXTENSION vector`. Managed services let their admin role install it | Native |
 | RBAC | Normal `GRANT` on tables; no per-column vector privileges beyond column `GRANT` | Native |
 | Encryption at rest | Disk/volume encryption; managed services encrypt by default; TDE in some forks (EDB, Percona) | Native (OS) / Managed-service only / Native (paid edition / license) |
 | Encryption in transit | `ssl = on`, `sslmode=verify-full` in clients | Native |
@@ -905,7 +905,7 @@ pgvector adds no authentication or encryption of its own. Everything comes from 
 | Network | Private subnet / Private Link; `listen_addresses`; security groups | Native / Managed-service only |
 | Audit | `pgaudit` for DDL and access to embedding tables | External tool (OSS) |
 | Masking | `postgresql_anonymizer` for text columns; embeddings themselves can leak meaning | External tool (OSS) |
-| RLS | Row-level security works with vector `ORDER BY`; index still used, filter applied after ⚠️ VERIFY iterative scan interaction | Native |
+| RLS | Row-level security works with vector `ORDER BY`; the index is still used and the RLS filter is applied after the scan. ⚠️ VERIFY by test: the docs don't cover how RLS interacts with iterative scans | Native |
 | Backup encryption | pgBackRest `repo1-cipher-type=aes-256-cbc`; managed snapshots encrypted with KMS | External tool (OSS) / Managed-service only |
 
 ### I.1 Embeddings are sensitive data
@@ -978,7 +978,7 @@ pgvector has no metrics of its own; use PostgreSQL views filtered to vector inde
 | Tool | Label | Notes |
 |---|---|---|
 | `postgres_exporter` (Prometheus) | External tool (OSS) | Add custom queries for vector index stats |
-| Grafana dashboard 9628 (PostgreSQL Database) | External tool (OSS) | General; add a panel for vector indexes ⚠️ VERIFY ID current |
+| Grafana dashboard 9628 (PostgreSQL Database) | External tool (OSS) | General; add a panel for vector indexes. ⚠️ VERIFY on grafana.com that dashboard 9628 is still maintained |
 | OpenTelemetry Collector `postgresqlreceiver` | External tool (OSS) | Table/index metrics |
 | Datadog Postgres integration | External tool (commercial) | Query samples show vector queries |
 | CloudWatch / Performance Insights, Azure Monitor, Cloud SQL Insights | Managed-service only | Top SQL by load |
@@ -1084,8 +1084,8 @@ The target server must have pgvector installed at the same or newer version.
 
 | From | Tool |
 |---|---|
-| Another PostgreSQL | `pg_dump`, logical replication, AWS DMS, Azure DMS, Google Database Migration Service ⚠️ VERIFY vector type support per service |
-| Pinecone / Qdrant / Weaviate / Milvus | Export via their APIs to Parquet/CSV, `COPY` in; tools: `vector-io` (OSS) ⚠️ VERIFY maintenance |
+| Another PostgreSQL | `pg_dump`, logical replication, AWS DMS, Azure DMS, Google Database Migration Service ⚠️ VERIFY in each service's docs that it copies the `vector` type (`pg_dump` and logical replication do) |
+| Pinecone / Qdrant / Weaviate / Milvus | Export via their APIs to Parquet/CSV, `COPY` in; tools: `vector-io` (OSS, Apache-2.0, active as of Dec 2026) |
 | pgvector 0.x → 1.0 | `ALTER EXTENSION vector UPDATE;` |
 
 ### K.3 Schema migration
@@ -1151,26 +1151,26 @@ pgvector is itself an extension, so its "ecosystem" is (1) other PostgreSQL exte
 
 | Name | Category | Purpose | Install | License | Compatibility | Maintained by |
 |---|---|---|---|---|---|---|
-| **pgvector** | Core extension | `vector`, `halfvec`, `bit`, `sparsevec` types; HNSW + IVFFlat indexes | `CREATE EXTENSION vector;` (package `postgresql-<ver>-pgvector`) | PostgreSQL License | PG 13+ (0.8.x) ⚠️ VERIFY | pgvector project (Andrew Kane) |
-| **pgvectorscale** | External tool (OSS) | StreamingDiskANN index + statistical binary quantization for very large sets | Build from source / Timescale packages; `CREATE EXTENSION vectorscale CASCADE;` | PostgreSQL License ⚠️ VERIFY | Needs pgvector; Linux; PG 13+ ⚠️ VERIFY | Timescale |
-| **pgai** | External tool (OSS) | Generate and sync embeddings from inside Postgres (vectorizer workers) | Python package + extension ⚠️ VERIFY | PostgreSQL License ⚠️ VERIFY | Needs pgvector | Timescale |
-| **pg_vectorize** | External tool (OSS) | Auto-embed rows and keep vectors in sync via background jobs | `CREATE EXTENSION vectorize CASCADE;` | PostgreSQL License ⚠️ VERIFY | Needs pgvector, pgmq, pg_cron ⚠️ VERIFY | Tembo ⚠️ VERIFY |
+| **pgvector** | Core extension | `vector`, `halfvec`, `bit`, `sparsevec` types; HNSW + IVFFlat indexes | `CREATE EXTENSION vector;` (package `postgresql-<ver>-pgvector`) | PostgreSQL License | PG 15+ (1.0.x); PG 13+ (0.8.x) | pgvector project (Andrew Kane) |
+| **pgvectorscale** | External tool (OSS) | StreamingDiskANN index + statistical binary quantization for very large sets | Build from source / Timescale packages; `CREATE EXTENSION vectorscale CASCADE;` | PostgreSQL License | Needs pgvector; Linux or macOS (no Intel-Mac builds); ⚠️ VERIFY supported PG versions in its README | Timescale |
+| **pgai** | External tool (OSS), **no longer maintained** (archived Feb 2026) | Generate and sync embeddings from inside Postgres (vectorizer workers) | Python package + extension; avoid for new projects | PostgreSQL License | Needs pgvector | Timescale (archived) |
+| **pg_vectorize** | External tool (OSS) | Auto-embed rows and keep vectors in sync via background jobs | `CREATE EXTENSION vectorize CASCADE;` (self-hosted, superuser) or a standalone HTTP server for managed DBs | PostgreSQL License | Needs pgvector, pgmq, pg_cron | Community repo (ChuckHend/pg_vectorize), originally Tembo |
 | **pg_stat_statements** | Native (contrib) | Find slow / frequent vector queries | `shared_preload_libraries = 'pg_stat_statements'` + `CREATE EXTENSION` | PostgreSQL License | All supported PG | PostgreSQL Global Development Group |
 | **pg_prewarm** | Native (contrib) | Load HNSW index pages into `shared_buffers` after restart | `CREATE EXTENSION pg_prewarm;` | PostgreSQL License | All supported PG | PostgreSQL Global Development Group |
 | **pg_trgm / built-in FTS** | Native (contrib / core) | Keyword side of hybrid search (combine with vector rank via RRF) | `CREATE EXTENSION pg_trgm;` / `tsvector` is core | PostgreSQL License | All supported PG | PostgreSQL Global Development Group |
 | **pgaudit** | External tool (OSS) | Audit who read/changed embedding tables | Package + `shared_preload_libraries` | PostgreSQL License | Per-PG-major builds | pgaudit project |
-| **pg_partman** | External tool (OSS) | Automate time/brand partitions of embedding tables | `CREATE EXTENSION pg_partman;` | PostgreSQL License | PG 14+ (5.x) ⚠️ VERIFY | pgpartman project |
-| **Citus** | External tool (OSS) | Shard embedding tables across nodes (each shard has its own HNSW) | Package + `shared_preload_libraries` | AGPL-3.0 | Per-PG-major builds ⚠️ VERIFY | Microsoft |
+| **pg_partman** | External tool (OSS) | Automate time/brand partitions of embedding tables | `CREATE EXTENSION pg_partman;` | PostgreSQL License | PG 14+ (5.x) ⚠️ VERIFY in its README | pgpartman project |
+| **Citus** | External tool (OSS) | Shard embedding tables across nodes (each shard has its own HNSW) | Package + `shared_preload_libraries` | AGPL-3.0 | Per-PG-major builds ⚠️ VERIFY in the Citus release notes | Microsoft |
 | **PgBouncer** | External tool (OSS) | Connection pooling for many short search requests | OS package | ISC | Any PG | PgBouncer project |
-| **pgBackRest** | External tool (OSS) | Physical backups/PITR (avoids rebuilding HNSW on restore) | OS package | MIT | PG 10+ ⚠️ VERIFY | pgBackRest project |
-| **pgvector-python** | Client library | Register `vector` with psycopg/asyncpg/SQLAlchemy/Django | `pip install pgvector` | MIT | Python 3.8+ ⚠️ VERIFY | pgvector project |
-| **pgvector-node** | Client library | node-postgres, Prisma, Drizzle, Knex, Sequelize helpers | `npm install pgvector` | MIT | Node 18+ ⚠️ VERIFY | pgvector project |
+| **pgBackRest** | External tool (OSS) | Physical backups/PITR (avoids rebuilding HNSW on restore) | OS package | MIT | PG 10+ ⚠️ VERIFY in its user guide | pgBackRest project |
+| **pgvector-python** | Client library | Register `vector` with psycopg/asyncpg/SQLAlchemy/Django | `pip install pgvector` | MIT | Python 3.11+ | pgvector project |
+| **pgvector-node** | Client library | node-postgres, Prisma, Drizzle, Knex, Sequelize helpers (also Deno and Bun) | `npm install pgvector` | MIT | Node 22+ | pgvector project |
 | **pgvector-go** | Client library | pgx / database/sql / GORM / Bun support | `go get github.com/pgvector/pgvector-go` | MIT | Go modules | pgvector project |
-| **pgvector-java** | Client library | JDBC / Spring / Hibernate types | Maven `com.pgvector:pgvector` | MIT | Java 8+ ⚠️ VERIFY | pgvector project |
-| **pgvector-dotnet** | Client library | Npgsql / EF Core types | NuGet `Pgvector`, `Pgvector.EntityFrameworkCore` | MIT | .NET 6+ ⚠️ VERIFY | pgvector project |
+| **pgvector-java** | Client library | JDBC / Spring / Hibernate types | Maven `com.pgvector:pgvector` | MIT | Java 8+ | pgvector project |
+| **pgvector-dotnet** | Client library | Npgsql / EF Core types | NuGet `Pgvector`, `Pgvector.EntityFrameworkCore` | MIT | .NET 6+, .NET Standard 2.0, .NET Framework 4.6.2 | pgvector project |
 | **LangChain PGVector** | External tool (OSS) | Vector store adapter for RAG apps | `pip install langchain-postgres` | MIT | Needs pgvector | LangChain |
 | **LlamaIndex PGVectorStore** | External tool (OSS) | Vector store adapter for RAG apps | `pip install llama-index-vector-stores-postgres` | MIT | Needs pgvector | LlamaIndex |
-| **Managed Postgres with pgvector** (RDS/Aurora, Cloud SQL/AlloyDB, Azure Flexible Server, Supabase, Neon) | Managed-service only | Hosted Postgres where `CREATE EXTENSION vector` is allow-listed | Console / `CREATE EXTENSION vector;` | Commercial service | pgvector version varies by provider ⚠️ VERIFY | Each cloud provider |
+| **Managed Postgres with pgvector** (RDS/Aurora, Cloud SQL/AlloyDB, Azure Flexible Server, Supabase, Neon) | Managed-service only | Hosted Postgres where `CREATE EXTENSION vector` is allow-listed | Console / `CREATE EXTENSION vector;` | Commercial service | pgvector version varies by provider ⚠️ VERIFY in [issue #54](https://github.com/pgvector/pgvector/issues/54) or the provider's docs | Each cloud provider |
 
 > **Beginner tip:** start with only **pgvector + pg_stat_statements + PgBouncer**. Add pgvectorscale or Citus only when you have measured that one node with HNSW is not enough.
 
@@ -1266,7 +1266,7 @@ CREATE INDEX ... USING hnsw (...) WITH (m = 24, ef_construction = 200);  -- slow
 ALTER ROLE search_api SET hnsw.ef_search = 64;
 ```
 
-**What changed:** spend build time once at night for a better graph and higher recall at the same `ef_search`. **Trade-offs:** bigger index (m=24 ≈ 1.4× m=16 graph size ⚠️ VERIFY), longer nightly build window.
+**What changed:** spend build time once at night for a better graph and higher recall at the same `ef_search`. **Trade-offs:** bigger index (m=24 is roughly 1.4× the m=16 size. ⚠️ VERIFY: this is an estimate, so build both on a sample and compare), longer nightly build window.
 
 ### M.6 Write-heavy
 
@@ -1428,7 +1428,7 @@ Each issue follows **Symptom → Diagnose → Root causes → Fix → Prevent**.
 - **Symptom:** autovacuum runs for a long time on the embeddings table; dead tuples pile up.
 - **Diagnose:** `SELECT relname, n_dead_tup, last_autovacuum FROM pg_stat_user_tables WHERE relname='menu_items';`
 - **Root causes:** vacuuming HNSW has to repair the graph around deleted nodes; frequent `UPDATE` of embedding rows.
-- **Fix:** `REINDEX INDEX CONCURRENTLY` then `VACUUM` (pgvector docs suggest reindexing first can speed vacuum ⚠️ VERIFY); store embeddings in a separate table so non-vector updates don't create dead vector tuples.
+- **Fix:** `REINDEX INDEX CONCURRENTLY` then `VACUUM` (the pgvector README: "Vacuuming can take a while for HNSW indexes. Speed it up by reindexing first"); store embeddings in a separate table so non-vector updates don't create dead vector tuples.
 - **Prevent:** avoid updating embeddings that didn't change; partition by time and drop old partitions instead of deleting rows.
 
 ### N.18 Anti-patterns
